@@ -710,15 +710,15 @@ Generate appropriate underlayer (skin, underlying clothing) as specified.`;
 
       if (intensity === 'intense') {
         glamourDirective = `
-💎 GLAMOUR INJECTION (INTENSE - v9.10.5):
+💎 GLAMOUR INJECTION (INTENSE - v16.1):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-LUXURY ACCESSORIES: INJECT premium details for elevated look.
+LUXURY DETAILS: Elevate quality without accessory overload.
 
-💍 JEWELRY (Generate if contextually appropriate):
-• Elegant watch (leather strap or metal bracelet)
-• Subtle rings, refined bracelets
-• Necklace/pendant if neckline visible
-• Earrings for female subjects (studs or drops)
+💍 ACCESSORIES (STRICT LIMITS - v16.1):
+• Maximum 1-2 accessories total. NOT systematically — only if strongly contextual.
+• ALLOWED: Elegant watch OR quality glasses if contextually appropriate.
+• FORBIDDEN: Adding earrings, necklaces, bracelets, rings, or pendants unless ALREADY VISIBLE in source image.
+• Enhance existing accessories to premium quality.
 
 💅 BEAUTY DETAILS:
 • Manicure: Clean, polished nails (neutral or sophisticated color)
@@ -728,7 +728,6 @@ LUXURY ACCESSORIES: INJECT premium details for elevated look.
 
 ✨ LUXURY MARKERS:
 • Premium fabric textures visible (silk sheen, cashmere softness, tailored wool)
-• Quality accessories (designer-inspired details)
 • Refined overall aesthetic: EDITORIAL / LUXURY / HIGH-END`;
         console.log(`[CreativeEngine] 💎 GLAMOUR: INTENSE - Full luxury injection`);
       }

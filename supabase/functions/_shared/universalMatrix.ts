@@ -636,7 +636,7 @@ const NANO_MATRIX = {
  */
 const FLUX_MATRIX = {
   faithful: { subtle: 0.30, balanced: 0.40, intense: 0.50 },
-  creative: { subtle: 0.40, balanced: 0.55, intense: 0.68 }  // v9.8: 0.68 = GLASS CEILING for face safety
+  creative: { subtle: 0.48, balanced: 0.63, intense: 0.68 }  // v9.8: 0.68 = GLASS CEILING for face safety. v16.1: subtle 0.40→0.48, balanced 0.55→0.63 (unlock creative transforms)
 } as const;
 
 /**

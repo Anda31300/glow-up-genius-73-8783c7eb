@@ -26,7 +26,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       after: portraitAfter,
       scoreBefore: 5.5,
       scoreAfter: 9.5,
-      improvements: ["Bokeh pro (Arrière-plan)", "Lumière directionnelle (+20%)", "Teint vibrant (+15%)", "Netteté chirurgicale"]
+      improvements: [t('examples.portrait.imp1'), t('examples.portrait.imp2'), t('examples.portrait.imp3'), t('examples.portrait.imp4')]
     },
     {
       id: 2,
@@ -37,7 +37,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       after: landscapeAfter,
       scoreBefore: 5.0,
       scoreAfter: 9.5,
-      improvements: ["Golden hour dramatique (+30%)", "Saturation vibrante (+25%)", "Composition épurée", "Contraste spectaculaire"]
+      improvements: [t('examples.landscape.imp1'), t('examples.landscape.imp2'), t('examples.landscape.imp3'), t('examples.landscape.imp4')]
     },
     {
       id: 3,
@@ -48,7 +48,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       after: productAfter,
       scoreBefore: 4.5,
       scoreAfter: 9.5,
-      improvements: ["Fond blanc premium", "Studio professionnel (+35%)", "Ombres parfaites", "Rendu luxueux"]
+      improvements: [t('examples.product.imp1'), t('examples.product.imp2'), t('examples.product.imp3'), t('examples.product.imp4')]
     }
   ];
 

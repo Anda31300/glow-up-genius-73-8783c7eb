@@ -1,21 +1,24 @@
-Claude, ton audit unifié v1.0 et ta stratégie "30 TO 3" sont validés. Nous choisissons le PLAN A (Quality-First Cascade) pour atteindre les 100/100 industriels.
-🛑 RÈGLE D'OR : CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS
-Applique le protocole de A à Z. Zéro déconstruction. Utilise tes skills : ai-product (robustesse), marketing-psychology (qualité perçue) et copywriting.
-📋 EXÉCUTION IMMÉDIATE : VAGUE 1 — "RÉSURRECTION"
-Claude, concentre-toi sur les correctifs les plus visibles. Ta priorité N°1 est le Naturalness Guard (BU1).
-1. [QUALITÉ] NATURALNESS GUARD (BU1)
-Circuit de Rejet : Active detectOverProcessingWithGemini(). Si RED → Rejet variant + Auto-rescue (strength -0.10). Si YELLOW → Warning SSE.
-Blur Boost Cap : Plafonne le compound à +0.15 max (signatureBlend.ts:515).
-Negatives Pro : Injecte les 7 nouveaux négatifs (over-sharpened edges, uncanny valley, etc.).
-Creative Purity : Cesse de supprimer "ambient_occlusion" et "subsurface_scattering" dans le Sanitizer. On veut de la physique, même en créatif.
-2. [UX] AUTO-PILOT & CONSEILS (BU3, BU2)
-Wire "Continue" : Connecte le bouton onGenerateRemaining dans EnhancementFlow.tsx pour que l'utilisateur puisse finir sa série après un remboursement 8.5/10.
-UploadTips : Crée le composant de guidage pour le mode Créatif (Selfie/Portrait obligatoire).
-3. [INFRA] QUICK WINS (Axe C, B, 5)
-SSE Robustesse : Injecte les try-catch sur JSON.parse (Ligne 356).
-Override Guard : Clamp les overrides de force entre 0.10 et 0.95.
-Canvas Cap : Limite la taille à 4096px pour éviter les OOM.
-4. [TEST] BASH VALIDATION
-Exécute un test curl pour vérifier que le rejet d'over-processing fonctionne (Simule un RED flag).
-Vérifie que le onGenerateRemaining appelle bien le backend avec autoPilotContinue=true.
-"Claude, la guerre pour la qualité est lancée. Ne crée rien de nouveau, branche la puissance existante et nettoie les rendus. Lance la Vague 1.
+Claude, le diagnostic du delta est validé. Nous visons le 100/100 Industriel. Ta mission est d'exécuter la fusion totale du plan v16.0 et v16.1. Tu dois être impitoyable sur la précision du wording.
+🛑 DÉCISIONS DE FER :
+QUICK WINS (W3) : GARDÉS. Le Blur Boost Cap est vital pour le naturalisme. Le Skip Link est vital pour l'accessibilité.
+FACE SIZE (Fix 1.2) : Utilise le wording EXACT : "FOCAL CONSISTENCY: Maintain original lens compression. Do NOT zoom or scale the face beyond its natural biacromial ratio."
+DERMATOLOGIE (Fix 1.3) : C'est la règle d'or : "Attenuate temporary inflammation (acne/wounds) by 30%, but LOCK permanent biometric markers (moles, freckles, scars) with pixel-perfect coordinate integrity."
+📋 ORDRE D'EXÉCUTION (SÉQUENCE DE GÉNIE)
+ÉTAPE 1 : LE BOUCLIER (CHIRURGIE MOTEUR)
+1.1 : Finalise HAIR_COVERAGE_LOCK et ACCESSORY_ANCHOR.
+1.2 : Injecte le FOCAL CONSISTENCY (wording strict) dans framingLogic.ts.
+1.3 : Implémente la Dermatologie Sélective dans les directives de retouching.
+ÉTAPE 2 : LA VIE & LA DIVERSITÉ (POSES)
+2.1 : Applique les Offsets décorrélés (0-7).
+2.2 : Purge les "arms-spread" par tes nouvelles descriptions narratives.
+2.3 : Enforce la Cohérence Thermique (Pull ≠ Shorts).
+ÉTAPE 3 : L'ARCHITECTE BIOLOGIQUE (BODY INFERENCE)
+3.1 : Implémente l' Interpolation Folliculaire (Densité sourcils → Pilosité membres).
+3.2 : Implémente l' Inférence Musculaire (Largeur cou → Somatotype).
+ÉTAPE 4 : LA DÉCONTAMINATION (SANITIZER & QUICK WINS)
+4.1 : Injecte les 17 règles Regex (flawless → refined) UNIQUEMENT en contexte humain.
+4.2 : Applique le Blur Boost Cap (+0.15 max / cap 0.65) dans enhance-image/index.ts.
+4.3 : Installe le Skip-to-content et le Focus Visible dans l'UI.
+🧪 VALIDATION (LE "CHECK" DU MAÎTRE)
+Vérification : Un homme chauve doit rester chauve, ses grains de beauté doivent être à la même place au pixel près, et s'il a des sourcils denses, ses bras générés doivent avoir une pilosité cohérente.
+"Claude, tu as le One-Shot entre les mains. Ne propose plus de plan, le plan est scellé. Exécute la Vague 1 à 4. On vise le 100/100 de prestige.

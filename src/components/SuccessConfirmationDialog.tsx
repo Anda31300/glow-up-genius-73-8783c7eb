@@ -9,6 +9,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatSummary } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SuccessConfirmationDialogProps {
   open: boolean;
@@ -27,8 +28,9 @@ export const SuccessConfirmationDialog = ({
   onContinue,
   onStop
 }: SuccessConfirmationDialogProps) => {
+  const { t } = useLanguage();
   const { points, explanation } = formatSummary(summary);
-  
+
   const modeEmojis = {
     intense: '🔥',
     balanced: '⚖️',
@@ -40,16 +42,16 @@ export const SuccessConfirmationDialog = ({
       <AlertDialogContent className="max-w-lg">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-2xl flex items-center gap-2">
-            {modeEmojis[mode]} Excellente progression !
+            {modeEmojis[mode]} {t('successDialog.title')}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-base space-y-4 pt-4">
-            <p className="text-foreground">
-              Vous avez gagné <strong className="text-primary">+{gain.toFixed(1)} points</strong> par rapport à votre image originale.
-            </p>
-            
+            <p className="text-foreground" dangerouslySetInnerHTML={{
+              __html: t('successDialog.scoreGain').replace('{gain}', gain.toFixed(1))
+            }} />
+
             {points.length > 0 && (
               <div className="space-y-3">
-                <p className="font-medium text-foreground">Améliorations réalisées :</p>
+                <p className="font-medium text-foreground">{t('successDialog.improvementsTitle')}</p>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   {points.map((item, idx) => (
                     <li key={idx} className="flex gap-2">
@@ -68,21 +70,21 @@ export const SuccessConfirmationDialog = ({
             
             <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mt-4">
               <p className="text-sm text-foreground">
-                ⚠️ <strong>Attention :</strong> Poursuivre les améliorations peut altérer l'authenticité de votre photo.
+                ⚠️ {t('successDialog.warning')}
               </p>
             </div>
-            
+
             <p className="text-foreground font-medium pt-2">
-              Souhaitez-vous continuer les améliorations ?
+              {t('successDialog.continueQuestion')}
             </p>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onStop}>
-            Non, conserver l'image
+            {t('successDialog.keepImage')}
           </AlertDialogCancel>
           <AlertDialogAction onClick={onContinue}>
-            Oui, continuer
+            {t('successDialog.yesContinue')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

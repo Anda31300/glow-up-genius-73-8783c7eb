@@ -101,7 +101,7 @@ export const FinalResult = ({
   onRegenerate,
   canRefine = true
 }: FinalResultProps) => {
-  const { language } = useLanguage();
+  const { t } = useLanguage();
   const [showFullPrompt, setShowFullPrompt] = useState(false);
 
   const finalScore = scores?.final_score ?? 7.5;
@@ -122,7 +122,7 @@ export const FinalResult = ({
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Eye className="w-5 h-5" />
-              {language === 'fr' ? 'Comparaison Avant/Après' : 'Before/After Comparison'}
+              {t('finalResult.beforeAfterTitle')}
             </div>
             <div className="flex items-center gap-2">
               {improvement > 0 && (
@@ -138,7 +138,7 @@ export const FinalResult = ({
           {isRefinement && refinementGoal && (
             <CardDescription className="flex items-center gap-2">
               <Wand2 className="w-4 h-4" />
-              {language === 'fr' ? 'Affinage' : 'Refinement'}: {refinementGoal.replace(/_/g, ' ')}
+              {t('finalResult.refinement')}: {refinementGoal.replace(/_/g, ' ')}
               {refinementDiagnosis && (
                 <span className="text-xs">- {refinementDiagnosis}</span>
               )}
@@ -150,8 +150,8 @@ export const FinalResult = ({
             <BeforeAfterSlider
               beforeSrc={originalImageUrl}
               afterSrc={enhancedImageUrl}
-              beforeAlt={language === 'fr' ? 'Image originale' : 'Original image'}
-              afterAlt={language === 'fr' ? 'Image améliorée' : 'Enhanced image'}
+              beforeAlt={t('finalResult.originalImage')}
+              afterAlt={t('finalResult.enhancedImage')}
               isFullscreen={true}
             />
           </div>
@@ -161,25 +161,25 @@ export const FinalResult = ({
             {onDownload && (
               <Button onClick={onDownload} variant="default" className="gap-2">
                 <Download className="w-4 h-4" />
-                {language === 'fr' ? 'Télécharger' : 'Download'}
+                {t('finalResult.download')}
               </Button>
             )}
             {onShare && (
               <Button onClick={onShare} variant="outline" className="gap-2">
                 <Share2 className="w-4 h-4" />
-                {language === 'fr' ? 'Partager' : 'Share'}
+                {t('finalResult.share')}
               </Button>
             )}
             {canRefine && onRefine && (
               <Button onClick={onRefine} variant="outline" className="gap-2">
                 <Wand2 className="w-4 h-4" />
-                {language === 'fr' ? 'Affiner' : 'Refine'}
+                {t('finalResult.refine')}
               </Button>
             )}
             {onRegenerate && (
               <Button onClick={onRegenerate} variant="ghost" className="gap-2">
                 <RefreshCcw className="w-4 h-4" />
-                {language === 'fr' ? 'Régénérer' : 'Regenerate'}
+                {t('finalResult.regenerate')}
               </Button>
             )}
           </div>
@@ -205,12 +205,10 @@ export const FinalResult = ({
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2">
             <Brain className="w-5 h-5" />
-            {language === 'fr' ? 'Expertise IA' : 'AI Expertise'}
+            {t('finalResult.aiExpertise')}
           </CardTitle>
           <CardDescription>
-            {language === 'fr'
-              ? "Découvrez l'analyse et la stratégie utilisées"
-              : 'Discover the analysis and strategy used'}
+            {t('finalResult.aiExpertiseDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -221,7 +219,7 @@ export const FinalResult = ({
                 <AccordionTrigger className="hover:no-underline">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-purple-500" />
-                    <span>{language === 'fr' ? 'Vision IA (Prompt Gemini)' : 'AI Vision (Gemini Prompt)'}</span>
+                    <span>{t('finalResult.aiVision')}</span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
@@ -237,8 +235,8 @@ export const FinalResult = ({
                         className="mt-2 p-0 h-auto"
                       >
                         {showFullPrompt
-                          ? (language === 'fr' ? 'Voir moins' : 'Show less')
-                          : (language === 'fr' ? 'Voir tout' : 'Show all')}
+                          ? t('finalResult.showLess')
+                          : t('finalResult.showAll')}
                         <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showFullPrompt ? 'rotate-90' : ''}`} />
                       </Button>
                     )}
@@ -253,7 +251,7 @@ export const FinalResult = ({
                 <AccordionTrigger className="hover:no-underline">
                   <div className="flex items-center gap-2">
                     <Lightbulb className="w-4 h-4 text-amber-500" />
-                    <span>{language === 'fr' ? 'Stratégie Appliquée' : 'Applied Strategy'}</span>
+                    <span>{t('finalResult.appliedStrategy')}</span>
                     {strategyName && (
                       <Badge variant="outline" className="ml-2">{strategyName}</Badge>
                     )}
@@ -264,7 +262,7 @@ export const FinalResult = ({
                     {strategyDescription && (
                       <div>
                         <h4 className="text-sm font-semibold mb-1">
-                          {language === 'fr' ? 'Description' : 'Description'}
+                          {t('finalResult.description')}
                         </h4>
                         <p className="text-sm text-muted-foreground">{strategyDescription}</p>
                       </div>
@@ -273,7 +271,7 @@ export const FinalResult = ({
                     {coherentPrompt && (
                       <div>
                         <h4 className="text-sm font-semibold mb-1">
-                          {language === 'fr' ? 'Prompt Cohérent (Bridge)' : 'Coherent Prompt (Bridge)'}
+                          {t('finalResult.coherentPrompt')}
                         </h4>
                         <div className="bg-muted/50 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap">
                           {coherentPrompt}
@@ -291,7 +289,7 @@ export const FinalResult = ({
                 <AccordionTrigger className="hover:no-underline">
                   <div className="flex items-center gap-2">
                     <Wand2 className="w-4 h-4 text-blue-500" />
-                    <span>{language === 'fr' ? 'Détails Affinage' : 'Refinement Details'}</span>
+                    <span>{t('finalResult.refinementDetails')}</span>
                     <Badge variant="secondary" className="ml-2">
                       {refinementGoal.replace(/_/g, ' ')}
                     </Badge>
@@ -301,7 +299,7 @@ export const FinalResult = ({
                   <div className="space-y-3">
                     <div>
                       <h4 className="text-sm font-semibold mb-1">
-                        {language === 'fr' ? 'Objectif de Correction' : 'Correction Goal'}
+                        {t('finalResult.correctionGoal')}
                       </h4>
                       <Badge variant="outline" className="text-sm">
                         {refinementGoal.replace(/_/g, ' ').replace(/^fix /, '')}
@@ -311,7 +309,7 @@ export const FinalResult = ({
                     {refinementDiagnosis && (
                       <div>
                         <h4 className="text-sm font-semibold mb-1">
-                          {language === 'fr' ? 'Diagnostic' : 'Diagnosis'}
+                          {t('finalResult.diagnosis')}
                         </h4>
                         <p className="text-sm text-muted-foreground">{refinementDiagnosis}</p>
                       </div>
@@ -320,9 +318,7 @@ export const FinalResult = ({
                     <Separator />
 
                     <p className="text-xs text-muted-foreground italic">
-                      {language === 'fr'
-                        ? 'Cet affinage a été généré automatiquement par le système Quantum Scoring v2.0'
-                        : 'This refinement was automatically generated by Quantum Scoring v2.0'}
+                      {t('finalResult.quantumScoringNote')}
                     </p>
                   </div>
                 </AccordionContent>

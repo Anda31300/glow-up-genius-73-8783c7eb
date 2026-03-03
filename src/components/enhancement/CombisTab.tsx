@@ -11,7 +11,7 @@ import { useEnhancement } from "@/contexts/EnhancementContext";
 
 export const CombisTab = memo(() => {
   const {
-    language, t, iterationCount, enhancing, enhancedImages,
+    t, iterationCount, enhancing, enhancedImages,
     variantScores, currentScore, generationMessage, generationProgress,
     newVariantsHighlight, currentStrategies, originalImageUrl, analyzing,
     selectImage, handleRefine, refinedVariants, isRefining,
@@ -28,31 +28,27 @@ export const CombisTab = memo(() => {
           <div className="space-y-4">
             <div className="text-center space-y-2" aria-live="polite">
               <h3 className="font-semibold text-primary">
-                {generationMessage || (language === 'fr'
-                  ? '⏳ Génération des variantes en cours...'
-                  : '⏳ Generating variants...')}
+                {generationMessage || ('⏳ ' + t('combis.generatingVariants'))}
               </h3>
               {generationProgress && (
                 <p className="text-sm text-muted-foreground">
-                  {language === 'fr'
-                    ? `Variante ${generationProgress.current}/${generationProgress.total}`
-                    : `Variant ${generationProgress.current}/${generationProgress.total}`}
+                  {t('combis.variantProgress').replace('{current}', String(generationProgress.current)).replace('{total}', String(generationProgress.total))}
                 </p>
               )}
             </div>
             {/* Skeleton grid: show placeholder for remaining slots */}
-            <div className="grid grid-cols-2 gap-3" role="list" aria-label={language === 'fr' ? 'Variantes en cours de génération' : 'Variants being generated'}>
+            <div className="grid grid-cols-2 gap-3" role="list" aria-label={t('combis.variantsGenerating')}>
               {Array.from({ length: 4 }, (_, i) => (
                 <div key={i} className="relative overflow-hidden border struct-radius" role="listitem">
                   {enhancedImages[i] ? (
                     <img
                       src={enhancedImages[i].url}
-                      alt={`${language === 'fr' ? 'Variante' : 'Variant'} ${i + 1}`}
+                      alt={`${t('combis.variant')} ${i + 1}`}
                       className="w-full aspect-square object-cover"
                     />
                   ) : (
                     <div className="w-full aspect-square relative">
-                      <Skeleton className="w-full h-full" aria-label={language === 'fr' ? `Variante ${i + 1} en cours` : `Variant ${i + 1} loading`} />
+                      <Skeleton className="w-full h-full" aria-label={t('combis.variantLoading').replace('{index}', String(i + 1))} />
                       {generationProgress && generationProgress.current === i && (
                         <div className="absolute inset-0 flex items-center justify-center">
                           <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" aria-hidden="true" />
@@ -73,7 +69,7 @@ export const CombisTab = memo(() => {
               🪄 {enhancedImages.length} {t('enhancement.variantsGenerated')}
               {enhancing && enhancedImages.length < 4 && (
                 <span className="text-sm text-muted-foreground ml-2">
-                  ({language === 'fr' ? 'en cours...' : 'in progress...'})
+                  ({t('combis.inProgress')})
                 </span>
               )}
             </h3>
@@ -106,9 +102,7 @@ export const CombisTab = memo(() => {
         {!enhancing && enhancedImages.length === 0 && (
           <div className="text-center py-8 text-muted-foreground">
             <p className="text-sm">
-              {language === 'fr'
-                ? 'Aucune variante générée pour le moment.'
-                : 'No variants generated yet.'}
+              {t('combis.noVariants')}
             </p>
           </div>
         )}
@@ -133,9 +127,7 @@ export const CombisTab = memo(() => {
   return (
     <div className="text-center py-8 text-muted-foreground">
       <p className="text-sm">
-        {language === 'fr'
-          ? 'Aucune stratégie disponible pour le moment. Les stratégies seront affichées lors de la première amélioration.'
-          : 'No strategies available yet. Strategies will be displayed during the first enhancement.'}
+        {t('combis.noStrategies')}
       </p>
     </div>
   );

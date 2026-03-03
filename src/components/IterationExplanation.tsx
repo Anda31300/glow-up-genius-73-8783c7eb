@@ -42,8 +42,10 @@ export const IterationExplanation = ({
             {t('enhancement.iterationContext.learned')}
           </h4>
           <p className="text-sm text-blue-800 dark:text-blue-200">
-            Vous avez sélectionné <strong>{selectedRecipe?.label || 'une variante'}</strong> qui cible{' '}
-            <strong>{selectedRecipe?.primaryFocus || 'des améliorations'}</strong>.
+            <span dangerouslySetInnerHTML={{ __html: t('iterationExplanation.learnedText')
+              .replace('{label}', selectedRecipe?.label || t('iterationExplanation.defaultVariant'))
+              .replace('{focus}', selectedRecipe?.primaryFocus || t('iterationExplanation.defaultImprovements'))
+            }} />
           </p>
         </div>
         
@@ -54,8 +56,9 @@ export const IterationExplanation = ({
               {t('enhancement.iterationContext.strategy')}
             </h4>
             <p className="text-sm text-blue-800 dark:text-blue-200">
-              Les 2 nouvelles variantes vont <strong>renforcer</strong> l'axe prioritaire{' '}
-              <strong>{reinforcementInfo.primaryAxis}</strong> tout en explorant des variations complémentaires.
+              <span dangerouslySetInnerHTML={{ __html: t('iterationExplanation.reinforcementText')
+                .replace('{axis}', reinforcementInfo.primaryAxis || '')
+              }} />
             </p>
             {reinforcementInfo.priorityGoals && reinforcementInfo.priorityGoals.length > 0 && (
               <div className="mt-2 space-y-1">

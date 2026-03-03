@@ -20,18 +20,17 @@ interface PrestigeLoaderProps {
 
 interface AiStep {
   icon: string;
-  en: string;
-  fr: string;
+  key: string;
 }
 
 const AI_STEPS: AiStep[] = [
-  { icon: '🔬', en: 'Scanning pixel density…', fr: 'Scan de la densité pixel…' },
-  { icon: '👤', en: 'Detecting facial features…', fr: 'Détection des traits du visage…' },
-  { icon: '🎨', en: 'Evaluating color harmony…', fr: 'Évaluation de l\'harmonie chromatique…' },
-  { icon: '🧬', en: 'Analyzing skin texture…', fr: 'Analyse des textures de peau…' },
-  { icon: '💡', en: 'Optimizing light balance…', fr: 'Optimisation de l\'équilibre lumineux…' },
-  { icon: '✨', en: 'Computing enhancement vectors…', fr: 'Calcul des vecteurs d\'amélioration…' },
-  { icon: '🔮', en: 'Generating AI recommendations…', fr: 'Génération des recommandations IA…' },
+  { icon: '🔬', key: 'loader.step1' },
+  { icon: '👤', key: 'loader.step2' },
+  { icon: '🎨', key: 'loader.step3' },
+  { icon: '🧬', key: 'loader.step4' },
+  { icon: '💡', key: 'loader.step5' },
+  { icon: '✨', key: 'loader.step6' },
+  { icon: '🔮', key: 'loader.step7' },
 ];
 
 const STEP_INTERVAL_MS = 4000;
@@ -43,7 +42,7 @@ export function PrestigeLoader({
   attempt = 1,
   maxAttempts = 3,
 }: PrestigeLoaderProps) {
-  const { language } = useLanguage();
+  const { t } = useLanguage();
   const [activeStep, setActiveStep] = useState(0);
 
   // Advance through steps on a timer
@@ -62,19 +61,13 @@ export function PrestigeLoader({
 
   const statusLine = useMemo(() => {
     if (status === 'retrying') {
-      return language === 'fr'
-        ? `Nouvelle tentative (${attempt}/${maxAttempts})…`
-        : `Retrying (${attempt}/${maxAttempts})…`;
+      return t('loader.retrying').replace('{attempt}', String(attempt)).replace('{maxAttempts}', String(maxAttempts));
     }
     if (status === 'compressing') {
-      return language === 'fr'
-        ? 'Optimisation automatique de l\'image…'
-        : 'Auto-optimizing image…';
+      return t('loader.compressing');
     }
-    return language === 'fr'
-      ? `Analyse en cours (${elapsedSeconds}s / ~75s)`
-      : `Analyzing (${elapsedSeconds}s / ~75s)`;
-  }, [status, attempt, maxAttempts, elapsedSeconds, language]);
+    return t('loader.analyzing').replace('{elapsed}', String(elapsedSeconds));
+  }, [status, attempt, maxAttempts, elapsedSeconds, t]);
 
   return (
     <div className="max-w-md mx-auto space-y-6">
@@ -88,7 +81,7 @@ export function PrestigeLoader({
       {/* Category context */}
       {category && (
         <p className="text-center text-sm text-muted-foreground">
-          {language === 'fr' ? `Catégorie : ${category}` : `Category: ${category}`}
+          {t('loader.category').replace('{category}', category)}
         </p>
       )}
 
@@ -130,7 +123,7 @@ export function PrestigeLoader({
                   .filter(Boolean)
                   .join(' ')}
               >
-                {language === 'fr' ? step.fr : step.en}
+                {t(step.key)}
               </span>
             </div>
           );

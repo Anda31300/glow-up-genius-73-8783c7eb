@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPendingHistory } from "@/lib/pendingQueue";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // 🚀 LAZY LOADING: Load EnhancementFlow only when needed
 const EnhancementFlow = lazy(() =>
@@ -13,6 +14,19 @@ const EnhancementFlow = lazy(() =>
     default: module.EnhancementFlow
   }))
 );
+
+const ErrorBoundaryContent = () => {
+  const { t } = useLanguage();
+  return (
+    <div className="text-center space-y-4">
+      <div className="mb-4 flex justify-center">
+        <Logo />
+      </div>
+      <p className="text-destructive">{t('enhance.displayError')}</p>
+      <Button onClick={() => (window.location.href = '/history')}>{t('enhance.backToHistory')}</Button>
+    </div>
+  );
+};
 
 class EnhancementErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -22,15 +36,7 @@ class EnhancementErrorBoundary extends React.Component<{ children: React.ReactNo
   }
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="text-center space-y-4">
-          <div className="mb-4 flex justify-center">
-            <Logo />
-          </div>
-          <p className="text-destructive">Une erreur s'est produite lors de l'affichage.</p>
-          <Button onClick={() => (window.location.href = '/history')}>Retour à l'historique</Button>
-        </div>
-      );
+      return <ErrorBoundaryContent />;
     }
     return this.props.children;
   }
@@ -43,6 +49,7 @@ export default function Enhance() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [historyData, setHistoryData] = useState<Record<string, unknown> | null>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const loadHistoryData = async () => {
@@ -57,7 +64,7 @@ export default function Enhance() {
       });
 
       if (!id) {
-        setError("ID manquant");
+        setError(t('enhance.missingId'));
         setLoading(false);
         return;
       }
@@ -126,14 +133,14 @@ export default function Enhance() {
         if (!data) {
           console.warn('[Enhance] No data found for id:', id);
           if (tryPending()) { setLoading(false); return; }
-          throw new Error("Historique introuvable");
+          throw new Error(t('enhance.historyNotFound'));
         }
 
         console.log('[Enhance] Data loaded successfully:', data);
         setHistoryData(data);
       } catch (err: unknown) {
         console.error("[Enhance] Error loading history:", err);
-        setError(err instanceof Error ? err.message : "Erreur de chargement");
+        setError(err instanceof Error ? err.message : t('enhance.loadError'));
       } finally {
         setLoading(false);
       }
@@ -153,7 +160,7 @@ export default function Enhance() {
           <div className="mb-4 flex justify-center">
             <Logo />
           </div>
-          <p className="text-muted-foreground">Chargement...</p>
+          <p className="text-muted-foreground">{t('enhance.loading')}</p>
         </div>
       </div>
     );
@@ -166,9 +173,9 @@ export default function Enhance() {
           <div className="mb-4 flex justify-center">
             <Logo />
           </div>
-          <p className="text-destructive">{error || "Données introuvables"}</p>
+          <p className="text-destructive">{error || t('enhance.dataNotFound')}</p>
           <Button onClick={() => navigate("/history")}>
-            Retour à l'historique
+            {t('enhance.backToHistory')}
           </Button>
         </div>
       </div>
@@ -208,7 +215,7 @@ export default function Enhance() {
               <div className="flex items-center justify-center min-h-[400px]">
                 <div className="text-center space-y-4">
                   <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto" />
-                  <p className="text-muted-foreground">Chargement du module d'amélioration...</p>
+                  <p className="text-muted-foreground">{t('enhance.loadingModule')}</p>
                 </div>
               </div>
             }

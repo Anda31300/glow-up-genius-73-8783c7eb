@@ -122,96 +122,10 @@ export const VariantCarousel = memo(({
   };
 
   const humanizeAspectCore = (aspect: string): string => {
-    const translations: Record<string, string> = {
-      // Lighting
-      'dynamic_lighting': 'Éclairage dynamique',
-      'soft_lighting': 'Éclairage doux',
-      'dramatic_lighting': 'Éclairage dramatique',
-      'natural_lighting': 'Éclairage naturel',
-      'golden_hour': 'Heure dorée',
-      'Golden Hour': 'Heure dorée',
-      'backlit': 'Contre-jour',
-      'lighting_adjustment': 'Ajustement éclairage',
-      'studio_lighting': 'Éclairage studio',
-      'cinematic_lighting': 'Éclairage cinématique',
-
-      // Expression/Enhancement
-      'expressive_enhancement': 'Expression rehaussée',
-      'facial_harmony': 'Harmonie faciale',
-      'skin_texture': 'Texture de peau',
-      'Texture de peau': 'Texture de peau',
-      'portrait_refinement': 'Raffinement portrait',
-      'energetic_expression': 'Expression énergique',
-
-      // Color
-      'vibrant_colors': 'Couleurs vibrantes',
-      'Couleurs Éclatantes': 'Couleurs éclatantes',
-      'color_balance': 'Balance des couleurs',
-      'warm_tones': 'Tons chauds',
-      'cool_tones': 'Tons froids',
-      'saturation_boost': 'Saturation renforcée',
-      'vivid_palette': 'Palette vive',
-      'color_adjustment': 'Ajustement couleurs',
-      'color_enhancement': 'Renforcement couleurs',
-      'color_pop': 'Couleurs vives',
-
-      // Background
-      'background_clarity': 'Clarté arrière-plan',
-      'vibrant_landscape': 'Paysage vibrant',
-      'depth_enhancement': 'Profondeur accentuée',
-      'bokeh_effect': 'Effet bokeh',
-      'epic_landscape': 'Paysage épique',
-      'background_optimization': 'Optimisation arrière-plan',
-      'professional_background': 'Fond professionnel',
-      'Arrière-plan pro': 'Arrière-plan pro',
-      'background_blur': 'Flou arrière-plan',
-
-      // Sharpness/Detail
-      'detail_enhancement': 'Détails renforcés',
-      'sharpness_boost': 'Netteté augmentée',
-      'clarity_improvement': 'Clarté améliorée',
-      'Clarté Maximale': 'Clarté maximale',
-      'ultra_sharp_details': 'Détails ultra-nets',
-      'detail_sharpness': 'Netteté des détails',
-      'sharpness_improvement': 'Amélioration netteté',
-      'micro_sharpness': 'Micro-netteté',
-
-      // Composition
-      'dynamic_framing': 'Recadrage dynamique',
-      'Recadrage Impactant': 'Recadrage impactant',
-      'wide_framing': 'Cadrage large',
-      'tight_framing': 'Cadrage serré',
-      'composition': 'Composition',
-      'composition_refinement': 'Raffinement composition',
-
-      // Contrast
-      'contrast_enhancement': 'Renforcement contraste',
-      'dramatic_shadows': 'Ombres dramatiques',
-      'cinematic_contrast': 'Contraste cinématique',
-      'shadow_recovery': 'Récupération ombres',
-
-      // Technical
-      'exposure_correction': 'Correction exposition',
-      'white_balance': 'Balance des blancs',
-      'noise_reduction': 'Réduction bruit',
-
-      // Polish
-      'subtle_clarity': 'Clarté subtile',
-      'micro_saturation_boost': 'Micro-saturation',
-      'soft_shadows': 'Ombres douces',
-      'tone_refinement': 'Raffinement tons',
-
-      // Product
-      'product_highlighting': 'Mise en valeur produit',
-      'professional_polish': 'Finition professionnelle',
-      'texture_refinement': 'Raffinement texture',
-      'fabric_detail': 'Détails tissus',
-
-      // Specific
-      'Éclairage Dynamique': 'Éclairage dynamique',
-    };
-
-    return translations[aspect] || aspect.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    const key = `aspects.${aspect}`;
+    const translated = t(key);
+    if (translated !== key) return translated;
+    return aspect.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   return (
@@ -290,9 +204,9 @@ export const VariantCarousel = memo(({
 
                   {/* Badge "Score estimé" si fallback */}
                   {(variantData?.is_fallback_score || variant.scores?.is_fallback_score) && (
-                    <div className="absolute bottom-2 left-24 bg-amber-500/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-600/30" title={(variantData?.fallback_reason || variant.scores?.fallback_reason) || 'Score estimé - analyse partielle'}>
+                    <div className="absolute bottom-2 left-24 bg-amber-500/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-600/30" title={(variantData?.fallback_reason || variant.scores?.fallback_reason) || t('variant.estimatedTooltip')}>
                       <span className="text-white text-xs font-semibold">
-                        ⚠️ Estimé
+                        ⚠️ {t('variant.estimated')}
                       </span>
                     </div>
                   )}
@@ -355,13 +269,13 @@ export const VariantCarousel = memo(({
                         <TooltipContent side="top" className="w-64 p-3">
                           <div className="space-y-2">
                             <p className="font-semibold text-sm mb-2">
-                              {language === 'fr' ? 'Scores Détaillés' : 'Detailed Scores'}
+                              {t('variant.detailedScores')}
                             </p>
 
                             {/* Identity Score */}
                             <div className="flex items-center gap-2">
                               <User className="w-3 h-3 text-blue-400" />
-                              <span className="text-xs w-16">{language === 'fr' ? 'Identité' : 'Identity'}</span>
+                              <span className="text-xs w-16">{t('variant.identity')}</span>
                               <Progress
                                 value={(variantData.identity_preservation ?? variantData.preservation ?? 7) * 10}
                                 className="h-1.5 flex-1"
@@ -374,7 +288,7 @@ export const VariantCarousel = memo(({
                             {/* Theme Score */}
                             <div className="flex items-center gap-2">
                               <Palette className="w-3 h-3 text-purple-400" />
-                              <span className="text-xs w-16">{language === 'fr' ? 'Thème' : 'Theme'}</span>
+                              <span className="text-xs w-16">{t('variant.theme')}</span>
                               <Progress
                                 value={(variantData.theme_relevance ?? variantData.theme ?? 7) * 10}
                                 className="h-1.5 flex-1"
@@ -387,7 +301,7 @@ export const VariantCarousel = memo(({
                             {/* Aesthetics Score */}
                             <div className="flex items-center gap-2">
                               <Sparkles className="w-3 h-3 text-amber-400" />
-                              <span className="text-xs w-16">{language === 'fr' ? 'Esthétique' : 'Aesthetics'}</span>
+                              <span className="text-xs w-16">{t('variant.aesthetics')}</span>
                               <Progress
                                 value={(variantData.aesthetic_appeal ?? variantData.aesthetic ?? 7) * 10}
                                 className="h-1.5 flex-1"
@@ -400,7 +314,7 @@ export const VariantCarousel = memo(({
                             {/* Technical Score */}
                             <div className="flex items-center gap-2">
                               <Settings2 className="w-3 h-3 text-green-400" />
-                              <span className="text-xs w-16">{language === 'fr' ? 'Technique' : 'Technical'}</span>
+                              <span className="text-xs w-16">{t('variant.technical')}</span>
                               <Progress
                                 value={(variantData.technical_quality ?? variantData.technical ?? 7) * 10}
                                 className="h-1.5 flex-1"
@@ -427,7 +341,7 @@ export const VariantCarousel = memo(({
                   return (
                     <StrategyDetailView
                       strategy={{
-                        name: variantStrategy?.name || fallbackStrategy?.name || `Combinaison ${idx + 1}`,
+                        name: variantStrategy?.name || fallbackStrategy?.name || `${t('variant.combination')} ${idx + 1}`,
                         description: variantStrategy?.description || fallbackStrategy?.description || '',
                         technical_focus: variantStrategy?.technical_focus || fallbackStrategy?.technical_focus || [],
                         weightDistribution: variantStrategy?.weightDistribution || (fallbackStrategy as Record<string, unknown>)?.weightDistribution as Record<string, number> | undefined
@@ -461,15 +375,15 @@ export const VariantCarousel = memo(({
                             size="icon"
                             disabled={isAnalyzing || isRefining || refinedVariants.has(idx)}
                             className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${refinedVariants.has(idx) ? "opacity-50" : ""}`}
-                            aria-label={language === 'fr' ? `Affiner variante ${idx + 1}` : `Refine variant ${idx + 1}`}
+                            aria-label={t('variant.refineVariant').replace('{index}', String(idx + 1))}
                           >
                             <Wand2 className="w-4 h-4" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">
                           {refinedVariants.has(idx)
-                            ? (language === 'fr' ? 'Déjà affiné' : 'Already refined')
-                            : (language === 'fr' ? 'Affiner cette variante' : 'Refine this variant')
+                            ? t('variant.alreadyRefined')
+                            : t('variant.refineThis')
                           }
                         </TooltipContent>
                       </Tooltip>

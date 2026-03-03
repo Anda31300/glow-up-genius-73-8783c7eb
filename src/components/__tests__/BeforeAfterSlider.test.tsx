@@ -1,9 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { BeforeAfterSlider } from '../BeforeAfterSlider';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+
+const renderWithLanguage = (ui: React.ReactElement) =>
+  render(<LanguageProvider>{ui}</LanguageProvider>);
 
 describe('BeforeAfterSlider', () => {
   it('renders the compare trigger button', () => {
-    render(
+    renderWithLanguage(
       <BeforeAfterSlider
         beforeSrc="data:image/png;base64,abc"
         afterSrc="data:image/png;base64,def"
@@ -15,7 +19,7 @@ describe('BeforeAfterSlider', () => {
   });
 
   it('renders with custom trigger', () => {
-    render(
+    renderWithLanguage(
       <BeforeAfterSlider
         beforeSrc="data:image/png;base64,abc"
         afterSrc="data:image/png;base64,def"
@@ -26,7 +30,7 @@ describe('BeforeAfterSlider', () => {
   });
 
   it('renders with custom alt texts', () => {
-    render(
+    renderWithLanguage(
       <BeforeAfterSlider
         beforeSrc="data:image/png;base64,abc"
         afterSrc="data:image/png;base64,def"

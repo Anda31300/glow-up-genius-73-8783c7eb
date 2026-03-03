@@ -3,6 +3,7 @@ import { Slider } from "@/components/ui/slider";
 import { SplitSquareHorizontal } from "lucide-react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface BeforeAfterSliderProps {
   beforeSrc: string;
@@ -10,16 +11,21 @@ interface BeforeAfterSliderProps {
   beforeAlt?: string;
   afterAlt?: string;
   trigger?: React.ReactNode;
+  isFullscreen?: boolean;
 }
 
 export const BeforeAfterSlider = ({
   beforeSrc,
   afterSrc,
-  beforeAlt = "Original",
-  afterAlt = "Améliorée",
-  trigger
+  beforeAlt,
+  afterAlt,
+  trigger,
+  isFullscreen,
 }: BeforeAfterSliderProps) => {
+  const { t } = useLanguage();
   const [sliderValue, setSliderValue] = useState([50]);
+  const resolvedBeforeAlt = beforeAlt || "Original";
+  const resolvedAfterAlt = afterAlt || t('compare.enhanced');
 
   return (
     <Dialog>
@@ -27,8 +33,8 @@ export const BeforeAfterSlider = ({
         {trigger || (
           <button
             className="absolute top-2 right-12 p-2 bg-black/50 rounded-full hover:bg-black/70 transition-colors z-10"
-            title="Comparer avant/après"
-            aria-label="Compare before and after"
+            title={t('compare.compareTitle')}
+            aria-label={t('compare.compareTitle')}
           >
             <SplitSquareHorizontal className="w-5 h-5 text-white" />
           </button>
@@ -36,7 +42,7 @@ export const BeforeAfterSlider = ({
       </DialogTrigger>
       <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 border-none bg-black/95">
         <VisuallyHidden>
-          <DialogTitle>Comparaison avant/après</DialogTitle>
+          <DialogTitle>{t('compare.dialogTitle')}</DialogTitle>
         </VisuallyHidden>
 
         <div className="relative w-full h-full flex flex-col items-center justify-center p-4 gap-4">
@@ -45,7 +51,7 @@ export const BeforeAfterSlider = ({
             {/* Image AFTER (arrière-plan complet) */}
             <img
               src={afterSrc}
-              alt={afterAlt}
+              alt={resolvedAfterAlt}
               decoding="async"
               className="absolute inset-0 w-full h-full object-contain"
             />
@@ -59,7 +65,7 @@ export const BeforeAfterSlider = ({
             >
               <img
                 src={beforeSrc}
-                alt={beforeAlt}
+                alt={resolvedBeforeAlt}
                 decoding="async"
                 className="w-full h-full object-contain"
               />
@@ -81,10 +87,10 @@ export const BeforeAfterSlider = ({
 
             {/* Labels */}
             <div className="absolute top-4 left-4 bg-black/70 text-white px-3 py-1.5 rounded-full text-sm font-medium">
-              Avant
+              {t('compare.before')}
             </div>
             <div className="absolute top-4 right-4 bg-primary/90 text-white px-3 py-1.5 rounded-full text-sm font-medium">
-              Après
+              {t('compare.after')}
             </div>
           </div>
 
@@ -100,7 +106,7 @@ export const BeforeAfterSlider = ({
               aria-label="Photo comparison slider"
             />
             <p className="text-center text-white/60 text-sm mt-2">
-              Glissez pour comparer
+              {t('compare.slideToCompare')}
             </p>
           </div>
         </div>

@@ -54,54 +54,6 @@ interface AnalyticalBlocksDisplayProps {
   };
 }
 
-// Sub-score label translations
-const subScoreLabels: Record<string, Record<string, string>> = {
-  fr: {
-    // Identity
-    osteological: 'Structure osseuse',
-    skin_texture: 'Texture peau',
-    skin_tone: 'Teint peau',
-    feature_fidelity: 'Fidélité traits',
-    // Theme
-    lighting_match: 'Éclairage cohérent',
-    background_logic: 'Logique arrière-plan',
-    outfit_coherence: 'Cohérence tenue',
-    mood_alignment: 'Alignement ambiance',
-    // Aesthetics
-    color_harmony: 'Harmonie couleurs',
-    depth_bokeh: 'Profondeur/Bokeh',
-    composition: 'Composition',
-    visual_pop: 'Impact visuel',
-    // Technical
-    sharpness: 'Netteté',
-    denoise_quality: 'Débruitage',
-    exposure: 'Exposition',
-    resolution: 'Résolution'
-  },
-  en: {
-    // Identity
-    osteological: 'Bone Structure',
-    skin_texture: 'Skin Texture',
-    skin_tone: 'Skin Tone',
-    feature_fidelity: 'Feature Fidelity',
-    // Theme
-    lighting_match: 'Lighting Match',
-    background_logic: 'Background Logic',
-    outfit_coherence: 'Outfit Coherence',
-    mood_alignment: 'Mood Alignment',
-    // Aesthetics
-    color_harmony: 'Color Harmony',
-    depth_bokeh: 'Depth/Bokeh',
-    composition: 'Composition',
-    visual_pop: 'Visual Pop',
-    // Technical
-    sharpness: 'Sharpness',
-    denoise_quality: 'Denoise Quality',
-    exposure: 'Exposure',
-    resolution: 'Resolution'
-  }
-};
-
 // Score color based on value
 const getScoreColor = (score: number): string => {
   if (score >= 8) return 'text-green-500';
@@ -116,8 +68,11 @@ const getProgressColor = (score: number): string => {
 };
 
 // Sub-score row component
-const SubScoreRow = ({ label, value, lang }: { label: string; value: number; lang: string }) => {
-  const translatedLabel = subScoreLabels[lang]?.[label] || label.replace(/_/g, ' ');
+const SubScoreRow = ({ label, value }: { label: string; value: number }) => {
+  const { t } = useLanguage();
+  const key = `subScores.${label}`;
+  const translated = t(key);
+  const translatedLabel = translated !== key ? translated : label.replace(/_/g, ' ');
   const displayValue = value ?? 7;
 
   return (
@@ -146,7 +101,6 @@ const CategoryScoreBlock = ({
   subScores,
   expanded,
   onToggle,
-  lang
 }: {
   icon: React.ElementType;
   iconColor: string;
@@ -156,7 +110,6 @@ const CategoryScoreBlock = ({
   subScores?: Record<string, number>;
   expanded: boolean;
   onToggle: () => void;
-  lang: string;
 }) => {
   const displayScore = score ?? 7;
   const displayWeight = weight ?? 25;
@@ -197,7 +150,7 @@ const CategoryScoreBlock = ({
       {expanded && subScores && (
         <div className="pt-2 pl-6 space-y-1 border-t border-dashed">
           {Object.entries(subScores).map(([key, value]) => (
-            <SubScoreRow key={key} label={key} value={value} lang={lang} />
+            <SubScoreRow key={key} label={key} value={value} />
           ))}
         </div>
       )}
@@ -211,7 +164,7 @@ export const AnalyticalBlocksDisplay = ({
   subScores,
   weights
 }: AnalyticalBlocksDisplayProps) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
   const toggleCategory = (category: string) => {
@@ -238,11 +191,11 @@ export const AnalyticalBlocksDisplay = ({
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5" />
-              {language === 'fr' ? 'Analyse Quantum' : 'Quantum Analysis'}
+              {t('analytical.quantumTitle')}
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">
-                {language === 'fr' ? 'Score Final' : 'Final Score'}
+                {t('scores.finalScore')}
               </span>
               <Badge variant="default" className="text-lg px-3 py-1">
                 {finalScore.toFixed(2)}/10
@@ -250,9 +203,7 @@ export const AnalyticalBlocksDisplay = ({
             </div>
           </CardTitle>
           <CardDescription>
-            {language === 'fr'
-              ? 'Cliquez sur une catégorie pour voir les 4 sous-critères'
-              : 'Click a category to see its 4 sub-criteria'}
+            {t('analytical.quantumDescription')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -260,52 +211,48 @@ export const AnalyticalBlocksDisplay = ({
           <CategoryScoreBlock
             icon={User}
             iconColor="text-blue-500"
-            title={language === 'fr' ? 'Identité' : 'Identity'}
+            title={t('variant.identity')}
             score={scores.identity}
             weight={weights?.identity ?? 25}
             subScores={subScores?.identity}
             expanded={expandedCategories.has('identity')}
             onToggle={() => toggleCategory('identity')}
-            lang={language}
           />
 
           {/* Theme */}
           <CategoryScoreBlock
             icon={Palette}
             iconColor="text-purple-500"
-            title={language === 'fr' ? 'Thème' : 'Theme'}
+            title={t('variant.theme')}
             score={scores.theme}
             weight={weights?.theme ?? 25}
             subScores={subScores?.theme}
             expanded={expandedCategories.has('theme')}
             onToggle={() => toggleCategory('theme')}
-            lang={language}
           />
 
           {/* Aesthetics */}
           <CategoryScoreBlock
             icon={Sparkles}
             iconColor="text-amber-500"
-            title={language === 'fr' ? 'Esthétique' : 'Aesthetics'}
+            title={t('variant.aesthetics')}
             score={scores.aesthetics}
             weight={weights?.aesthetics ?? 25}
             subScores={subScores?.aesthetics}
             expanded={expandedCategories.has('aesthetics')}
             onToggle={() => toggleCategory('aesthetics')}
-            lang={language}
           />
 
           {/* Technical */}
           <CategoryScoreBlock
             icon={Settings2}
             iconColor="text-green-500"
-            title={language === 'fr' ? 'Technique' : 'Technical'}
+            title={t('variant.technical')}
             score={scores.technical}
             weight={weights?.technical ?? 25}
             subScores={subScores?.technical}
             expanded={expandedCategories.has('technical')}
             onToggle={() => toggleCategory('technical')}
-            lang={language}
           />
         </CardContent>
       </Card>

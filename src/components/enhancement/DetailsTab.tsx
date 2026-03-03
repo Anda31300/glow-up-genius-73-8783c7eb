@@ -43,7 +43,7 @@ const parseAdvice = (advice: string): string[] => {
 
 export const DetailsTab = memo(() => {
   const {
-    language, t, iterationCount,
+    t, iterationCount,
     originalTheme, originalTechnical, originalAesthetic, originalPreservation, originalScore,
     currentTheme, currentTechnical, currentAesthetic, currentPreservation,
     previousTheme, previousTechnical, previousAesthetic, previousPreservation,
@@ -55,13 +55,13 @@ export const DetailsTab = memo(() => {
       {/* Initial Analysis Summary */}
       <AccordionItem value="initial">
         <AccordionTrigger className="text-sm font-semibold">
-          📋 {language === 'fr' ? 'Analyse initiale' : 'Initial Analysis'}
+          📋 {t('details.initialAnalysis')}
         </AccordionTrigger>
         <AccordionContent className="space-y-4 pt-3">
           {/* Original Scores */}
           <div className="space-y-2">
             <h5 className="text-xs font-semibold text-muted-foreground uppercase">
-              {language === 'fr' ? 'Scores originaux' : 'Original Scores'}
+              {t('details.originalScores')}
             </h5>
             <ScoreBreakdown
               themeScore={isValidScore(originalTheme) ? originalTheme : undefined}
@@ -83,7 +83,7 @@ export const DetailsTab = memo(() => {
           {initialExplanation && (
             <div className="space-y-2">
               <h5 className="text-xs font-semibold text-muted-foreground uppercase">
-                {language === 'fr' ? 'Diagnostic' : 'Diagnosis'}
+                {t('details.diagnosis')}
               </h5>
               <div className="text-sm text-muted-foreground space-y-1">
                 {initialExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
@@ -102,7 +102,7 @@ export const DetailsTab = memo(() => {
           {advice && (
             <div className="space-y-2">
               <h5 className="text-xs font-semibold text-muted-foreground uppercase">
-                {language === 'fr' ? 'Conseils d\'amélioration' : 'Improvement Advice'}
+                {t('details.improvementAdvice')}
               </h5>
               <div className="text-sm space-y-1">
                 {advice.split('\n').filter(line => line.trim()).map((line, idx) => (

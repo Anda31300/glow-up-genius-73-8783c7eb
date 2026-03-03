@@ -5,6 +5,7 @@ import MobileNav from "@/components/MobileNav";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Check, Zap, Crown, Rocket, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 const Plans = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [currentPlan, setCurrentPlan] = useState("freemium");
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -57,65 +59,65 @@ const Plans = () => {
     {
       name: "Freemium",
       price: "0€",
-      period: "forever",
+      period: t('plans.periodForever'),
       icon: Zap,
       color: "text-gray-500",
       features: [
-        "5 analyses par mois",
-        "0 crédits d'amélioration",
-        "Historique limité (7 jours)",
-        "Support communautaire"
+        t('plans.freemiumFeature1'),
+        t('plans.freemiumFeature2'),
+        t('plans.freemiumFeature3'),
+        t('plans.freemiumFeature4'),
       ],
-      limits: "5 ratings/mois • 0 credits"
+      limits: t('plans.freemiumLimits'),
     },
     {
       name: "Basic",
       price: "9.99€",
-      period: "/mois",
+      period: t('plans.periodMonthly'),
       icon: Check,
       color: "text-blue-500",
       features: [
-        "Analyses illimitées",
-        "500 crédits/mois",
-        "Historique complet",
-        "Support prioritaire",
-        "Export des résultats"
+        t('plans.basicFeature1'),
+        t('plans.basicFeature2'),
+        t('plans.basicFeature3'),
+        t('plans.basicFeature4'),
+        t('plans.basicFeature5'),
       ],
-      limits: "∞ ratings • 500 credits/mois",
-      popular: false
+      limits: t('plans.basicLimits'),
+      popular: false,
     },
     {
       name: "Standard",
       price: "19.99€",
-      period: "/mois",
+      period: t('plans.periodMonthly'),
       icon: Crown,
       color: "text-primary",
       features: [
-        "Tout de Basic +",
-        "850 crédits/mois",
-        "Analyses prioritaires",
-        "API access",
-        "Branding personnalisé"
+        t('plans.standardFeature1'),
+        t('plans.standardFeature2'),
+        t('plans.standardFeature3'),
+        t('plans.standardFeature4'),
+        t('plans.standardFeature5'),
       ],
-      limits: "∞ ratings • 850 credits/mois",
-      popular: true
+      limits: t('plans.standardLimits'),
+      popular: true,
     },
     {
       name: "Pro",
       price: "49.99€",
-      period: "/mois",
+      period: t('plans.periodMonthly'),
       icon: Rocket,
       color: "text-purple-500",
       features: [
-        "Tout de Standard +",
-        "1200 crédits/mois",
-        "Support dédié 24/7",
-        "Formations exclusives",
-        "Accès bêta fonctionnalités"
+        t('plans.proFeature1'),
+        t('plans.proFeature2'),
+        t('plans.proFeature3'),
+        t('plans.proFeature4'),
+        t('plans.proFeature5'),
       ],
-      limits: "∞ ratings • 1200 credits/mois",
-      popular: false
-    }
+      limits: t('plans.proLimits'),
+      popular: false,
+    },
   ];
 
   return (
@@ -136,10 +138,10 @@ const Plans = () => {
       <main className="container py-12">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold mb-4">
-            Choisissez votre <span className="text-primary">Plan</span>
+            {t('plans.title')} <span className="text-primary">{t('plans.titleHighlight')}</span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Débloquez tout le potentiel de GlowRate avec nos plans adaptés à vos besoins
+            {t('plans.subtitle')}
           </p>
         </div>
 
@@ -156,7 +158,7 @@ const Plans = () => {
                 {plan.popular && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span className="px-4 py-1 bg-primary text-white text-xs font-bold rounded-full">
-                      POPULAIRE
+                      {t('plans.popular')}
                     </span>
                   </div>
                 )}
@@ -189,14 +191,14 @@ const Plans = () => {
                   variant={plan.popular ? 'default' : 'outline'}
                   onClick={() => {
                     if (plan.name === currentPlan) {
-                      toast.info("Vous êtes déjà sur ce plan");
+                      toast.info(t('plans.alreadyOnPlan'));
                     } else {
-                      toast.info("Fonctionnalité de paiement bientôt disponible");
+                      toast.info(t('plans.paymentComingSoon'));
                     }
                   }}
                   disabled={plan.name === currentPlan}
                 >
-                  {plan.name === currentPlan ? 'Plan actuel' : 'Choisir ce plan'}
+                  {plan.name === currentPlan ? t('plans.currentPlan') : t('plans.choosePlan')}
                 </Button>
               </Card>
             );
@@ -205,12 +207,12 @@ const Plans = () => {
 
         <div className="mt-12 max-w-3xl mx-auto">
           <Card className="p-6 bg-primary/5 border-primary/20">
-            <h3 className="font-bold text-lg mb-3">💡 Comment fonctionnent les crédits ?</h3>
+            <h3 className="font-bold text-lg mb-3">💡 {t('plans.creditsTitle')}</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• <strong>Analyses</strong> : Toujours gratuites (sauf freemium limité à 5/mois)</li>
-              <li>• <strong>Améliorations d'image</strong> : Coûtent 10 crédits par amélioration</li>
-              <li>• Les crédits non utilisés ne sont <strong>pas reportés</strong> au mois suivant</li>
-              <li>• Les admins ont des crédits illimités</li>
+              <li>• {t('plans.creditsAnalysis')}</li>
+              <li>• {t('plans.creditsEnhancement')}</li>
+              <li>• {t('plans.creditsNoRollover')}</li>
+              <li>• {t('plans.creditsAdminUnlimited')}</li>
             </ul>
           </Card>
         </div>

@@ -6,14 +6,14 @@ import { Card } from "@/components/ui/card";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 
 export const IterationGoalsCard = () => {
-  const { currentIterationFocus, language } = useEnhancement();
+  const { currentIterationFocus, t } = useEnhancement();
 
   if (!currentIterationFocus || currentIterationFocus.length === 0) return null;
 
   return (
     <Card className="p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20 animate-scale-in">
       <h4 className="font-semibold mb-3 flex items-center gap-2">
-        🎯 {language === 'fr' ? 'Améliorations recherchées' : 'Target Improvements'}
+        🎯 {t('enhancement.targetImprovementsTitle')}
       </h4>
       <ul className="space-y-2 text-sm">
         {currentIterationFocus.map(goal => (

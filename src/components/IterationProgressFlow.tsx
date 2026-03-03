@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Sparkles, Target, TrendingUp, CheckCircle2 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface IterationProgressFlowProps {
   currentIteration: number;
@@ -21,27 +22,28 @@ export const IterationProgressFlow = ({
   selectedImage,
   analyzing = false
 }: IterationProgressFlowProps) => {
+  const { t } = useLanguage();
   const progressPercentage = (currentIteration / maxIterations) * 100;
   const scoreGain = currentScore - originalScore;
-  
+
   const modeConfig = {
     intense: {
-      label: 'Intense 🔥',
-      description: 'Transformations importantes pour un impact maximal',
+      label: `${t('iteration.modeIntense')} 🔥`,
+      description: t('iteration.descIntense'),
       color: 'text-orange-500',
       bgColor: 'bg-orange-500/10',
       borderColor: 'border-orange-500/30'
     },
     balanced: {
-      label: 'Équilibré ⚖️',
-      description: 'Améliorations progressives avec préservation optimale',
+      label: `${t('iteration.modeBalanced')} ⚖️`,
+      description: t('iteration.descBalanced'),
       color: 'text-blue-500',
       bgColor: 'bg-blue-500/10',
       borderColor: 'border-blue-500/30'
     },
     subtle: {
-      label: 'Subtil 🌿',
-      description: 'Ajustements délicats pour une évolution naturelle',
+      label: `${t('iteration.modeSubtle')} 🌿`,
+      description: t('iteration.descSubtle'),
       color: 'text-green-500',
       bgColor: 'bg-green-500/10',
       borderColor: 'border-green-500/30'
@@ -49,8 +51,8 @@ export const IterationProgressFlow = ({
   };
 
   const config = enhancementMode ? modeConfig[enhancementMode] : {
-    label: 'Standard',
-    description: 'Amélioration progressive',
+    label: t('iteration.modeStandard'),
+    description: t('iteration.descStandard'),
     color: 'text-primary',
     bgColor: 'bg-primary/10',
     borderColor: 'border-primary/30'
@@ -66,7 +68,7 @@ export const IterationProgressFlow = ({
           </div>
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-foreground mb-1">
-              Mode d'amélioration : {config.label}
+              {t('iteration.modeLabel')} {config.label}
             </h3>
             <p className="text-sm text-muted-foreground">
               {config.description}
@@ -81,10 +83,10 @@ export const IterationProgressFlow = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Target className="w-5 h-5 text-primary" />
-              <h4 className="font-semibold text-foreground">Progression</h4>
+              <h4 className="font-semibold text-foreground">{t('iteration.progress')}</h4>
             </div>
             <span className="text-sm font-medium text-muted-foreground">
-              Itération {currentIteration} / {maxIterations}
+              {t('iteration.iterationOf').replace('{current}', String(currentIteration)).replace('{max}', String(maxIterations))}
             </span>
           </div>
 
@@ -92,13 +94,13 @@ export const IterationProgressFlow = ({
 
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Score actuel</p>
+              <p className="text-xs text-muted-foreground">{t('iteration.currentScore')}</p>
               <p className="text-2xl font-bold text-foreground">
                 {currentScore.toFixed(2)}
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Gain total</p>
+              <p className="text-xs text-muted-foreground">{t('iteration.totalGain')}</p>
               <p className={`text-2xl font-bold ${scoreGain >= 0 ? 'text-green-500' : 'text-orange-500'}`}>
                 {scoreGain >= 0 ? '+' : ''}{scoreGain.toFixed(2)}
               </p>
@@ -111,38 +113,38 @@ export const IterationProgressFlow = ({
       <Card className="p-6 bg-card/50 backdrop-blur-sm">
         <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-primary" />
-          Processus d'amélioration
+          {t('iteration.processTitle')}
         </h4>
-        
+
         <div className="space-y-3">
-          <StepItem 
+          <StepItem
             number={1}
-            title="Analyse adaptative"
-            description="L'IA identifie les axes d'amélioration prioritaires"
+            title={t('iteration.step1Title')}
+            description={t('iteration.step1Desc')}
             completed={currentIteration >= 1}
           />
-          <StepItem 
+          <StepItem
             number={2}
-            title="Génération de variantes"
-            description="4 combinaisons alchimiques sur mesure, générées selon la photo, la thématique et l'intensité choisie"
+            title={t('iteration.step2Title')}
+            description={t('iteration.step2Desc')}
             completed={currentIteration >= 1}
           />
-          <StepItem 
+          <StepItem
             number={3}
-            title="Sélection et validation"
-            description="Vous choisissez la meilleure variante pour poursuivre"
+            title={t('iteration.step3Title')}
+            description={t('iteration.step3Desc')}
             completed={currentIteration >= 1}
           />
-          <StepItem 
+          <StepItem
             number={4}
-            title="Itération intelligente"
-            description="Affinage progressif jusqu'à la perfection"
+            title={t('iteration.step4Title')}
+            description={t('iteration.step4Desc')}
             completed={currentIteration >= 2}
           />
-          <StepItem 
+          <StepItem
             number={5}
-            title="Finalisation"
-            description="Validation et téléchargement de votre image optimale"
+            title={t('iteration.step5Title')}
+            description={t('iteration.step5Desc')}
             completed={currentIteration >= maxIterations}
           />
         </div>
@@ -157,11 +159,10 @@ export const IterationProgressFlow = ({
             </div>
             <div>
               <h4 className="font-semibold text-foreground mb-1">
-                Prochaine étape
+                {t('iteration.nextStep')}
               </h4>
               <p className="text-sm text-muted-foreground">
-                Sélectionnez une variante ci-dessus pour lancer l'itération suivante. 
-                L'IA analysera votre choix et générera de nouvelles améliorations ciblées.
+                {t('iteration.nextStepDesc')}
               </p>
             </div>
           </div>

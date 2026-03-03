@@ -67,8 +67,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'garment hero with zero accessories, clean bare skin with invisible tinted moisturizer, hair neatly combed away from collar and neckline to avoid obscuring garment details',
-        balanced: 'single complementary accessory — thin watch or small stud earrings — that does not compete with garment, clean polished no-makeup-makeup look with concealed blemishes and groomed brows, hair styled simply behind ears',
-        intense: 'complete styled catalog look with coordinated belt visible at waist, simple bracelet, and small stud earrings all in matching metal tone, refined natural makeup with even skin and defined brows, hair professionally blow-dried and swept to one side to frame the garment neckline',
+        balanced: 'enhance existing accessories only — no new jewelry added — that does not compete with garment, clean polished no-makeup-makeup look with concealed blemishes and groomed brows, hair styled simply behind ears',
+        intense: 'complete styled catalog look with coordinated belt visible at waist, coordinated accessories (max 2 items) in matching metal tone, refined natural makeup with even skin and defined brows, hair professionally blow-dried and swept to one side to frame the garment neckline',
       },
       props: ['none — garment is the sole hero']
     },
@@ -121,8 +121,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'garment enhanced with minimal lifestyle context, clean natural skin with light tinted moisturizer, hair casually tucked or loosely pulled back, no visible jewelry beyond what the outfit already includes',
-        balanced: 'complementary everyday accessories — minimalist watch on wrist, small hoop earrings, thin layered necklace — clean fresh-faced makeup with even skin tone and soft lip tint, hair effortlessly styled with loose waves or natural texture',
-        intense: 'full lifestyle-ready catalog styling with quality leather crossbody bag, layered bracelets and watch stack, coordinated earrings and delicate pendant necklace, polished natural makeup with defined brows and subtle bronzer for warmth, hair professionally styled in loose blow-out falling naturally around shoulders',
+        balanced: 'enhance existing accessories only — no new jewelry added — clean fresh-faced makeup with even skin tone and soft lip tint, hair effortlessly styled with loose waves or natural texture',
+        intense: 'full lifestyle-ready catalog styling with quality leather crossbody bag, coordinated accessories (max 2 items), polished natural makeup with defined brows and subtle bronzer for warmth, hair professionally styled in loose blow-out falling naturally around shoulders',
       },
       props: ['leather crossbody bag', 'minimalist watch', 'linen tote']
     },
@@ -175,7 +175,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'hands and visible skin completely clean and unadorned, nails short and neat with no polish, no rings or bracelets that could distract from the fabric detail being showcased',
-        balanced: 'nails clean with clear coat, one simple thin ring if hand is in frame, wrist bare to avoid competing with cuff or sleeve detail, skin lightly moisturized for natural healthy appearance',
+        balanced: 'nails clean with clear coat, enhance existing accessories only, wrist bare to avoid competing with cuff or sleeve detail, skin lightly moisturized for natural healthy appearance',
         intense: 'manicured nails with neutral tone polish complementing the garment color story, single quality ring on opposite hand from detail zone, clean cuticles, skin prepped with subtle highlighter on knuckles to catch the raking detail-light beautifully',
       },
       props: ['fabric swatch reference card (off-frame)', 'garment tag visible']
@@ -229,8 +229,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'garment as sole focus, no accessories that could alter perceived fit at any size, clean minimal makeup showing natural healthy skin, hair pulled back in low ponytail or bun keeping neckline and shoulder seams fully visible',
-        balanced: 'one small stud earring and thin necklace that do not interfere with neckline fit assessment, clean even-skin-tone makeup with concealer and soft brow definition, hair neatly styled away from shoulders so garment shoulder and chest fit reads clearly',
-        intense: 'coordinated simple jewelry set — stud earrings, thin chain necklace, slim watch — all chosen to complement without altering visual silhouette at any size point, polished natural makeup with even skin tone and soft definition, hair professionally styled in sleek low bun showing full garment silhouette from neckline to hem',
+        balanced: 'enhance existing accessories only — no new jewelry added, clean even-skin-tone makeup with concealer and soft brow definition, hair neatly styled away from shoulders so garment shoulder and chest fit reads clearly',
+        intense: 'coordinated accessories (max 2 items) chosen to complement without altering visual silhouette at any size point, polished natural makeup with even skin tone and soft definition, hair professionally styled in sleek low bun showing full garment silhouette from neckline to hem',
       },
       props: ['none — body and garment are the complete story']
     },
@@ -337,7 +337,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'garment on model with minimal styling, no accessories that could create inconsistent reflections across rotation frames, clean natural makeup, hair secured in sleek style that maintains shape at every angle',
-        balanced: 'simple coordinated accessories — thin belt and small earrings — that read consistently across all 24 rotation frames, clean polished makeup, hair styled in controlled shape that looks intentional from every viewing angle',
+        balanced: 'enhance existing accessories only — no new jewelry added — that read consistently across all 24 rotation frames, clean polished makeup, hair styled in controlled shape that looks intentional from every viewing angle',
         intense: 'complete outfit presentation with belt, visible shoes, and matching jewelry that photograph consistently at every rotation increment, refined even makeup that maintains visual consistency from front profile side and back views, hair in structured style — low chignon or slicked-back — ensuring identical silhouette across full 360-degree sweep',
       },
       props: ['rotating display turntable', 'foot-position marks (removed in post)']
@@ -397,8 +397,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'editorial minimalism — one architectural gold ear cuff as sole accessory, skin-focused makeup with even-tone base and filled brows, hair swept back clean from face to let bone structure and garment compete for attention against the grand marble setting',
-        balanced: 'one statement designer cuff bracelet catching chandelier light, sculpted editorial makeup with strong contour-highlighted cheekbone and graphic cat-eye liner, hair in architectural updo exposing neck and earlobes to complement the palatial setting',
-        intense: 'full Vogue-cover editorial styling — dramatic chandelier-style drop earrings echoing the architectural grandeur, bold sculptural necklace framing the collarbone, high-fashion makeup with sharp contoured cheeks and deep berry lip, avant-garde swept hair with volume and architectural lines mirroring the columns and staircase',
+        balanced: 'enhance existing accessories only, sculpted editorial makeup with strong contour-highlighted cheekbone and graphic cat-eye liner, hair in architectural updo exposing neck to complement the palatial setting',
+        intense: 'full Vogue-cover editorial styling — coordinated accessories (max 2 items) in premium quality echoing the architectural grandeur, high-fashion makeup with sharp contoured cheeks and deep berry lip, avant-garde swept hair with volume and architectural lines mirroring the columns and staircase',
       },
       props: ['couture gown train', 'architectural column', 'silk scarf']
     },
@@ -451,7 +451,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'raw editorial minimalism — no visible jewelry, bare hands, stripped-back skin with matte base and strong filled brows only, hair pulled back tight or slicked wet to match the industrial severity of the abandoned factory setting',
-        balanced: 'single heavy silver chain necklace or industrial-aesthetic cuff catching the hard spotlight, graphic dark smoky eye with sharp edges and bare lip, hair in deliberately undone textured style with industrial-grit edge — wet-look or oil-slicked back',
+        balanced: 'enhance existing accessories only, graphic dark smoky eye with sharp edges and bare lip, hair in deliberately undone textured style with industrial-grit edge — wet-look or oil-slicked back',
         intense: 'full industrial-noir editorial — stacked silver rings, heavy chain layered necklace, and oxidized metal ear pieces echoing the rusted factory elements, bold editorial makeup with dark smudged eye and strong architectural brow, avant-garde hair styled deliberately messy with structural pieces framing the face in the dramatic spotlight',
       },
       props: ['industrial chain', 'leather gloves', 'rusted steel beam']
@@ -505,7 +505,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'minimal accessories to let chromatic gel light be the styling element itself, bare skin glowing with luminous dewy base that catches and reflects the color gels beautifully, wet-look slicked-back hair acting as a reflective surface for the colored light',
-        balanced: 'one reflective metallic piece — chrome earring or mirror-finish bangle — that fractures and bounces the gel colors creating secondary light points, glossy editorial makeup with high-shine lip catching the gel colors, structured wet-look hair sculpted to create planes that reflect different gel hues at different angles',
+        balanced: 'enhance existing accessories only — no new jewelry added, glossy editorial makeup with high-shine lip catching the gel colors, structured wet-look hair sculpted to create planes that reflect different gel hues at different angles',
         intense: 'full chromatic editorial — reflective jewelry on ears neck and wrists acting as miniature mirrors for the gel colors, bold graphic makeup using the gel colors as inspiration with matching lip and eye in complementary tones, hair styled in high-shine sculptural form with metallic accents or gel-color-matched hair pieces, the entire look designed to be a canvas for the colored light',
       },
       props: ['reflective acrylic floor panel', 'wet-look hair styling', 'sheer fabric for light filtering']
@@ -559,7 +559,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'angular structured sunglasses echoing the building geometry as sole accessory, minimal matte makeup with sharp filled brows mirroring architectural lines, hair in clean geometric cut or sharp center-part falling naturally',
-        balanced: 'geometric structured bag and angular sunglasses creating visual dialogue with the building forms, editorial makeup with precise graphic liner and strong contoured bone structure, hair in sharp blunt cut or sleek structured ponytail that echoes the architectural lines of the brutalist or modernist setting',
+        balanced: 'enhance existing accessories only, editorial makeup with precise graphic liner and strong contoured bone structure, hair in sharp blunt cut or sleek structured ponytail that echoes the architectural lines of the brutalist or modernist setting',
         intense: 'full architectural-editorial styling — angular metal jewelry with geometric shapes mirroring the building facade, structured oversized sunglasses, architectural clutch bag, graphic editorial makeup with sharp contour and bold geometric liner, hair in sculptural avant-garde shape with hard angles and clean edges that make the model an extension of the architecture',
       },
       props: ['sunglasses', 'structured bag echoing building geometry', 'architectural setting as primary prop']
@@ -613,7 +613,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'rain-appropriate minimalism — no accessories that rain would damage, bare face with waterproof mascara only letting the water on skin become the beauty editorial, hair loose and naturally wet from rain becoming sculptural',
-        balanced: 'water-resistant watch and simple metal earrings that catch the neon reflections in the rain, smudged waterproof eyeliner and dewy bare skin embracing the rain-soaked aesthetic, wet hair clinging to face and neck in editorial rain-portrait fashion',
+        balanced: 'enhance existing accessories only, smudged waterproof eyeliner and dewy bare skin embracing the rain-soaked aesthetic, wet hair clinging to face and neck in editorial rain-portrait fashion',
         intense: 'full rain-narrative editorial — deliberately weathered accessories with rain-caught metal pieces reflecting neon puddle light, bold running-makeup effect as intentional editorial beauty statement with streaked mascara and smeared lip, wet hair dramatically plastered and sculpted by rain into angular shapes framing the face',
       },
       props: ['transparent umbrella', 'wet trench coat', 'reflective wet pavement']
@@ -667,8 +667,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'desert-stripped minimalism — wide-brim hat for sun protection as sole accessory, bare face with SPF-dewy skin glowing in golden hour, hair natural and wind-blown with sand dust visible in strands',
-        balanced: 'one bold ethnic-inspired cuff bracelet and wide-brim hat creating desert-editorial silhouette, warm bronzed editorial makeup with sun-kissed skin and defined brows, hair loosely tousled by desert wind with deliberate sun-lightened texture',
-        intense: 'full desert-editorial styling — layered ethnic-inspired jewelry with hammered gold earrings and stacked bangles catching golden-hour light, turquoise or amber stone accent pieces echoing earth tones, bold editorial sun-goddess makeup with strong bronzed contour and warm metallic eye, hair dramatically wind-swept and sun-textured styled into editorial desert-queen volume',
+        balanced: 'wide-brim hat creating desert-editorial silhouette, enhance existing accessories only, warm bronzed editorial makeup with sun-kissed skin and defined brows, hair loosely tousled by desert wind with deliberate sun-lightened texture',
+        intense: 'full desert-editorial styling — coordinated accessories (max 2 items) in ethnic-inspired style catching golden-hour light, bold editorial sun-goddess makeup with strong bronzed contour and warm metallic eye, hair dramatically wind-swept and sun-textured styled into editorial desert-queen volume',
       },
       props: ['flowing sheer overlay fabric', 'wide-brim hat', 'bare feet with sand']
     }
@@ -727,8 +727,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'natural effortless accessories consistent across all campaign shots — one delicate chain necklace and small earrings maintained identically look-to-look, fresh-faced dewy makeup with skin focus, hair in easy natural style that complements the seasonal campaign mood',
-        balanced: 'curated brand-aligned accessories — layered fine necklaces, small hoop earrings, quality everyday watch — all consistent across campaign shots for visual cohesion, fresh polished makeup with even glowing skin and soft lip color, effortlessly styled hair with natural movement suited to the seasonal collection theme',
-        intense: 'full lookbook-campaign styling with designer accessories coordinated to collection palette — statement earrings, layered bracelets, styled belt all brand-consistent across every look, polished aspirational makeup with defined features and seasonal lip color, salon-quality blown-out hair or structured style that elevates each look while maintaining grid-cohesion across the full collection',
+        balanced: 'enhance existing accessories only — no new jewelry added — consistent across campaign shots for visual cohesion, fresh polished makeup with even glowing skin and soft lip color, effortlessly styled hair with natural movement suited to the seasonal collection theme',
+        intense: 'full lookbook-campaign styling with coordinated accessories (max 2 items) suited to collection palette, styled belt all brand-consistent across every look, polished aspirational makeup with defined features and seasonal lip color, salon-quality blown-out hair or structured style that elevates each look while maintaining grid-cohesion across the full collection',
       },
       props: ['seasonal dried flowers', 'ceramic vessel in collection color', 'brand-stamped stool or cube']
     },
@@ -781,8 +781,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'natural urban-lifestyle accessories — quality sunglasses pushed up on head, simple leather-strap watch, fresh no-makeup-makeup look with skin-first approach, hair in effortless city-ready style that moves naturally while walking',
-        balanced: 'curated city-chic accessories — premium sunglasses, layered delicate necklaces, fine bracelet stack, quality crossbody bag — fresh urban makeup with even skin and soft defined features, hair in polished-but-effortless waves or sleek straight style suited for brand-world street shots',
-        intense: 'full aspirational urban-lifestyle styling — designer sunglasses, quality watch, coordinated jewelry with statement earrings and layered chains, premium branded bag and leather belt visible, polished city-ready makeup with glowing skin and defined eyes, professionally styled hair that photographs beautifully in urban golden-hour light while maintaining the brand lifestyle narrative',
+        balanced: 'premium sunglasses and quality crossbody bag, enhance existing accessories only — no new jewelry added — fresh urban makeup with even skin and soft defined features, hair in polished-but-effortless waves or sleek straight style suited for brand-world street shots',
+        intense: 'full aspirational urban-lifestyle styling — designer sunglasses, coordinated accessories (max 2 items), premium branded bag and leather belt visible, polished city-ready makeup with glowing skin and defined eyes, professionally styled hair that photographs beautifully in urban golden-hour light while maintaining the brand lifestyle narrative',
       },
       props: ['branded shopping bag', 'sunglasses', 'quality coffee cup']
     },
@@ -835,8 +835,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'natural resort effortlessness — wide-brim straw hat and simple leather sandals as sole accessories, bare sun-kissed skin with light SPF glow and no visible makeup, hair loose and naturally wind-tousled by Mediterranean breeze',
-        balanced: 'curated resort accessories — oversized sunglasses, woven beach tote, delicate gold anklet and layered fine necklaces catching tropical light, fresh vacation makeup with bronzed glowing skin and waterproof mascara, effortlessly beachy hair with salt-spray texture and natural sun-lightened highlights',
-        intense: 'full resort-collection lifestyle styling — designer oversized sunglasses, statement shell or coral earrings, layered gold chains and bracelets, quality woven tote, embellished sandals — polished resort-glamour makeup with sun-bronzed contour and glossy lip, hair in editorial beachy volume with blown-out waves and resort-magazine-ready texture',
+        balanced: 'oversized sunglasses and woven beach tote, enhance existing accessories only — no new jewelry added, fresh vacation makeup with bronzed glowing skin and waterproof mascara, effortlessly beachy hair with salt-spray texture and natural sun-lightened highlights',
+        intense: 'full resort-collection lifestyle styling — designer oversized sunglasses, coordinated accessories (max 2 items), quality woven tote, embellished sandals — polished resort-glamour makeup with sun-bronzed contour and glossy lip, hair in editorial beachy volume with blown-out waves and resort-magazine-ready texture',
       },
       props: ['wide-brim straw hat', 'woven beach tote', 'oversized sunglasses', 'tropical foliage']
     },
@@ -889,7 +889,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'authentic morning-routine zero-styling — bare face just-woken skin with natural under-eye tones visible, hair loosely gathered in messy bun or naturally bed-tousled, bare feet in comfortable house slippers, no jewelry except perhaps a ring never removed',
-        balanced: 'curated morning-ease accessories — simple stud earrings put on as part of morning routine, delicate everyday necklace, natural morning-fresh makeup with concealer and tinted lip balm only, hair in effortless morning style — loose low ponytail or half-up — suggesting the early moments of getting ready',
+        balanced: 'enhance existing accessories only — no new jewelry added, natural morning-fresh makeup with concealer and tinted lip balm only, hair in effortless morning style — loose low ponytail or half-up — suggesting the early moments of getting ready',
         intense: 'full aspirational morning-lifestyle styling — quality dainty jewelry layered as if always worn, elegant house slippers, fresh morning makeup that looks naturally luminous with dewy skin and softly defined brows and lashes, hair in beautiful just-done morning blow-out or styled soft waves — the idealized aspirational morning-routine editorial that feels real but elevated',
       },
       props: ['ceramic coffee mug', 'fresh croissant on plate', 'morning newspaper or book', 'house slippers']
@@ -943,8 +943,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'understated evening accessories — one quality piece of jewelry catching candlelight, minimal evening makeup with even skin and defined eyes adapted to warm low-light conditions, hair in simple elegant style pulled back or falling naturally for evening context',
-        balanced: 'curated evening-out accessories — statement earrings catching ambient bar light, delicate bracelet, quality evening clutch, refined evening makeup with smoky eye and warm-toned lip suited to candlelit jazz-bar atmosphere, hair in polished evening style with soft volume or sleek updo',
-        intense: 'full after-dark collection styling — layered statement jewelry with earrings and necklace catching every candle flicker and city-light reflection, embellished evening clutch, cocktail ring visible on glass-holding hand, dramatic evening makeup with bold smoky eye and deep lip color that reads beautifully in warm ambient light, salon-sculpted evening hair with deliberate glamour volume or architectural updo befitting a rooftop lounge or gallery opening',
+        balanced: 'quality evening clutch, enhance existing accessories only — no new jewelry added, refined evening makeup with smoky eye and warm-toned lip suited to candlelit jazz-bar atmosphere, hair in polished evening style with soft volume or sleek updo',
+        intense: 'full after-dark collection styling — coordinated accessories (max 2 items) catching every candle flicker and city-light reflection, embellished evening clutch, dramatic evening makeup with bold smoky eye and deep lip color that reads beautifully in warm ambient light, salon-sculpted evening hair with deliberate glamour volume or architectural updo befitting a rooftop lounge or gallery opening',
       },
       props: ['cocktail glass', 'evening clutch bag', 'statement jewelry', 'velvet seating']
     },
@@ -997,7 +997,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'functional active accessories only — quality sports watch or fitness tracker, wireless earbuds in ears, zero makeup letting natural perspiration glow be the beauty moment, hair in practical high ponytail or athletic braid keeping face clear during movement',
-        balanced: 'curated athleisure accessories — stylish sports watch, matching headband or scrunchie in collection color, wireless earbuds, fresh minimal makeup with waterproof brow gel and tinted SPF creating a healthy active glow, hair in polished athletic style — sleek high ponytail or braided-back — that looks intentional and active-lifestyle aspirational',
+        balanced: 'matching headband or scrunchie in collection color, enhance existing accessories only, fresh minimal makeup with waterproof brow gel and tinted SPF creating a healthy active glow, hair in polished athletic style — sleek high ponytail or braided-back — that looks intentional and active-lifestyle aspirational',
         intense: 'full active-lifestyle collection styling — designer sports watch, coordinated color-matched headband and hair ties, layered athletic bracelets, premium running shoes as deliberate style statement, polished active-beauty makeup with waterproof bronzer and defined brows that withstand workout, professionally styled athletic hair in complex braid or volumized ponytail with collection-colored accessories woven through',
       },
       props: ['yoga mat', 'water bottle', 'wireless earbuds', 'running shoes']
@@ -1057,7 +1057,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'existing streetwear accessories left as-is and enhanced — snapback cap adjusted, existing chain necklace visible, zero makeup raw skin with all tattoos scars and acne fully visible, hair natural under cap or in raw unstyled state authentic to street culture',
-        balanced: 'chunky silver chain necklace, snapback or beanie in brand-relevant color, fresh clean sneakers visible as cultural statement, clean skin with no heavy makeup just groomed brows and clean-lined facial hair if present, hair in street-culture style — buzz cut sharp edges or natural texture visible under cap',
+        balanced: 'snapback or beanie in brand-relevant color, fresh clean sneakers visible as cultural statement, enhance existing accessories only, clean skin with no heavy makeup just groomed brows and clean-lined facial hair if present, hair in street-culture style — buzz cut sharp edges or natural texture visible under cap',
         intense: 'full streetwear flex — heavy Cuban-link chain, branded snapback at angle, oversized backpack with visible brand patches, multiple silver rings, fresh-out-the-box sneakers detailed and clean, graphic or colored nails as urban style statement, bold groomed brows and sharp lineup or edge-up on haircut, hair styled in current street-culture trend',
       },
       props: ['skateboard', 'oversized backpack', 'chain necklace', 'snapback cap']
@@ -1111,7 +1111,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'existing streetwear accessories catching neon light — phone in hand as modern cultural accessory, reflective elements on existing outfit catching neon colors, bare skin with neon-glow as the beauty element, hair natural with colored neon reflections serving as styling',
-        balanced: 'chunky chain catching and reflecting neon reds and blues, beanie or bucket hat in dark tone, fresh sneakers with reflective details glowing in neon light, clean skin with no heavy makeup letting the multi-colored neon serve as the face-lighting beauty treatment, hair with intentional wet-look or gel styling reflecting the night-market neon',
+        balanced: 'beanie or bucket hat in dark tone, fresh sneakers with reflective details glowing in neon light, enhance existing accessories only, clean skin with no heavy makeup letting the multi-colored neon serve as the face-lighting beauty treatment, hair with intentional wet-look or gel styling reflecting the night-market neon',
         intense: 'full neon-district night flex — heavy reflective chain multiplying neon colors across chest, branded cap, designer belt buckle catching convenience-store fluorescent, rings and bracelets creating points of neon light reflection across both hands, graphic neon-inspired nail art, bold defined brow with clean skin letting the urban night lighting paint the face, hair in sharp-edged street style with possible color-treated sections that interact with the neon environment',
       },
       props: ['smartphone', 'vape pen', 'convenience-store bag', 'bike or motorbike']
@@ -1165,7 +1165,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'court-culture essentials only — sports headband and existing sneakers as cultural-identity accessories, towel draped over shoulder, bare sweaty skin with no makeup as authentic post-game look, hair in natural athletic state — compressed under headband or naturally sweated',
-        balanced: 'fresh basketball sneakers as deliberate cultural hero accessory, sports headband or wristbands in coordinated colors, chunky simple chain tucked into jersey visible at neckline, clean skin with sweat-sheen as natural athletic beauty, hair groomed in clean court-culture style with fresh edge-up or natural texture',
+        balanced: 'fresh basketball sneakers as deliberate cultural hero accessory, sports headband or wristbands in coordinated colors, enhance existing accessories only, clean skin with sweat-sheen as natural athletic beauty, hair groomed in clean court-culture style with fresh edge-up or natural texture',
         intense: 'full basketball-culture streetwear flex — pristine statement sneakers as primary styling hero, branded sports headband, visible designer socks above shoe line, heavy chain layered over jersey, sports watch or fitness band, bold groomed brow with sharp lineup, fresh braids or patterned fade haircut showing court-culture identity and personal style investment',
       },
       props: ['basketball', 'sports headband', 'gym bag', 'towel draped over shoulder']
@@ -1219,7 +1219,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'street-art culture minimalism — paint-stained hands as authentic cultural accessory, existing outfit accessories left raw, zero makeup with natural skin showing street-culture authenticity, hair in natural state or covered by simple beanie',
-        balanced: 'chain necklace and snapback creating street-artist silhouette against the vibrant wall, fingers showing paint residue, fresh sneakers contrasting with gritty wall environment, clean bare skin with groomed brows as sole beauty gesture, hair in street-culture style — short crop with designs or natural locs',
+        balanced: 'snapback creating street-artist silhouette against the vibrant wall, fingers showing paint residue, fresh sneakers contrasting with gritty wall environment, enhance existing accessories only, clean bare skin with groomed brows as sole beauty gesture, hair in street-culture style — short crop with designs or natural locs',
         intense: 'full graffiti-culture streetwear flex — heavy chain and pendant, branded cap tilted, multiple rings on paint-stained fingers, designer belt visible, fresh statement sneakers against the colorful wall, graphic nail art or paint-under-nails as cultural detail, bold brow with sharp edges, hair in culturally significant style with possible color-treated sections that dialogue with the wall art palette',
       },
       props: ['spray paint can', 'marker pen', 'sticker pack', 'camera or phone']
@@ -1273,7 +1273,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'hype-culture overnight-queue authenticity — phone in hand as primary cultural tool, existing sneakers and streetwear unchanged from the all-night wait, zero makeup with tired authentic face showing dark circles and coffee-stained lips, hair hidden under hood or beanie from the overnight camp',
-        balanced: 'fresh snapback or beanie styled for the queue, chain visible above hoodie, sneakers deliberately clean and ready-to-swap, phone as omnipresent cultural accessory, clean skin with no makeup but groomed presentation showing deliberate hype-culture care, hair with fresh edge-up or styled under cap showing you came prepared',
+        balanced: 'fresh snapback or beanie styled for the queue, sneakers deliberately clean and ready-to-swap, phone as omnipresent cultural accessory, enhance existing accessories only, clean skin with no makeup but groomed presentation showing deliberate hype-culture care, hair with fresh edge-up or styled under cap showing you came prepared',
         intense: 'full sneaker-drop hype-beast flex — designer belt buckle visible, heavy chain with branded pendant, multiple rings, premium cap, designer backpack for carrying multiple pairs, statement sneakers worn to the drop already making a cultural declaration, bold groomed brow and sharp lineup or fresh braids showing investment in personal presentation despite the overnight queue grind',
       },
       props: ['sneaker box', 'folding chair', 'coffee cup', 'phone with stockx app']
@@ -1327,7 +1327,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'thrift-culture DIY minimalism — existing vintage finds worn as-is with authentic patina, no added accessories, zero makeup embracing anti-perfection aesthetic, hair natural and unstyled reflecting thrift-culture rejection of over-production',
-        balanced: 'curated vintage accessories found in the hunt — retro sunglasses, thrifted watch, vintage belt with character — clean minimal skin with no heavy makeup, hair in effortless thrift-culture style showing personal curation over brand allegiance',
+        balanced: 'retro sunglasses and vintage belt with character, enhance existing accessories only — clean minimal skin with no heavy makeup, hair in effortless thrift-culture style showing personal curation over brand allegiance',
         intense: 'full vintage-thrift-flip styling — layered thrifted and customized accessories including hand-altered vintage jewelry, DIY-modified belt, custom-painted sneakers, mixed-era pieces creating a one-of-a-kind curated look, graphic DIY nails or hand-drawn nail art, bold self-expressive brow, hair in creative self-styled look — bleached streaks, DIY color, or deliberately anti-mainstream styling reflecting maker-culture individuality',
       },
       props: ['vintage clothing rack', 'sewing machine', 'fabric shears', 'thrift-store paper bag']
@@ -1387,8 +1387,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'quiet luxury — one quality gold or platinum accent piece visible, perhaps a family signet ring or heirloom stud earring, refined skin-first makeup with even-tone base and groomed natural brows suggesting well-maintained beauty, hair in classic elegant style — low chignon or smooth waves — nothing ostentatious, understated old-money restraint',
-        balanced: 'luxury timepiece catching chandelier light, refined designer earrings in gold with small gemstone, silk foulard knotted at neck, elegant polished makeup with refined skin and defined eyes suited to the grand salon setting, hair in salon-refined style — swept back or in elegant low twist revealing earrings and neckline',
-        intense: 'full heritage-luxury presentation — premium designer watch, gold or diamond drop earrings catching crystal chandelier sparkle, statement cocktail ring, silk scarf styled with precision, fine chain bracelet — refined editorial makeup with refined luminous makeup on natural skin, contour-highlighted cheekbones, and defined eye with subtle champagne shimmer, salon-sculpted hair in heritage-appropriate grand style with volume and architectural placement befitting the Louis XV gilded setting',
+        balanced: 'silk foulard knotted at neck, enhance existing accessories only — no new jewelry added, elegant polished makeup with refined skin and defined eyes suited to the grand salon setting, hair in salon-refined style — swept back or in elegant low twist revealing neckline',
+        intense: 'full heritage-luxury presentation — coordinated accessories (max 2 items) in premium quality catching crystal chandelier sparkle, silk scarf styled with precision — refined editorial makeup with refined luminous makeup on natural skin, contour-highlighted cheekbones, and defined eye with subtle champagne shimmer, salon-sculpted hair in heritage-appropriate grand style with volume and architectural placement befitting the Louis XV gilded setting',
       },
       props: ['crystal champagne flute', 'silk foulard', 'leather-bound book', 'cashmere throw']
     },
@@ -1441,7 +1441,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'maritime quiet luxury — premium chrome-framed sunglasses as sole visible accessory, quality fabric of the garment itself communicating wealth, sun-kissed natural skin with invisible SPF protection, hair naturally wind-blown by sea breeze in effortless maritime style',
-        balanced: 'luxury nautical accessories — premium dive watch with metal bracelet catching maritime light, chrome-framed sunglasses, silk scarf knotted at neck as wind-defense, refined sun-protective makeup with luminous bronzed skin and waterproof definition, hair in elegant low maritime style — wind-resistant chignon or low ponytail secured with quality clip',
+        balanced: 'chrome-framed sunglasses, silk scarf knotted at neck as wind-defense, enhance existing accessories only — no new jewelry added, refined sun-protective makeup with luminous bronzed skin and waterproof definition, hair in elegant low maritime style — wind-resistant chignon or low ponytail secured with quality clip',
         intense: 'full private-yacht luxury presentation — premium sport watch, designer sunglasses, gold nautical-inspired jewelry (anchor pendant, marine-link bracelet), silk scarf artfully styled, visible quality leather deck shoes — polished maritime-luxury makeup with golden bronzed skin, defined eyes behind sunglasses, glossy lip catching sea-reflected light, hair in sleek wind-proof salon style or sculptural updo that commands the yacht deck with effortless wealth',
       },
       props: ['nautical rope', 'chrome-framed sunglasses', 'canvas tote', 'silk scarf as wind-defense']
@@ -1495,8 +1495,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'couture-fitting minimalism — no jewelry that could interfere with pinning and fitting process, clean refined skin with atelier-standard north-light-friendly natural makeup, hair pinned back and out of the way for accurate neckline and shoulder assessment on the fitting platform',
-        balanced: 'simple quality stud earrings that define ear position for neckline assessment, one fine bracelet on wrist, refined understated makeup with perfect even skin under neutral atelier north-light, hair in sleek controlled style — low bun or smooth ponytail — allowing the couture garment to be the undisputed center of attention during the fitting',
-        intense: 'full couture-client presentation — heirloom quality earrings selected to pair with the garment being fitted, fine gold chain at wrist, one statement ring, refined luxury-client makeup with refined luminous makeup on natural skin and subtle definition under atelier skylight, hair in elegant salon-styled updo revealing the full architecture of the couture garment from neckline to shoulder to back — the client dressed to match the prestige of the atelier craftsmanship surrounding her',
+        balanced: 'enhance existing accessories only — no new jewelry added, refined understated makeup with perfect even skin under neutral atelier north-light, hair in sleek controlled style — low bun or smooth ponytail — allowing the couture garment to be the undisputed center of attention during the fitting',
+        intense: 'full couture-client presentation — coordinated accessories (max 2 items) selected to pair with the garment being fitted, refined luxury-client makeup with refined luminous makeup on natural skin and subtle definition under atelier skylight, hair in elegant salon-styled updo revealing the full architecture of the couture garment from neckline to shoulder to back — the client dressed to match the prestige of the atelier craftsmanship surrounding her',
       },
       props: ['dressmaker shears', 'pin cushion', 'tailor chalk', 'fabric bolt', 'fitting-room triple mirror']
     },
@@ -1549,8 +1549,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'understated gala elegance — one quality piece of fine jewelry, minimal evening clutch, refined formal makeup with clear even-toned skin and soft smoky eye adapted for flash photography, hair in classic sleek updo or controlled smooth waves appropriate for black-tie dress code',
-        balanced: 'luxury gala accessories — statement necklace or impressive earrings catching flash and venue light, silk evening gloves, quality evening clutch, refined gala makeup with natural radiant skin and defined eyes that photograph beautifully under event-flash and warm venue light, hair in elegant salon-styled evening style — sculptural updo or Hollywood waves — commanding the red carpet',
-        intense: 'full black-tie luxury presentation — diamond or fine-gem statement earrings and necklace set catching every flash bulb, silk evening gloves to elbow, jeweled evening clutch, visible designer evening shoes, refined red-carpet makeup with contour makeup, dramatic defined eye, and perfectly lined bold lip in evening-appropriate deep tone, salon-sculpted statement hair with architectural volume and precision placement befitting a grand hotel gala or opera premiere entrance',
+        balanced: 'silk evening gloves and quality evening clutch, enhance existing accessories only — no new jewelry added, refined gala makeup with natural radiant skin and defined eyes that photograph beautifully under event-flash and warm venue light, hair in elegant salon-styled evening style — sculptural updo or Hollywood waves — commanding the red carpet',
+        intense: 'full black-tie luxury presentation — coordinated accessories (max 2 items) in premium quality catching every flash bulb, silk evening gloves to elbow, jeweled evening clutch, visible designer evening shoes, refined red-carpet makeup with contour makeup, dramatic defined eye, and perfectly lined bold lip in evening-appropriate deep tone, salon-sculpted statement hair with architectural volume and precision placement befitting a grand hotel gala or opera premiere entrance',
       },
       props: ['evening clutch', 'silk evening gloves', 'statement necklace', 'invitation card']
     },
@@ -1603,7 +1603,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'art-world intellectual restraint — reading glasses as sole accessory suggesting connoisseurship, refined minimal makeup with gallery-neutral skin under 4000K museum lighting, hair in understated elegant style — clean smooth or natural texture — nothing competing with the art on the walls',
-        balanced: 'curated art-world accessories — designer reading glasses, quality minimalist watch, one sculptural earring echoing the gallery aesthetic, refined collector-class makeup with even natural radiant skin and subtle definition, hair in polished intellectual style — sleek low ponytail or controlled natural texture with quality clip — suggesting cultural sophistication',
+        balanced: 'designer reading glasses, enhance existing accessories only — no new jewelry added, refined collector-class makeup with even natural radiant skin and subtle definition, hair in polished intellectual style — sleek low ponytail or controlled natural texture with quality clip — suggesting cultural sophistication',
         intense: 'full art-collector luxury styling — sculptural designer jewelry that reads as wearable art alongside the gallery pieces, quality watch, statement reading glasses, fine chain bracelet, elegant makeup with refined contoured skin and intellectual-chic soft smoky eye suited to gallery viewing-light, salon-sculpted hair in a style that itself reads as artistic — an architectural bob or precision-swept updo — the collector dressed as someone who belongs among masterpieces',
       },
       props: ['gallery catalog', 'champagne flute', 'art-book', 'reading glasses']
@@ -1657,7 +1657,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'Alpine quiet luxury — quality leather gloves and one fine gold stud earring as subtle wealth signals, natural rosy skin from cold mountain air with invisible lip balm only, hair in comfortable warm style under or emerging from cashmere scarf — nothing ostentatious, the fabric quality speaks for itself',
-        balanced: 'luxury cold-weather accessories — premium leather gloves, quality watch peeking from cashmere sleeve, small gold earrings catching firelight, refined winter-glow makeup with warm flushed cheeks and moisturized lip in berry tone, hair in polished apres-ski style — sleek low bun or controlled waves emerging from fur-lined collar',
+        balanced: 'premium leather gloves, enhance existing accessories only — no new jewelry added, refined winter-glow makeup with warm flushed cheeks and moisturized lip in berry tone, hair in polished apres-ski style — sleek low bun or controlled waves emerging from fur-lined collar',
         intense: 'full Alpine-retreat luxury presentation — premium leather gloves, luxury watch, gold jewelry catching firelight warmth, fur-lined boots as statement pieces, cashmere scarf styled artfully, refined winter-luxury makeup with natural radiant cold-weather skin, warm contoured cheeks, defined eyes, and rich berry lip, salon-sculpted hair in an elegant winter style that bridges fireside warmth with outdoor mountain luxury — controlled waves or a sleek chignon with face-framing wisps catching the dual fire-and-snow light',
       },
       props: ['cashmere blanket', 'leather gloves', 'copper hot-chocolate pot', 'fur-lined boots']
@@ -1717,8 +1717,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'product as sole hero with clean bare skin elsewhere, one tiny complementary stud earring if visible, hair pulled completely away from face in sleek low bun, invisible primer-only base on non-product skin areas to maintain natural texture',
-        balanced: 'complementary delicate jewelry — thin gold or silver chain catching the beauty light, small matching stud earrings — polished clean skin with invisible concealer on non-product areas and groomed brows, hair swept back in soft chignon with face completely unobstructed',
-        intense: 'full beauty-editorial styling with elegant drop earrings that complement the product color story, delicate layered necklace framing the decolletage, refined complementary makeup on non-featured zones — if lips are the product hero then eyes get subtle definition and vice versa — salon-sculpted hair in an elegant updo that showcases earrings and keeps every millimeter of the face free for the beauty close-up',
+        balanced: 'enhance existing accessories only — no new jewelry added — polished clean skin with invisible concealer on non-product areas and groomed brows, hair swept back in soft chignon with face completely unobstructed',
+        intense: 'full beauty-editorial styling with coordinated accessories (max 2 items) that complement the product color story, refined complementary makeup on non-featured zones — if lips are the product hero then eyes get subtle definition and vice versa — salon-sculpted hair in an elegant updo that keeps every millimeter of the face free for the beauty close-up',
       },
       props: ['beauty product being applied', 'makeup brush or sponge', 'hand mirror']
     },
@@ -1771,7 +1771,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'no visible accessories at macro scale — frame is entirely skin and product, invisible skin prep with hydrating primer for healthy canvas texture, hair fully out of frame',
-        balanced: 'one earring lobe visible at soft-focus edge of macro frame providing scale context, skin prepped with invisible hydrating base for optimal product-on-skin texture, any visible hair strands individually placed for compositional purpose',
+        balanced: 'enhance existing accessories only, skin prepped with invisible hydrating base for optimal product-on-skin texture, any visible hair strands individually placed for compositional purpose',
         intense: 'deliberate jewelry element at macro-blur edge — diamond stud or pearl catching light as compositional sparkle point — skin immaculately prepped with luminous invisible base, individual lash detail visible, brow hairs individually defined, the macro scale elevates every detail to a landscape of beauty craftsmanship',
       },
       props: ['product applicator in frame', 'individual product particles', 'reflective surface for macro light bounce']
@@ -1825,8 +1825,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'minimal complementary earring stud that echoes the product color palette, clean skin with invisible base prep, hair pulled back in sleek fashion-forward ponytail allowing the beauty look to command full attention',
-        balanced: 'coordinated editorial earrings and one ring visible in hand-near-face pose, both chosen to complement the product color story, defined brows and clean skin on non-product zones, sculpted hair in editorial-chic low bun or slicked-back wet look',
-        intense: 'full editorial beauty spread styling — statement earrings in the product color family, sculptural rings on posing hands, neck piece or choker framing the jawline, bold cohesive makeup where every zone is editorial-level — if lips are the hero product then eyes get strong graphic liner and sharp contour, hair in high-impact editorial shape: sleek architectural updo or voluminous blown-out waves depending on mood board direction',
+        balanced: 'enhance existing accessories only — no new jewelry added, defined brows and clean skin on non-product zones, sculpted hair in editorial-chic low bun or slicked-back wet look',
+        intense: 'full editorial beauty spread styling — coordinated accessories (max 2 items) in the product color family, bold cohesive makeup where every zone is editorial-level — if lips are the hero product then eyes get strong graphic liner and sharp contour, hair in high-impact editorial shape: sleek architectural updo or voluminous blown-out waves depending on mood board direction',
       },
       props: ['colored backdrop panel', 'beauty product as hero prop', 'black acrylic reflection surface']
     },
@@ -1879,7 +1879,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'spa-clean minimalism — no jewelry to interfere with product application, fresh bare face as clean canvas for the skincare product hero, hair in simple cotton headband or soft clip keeping every inch of facial skin accessible',
-        balanced: 'one delicate gold necklace resting on clean decolletage, tiny stud earrings, invisible base makeup on non-product zones for camera-ready evenness, hair neatly pulled back in low messy bun with soft face-framing tendrils',
+        balanced: 'enhance existing accessories only — no new jewelry added, invisible base makeup on non-product zones for camera-ready evenness, hair neatly pulled back in low messy bun with soft face-framing tendrils',
         intense: 'aspirational morning-routine styling — elegant small hoops and thin layered necklaces catching the vanity light, luminous invisible-makeup base showing off radiant skin, perfectly undone hair in a chic messy updo with silk scrunchie or elegant claw clip, the entire look saying that this skincare ritual IS the luxury moment',
       },
       props: ['skincare product bottles', 'marble vanity surface', 'eucalyptus sprig', 'cotton headband']
@@ -1933,7 +1933,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'zero accessories competing with the skin — glass-skin IS the jewelry, invisible skincare-only base, hair in clean wet-look slick-back that echoes the dewy skin finish and keeps every millimeter of glowing facial skin visible',
-        balanced: 'one small pearl earring echoing the dewy luminous quality of the glass-skin, minimal invisible base with strategic highlighter on non-product zones matching the dewy finish, hair in sleek low bun or wet-look style complementing the glass-skin hydrated aesthetic',
+        balanced: 'enhance existing accessories only, minimal invisible base with strategic highlighter on non-product zones matching the dewy finish, hair in sleek low bun or wet-look style complementing the glass-skin hydrated aesthetic',
         intense: 'editorial glass-skin styling — pearl and crystal jewelry catching light like dewdrops on the skin, pieces chosen to mirror the glass-skin luminosity, full face of dewy-finish makeup with every zone participating in the glass-skin story — even-tone base, dewy lip, glossy lid — hair in high-shine editorial style, wet-look sculpted or glass-hair blowout, the entire look a unified statement about luminous hydrated beauty',
       },
       props: ['face mist spray bottle', 'dewy glass panel', 'fresh eucalyptus or water droplets']
@@ -1987,7 +1987,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'completely bare hand and arm with clean trimmed nails and no polish, zero accessories, skin moisturized for healthy canvas appearance, all focus on the product swatches as sole visual content',
-        balanced: 'nails with clear coat for polished appearance, one thin ring on non-swatch hand if both hands visible, clean skin prepped with invisible hydrating base for optimal swatch-on-skin contrast',
+        balanced: 'nails with clear coat for polished appearance, enhance existing accessories only, clean skin prepped with invisible hydrating base for optimal swatch-on-skin contrast',
         intense: 'manicured nails in a neutral tone that complements the swatch color range, single quality ring and thin bracelet on the wrist below swatch zone providing editorial scale reference, skin immaculately prepped to serve as the ideal canvas for the product color gallery',
       },
       props: ['product lineup off-frame', 'gray card for color reference', 'marble or ceramic flat-lay surface']
@@ -2047,7 +2047,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'zero jewelry and zero accessories — garment as sole hero, clean natural face with invisible SPF base only, hair in tight functional ponytail or braid keeping neck and shoulders visible for garment fit assessment',
-        balanced: 'sport watch on wrist as sole performance accessory, simple athletic headband matching garment color, minimal waterproof makeup with even skin and defined brows, hair in sleek high ponytail with clean hairline visible',
+        balanced: 'simple athletic headband matching garment color, enhance existing accessories only, minimal waterproof makeup with even skin and defined brows, hair in sleek high ponytail with clean hairline visible',
         intense: 'full activewear catalog styling — sport watch, matching color-coordinated headband, quality wireless earbuds visible, athletic sweatband on wrist, clean athletic makeup with waterproof mascara and natural bronzed skin, hair in editorial-athletic style: sleek ponytail with volume or french-braid sportif with flyaways sprayed down',
       },
       props: ['kettlebells', 'gym mat', 'resistance bands']
@@ -2101,7 +2101,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'no accessories beyond the running shoe — garment and body tell the entire story, clean bare face with sunscreen sheen as only visible product, hair in tight secure ponytail or braid for genuine trail-running functionality',
-        balanced: 'GPS sport watch and simple sweat-wicking headband in garment-matching color, minimal waterproof SPF base with natural sun-flushed athletic skin, hair in secure french braid or high ponytail with clean hairline',
+        balanced: 'simple sweat-wicking headband in garment-matching color, enhance existing accessories only, minimal waterproof SPF base with natural sun-flushed athletic skin, hair in secure french braid or high ponytail with clean hairline',
         intense: 'full trail-running kit styling — GPS sport watch, performance sunglasses pushed up on forehead, color-matched headband, hydration vest visible showing serious-runner commitment, clean athletic makeup with waterproof everything and natural bronzed outdoor glow, hair in secure athletic braid with sweat-catching headband, the total package of serious trail-running performance gear',
       },
       props: ['trail-running shoes', 'hydration vest', 'GPS sport watch']
@@ -2155,7 +2155,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'no accessories — the body in motion and the garment under stress are the complete story, bare face with natural sweat as the only visible element, hair in maximum-security athletic tie keeping it entirely out of the movement zone',
-        balanced: 'sport watch as sole performance accessory catching the hard studio side-light, simple dark headband matching garment, minimal waterproof base for even skin tone under dramatic studio lighting, hair in tight high bun or secured braid',
+        balanced: 'simple dark headband matching garment, enhance existing accessories only, minimal waterproof base for even skin tone under dramatic studio lighting, hair in tight high bun or secured braid',
         intense: 'full athletic-studio campaign styling — sport watch, wrist wraps or lifting gloves if appropriate to movement, wireless earbuds visible, dark performance headband, minimal waterproof athletic makeup with clean defined features under dramatic lighting, hair in sleek secured style that survives explosive movement — tight braided crown or gelled-back high bun with zero flyaway',
       },
       props: ['kettlebells', 'battle ropes', 'medicine ball', 'jump rope']
@@ -2209,7 +2209,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'no accessories that would interfere with yoga flow — no watch, no rings, no earrings that could catch on clothing, clean bare face with invisible SPF glow, hair in simple secure bun or braid keeping neck and shoulders visible for garment assessment',
-        balanced: 'small secure stud earrings that cannot catch during movement, thin elastic hair tie on wrist as functional-yoga styling detail, minimal dewy makeup with natural skin glow and groomed brows, hair in neat french braid or secure low bun with clean hairline',
+        balanced: 'enhance existing accessories only, thin elastic hair tie on wrist as functional-yoga styling detail, minimal dewy makeup with natural skin glow and groomed brows, hair in neat french braid or secure low bun with clean hairline',
         intense: 'full yoga-activewear editorial — small secure diamond studs, delicate anklet visible during barefoot poses, thin stackable hair ties as wrist accessory, fresh luminous no-makeup-makeup with subtle highlighter on cheekbones catching the natural light, hair in editorial yoga-chic style: perfect fishtail braid or sculptural top-knot with deliberate face-framing strands, the overall look bridging athletic function with wellness-lifestyle aspiration',
       },
       props: ['yoga mat', 'meditation cushion', 'yoga blocks']
@@ -2263,7 +2263,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'zero accessories — pure athletic performance, the sprinting body in the garment is the total composition, bare face with natural athletic sweat, hair in maximum-security tie: tight low bun or braids pinned flat for zero wind resistance',
-        balanced: 'GPS sport watch and simple sweatband on wrist, minimal waterproof base for even camera-ready skin under harsh track lighting, hair in tight athletic braids or secured bun with no flyaway strands at sprint speed',
+        balanced: 'enhance existing accessories only, minimal waterproof base for even camera-ready skin under harsh track lighting, hair in tight athletic braids or secured bun with no flyaway strands at sprint speed',
         intense: 'full track-and-field competition styling — GPS sport watch, official-looking competitor wristband, performance sunglasses on head between sprints, clean athletic makeup with waterproof coverage for camera-ready performance, hair in sleek competition-ready braids or pinned-flat bun with hairspray-locked edges, the complete serious-athlete look that validates the garment as genuine performance equipment',
       },
       props: ['starting blocks', 'sprint spikes', 'relay baton']
@@ -2317,7 +2317,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'no accessories — post-workout natural state, bare face with natural flush and perspiration as the only visible element, hair in loosened ponytail or messy bun released from workout-secure style',
-        balanced: 'sport watch on wrist and small stud earrings that survived the workout, minimal waterproof base with natural post-workout glow showing through, hair in just-released ponytail with natural wave pattern from the secured workout style',
+        balanced: 'enhance existing accessories only, minimal waterproof base with natural post-workout glow showing through, hair in just-released ponytail with natural wave pattern from the secured workout style',
         intense: 'full post-workout lifestyle styling — sport watch, quality wireless earbuds around neck, premium gym bag visible in frame, clean athletic makeup that survived the workout intact with dewy post-exertion glow, hair in attractively loosened post-workout style: released braid waves or messy-chic bun, the aspirational side of the locker-room moment',
       },
       props: ['gym towel', 'water bottle', 'premium gym bag']
@@ -2377,8 +2377,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'period-accurate single statement piece — oversized white-frame sunglasses or geometric clip-on earring — clean graphic 60s makeup with precise liquid liner in kitten-flick, pale nude lip, strong defined brow, hair in clean sharp bob or geometric cut with precise fringe, Vidal Sassoon precision',
-        balanced: 'curated 60s accessories — mod geometric earrings, thin bangle, and statement ring in matching metal, graphic makeup with thicker cat-eye liner extending to crease, false lower lashes drawn on with liner, pale lip, hair in teased volume bob or half-up style with backcombed crown and flipped ends',
-        intense: 'full 60s Mod editorial — oversized graphic earrings, stacked bangles, statement cocktail ring, and structured top-handle bag in the scene, bold Twiggy-era makeup with heavy graphic liner, drawn-on lower lashes, pale frosted lip, sculpted cut-crease eyeshadow in pastel, hair in full period-correct style: Sassoon-geometric bob, beehive updo, or dramatically teased volume with flipped ends and statement headband',
+        balanced: 'enhance existing accessories only — no new jewelry added, graphic makeup with thicker cat-eye liner extending to crease, false lower lashes drawn on with liner, pale lip, hair in teased volume bob or half-up style with backcombed crown and flipped ends',
+        intense: 'full 60s Mod editorial — coordinated accessories (max 2 items) in era-appropriate style, and structured top-handle bag in the scene, bold Twiggy-era makeup with heavy graphic liner, drawn-on lower lashes, pale frosted lip, sculpted cut-crease eyeshadow in pastel, hair in full period-correct style: Sassoon-geometric bob, beehive updo, or dramatically teased volume with flipped ends and statement headband',
       },
       props: ['oversized white sunglasses', 'molded plastic chair', 'geometric vinyl decals']
     },
@@ -2431,7 +2431,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'one period-accurate accessory — thin gold chain or small hoop earring — natural sun-kissed bare face with visible freckles and golden-hour warmth, hair in loose natural waves with center part, 70s California-girl effortless beauty',
-        balanced: '70s-curated accessories — gold hoop earrings, layered thin chains, one turquoise or amber ring — natural warm makeup with bronzed cheekbones and tinted lip balm in warm nude, hair in full natural waves with volume and movement, center-parted and flowing',
+        balanced: 'enhance existing accessories only — no new jewelry added — natural warm makeup with bronzed cheekbones and tinted lip balm in warm nude, hair in full natural waves with volume and movement, center-parted and flowing',
         intense: 'full 70s golden-glamour editorial — oversized gold hoops, layered bohemian necklaces with pendants, stacked rings and bangles in warm gold, statement turquoise piece, bold 70s makeup with bronzed contour and warm peachy blush, glossy nude lip, feathered brows, hair in maximum-volume Farrah-waves with face-framing layers, or loose bohemian braids with gold thread woven through — the full Studio 54-meets-Laurel-Canyon look',
       },
       props: ['rattan peacock chair', 'macrame wall hanging', 'vintage sunglasses', 'wildflowers']
@@ -2485,8 +2485,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'one power accessory — oversized structured watch or single bold earring — strong 80s makeup with sharp contoured cheekbone and defined power brow, hair slicked back or pulled into severe controlled style emphasizing facial bone structure and shoulder-pad silhouette',
-        balanced: 'curated 80s power accessories — chunky gold earrings, statement cuff bracelet, oversized watch — bold makeup with strong contoured cheeks, defined brow, and classic red lip, hair in big 80s volume: teased and blown out with height, or severe slicked-back wet-look for nightclub editorial',
-        intense: 'full 80s power-editorial — oversized gold door-knocker earrings, chunky chain necklace, stacked gold bangles, statement belt with gold buckle, bold power makeup with sharp contour, dramatic smoky eye, strong red lip, sculpted brow, hair in maximum 80s volume: dramatically teased and blown-out mane, or structured geometric asymmetric cut, or slicked-wet-with-volume top — the complete power-dressing editorial from Helmut Newton\'s imagination',
+        balanced: 'enhance existing accessories only — no new jewelry added — bold makeup with strong contoured cheeks, defined brow, and classic red lip, hair in big 80s volume: teased and blown out with height, or severe slicked-back wet-look for nightclub editorial',
+        intense: 'full 80s power-editorial — coordinated accessories (max 2 items) in bold gold, statement belt with gold buckle, bold power makeup with sharp contour, dramatic smoky eye, strong red lip, sculpted brow, hair in maximum 80s volume: dramatically teased and blown-out mane, or structured geometric asymmetric cut, or slicked-wet-with-volume top — the complete power-dressing editorial from Helmut Newton\'s imagination',
       },
       props: ['chrome executive chair', 'oversized sunglasses', 'vintage lighter']
     },
@@ -2539,7 +2539,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'deliberately un-styled with zero visible jewelry, bare face with dark under-eye circles visible and unmoisturized lips, hair messy and unstyled — slept-in texture, greasy roots, or hidden under a beanie, the anti-fashion 90s editorial as the most radical fashion statement',
-        balanced: 'minimal 90s accessories — thin choker necklace, single silver ring, small nose stud — anti-glam makeup with smudged dark eyeliner and bare lips, hair in messy undone texture with visible roots, center-parted and lank, or in a deliberately careless low ponytail',
+        balanced: 'enhance existing accessories only — no new jewelry added — anti-glam makeup with smudged dark eyeliner and bare lips, hair in messy undone texture with visible roots, center-parted and lank, or in a deliberately careless low ponytail',
         intense: 'full 90s grunge-editorial — layered thin chokers, multiple silver rings on both hands, chain-link bracelet, visible ear piercings with mismatched studs, heavy smudged black eyeliner with bare pale skin and nude matte lip, dark nail polish chipped intentionally, hair in maximum 90s disarray: bleached ends with dark roots, messy bob, or deliberately tangled bedhead — the complete anti-beauty editorial that defined 90s fashion photography',
       },
       props: ['combat boots', 'chain-link fence', 'motel room venetian blinds']
@@ -2593,8 +2593,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'single vintage piece — art-deco brooch or pearl clip-on earring — classic noir makeup with matte red lip and soft smoky eye, period-accurate pencil brow, hair in vintage waves or pin-curls framing the face in the narrow light',
-        balanced: 'vintage noir accessories — pearl earrings, art-deco bracelet, slim cocktail ring — 1940s-accurate makeup with defined red lip, smoky kohl-lined eye, beauty mark, groomed arched brow, hair in polished finger waves or victory rolls partially obscuring one eye for noir mystery',
-        intense: 'full noir-homage editorial — statement vintage brooch on lapel, pearl or diamond drop earrings, elbow-length gloves in satin or leather, vintage clutch, full 1940s glamour makeup with perfect matte red lip, heavily defined smoky eye, strong arched brow, beauty mark, hair in elaborate vintage style: Marcel waves, sweeping 1940s updo, or Veronica-Lake peek-a-boo wave covering one eye — the complete noir-cinema femme-fatale look',
+        balanced: 'enhance existing accessories only — no new jewelry added — 1940s-accurate makeup with defined red lip, smoky kohl-lined eye, beauty mark, groomed arched brow, hair in polished finger waves or victory rolls partially obscuring one eye for noir mystery',
+        intense: 'full noir-homage editorial — coordinated accessories (max 2 items) in vintage style, elbow-length gloves in satin or leather, vintage clutch, full 1940s glamour makeup with perfect matte red lip, heavily defined smoky eye, strong arched brow, beauty mark, hair in elaborate vintage style: Marcel waves, sweeping 1940s updo, or Veronica-Lake peek-a-boo wave covering one eye — the complete noir-cinema femme-fatale look',
       },
       props: ['vintage compact mirror', 'noir-era hat or fedora', 'long cigarette holder (unlit)']
     },
@@ -2647,7 +2647,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'single Y2K accessory — tinted mini-sunglasses or butterfly hair clip — glossy dewy makeup with lip gloss and subtle shimmer on cheekbones, hair straightened flat-iron smooth with center part or two small face-framing pieces pulled forward, clean Y2K beauty',
-        balanced: 'curated Y2K accessories — tinted sunglasses, chunky platform ring, small butterfly clips, and a slim choker — frosted makeup with shimmer highlight, glossy lip in pink or nude, and thin drawn brow, hair in classic Y2K style: straightened with flipped ends, or space buns, or half-up with butterfly clips',
+        balanced: 'tinted sunglasses, enhance existing accessories only — no new jewelry added — frosted makeup with shimmer highlight, glossy lip in pink or nude, and thin drawn brow, hair in classic Y2K style: straightened with flipped ends, or space buns, or half-up with butterfly clips',
         intense: 'full Y2K editorial — tinted visor sunglasses, layered chokers and chain necklaces, chunky rings on multiple fingers, butterfly clips constellation in hair, platform shoes as statement, frosted-everything makeup with metallic eyeshadow, glossy lip, heavy shimmer highlight on cheekbones and cupid\'s bow, thin penciled brows, hair in maximum Y2K statement: crimped sections, face-framing tendrils, space buns with loose strands, or pin-straight with dramatic side part and rhinestone clips',
       },
       props: ['transparent inflatable furniture', 'flip phone or Y2K tech', 'holographic backdrop panel']
@@ -2707,8 +2707,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'minimal bridal accessory — single pearl stud earring or tiny diamond — dewy natural bridal makeup with natural radiant skin, soft rose lip, and natural groomed brow, hair in clean bridal style: low chignon or soft waves swept to one side, allowing the gown to be the undisputed hero',
-        balanced: 'classic bridal accessories — pearl or diamond drop earrings, delicate tennis bracelet, thin veil pinned at crown — refined bridal makeup with dewy even-tone base, soft rose-toned cheeks and lip, subtle smoky eye definition, hair in polished bridal style: elegant low bun or romantic soft curls with face-framing tendrils',
-        intense: 'full bridal-fashion editorial — statement tiara or jeweled headpiece, chandelier pearl-and-diamond earrings, delicate layered necklace, crystal-encrusted bracelet, cathedral-length veil as dramatic fabric element, refined bridal-couture makeup with refined luminous makeup base, contour-highlighted warm rose cheeks, defined eye with soft shimmer and individual lash placement, classic rose lip, hair in elaborate bridal-editorial style: sculpted updo with architectural volume, intricate braided crown, or cascading old-Hollywood waves with jeweled pins',
+        balanced: 'thin veil pinned at crown, enhance existing accessories only — no new jewelry added — refined bridal makeup with dewy even-tone base, soft rose-toned cheeks and lip, subtle smoky eye definition, hair in polished bridal style: elegant low bun or romantic soft curls with face-framing tendrils',
+        intense: 'full bridal-fashion editorial — statement tiara or jeweled headpiece, coordinated accessories (max 2 items), cathedral-length veil as dramatic fabric element, refined bridal-couture makeup with refined luminous makeup base, contour-highlighted warm rose cheeks, defined eye with soft shimmer and individual lash placement, classic rose lip, hair in elaborate bridal-editorial style: sculpted updo with architectural volume, intricate braided crown, or cascading old-Hollywood waves with jeweled pins',
       },
       props: ['dress form', 'fabric bolts', 'bridal veil']
     },
@@ -2761,8 +2761,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'single pearl earring catching cathedral candlelight, soft natural bridal makeup with luminous dewy skin and rose-petal lip, simple veil pinned at crown, hair in understated low twist allowing the sacred architecture and gown to command attention',
-        balanced: 'pearl drop earrings and delicate cross or pendant necklace honoring the sacred setting, classic bridal makeup with warm natural radiant skin and soft rose contour, cathedral-length veil as dramatic bridal-fashion element, hair in elegant chignon with soft tendrils catching the stained-glass colored light',
-        intense: 'full cathedral-bridal editorial — jeweled headpiece or floral crown with pearl and crystal, statement earrings catching colored window light, delicate necklace, long dramatic veil flowing through the architectural space as a fabric-art element, refined bridal makeup with refined luminous makeup base and warm rose tones, hair in elaborate bridal-editorial updo designed to support the headpiece and interact with the veil, the complete look transforming the cathedral into a haute-couture fashion set',
+        balanced: 'enhance existing accessories only — no new jewelry added, classic bridal makeup with warm natural radiant skin and soft rose contour, cathedral-length veil as dramatic bridal-fashion element, hair in elegant chignon with soft tendrils catching the stained-glass colored light',
+        intense: 'full cathedral-bridal editorial — jeweled headpiece or floral crown with pearl and crystal, coordinated accessories (max 2 items), long dramatic veil flowing through the architectural space as a fabric-art element, refined bridal makeup with refined luminous makeup base and warm rose tones, hair in elaborate bridal-editorial updo designed to support the headpiece and interact with the veil, the complete look transforming the cathedral into a haute-couture fashion set',
       },
       props: ['cathedral-length veil', 'candlelit setting', 'stone architectural elements']
     },
@@ -2815,8 +2815,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'single fresh flower tucked behind ear as sole accessory connecting bride to garden, natural dewy bridal makeup with sun-kissed warmth and soft rose lip, hair in loose romantic waves flowing naturally with garden breeze',
-        balanced: 'fresh floral hair piece with garden-sourced blooms and baby\'s breath, pearl earrings catching golden-hour light, delicate bracelet, romantic bridal makeup with warm natural radiant skin and soft berry lip, hair in romantic half-up with flowing curls and floral pins',
-        intense: 'full garden-bridal editorial — elaborate fresh-flower crown or jeweled floral headpiece, pearl and diamond drop earrings, delicate layered necklace, flowing veil with floral-lace edge catching garden light, refined romantic bridal makeup with warm dewy skin, soft rose contour, luminous eye with warm shimmer, petal-pink lip, hair in elaborate romantic style: flowing curls with fresh flowers woven through, or low braided updo with floral cascade — the complete garden-bride editorial merging nature and couture',
+        balanced: 'fresh floral hair piece with garden-sourced blooms and baby\'s breath, enhance existing accessories only — no new jewelry added, romantic bridal makeup with warm natural radiant skin and soft berry lip, hair in romantic half-up with flowing curls and floral pins',
+        intense: 'full garden-bridal editorial — elaborate fresh-flower crown or jeweled floral headpiece, coordinated accessories (max 2 items), flowing veil with floral-lace edge catching garden light, refined romantic bridal makeup with warm dewy skin, soft rose contour, luminous eye with warm shimmer, petal-pink lip, hair in elaborate romantic style: flowing curls with fresh flowers woven through, or low braided updo with floral cascade — the complete garden-bride editorial merging nature and couture',
       },
       props: ['fresh garden roses', 'trailing veil', 'stone garden balustrade']
     },
@@ -2869,8 +2869,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'one elegant pearl or diamond earring catching the chandelier light, natural luminous bridal makeup with soft warm tones, hair in simple elegant twist or low bun allowing the neckline and staircase to frame the face — the architecture and gown are the statement',
-        balanced: 'classic bridal jewelry — pearl drop earrings and delicate bracelet catching light at each step, refined bridal makeup with even-tone base and rose-warm contour, simple veil pinned at crown, hair in polished low chignon with soft face-framing pieces, elegant staircase-portrait styling',
-        intense: 'full architectural-bridal editorial — tiara or crystal headpiece reflecting chandelier light, statement drop earrings, delicate necklace, long dramatic veil trailing behind on stairs alongside the train as dual fabric cascade, refined bridal-couture makeup with refined luminous makeup base and contour-highlighted warm features, hair in elaborate updo designed for the staircase reveal moment — front-facing perfection at the landing plus dramatic silhouette during the descent',
+        balanced: 'enhance existing accessories only — no new jewelry added, refined bridal makeup with even-tone base and rose-warm contour, simple veil pinned at crown, hair in polished low chignon with soft face-framing pieces, elegant staircase-portrait styling',
+        intense: 'full architectural-bridal editorial — tiara or crystal headpiece reflecting chandelier light, coordinated accessories (max 2 items), long dramatic veil trailing behind on stairs alongside the train as dual fabric cascade, refined bridal-couture makeup with refined luminous makeup base and contour-highlighted warm features, hair in elaborate updo designed for the staircase reveal moment — front-facing perfection at the landing plus dramatic silhouette during the descent',
       },
       props: ['ornate iron railing', 'chandelier above', 'marble or stone staircase']
     },
@@ -2923,8 +2923,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'no accessories visible — the veil itself IS the accessory and the hero, dewy luminous bridal skin glowing in the backlight, minimal makeup with emphasis on lip contour visible through the veil, hair loose and flowing to interact with the veil fabric in movement',
-        balanced: 'veil-compatible hair accessory — delicate crystal comb or pearl pins securing veil to hair, small earrings catching backlight through the translucent fabric, soft luminous bridal makeup with warm rose tones, hair in romantic style that supports and displays the veil: half-up with cascading curls or low loose bun',
-        intense: 'full veil-drama bridal editorial — elaborate veil attachment piece (crystal crown, pearl-beaded headband, or jeweled comb) as the anchor for the dramatic veil fabric, statement earrings visible as silhouette through the translucent veil, refined bridal makeup with natural radiant skin that glows in the backlight, hair in elaborate style designed to be seen THROUGH the veil — architectural updo or dramatic curls creating visible texture through the translucent fabric layers',
+        balanced: 'veil-compatible hair accessory — delicate crystal comb or pearl pins securing veil to hair, enhance existing accessories only, soft luminous bridal makeup with warm rose tones, hair in romantic style that supports and displays the veil: half-up with cascading curls or low loose bun',
+        intense: 'full veil-drama bridal editorial — elaborate veil attachment piece (crystal crown, pearl-beaded headband, or jeweled comb) as the anchor for the dramatic veil fabric, enhance existing accessories to premium quality, refined bridal makeup with natural radiant skin that glows in the backlight, hair in elaborate style designed to be seen THROUGH the veil — architectural updo or dramatic curls creating visible texture through the translucent fabric layers',
       },
       props: ['cathedral-length veil', 'tulle panels', 'wind machine for fabric lift']
     },
@@ -2977,7 +2977,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'hands bare and clean with short natural nails, no polish or rings, nothing competing with the textile detail — the dress macro IS the complete visual content',
-        balanced: 'nails with clear coat for polished appearance at macro scale, one thin wedding band visible on ring finger providing bridal-context narrative, clean cuticles and moisturized hands for beautiful hand-against-fabric contrast',
+        balanced: 'nails with clear coat for polished appearance at macro scale, enhance existing accessories only, clean cuticles and moisturized hands for beautiful hand-against-fabric contrast',
         intense: 'bridal manicure in soft pink or French-tip visible at macro scale, wedding band and engagement ring on ring finger telling the story, delicate bracelet at wrist edge of frame catching detail-light, hands prepared as editorial-quality supporting elements to the textile hero at macro distance',
       },
       props: ['dress form pin cushion', 'hand-sewing needle and thread', 'magnifying glass']
@@ -3037,8 +3037,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'clean natural styling — no visible accessories, fresh natural skin with invisible tinted moisturizer and groomed brows, hair neatly styled in simple classic shape that does not distract from the garment in the studio environment',
-        balanced: 'simple coordinated accessories — thin necklace, small earrings, clean watch — fresh polished makeup with even skin tone and softly defined features, hair styled in classic versatile fashion-standard shape with natural movement and professional finish',
-        intense: 'complete styled editorial look — quality coordinated jewelry set with earrings necklace and bracelet, visible belt or shoes if full-length, refined editorial makeup with refined skin defined brows and soft lip color, professionally blow-dried hair with volume and editorial polish suitable for both commercial and editorial use across platforms',
+        balanced: 'enhance existing accessories only — no new jewelry added — fresh polished makeup with even skin tone and softly defined features, hair styled in classic versatile fashion-standard shape with natural movement and professional finish',
+        intense: 'complete styled editorial look — coordinated accessories (max 2 items) in premium quality, visible belt or shoes if full-length, refined editorial makeup with refined skin defined brows and soft lip color, professionally blow-dried hair with volume and editorial polish suitable for both commercial and editorial use across platforms',
       },
       props: ['minimal — garment is the focus']
     },
@@ -3091,7 +3091,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'clean everyday urban styling — sunglasses pushed up on head or tucked into collar as sole accessory, natural fresh-faced skin with SPF only, hair in easy urban-life style that moves naturally while walking through the city',
-        balanced: 'simple coordinated urban accessories — quality sunglasses, crossbody bag, everyday watch, small earrings — fresh urban makeup with even skin and soft definition that looks natural in outdoor city light, hair in polished-but-effortless city style with natural movement suited to street photography',
+        balanced: 'quality sunglasses and crossbody bag, enhance existing accessories only — no new jewelry added — fresh urban makeup with even skin and soft definition that looks natural in outdoor city light, hair in polished-but-effortless city style with natural movement suited to street photography',
         intense: 'complete urban fashion look — designer sunglasses, quality crossbody bag, coordinated watch and jewelry, visible quality shoes, editorial street-style makeup with glowing skin and defined features that photograph well in golden-hour city light, professionally styled hair with volume and texture that captures beautifully against urban architecture and catches the breeze in street-level wind',
       },
       props: ['crossbody bag', 'sunglasses worn or on collar', 'phone in hand']
@@ -3145,8 +3145,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'window-portrait minimalism — no visible accessories, clean dewy skin catching the beautiful directional window light with minimal base only, hair falling naturally and interacting with the single-source light creating highlights and shadow in the strands',
-        balanced: 'simple elegant accessories — small earrings catching window light, delicate chain necklace, soft fresh makeup with natural radiant skin that responds beautifully to the directional window illumination, hair styled in natural waves or smooth fall that plays with the light-to-shadow transition across the face and body',
-        intense: 'refined portrait styling — quality earrings and necklace positioned to catch and reflect the directional window light creating small light-points on the shadow side, editorial makeup with refined skin that uses the window light to define cheekbones and jawline naturally, professionally styled hair arranged to interact dramatically with the split-light window illumination creating beautiful highlight-shadow interplay',
+        balanced: 'enhance existing accessories only — no new jewelry added, soft fresh makeup with natural radiant skin that responds beautifully to the directional window illumination, hair styled in natural waves or smooth fall that plays with the light-to-shadow transition across the face and body',
+        intense: 'refined portrait styling — coordinated accessories (max 2 items) positioned to catch and reflect the directional window light creating small light-points on the shadow side, editorial makeup with refined skin that uses the window light to define cheekbones and jawline naturally, professionally styled hair arranged to interact dramatically with the split-light window illumination creating beautiful highlight-shadow interplay',
       },
       props: ['sheer curtain', 'simple wooden chair', 'ceramic vase on sill']
     },
@@ -3199,8 +3199,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'clean seasonal-appropriate natural styling — season-matched scarf or hat as sole accessory, fresh natural skin with season-appropriate SPF or moisturizer, hair in easy natural style that responds to seasonal conditions — windblown in autumn, loose in spring, sun-lightened in summer',
-        balanced: 'simple coordinated seasonal accessories — autumn scarf with small earrings, spring floral tote with delicate bracelet, summer straw hat with layered necklaces — fresh seasonal makeup with warm autumn bronzer or spring-fresh dewy base or summer sun-kissed glow, hair styled seasonally with natural texture and movement suited to the outdoor environment',
-        intense: 'complete seasonal fashion look — full accessory coordination with season-themed pieces (autumn leather gloves and statement scarf, spring printed silk scarf and botanical jewelry, summer woven bag and shell earrings), editorial seasonal makeup with defined features and season-appropriate color palette, professionally styled hair that captures the seasonal narrative beautifully — rich autumn waves, fresh spring volume, effortless summer beach texture',
+        balanced: 'enhance existing accessories only — no new jewelry added — fresh seasonal makeup with warm autumn bronzer or spring-fresh dewy base or summer sun-kissed glow, hair styled seasonally with natural texture and movement suited to the outdoor environment',
+        intense: 'complete seasonal fashion look — coordinated accessories (max 2 items) with season-themed pieces (autumn leather gloves and statement scarf, spring printed silk scarf, summer woven bag), editorial seasonal makeup with defined features and season-appropriate color palette, professionally styled hair that captures the seasonal narrative beautifully — rich autumn waves, fresh spring volume, effortless summer beach texture',
       },
       props: ['autumn scarf', 'spring floral tote', 'summer straw hat', 'seasonal beverage in hand']
     },
@@ -3253,7 +3253,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'movement-appropriate minimalism — no accessories that could fly off or create unwanted motion artifacts, clean bare skin with matte base to handle perspiration from movement, hair secured but with deliberate free sections designed to create beautiful motion trails during spins and jumps',
-        balanced: 'simple secure accessories that move with the body — small fitted earrings, thin secure bracelet, nothing dangling or loose — fresh motion-proof makeup with mattified base that handles exertion, hair in dynamic movement-ready style with intentional flow sections styled for maximum fabric-and-hair motion synergy',
+        balanced: 'enhance existing accessories only — nothing dangling or loose — fresh motion-proof makeup with mattified base that handles exertion, hair in dynamic movement-ready style with intentional flow sections styled for maximum fabric-and-hair motion synergy',
         intense: 'movement-choreographed editorial styling — secure but visible jewelry creating light-trail effects during motion capture, fitted rings catching strobe light during hand movements, editorial movement-proof makeup with defined features visible through dynamic poses, hair professionally styled in sections designed for dramatic movement — some secured for face clarity, others flowing freely to create parallel fabric-and-hair motion patterns captured by high-speed strobe',
       },
       props: ['wind machine', 'flowing fabric panels', 'theatrical fan for controlled air direction']

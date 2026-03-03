@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 
 export const ModeBanner = () => {
-  const { enhancementMode, autoModeInfo, language } = useEnhancement();
+  const { enhancementMode, autoModeInfo, t } = useEnhancement();
 
   // v15.4: Only show banner for actual mode display, not just expertReasoning storage
   const hasAutoMode = autoModeInfo && autoModeInfo.chosenMode;
@@ -17,7 +17,7 @@ export const ModeBanner = () => {
     <Card className="p-4 bg-primary/5 border-primary/20">
       <div className="flex items-center gap-2 text-sm">
         <span className="font-semibold">
-          {language === 'fr' ? 'Mode appliqué' : 'Applied Mode'}:
+          {t('modeBanner.appliedMode')}:
         </span>
         {hasAutoMode ? (
           <div className="flex flex-col gap-1">

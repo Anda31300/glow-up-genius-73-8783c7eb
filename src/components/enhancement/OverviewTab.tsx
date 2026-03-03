@@ -11,7 +11,7 @@ import { useEnhancement } from "@/contexts/EnhancementContext";
 
 export const OverviewTab = memo(() => {
   const {
-    language, t, iterationCount, MAX_ITERATIONS, currentScore, originalScore,
+    t, iterationCount, MAX_ITERATIONS, currentScore, originalScore,
     originalImageUrl, selectedImage, enhancedImages, variantScores,
     enhancing, analyzing, scoresReady, canContinue, newVariantsHighlight,
     currentStrategies, currentIterationFocus, enhancementMode,
@@ -51,7 +51,7 @@ export const OverviewTab = memo(() => {
       {iterationCount > 0 && scoresReady && enhancedImages.length > 0 && (
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-center">
-            🎨 {enhancedImages.length} nouvelles variantes
+            🎨 {t('overview.newVariants').replace('{count}', String(enhancedImages.length))}
           </h4>
           <VariantCarousel
             variants={enhancedImages}
@@ -94,9 +94,7 @@ export const OverviewTab = memo(() => {
           {enhancedImages.length > 0 && !selectedImage && (
             <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
               <p className="text-sm text-yellow-800 dark:text-yellow-200 text-center">
-                {language === 'fr'
-                  ? '⚠️ Veuillez sélectionner une variante dans l\'onglet "🪄 4 Variantes" pour continuer'
-                  : '⚠️ Please select a variant in the "🪄 4 Variants" tab to continue'}
+                ⚠️ {t('overview.selectVariantWarning')}
               </p>
             </div>
           )}
@@ -106,9 +104,7 @@ export const OverviewTab = memo(() => {
             className="w-full gradient-hero text-white"
             title={
               enhancedImages.length > 0 && !selectedImage
-                ? (language === 'fr'
-                  ? 'Veuillez sélectionner une variante pour continuer'
-                  : 'Please select a variant to continue')
+                ? t('overview.selectVariantTitle')
                 : ''
             }
           >

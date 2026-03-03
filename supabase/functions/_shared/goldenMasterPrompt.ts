@@ -914,19 +914,19 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
 **🎭 STAGING AUTHORIZATION (Objects & Accessories - INTENSE):**
 - ALLOWED: Remove distracting/unwanted objects from scene (use staging_suggestions.remove)
 - ALLOWED: Add object IN HANDS + coherent action with that object
-- ALLOWED: Add accessories (jewelry, glasses, cap, hat, bandana, bag, watch, necklace)
-- LIMITS: Maximum 4 accessories + 1 object in hands per subject
-- Only add if contextually appropriate and you recommend it, NOT systematically
-- Write: "REMOVE [unwanted elements]. ADD [object] in hands with [action]. ADD accessories: [list]"
+- ALLOWED: Add up to 2 accessories (watch, glasses, cap, bag) if contextually appropriate
+- LIMITS: Maximum 2 new accessories per subject. NOT systematically — only if you strongly recommend it.
+- FORBIDDEN: Adding earrings, jewelry, necklaces, bracelets, or rings unless ALREADY VISIBLE in the source image
+- Write: "REMOVE [unwanted elements]. ADD [object] in hands with [action]. ADD accessories: [max 2 items]"
 `;
   } else if (mode === 'balanced' || mode === 'équilibré') {
     rules += `
 **🎭 STAGING RULES (Objects & Accessories - BALANCED):**
 - ALLOWED: Remove distracting objects if needed (use staging_suggestions.remove)
-- ALLOWED: Add 1 object in hands OR up to 2 accessories (NOT BOTH - choose one)
-- If accessory added → NO object added; If object added → NO accessory added
-- Only if context warrants it, not systematically
-- Write: "REMOVE [if needed]. ADD [1 object OR up to 2 accessories]"
+- ALLOWED: Enhance existing accessories only. Do NOT invent or add new accessories.
+- ALLOWED: Add 1 object in hands ONLY if strongly recommended by context
+- FORBIDDEN: Adding earrings, jewelry, necklaces, bracelets, rings, or watches unless ALREADY VISIBLE in the source image
+- Write: "REMOVE [if needed]. ENHANCE existing accessories. ADD [1 object in hands only if strongly recommended]"
 `;
   } else {
     rules += `
@@ -1320,7 +1320,7 @@ ${mode === 'intense' || mode === 'fort' ? `
 - ALLOWED: Transform garment completely (T-shirt → Blazer, Casual → Formal)
 - ALLOWED: Change colors to match context/derivative
 - ALLOWED: Adapt body silhouette to new garment physics
-- ALLOWED: Add accessories (watch, jewelry, bag) if contextual
+- ALLOWED: Add up to 2 accessories (watch, glasses, bag) if contextual — NO earrings, NO jewelry unless already present
 - ALLOWED: Editorial/runway backdrop and lighting
 - CONTEXT RULES:
   - If derivative = "LinkedIn/Professional": Transform to business attire
@@ -1331,10 +1331,11 @@ ${mode === 'intense' || mode === 'fort' ? `
 ✅ BALANCED - Style Enhancement:
 - ALLOWED: Upgrade style within SAME color family
 - ALLOWED: Improve fit appearance (tailored look)
-- ALLOWED: Add 1-2 subtle accessories
+- ALLOWED: Enhance EXISTING accessories only — do NOT add new ones
 - ALLOWED: Better fabric quality appearance
 - FORBIDDEN: Complete outfit change, major color change
-- Write: "Enhance style within same color palette. Improve tailored appearance. Subtle accessory addition. Professional fabric rendering."
+- FORBIDDEN: Adding new earrings, jewelry, necklaces, or accessories not already present
+- Write: "Enhance style within same color palette. Improve tailored appearance. Enhance existing accessories only. Professional fabric rendering."
 ` : `
 ✅ SUBTLE - Texture & Light Only:
 - ALLOWED: Fabric texture enhancement
