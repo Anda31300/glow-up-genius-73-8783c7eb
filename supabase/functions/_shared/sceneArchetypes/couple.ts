@@ -56,7 +56,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'current outfits as-worn with natural fit, no added accessories beyond existing, hair naturally styled, fresh clean skin, nails trimmed and groomed, simple and authentic date-night appearance',
         balanced: 'smart date-night attire — fitted shirt or elegant top with refined neckline, quality denim or tailored trousers, understated watch and simple pendant necklace, polished shoes, natural makeup with defined brows and subtle lip color, coordinated but not matching tones',
-        intense: 'elevated evening-out glamour — tailored blazer or cocktail dress with quality fabric drape visible, coordinated jewelry set in warm metals complementing candlelight, one subject with statement earrings and defined lash line, other with premium watch and pocket square, rich lip color and sculpted cheekbone highlight, polished leather accessories',
+        intense: 'elevated evening-out glamour — tailored blazer or cocktail dress with quality fabric drape visible, coordinated jewelry set in warm metals complementing candlelight, one subject with statement earrings and defined lash line, other with premium watch and pocket square, rich lip color and contour-highlighted cheekbone highlight, polished leather accessories',
       },
     },
     {
@@ -433,7 +433,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'relaxed garden wedding — simple elegant white dress or clean dark suit, fresh flower in lapel or hair, comfortable dancing shoes, minimal jewelry (wedding band, small earrings), natural garden-party makeup, hair loosely styled for outdoor movement',
         balanced: 'classic garden reception elegance — A-line or fitted gown with quality lace or chiffon detail, tailored suit with floral tie or pocket square, coordinated wedding jewelry (pearl set or diamond studs), polished leather shoes, refined bridal makeup with natural glow and soft pink lip, hair styled with fresh flower accent',
-        intense: 'full garden-wedding glamour — designer bridal gown with intricate beading or embroidery visible, premium tuxedo with satin lapel, coordinated luxury jewelry set (diamond drop earrings, tennis bracelet, matching cufflinks), champagne-colored heeled sandals, flawless bridal makeup with luminous base and statement lash, elaborate updo with fresh floral crown or jeweled headpiece',
+        intense: 'full garden-wedding glamour — designer bridal gown with intricate beading or embroidery visible, premium tuxedo with satin lapel, coordinated luxury jewelry set (diamond drop earrings, tennis bracelet, matching cufflinks), champagne-colored heeled sandals, refined bridal makeup with even-tone base and statement lash, elaborate updo with fresh floral crown or jeweled headpiece',
       },
     },
     {
@@ -592,7 +592,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'pre-ceremony preparation attire — robe or getting-ready outfit (button-down shirt, silk robe), hair freshly styled but still pinning in progress, makeup mid-application, bare feet on hotel carpet, ring box nearby, the in-between moment before full transformation',
         balanced: 'ceremony-ready reveal — complete wedding attire freshly put on (gown with all details, suit fully assembled), wedding jewelry in place, shoes on, hair and makeup complete and fresh, the perfected just-finished-getting-ready state before any celebration wear shows',
-        intense: 'full first-look perfection — bridal gown with every detail immaculate (train arranged, veil positioned, bustle not yet needed), groom in impeccable three-piece with fresh boutonniere, premium jewelry and accessories all in place, flawless fresh makeup and perfect hair before the day begins to weather it, this is the pinnacle moment of wedding presentation',
+        intense: 'full first-look perfection — bridal gown with every detail immaculate (train arranged, veil positioned, bustle not yet needed), groom in impeccable three-piece with fresh boutonniere, premium jewelry and accessories all in place, refined fresh makeup and perfect hair before the day begins to weather it, this is the pinnacle moment of wedding presentation',
       },
     },
     {
@@ -1672,7 +1672,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'showroom casual-smart — clean dark jeans and fitted shirt or blouse, clean leather shoes, simple watch, no overwhelming accessories that compete with the car, hair neatly styled, light natural grooming, the car is the star',
         balanced: 'automotive event polish — tailored blazer over quality tee for one subject, elegant shift dress for other, coordinated leather goods (belt, bag, shoes), quality watch matching car trim metal tone, refined jewelry that complements not competes with chrome, polished natural makeup with defined eye',
-        intense: 'showroom power couple — tailored dark suit or sleek cocktail dress with premium fabric catching spot lights alongside the car paint, coordinated luxury accessories (designer watch echoing dashboard aesthetic, statement jewelry in car-trim metals), quality leather shoes with visible craftsmanship, sophisticated makeup with sculpted contour and precise lip, the couple that looks like they belong on the showroom floor next to the car',
+        intense: 'showroom power couple — tailored dark suit or sleek cocktail dress with premium fabric catching spot lights alongside the car paint, coordinated luxury accessories (designer watch echoing dashboard aesthetic, statement jewelry in car-trim metals), quality leather shoes with visible craftsmanship, sophisticated makeup with contour makeup and precise lip, the couple that looks like they belong on the showroom floor next to the car',
       },
     },
     {
@@ -1831,7 +1831,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'smart concours casual — clean linen or oxford shirt, pressed chinos, polished loafers, simple quality watch, no tie, sunglasses, minimal and respectful of the event without overdressing, practical for walking on grass',
         balanced: 'classic concours elegance — summer suit in linen or light wool for one subject, elegant garden-party dress for other, polished leather shoes, period-appropriate watch echoing exhibited cars era, hat or fascinator as event accessory, refined natural makeup suited for outdoor light, coordinated metals and earth tones',
-        intense: 'full concours glamour — tailored bespoke suit or couture garden dress with visible quality construction, period-matched accessories (vintage-inspired sunglasses, heritage watch, elegant hat), premium leather goods, statement jewelry appropriate to event formality (pearl choker, classic gold cufflinks), sophisticated makeup with porcelain base and defined feature, the couple that belongs on the front of the concours program',
+        intense: 'full concours glamour — tailored bespoke suit or couture garden dress with visible quality construction, period-matched accessories (vintage-inspired sunglasses, heritage watch, elegant hat), premium leather goods, statement jewelry appropriate to event formality (pearl choker, classic gold cufflinks), sophisticated makeup with matte refined base and defined feature, the couple that belongs on the front of the concours program',
       },
     },
     {
@@ -1995,7 +1995,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'rooftop casual evening — clean fitted jeans and quality tee or blouse, comfortable stylish flats or clean sneakers, light jacket for evening chill, minimal jewelry, hair simply styled, light natural makeup, easy rooftop-party readiness',
         balanced: 'rooftop soiree polish — elegant midi dress or fitted dark jeans with silk top, quality heeled sandal or polished shoe, cocktail-appropriate jewelry (statement earrings, delicate bracelet), structured clutch, styled hair with evening intention, refined makeup with warm smokey eye and nude lip',
-        intense: 'rooftop event glamour — designer or statement cocktail attire (fitted jumpsuit, draped dress, sharp dark suit), eye-catching jewelry coordinated between subjects (matching metal tones, complementary statement pieces), quality heels and clutch, salon-styled hair, full evening makeup with sculpted contour and bold lip, the couple that the rooftop party photographs to promote',
+        intense: 'rooftop event glamour — designer or statement cocktail attire (fitted jumpsuit, draped dress, sharp dark suit), eye-catching jewelry coordinated between subjects (matching metal tones, complementary statement pieces), quality heels and clutch, salon-styled hair, full evening makeup with contour makeup and bold lip, the couple that the rooftop party photographs to promote',
       },
     },
     {
@@ -2288,7 +2288,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       colors: [
         'warm gold wheat, amber sunset sky gradient, soft peach skin tones glowing warm, complementary blue sky above, earth-toned path underfoot',
         'rich purple lavender against golden hour amber, sage green foliage, warm stone farmhouse cream, subjects skin tones warm and romantic',
-        'ocean teal and sunset coral gradient, wildflower yellows and whites, coastal grass green-gold, lighthouse weathered white, warm luminous skin',
+        'ocean teal and sunset coral gradient, wildflower yellows and whites, coastal grass green-gold, lighthouse weathered white, warm natural radiant skin',
       ],
       bokeh: [
         'sharp environment at f/7.1, individual wheat stalks textured, hill contours detailed, tree line silhouette defined against sky',
@@ -2318,7 +2318,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'natural engagement session attire — comfortable summer dress or casual button-down with fitted chinos, clean everyday shoes, ring as the only statement accessory, hair naturally styled by the wind, minimal or no makeup, authentic and unforced',
         balanced: 'coordinated engagement look — elegant midi dress or tailored linen separates for one subject, quality button-down with rolled sleeves and fitted trousers for the other, complementary earth tones, simple jewelry beyond the ring (thin bracelet, small studs), leather sandals or clean loafers, natural makeup with warm lip and defined brow, hair intentionally styled but soft',
-        intense: 'styled engagement session polish — flowing chiffon maxi dress or structured cocktail attire for one subject, tailored suit jacket with open-collar shirt for the other, coordinated warm metals in accessories complementing the ring, quality leather shoes, professional makeup with sun-kissed highlight and sculpted cheekbone, styled hair with intentional movement, the couple that makes the field their personal editorial set',
+        intense: 'styled engagement session polish — flowing chiffon maxi dress or structured cocktail attire for one subject, tailored suit jacket with open-collar shirt for the other, coordinated warm metals in accessories complementing the ring, quality leather shoes, professional makeup with sun-kissed highlight and contour-highlighted cheekbone, styled hair with intentional movement, the couple that makes the field their personal editorial set',
       },
     },
     {
@@ -2371,7 +2371,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'rooftop sunset casual — comfortable but intentional outfits for the occasion, clean jeans and a nice top or casual dress, flat shoes suitable for rooftop surface, ring as the centerpiece accessory, hair naturally styled, minimal makeup suited to golden light',
         balanced: 'elevated rooftop engagement — tailored midi dress or smart separates for one subject, fitted blazer with quality shirt for the other, coordinated warm-toned accessories, heeled ankle boots or quality leather shoes, defined natural makeup with warm highlight, styled hair with movement, thin coordinated watch or bracelet',
-        intense: 'rooftop editorial glamour — statement dress with movement (wrap or A-line catching breeze) or sharp tailored suit for the occasion, premium coordinated jewelry in warm metals beyond the ring, quality heels and leather accessories, professional sunset-ready makeup with sculpted glow and defined lip, styled hair holding shape against rooftop wind, the couple that owns the skyline',
+        intense: 'rooftop editorial glamour — statement dress with movement (wrap or A-line catching breeze) or sharp tailored suit for the occasion, premium coordinated jewelry in warm metals beyond the ring, quality heels and leather accessories, professional sunset-ready makeup with radiant glow and defined lip, styled hair holding shape against rooftop wind, the couple that owns the skyline',
       },
     },
     {
@@ -2424,7 +2424,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'garden visit natural — comfortable flowing dress or casual linen pants with light blouse, clean flat shoes suitable for gravel paths, ring as sole statement, hair naturally falling, fresh face or minimal makeup, authentic garden-walk appearance',
         balanced: 'garden engagement refined — midi tea dress or tailored linen suit in soft garden tones (sage, blush, cream), quality leather flats or low heels, delicate jewelry complementing the ring (thin chain, small studs), naturally styled hair with soft curl, warm natural makeup with rose-toned lip, coordinated but not matching',
-        intense: 'garden editorial elegance — flowing formal dress with botanical print or structured silk separates in garden-complementary palette, premium strappy heels or detailed leather shoes, curated jewelry set in warm metals (pendant, bracelet, drop earrings beyond the ring), professional makeup with sculpted cheekbone and defined lip, hair styled with intentional romantic texture, the couple worthy of the garden\'s grandeur',
+        intense: 'garden editorial elegance — flowing formal dress with botanical print or structured silk separates in garden-complementary palette, premium strappy heels or detailed leather shoes, curated jewelry set in warm metals (pendant, bracelet, drop earrings beyond the ring), professional makeup with contour-highlighted cheekbone and defined lip, hair styled with intentional romantic texture, the couple worthy of the garden\'s grandeur',
       },
     },
     {
@@ -2477,7 +2477,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'cafe morning casual — comfortable sweater or clean tee, well-fitted jeans, hair pulled back or naturally falling, ring as sole accessory statement, fresh-faced with coffee-date simplicity, flat comfortable shoes, authentic just-got-engaged morning glow',
         balanced: 'cafe announcement-ready — quality knit top or silk blouse, tailored trousers or structured skirt, coordinated simple jewelry highlighting the ring (thin chain, small studs), clean leather shoes or elegant flats, naturally polished makeup with warm lip, styled hair, the couple who dressed knowing today would be special',
-        intense: 'elegant cafe celebration — premium fabric dress or sharp blazer with quality shirt, coordinated metals in jewelry (watch, bracelet, earrings all complementing ring metal), quality heeled boots or detailed flats, professional makeup with defined eye and sculpted glow, styled hair with salon finish, champagne-worthy presentation, the couple whose announcement photo needs zero filters',
+        intense: 'elegant cafe celebration — premium fabric dress or sharp blazer with quality shirt, coordinated metals in jewelry (watch, bracelet, earrings all complementing ring metal), quality heeled boots or detailed flats, professional makeup with defined eye and radiant glow, styled hair with salon finish, champagne-worthy presentation, the couple whose announcement photo needs zero filters',
       },
     },
     {
@@ -2641,7 +2641,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'social content casual — coordinated but not matching casual outfits (same color family, different pieces), clean sneakers, simple matching accessories like sunglasses, natural hair, minimal or no makeup, authentic couple-walk look',
         balanced: 'couple goals coordinated — complementary earth-toned or matching-palette outfits (one in olive tee, other in sage linen), quality sneakers or sandals, matching sunglasses style, simple coordinated jewelry (matching bracelets or chains), natural effortless makeup with tinted SPF and groomed brows, styled-but-easy hair',
-        intense: 'influencer-grade coordination — designer-adjacent matching aesthetic (tonal dressing in coordinated neutrals or bold matching prints), premium sneakers or statement shoes, matching luxury accessories (belt brand, watch style, sunglasses frame), professional no-makeup makeup with flawless base and defined features, salon-finished hair, the couple whose grid is a curated gallery',
+        intense: 'influencer-grade coordination — designer-adjacent matching aesthetic (tonal dressing in coordinated neutrals or bold matching prints), premium sneakers or statement shoes, matching luxury accessories (belt brand, watch style, sunglasses frame), professional no-makeup makeup with refined even-tone base and defined features, salon-finished hair, the couple whose grid is a curated gallery',
       },
     },
     {
@@ -2694,7 +2694,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'weekend kitchen casual — comfortable loungewear or old tee and sweatpants, barefoot on kitchen floor, hair in messy bun or naturally falling, zero makeup, matching mugs as the aesthetic element, real Saturday morning energy',
         balanced: 'kitchen-content styled — coordinated matching aprons over casual-nice outfits, matching slippers or barefoot, hair simply styled back for cooking, natural dewy makeup, coordinated kitchen accessories visible (matching mugs, linen towels), the couple whose cooking content looks effortless',
-        intense: 'lifestyle-brand kitchen — premium matching loungewear set in coordinated neutral tones, high-end kitchen tools as accessories (Le Creuset, marble board, copper utensils), coordinated minimalist jewelry safe for cooking, flawless no-makeup makeup, salon-quality ponytails or styled-back hair, the couple whose kitchen IS the content studio',
+        intense: 'lifestyle-brand kitchen — premium matching loungewear set in coordinated neutral tones, high-end kitchen tools as accessories (Le Creuset, marble board, copper utensils), coordinated minimalist jewelry safe for cooking, refined no-makeup makeup, salon-quality ponytails or styled-back hair, the couple whose kitchen IS the content studio',
       },
     },
     {
@@ -2747,7 +2747,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'pool casual — clean swimwear in simple solid colors, basic sunglasses, hair naturally wet or air-dried, zero makeup, simple towel wrap, matching drinks as coordinating element, real vacation poolside look',
         balanced: 'poolside coordinated — complementary swimwear in matching color family (one in solid, other in matching-toned pattern), matching quality sunglasses, hair styled back (slick or braided), waterproof minimal makeup (tinted SPF, waterproof mascara), coordinated pool accessories (matching towels, similar drink style), simple body chain or anklet',
-        intense: 'resort influencer — designer swimwear in coordinated prints or matching brand, premium sunglasses, styled pool hair (wet-look or braided), waterproof flawless makeup (sculpted base, defined brow, glossy lip), coordinated resort accessories (woven hat, designer slide sandals, statement pool float), luxury pool bag, the couple whose poolside is a photoshoot',
+        intense: 'resort influencer — designer swimwear in coordinated prints or matching brand, premium sunglasses, styled pool hair (wet-look or braided), waterproof refined makeup (even-tone base, defined brow, glossy lip), coordinated resort accessories (woven hat, designer slide sandals, statement pool float), luxury pool bag, the couple whose poolside is a photoshoot',
       },
     },
     {
@@ -2800,7 +2800,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'balcony evening casual — comfortable casual outfit suited to warm evening (simple tee and shorts, or sundress), barefoot or sandals, wine glass as main accessory, hair naturally worn, zero added styling, real at-home golden hour',
         balanced: 'sunset-ready casual — quality casual-nice outfit in warm tones matching the hour (linen shirt, cotton dress, quality knit), simple jewelry catching golden light (thin chain, small hoops), leather sandals, natural sun-kissed makeup with warm tinted lip, hair loosely styled, coordinated but effortless sunset aesthetic',
-        intense: 'golden-hour editorial — coordinated designer casual (matching tonal linen sets or premium silk separates), statement gold jewelry catching every ray (layered chains, cuff bracelet, drop earrings), premium sandals or mules, professional warm-weather makeup with sculpted glow and defined features, intentionally tousled hair with movement, the couple whose balcony content gets six-figure engagement',
+        intense: 'golden-hour editorial — coordinated designer casual (matching tonal linen sets or premium silk separates), statement gold jewelry catching every ray (layered chains, cuff bracelet, drop earrings), premium sandals or mules, professional warm-weather makeup with radiant glow and defined features, intentionally tousled hair with movement, the couple whose balcony content gets six-figure engagement',
       },
     },
     {
@@ -3039,7 +3039,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       colors: [
         'yoga studio zen — bamboo golden-warm, white/cream walls, garden green through windows, orchid soft pink or white, cushion earth tones, neutral yoga wear, warm natural skin in soft light, peaceful minimal palette',
-        'rooftop golden hour — city skyline warm gray-to-orange, wooden deck honey, palm frond green, water feature stone gray, golden sky gradient, warm luminous skin in backlight, yoga wear in natural soft tones',
+        'rooftop golden hour — city skyline warm gray-to-orange, wooden deck honey, palm frond green, water feature stone gray, golden sky gradient, warm natural radiant skin in backlight, yoga wear in natural soft tones',
         'beach sunrise — sand warm tan, water turquoise-to-golden reflection, sky gradient pink-gold-blue, driftwood gray, sea glass pale aqua, natural yoga wear in sand and sage tones, sun-warm skin against cool ocean',
       ],
       bokeh: [
@@ -3286,7 +3286,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'gallery-visit refined — quality smart-casual that respects the museum setting, clean dark trousers and quality knit for one subject, structured dress or tailored separates for the other, minimal jewelry, quality flat shoes, naturally styled hair, light defined makeup, let the art and architecture provide the editorial context',
-        balanced: 'editorial museum couple — coordinated fashion-forward outfits creating visual narrative (monochromatic palette or strategic color blocking), quality tailored pieces with visible fabric drape, statement shoes, curated minimal jewelry creating geometric accents, professionally styled hair, defined editorial makeup (sculpted cheekbone, precise lip), the couple styled for the museum as set',
+        balanced: 'editorial museum couple — coordinated fashion-forward outfits creating visual narrative (monochromatic palette or strategic color blocking), quality tailored pieces with visible fabric drape, statement shoes, curated minimal jewelry creating geometric accents, professionally styled hair, defined editorial makeup (contour-highlighted cheekbone, precise lip), the couple styled for the museum as set',
         intense: 'high-fashion museum editorial — designer-level coordinated wardrobe creating a deliberate visual composition (shared color story, contrasting silhouettes), premium fabric quality visible in every fold, statement fashion jewelry as sculptural accessories, premium footwear, editorial-precision makeup with bold defined features, salon-finished hair styled for movement and form, the couple whose museum presence becomes the art',
       },
     },
@@ -3392,7 +3392,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'staircase appropriate — clean quality basics that respect the architectural setting, dark tailored trousers and quality top for one, structured dress or elegant separates for the other, quality shoes for stairs, minimal jewelry, naturally styled hair, defined makeup, letting architecture provide the editorial grandeur',
-        balanced: 'editorial staircase coordination — fashion-forward tailored looks creating visual harmony with architectural style (classical clothing for classical stairs, modern for brutalist, period for deco), coordinated accessories creating dialogue with setting materials (gold jewelry with gilt, silver with steel), professionally styled hair, editorial makeup with sculpted features',
+        balanced: 'editorial staircase coordination — fashion-forward tailored looks creating visual harmony with architectural style (classical clothing for classical stairs, modern for brutalist, period for deco), coordinated accessories creating dialogue with setting materials (gold jewelry with gilt, silver with steel), professionally styled hair, editorial makeup with contour-highlighted features',
         intense: 'haute editorial descent — designer-level garments in deliberate architectural dialogue (flowing gown on grand staircase, deconstructed tailoring in brutalist concrete, vintage-inspired couture in deco setting), statement accessories that belong in the architectural era, precision editorial makeup, salon-finished hair styled for movement on stairs, the couple whose staircase editorial defines the season',
       },
     },
@@ -3445,7 +3445,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'desert-appropriate editorial — quality natural-fiber clothing in desert-harmonious tones (sand, cream, terracotta), practical desert footwear, sun protection integrated into outfit (hat, long sleeves), minimal jewelry, hair adapted to wind, light sun-protective makeup, dressed for the desert not against it',
-        balanced: 'desert editorial coordination — fashion-forward desert palette (flowing sand-toned separates, structured cream pieces, terracotta accents), coordinated statement accessories (geometric jewelry echoing dune lines), quality desert boots or structured sandals, professional makeup adapted to heat (matte, sculpted, heat-resistant), styled hair managing wind as design element',
+        balanced: 'desert editorial coordination — fashion-forward desert palette (flowing sand-toned separates, structured cream pieces, terracotta accents), coordinated statement accessories (geometric jewelry echoing dune lines), quality desert boots or structured sandals, professional makeup adapted to heat (matte, contour-highlighted, heat-resistant), styled hair managing wind as design element',
         intense: 'haute desert editorial — designer garments creating deliberate visual dialogue with landscape (flowing editorial pieces catching wind on dune ridge, architectural fashion against geological architecture, minimal graphic fashion on minimal playa), statement jewelry as sculptural accessory, editorial-precision makeup, professionally styled hair designed for desert wind, the couple whose desert editorial is campaign-level',
       },
     },

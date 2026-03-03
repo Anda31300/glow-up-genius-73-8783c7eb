@@ -399,7 +399,7 @@ export const PETS_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       pose: [
         'sitting in profile against sunset with head turned slightly toward camera — classic golden silhouette',
-        'standing at attention in golden field with backlit fur halo creating angelic rim light',
+        'standing at attention in golden field with backlit fur halo creating warm backlit rim light',
         'lying in golden grass with head raised — relaxed in warm evening light with luminous fur',
       ],
       action: [
@@ -1275,22 +1275,22 @@ export const PETS_ARCHETYPES: Record<string, SceneArchetype[]> = {
       name: 'The Angelic Halo',
       background: [
         'soft ethereal white and warm-cream studio backdrop with gentle graduated warmth suggesting transcendent peaceful space',
-        'sunlit garden scene slightly overexposed with gentle warm haze creating heavenly dreamlike outdoor setting',
+        'sunlit garden scene slightly overexposed with gentle warm haze creating bright serene dreamlike outdoor setting',
         'warm cloud-soft pale environment with gentle golden light diffusing through — beyond-worldly peaceful atmosphere',
       ],
       lighting: [
-        'strong soft backlight at 1 stop over key from directly behind creating glowing angelic rim light around entire fur silhouette with broad frontal fill',
+        'strong soft backlight at 1 stop over key from directly behind creating glowing warm backlit rim light around entire fur silhouette with broad frontal fill',
         'halo rim lighting with warm golden edge glow encircling the pet from behind paired with soft wrap-around fill from both sides',
-        'diffused overhead celestial-quality illumination with warm backlight creating translucent fur edges and luminous angelic quality at 5200K',
+        'diffused overhead celestial-quality illumination with warm backlight creating translucent fur edges and luminous bright quality at 5200K',
       ],
       shadows: [
         'nearly shadowless from strong fill — only the softest warm contact shadow beneath suggesting the pet rests in pure light',
         'minimal warm shadow absorbed by bright overall illumination — ethereal floating quality from high fill ratio',
-        'ultra-gentle warm-toned ground shadow barely visible — angelic bright atmosphere with shadows lifted to near-invisible',
+        'ultra-gentle warm-toned ground shadow barely visible — serene bright atmosphere with shadows lifted to near-invisible',
       ],
       colors: [
         'pale warm celestial palette — soft gold, cream, warm white with coat glowing in warm translucent backlight',
-        'lifted shadows and reduced contrast creating dreamy faded warm tone — angelic desaturated warmth throughout',
+        'lifted shadows and reduced contrast creating dreamy faded warm tone — serene desaturated warmth throughout',
         'soft prismatic quality — very subtle warm spectrum hints in light with coat in faithful warm rendition against ethereal background',
       ],
       bokeh: [
@@ -1305,17 +1305,17 @@ export const PETS_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       pose: [
         'sitting with gentle upright posture and head slightly elevated — dignified and transcendent with backlit fur creating full-body halo',
-        'lying with head raised and tilted slightly — peaceful alert presence within angelic rim-lit atmosphere',
+        'lying with head raised and tilted slightly — peaceful alert presence within warm rim-lit atmosphere',
         'profile pose with backlight creating complete luminous outline of face, ears, and body — classical tribute silhouette',
       ],
       action: [
-        'still and peaceful with only eyes conveying gentle presence — angelic stillness with warm glowing edges',
+        'still and peaceful with only eyes conveying gentle presence — peaceful stillness with warm glowing edges',
         'subtle ear movement catching golden backlight — tiny sign of life and character within transcendent peaceful moment',
         'looking toward light source with peaceful serene expression — drawn gently toward warmth and peace',
       ],
       retouching: [
         'all aging features preserved with reverence — gray muzzle, cloudy eyes, thin coat areas are sacred evidence of life lived, catchlights enhanced warmly',
-        'angelic rim light enhanced slightly for ethereal glow, coat texture 100 percent preserved, warm painterly grade applied overall',
+        'warm backlit rim light enhanced slightly for ethereal glow, coat texture 100 percent preserved, warm painterly grade applied overall',
         'gentle light leaks or soft atmospheric warmth may be added for dreamlike quality — fur never smoothed, all character marks preserved with dignity',
       ],
     },
@@ -1425,7 +1425,7 @@ export const PETS_ARCHETYPES: Record<string, SceneArchetype[]> = {
       lighting: [
         'soft classical portrait lighting with large diffused source at 40 degrees and warm fill at 1.5:1 ratio — gentle sculpting in warm monochrome',
         'broad window-style light creating soft tonal transition across face and body in warm monochrome illumination',
-        'gentle backlight with frontal fill creating luminous fur edge in warm monochrome — angelic quality in desaturated warmth',
+        'gentle backlight with frontal fill creating luminous fur edge in warm monochrome — serene quality in desaturated warmth',
       ],
       shadows: [
         'soft warm shadow providing gentle depth in monochrome — shadow tones warm brown rather than cold black',

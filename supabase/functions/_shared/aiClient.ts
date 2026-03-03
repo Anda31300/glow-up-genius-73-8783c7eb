@@ -1695,6 +1695,20 @@ export async function callNanoBananaImageGeneration(
         );
         console.log(`[aiClient] 🛡️ Biometric Identity Shield (Anti-Morphing) added for ${category} category`);
 
+        // v15.9 BIOMETRIC GOD: Anti-styling-parasite negative prompts
+        negativePromptParts.push(
+          // Anti-skin-smoothing (counters "flawless/porcelain/glass-skin" parasites)
+          "smoothed skin texture", "removed pores", "plastic complexion",
+          "dermabrasion effect", "beauty filter", "skin smoothing filter",
+          "erased skin texture", "poreless skin", "perfect complexion",
+          // Anti-bone-reshaping (counters "sculpted/contoured" parasites)
+          "reshaped jawline", "refined bone structure", "narrowed nose bridge",
+          "face slimming filter", "chin reshaping", "forehead reshaping",
+          // Anti-age-alteration (counters parasites that de-age)
+          "baby face effect", "age regression", "juvenilized features"
+        );
+        console.log(`[aiClient] v15.9 BIOMETRIC GOD: Anti-parasite negative prompts added (18 terms)`);
+
         // 🎬 v6.6.1 ANTI-HALLUCINATION SHIELD (fixes Light Behavior vocabulary bugs)
         // Prevents AI from interpreting poetic vocabulary as visual elements
         negativePromptParts.push(
@@ -2335,6 +2349,11 @@ export async function callRealEsrganUpscale(
   const faceEnhance = options?.faceEnhance ?? true;
   const MAX_RETRIES = 2;
   let retryCount = 0;
+
+  // v15.9 GFPGAN monitoring — track faceEnhance usage for identity_preservation impact analysis
+  if (faceEnhance) {
+    console.log(`[aiClient] ⚠️ GFPGAN ACTIVE — face_enhance=true. Monitor identity_preservation scores for regression. GFPGAN helps deblur but may alter facial geometry.`);
+  }
 
   while (retryCount <= MAX_RETRIES) {
     console.log(`[aiClient] 🔬 Real-ESRGAN Upscale: scale=${scale}x, faceEnhance=${faceEnhance} (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);

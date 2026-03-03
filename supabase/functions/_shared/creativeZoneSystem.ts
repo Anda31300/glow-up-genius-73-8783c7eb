@@ -2845,8 +2845,16 @@ function _pickFromArchetype(
   const expression = pick(archetype.expression) || undefined;
   const pose = pick(archetype.pose) || undefined;
   const action = pick(archetype.action) || undefined;
-  const retouching = pick(archetype.retouching) || undefined;
+  let retouching = pick(archetype.retouching) || undefined;
   const props = archetype.props ? pick(archetype.props) : undefined;
+
+  // v15.9 BIOMETRIC GUARD: Append forensic identity clause to retouching for human categories
+  const catUpperForBio = (cat || '').toUpperCase();
+  const isHumanCatForBio = ['SELFIE', 'PORTRAIT', 'COUPLE', 'GROUP', 'FASHION', 'HEADSHOT', 'BEAUTY']
+    .some(h => catUpperForBio.includes(h));
+  if (retouching && isHumanCatForBio) {
+    retouching = retouching + '. FORENSIC MANDATE: Preserve all pores, fine lines, moles, freckles, and natural skin texture as biometric evidence. Makeup terms describe pigment application only, never texture removal or bone reshaping.';
+  }
 
   // v11.1: Pick styling based on intensity (outfit + accessories + beauty coherent with scene)
   const styling = archetype.styling
@@ -2958,7 +2966,7 @@ export function generate4DistinctAtmospheres(
  * Construit la directive de prompt pour une atmosphère générée
  * v11.0: scopeLocks gates expression/pose/action to avoid contradicting LOCKED directives
  */
-export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere, scopeLocks?: ScopeLocks): string {
+export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere, scopeLocks?: ScopeLocks, category?: string): string {
   // v8.0.18: Removed COLOR PALETTE line to avoid duplication with colorDirective
   // The rich palette from derivativeColorPalettes.ts (with HEX values, color theory,
   // skin tone adaptation) is now the single source of truth for colors.
@@ -2997,6 +3005,13 @@ export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere, scopeLock
   // v11.1: Styling directive (outfit + accessories + beauty) from archetype
   if (atmosphere.styling) {
     parts.push(`STYLING DIRECTIVE: ${atmosphere.styling}`);
+    // v15.9 BIOMETRIC GUARD: Clarify styling interpretation for human categories
+    const catUpperForStyle = (category || '').toUpperCase();
+    const isHumanCatForStyle = ['SELFIE', 'PORTRAIT', 'COUPLE', 'GROUP', 'FASHION', 'HEADSHOT', 'BEAUTY']
+      .some(h => catUpperForStyle.includes(h));
+    if (isHumanCatForStyle) {
+      parts.push('STYLING FORENSIC NOTE: All makeup terms above (luminous base, contoured cheeks, sculpted cheekbones, flawless base) describe COSMETIC PRODUCT APPLICATION on the epidermal surface. The forensic skin substrate — pores, texture, imperfections, skeletal geometry — remains completely untouched and fully visible through the cosmetic layer.');
+    }
   }
 
   // v10.0: Inject scene directive for non-portrait categories
@@ -3726,7 +3741,7 @@ export function buildCreativeZoneDirective(
     subCategory,
     intensity
   );
-  const atmospherePrompt = buildAtmospherePrompt(atmosphere, scopeLocks);
+  const atmospherePrompt = buildAtmospherePrompt(atmosphere, scopeLocks, category);
 
   // 🔬 v7.10.2: Signature for DEBUG ONLY (not in prompt)
   console.log(`[CreativeZone] 🎲 Atmosphere signature: ${atmosphere.combinationSignature}`);

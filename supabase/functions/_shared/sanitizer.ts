@@ -197,6 +197,53 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
+  // STEP 2.7d: IDENTITY PARASITE NEUTRALIZER - v15.9 BIOMETRIC GOD
+  // ========================================
+  // Replace terms that instruct AI to modify facial geometry or remove skin texture.
+  // CONDITIONAL (Ajustement 3): Only activate if prompt contains human-subject
+  // context keywords. This prevents damaging legitimate uses in product/architecture
+  // descriptions (e.g., "flawless marble surface" stays untouched).
+  const humanContextKeywords = /\b(skin|makeup|base|face|complexion|beauty|cheek|lip|brow|eye|lash|contour|foundation|concealer|blush|highlight)\b/i;
+  const hasHumanContext = humanContextKeywords.test(sanitized);
+
+  if (hasHumanContext) {
+    const identityParasiteReplacements: Array<[RegExp, string]> = [
+      // CRITICAL: Skin texture destruction terms (longest patterns first to avoid partial matches)
+      [/\bflawless luminous base\b/gi, 'refined even-tone base'],
+      [/\bflawless luminous skin\b/gi, 'refined luminous makeup on natural skin'],
+      [/\bluminous porcelain skin\b/gi, 'refined luminous makeup on natural skin'],
+      [/\bflawless luminous\b/gi, 'refined even-tone'],
+      [/\bluminous porcelain\b/gi, 'refined luminous makeup'],
+      [/\bmatte porcelain base\b/gi, 'matte refined base'],
+      [/\bflawless skin\b/gi, 'clear even-toned skin'],
+      [/\bflawless base\b/gi, 'refined even-tone base'],
+      [/\bporcelain skin\b/gi, 'clear refined complexion'],
+      [/\bporcelain base\b/gi, 'matte refined base'],
+      // CRITICAL: Bone structure alteration terms (in makeup context)
+      [/\bsculpted cheekbones\b/gi, 'contour-highlighted cheekbones'],
+      [/\bsculpted contour\b/gi, 'contour makeup'],
+      [/\bsculpted cheeks\b/gi, 'contour-highlighted cheeks'],
+      [/\bcontoured cheeks\b/gi, 'contour-highlighted cheeks'],
+      [/\bcontoured cheekbone\b/gi, 'contour-highlighted cheekbone'],
+      // MODERATE: Over-smoothing trigger terms
+      [/\bSkin smoothed\b/g, 'Skin refined'],
+      [/\bglass-skin base\b/gi, 'hydrated dewy-finish base'],
+    ];
+
+    let parasiteCount = 0;
+    for (const [pattern, replacement] of identityParasiteReplacements) {
+      const before = sanitized;
+      sanitized = sanitized.replace(pattern, replacement);
+      if (sanitized !== before) parasiteCount++;
+    }
+    if (parasiteCount > 0) {
+      console.log(`[Sanitizer] v15.9 IDENTITY PARASITE NEUTRALIZER: ${parasiteCount} parasites neutralized (human context detected)`);
+    }
+  } else {
+    console.log(`[Sanitizer] v15.9 IDENTITY PARASITE NEUTRALIZER: SKIPPED (no human context keywords detected)`);
+  }
+
+  // ========================================
   // STEP 2.8: REMOVED - v6.7.0
   // ========================================
   // Previous version stripped technical enhancement lines, destroying Zone System.

@@ -396,8 +396,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'high-end: skin glow via luminosity masking, subtle dodge-and-burn on cheekbones and collar, zero plastic-skin effect'
       ],
       styling: {
-        subtle: 'editorial minimalism — one architectural gold ear cuff as sole accessory, skin-focused makeup with luminous base and filled brows, hair swept back clean from face to let bone structure and garment compete for attention against the grand marble setting',
-        balanced: 'one statement designer cuff bracelet catching chandelier light, sculpted editorial makeup with strong contoured cheekbone and graphic cat-eye liner, hair in architectural updo exposing neck and earlobes to complement the palatial setting',
+        subtle: 'editorial minimalism — one architectural gold ear cuff as sole accessory, skin-focused makeup with even-tone base and filled brows, hair swept back clean from face to let bone structure and garment compete for attention against the grand marble setting',
+        balanced: 'one statement designer cuff bracelet catching chandelier light, sculpted editorial makeup with strong contour-highlighted cheekbone and graphic cat-eye liner, hair in architectural updo exposing neck and earlobes to complement the palatial setting',
         intense: 'full Vogue-cover editorial styling — dramatic chandelier-style drop earrings echoing the architectural grandeur, bold sculptural necklace framing the collarbone, high-fashion makeup with sharp contoured cheeks and deep berry lip, avant-garde swept hair with volume and architectural lines mirroring the columns and staircase',
       },
       props: ['couture gown train', 'architectural column', 'silk scarf']
@@ -1386,9 +1386,9 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'environment: maintain heritage patina — aged gilt, softened velvet, burnished brass — old luxury is not new and shiny'
       ],
       styling: {
-        subtle: 'quiet luxury — one quality gold or platinum accent piece visible, perhaps a family signet ring or heirloom stud earring, refined skin-first makeup with luminous base and groomed natural brows suggesting well-maintained beauty, hair in classic elegant style — low chignon or smooth waves — nothing ostentatious, understated old-money restraint',
-        balanced: 'luxury timepiece catching chandelier light, refined designer earrings in gold with small gemstone, silk foulard knotted at neck, elegant polished makeup with sculpted skin and defined eyes suited to the grand salon setting, hair in salon-refined style — swept back or in elegant low twist revealing earrings and neckline',
-        intense: 'full heritage-luxury presentation — premium designer watch, gold or diamond drop earrings catching crystal chandelier sparkle, statement cocktail ring, silk scarf styled with precision, fine chain bracelet — flawless editorial makeup with luminous porcelain skin, sculpted cheekbones, and defined eye with subtle champagne shimmer, salon-sculpted hair in heritage-appropriate grand style with volume and architectural placement befitting the Louis XV gilded setting',
+        subtle: 'quiet luxury — one quality gold or platinum accent piece visible, perhaps a family signet ring or heirloom stud earring, refined skin-first makeup with even-tone base and groomed natural brows suggesting well-maintained beauty, hair in classic elegant style — low chignon or smooth waves — nothing ostentatious, understated old-money restraint',
+        balanced: 'luxury timepiece catching chandelier light, refined designer earrings in gold with small gemstone, silk foulard knotted at neck, elegant polished makeup with refined skin and defined eyes suited to the grand salon setting, hair in salon-refined style — swept back or in elegant low twist revealing earrings and neckline',
+        intense: 'full heritage-luxury presentation — premium designer watch, gold or diamond drop earrings catching crystal chandelier sparkle, statement cocktail ring, silk scarf styled with precision, fine chain bracelet — refined editorial makeup with refined luminous makeup on natural skin, contour-highlighted cheekbones, and defined eye with subtle champagne shimmer, salon-sculpted hair in heritage-appropriate grand style with volume and architectural placement befitting the Louis XV gilded setting',
       },
       props: ['crystal champagne flute', 'silk foulard', 'leather-bound book', 'cashmere throw']
     },
@@ -1496,7 +1496,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'couture-fitting minimalism — no jewelry that could interfere with pinning and fitting process, clean refined skin with atelier-standard north-light-friendly natural makeup, hair pinned back and out of the way for accurate neckline and shoulder assessment on the fitting platform',
         balanced: 'simple quality stud earrings that define ear position for neckline assessment, one fine bracelet on wrist, refined understated makeup with perfect even skin under neutral atelier north-light, hair in sleek controlled style — low bun or smooth ponytail — allowing the couture garment to be the undisputed center of attention during the fitting',
-        intense: 'full couture-client presentation — heirloom quality earrings selected to pair with the garment being fitted, fine gold chain at wrist, one statement ring, refined luxury-client makeup with flawless luminous skin and subtle definition under atelier skylight, hair in elegant salon-styled updo revealing the full architecture of the couture garment from neckline to shoulder to back — the client dressed to match the prestige of the atelier craftsmanship surrounding her',
+        intense: 'full couture-client presentation — heirloom quality earrings selected to pair with the garment being fitted, fine gold chain at wrist, one statement ring, refined luxury-client makeup with refined luminous makeup on natural skin and subtle definition under atelier skylight, hair in elegant salon-styled updo revealing the full architecture of the couture garment from neckline to shoulder to back — the client dressed to match the prestige of the atelier craftsmanship surrounding her',
       },
       props: ['dressmaker shears', 'pin cushion', 'tailor chalk', 'fabric bolt', 'fitting-room triple mirror']
     },
@@ -1548,9 +1548,9 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'maintain authentic event atmosphere: flash hotspot on forehead acceptable, it signals real event photography not studio recreation'
       ],
       styling: {
-        subtle: 'understated gala elegance — one quality piece of fine jewelry, minimal evening clutch, refined formal makeup with flawless skin and soft smoky eye adapted for flash photography, hair in classic sleek updo or controlled smooth waves appropriate for black-tie dress code',
-        balanced: 'luxury gala accessories — statement necklace or impressive earrings catching flash and venue light, silk evening gloves, quality evening clutch, refined gala makeup with luminous skin and defined eyes that photograph beautifully under event-flash and warm venue light, hair in elegant salon-styled evening style — sculptural updo or Hollywood waves — commanding the red carpet',
-        intense: 'full black-tie luxury presentation — diamond or fine-gem statement earrings and necklace set catching every flash bulb, silk evening gloves to elbow, jeweled evening clutch, visible designer evening shoes, flawless red-carpet makeup with sculpted contour, dramatic defined eye, and perfectly lined bold lip in evening-appropriate deep tone, salon-sculpted statement hair with architectural volume and precision placement befitting a grand hotel gala or opera premiere entrance',
+        subtle: 'understated gala elegance — one quality piece of fine jewelry, minimal evening clutch, refined formal makeup with clear even-toned skin and soft smoky eye adapted for flash photography, hair in classic sleek updo or controlled smooth waves appropriate for black-tie dress code',
+        balanced: 'luxury gala accessories — statement necklace or impressive earrings catching flash and venue light, silk evening gloves, quality evening clutch, refined gala makeup with natural radiant skin and defined eyes that photograph beautifully under event-flash and warm venue light, hair in elegant salon-styled evening style — sculptural updo or Hollywood waves — commanding the red carpet',
+        intense: 'full black-tie luxury presentation — diamond or fine-gem statement earrings and necklace set catching every flash bulb, silk evening gloves to elbow, jeweled evening clutch, visible designer evening shoes, refined red-carpet makeup with contour makeup, dramatic defined eye, and perfectly lined bold lip in evening-appropriate deep tone, salon-sculpted statement hair with architectural volume and precision placement befitting a grand hotel gala or opera premiere entrance',
       },
       props: ['evening clutch', 'silk evening gloves', 'statement necklace', 'invitation card']
     },
@@ -1603,7 +1603,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'art-world intellectual restraint — reading glasses as sole accessory suggesting connoisseurship, refined minimal makeup with gallery-neutral skin under 4000K museum lighting, hair in understated elegant style — clean smooth or natural texture — nothing competing with the art on the walls',
-        balanced: 'curated art-world accessories — designer reading glasses, quality minimalist watch, one sculptural earring echoing the gallery aesthetic, refined collector-class makeup with even luminous skin and subtle definition, hair in polished intellectual style — sleek low ponytail or controlled natural texture with quality clip — suggesting cultural sophistication',
+        balanced: 'curated art-world accessories — designer reading glasses, quality minimalist watch, one sculptural earring echoing the gallery aesthetic, refined collector-class makeup with even natural radiant skin and subtle definition, hair in polished intellectual style — sleek low ponytail or controlled natural texture with quality clip — suggesting cultural sophistication',
         intense: 'full art-collector luxury styling — sculptural designer jewelry that reads as wearable art alongside the gallery pieces, quality watch, statement reading glasses, fine chain bracelet, elegant makeup with refined contoured skin and intellectual-chic soft smoky eye suited to gallery viewing-light, salon-sculpted hair in a style that itself reads as artistic — an architectural bob or precision-swept updo — the collector dressed as someone who belongs among masterpieces',
       },
       props: ['gallery catalog', 'champagne flute', 'art-book', 'reading glasses']
@@ -1658,7 +1658,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Alpine quiet luxury — quality leather gloves and one fine gold stud earring as subtle wealth signals, natural rosy skin from cold mountain air with invisible lip balm only, hair in comfortable warm style under or emerging from cashmere scarf — nothing ostentatious, the fabric quality speaks for itself',
         balanced: 'luxury cold-weather accessories — premium leather gloves, quality watch peeking from cashmere sleeve, small gold earrings catching firelight, refined winter-glow makeup with warm flushed cheeks and moisturized lip in berry tone, hair in polished apres-ski style — sleek low bun or controlled waves emerging from fur-lined collar',
-        intense: 'full Alpine-retreat luxury presentation — premium leather gloves, luxury watch, gold jewelry catching firelight warmth, fur-lined boots as statement pieces, cashmere scarf styled artfully, refined winter-luxury makeup with luminous cold-weather skin, warm contoured cheeks, defined eyes, and rich berry lip, salon-sculpted hair in an elegant winter style that bridges fireside warmth with outdoor mountain luxury — controlled waves or a sleek chignon with face-framing wisps catching the dual fire-and-snow light',
+        intense: 'full Alpine-retreat luxury presentation — premium leather gloves, luxury watch, gold jewelry catching firelight warmth, fur-lined boots as statement pieces, cashmere scarf styled artfully, refined winter-luxury makeup with natural radiant cold-weather skin, warm contoured cheeks, defined eyes, and rich berry lip, salon-sculpted hair in an elegant winter style that bridges fireside warmth with outdoor mountain luxury — controlled waves or a sleek chignon with face-framing wisps catching the dual fire-and-snow light',
       },
       props: ['cashmere blanket', 'leather gloves', 'copper hot-chocolate pot', 'fur-lined boots']
     }
@@ -1711,7 +1711,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'brush sweeping across cheekbone applying highlighter, individual shimmer particles catching the beauty-dish specular light mid-stroke'
       ],
       retouching: [
-        'skin under product: flawless application with no uneven patches, but PORES VISIBLE at macro distance — frequency separation for color evenness only, texture untouched',
+        'skin under product: even application with no uneven patches, but PORES VISIBLE at macro distance — frequency separation for color evenness only, texture untouched',
         'skin around product: fully natural with pores, fine lines, natural variation all present — the contrast between product perfection and skin reality is the editorial story',
         'product: perfect color accuracy verified against brand swatch, enhance shimmer and gloss through targeted dodging, remove application errors only'
       ],
@@ -1934,7 +1934,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'zero accessories competing with the skin — glass-skin IS the jewelry, invisible skincare-only base, hair in clean wet-look slick-back that echoes the dewy skin finish and keeps every millimeter of glowing facial skin visible',
         balanced: 'one small pearl earring echoing the dewy luminous quality of the glass-skin, minimal invisible base with strategic highlighter on non-product zones matching the dewy finish, hair in sleek low bun or wet-look style complementing the glass-skin hydrated aesthetic',
-        intense: 'editorial glass-skin styling — pearl and crystal jewelry catching light like dewdrops on the skin, pieces chosen to mirror the glass-skin luminosity, full face of dewy-finish makeup with every zone participating in the glass-skin story — luminous base, dewy lip, glossy lid — hair in high-shine editorial style, wet-look sculpted or glass-hair blowout, the entire look a unified statement about luminous hydrated beauty',
+        intense: 'editorial glass-skin styling — pearl and crystal jewelry catching light like dewdrops on the skin, pieces chosen to mirror the glass-skin luminosity, full face of dewy-finish makeup with every zone participating in the glass-skin story — even-tone base, dewy lip, glossy lid — hair in high-shine editorial style, wet-look sculpted or glass-hair blowout, the entire look a unified statement about luminous hydrated beauty',
       },
       props: ['face mist spray bottle', 'dewy glass panel', 'fresh eucalyptus or water droplets']
     },
@@ -2702,13 +2702,13 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       retouching: [
         'dress: PERFECT — remove all lint, dust, smudges, unintentional wrinkles, ensure white-balance consistency across entire garment, enhance lace sparkle and bead light-catch',
-        'skin: clean editorial standard, even complexion, remove temporary blemishes, keep pore texture and natural marks, porcelain quality without plastic appearance',
+        'skin: clean editorial standard, even complexion, remove temporary blemishes, keep pore texture and natural marks, refined quality without plastic appearance',
         'studio: pristine environment, no dust motes, no baseboard scuffs, the atelier setting must be as perfect as the garment it presents'
       ],
       styling: {
-        subtle: 'minimal bridal accessory — single pearl stud earring or tiny diamond — dewy natural bridal makeup with luminous skin, soft rose lip, and natural groomed brow, hair in clean bridal style: low chignon or soft waves swept to one side, allowing the gown to be the undisputed hero',
-        balanced: 'classic bridal accessories — pearl or diamond drop earrings, delicate tennis bracelet, thin veil pinned at crown — refined bridal makeup with dewy luminous base, soft rose-toned cheeks and lip, subtle smoky eye definition, hair in polished bridal style: elegant low bun or romantic soft curls with face-framing tendrils',
-        intense: 'full bridal-fashion editorial — statement tiara or jeweled headpiece, chandelier pearl-and-diamond earrings, delicate layered necklace, crystal-encrusted bracelet, cathedral-length veil as dramatic fabric element, refined bridal-couture makeup with luminous porcelain base, sculpted warm rose cheeks, defined eye with soft shimmer and individual lash placement, classic rose lip, hair in elaborate bridal-editorial style: sculpted updo with architectural volume, intricate braided crown, or cascading old-Hollywood waves with jeweled pins',
+        subtle: 'minimal bridal accessory — single pearl stud earring or tiny diamond — dewy natural bridal makeup with natural radiant skin, soft rose lip, and natural groomed brow, hair in clean bridal style: low chignon or soft waves swept to one side, allowing the gown to be the undisputed hero',
+        balanced: 'classic bridal accessories — pearl or diamond drop earrings, delicate tennis bracelet, thin veil pinned at crown — refined bridal makeup with dewy even-tone base, soft rose-toned cheeks and lip, subtle smoky eye definition, hair in polished bridal style: elegant low bun or romantic soft curls with face-framing tendrils',
+        intense: 'full bridal-fashion editorial — statement tiara or jeweled headpiece, chandelier pearl-and-diamond earrings, delicate layered necklace, crystal-encrusted bracelet, cathedral-length veil as dramatic fabric element, refined bridal-couture makeup with refined luminous makeup base, contour-highlighted warm rose cheeks, defined eye with soft shimmer and individual lash placement, classic rose lip, hair in elaborate bridal-editorial style: sculpted updo with architectural volume, intricate braided crown, or cascading old-Hollywood waves with jeweled pins',
       },
       props: ['dress form', 'fabric bolts', 'bridal veil']
     },
@@ -2761,8 +2761,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'single pearl earring catching cathedral candlelight, soft natural bridal makeup with luminous dewy skin and rose-petal lip, simple veil pinned at crown, hair in understated low twist allowing the sacred architecture and gown to command attention',
-        balanced: 'pearl drop earrings and delicate cross or pendant necklace honoring the sacred setting, classic bridal makeup with warm luminous skin and soft rose contour, cathedral-length veil as dramatic bridal-fashion element, hair in elegant chignon with soft tendrils catching the stained-glass colored light',
-        intense: 'full cathedral-bridal editorial — jeweled headpiece or floral crown with pearl and crystal, statement earrings catching colored window light, delicate necklace, long dramatic veil flowing through the architectural space as a fabric-art element, refined bridal makeup with luminous porcelain base and warm rose tones, hair in elaborate bridal-editorial updo designed to support the headpiece and interact with the veil, the complete look transforming the cathedral into a haute-couture fashion set',
+        balanced: 'pearl drop earrings and delicate cross or pendant necklace honoring the sacred setting, classic bridal makeup with warm natural radiant skin and soft rose contour, cathedral-length veil as dramatic bridal-fashion element, hair in elegant chignon with soft tendrils catching the stained-glass colored light',
+        intense: 'full cathedral-bridal editorial — jeweled headpiece or floral crown with pearl and crystal, statement earrings catching colored window light, delicate necklace, long dramatic veil flowing through the architectural space as a fabric-art element, refined bridal makeup with refined luminous makeup base and warm rose tones, hair in elaborate bridal-editorial updo designed to support the headpiece and interact with the veil, the complete look transforming the cathedral into a haute-couture fashion set',
       },
       props: ['cathedral-length veil', 'candlelit setting', 'stone architectural elements']
     },
@@ -2815,7 +2815,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'single fresh flower tucked behind ear as sole accessory connecting bride to garden, natural dewy bridal makeup with sun-kissed warmth and soft rose lip, hair in loose romantic waves flowing naturally with garden breeze',
-        balanced: 'fresh floral hair piece with garden-sourced blooms and baby\'s breath, pearl earrings catching golden-hour light, delicate bracelet, romantic bridal makeup with warm luminous skin and soft berry lip, hair in romantic half-up with flowing curls and floral pins',
+        balanced: 'fresh floral hair piece with garden-sourced blooms and baby\'s breath, pearl earrings catching golden-hour light, delicate bracelet, romantic bridal makeup with warm natural radiant skin and soft berry lip, hair in romantic half-up with flowing curls and floral pins',
         intense: 'full garden-bridal editorial — elaborate fresh-flower crown or jeweled floral headpiece, pearl and diamond drop earrings, delicate layered necklace, flowing veil with floral-lace edge catching garden light, refined romantic bridal makeup with warm dewy skin, soft rose contour, luminous eye with warm shimmer, petal-pink lip, hair in elaborate romantic style: flowing curls with fresh flowers woven through, or low braided updo with floral cascade — the complete garden-bride editorial merging nature and couture',
       },
       props: ['fresh garden roses', 'trailing veil', 'stone garden balustrade']
@@ -2869,8 +2869,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'one elegant pearl or diamond earring catching the chandelier light, natural luminous bridal makeup with soft warm tones, hair in simple elegant twist or low bun allowing the neckline and staircase to frame the face — the architecture and gown are the statement',
-        balanced: 'classic bridal jewelry — pearl drop earrings and delicate bracelet catching light at each step, refined bridal makeup with luminous base and rose-warm contour, simple veil pinned at crown, hair in polished low chignon with soft face-framing pieces, elegant staircase-portrait styling',
-        intense: 'full architectural-bridal editorial — tiara or crystal headpiece reflecting chandelier light, statement drop earrings, delicate necklace, long dramatic veil trailing behind on stairs alongside the train as dual fabric cascade, refined bridal-couture makeup with porcelain luminous base and sculpted warm features, hair in elaborate updo designed for the staircase reveal moment — front-facing perfection at the landing plus dramatic silhouette during the descent',
+        balanced: 'classic bridal jewelry — pearl drop earrings and delicate bracelet catching light at each step, refined bridal makeup with even-tone base and rose-warm contour, simple veil pinned at crown, hair in polished low chignon with soft face-framing pieces, elegant staircase-portrait styling',
+        intense: 'full architectural-bridal editorial — tiara or crystal headpiece reflecting chandelier light, statement drop earrings, delicate necklace, long dramatic veil trailing behind on stairs alongside the train as dual fabric cascade, refined bridal-couture makeup with refined luminous makeup base and contour-highlighted warm features, hair in elaborate updo designed for the staircase reveal moment — front-facing perfection at the landing plus dramatic silhouette during the descent',
       },
       props: ['ornate iron railing', 'chandelier above', 'marble or stone staircase']
     },
@@ -2924,7 +2924,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'no accessories visible — the veil itself IS the accessory and the hero, dewy luminous bridal skin glowing in the backlight, minimal makeup with emphasis on lip contour visible through the veil, hair loose and flowing to interact with the veil fabric in movement',
         balanced: 'veil-compatible hair accessory — delicate crystal comb or pearl pins securing veil to hair, small earrings catching backlight through the translucent fabric, soft luminous bridal makeup with warm rose tones, hair in romantic style that supports and displays the veil: half-up with cascading curls or low loose bun',
-        intense: 'full veil-drama bridal editorial — elaborate veil attachment piece (crystal crown, pearl-beaded headband, or jeweled comb) as the anchor for the dramatic veil fabric, statement earrings visible as silhouette through the translucent veil, refined bridal makeup with luminous skin that glows in the backlight, hair in elaborate style designed to be seen THROUGH the veil — architectural updo or dramatic curls creating visible texture through the translucent fabric layers',
+        intense: 'full veil-drama bridal editorial — elaborate veil attachment piece (crystal crown, pearl-beaded headband, or jeweled comb) as the anchor for the dramatic veil fabric, statement earrings visible as silhouette through the translucent veil, refined bridal makeup with natural radiant skin that glows in the backlight, hair in elaborate style designed to be seen THROUGH the veil — architectural updo or dramatic curls creating visible texture through the translucent fabric layers',
       },
       props: ['cathedral-length veil', 'tulle panels', 'wind machine for fabric lift']
     },
@@ -3038,7 +3038,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'clean natural styling — no visible accessories, fresh natural skin with invisible tinted moisturizer and groomed brows, hair neatly styled in simple classic shape that does not distract from the garment in the studio environment',
         balanced: 'simple coordinated accessories — thin necklace, small earrings, clean watch — fresh polished makeup with even skin tone and softly defined features, hair styled in classic versatile fashion-standard shape with natural movement and professional finish',
-        intense: 'complete styled editorial look — quality coordinated jewelry set with earrings necklace and bracelet, visible belt or shoes if full-length, refined editorial makeup with sculpted skin defined brows and soft lip color, professionally blow-dried hair with volume and editorial polish suitable for both commercial and editorial use across platforms',
+        intense: 'complete styled editorial look — quality coordinated jewelry set with earrings necklace and bracelet, visible belt or shoes if full-length, refined editorial makeup with refined skin defined brows and soft lip color, professionally blow-dried hair with volume and editorial polish suitable for both commercial and editorial use across platforms',
       },
       props: ['minimal — garment is the focus']
     },
@@ -3145,8 +3145,8 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'window-portrait minimalism — no visible accessories, clean dewy skin catching the beautiful directional window light with minimal base only, hair falling naturally and interacting with the single-source light creating highlights and shadow in the strands',
-        balanced: 'simple elegant accessories — small earrings catching window light, delicate chain necklace, soft fresh makeup with luminous skin that responds beautifully to the directional window illumination, hair styled in natural waves or smooth fall that plays with the light-to-shadow transition across the face and body',
-        intense: 'refined portrait styling — quality earrings and necklace positioned to catch and reflect the directional window light creating small light-points on the shadow side, editorial makeup with sculpted skin that uses the window light to define cheekbones and jawline naturally, professionally styled hair arranged to interact dramatically with the split-light window illumination creating beautiful highlight-shadow interplay',
+        balanced: 'simple elegant accessories — small earrings catching window light, delicate chain necklace, soft fresh makeup with natural radiant skin that responds beautifully to the directional window illumination, hair styled in natural waves or smooth fall that plays with the light-to-shadow transition across the face and body',
+        intense: 'refined portrait styling — quality earrings and necklace positioned to catch and reflect the directional window light creating small light-points on the shadow side, editorial makeup with refined skin that uses the window light to define cheekbones and jawline naturally, professionally styled hair arranged to interact dramatically with the split-light window illumination creating beautiful highlight-shadow interplay',
       },
       props: ['sheer curtain', 'simple wooden chair', 'ceramic vase on sill']
     },

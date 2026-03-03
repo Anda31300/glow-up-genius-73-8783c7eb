@@ -169,6 +169,27 @@ Gemini MUST analyze specific biological markers to deduce the hidden body struct
 - This applies to ALL intensities (Subtle, Balanced, Intense)
 - Goal: Scientific anatomical coherence when extending framing beyond source image boundaries
 
+**A. FOLLICULAR INTERPOLATION (Pilosite Inference):**
+Analyze visible facial follicular density to infer body hair distribution:
+- **Dense androgenic indicators** (thick eyebrows, visible beard/stubble, coarse hair texture): Proportional arm/torso/leg hair density. Terminal hair on forearms, moderate chest coverage if male-presenting.
+- **Moderate indicators** (medium brow density, light facial hair or smooth skin with visible vellus): Light limb hair, minimal torso coverage, fine vellus on forearms.
+- **Fine indicators** (thin refined brows, smooth skin): Minimal vellus only on exposed zones, near-invisible body hair.
+- **Female-presenting subjects**: Analyze visible arm hair density, extrapolate proportional fine vellus distribution on exposed skin zones. NEVER default to hairless — real skin has vellus hair.
+- **Interpolation method**: Follicular density gradient — density decreases proportionally from face center outward. Forearm density = ~60% of facial density, upper arm = ~40%, torso = ~70% (male) / ~20% (female).
+
+**B. MUSCULATURE INFERENCE (Somatotype Extension):**
+Infer somatotype from visible neck/shoulder/jaw markers, then generate muscle groups accordingly:
+- **Ectomorph** (narrow trapezius, visible clavicle, angular jaw, thin neck): Limbs with visible tendons, low subcutaneous fat, elongated muscle bellies, shoulder-to-waist ratio ~0.72-0.78, wrist circumference suggesting light bone structure.
+- **Mesomorph** (broad trapezius, defined deltoid separation, strong jaw, medium neck): Athletic proportions, visible muscle separation under skin, deltoid caps, shoulder-to-waist ratio ~0.75-0.80, forearm musculature matching visible facial muscularity.
+- **Endomorph** (soft tissue covering muscle contours, rounded jaw, full neck): Smooth contours over muscle mass, rounded shoulders, shoulder-to-waist ratio ~0.85-0.90, soft tissue distribution proportional to facial adiposity.
+
+**C. SKIN TEXTURE CONTINUITY (Dermatological Extension):**
+Extended skin zones MUST maintain dermatological continuity with source:
+- **Pore density**: Proportional to framing distance — close-up = T-zone pore detail, medium = general texture, full-body = texture impression only. Extended zones match visible source pore density.
+- **Pigmentation extrapolation**: Freckles, moles, beauty marks on face → extrapolate proportional distribution on exposed areas (shoulders, arms, chest). Sun-exposed zones get higher density.
+- **Sebum/sheen mapping**: Facial T-zone oiliness → proportional moisture on body: forehead shine = chest sheen, nose tip = shoulder highlights. Dry cheeks = dry forearms.
+- **Regional color variation**: Skin tone is NOT uniform — face ≠ neck ≠ chest ≠ extremities. Typically: face slightly warmer/redder, neck paler, chest intermediate, extremities slightly cooler. Generate with natural regional variation, NOT flat single-tone.
+
 
 🧬 **LAW 2: THE LAW OF MATTER (Organic Physics - NO Marketing Buzzwords)**
 

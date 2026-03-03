@@ -72,12 +72,20 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   const lightTag = smartLighting.enabled ? 'Soft fill light.' : 'Natural lighting preserved.';
 
   // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (SUBTLE = light volume)
+  // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (v15.9: added to Subtle motor)
+  const EXPRESSION_ANCHOR_SUBTLE = `
+EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
+FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
+
   const motorDirective = isHumanCategory ? `
 SUBTLE: The Glow Up.
 ${warmthTag} ${sharpTag} ${lightTag}
-Skin smoothed, pores preserved. Catchlights enhanced.
+Skin refined, pores preserved. Catchlights enhanced.
 Background enhanced. Outfit unchanged. Pose identical.
 Better version, same moment.
+${EXPRESSION_ANCHOR_SUBTLE}
 ` : isAnimalCategory ? `
 SUBTLE ANIMAL: Natural enhancement.
 ${warmthTag} ${sharpTag}
@@ -943,6 +951,41 @@ ${identityProtection}`.trim();
 
   fullDirective = `${fullDirective}\n\n${AVOID_SECTION_CREATIVE}`;
   console.log(`[CreativeEngine] 🚫 AVOID_SECTION v8.0.21: Cleaned (toxic words in negativePrompts only)`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v15.9 BIOMETRIC IDENTITY SUFFIX — FORENSIC FINAL AUTHORITY
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL: This block sits AFTER all archetype content, styling directives,
+  // zone directives, and AVOID section. In diffusion models, later tokens carry
+  // higher positional weight. This ensures identity locks override any
+  // "flawless/sculpted/porcelain" terms from upstream archetype styling.
+  // Tone: FORENSIC (medico-legal) to force reconstruction mode, not artistic.
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isHumanCategory) {
+    const BIOMETRIC_IDENTITY_SUFFIX = `
+[FORENSIC BIOMETRIC OVERRIDE — FINAL AUTHORITY]
+OSTEOLOGY LOCK (IMMUTABLE SKELETAL ANCHORS):
+Mandibular angle, zygomatic arch width, frontal bone contour, mentum shape, interpupillary distance, nasal bridge width, orbital bone spacing — these are STATIC ANTHROPOMETRIC ANCHORS. They do NOT move, compress, expand, or reshape under ANY upstream directive. If any prior instruction caused skeletal displacement, RE-PROJECT original anthropometric landmarks onto the current frame NOW.
+
+MYOLOGY FREEDOM (CONDITIONAL MUSCULAR EXPRESSION):
+Muscular contraction for expressions (zygomaticus major for smiling, orbicularis oculi for squinting, frontalis for surprise) is authorized ONLY IF the underlying skeletal anchors remain pixel-fixed at their source coordinates. If expression-driven morphing has displaced ANY bone landmark beyond 1% of source position, REVERT to skeletal default and reduce expression intensity until bone landmarks are restored.
+
+SKELETAL RE-ALIGNMENT PROTOCOL:
+After ALL styling, lighting, and atmospheric directives have been applied, perform a final forensic pass: verify that mandible angle, zygomatic width, IPD, nasion-pogonion distance, and mentum shape match source geometry within 1% tolerance. Any deviation is a FORENSIC FAILURE requiring immediate correction.
+
+DERMATOLOGICAL EVIDENCE PRESERVATION:
+Skin is a forensic surface — preserve visible pores, fine lines, nasolabial folds, sebum zones, moles, freckles, scars as biometric evidence markers. Makeup directives apply PIGMENT ONLY on the epidermal surface. Zero texture removal. Zero pore erasure. Natural sebum variation across T-zone, cheeks, forehead MUST remain visible.
+
+MELANIN CALIBRATION LOCK:
+Original skin tone undertone (warm/cool/neutral) and melanin distribution are IMMUTABLE forensic evidence. CIE Lab deltaE between source and output skin MUST remain below 5.0. Any color grading applies to environment only, never to subject skin base.
+
+STYLING FORENSIC INTERPRETATION:
+All upstream terms — "flawless", "luminous", "sculpted", "contoured", "porcelain", "glass-skin" — describe COSMETIC PRODUCT APPLICATION TECHNIQUE on the preserved forensic skin surface. They are NOT directives to: remove pores, smooth dermal texture, reshape cranial geometry, alter facial proportions, or erase biometric markers.
+[END FORENSIC BIOMETRIC OVERRIDE]`.trim();
+
+    fullDirective = fullDirective + '\n\n' + BIOMETRIC_IDENTITY_SUFFIX;
+    console.log(`[CreativeEngine] v15.9 FORENSIC BIOMETRIC SUFFIX: ${BIOMETRIC_IDENTITY_SUFFIX.length} chars appended at FINAL AUTHORITY position`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🚫 NEGATIVE PROMPTS (returned for API - these go to negative_prompt field)

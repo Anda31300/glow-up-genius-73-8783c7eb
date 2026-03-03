@@ -109,7 +109,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current outfit enhanced with crisp collar and clean lines, minimal grooming polish, no accessories added',
         balanced: 'Structured blazer over open-collar shirt, elegant slim watch, single-tone pocket square, refined natural makeup (smooth base, shaped brows, matte lip), neatly styled intellectual hair',
-        intense: 'Designer suit with peak lapels and premium texture, statement glasses frames, luxury pen in breast pocket, editorial conference-ready makeup (sculpted cheekbones, defined brows, rich lip), styled volume hair',
+        intense: 'Designer suit with peak lapels and premium texture, statement glasses frames, luxury pen in breast pocket, editorial conference-ready makeup (contour-highlighted cheekbones, defined brows, rich lip), styled volume hair',
       },
     },
     {
@@ -162,7 +162,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Clean casual wear with improved fit, wrinkle-free tee or henley, natural grooming, no accessories added',
         balanced: 'Fitted smart-casual button-down with rolled sleeves, minimalist tech watch, simple leather bracelet, fresh natural makeup (hydrated skin, tidy brows), casually styled hair',
-        intense: 'Premium merino knit or designer casual jacket, titanium frame glasses, smart ring, polished minimal makeup (luminous base, defined brows, tinted balm), textured salon-styled hair',
+        intense: 'Premium merino knit or designer casual jacket, titanium frame glasses, smart ring, polished minimal makeup (even-tone base, defined brows, tinted balm), textured salon-styled hair',
       },
     },
     {
@@ -432,7 +432,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'Neat clean outfit, natural grooming with fresh face, no accessories added',
-        balanced: 'Fitted knit or soft blouse, delicate pendant necklace, simple stud earrings, fresh cafe-date makeup (luminous base, soft brow, tinted lip), casually tucked hair',
+        balanced: 'Fitted knit or soft blouse, delicate pendant necklace, simple stud earrings, fresh cafe-date makeup (even-tone base, soft brow, tinted lip), casually tucked hair',
         intense: 'Premium casual separates with visible quality, layered fine jewelry (pendant plus bracelet), elegant watch, polished date-night makeup (highlighted cheekbones, defined eyes, warm lip color), styled loose waves',
       },
     },
@@ -1081,7 +1081,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Ceremony attire with clean lines, minimal intervention, natural emotional flush as the beauty',
         balanced: 'Elegant ceremony outfit with refined details, classic wedding band visible, simple stud earrings or boutonniere, soft golden-hour bridal makeup (warm glow, gentle eye, rosy lip), windswept ceremony hair',
-        intense: 'Couture ceremony attire with exquisite detail, heirloom jewelry set, statement veil or headpiece, full editorial bridal makeup (luminous base, sculpted cheeks, romantic eye, rich lip), salon-crafted ceremony hair',
+        intense: 'Couture ceremony attire with exquisite detail, heirloom jewelry set, statement veil or headpiece, full editorial bridal makeup (even-tone base, contour-highlighted cheeks, romantic eye, rich lip), salon-crafted ceremony hair',
       },
     },
     {
@@ -1187,7 +1187,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current preparation attire (robe or getting-ready outfit), natural fresh-from-sleep beauty, no accessories yet',
         balanced: 'Silk robe or preparation outfit, one piece of wedding jewelry being tried on, soft getting-ready makeup in progress (primer glow, shaped brows, lip balm), half-styled hair',
-        intense: 'Luxury bridal robe with monogram, complete jewelry laid out nearby, full bridal makeup completed (flawless luminous base, sculpted contour, bridal eye, perfect lip), fully styled bridal hair with accessories',
+        intense: 'Luxury bridal robe with monogram, complete jewelry laid out nearby, full bridal makeup completed (refined even-tone base, contour makeup, bridal eye, perfect lip), fully styled bridal hair with accessories',
       },
     },
     {
@@ -1782,7 +1782,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current outfit sharpened with better fit, clean street-ready look, no accessories added',
         balanced: 'One statement fashion piece (designer jacket or boots), quality sunglasses, simple ring or bracelet, editorial-minimal makeup (clean skin, bold brow, nude lip), fashion-forward styled hair',
-        intense: 'Full street-style editorial look (layered designer pieces, premium sneakers), statement sunglasses, stacked rings and chain bracelet, fashion-week makeup (sculpted cheek, graphic liner or bold lip), professionally styled trend-forward hair',
+        intense: 'Full street-style editorial look (layered designer pieces, premium sneakers), statement sunglasses, stacked rings and chain bracelet, fashion-week makeup (contour-highlighted cheek, graphic liner or bold lip), professionally styled trend-forward hair',
       },
     },
     {
@@ -1941,7 +1941,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Clean casual everyday outfit, fresh morning appearance, no accessories added',
         balanced: 'Casual-chic coffee run outfit (quality basics), simple watch, small earrings, fresh morning makeup (tinted moisturizer, groomed brows, lip balm), easy styled morning hair',
-        intense: 'Elevated everyday look (premium casual, designer sunglasses), quality timepiece, delicate layered jewelry, polished effortless makeup (luminous base, soft contour, defined brows, nude lip), professionally styled it-girl hair',
+        intense: 'Elevated everyday look (premium casual, designer sunglasses), quality timepiece, delicate layered jewelry, polished effortless makeup (even-tone base, soft contour, defined brows, nude lip), professionally styled it-girl hair',
       },
     },
   ],
@@ -2264,7 +2264,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'Minimal dark clothing with zero identifying features, no accessories, anonymous clean appearance',
-        balanced: 'Structured dark monochrome layers, single black ring, matte-black watch, ghost-protocol makeup (matte porcelain base, erased brows, nude lip), slicked-back invisible-styling hair',
+        balanced: 'Structured dark monochrome layers, single black ring, matte-black watch, ghost-protocol makeup (matte refined base, erased brows, nude lip), slicked-back invisible-styling hair',
         intense: 'Full stealth-aesthetic outfit (matte black tactical layers, face-framing high collar), reflective contact lenses effect, minimal chrome ear stud, editorial ghost makeup (extreme matte base, smoked-out eyes, matte concealer lip), severe slicked or buzzed styling',
       },
     },
@@ -2482,8 +2482,8 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'Single perfect garment with impeccable fit, nothing else, skin and garment are the entire statement',
-        balanced: 'Refined minimalist outfit in single tone, one barely-there gold chain, subtle stud earring, understated haute makeup (luminous skin, groomed brows, tinted lip), effortlessly perfect hair',
-        intense: 'Couture minimalist single-piece (draped silk, sculpted knit, or tailored perfection), single statement earring or cuff, editorial minimalist makeup (flawless luminous base, one bold element — lip or eye, never both), immaculate salon-perfect hair',
+        balanced: 'Refined minimalist outfit in single tone, one barely-there gold chain, subtle stud earring, understated haute makeup (natural radiant skin, groomed brows, tinted lip), effortlessly perfect hair',
+        intense: 'Couture minimalist single-piece (draped silk, sculpted knit, or tailored perfection), single statement earring or cuff, editorial minimalist makeup (refined even-tone base, one bold element — lip or eye, never both), immaculate salon-perfect hair',
       },
     },
     {
@@ -2648,7 +2648,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Comfortable home clothes with clean appearance, natural no-makeup face, no accessories, bare feet acceptable',
         balanced: 'Cozy quality pajamas or casual loungewear, simple watch, small stud earrings, warm natural makeup (tinted moisturizer, soft brow, lip balm), soft morning hair',
-        intense: 'Elevated weekend wear (premium knit, quality robe), delicate necklace and stud earrings, polished but warm natural makeup (luminous base, defined brows, rosy cheek, nude lip), neatly styled effortless morning hair',
+        intense: 'Elevated weekend wear (premium knit, quality robe), delicate necklace and stud earrings, polished but warm natural makeup (even-tone base, defined brows, rosy cheek, nude lip), neatly styled effortless morning hair',
       },
     },
     {
@@ -2860,7 +2860,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Comfortable parent clothes as-is, natural bare-faced exhaustion beauty, no accessories, bare feet',
         balanced: 'Soft quality loungewear or robe, wedding band, simple stud earrings, minimal barely-there makeup (concealer, soft brow, lip balm), loosely tied hair',
-        intense: 'Elevated comfort wear (cashmere robe, silk pajama set), delicate necklace, small earrings, polished natural new-parent makeup (luminous skin, soft brow, gentle blush, nude lip), styled soft waves or neat topknot',
+        intense: 'Elevated comfort wear (cashmere robe, silk pajama set), delicate necklace, small earrings, polished natural new-parent makeup (natural radiant skin, soft brow, gentle blush, nude lip), styled soft waves or neat topknot',
       },
     },
     {
@@ -2972,7 +2972,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current outfit upgraded with improved fit and polish, clean grooming, no accessories added',
         balanced: 'Tailored trousers and fitted shirt, luxury dress watch, designer sunglasses in pocket, refined grooming (matte base, clean brows, natural lip), neatly styled hair',
-        intense: 'Premium designer outfit (tailored suit or luxury casual), luxury chronograph (matching car brand tier), gold or platinum signet ring, editorial glamour makeup (sculpted contour, defined eye, rich lip), professionally styled executive hair',
+        intense: 'Premium designer outfit (tailored suit or luxury casual), luxury chronograph (matching car brand tier), gold or platinum signet ring, editorial glamour makeup (contour makeup, defined eye, rich lip), professionally styled executive hair',
       },
     },
     {
@@ -3184,7 +3184,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current formal outdoor attire tidied up, natural grooming for the event, no accessories added',
         balanced: 'Classic blazer and pressed trousers or elegant dress, quality dress watch, simple stud earrings, refined outdoor event makeup (natural base, warm cheeks, subtle lip), neatly styled event hair',
-        intense: 'Bespoke concours attire (heritage-inspired suit or couture day dress), luxury heritage chronograph, coordinated jewelry set, editorial event makeup (flawless base, sculpted cheeks, defined eye, classic lip), salon-finished event hair with hat or fascinator',
+        intense: 'Bespoke concours attire (heritage-inspired suit or couture day dress), luxury heritage chronograph, coordinated jewelry set, editorial event makeup (refined even-tone base, contour-highlighted cheeks, defined eye, classic lip), salon-finished event hair with hat or fascinator',
       },
     },
     {
@@ -3944,7 +3944,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Cap and gown as-is over current clothing, natural appearance, diploma and tassel as only accessories, authentic ceremony look',
         balanced: 'Well-fitted cap and gown, coordinated school-color stole or honor cords, subtle stud earrings visible below cap, natural celebration makeup (even tone, waterproof mascara, soft lip), neatly styled hair visible below cap edge',
-        intense: 'Pristine pressed cap and gown with honor regalia (stoles, cords, medallion), meaningful jewelry visible (family heirloom or graduation gift), polished milestone makeup (luminous base, defined eyes, lasting lip), styled hair designed to frame face below cap beautifully',
+        intense: 'Pristine pressed cap and gown with honor regalia (stoles, cords, medallion), meaningful jewelry visible (family heirloom or graduation gift), polished milestone makeup (even-tone base, defined eyes, lasting lip), styled hair designed to frame face below cap beautifully',
       },
     },
     {
@@ -4156,7 +4156,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Cap and gown as worn through ceremony day, natural appearance with whatever the day has done to them, authentically lived-in graduation look',
         balanced: 'Cap and gown with honor regalia, meaningful personal jewelry visible, lasting ceremony makeup still looking fresh (touched-up base, waterproof eye makeup, natural lip), hair styled to endure the full day',
-        intense: 'Complete pristine regalia for formal farewell portrait, statement jewelry with personal meaning, camera-ready lasting makeup (luminous base, defined lasting eyes, classic lip), perfectly maintained styled hair, shoes and visible clothing impeccable',
+        intense: 'Complete pristine regalia for formal farewell portrait, statement jewelry with personal meaning, camera-ready lasting makeup (even-tone base, defined lasting eyes, classic lip), perfectly maintained styled hair, shoes and visible clothing impeccable',
       },
     },
     {
@@ -4374,7 +4374,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Spa robe or towel wrap as-is, clean face with no cosmetics, hair wrapped or pulled back, completely natural spa-state appearance',
         balanced: 'Quality spa robe or elegant towel wrap, small stud earrings (waterproof), natural post-treatment glow (hydrated dewy skin, groomed brows, tinted lip balm), neat post-treatment hair (wrapped or clipped up elegantly)',
-        intense: 'Premium spa robe in quality fabric, delicate waterproof jewelry (thin chain, small hoops), enhanced post-treatment luminosity (glass-skin base, soft defined brows, healthy natural lip), salon-quality post-spa hair arrangement (soft waves or elegant updo suggesting pampered luxury)',
+        intense: 'Premium spa robe in quality fabric, delicate waterproof jewelry (thin chain, small hoops), enhanced post-treatment luminosity (hydrated dewy-finish base, soft defined brows, healthy natural lip), salon-quality post-spa hair arrangement (soft waves or elegant updo suggesting pampered luxury)',
       },
     },
     {
@@ -4427,7 +4427,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Simple comfortable breathwork clothing, barefoot, completely natural face, hair tied back for practice, authentic session-in-progress appearance',
         balanced: 'Quality breathwork-appropriate wear (soft cotton or bamboo fabric in cream or sage), simple mala bracelet, natural luminous makeup (dewy moisturized skin, soft brows, clear lip), practice-ready hair (neat bun or braid)',
-        intense: 'Premium organic breathwork ensemble (fine-knit crop and wide-leg pant in natural dye, tonal matching), artisan crystal or mala jewelry, glowing wellness makeup (luminous base, barely-there soft definition, balm lip), elegantly arranged practice hair (low chignon with intentional loose tendrils)',
+        intense: 'Premium organic breathwork ensemble (fine-knit crop and wide-leg pant in natural dye, tonal matching), artisan crystal or mala jewelry, glowing wellness makeup (even-tone base, barely-there soft definition, balm lip), elegantly arranged practice hair (low chignon with intentional loose tendrils)',
       },
     },
     {
@@ -4857,7 +4857,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Existing superhero costume as-worn, natural skin where visible, mask and props as prepared, authentic convention superhero presentation',
         balanced: 'Costume adjusted for camera (cape arranged for drama, emblem prominent, fit tightened), hero makeup enhanced (strong jaw contour, clean mask-line, camera-ready base), wig or hair styled for motion shots, props clean and prominent',
-        intense: 'Screen-quality superhero costume (muscle suit if applicable, premium fabric, functional cape with weight), cinema-grade hero makeup (flawless base for close-up, strong contour, sweat-simulation for realism), professional wig or styled hair designed for action shots, production-quality props, complete comic-to-reality transformation',
+        intense: 'Screen-quality superhero costume (muscle suit if applicable, premium fabric, functional cape with weight), cinema-grade hero makeup (refined even-tone base for close-up, strong contour, sweat-simulation for realism), professional wig or styled hair designed for action shots, production-quality props, complete comic-to-reality transformation',
       },
     },
   ],
@@ -5075,7 +5075,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current outfit refreshed with cleaner fit, natural hair styled with volume, own accessories, minimal makeup with emphasis on bright lip color and clean skin',
         balanced: 'Trend-forward pop outfit — sequin top or bold color-block, statement earrings and layered bracelets, vibrant makeup (bold lip, shimmer highlight, defined eyes), styled bouncy hair with movement and shine',
-        intense: 'Full pop-star visual direction — designer stage outfit with sparkle or metallic fabric, full statement jewelry set (earrings, necklace, rings), editorial makeup (graphic liner, bold lip, sculpted contour, shimmer highlight), professionally styled hair with extensions or creative styling, complete visual pop identity',
+        intense: 'Full pop-star visual direction — designer stage outfit with sparkle or metallic fabric, full statement jewelry set (earrings, necklace, rings), editorial makeup (graphic liner, bold lip, contour makeup, shimmer highlight), professionally styled hair with extensions or creative styling, complete visual pop identity',
       },
     },
     {
@@ -5723,7 +5723,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Own clothing in dark tones, natural appearance, noir mood created entirely by lighting and post-processing, no costume required, authentic personal style in dramatic light',
         balanced: 'Noir-sympathetic wardrobe — dark tailored coat or blazer, black or dark turtleneck, vintage-style watch, minimal silver jewelry, groomed hair slicked or styled with classic lines, subtle makeup with emphasis on lip color and defined brow, fedora or beret as optional prop',
-        intense: 'Full film noir character styling — period-appropriate tailored outfit (double-breasted suit, trench coat with turned-up collar, or noir-era dress with strong shoulders), vintage accessories (pocket square, tie clip, pearl earrings, cigarette holder as prop), classic noir makeup (bold defined red or dark lip, strong arched brow, matte porcelain base, defined lash line), sculpted period hairstyle (victory rolls, finger waves, or slicked pompadour), complete cinematic noir transformation',
+        intense: 'Full film noir character styling — period-appropriate tailored outfit (double-breasted suit, trench coat with turned-up collar, or noir-era dress with strong shoulders), vintage accessories (pocket square, tie clip, pearl earrings, cigarette holder as prop), classic noir makeup (bold defined red or dark lip, strong arched brow, matte refined base, defined lash line), sculpted period hairstyle (victory rolls, finger waves, or slicked pompadour), complete cinematic noir transformation',
       },
     },
     {
@@ -5828,8 +5828,8 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'Own clothing with vintage-sympathetic choices highlighted, natural hair and makeup, retro mood created by setting and lighting, no costume needed',
-        balanced: 'Vintage-inspired elegant pieces — fitted dress or tailored separates in period-appropriate silhouette, vintage or vintage-style jewelry (pearl studs, delicate chain, art-deco brooch), classic makeup (defined red lip, winged liner, luminous base), styled hair with retro wave or curl influence, classic elegance',
-        intense: 'Full retro-glamour transformation — screen-accurate vintage clothing (fifties swing dress, forties pencil skirt and blouse, or twenties beaded evening wear depending on setting), authentic period jewelry (rhinestone, pearl, marcasite, cocktail ring), complete period makeup (precise red lip, strong defined brow, false lash or heavy mascara, porcelain base with visible setting powder), professionally styled period hair (victory curls, Hollywood waves, pin-up updo), complete golden-age glamour recreation',
+        balanced: 'Vintage-inspired elegant pieces — fitted dress or tailored separates in period-appropriate silhouette, vintage or vintage-style jewelry (pearl studs, delicate chain, art-deco brooch), classic makeup (defined red lip, winged liner, even-tone base), styled hair with retro wave or curl influence, classic elegance',
+        intense: 'Full retro-glamour transformation — screen-accurate vintage clothing (fifties swing dress, forties pencil skirt and blouse, or twenties beaded evening wear depending on setting), authentic period jewelry (rhinestone, pearl, marcasite, cocktail ring), complete period makeup (precise red lip, strong defined brow, false lash or heavy mascara, refined base with visible setting powder), professionally styled period hair (victory curls, Hollywood waves, pin-up updo), complete golden-age glamour recreation',
       },
     },
   ],
@@ -5856,7 +5856,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'defined butterfly shadow under nose from overhead beauty dish, gentle shadow under belly curve from overhead position, glamorous but soft, editorial maternity modeling',
       ],
       colors: [
-        'soft muted cream and white palette — white studio background, cream or blush fabric, warm luminous skin rendered with pregnancy glow, minimal color competition, clean and ethereal',
+        'soft muted cream and white palette — white studio background, cream or blush fabric, warm natural skin rendered with pregnancy glow, minimal color competition, clean and ethereal',
         'warm domestic whites — white linen, sheer curtain warmth, natural wood visible, skin warmly lit by morning light, slightly warm overall at +5R +3G -2B from neutral',
         'neutral warmth — cream wall, soft fabric tones, skin as the dominant warm color element, low saturation at -10% overall, raised shadows for airy quality, clean and serene',
       ],
@@ -5887,7 +5887,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'Own comfortable clothing that shows belly — simple stretch fabric, natural hair, own meaningful jewelry (wedding ring prominent), bare face with natural pregnancy glow, authentic expectant-mother appearance',
-        balanced: 'Soft flowing fabric in muted tones — cream or blush chiffon wrap or maxi dress, minimal meaningful jewelry (wedding band, simple pendant, baby-name bracelet), natural glowing makeup (luminous base, soft blush, clear lip gloss), hair softly styled with natural movement, comfortable elegant maternity',
+        balanced: 'Soft flowing fabric in muted tones — cream or blush chiffon wrap or maxi dress, minimal meaningful jewelry (wedding band, simple pendant, baby-name bracelet), natural glowing makeup (even-tone base, soft blush, clear lip gloss), hair softly styled with natural movement, comfortable elegant maternity',
         intense: 'Editorial maternity styling — flowing sheer chiffon or tulle in white or blush (belly visible through fabric or artfully revealed), delicate meaningful jewelry (locket with ultrasound image, birthstone pendant, family heirloom), pregnancy-glow enhanced makeup (luminous dewy base, soft warm contour, highlight on cheekbones, natural lip), professionally styled soft waves or updo, complete tender-strength editorial maternity',
       },
     },
@@ -6100,7 +6100,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Simple dark clothing that shows belly — black stretch fabric, own meaningful jewelry (wedding band, family pendant), natural hair pulled back for strong face, bare face in dramatic light, power from presence alone',
         balanced: 'Dramatic simple pieces — black bodysuit or wrap showing belly curve, statement earrings (bold but not distracting), single meaningful pendant, strong groomed brows, minimal defined makeup (contour for structure, clear lip), hair slicked or styled for clean powerful line',
-        intense: 'Fine-art strength maternity — dramatic black fabric draped to reveal and celebrate belly (strategic coverage, artistic exposure), bold statement jewelry (large hoops, heavy pendant, stacking rings), editorial-strength makeup (sculpted contour, defined eye, bold lip), severely styled hair (slicked back, braided crown, or dramatic volume), complete warrior-mother editorial',
+        intense: 'Fine-art strength maternity — dramatic black fabric draped to reveal and celebrate belly (strategic coverage, artistic exposure), bold statement jewelry (large hoops, heavy pendant, stacking rings), editorial-strength makeup (contour makeup, defined eye, bold lip), severely styled hair (slicked back, braided crown, or dramatic volume), complete warrior-mother editorial',
       },
     },
     {
@@ -6317,7 +6317,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       styling: {
         subtle: 'Comfortable home outfit, natural bare or minimal face, no accessories',
-        balanced: 'Quality casual top in flattering color, simple necklace, small earrings, soft natural makeup (luminous base, soft brow, rosy lip), loosely styled natural hair',
+        balanced: 'Quality casual top in flattering color, simple necklace, small earrings, soft natural makeup (even-tone base, soft brow, rosy lip), loosely styled natural hair',
         intense: 'Elevated casual elegance (quality fabric, refined silhouette), delicate layered jewelry, editorial natural-light makeup (glowing highlight, warm contour, defined brows, lip color), salon-styled soft waves or sleek look',
       },
     },
@@ -6371,7 +6371,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current outfit adjusted for studio, no accessories added, natural appearance under studio light',
         balanced: 'Classic studio-appropriate outfit (dark top or blazer), simple watch, subtle earrings, clean studio makeup (even base, shaped brows, neutral lip), neatly styled formal hair',
-        intense: 'Premium studio attire (designer top, tailored blazer with visible quality), elegant jewelry set, editorial studio makeup (sculpted contour, defined brows, rich lip or bold eye), salon-perfect classic hair',
+        intense: 'Premium studio attire (designer top, tailored blazer with visible quality), elegant jewelry set, editorial studio makeup (contour makeup, defined brows, rich lip or bold eye), salon-perfect classic hair',
       },
     },
     {
@@ -6477,7 +6477,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Clean everyday outfit, natural appearance, no accessories added',
         balanced: 'Versatile smart-casual outfit, simple watch, minimal stud earrings, fresh adaptable makeup (clean base, groomed brows, natural lip), styled everyday hair',
-        intense: 'Polished everyday elegance (premium casual, quality accessories), refined watch, coordinated jewelry, editorial everyday makeup (luminous base, soft contour, defined brows, warm lip), salon-quality styled hair',
+        intense: 'Polished everyday elegance (premium casual, quality accessories), refined watch, coordinated jewelry, editorial everyday makeup (even-tone base, soft contour, defined brows, warm lip), salon-quality styled hair',
       },
     },
   ],

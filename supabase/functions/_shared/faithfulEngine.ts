@@ -994,6 +994,24 @@ Improve skin texture and clarity while maintaining the authentic skin color.`.tr
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 3b. BODY_EXTENSION_GUARD - v15.9 Body extension identity (outpainting only)
+  // ═══════════════════════════════════════════════════════════════════════════
+  let BODY_EXTENSION_GUARD = '';
+
+  const isAnimalCatBody = category.toLowerCase().includes('pet') || category.toLowerCase().includes('animal');
+  if (needsAspectRatioChange && isHumanCategory && !isAnimalCatBody) {
+    BODY_EXTENSION_GUARD = `
+BODY EXTENSION IDENTITY GUARD (v15.9 — outpainting only):
+SKIN TONE: Melanin distribution on extended body zones MUST match source facial skin exactly. Regional variation allowed (neck slightly paler, extremities slightly cooler) but base melanin = LOCKED.
+SKIN TEXTURE: Generated pore density, fine lines, and surface texture on extended zones MUST match visible source texture quality. If face shows visible pores → body shows proportional texture. If face shows fine lines → hands/arms show age-consistent texture.
+BODY HAIR: Follicular density interpolated from visible facial hair concentration. Dense facial hair → proportional limb/torso hair. Fine facial features → minimal vellus. NEVER default to artificially smooth hairless skin.
+SOMATOTYPE: Deduce from visible neck/shoulder/jaw structure. Ectomorph/Mesomorph/Endomorph proportions LOCKED to source indicators. Shoulder-to-waist ratio, limb thickness, muscle definition all consistent with facial structure cues.
+PROPORTIONS: Head-to-body ratio locked to anthropometric standards (7.5-8 heads for adults). Extended limbs proportional to visible body mass index cues.
+CLOTHING: Extended garment zones maintain fabric type, color, texture, drape, and construction quality consistent with visible source clothing. Seams, patterns, and wear marks extrapolated naturally.`.trim();
+    console.log(`[FaithfulEngine] BODY_EXTENSION_GUARD active for outpainting (category: ${category})`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 4. LIGHTING_LOGIC - V4 Purist vs V1-V3 Studio
   // ═══════════════════════════════════════════════════════════════════════════
   const isPuristMode = (variantIndex === 3); // V4 = Technical Polish = Purist
@@ -1323,6 +1341,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     POSE_LOCK,                // 4d. Pose preservation (active for all)
     SCENE_LOCK,               // 4e. Background preservation (active for all)
     SKIN_PROTECTION,          // 4f. Skin tone protection (active for all)
+    BODY_EXTENSION_GUARD,     // 4g. v15.9 Body extension identity (outpainting only)
   ].filter(s => s && s.length > 0);
 
   // ═══════════════════════════════════════════════════════════════════════════

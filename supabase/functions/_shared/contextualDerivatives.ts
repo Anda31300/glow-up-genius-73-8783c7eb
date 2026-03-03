@@ -1165,7 +1165,7 @@ function generatePortraitStudioPrompt(intensityMode: string, context: ImageConte
   // 🖼️ FULL IMAGE: Can transform background
   if (background.includes('studio') || background.includes('neutral')) {
     if (intensityMode === 'intense') {
-      return '📸 PREMIUM STUDIO PORTRAIT: exceptional studio lighting mastery, flawless professional presentation, gallery-worthy portrait quality, studio perfection.';
+      return '📸 PREMIUM STUDIO PORTRAIT: exceptional studio lighting mastery, exceptional professional presentation, gallery-worthy portrait quality, studio perfection.';
     } else {
       return '🎭 Studio portrait enhancement: professional studio lighting, refined portrait presentation, studio-quality polish.';
     }
