@@ -1695,6 +1695,13 @@ export async function callNanoBananaImageGeneration(
         );
         console.log(`[aiClient] 🛡️ Biometric Identity Shield (Anti-Morphing) added for ${category} category`);
 
+        // v16.0 TRICHOLOGICAL LOCK: Anti-hair-hallucination negative prompts
+        negativePromptParts.push(
+          "hair added where none exists", "hair growth on bald head", "wig appearance",
+          "unnatural hair addition", "hairline extension", "hair on shaved scalp"
+        );
+        console.log(`[aiClient] v16.0 TRICHOLOGICAL LOCK: Anti-hair negative prompts added (6 terms)`);
+
         // v15.9 BIOMETRIC GOD: Anti-styling-parasite negative prompts
         negativePromptParts.push(
           // Anti-skin-smoothing (counters "flawless/porcelain/glass-skin" parasites)

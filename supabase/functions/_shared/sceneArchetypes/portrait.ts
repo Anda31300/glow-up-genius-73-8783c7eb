@@ -634,7 +634,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       action: [
         'collecting a shell from wet sand, crouching down, looking up at camera with found-treasure delight',
-        'throwing arms wide to embrace the sunrise, face tilted up, captured mid-stretch',
+        'standing at edge, one hand shielding eyes from sunrise, body turned three-quarter to light',
         'splashing through shallow surf with bare feet, water droplets frozen mid-air, laughing',
       ],
       retouching: [
@@ -692,7 +692,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'reclining on pool lounger propped on elbows, legs crossed at ankles, facing camera, sunglasses pushed up on head',
       ],
       action: [
-        'spreading arms wide at caldera viewpoint in joyful gesture, wind catching dress or shirt',
+        'leaning on stone wall at caldera viewpoint, chin on crossed forearms, gazing at vista',
         'smelling bougainvillea flower pulled down from wall, eyes closed in pleasure',
         'dipping feet in infinity pool edge, splashing water gently, looking at camera with lazy bliss',
       ],
@@ -905,7 +905,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       ],
       action: [
         'catching a large leaf falling from canopy, arm outstretched, watching it with curiosity',
-        'splashing into waterfall pool with arms raised, water exploding around legs, ecstatic expression',
+        'splashing into pool, hands pushing through water surface, ecstatic expression',
         'checking a trail map while standing on walkway, looking up from map to camera with excited grin',
       ],
       retouching: [
@@ -1871,7 +1871,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'warm social glow — Duchenne smile at friends, eyes crinkled, face lit by lantern warmth, belonging and joy',
       ],
       pose: [
-        'arms raised in crowd, body swaying, head tilted back, shot from below in crowd, festival power pose',
+        'dancing in crowd, one hand on chest, body mid-groove, head tilted back',
         'standing in front of large art installation, scale visible, arms out in marvel gesture, open body language',
         'sitting at festival picnic table with friends, leaning forward in conversation, food and drinks on table',
       ],
@@ -2524,7 +2524,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'walking through light beam, body three-quarter angle, one arm swinging, golden light catching motion, dynamic and warm',
       ],
       action: [
-        'arms raised overhead in stretch or celebration, body forming Y-shape silhouette against bright window, triumphant',
+        'stretching one arm overhead against window, other hand holding coffee, casual triumph',
         'adjusting hair with one hand, arm creating triangle of negative space, backlight catching flyaway strands, editorial beauty gesture',
         'catching golden light on extended hand, palm up, fingers spread, testing the light like testing water temperature',
       ],
@@ -3334,7 +3334,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       pose: [
         'mid-dance with hips turned, shoulders opposite direction, arms up, body in twist, frozen at peak of movement, dance floor power',
         'hands on hips, weight on one leg in dance stance, head turned to camera, body in rhythm pause, disco confidence',
-        'arms raised overhead, body stretched upward, face tilted up to light and confetti, crowd-member ecstasy pose, full extension',
+        'standing on tiptoes, hands cupped around mouth shouting, confetti around',
       ],
       action: [
         'spinning on dance floor with hair and clothing trailing, 1/30s shutter drag on limbs with flash-frozen face, movement study',
@@ -5442,7 +5442,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       action: [
         'picking a wildflower with delicate gesture, bending slightly to reach stem, other hand gathering already-picked small bouquet, gentle nature interaction',
         'running hands through tall grass while walking slowly, fingers extended to feel seed heads, tactile connection with the meadow, mindful movement',
-        'lying back in flower field with arms spread, face visible looking up at sky, body sinking into the meadow, complete surrender to the natural environment from above camera angle',
+        'lying back in meadow, one hand behind head, other on chest, face looking up',
       ],
       retouching: [
         'skin fully natural — sun freckles enhanced by golden hour kept prominent, natural warmth and flush from outdoor time preserved, windblown hair tangles kept as authentic',
@@ -6141,7 +6141,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'seated with flowing fabric pooling around body on floor, belly cradled, body emerging from textile like a flower from petals, centered and grounded amid ethereal atmosphere',
       ],
       action: [
-        'arms raised slowly to sides like unfolding wings, fabric catching light and flowing from outstretched hands, face turned upward, body creating angel or goddess silhouette within the glow',
+        'spinning slowly, arms at waist height, fabric flowing outward from movement',
         'spinning slowly with fabric trailing, captured mid-rotation with dress and veil in motion, belly central to the spinning movement, joyful sacred dance in the light',
         'hands placed together in prayer position at heart center above belly, eyes closed, standing in column of light or fog, sacred gesture of gratitude and protection, still meditation',
       ],

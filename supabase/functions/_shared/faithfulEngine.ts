@@ -736,7 +736,10 @@ FACE IDENTITY PROTECTION:
 Same face structure. Same bone structure. Facial features unchanged.
 The person must be clearly recognizable as the same individual.
 Do not reshape nose, jaw, cheekbones, or eye spacing. Improve skin quality only.
-IRIS LOCK: Eye color is IMMUTABLE - preserve original iris melanin.`.trim();
+IRIS LOCK: Eye color is IMMUTABLE - preserve original iris melanin.
+HAIR COVERAGE LOCK: If source shows bald, shaved, or minimal hair, do NOT generate hair. Hair coverage area is immutable. Scalp visibility must match source exactly.
+SKIN MAPPING: Attenuate temporary inflammation (acne, wounds) by 30%, but LOCK permanent biometric markers (moles, freckles, scars) with pixel-perfect coordinate integrity.
+BODY INFERENCE: When extending body, interpolate body hair density from facial follicle concentration (brows/beard). Deduce somatotype from neck width and jaw adiposity. Generated limbs must match the physiological type visible in face/neck.`.trim();
 
   // v9.6.12 FLUX UPGRADE: Multi-subject biometric lock for groups/couples
   const MULTI_SUBJECT_BIOMETRIC_LOCK = `

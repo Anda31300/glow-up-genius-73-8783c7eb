@@ -39,7 +39,7 @@ export function buildPortraitFramingLogic(
 - Apply BOKEH depth of field (f/1.8 aperture simulation) to blur background naturally
 - Fix lens distortion: Flatter facial features, correct "big nose" effect from phone selfies
 - Professional portrait focal length rendering (avoid wide-angle distortion)
-- Frame: Fill frame with face, minimal negative space`;
+- FOCAL CONSISTENCY: Maintain original lens compression. Do NOT zoom or scale the face beyond its natural biacromial ratio.`;
   }
 
   // MAQUILLAGE / MAKEUP or COIFFURE / HAIR

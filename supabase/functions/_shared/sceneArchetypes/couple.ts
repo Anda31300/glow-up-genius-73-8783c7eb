@@ -693,7 +693,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
       action: [
         'one subject pointing out a distant sailboat on the horizon while the other shields eyes from sun to follow the gesture, free hands clasped on the railing',
         'both subjects clinking espresso cups in a morning toast, cups meeting at chest height over the table, free hands holding pastry or resting on the table',
-        'one subject photographing the other against the view with a phone, subject being photographed striking a playful pose with arms wide to encompass the panorama, natural tourist moment',
+        'one subject pointing at panorama detail, other following gaze, shared discovery',
       ],
       retouching: [
         'preserve sun-kissed skin — natural tan lines, sun freckles, slight sunburn warmth on nose and shoulders, perspiration from heat, full Mediterranean skin reality',
@@ -739,7 +739,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'exhausted satisfaction — closed-mouth smiles with deep engagement of zygomaticus major, tired eyes with slight droop but bright with accomplishment, heavy exhalation visible, shared we-did-it expression',
       ],
       pose: [
-        'standing at summit cairn, arms raised in victory V overhead, bodies angled toward each other at 30 degrees, inside hands clasped between raised arms, mountain panorama behind, shot from slightly below',
+        'high-fiving at summit, bodies angled toward each other, mountain panorama behind',
         'sitting on viewpoint railing side by side, legs dangling, one subject\'s arm around the other, both facing the valley view, backpacks at their feet, shot from behind at slight angle showing profiles',
         'standing in meadow, one subject behind the other, both facing glacier view, back subject\'s arms wrapped around front subject from behind at waist, chin resting on shoulder, both gazing at the view',
       ],
@@ -1708,7 +1708,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'switchback thrill — driver with focused expression (slight corrugator tension, eyes narrowed in concentration), passenger with mix of excitement and nervous trust (wide eyes, gripping door handle, smile despite white knuckles), shared adrenaline with different responses',
       ],
       pose: [
-        'convertible — passenger subject standing up through the car with arms spread wide catching wind, driver with one hand on wheel reaching up with the other to hold the standing partner\'s hand, dynamic height difference, shot from chase car behind',
+        'passenger standing through sunroof, hands gripping roof edge, hair in wind',
         'both subjects out of the car at the overlook, leaning back against the hood, arms crossed or at sides, both gazing at the ocean, car as furniture for their contemplation, bodies side by side with hips touching, casual power couple pose',
         'driver focused on the switchback road, both hands on wheel, passenger turned in seat to look at the driver\'s profile with open admiration, one hand on the driver\'s shoulder, the car interior framing their connected-yet-different-focus moment',
       ],
@@ -2190,7 +2190,7 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'parade energy — both subjects with animated excited expressions, one pointing at a float with bright-eyed wonder (brows high, mouth open in delight), other clapping with rhythm, faces turned between the parade and each other, sharing every moment',
       ],
       pose: [
-        'one subject on the other\'s shoulders in the crowd, elevated subject with arms wide taking in the scene, supporting subject with arms locked around the elevated one\'s thighs, both facing the stage, crowd surrounding them as context',
+        'elevated subject with hands resting on carrier\'s head for balance, both laughing',
         'standing face to face in the lantern field, one subject holding an unlit lantern between them, close together in the crowd but creating private space, about to release their own lantern, intimate moment in mass event',
         'side by side in the parade crowd, one subject with arm around the other pulling them close in the crush, both turning to look at a passing float, bodies pressed together by crowd density, finding each other in the chaos',
       ],

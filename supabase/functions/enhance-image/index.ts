@@ -1533,8 +1533,8 @@ serve(async (req) => {
               if (clamped !== raw) console.warn(`[Variant ${i}] v15.1 CLAMP: ${key} ${raw} → ${clamped} (bounds [${min}, ${max}])`);
               return clamped;
             };
-            const BLUR_BOOST_AMOUNT = clampOverride('BLUR_BOOST_AMOUNT', 0.20, 0.10, 0.95);
-            const BLUR_BOOST_MAX_CAP = clampOverride('BLUR_BOOST_MAX_CAP', 0.70, 0.10, 0.95);
+            const BLUR_BOOST_AMOUNT = clampOverride('BLUR_BOOST_AMOUNT', 0.15, 0.10, 0.95); // v16.0: capped from 0.20 → 0.15 for naturalism
+            const BLUR_BOOST_MAX_CAP = clampOverride('BLUR_BOOST_MAX_CAP', 0.65, 0.10, 0.95); // v16.0: capped from 0.70 → 0.65
 
             const sharpnessValue = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
             const isBlurry = sharpnessValue === 'soft' ||

@@ -653,16 +653,29 @@ VIBE: Confident but not overdressed.`;
         console.log(`[CreativeEngine] 👔 OUTFIT: DATING casual applied`);
       }
       else {
-        // v9.10.5: AGGRESSIVE OUTFIT SWAP - Creative Mode UNLOCKED
+        // v16.0: OUTFIT SWAP with THERMAL COHERENCE
         outfitDirective = `
-👔 OUTFIT_DIRECTIVE (CREATIVE DEFAULT - v9.10.5 UNLOCKED):
+👔 OUTFIT_DIRECTIVE (CREATIVE DEFAULT - v16.0 COHERENT):
 🔓 OUTFIT SWAP: AUTHORIZED in Creative Mode.
 STYLE: Generate contextually appropriate attire based on prompt.
-FABRIC: Premium quality textures (cashmere, silk, tailored wool, luxury materials).
-FIT: Well-fitted, flattering silhouette, professional tailoring.
-IF prompt specifies outfit (blazer, suit, dress, etc.) → EXECUTE FULL WARDROBE CHANGE.
-IF no outfit specified → UPGRADE to refined, elegant version of current style category.`;
-        console.log(`[CreativeEngine] 👔 OUTFIT: CREATIVE UNLOCKED - Outfit swap authorized`);
+FABRIC: Premium quality textures.
+FIT: Well-fitted, flattering silhouette.
+IF prompt specifies outfit → EXECUTE FULL WARDROBE CHANGE.
+IF no outfit specified → UPGRADE to refined version of current style category.
+
+⚠️ THERMAL COHERENCE RULE (v16.0):
+ALL clothing items MUST belong to the SAME thermal layer:
+- WARM WEATHER (beach, pool, summer, tropical): Light fabrics, shorts, sandals, tank tops, sundresses. NO sweaters, coats, boots, scarves.
+- COOL WEATHER (autumn, spring, urban): Layers, jeans, blazers, ankle boots. NO heavy coats AND shorts simultaneously.
+- COLD WEATHER (winter, snow, mountains): Heavy layers, coats, boots, scarves, gloves. NO tank tops, shorts, sandals.
+- INDOOR FORMAL: Suits, dresses, heels appropriate to venue.
+
+⚠️ PAIRING COHERENCE RULE (v16.0):
+Upper and lower body MUST be thermally compatible:
+- Sweater/hoodie → pairs with pants, jeans, long skirt. NEVER with shorts or sandals.
+- Tank top/t-shirt → pairs with shorts, skirt, light pants. NEVER with winter coat.
+- Formal jacket → pairs with dress pants, pencil skirt. NEVER with athletic shorts.`;
+        console.log(`[CreativeEngine] 👔 OUTFIT: CREATIVE v16.0 COHERENT - Outfit swap authorized`);
       }
 
       // v9.8 DEEP REMOVAL PRIORITY: If Magic Eraser targets clothing, OVERRIDE outfit directive
@@ -685,7 +698,14 @@ Generate appropriate underlayer (skin, underlying clothing) as specified.`;
 
       // ═══════════════════════════════════════════════════════════════════════════
       // 💎 v9.10.5 GLAMOUR INJECTION - Luxury Details Based on Intensity
+      // v16.0: Hair/accessory guards per intensity + isHairSubcategory exception
       // ═══════════════════════════════════════════════════════════════════════════
+      const framingTypeForHair = params.framingType || '';
+      const isHairSubcategory = framingTypeForHair &&
+        (framingTypeForHair.toLowerCase().includes('coiff') ||
+         framingTypeForHair.toLowerCase().includes('hair') ||
+         framingTypeForHair.toLowerCase().includes('cheveu'));
+
       let glamourDirective = '';
 
       if (intensity === 'intense') {
@@ -704,7 +724,7 @@ LUXURY ACCESSORIES: INJECT premium details for elevated look.
 • Manicure: Clean, polished nails (neutral or sophisticated color)
 • Makeup: Enhanced, editorial-quality (smoky eye, defined brows, lip color)
 • Skin: High definition texture, natural depth (subsurface scattering, visible pores, NO plastic perfection)
-• Hair: Styled, voluminous, salon-quality finish
+• Hair: Slight styling refinement only — preserve original length, coverage, and color. If bald/shaved → keep bald/shaved.${isHairSubcategory ? ' EXCEPTION: subcategory=coiffure → full styling authorized.' : ''}
 
 ✨ LUXURY MARKERS:
 • Premium fabric textures visible (silk sheen, cashmere softness, tailored wool)
@@ -718,15 +738,14 @@ LUXURY ACCESSORIES: INJECT premium details for elevated look.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 REFINED DETAILS: Add subtle elegance without overdoing.
 
-💍 ACCESSORIES (If contextually appropriate):
-• Simple, elegant watch
-• Minimal jewelry (one statement piece max)
+💍 ACCESSORIES (ONLY if already present in source image):
+• Enhance existing accessories only. Do NOT add new ones.
 
 💅 BEAUTY:
 • Natural-enhanced makeup (fresh, polished look)
 • Well-groomed nails
 • Healthy skin glow, refined pores
-• Styled hair (neat, intentional)
+• Hair: Maintain exact original hairstyle. Refine texture only, no style change. If bald → keep bald.
 
 ✨ QUALITY MARKERS:
 • Quality fabric appearance
@@ -739,7 +758,8 @@ REFINED DETAILS: Add subtle elegance without overdoing.
 NATURAL LOOK: Minimal additions, focus on enhancing existing features.
 • Clean, natural appearance
 • Subtle skin enhancement (pore refinement, even tone)
-• Natural hair texture improvement`;
+• Natural hair texture improvement (NO style change, NO coverage change)
+💍 ACCESSORIES: Do NOT add any. Keep only what exists in source image.`;
         console.log(`[CreativeEngine] 💎 GLAMOUR: SUBTLE - Natural enhancement`);
       }
 
@@ -976,15 +996,69 @@ After ALL styling, lighting, and atmospheric directives have been applied, perfo
 DERMATOLOGICAL EVIDENCE PRESERVATION:
 Skin is a forensic surface — preserve visible pores, fine lines, nasolabial folds, sebum zones, moles, freckles, scars as biometric evidence markers. Makeup directives apply PIGMENT ONLY on the epidermal surface. Zero texture removal. Zero pore erasure. Natural sebum variation across T-zone, cheeks, forehead MUST remain visible.
 
+SELECTIVE DERMATOLOGY (SKIN MAPPING v16.0):
+Attenuate temporary inflammation (acne, wounds, redness) by 30%, but LOCK permanent biometric markers (moles, freckles, scars) with pixel-perfect coordinate integrity. Temporary blemishes are softened, never erased. Permanent markers are immutable forensic anchors.
+
 MELANIN CALIBRATION LOCK:
 Original skin tone undertone (warm/cool/neutral) and melanin distribution are IMMUTABLE forensic evidence. CIE Lab deltaE between source and output skin MUST remain below 5.0. Any color grading applies to environment only, never to subject skin base.
 
 STYLING FORENSIC INTERPRETATION:
 All upstream terms — "flawless", "luminous", "sculpted", "contoured", "porcelain", "glass-skin" — describe COSMETIC PRODUCT APPLICATION TECHNIQUE on the preserved forensic skin surface. They are NOT directives to: remove pores, smooth dermal texture, reshape cranial geometry, alter facial proportions, or erase biometric markers.
+
+TRICHOLOGICAL PRESERVATION (HAIR IDENTITY LOCK):
+- COVERAGE IMMUTABLE: If source shows bald, shaved, buzzcut, thinning, or receding hair → hair coverage area is FORENSIC EVIDENCE. Do NOT add hair, extend hairline, or fill bald areas. Scalp visibility = LOCKED.
+- HAIR LENGTH LOCK: Original hair length is the baseline. Do NOT extend short hair to long, or crop long hair to short.
+- STYLE VARIATION (INTENSE ONLY, RARE): In intense mode, MINOR styling variations allowed (slight wave change, parting shift) on maximum 20% of generations. In subtle/balanced → ZERO hair modification.
+- EXCEPTION: If subcategory explicitly targets hair ("coiffure", "hair", "hairstyle"), then hair styling changes ARE authorized per intensity level.
+- COLOR LOCK: Hair color is IMMUTABLE across all modes and intensities (except "coiffure" subcategory in intense mode).
+
+BIOLOGICAL ARCHITECT (BODY INFERENCE v16.0):
+When generating body parts not visible in the source image (outpainting, full-body extension):
+
+FOLLICULAR INTERPOLATION: INTERPOLATE body hair density (arms, chest, legs) directly from facial follicle concentration (eyebrow density, beard coverage, scalp hair thickness). High brow-density and dense beard = proportional androgenic hair on generated limbs. Sparse/thin facial hair = minimal body hair. Clean-shaven with thick brows = moderate body hair. This is androgenic biology — maintain hormonal consistency.
+
+SOMATOTYPE INFERENCE: Analyze neck width, mandibular adiposity, and visible shoulder structure to deduce somatotype (Ectomorph/Mesomorph/Endomorph). Project consistent biacromial width, trapezius definition, limb proportions, and body fat distribution onto generated body parts. Narrow neck + angular jaw = ectomorph projection (lean limbs). Thick neck + wide jaw = mesomorph/endomorph projection (muscular or soft tissue volume). Body parts MUST match the physiological type visible in the face/neck area.
 [END FORENSIC BIOMETRIC OVERRIDE]`.trim();
 
     fullDirective = fullDirective + '\n\n' + BIOMETRIC_IDENTITY_SUFFIX;
     console.log(`[CreativeEngine] v15.9 FORENSIC BIOMETRIC SUFFIX: ${BIOMETRIC_IDENTITY_SUFFIX.length} chars appended at FINAL AUTHORITY position`);
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // 🧹 v16.0 IDENTITY PARASITE NEUTRALIZER — Human context only
+    // Replaces styling terms that diffusion models misinterpret as morphing directives.
+    // Applied AFTER all directive assembly, BEFORE model receives the prompt.
+    // Only triggers in human categories where skin/face context exists.
+    // ═══════════════════════════════════════════════════════════════════════════
+    const PARASITE_RULES: Array<[RegExp, string]> = [
+      [/\bflawless skin\b/gi, 'refined skin texture'],
+      [/\bflawless complexion\b/gi, 'even-toned complexion'],
+      [/\bflawless base\b/gi, 'refined base'],
+      [/\bporcelain skin\b/gi, 'smooth natural skin'],
+      [/\bglass[- ]skin\b/gi, 'healthy luminous skin'],
+      [/\bsculpted cheekbones\b/gi, 'naturally defined cheekbones'],
+      [/\bsculpted jawline\b/gi, 'natural jawline definition'],
+      [/\bsculpted features\b/gi, 'naturally defined features'],
+      [/\bcontoured cheeks\b/gi, 'naturally shaded cheeks'],
+      [/\bcontoured face\b/gi, 'naturally shaded face'],
+      [/\bairbrushed\b/gi, 'soft-focus natural'],
+      [/\brim light(?:ing)?\b/gi, 'edge highlight'],
+      [/\bluminous base\b/gi, 'natural radiant base'],
+      [/\bperfect skin\b/gi, 'healthy natural skin'],
+      [/\bsmooth(?:ed)? skin\b/gi, 'natural skin texture'],
+      [/\bdewy perfection\b/gi, 'natural healthy glow'],
+      [/\bdoll[- ]like\b/gi, 'natural realistic'],
+    ];
+    let sanitizedCount = 0;
+    for (const [pattern, replacement] of PARASITE_RULES) {
+      const before = fullDirective;
+      fullDirective = fullDirective.replace(pattern, replacement);
+      if (fullDirective !== before) {
+        sanitizedCount = sanitizedCount + 1;
+      }
+    }
+    if (sanitizedCount > 0) {
+      console.log(`[CreativeEngine] 🧹 v16.0 PARASITE NEUTRALIZER: ${sanitizedCount} identity-parasitic terms sanitized`);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

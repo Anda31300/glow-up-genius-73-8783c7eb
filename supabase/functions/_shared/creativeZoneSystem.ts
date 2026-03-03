@@ -2834,19 +2834,20 @@ function _pickFromArchetype(
     : variantIndex % archetypes.length;
   const archetype = archetypes[archetypeIndex];
 
-  // Pick one option from each dimension within this archetype
-  const pick = useRandomization ? selectRandom : (arr: string[]) => selectWithVariance(arr, variantIndex, 0);
+  // v16.0: Each dimension gets a different offset to decorrelate picks across dimensions
+  const pickWithOffset = (arr: string[], offset: number) =>
+    useRandomization ? selectRandom(arr) : selectWithVariance(arr, variantIndex, offset);
 
-  const background = pick(archetype.background) || 'professional studio backdrop';
-  const lighting = pick(archetype.lighting) || 'balanced three-point lighting';
-  const shadows = pick(archetype.shadows) || undefined;
-  const colors = pick(archetype.colors) || 'neutral professional palette';
-  const bokeh = pick(archetype.bokeh) || 'natural depth of field';
-  const expression = pick(archetype.expression) || undefined;
-  const pose = pick(archetype.pose) || undefined;
-  const action = pick(archetype.action) || undefined;
-  let retouching = pick(archetype.retouching) || undefined;
-  const props = archetype.props ? pick(archetype.props) : undefined;
+  const background = pickWithOffset(archetype.background, 0) || 'professional studio backdrop';
+  const lighting = pickWithOffset(archetype.lighting, 1) || 'balanced three-point lighting';
+  const shadows = pickWithOffset(archetype.shadows, 2) || undefined;
+  const colors = pickWithOffset(archetype.colors, 3) || 'neutral professional palette';
+  const bokeh = pickWithOffset(archetype.bokeh, 4) || 'natural depth of field';
+  const expression = pickWithOffset(archetype.expression, 5) || undefined;
+  const pose = pickWithOffset(archetype.pose, 6) || undefined;
+  const action = pickWithOffset(archetype.action, 7) || undefined;
+  let retouching = pickWithOffset(archetype.retouching, 0) || undefined;
+  const props = archetype.props ? pickWithOffset(archetype.props, 3) : undefined;
 
   // v15.9 BIOMETRIC GUARD: Append forensic identity clause to retouching for human categories
   const catUpperForBio = (cat || '').toUpperCase();
@@ -3011,6 +3012,10 @@ export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere, scopeLock
       .some(h => catUpperForStyle.includes(h));
     if (isHumanCatForStyle) {
       parts.push('STYLING FORENSIC NOTE: All makeup terms above (luminous base, contoured cheeks, sculpted cheekbones, flawless base) describe COSMETIC PRODUCT APPLICATION on the epidermal surface. The forensic skin substrate — pores, texture, imperfections, skeletal geometry — remains completely untouched and fully visible through the cosmetic layer.');
+      // v16.0 ACCESSORY PRESERVATION RULE
+      parts.push('ACCESSORY PRESERVATION RULE: Do NOT add any accessories not visible in the source image. This includes: earrings, necklaces, rings, watches, bracelets, scarves, hats, sunglasses, belts, bags. If the subject has NO earrings in the source → generate NO earrings. If the subject has NO watch → generate NO watch. ONLY enhance or upgrade accessories that ALREADY EXIST in the source. Exception: Wedding rings in Wedding derivatives are always allowed.');
+      // v16.0 OUTFIT COHERENCE CHECK
+      parts.push('OUTFIT COHERENCE CHECK: Before generating clothing, verify thermal and contextual coherence. Beach/pool → light fabrics only. Winter/snow → warm layers only. Upper and lower body in same thermal register. Sweater + shorts = FORBIDDEN. Tank top + winter coat = FORBIDDEN.');
     }
   }
 
