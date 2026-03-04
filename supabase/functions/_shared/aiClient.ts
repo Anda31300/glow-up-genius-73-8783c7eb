@@ -495,7 +495,7 @@ Return scores as JSON object ONLY (no text before or after).`;
   const clamp = (val: unknown): number => {
     const num = parseFloat(String(val));
     if (!Number.isFinite(num)) return 5.0;
-    return Math.max(0, Math.min(10, Math.round(num * 2) / 2));  // 0.5 increments
+    return Math.max(1, Math.min(10, Math.round(num * 2) / 2));  // v16.1: min 1.0, 0.5 increments
   };
 
   const scores = {

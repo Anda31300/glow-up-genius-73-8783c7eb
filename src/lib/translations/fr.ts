@@ -462,6 +462,7 @@ export const fr = {
       preservationTooltip: 'Préservation de l\'identité des sujets/objets',
       preservationComparativeTooltip: 'Préservation de l\'identité par rapport à la photo de départ',
       weightedFormula: '(Thème × 15%) + (Tech × 20%) + (Esthét × 25%) + (Préserv × 40%)',
+      weightContribution: 'Ce facteur compte pour {weight}% dans le score final',
       short: {
         theme: 'T',
         technical: 'Tech',
@@ -732,6 +733,18 @@ export const fr = {
       refineVariant: 'Affiner variante {index}',
       alreadyRefined: 'Déjà affiné',
       refineThis: 'Affiner cette variante',
+      seed: 'Seed',
+      characterLock: 'Verrou identite',
+      copiedSeed: 'Seed copie !',
+    },
+    autopilot: {
+      header: 'Auto-Pilot active',
+      excellentScore: 'Excellent score detecte :',
+      variantsSaved: '{skipped} variante(s) non generee(s)',
+      creditsRefunded: '{credits} credits rembourses',
+      hint: 'L\'Auto-Pilot economise vos credits quand un excellent resultat est trouve rapidement.',
+      generating: 'Generation en cours...',
+      generateRemaining: 'Generer {skipped} restante(s) ({cost} credits)',
     },
     generation: {
       retrying: 'Tentative {current}/{total}...',
@@ -740,6 +753,10 @@ export const fr = {
       stageScoring: 'Évaluation...',
       stageUpscaling: 'Mise à l\'échelle HD...',
       stageCompleting: 'Finalisation...',
+    },
+    strategy: {
+      targetedAspects: 'Aspects cibles :',
+      priorities: 'Priorites :',
     },
     uploadTips: {
       title: 'Conseils pour de meilleurs résultats',

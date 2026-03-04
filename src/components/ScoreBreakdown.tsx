@@ -103,7 +103,7 @@ export const ScoreBreakdown = ({
               hover:border-orange-400/50
               ${score.emphasis ? 'ring-2 ring-orange-500/30' : ''}
             `}
-            title={`${score.tooltip}\nCe facteur compte pour ${score.weight}% dans le score final`}
+            title={`${score.tooltip}\n${t.weightContribution?.replace('{weight}', String(score.weight)) || `${score.weight}% weight`}`}
           >
             {/* Weight badge - glowing */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold shadow-[0_0_10px_rgba(249,115,22,0.5)]">

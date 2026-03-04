@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Logo from "@/components/Logo";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SkeletonAnalysis } from "@/components/ui/skeleton-card";
 import { getPendingHistory } from "@/lib/pendingQueue";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -155,12 +156,19 @@ export default function Enhance() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="mb-4 flex justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        <div className="container max-w-6xl mx-auto px-4 py-8">
+          <div className="flex items-center gap-4 mb-8">
+            <div className="w-10 h-10" />
             <Logo />
           </div>
-          <p className="text-muted-foreground">{t('enhance.loading')}</p>
+          <div className="space-y-4" role="status" aria-label={t('enhance.loading')}>
+            <SkeletonAnalysis />
+            <div className="flex gap-4">
+              <SkeletonAnalysis />
+              <SkeletonAnalysis />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -192,6 +200,7 @@ export default function Enhance() {
             size="icon"
             onClick={() => navigate(-1)}
             className="shrink-0"
+            aria-label={t('enhance.backToHistory')}
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>

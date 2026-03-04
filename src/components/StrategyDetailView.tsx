@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface StrategyDetailViewProps {
   strategy: {
@@ -24,11 +25,12 @@ const humanizeAspectCore = (aspect: string): string => {
     .join(' ');
 };
 
-export const StrategyDetailView = ({ 
-  strategy, 
-  variantScore, 
-  currentScore 
+export const StrategyDetailView = ({
+  strategy,
+  variantScore,
+  currentScore
 }: StrategyDetailViewProps) => {
+  const { t } = useLanguage();
   const gain = variantScore - currentScore;
   
   return (
@@ -55,7 +57,7 @@ export const StrategyDetailView = ({
       
       {/* Combined Aspects */}
       <div className="space-y-1">
-        <h5 className="font-medium text-foreground">Aspects ciblés:</h5>
+        <h5 className="font-medium text-foreground">{t('strategy.targetedAspects')}</h5>
         <div className="flex flex-wrap gap-1">
           {strategy.technical_focus.slice(0, 3).map((aspect, i) => (
             <span 
@@ -71,7 +73,7 @@ export const StrategyDetailView = ({
       {/* Weight Distribution */}
       {strategy.weightDistribution && (
         <div className="pt-2 border-t border-primary/10">
-          <h5 className="font-medium text-foreground mb-1">Priorités:</h5>
+          <h5 className="font-medium text-foreground mb-1">{t('strategy.priorities')}</h5>
           <div className="grid grid-cols-4 gap-1">
             <div className="text-center p-1 bg-white/30 rounded">
               <div className="text-[9px] text-muted-foreground">Pres</div>

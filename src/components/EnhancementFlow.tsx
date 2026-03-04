@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -6,9 +6,10 @@ import { useNavigate } from "react-router-dom";
 import ProgressStepper from "@/components/ProgressStepper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RegressionDialog } from "@/components/enhancement/RegressionDialog";
-import { DetailsTab } from "@/components/enhancement/DetailsTab";
-import { CombisTab } from "@/components/enhancement/CombisTab";
-import { OverviewTab } from "@/components/enhancement/OverviewTab";
+// v16.1: Lazy load heavy tab components for better initial page load
+const DetailsTab = lazy(() => import("@/components/enhancement/DetailsTab").then(m => ({ default: m.DetailsTab })));
+const CombisTab = lazy(() => import("@/components/enhancement/CombisTab").then(m => ({ default: m.CombisTab })));
+const OverviewTab = lazy(() => import("@/components/enhancement/OverviewTab").then(m => ({ default: m.OverviewTab })));
 import { TabErrorBoundary } from "@/components/enhancement/TabErrorBoundary";
 import { ModeBanner } from "@/components/enhancement/ModeBanner";
 import { IterationGoalsCard } from "@/components/enhancement/IterationGoalsCard";
@@ -498,19 +499,25 @@ export const EnhancementFlow = ({
 
                 <TabsContent value="overview" className="space-y-4">
                   <TabErrorBoundary tabName="Overview" language={language}>
-                    <OverviewTab />
+                    <Suspense fallback={<div className="h-32 flex items-center justify-center"><div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" /></div>}>
+                      <OverviewTab />
+                    </Suspense>
                   </TabErrorBoundary>
                 </TabsContent>
 
                 <TabsContent value="combis" className="space-y-4" ref={variantsRef}>
                   <TabErrorBoundary tabName="Variants" language={language}>
-                    <CombisTab />
+                    <Suspense fallback={<div className="h-32 flex items-center justify-center"><div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" /></div>}>
+                      <CombisTab />
+                    </Suspense>
                   </TabErrorBoundary>
                 </TabsContent>
 
                 <TabsContent value="details" className="space-y-4">
                   <TabErrorBoundary tabName="Details" language={language}>
-                    <DetailsTab />
+                    <Suspense fallback={<div className="h-32 flex items-center justify-center"><div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" /></div>}>
+                      <DetailsTab />
+                    </Suspense>
                   </TabErrorBoundary>
                 </TabsContent>
               </Tabs>

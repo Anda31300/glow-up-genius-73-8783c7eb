@@ -27,13 +27,13 @@ import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 //    CREATIVE: subtle=0.45, balanced=0.65, intense=0.85
 
 // ========================================
-// ULTRA-LIGHTWEIGHT IMAGE HASH (SHA-256)
-// 🎯 FIX CPU TIMEOUT: Hash only first 1KB instead of full 500KB-1MB image
+// IMAGE HASH (SHA-256) — 10KB multi-point sampling
+// v16.1: Increased from 3×1KB (3KB) to 3×3.4KB (~10KB) to eliminate cache collisions
 // ========================================
 async function computeImageHash(base64Image: string): Promise<string> {
-  // R4: Multi-point sampling — 3 × 1KB from beginning, middle, end
-  // Better uniqueness than single-point while avoiding CPU TIME EXCEEDED
-  const chunkSize = 1024;
+  // R4+: Multi-point sampling — 3 × 3.4KB from beginning, middle, end (~10KB total)
+  // Eliminates collision risk while staying well under CPU timeout
+  const chunkSize = 3413;
   const len = base64Image.length;
   const start = base64Image.substring(0, chunkSize);
   const mid = len > chunkSize * 2
@@ -212,7 +212,7 @@ function normalizeScores(rawResult: Record<string, unknown>, weights: Weights): 
   const clamp = (val: unknown): number => {
     const num = parseFloat(String(val));
     if (!Number.isFinite(num)) return 5.0;
-    const clamped = Math.max(0, Math.min(10, num));
+    const clamped = Math.max(1, Math.min(10, num)); // v16.1: min 1.0 — no score is ever 0
     return Math.round(clamped * 2) / 2;
   };
 
@@ -1466,15 +1466,23 @@ serve(async (req) => {
       identityProfile
     });
 
-    console.log(`[AI] 🎯 Golden Master Prompt built for ${mode} mode (${prompt.length} chars)`);
+    // 🛡️ v16.1: Inject active overrides into prompt so Gemini is aware of admin-set limits
+    let finalPrompt = prompt;
+    if (activeOverrides.size > 0) {
+      const overridesSection = `\n\nSYSTEM OVERRIDES (Admin-configured limits — respect these in your recommendations):\n${Array.from(activeOverrides.entries()).map(([k, v]) => `- ${k} = ${v}`).join('\n')}`;
+      finalPrompt = prompt + overridesSection;
+      console.log(`[analyze-image] 🛡️ Injected ${activeOverrides.size} override(s) into analysis prompt`);
+    }
+
+    console.log(`[AI] 🎯 Golden Master Prompt built for ${mode} mode (${finalPrompt.length} chars)`);
 
     // ========================================
     // 🧠 GOLDEN MASTER v2.5.1 - PROMPT VERIFICATION
     // ========================================
     console.log('[AI] 🧠 Calling Gemini 3 Flash with GOLDEN MASTER PROMPT (5 Universal Laws)...');
-    console.log('[AI] 🧠 PROMPT LENGTH:', prompt.length, 'characters');
-    console.log('[AI] 🧠 PROMPT CONTAINS 5 UNIVERSAL LAWS:', prompt.includes('5 UNIVERSAL LAWS') ? '✅ YES' : '❌ NO');
-    console.log('[AI] 🧠 PROMPT PREVIEW (first 500 chars):', prompt.substring(0, 500).replace(/\n/g, ' '));
+    console.log('[AI] 🧠 PROMPT LENGTH:', finalPrompt.length, 'characters');
+    console.log('[AI] 🧠 PROMPT CONTAINS 5 UNIVERSAL LAWS:', finalPrompt.includes('5 UNIVERSAL LAWS') ? '✅ YES' : '❌ NO');
+    console.log('[AI] 🧠 PROMPT PREVIEW (first 500 chars):', finalPrompt.substring(0, 500).replace(/\n/g, ' '));
 
     // ✅ MIGRATED TO GEMINI: Fast analysis with NO cold start (<2s vs 40-120s)
     // 🧠 GOLDEN MASTER ACTIVATION: Pass complete prompt with 5 Universal Laws
@@ -1486,7 +1494,7 @@ serve(async (req) => {
       mode || 'balanced',
       userLanguage,
       derivatives, // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
-      prompt, // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws
+      finalPrompt, // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws + overrides
       removalPoints // 🎯 v9.6 MAGIC ERASER: Pass removal points for spatial translation
     );
 

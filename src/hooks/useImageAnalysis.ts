@@ -9,14 +9,13 @@ import { useAutoReport } from "@/hooks/useAutoReport";
 // ========================================
 
 export interface AnalysisStrategy {
-  strategyIndex?: number;
-  name?: string;
+  strategyIndex: number;
+  name: string;
   label?: string;
-  description?: string;
-  coherentPrompt?: string;
-  technical_focus?: string[];
-  parameters?: Record<string, unknown>;
-  [key: string]: unknown;
+  description: string;
+  coherentPrompt: string;
+  technical_focus: string[];
+  parameters: Record<string, unknown>;
 }
 
 interface AnalysisResponseData {
@@ -37,7 +36,6 @@ interface AnalysisResponseData {
   series_detected?: boolean;
   original_score?: number;
   adjusted_for_consistency?: boolean;
-  advice_combinations?: unknown[];
   contextualWeights?: Record<string, number>;
   suggestedMode?: string;
   status?: number;
@@ -325,34 +323,36 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         throw new Error('Invalid response from analysis service');
       }
 
-      // Phase 2: Single "strategies" format from backend
+      // Phase 2: Single "strategies" format from backend — strict contract { strategies: GeminiRecipe[] }
       let isGenericFallback = false;
 
       if (Array.isArray(data.strategies) && data.strategies.length > 0) {
-        extractedCombinations = data.strategies;
+        extractedCombinations = data.strategies.map((s: AnalysisStrategy, idx: number) => ({
+          strategyIndex: s.strategyIndex ?? idx,
+          name: s.name || `Strategy ${idx + 1}`,
+          description: s.description || '',
+          coherentPrompt: s.coherentPrompt || '',
+          technical_focus: s.technical_focus || [],
+          parameters: s.parameters || {},
+        }));
         console.log('[Upload] ✅ Using strategies from backend:', extractedCombinations.length);
       } else {
-        console.warn('[Upload] ⚠️ No strategies from backend — using fallback');
+        console.warn('[Upload] ⚠️ No strategies from backend — analysis may have failed');
         isGenericFallback = true;
-        if (data.advice) {
-          const adviceLines = data.advice.split('\n').filter((line: string) => line.trim());
-          extractedCombinations = adviceLines.slice(0, 4).map((line: string, idx: number) => ({
-            strategyIndex: idx,
-            name: `Stratégie ${idx + 1}`,
-            description: line.trim().replace(/^[-•]\s*/, ''),
-            coherentPrompt: '',
-            technical_focus: ['general'],
-            parameters: {}
-          }));
-        }
+        extractedCombinations = [];
+        toast.warning(deps.language === 'fr'
+          ? 'Aucune stratégie personnalisée reçue. Veuillez réessayer.'
+          : 'No personalized strategies received. Please try again.');
       }
 
-      const normalizedCombinations = extractedCombinations.map((s, idx: number) => ({
-        ...s,
-        label: s.name || `Stratégie ${idx + 1}`,
+      const normalizedCombinations: AnalysisStrategy[] = extractedCombinations.map((s: AnalysisStrategy, idx: number) => ({
+        strategyIndex: s.strategyIndex ?? idx,
+        name: s.name || `Strategy ${idx + 1}`,
+        label: s.name || `Strategy ${idx + 1}`,
         description: s.description || '',
+        coherentPrompt: s.coherentPrompt || '',
+        technical_focus: s.technical_focus || [],
         parameters: s.parameters || {},
-        coherentPrompt: s.coherentPrompt || ''
       }));
 
       console.log('[Upload] ✅ Strategies:', normalizedCombinations.map((s) => s.name));
@@ -465,7 +465,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
               explanation: data.explanation,
               advice: data.advice,
               derivatives: derivs,
-              advice_combinations: data.advice_combinations || null,
+              advice_combinations: null, // v16.1: Legacy field — strategies are the new contract
               suggested_mode: data.suggested_mode || null,
               enhancement_mode: mode,
               auto_chosen_mode: data.determined_mode || null,

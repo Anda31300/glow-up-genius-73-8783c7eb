@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Sparkles, Target, User, Palette, Settings2, ChevronDown } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AnalyticalBlock } from "@/lib/utils";
-import { useState } from "react";
+import { useState, memo } from "react";
 
 // 🔬 v12.9.3: Quantum Scoring Sub-Scores Interface
 interface QuantumSubScores {
@@ -119,6 +119,7 @@ const CategoryScoreBlock = ({
       {/* Header - clickable to expand */}
       <button
         onClick={onToggle}
+        aria-expanded={expanded}
         className="w-full flex items-center justify-between hover:bg-muted/50 rounded p-1 -m-1 transition-colors"
       >
         <div className="flex items-center gap-2">
@@ -158,7 +159,7 @@ const CategoryScoreBlock = ({
   );
 };
 
-export const AnalyticalBlocksDisplay = ({
+export const AnalyticalBlocksDisplay = memo(({
   blocks,
   scores,
   subScores,
@@ -193,7 +194,7 @@ export const AnalyticalBlocksDisplay = ({
               <Sparkles className="w-5 h-5" />
               {t('analytical.quantumTitle')}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2" role="status" aria-live="polite" aria-label={`${t('scores.finalScore')}: ${finalScore.toFixed(2)}/10`}>
               <span className="text-sm text-muted-foreground">
                 {t('scores.finalScore')}
               </span>
@@ -353,4 +354,6 @@ export const AnalyticalBlocksDisplay = ({
       </CardContent>
     </Card>
   );
-};
+});
+
+AnalyticalBlocksDisplay.displayName = 'AnalyticalBlocksDisplay';

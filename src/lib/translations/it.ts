@@ -467,6 +467,7 @@ export const it = {
       preservationTooltip: 'Preservazione dell\'identità di soggetti/oggetti',
       preservationComparativeTooltip: 'Preservazione dell\'identità rispetto alla foto iniziale',
       weightedFormula: '(Tema × 15%) + (Tec × 20%) + (Estetica × 25%) + (Preserv × 40%)',
+      weightContribution: 'Questo fattore rappresenta il {weight}% del punteggio finale',
       totalScore: 'Punteggio Totale',
       short: {
         theme: 'T',
@@ -701,6 +702,18 @@ export const it = {
       refineVariant: 'Perfeziona variante {index}',
       alreadyRefined: 'Già perfezionato',
       refineThis: 'Perfeziona questa variante',
+      seed: 'Seed',
+      characterLock: 'Blocco identita',
+      copiedSeed: 'Seed copiato!',
+    },
+    autopilot: {
+      header: 'Auto-Pilot attivato',
+      excellentScore: 'Punteggio eccellente rilevato:',
+      variantsSaved: '{skipped} variante/i saltata/e',
+      creditsRefunded: '{credits} crediti rimborsati',
+      hint: 'Auto-Pilot risparmia i tuoi crediti quando un ottimo risultato viene trovato rapidamente.',
+      generating: 'Generazione in corso...',
+      generateRemaining: 'Genera {skipped} rimanente/i ({cost} crediti)',
     },
     generation: {
       retrying: 'Retry {current}/{total}...',
@@ -709,6 +722,10 @@ export const it = {
       stageScoring: 'Scoring...',
       stageUpscaling: 'HD Upscaling...',
       stageCompleting: 'Completing...',
+    },
+    strategy: {
+      targetedAspects: 'Aspetti mirati:',
+      priorities: 'Priorita:',
     },
     uploadTips: {
       title: 'Consigli per risultati migliori',

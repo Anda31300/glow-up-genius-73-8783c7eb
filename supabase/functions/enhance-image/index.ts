@@ -205,6 +205,12 @@ serve(async (req) => {
     const continuationVariantsCount = body.continuationVariantsCount || 0;
     const creditCost = body.creditCost || 20; // Default: 20 credits for 4 variants
 
+    // 🔄 v16.1 SSE RESILIENCE: Resume after mid-stream disconnection
+    const resumeFromVariant = typeof body.resumeFromVariant === 'number' ? body.resumeFromVariant : 0;
+    if (resumeFromVariant > 0) {
+      console.log(`[enhance-image] 🔄 SSE RESUME: Client reconnected, skipping variants 0-${resumeFromVariant - 1}, starting from variant ${resumeFromVariant}`);
+    }
+
     // 🎯 v9.6.3 FIX: Detect original ratio for SCENE EXTENSION comparison
     const detectedOriginalRatio = image ? detectAspectRatio(image) : '1:1';
     // v15.4 2.6: Save user intent BEFORE harmonisation (outpainting paradox fix)
@@ -1653,8 +1659,8 @@ serve(async (req) => {
             // =========================================================
             if (needsOutpainting) {
               const zonePrompt = `\nZONE MASKING ACTIVE (Outpainting):
-- SUBJECT ZONE (center — original pixels): Strength ~0.40. PRESERVE identity, structure, skin texture. Restoration only.
-- EXTENSION ZONE (edges — new pixels): Strength ~0.85. GENERATE realistic content matching lighting, color temperature, and environment.
+- SUBJECT ZONE (center — original pixels): Strength 0.42 (Restoration). PRESERVE identity, structure, skin texture. Restoration only — do NOT alter the subject.
+- EXTENSION ZONE (edges — new pixels): Strength 0.80 (Generation). GENERATE realistic content matching lighting, color temperature, and environment.
 - BOUNDARY: 30px smooth gradient transition. Zero visible seam or halo.
 - RULE: Do NOT redraw the subject. Only EXTEND the scene.`;
               variantPrompt = zonePrompt + '\n' + variantPrompt;
@@ -2121,7 +2127,7 @@ serve(async (req) => {
               seed: variantSeed,  // 🌱 A2 Seed Bridge: For Sandbox Replay
               upscaled: detailLevel !== 'standard' && generatedImageUrl !== preUpscaleUrl,  // 🔬 A1: HD flag
               characterLockActive,  // 🔐 A2: Identity preservation active
-              coherentPromptPreview: recipeCoherentPrompt.substring(0, 200),  // 🎯 A5: Prompt fidelity preview
+              coherentPromptPreview: recipeCoherentPrompt,  // 🎯 v16.1: Full prompt for DB persistence (was 200 chars)
               settings: {
                 mode: renderMode,
                 intensity: intensityMode,
@@ -2232,8 +2238,11 @@ serve(async (req) => {
           const COST_PER_VARIANT = 5;
 
           // 🤖 v14.7: Continuation mode — skip analysis, generate remaining only
-          const effectiveIterations = autoPilotContinue ? continuationVariantsCount : iterations;
-          const startIndex = autoPilotContinue ? continuationStartFrom : 0;
+          // 🔄 v16.1: SSE Resume — start from reconnection point if client provides resumeFromVariant
+          const effectiveIterations = autoPilotContinue ? continuationVariantsCount
+            : resumeFromVariant > 0 ? (iterations - resumeFromVariant) : iterations;
+          const startIndex = autoPilotContinue ? continuationStartFrom
+            : resumeFromVariant > 0 ? resumeFromVariant : 0;
 
           const GLOBAL_TIMEOUT_MS = 120_000;
           const globalTimeoutAt = Date.now() + GLOBAL_TIMEOUT_MS;

@@ -5,7 +5,7 @@ import { ImageViewer } from "@/components/ImageViewer";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
-import { BarChart3, User, Palette, Sparkles, Settings2, Wand2 } from "lucide-react";
+import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy } from "lucide-react";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
@@ -140,7 +140,19 @@ export const VariantCarousel = memo(({
         />
       )}
 
-    <Carousel setApi={setCarouselApi} className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
+    <Carousel
+      setApi={setCarouselApi}
+      className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}
+      opts={{ watchDrag: true }}
+      onKeyDownCapture={(e: React.KeyboardEvent) => {
+        if (e.key === 'ArrowLeft') { carouselApi?.scrollPrev(); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { carouselApi?.scrollNext(); e.preventDefault(); }
+      }}
+      tabIndex={0}
+      role="region"
+      aria-label={t('enhancement.selectVariant')}
+      aria-roledescription="carousel"
+    >
       <CarouselContent className="-ml-6">
         {/* v14.5 AP2: Sort variants by score descending for best-first display */}
         {[...variants].map((v, i) => ({ variant: v, originalIdx: i }))
@@ -226,6 +238,47 @@ export const VariantCarousel = memo(({
                       <span className="text-white text-[10px] font-bold tracking-wider">
                         {t('variant.hd')}
                       </span>
+                    </div>
+                  )}
+
+                  {/* 🔐 v16.1: Character Lock badge */}
+                  {variant.characterLockActive && (
+                    <div className="absolute top-2 right-2 bg-emerald-600/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-emerald-400/30 z-10" style={{ right: variant.upscaled ? '3.5rem' : '0.5rem' }}>
+                      <div className="flex items-center gap-1">
+                        <Shield className="w-3 h-3 text-white" />
+                        <span className="text-white text-[10px] font-bold tracking-wider">
+                          {t('variant.characterLock')}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 🌱 v16.1: Seed badge (copyable) */}
+                  {variant.seed != null && (
+                    <div
+                      className="absolute bottom-2 right-12 bg-slate-800/90 backdrop-blur-sm px-2 py-0.5 rounded-full cursor-pointer hover:bg-slate-700/90 transition-colors z-10"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${t('variant.seed')}: ${variant.seed}`}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigator.clipboard.writeText(String(variant.seed));
+                          import('sonner').then(({ toast }) => toast.success(t('variant.copiedSeed')));
+                        }
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigator.clipboard.writeText(String(variant.seed));
+                        import('sonner').then(({ toast }) => toast.success(t('variant.copiedSeed')));
+                      }}
+                    >
+                      <div className="flex items-center gap-1">
+                        <Copy className="w-3 h-3 text-white/70" />
+                        <span className="text-white text-[10px] font-mono">
+                          {t('variant.seed')}: {variant.seed}
+                        </span>
+                      </div>
                     </div>
                   )}
 

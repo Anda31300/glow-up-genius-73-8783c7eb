@@ -467,6 +467,7 @@ export const pt = {
       preservationTooltip: 'Preservação da identidade de sujeitos/objetos',
       preservationComparativeTooltip: 'Preservação da identidade em comparação com a foto inicial',
       weightedFormula: '(Tema × 15%) + (Téc × 20%) + (Estética × 25%) + (Preserv × 40%)',
+      weightContribution: 'Este fator representa {weight}% da pontuacao final',
       totalScore: 'Pontuação Total',
       short: {
         theme: 'T',
@@ -701,6 +702,18 @@ export const pt = {
       refineVariant: 'Refinar variante {index}',
       alreadyRefined: 'Já refinado',
       refineThis: 'Refinar esta variante',
+      seed: 'Seed',
+      characterLock: 'Bloqueio de identidade',
+      copiedSeed: 'Seed copiada!',
+    },
+    autopilot: {
+      header: 'Auto-Pilot ativado',
+      excellentScore: 'Pontuacao excelente detectada:',
+      variantsSaved: '{skipped} variante(s) pulada(s)',
+      creditsRefunded: '{credits} creditos reembolsados',
+      hint: 'Auto-Pilot economiza seus creditos quando um otimo resultado e encontrado rapidamente.',
+      generating: 'Gerando restantes...',
+      generateRemaining: 'Gerar {skipped} restante(s) ({cost} creditos)',
     },
     generation: {
       retrying: 'Retry {current}/{total}...',
@@ -709,6 +722,10 @@ export const pt = {
       stageScoring: 'Scoring...',
       stageUpscaling: 'HD Upscaling...',
       stageCompleting: 'Completing...',
+    },
+    strategy: {
+      targetedAspects: 'Aspectos alvo:',
+      priorities: 'Prioridades:',
     },
     uploadTips: {
       title: 'Dicas para melhores resultados',

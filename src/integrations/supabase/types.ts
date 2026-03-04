@@ -366,6 +366,8 @@ export type Database = {
           auto_mode_reasoning: string | null
           category: string
           chosen_improved_url: string | null
+          coherent_prompts: Json | null
+          combination_signature: string | null
           created_at: string
           derivatives: string[] | null
           enhancement_iterations: number | null
@@ -396,6 +398,7 @@ export type Database = {
           sub_category: string
           suggested_mode: string | null
           user_id: string
+          variant_seeds: Json | null
         }
         Insert: {
           advice?: string | null
@@ -405,6 +408,8 @@ export type Database = {
           auto_mode_reasoning?: string | null
           category: string
           chosen_improved_url?: string | null
+          coherent_prompts?: Json | null
+          combination_signature?: string | null
           created_at?: string
           derivatives?: string[] | null
           enhancement_iterations?: number | null
@@ -435,6 +440,7 @@ export type Database = {
           sub_category: string
           suggested_mode?: string | null
           user_id: string
+          variant_seeds?: Json | null
         }
         Update: {
           advice?: string | null
@@ -444,6 +450,8 @@ export type Database = {
           auto_mode_reasoning?: string | null
           category?: string
           chosen_improved_url?: string | null
+          coherent_prompts?: Json | null
+          combination_signature?: string | null
           created_at?: string
           derivatives?: string[] | null
           enhancement_iterations?: number | null
@@ -474,6 +482,7 @@ export type Database = {
           sub_category?: string
           suggested_mode?: string | null
           user_id?: string
+          variant_seeds?: Json | null
         }
         Relationships: [
           {
@@ -626,6 +635,7 @@ export type Database = {
           email: string
           id: string
           language: string
+          preferred_theme: string | null
           ratings_this_month: number
           subscription_status: Database["public"]["Enums"]["subscription_status"]
           updated_at: string
@@ -639,6 +649,7 @@ export type Database = {
           email: string
           id: string
           language?: string
+          preferred_theme?: string | null
           ratings_this_month?: number
           subscription_status?: Database["public"]["Enums"]["subscription_status"]
           updated_at?: string
@@ -652,6 +663,7 @@ export type Database = {
           email?: string
           id?: string
           language?: string
+          preferred_theme?: string | null
           ratings_this_month?: number
           subscription_status?: Database["public"]["Enums"]["subscription_status"]
           updated_at?: string

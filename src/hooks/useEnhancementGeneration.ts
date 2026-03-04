@@ -369,6 +369,7 @@ export async function executeGeneration(
 
     let buffer = '';
     let receivedComplete = false; // v14.7: Track if we got a proper 'complete' event
+    let deliveredVariantCount = 0; // 🔄 v16.1: Track delivered variants for SSE resume
     // A4/A5: Local collectors for seeds and coherent prompts
     const collectedSeeds: Record<string, number> = {};
     const collectedPrompts: Record<string, string> = {};
@@ -379,17 +380,102 @@ export async function executeGeneration(
         if (watchdogTimer) clearTimeout(watchdogTimer);
         if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
 
-        // v14.7 RESUME TOKEN: If stream ended without 'complete', variants are preserved
+        // 🔄 v16.1 SSE RESILIENCE: If stream ended without 'complete', attempt reconnection
         if (!receivedComplete) {
-          const existingImages = ctx.enhancedImages || [];
-          if (existingImages.length > 0) {
-            console.warn(`[SSE] Stream ended without 'complete' event. ${existingImages.length} variant(s) preserved.`);
-            toast.warning(ctx.language === 'fr'
-              ? `Connexion interrompue — ${existingImages.length} variante(s) récupérée(s)`
-              : `Connection interrupted — ${existingImages.length} variant(s) recovered`);
+          if (deliveredVariantCount > 0 && deliveredVariantCount < expectedCount) {
+            console.warn(`[SSE] 🔄 Stream interrupted after ${deliveredVariantCount}/${expectedCount} variants. Attempting reconnection...`);
+            ctx.setGenerationMessage(ctx.language === 'fr'
+              ? `🔄 Reconnexion — reprise à partir de la variante ${deliveredVariantCount + 1}...`
+              : `🔄 Reconnecting — resuming from variant ${deliveredVariantCount + 1}...`);
+
+            try {
+              const { data: { session: resumeSession } } = await supabase.auth.getSession();
+              const resumeBody = { ...requestBodyObj, resumeFromVariant: deliveredVariantCount };
+              const resumeResponse = await fetch(
+                `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
+                {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${resumeSession?.access_token}`,
+                  },
+                  body: JSON.stringify(resumeBody)
+                }
+              );
+
+              if (resumeResponse.ok && resumeResponse.body) {
+                const resumeReader = resumeResponse.body.getReader();
+                const resumeDecoder = new TextDecoder();
+                let resumeBuffer = '';
+
+                while (true) {
+                  const { done: rDone, value: rValue } = await resumeReader.read();
+                  if (rDone) break;
+
+                  resumeBuffer += resumeDecoder.decode(rValue, { stream: true });
+                  const rLines = resumeBuffer.split('\n');
+                  resumeBuffer = rLines.pop() || '';
+
+                  for (const rLine of rLines) {
+                    if (!rLine.startsWith('data: ')) continue;
+                    let rData: Record<string, unknown>;
+                    try { rData = JSON.parse(rLine.slice(6)); } catch { continue; }
+
+                    if (rData.type === 'variant' && rData.url) {
+                      const rIdx = (rData.variantIndex ?? rData.index ?? 0) as number;
+                      ctx.setEnhancedImages(prev => {
+                        if (prev.some(img => img.url === rData.url)) return prev;
+                        return [...prev, {
+                          url: rData.url as string,
+                          prompt: (rData.prompt as string) || '',
+                          scores: rData.scores || null,
+                          settings: rData.settings || {},
+                          index: rIdx,
+                          recipeId: (rData.recipeId as string) || `variant-${rIdx}`,
+                          upscaled: rData.upscaled === true,
+                          characterLockActive: rData.characterLockActive === true,
+                          seed: typeof rData.seed === 'number' ? rData.seed : undefined,
+                          coherentPromptPreview: typeof rData.coherentPromptPreview === 'string' ? rData.coherentPromptPreview : undefined,
+                        } as SSEVariantData];
+                      });
+                      ctx.setAllGeneratedImages(prev => [...prev, { url: rData.url, scores: rData.scores, index: rIdx } as SSEVariantData]);
+                      deliveredVariantCount = rIdx + 1;
+                      if (typeof rData.seed === 'number') collectedSeeds[String(rIdx)] = rData.seed;
+                      if (typeof rData.coherentPromptPreview === 'string') collectedPrompts[String(rIdx)] = rData.coherentPromptPreview as string;
+                      ctx.setGenerationProgress({ current: rIdx + 1, total: expectedCount });
+                    } else if (rData.type === 'complete') {
+                      receivedComplete = true;
+                    }
+                  }
+                }
+
+                if (receivedComplete) {
+                  console.log(`[SSE] 🔄 Reconnection successful — all ${deliveredVariantCount} variants delivered`);
+                  toast.success(ctx.language === 'fr'
+                    ? `✅ Reconnexion réussie — ${deliveredVariantCount} variantes générées`
+                    : `✅ Reconnection successful — ${deliveredVariantCount} variants generated`);
+                } else {
+                  console.warn(`[SSE] 🔄 Reconnection stream also ended early. ${deliveredVariantCount} variants total.`);
+                  toast.warning(ctx.language === 'fr'
+                    ? `${deliveredVariantCount} variante(s) récupérée(s) sur ${expectedCount}`
+                    : `${deliveredVariantCount} of ${expectedCount} variant(s) recovered`);
+                }
+              } else {
+                throw new Error(`Resume request failed: ${resumeResponse.status}`);
+              }
+            } catch (resumeErr) {
+              console.error('[SSE] 🔄 Reconnection failed:', resumeErr);
+              toast.warning(ctx.language === 'fr'
+                ? `Connexion interrompue — ${deliveredVariantCount} variante(s) récupérée(s)`
+                : `Connection interrupted — ${deliveredVariantCount} variant(s) recovered`);
+            }
+
             ctx.setEnhancing(false);
             ctx.setGenerationProgress(null);
             ctx.setEnhancementDone(true);
+          } else if (deliveredVariantCount === 0) {
+            // No variants at all — nothing to preserve
+            console.error('[SSE] Stream ended without any variants delivered.');
           }
         }
         break;
@@ -446,6 +532,7 @@ export async function executeGeneration(
             if (typeof data.seed === 'number') collectedSeeds[String(variantIndex)] = data.seed;
             if (typeof data.coherentPromptPreview === 'string') collectedPrompts[String(variantIndex)] = data.coherentPromptPreview;
           }
+          deliveredVariantCount = variantIndex + 1; // 🔄 v16.1: Track for SSE resume
           ctx.setGenerationProgress({ current: variantIndex + 1, total: variantTotal });
           ctx.setGenerationMessage(ctx.language === 'fr'
             ? `✅ Variante ${variantIndex + 1}/${variantTotal} générée`

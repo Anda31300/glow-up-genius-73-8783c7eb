@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -107,6 +107,23 @@ export const FinalResult = ({
   const finalScore = scores?.final_score ?? 7.5;
   const improvement = originalScore ? (finalScore - originalScore) : 0;
 
+  // v16.1: Score count-up animation
+  const [displayScore, setDisplayScore] = useState(0);
+  useEffect(() => {
+    let frame: number;
+    const start = performance.now();
+    const duration = 800;
+    const animate = (now: number) => {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      setDisplayScore(Number((finalScore * eased).toFixed(1)));
+      if (progress < 1) frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [finalScore]);
+
   // Score color
   const getScoreColor = (score: number): string => {
     if (score >= 8) return 'text-green-500';
@@ -130,8 +147,8 @@ export const FinalResult = ({
                   +{improvement.toFixed(1)} pts
                 </Badge>
               )}
-              <Badge variant="default" className={`text-lg px-3 py-1 ${getScoreColor(finalScore)}`}>
-                {finalScore.toFixed(1)}/10
+              <Badge variant="default" className={`text-lg px-3 py-1 ${getScoreColor(finalScore)}`} role="status" aria-live="polite" aria-label={`Score: ${finalScore.toFixed(1)}/10`}>
+                {displayScore.toFixed(1)}/10
               </Badge>
             </div>
           </CardTitle>
