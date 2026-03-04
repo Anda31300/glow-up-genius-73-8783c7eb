@@ -5,7 +5,7 @@ import { validateGeminiRecipes } from "../_shared/types/gemini.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
-import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
+import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // 📊 MONITORING: Sentry error tracking
 import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 // 🛡️ v14.2: System overrides for Oracle cascade hotfixes
@@ -1208,6 +1208,11 @@ serve(async (req) => {
       targetAspectRatio,
       removalPoints
     } = await req.json();
+
+    // v16.1: Sanitize user-provided strings at API boundary
+    const safeCategory = sanitizeUserInput(category || '', 100);
+    const safeSubCategory = sanitizeUserInput(subCategory || '', 100);
+    const safeLanguage = sanitizeUserInput(language || 'fr', 10);
 
     // v15.2 AUTHORITY LOCK: renderMode comes from the USER, not from enhancementMode
     // renderMode (faithful/creative) and intensityMode (subtle/balanced/intense) are INDEPENDENT axes

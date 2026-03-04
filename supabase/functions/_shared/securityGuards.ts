@@ -259,6 +259,41 @@ export function createUnsupportedMediaTypeResponse(
   );
 }
 
+// ========================================
+// 🛡️ v16.1 INPUT SANITIZATION
+// ========================================
+
+/**
+ * Sanitize a filename to prevent path traversal and XSS.
+ * Strips directory components, null bytes, and dangerous characters.
+ */
+export function sanitizeFilename(filename: string): string {
+  if (!filename || typeof filename !== 'string') return 'unnamed';
+  return filename
+    .replace(/\0/g, '')                    // Strip null bytes
+    .replace(/\.\./g, '')                  // Strip path traversal
+    .replace(/[/\\]/g, '')                 // Strip directory separators
+    .replace(/[<>"'`;(){}]/g, '')          // Strip XSS vectors
+    .replace(/[^\w.\-_ ]/g, '_')          // Replace remaining unsafe chars
+    .substring(0, 255)                     // Enforce max length
+    || 'unnamed';
+}
+
+/**
+ * Sanitize a user-provided string for safe use in prompts and DB storage.
+ * Removes control characters and script injection attempts.
+ */
+export function sanitizeUserInput(input: string, maxLength = 2000): string {
+  if (!input || typeof input !== 'string') return '';
+  return input
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '') // Strip control chars (preserve newlines/tabs)
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')     // Strip script tags
+    .replace(/javascript:/gi, '')                          // Strip JS protocol
+    .replace(/on\w+\s*=/gi, '')                            // Strip event handlers
+    .substring(0, maxLength)
+    .trim();
+}
+
 /**
  * Validate that required authentication headers are present
  */

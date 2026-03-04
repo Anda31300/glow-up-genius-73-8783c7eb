@@ -135,19 +135,50 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
     const recentLogs = await fetchRecentLogs(supabaseUrl);
 
-    // Fetch recent feedback history (last 10) for pattern detection
+    // Fetch recent feedback history (last 20) for pattern detection
     let feedbackHistory = '';
+    let patternAlert = '';
     try {
       const { data: recentFeedback } = await supabase
         .from('user_feedback')
         .select('id, feedback_type, bug_category, description, created_at, status, applied_option')
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(20);
 
       if (recentFeedback && recentFeedback.length > 0) {
-        feedbackHistory = recentFeedback.map((fb: Record<string, unknown>) =>
+        feedbackHistory = recentFeedback.slice(0, 10).map((fb: Record<string, unknown>) =>
           `- [${fb.created_at}] ${fb.feedback_type}/${fb.bug_category || 'n/a'}: ${String(fb.description || '').substring(0, 80)} → ${fb.status} ${fb.applied_option ? `(Fix ${fb.applied_option})` : ''}`
         ).join('\n');
+
+        // v16.1 PATTERN DETECTION: Count recurring bug categories
+        const categoryCounts: Record<string, number> = {};
+        const unresolvedByCategory: Record<string, number> = {};
+        for (const fb of recentFeedback) {
+          const cat = String(fb.bug_category || 'other');
+          categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+          if (fb.status !== 'resolved' && fb.status !== 'dismissed') {
+            unresolvedByCategory[cat] = (unresolvedByCategory[cat] || 0) + 1;
+          }
+        }
+
+        const recurring = Object.entries(categoryCounts)
+          .filter(([, count]) => count >= 3)
+          .sort(([, a], [, b]) => b - a);
+
+        if (recurring.length > 0) {
+          patternAlert = `\n⚠️ RECURRING PATTERNS DETECTED (last 20 feedbacks):\n` +
+            recurring.map(([cat, count]) =>
+              `- "${cat}": ${count} occurrences (${unresolvedByCategory[cat] || 0} unresolved) → SYSTEMIC ISSUE, prioritize root cause fix`
+            ).join('\n');
+
+          // Check if previous fixes for this category failed (applied but recurred)
+          const appliedFixes = recentFeedback.filter(
+            (fb: Record<string, unknown>) => fb.bug_category === bugCategory && fb.applied_option && fb.status === 'resolved'
+          );
+          if (appliedFixes.length > 0 && categoryCounts[bugCategory || 'other'] >= 3) {
+            patternAlert += `\n🔴 FIX REGRESSION: "${bugCategory}" was previously fixed (${appliedFixes.length}x) but keeps recurring. Previous fixes are INEFFECTIVE — need deeper root cause analysis.`;
+          }
+        }
       }
     } catch { feedbackHistory = '[Feedback history unavailable]'; }
 
@@ -162,7 +193,7 @@ Deno.serve(async (req: Request) => {
       description,
       variantScores: variantScores || null,
       sseRequestBody: sseRequestBody || null,
-      overridesSection,
+      overridesSection: overridesSection + patternAlert,
       recentLogs,
       feedbackHistory,
     });

@@ -27,6 +27,8 @@ import {
   executeRetryWithRefund,
   executeChooseAnotherVariant,
 } from "@/hooks/useEnhancementActions";
+import { useAutoPilot } from "@/hooks/useAutoPilot";
+import { useEnhancementMode as useEnhancementModeHook } from "@/hooks/useEnhancementMode";
 import { EnhancementContext, type EnhancementContextValue } from "@/contexts/EnhancementContext";
 import { EnhancementModeDialog } from "./EnhancementModeDialog";
 import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
@@ -134,15 +136,14 @@ export const EnhancementFlow = ({
     autoModeSelected, setAutoModeSelected,
   } = useEnhancementUI();
 
-  // === State: Enhancement mode & strategies ===
-  const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(() => {
-    if (!initialEnhancementMode || initialEnhancementMode === 'auto') return null;
-    return initialEnhancementMode as 'intense' | 'balanced' | 'subtle';
-  });
-  const [currentStrategies, setCurrentStrategies] = useState<EnhancementStrategy[]>([]);
-  const [selectedStrategy, setSelectedStrategy] = useState<EnhancementStrategy | null>(null);
-  const [reinforcementInfo, setReinforcementInfo] = useState<Record<string, unknown> | null>(null);
-  const [contextWeights, setContextWeights] = useState<Record<string, number> | null>(null);
+  // v16.1: Enhancement mode & strategies — extracted to useEnhancementMode hook
+  const {
+    enhancementMode, setEnhancementMode,
+    currentStrategies, setCurrentStrategies,
+    selectedStrategy, setSelectedStrategy,
+    reinforcementInfo, setReinforcementInfo,
+    contextWeights, setContextWeights,
+  } = useEnhancementModeHook(initialEnhancementMode);
 
   // === State: Quantum scoring ===
   const [refinedVariants, setRefinedVariants] = useState<Set<number>>(new Set());
@@ -164,10 +165,12 @@ export const EnhancementFlow = ({
     renderMode: 'faithful' | 'creative'; intensityMode: 'subtle' | 'balanced' | 'intense';
   }[]>([]);
 
-  // v15.1 BU3: Auto-Pilot v2 — continuation state
-  const [autoPilotSavings, setAutoPilotSavings] = useState<{ generated: number; skipped: number; total: number; creditsRefunded: number; triggerScore: number; canGenerateRemaining: boolean; remainingCost: number } | null>(null);
-  const [continuationParams, setContinuationParams] = useState<Record<string, unknown> | null>(null);
-  const [isGeneratingRemaining, setIsGeneratingRemaining] = useState(false);
+  // v16.1: Auto-Pilot v2 — extracted to useAutoPilot hook
+  const {
+    autoPilotSavings, setAutoPilotSavings,
+    continuationParams, setContinuationParams,
+    isGeneratingRemaining, setIsGeneratingRemaining,
+  } = useAutoPilot();
 
   const MAX_ITERATIONS = getMaxIterations(enhancementMode || 'balanced');
 

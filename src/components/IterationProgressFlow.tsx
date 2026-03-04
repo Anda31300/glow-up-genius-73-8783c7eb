@@ -37,16 +37,16 @@ export const IterationProgressFlow = ({
     balanced: {
       label: `${t('iteration.modeBalanced')} ⚖️`,
       description: t('iteration.descBalanced'),
-      color: 'text-blue-500',
-      bgColor: 'bg-blue-500/10',
-      borderColor: 'border-blue-500/30'
+      color: 'text-info',
+      bgColor: 'bg-info-bg',
+      borderColor: 'border-info/30'
     },
     subtle: {
       label: `${t('iteration.modeSubtle')} 🌿`,
       description: t('iteration.descSubtle'),
-      color: 'text-green-500',
-      bgColor: 'bg-green-500/10',
-      borderColor: 'border-green-500/30'
+      color: 'text-success',
+      bgColor: 'bg-success-bg',
+      borderColor: 'border-success/30'
     }
   };
 
@@ -101,7 +101,7 @@ export const IterationProgressFlow = ({
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground">{t('iteration.totalGain')}</p>
-              <p className={`text-2xl font-bold ${scoreGain >= 0 ? 'text-green-500' : 'text-orange-500'}`}>
+              <p className={`text-2xl font-bold ${scoreGain >= 0 ? 'text-success' : 'text-warning'}`}>
                 {scoreGain >= 0 ? '+' : ''}{scoreGain.toFixed(2)}
               </p>
             </div>

@@ -604,6 +604,9 @@ export function calculateDynamicBlurBoost(
   // Clamp multiplier to safe range
   multiplier = Math.max(0.7, Math.min(1.3, multiplier));
 
+  // v16.1: Cap compound blur boost to +0.15 total to prevent over-sharpening
+  deblurBoost = Math.min(0.15, deblurBoost);
+
   const directive = adjustments.length > 0
     ? `BLUR QUANTUM ADJUSTMENTS:\n${adjustments.map(a => `• ${a}`).join('\n')}\nFINAL MULTIPLIER: ${multiplier.toFixed(2)}`
     : 'BLUR QUANTUM: No adjustments needed. Standard sharpening.';

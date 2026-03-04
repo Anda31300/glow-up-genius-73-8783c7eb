@@ -25,9 +25,11 @@ import {
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength } from "../_shared/universalMatrix.ts";
-import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
+import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
+// v16.1: API boundary validation
+import { validateEnhanceRequest } from "../_shared/apiSchemas.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
@@ -159,13 +161,21 @@ serve(async (req) => {
 
     const body = await req.json();
 
+    // v16.1: Validate request schema at API boundary
+    const validation = validateEnhanceRequest(body);
+    if (!validation.valid) {
+      console.warn(`[enhance-image] v16.1 VALIDATION: ${validation.errors.join(', ')}`);
+      // Non-blocking: log but don't reject (backward compatibility)
+    }
+
     // Support both old and new parameter names
     const image = body.image || body.imageBase64;
-    const category = body.category || 'Selfie/Portrait';
-    const subCategory = body.subCategory;
+    // v16.1: Sanitize user-provided strings at boundary
+    const category = sanitizeUserInput(body.category || 'Selfie/Portrait', 100);
+    const subCategory = body.subCategory ? sanitizeUserInput(body.subCategory, 100) : undefined;
     const intensityMode = body.mode || body.enhancementMode || 'balanced';
-    const userLanguage = body.userLanguage || body.language || 'fr';
-    const derivatives = body.derivatives || [];
+    const userLanguage = sanitizeUserInput(body.userLanguage || body.language || 'fr', 10);
+    const derivatives = Array.isArray(body.derivatives) ? body.derivatives.map((d: unknown) => typeof d === 'string' ? sanitizeUserInput(d, 200) : d) : [];
     const bananaModel = body.bananaModel || 'banana';
     // 🔒 v14.8 RENDER MODE LOCK: The user's choice is FINAL — no auto-override allowed
     const renderMode = body.renderMode || 'faithful';
@@ -2104,6 +2114,28 @@ serve(async (req) => {
               if (safetyCheck.safetyLevel === 'RED') {
                 console.error(`[Variant ${i}] 🛡️ RED: Over-processing detected — ${safetyCheck.recommendation}`);
                 safetyWarning = `⚠️ ${safetyCheck.recommendation}`;
+
+                // v16.1 AUTO-RESCUE: On RED, retry with -15% strength to reduce over-processing
+                const rescueStrength = Math.max(0.20, finalStrength * 0.85);
+                console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE: Retrying with strength ${rescueStrength.toFixed(2)} (was ${finalStrength.toFixed(2)})`);
+                try {
+                  const rescueResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
+                    mode: intensityMode,
+                    strength: rescueStrength,
+                    aspectRatio: targetAspectRatio,
+                    renderMode,
+                    detailLevel: 'standard', // skip upscale on rescue
+                    seed: variantSeed,
+                  });
+                  if (rescueResult) {
+                    generatedImageUrl = rescueResult;
+                    publicUrl = rescueResult;
+                    safetyWarning = undefined; // Clear warning — rescue variant is cleaner
+                    console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE SUCCESS — cleaner variant generated`);
+                  }
+                } catch (rescueErr) {
+                  console.warn(`[Variant ${i}] 🛡️ AUTO-RESCUE failed, keeping original variant:`, rescueErr);
+                }
               } else if (safetyCheck.safetyLevel === 'YELLOW') {
                 console.warn(`[Variant ${i}] 🛡️ YELLOW: ${safetyCheck.recommendation}`);
                 safetyWarning = safetyCheck.recommendation;

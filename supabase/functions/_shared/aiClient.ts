@@ -90,29 +90,42 @@ function buildPayloadWithSignature(
 const GEMINI_RETRYABLE_STATUS = [429, 500, 502, 503];
 const GEMINI_MAX_RETRIES = 3;
 
-// H-04: Circuit breaker — skip Gemini calls after consecutive failures
-const _circuitBreaker = { failures: 0, openUntil: 0, THRESHOLD: 3, COOLDOWN_MS: 60000 };
+// H-04: Circuit breaker — skip calls after consecutive failures
+// Generic circuit breaker factory for multiple services
+interface CircuitBreakerState { failures: number; openUntil: number; THRESHOLD: number; COOLDOWN_MS: number; }
 
-function isCircuitOpen(): boolean {
-  if (_circuitBreaker.failures >= _circuitBreaker.THRESHOLD) {
-    if (Date.now() < _circuitBreaker.openUntil) return true;
-    // Half-open: allow one attempt to test recovery
-    _circuitBreaker.failures = _circuitBreaker.THRESHOLD - 1;
+function createCircuitBreaker(threshold: number, cooldownMs: number): CircuitBreakerState {
+  return { failures: 0, openUntil: 0, THRESHOLD: threshold, COOLDOWN_MS: cooldownMs };
+}
+
+function isCircuitOpenFor(cb: CircuitBreakerState): boolean {
+  if (cb.failures >= cb.THRESHOLD) {
+    if (Date.now() < cb.openUntil) return true;
+    cb.failures = cb.THRESHOLD - 1; // Half-open: allow one attempt
   }
   return false;
 }
 
-function recordCircuitFailure(): void {
-  _circuitBreaker.failures++;
-  if (_circuitBreaker.failures >= _circuitBreaker.THRESHOLD) {
-    _circuitBreaker.openUntil = Date.now() + _circuitBreaker.COOLDOWN_MS;
-    console.warn(`[CircuitBreaker] OPEN — Gemini calls blocked for ${_circuitBreaker.COOLDOWN_MS / 1000}s after ${_circuitBreaker.failures} consecutive failures`);
+function recordFailureFor(cb: CircuitBreakerState, label: string): void {
+  cb.failures++;
+  if (cb.failures >= cb.THRESHOLD) {
+    cb.openUntil = Date.now() + cb.COOLDOWN_MS;
+    console.warn(`[CircuitBreaker:${label}] OPEN — blocked for ${cb.COOLDOWN_MS / 1000}s after ${cb.failures} consecutive failures`);
   }
 }
 
-function recordCircuitSuccess(): void {
-  _circuitBreaker.failures = 0;
+function recordSuccessFor(cb: CircuitBreakerState): void {
+  cb.failures = 0;
 }
+
+// Per-service circuit breakers
+const _circuitBreaker = createCircuitBreaker(3, 60000);        // Gemini: 3 failures → 60s cooldown
+const _replicateCircuit = createCircuitBreaker(4, 90000);      // Replicate: 4 failures → 90s cooldown
+
+// Legacy API (Gemini-specific) — keeps existing call sites working
+function isCircuitOpen(): boolean { return isCircuitOpenFor(_circuitBreaker); }
+function recordCircuitFailure(): void { recordFailureFor(_circuitBreaker, 'Gemini'); }
+function recordCircuitSuccess(): void { recordSuccessFor(_circuitBreaker); }
 
 async function fetchWithGeminiRetry(
   url: string,
@@ -1472,6 +1485,12 @@ export async function callNanoBananaImageGeneration(
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
 
+  // v16.1: Circuit breaker check for Replicate
+  if (isCircuitOpenFor(_replicateCircuit)) {
+    console.warn(`[aiClient] Replicate circuit OPEN — skipping Nano Banana call`);
+    return null;
+  }
+
   // Configuration retry pour rate limiting
   const MAX_RETRIES = 3;
   let retryCount = 0;
@@ -2085,6 +2104,7 @@ export async function callNanoBananaImageGeneration(
       console.log(`[aiClient] ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
 
       // Retourner le format Data URL attendu par le frontend
+      recordSuccessFor(_replicateCircuit);
       return `data:image/png;base64,${imageBase64Generated}`;
 
     } catch (error: unknown) {
@@ -2096,6 +2116,8 @@ export async function callNanoBananaImageGeneration(
         continue;
       }
 
+      // v16.1: Record Replicate circuit failure
+      recordFailureFor(_replicateCircuit, 'Replicate');
       // Sinon, on retourne null pour permettre au backend de gérer le fallback
       return null;
     }
@@ -2752,6 +2774,12 @@ export async function callFlux2MaxGeneration(
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
 
+  // v16.1: Circuit breaker check for Replicate (shared with Nano)
+  if (isCircuitOpenFor(_replicateCircuit)) {
+    console.warn(`[aiClient] 🌲🌲 Replicate circuit OPEN — skipping FLUX 2 MAX call`);
+    return null;
+  }
+
   const MAX_RETRIES = 3;
   let retryCount = 0;
 
@@ -3078,6 +3106,7 @@ export async function callFlux2MaxGeneration(
       }
 
       console.log(`[aiClient] 🌲🌲 ✅ FLUX 2 MAX generation complete`);
+      recordSuccessFor(_replicateCircuit);
       return `data:image/jpeg;base64,${btoa(binary)}`;
 
     } catch (error: unknown) {
@@ -3086,12 +3115,14 @@ export async function callFlux2MaxGeneration(
       retryCount++;
       if (retryCount > MAX_RETRIES) {
         console.error("[aiClient] 🌲🌲 FLUX 2 MAX failed after all retries");
+        recordFailureFor(_replicateCircuit, 'Replicate-FLUX');
         return null;
       }
       await new Promise(resolve => setTimeout(resolve, 2000));
     }
   }
 
+  recordFailureFor(_replicateCircuit, 'Replicate-FLUX');
   return null;
 }
 
@@ -3436,48 +3467,39 @@ export async function prepareMasterCanvas(
   // Place centered source first
   masterCanvas.composite(resizedSource, offsetX, offsetY);
 
-  // STRETCH LEFT GAP: Take 1px column from left edge, stretch horizontally
+  // v16.1 MULTI-PIXEL EDGE SAMPLING: Take 3px strip instead of 1px for richer color context
+  const EDGE_SAMPLE_WIDTH = Math.min(3, Math.floor(scaledWidth / 4), Math.floor(scaledHeight / 4)) || 1;
+
+  // STRETCH LEFT GAP: Take Npx column from left edge, stretch horizontally
   if (gapLeft > 0) {
-    // Extract 1px wide column from left edge of resized source
-    const leftEdge = resizedSource.clone().crop(1, 1, 1, scaledHeight);
-    // Stretch this 1px column to fill the entire left gap
+    const leftEdge = resizedSource.clone().crop(1, 1, EDGE_SAMPLE_WIDTH, scaledHeight);
     const leftStretch = leftEdge.resize(gapLeft, scaledHeight);
-    // Place at left edge (x=0 to offsetX)
     masterCanvas.composite(leftStretch, offsetX - gapLeft, offsetY);
-    console.log(`[MasterCanvas]    LEFT gap: ${gapLeft}px filled with stretched edge column`);
+    console.log(`[MasterCanvas]    LEFT gap: ${gapLeft}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
   }
 
-  // STRETCH RIGHT GAP: Take 1px column from right edge, stretch horizontally
+  // STRETCH RIGHT GAP: Take Npx column from right edge, stretch horizontally
   if (gapRight > 0) {
-    // Extract 1px wide column from right edge of resized source
-    const rightEdge = resizedSource.clone().crop(scaledWidth, 1, 1, scaledHeight);
-    // Stretch this 1px column to fill the entire right gap
+    const rightEdge = resizedSource.clone().crop(scaledWidth - EDGE_SAMPLE_WIDTH + 1, 1, EDGE_SAMPLE_WIDTH, scaledHeight);
     const rightStretch = rightEdge.resize(gapRight, scaledHeight);
-    // Place at right of source
     masterCanvas.composite(rightStretch, offsetX + scaledWidth, offsetY);
-    console.log(`[MasterCanvas]    RIGHT gap: ${gapRight}px filled with stretched edge column`);
+    console.log(`[MasterCanvas]    RIGHT gap: ${gapRight}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
   }
 
-  // STRETCH TOP GAP: Take 1px row from top edge, stretch vertically
+  // STRETCH TOP GAP: Take Npx row from top edge, stretch vertically
   if (gapTop > 0) {
-    // Extract 1px high row from top edge of resized source
-    const topEdge = resizedSource.clone().crop(1, 1, scaledWidth, 1);
-    // Stretch this 1px row to fill the entire top gap
+    const topEdge = resizedSource.clone().crop(1, 1, scaledWidth, EDGE_SAMPLE_WIDTH);
     const topStretch = topEdge.resize(scaledWidth, gapTop);
-    // Place at top (y=0 to offsetY)
     masterCanvas.composite(topStretch, offsetX, offsetY - gapTop);
-    console.log(`[MasterCanvas]    TOP gap: ${gapTop}px filled with stretched edge row`);
+    console.log(`[MasterCanvas]    TOP gap: ${gapTop}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
   }
 
-  // STRETCH BOTTOM GAP: Take 1px row from bottom edge, stretch vertically
+  // STRETCH BOTTOM GAP: Take Npx row from bottom edge, stretch vertically
   if (gapBottom > 0) {
-    // Extract 1px high row from bottom edge of resized source
-    const bottomEdge = resizedSource.clone().crop(1, scaledHeight, scaledWidth, 1);
-    // Stretch this 1px row to fill the entire bottom gap
+    const bottomEdge = resizedSource.clone().crop(1, scaledHeight - EDGE_SAMPLE_WIDTH + 1, scaledWidth, EDGE_SAMPLE_WIDTH);
     const bottomStretch = bottomEdge.resize(scaledWidth, gapBottom);
-    // Place at bottom of source
     masterCanvas.composite(bottomStretch, offsetX, offsetY + scaledHeight);
-    console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with stretched edge row`);
+    console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
   }
 
   // Handle corners: Use the corner pixel, stretched to fill
@@ -3617,14 +3639,23 @@ ${instructions.sacredAnchors}
 `
     : '';
 
+  // v16.1: Compute category-aware transition zone width for prompt
+  const catLowerForFeather = (category || '').toLowerCase();
+  const transitionZonePx =
+    (catLowerForFeather.includes('pet') || catLowerForFeather.includes('animal')) ? 45 :
+    (catLowerForFeather.includes('nature') || catLowerForFeather.includes('landscape')) ? 40 :
+    (catLowerForFeather.includes('couple') || catLowerForFeather.includes('group') || catLowerForFeather.includes('food') || catLowerForFeather.includes('fashion')) ? 35 :
+    30;
+
   // v13.1: LOI 3 (DEBLUR) EN PREMIER - Priorité temporelle N°1
   const MASTER_CANVAS_PROMPT = `${LAW_3_BIOMETRIC_DEBLUR}
 ${LAW_1_SCENE_CONTINUITY}
 ${LAW_2_ANATOMICAL_CONNECTION}
 ${sacredAnchorsBlock}
-═══ STRENGTH MASKING v13.4 (ASYMMETRIC FORCE MATRIX) ═══
+═══ STRENGTH MASKING v16.1 (ASYMMETRIC FORCE MATRIX + GRADIENT RAMP) ═══
 ZONE SUJET (Original pixels): Force = 0.40 (RESTORATION ONLY)
 ZONE EXTENSION (Outpainting): Force = 0.85 (GENERATION)
+GRADIENT RAMP (Edge blend transition): Force ramps smoothly 0.40→0.85 across the transition zone. No hard boundary.
 
 CRITICAL ANTI-REDRAW INSTRUCTION:
 Do NOT redraw the subject. Do NOT apply generative AI to the original pixels.
@@ -3632,7 +3663,7 @@ Use OPTICAL DECONVOLUTION to recover sharpness from original pixels ONLY.
 The subject must look PHOTOGRAPHICALLY RESTORED, not AI-generated.
 ${isBlurrySource ? `DEBLUR MODE: Apply optical restoration to recover high-frequency details from the blurry original.` : `PRESERVE MODE: Original is sharp - protect all existing micro-details.`}
 
-TRANSITION ZONE: Smooth 30px alpha gradient between original subject and generated background.
+TRANSITION ZONE: Smooth ${transitionZonePx}px alpha gradient between original subject and generated background. Color temperature and luminance must match across this boundary.
 
 ═══ OUTPAINTING TASK ═══
 SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.

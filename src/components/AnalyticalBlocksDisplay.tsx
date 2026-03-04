@@ -56,15 +56,15 @@ interface AnalyticalBlocksDisplayProps {
 
 // Score color based on value
 const getScoreColor = (score: number): string => {
-  if (score >= 8) return 'text-green-500';
-  if (score >= 6) return 'text-amber-500';
-  return 'text-red-500';
+  if (score >= 8) return 'text-success';
+  if (score >= 6) return 'text-warning';
+  return 'text-error';
 };
 
 const getProgressColor = (score: number): string => {
-  if (score >= 8) return 'bg-green-500';
-  if (score >= 6) return 'bg-amber-500';
-  return 'bg-red-500';
+  if (score >= 8) return 'bg-success';
+  if (score >= 6) return 'bg-warning';
+  return 'bg-error';
 };
 
 // Sub-score row component
@@ -247,7 +247,7 @@ export const AnalyticalBlocksDisplay = memo(({
           {/* Technical */}
           <CategoryScoreBlock
             icon={Settings2}
-            iconColor="text-green-500"
+            iconColor="text-success"
             title={t('variant.technical')}
             score={scores.technical}
             weight={weights?.technical ?? 25}

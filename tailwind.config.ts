@@ -50,6 +50,23 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // v16.1: Semantic status colors
+        success: {
+          DEFAULT: "hsl(var(--status-success))",
+          bg: "hsl(var(--status-success-bg))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--status-warning))",
+          bg: "hsl(var(--status-warning-bg))",
+        },
+        error: {
+          DEFAULT: "hsl(var(--status-error))",
+          bg: "hsl(var(--status-error-bg))",
+        },
+        info: {
+          DEFAULT: "hsl(var(--status-info))",
+          bg: "hsl(var(--status-info-bg))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

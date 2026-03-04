@@ -80,6 +80,23 @@ All colors MUST be HSL.
     --cg-layer-2: 230 100% 95%;  /* #E8ECFF */
     --cg-layer-3: 340 100% 95%;  /* #FFE9F3 */
 
+    /* v16.1 Semantic status tokens */
+    --status-success: 142 72% 42%;
+    --status-success-bg: 142 72% 95%;
+    --status-warning: 38 92% 50%;
+    --status-warning-bg: 38 92% 95%;
+    --status-error: 0 84% 60%;
+    --status-error-bg: 0 84% 95%;
+    --status-info: 210 100% 55%;
+    --status-info-bg: 210 100% 95%;
+
+    /* v16.1 Glass effect tokens */
+    --glass-bg: 0 0% 100% / 0.60;
+    --glass-border: 0 0% 100% / 0.30;
+    --overlay-subtle: 0 0% 0% / 0.30;
+    --overlay-medium: 0 0% 0% / 0.50;
+    --overlay-strong: 0 0% 0% / 0.70;
+
     /* CyberGlow gradients */
     --gradient-hero: linear-gradient(135deg, hsl(210 100% 65%) 0%, hsl(330 100% 65%) 100%);
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(230 100% 98%) 100%);
@@ -132,6 +149,23 @@ All colors MUST be HSL.
     --cg-layer-1: 230 26% 11%;    /* #151725 */
     --cg-layer-2: 230 28% 17%;    /* #1F2336 */
     --cg-layer-3: 230 26% 21%;    /* #272C43 */
+
+    /* v16.1 Semantic status tokens (dark) */
+    --status-success: 142 72% 50%;
+    --status-success-bg: 142 72% 15%;
+    --status-warning: 38 92% 55%;
+    --status-warning-bg: 38 92% 15%;
+    --status-error: 0 84% 65%;
+    --status-error-bg: 0 84% 15%;
+    --status-info: 210 100% 65%;
+    --status-info-bg: 210 100% 15%;
+
+    /* v16.1 Glass effect tokens (dark) */
+    --glass-bg: 0 0% 100% / 0.08;
+    --glass-border: 0 0% 100% / 0.12;
+    --overlay-subtle: 0 0% 0% / 0.40;
+    --overlay-medium: 0 0% 0% / 0.60;
+    --overlay-strong: 0 0% 0% / 0.80;
 
     --gradient-hero: linear-gradient(135deg, hsl(205 100% 65%) 0%, hsl(336 84% 60%) 100%);
     --gradient-card: linear-gradient(145deg, hsl(230 26% 11%) 0%, hsl(230 28% 17%) 100%);

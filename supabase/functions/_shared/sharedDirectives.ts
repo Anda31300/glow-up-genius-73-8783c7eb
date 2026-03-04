@@ -64,6 +64,14 @@ export const CONVERGENCE_NEGATIVES: string[] = [
   'vignette frame',              // Dark edges framing original
   'mirrored edges',              // Reflected/duplicated borders
   'stretched pixels',            // Pixel stretching at edges
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ v16.1 ANTI-AI APPEARANCE — Prevents AI-generated look
+  // ═══════════════════════════════════════════════════════════════════════════
+  'over-sharpened edges',          // HDR-like edge halos
+  'AI-generated appearance',       // Generic AI look
+  'synthetic skin texture',        // Fake skin rendering
+  'hyper-real digital processing', // Over-processed digital look
+  'over-saturated colors',         // Unnatural color boost
 ];
 
 // ========================================

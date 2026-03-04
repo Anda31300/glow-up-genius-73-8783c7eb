@@ -83,8 +83,9 @@ BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacin
 SUBTLE: The Glow Up.
 ${warmthTag} ${sharpTag} ${lightTag}
 Skin refined, pores preserved. Catchlights enhanced.
+Ambient occlusion in skin folds. Subsurface scattering natural.
 Background enhanced. Outfit unchanged. Pose identical.
-Better version, same moment.
+Micro-contrast preserved. Film-like tonal response. Better version, same moment.
 ${EXPRESSION_ANCHOR_SUBTLE}
 ` : isAnimalCategory ? `
 SUBTLE ANIMAL: Natural enhancement.
@@ -201,7 +202,8 @@ BALANCED: The Editorial.
 ${warmthTag} ${lightTag} ${satTag}
 Bone structure sacred. Same person guaranteed.
 ${poseTag} Fabric quality upgraded. 85mm portrait bokeh.
-Clutter removed. Professional polish.
+Natural ambient occlusion. Subsurface light scatter in skin.
+Clutter removed. Micro-contrast depth. Professional polish.
 ${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
 BALANCED ANIMAL: Editorial quality.
@@ -319,7 +321,8 @@ ${warmthTag} ${lightTag} ${satTag}
 Bone structure sacred. Same person always.
 No symmetry fix. No face reshaping. Eyes color locked.
 ${poseTag} Light wraps from background. Catchlights natural.
-Hair rim light. Cinematic quality.
+Cinematic ambient occlusion. Deep subsurface scattering.
+Hair edge highlight. Film grain texture. Cinematic quality.
 ${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
 INTENSE ANIMAL: Cinematic wildlife.
