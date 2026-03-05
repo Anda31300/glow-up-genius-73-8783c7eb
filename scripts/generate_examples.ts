@@ -1,17 +1,23 @@
 /**
- * generate_examples.ts
+ * generate_examples.ts — v2
  *
- * Generates hero landing page examples using the REAL enhance-image pipeline.
+ * Generates hero landing page "after" examples using the REAL enhance-image pipeline.
+ * Uses EXISTING before images (no FLUX generation).
  *
- * Step 1: FLUX 2 MAX txt2img → 4 "before" photos (1 per category)
- * Step 2: enhance-image edge function → full pipeline (Gemini → Engine → Nano Banana)
- *         1 call per category × mode = 8 calls, each returns ~4 variants
+ * For each category × mode (studio/magic):
+ *   - 1 call with balanced → ~4 variants
+ *   - 1 call with intense  → ~4 variants
+ *   Total ~8 candidates per mode → user picks best 3
  *
- * Total: 4 FLUX + 8 edge function calls
- * Pick best 3 from ~4 variants per mode per category.
+ * 5 categories × 2 modes × 2 intensities = 20 enhance-image calls
  *
  * Usage:
  *   REPLICATE_API_TOKEN=r8_xxx npx tsx scripts/generate_examples.ts
+ *
+ * Output: public/assets/examples/{category}/{mode}/after-bal-{1-N}.png
+ *         public/assets/examples/{category}/{mode}/after-int-{1-N}.png
+ *
+ * Next: review images, keep best 3 per mode, rename to after-1/2/3, update constants.ts
  */
 
 import * as fs from "fs";
@@ -21,35 +27,33 @@ import * as path from "path";
 const SUPABASE_URL = "https://edokwhbnurvgirjtzmyf.supabase.co";
 const SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkb2t3aGJudXJ2Z2lyanR6bXlmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2MzkwNTU4MywiZXhwIjoyMDc5NDgxNTgzfQ.qGkKc6E3cmoHFm5VjcbZ5VuAawbTASwEQ5-o-x8v-kE";
 
-const FLUX_ENDPOINT = "https://api.replicate.com/v1/models/black-forest-labs/flux-2-max/predictions";
-const REPLICATE_PREDICTIONS = "https://api.replicate.com/v1/predictions";
-const POLL_INTERVAL_MS = 2500;
-const MAX_POLL = 90;
+const CATEGORIES = ["selfie", "couple", "products", "nature", "pets"] as const;
 
-const CATEGORIES = ["selfie", "couple", "fashion", "pets"] as const;
-
-// Backend category keys (must match categoryKeysMap)
+// Backend category keys
 const CATEGORY_BACKEND_KEYS: Record<string, string> = {
   selfie: "Selfie/Portrait",
   couple: "Couple/Group",
-  fashion: "Fashion/Outfit",
+  products: "Products",
+  nature: "Nature/Landscape",
   pets: "Pets/Animals",
 };
 
-// SubCategories for each category (first/default one)
+// SubCategories for each category
 const SUBCATEGORIES: Record<string, string> = {
   selfie: "Face",
   couple: "Couple",
-  fashion: "Full Body",
+  products: "Full Product",
+  nature: "Full View",
   pets: "Dog",
 };
 
-// ─── BEFORE PROMPTS (FLUX txt2img) ───────────────────────
-const BEFORE_PROMPTS: Record<string, string> = {
-  selfie: "Selfie photo taken with phone front camera at arm's length. One person facing camera directly, full head with hair visible, shoulders and upper chest in frame. Casual framing, slightly off-center. Natural indoor lighting, slightly warm. Visible skin pores, natural skin texture, no makeup filter. Phone camera quality with slight noise. No editing, no filters. Real person, photorealistic.",
-  couple: "Casual couple selfie taken with phone camera. Two people close together facing camera, heads and shoulders visible. Natural indoor lighting with warm tone. Slightly underexposed. Real skin texture with visible pores. No filters applied. Realistic phone camera quality with slight noise grain.",
-  fashion: "Full body outfit photo taken with phone camera. Person standing in front of plain wall showing casual everyday clothing. Natural daylight from side window. Wrinkled fabric, visible seams, real textures. Slightly flat lighting, no styling. Phone camera auto-exposure, no filters, no editing. Typical outfit-of-the-day raw photo.",
-  pets: "Casual phone photo of a golden retriever dog sitting on grass in backyard. Natural daylight, slightly overcast. Phone camera auto-focus on dog face. Background slightly busy with fence and plants. Real fur texture, natural colors. No filters, typical pet owner snapshot quality.",
+// Derivatives per category for magic/creative mode
+const MAGIC_DERIVATIVES: Record<string, string[]> = {
+  selfie: ["Social Media"],
+  couple: ["Social Media"],
+  products: ["Luxury"],
+  nature: ["Travel Blog"],
+  pets: ["Social Media"],
 };
 
 // ─── API HELPERS ──────────────────────────────────────────
@@ -66,55 +70,6 @@ function loadEnv() {
   }
 }
 
-async function poll(token: string, id: string): Promise<string> {
-  for (let i = 0; i < MAX_POLL; i++) {
-    await new Promise(r => setTimeout(r, POLL_INTERVAL_MS));
-    const res = await fetch(`${REPLICATE_PREDICTIONS}/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error(`Poll ${res.status}`);
-    const text = await res.text();
-    const status = text.match(/"status"\s*:\s*"([^"]+)"/)?.[1] || "unknown";
-    if (status === "failed" || status === "canceled") throw new Error(`Prediction ${status}`);
-    if (status === "succeeded") {
-      const url = text.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/)?.[1]
-        || text.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/)?.[1];
-      if (url) return url;
-      throw new Error("Succeeded but no output URL");
-    }
-    process.stdout.write(`  polling ${status} (${i + 1}/${MAX_POLL})...\r`);
-  }
-  throw new Error("Timeout");
-}
-
-async function callFluxTxt2Img(token: string, prompt: string, seed: number): Promise<string> {
-  const res = await fetch(FLUX_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      Prefer: "wait",
-    },
-    body: JSON.stringify({
-      input: { prompt, aspect_ratio: "1:1", output_format: "jpg", output_quality: 90, safety_tolerance: 2, seed },
-    }),
-  });
-  if (!res.ok) throw new Error(`FLUX ${res.status}: ${(await res.text()).substring(0, 300)}`);
-  const text = await res.text();
-  const url = text.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/)?.[1]
-    || text.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/)?.[1];
-  if (url) return url;
-  const id = text.match(/"id"\s*:\s*"([^"]+)"/)?.[1];
-  if (!id) throw new Error("No prediction ID");
-  return await poll(token, id);
-}
-
-async function download(url: string, dest: string): Promise<void> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`DL ${res.status}`);
-  fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
-}
-
 function fileToB64(p: string): string {
   const buf = fs.readFileSync(p);
   return buf.toString("base64");
@@ -129,7 +84,7 @@ async function callEnhanceImage(
   category: string,
   subCategory: string,
   renderMode: "faithful" | "creative",
-  intensityMode: "subtle" | "balanced" | "intense",
+  intensityMode: "balanced" | "intense",
   derivatives: string[],
 ): Promise<Array<{ url: string; scores: Record<string, number>; strategy: string }>> {
   const body = {
@@ -165,16 +120,10 @@ async function callEnhanceImage(
   // Parse SSE stream
   const text = await res.text();
 
-  // Debug: show first 500 chars + last 500 chars of response
   console.log(`    Response length: ${text.length} chars`);
-  console.log(`    Response start: ${text.substring(0, 500)}`);
-  if (text.length > 1000) {
-    console.log(`    Response end: ${text.substring(text.length - 500)}`);
-  }
 
   const variants: Array<{ url: string; scores: Record<string, number>; strategy: string }> = [];
 
-  // Split by "data: " lines (SSE format)
   const lines = text.split("\n");
   let dataLines = 0;
   for (const line of lines) {
@@ -212,7 +161,7 @@ async function main() {
     process.exit(1);
   }
 
-  // Create dirs
+  // Create output dirs
   for (const cat of CATEGORIES) {
     for (const mode of ["studio", "magic"]) {
       fs.mkdirSync(path.resolve(process.cwd(), `public/assets/examples/${cat}/${mode}`), { recursive: true });
@@ -222,96 +171,93 @@ async function main() {
   let ok = 0, fail = 0;
 
   // ═══════════════════════════════════════════════════════
-  // STEP 1: Generate "before" images via FLUX txt2img
+  // Verify all before images exist (no FLUX generation)
   // ═══════════════════════════════════════════════════════
-  console.log("\n═══ STEP 1: BEFORE IMAGES (4 FLUX txt2img) ═══\n");
+  console.log("\n═══ CHECKING BEFORE IMAGES (existing, no FLUX) ═══\n");
 
   const beforePaths: Record<string, string> = {};
-
   for (const cat of CATEGORIES) {
     const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/before.jpg`);
-    // Skip if before already exists
-    if (fs.existsSync(dest)) {
-      console.log(`[${cat}] before.jpg already exists, skipping FLUX`);
-      beforePaths[cat] = dest;
+    if (!fs.existsSync(dest)) {
+      console.error(`[${cat}] MISSING before.jpg at ${dest} — skipping category`);
+      fail++;
       continue;
     }
-    const seed = 100 + CATEGORIES.indexOf(cat);
-    console.log(`[${cat}] Generating before (seed=${seed})...`);
-    try {
-      const url = await callFluxTxt2Img(replicateToken, BEFORE_PROMPTS[cat], seed);
-      await download(url, dest);
-      beforePaths[cat] = dest;
-      console.log(`  OK: ${dest}`);
-      ok++;
-    } catch (e) {
-      console.error(`  FAIL: ${e instanceof Error ? e.message : String(e)}`);
-      fail++;
-    }
+    console.log(`[${cat}] before.jpg OK`);
+    beforePaths[cat] = dest;
   }
 
   // ═══════════════════════════════════════════════════════
-  // STEP 2: Generate "after" via enhance-image pipeline
-  // 1 call per category × mode = 8 calls, ~4 variants each
+  // Generate "after" via enhance-image pipeline
+  // Per category × mode: 1 balanced call + 1 intense call
+  // = 20 total calls (5 cat × 2 modes × 2 intensities)
   // ═══════════════════════════════════════════════════════
-  console.log("\n═══ STEP 2: AFTER IMAGES (8 enhance-image calls) ═══\n");
+  console.log("\n═══ GENERATING AFTER IMAGES (20 enhance-image calls) ═══\n");
 
   for (const cat of CATEGORIES) {
     const beforePath = beforePaths[cat];
-    if (!beforePath || !fs.existsSync(beforePath)) {
-      console.error(`[${cat}] No before image, skipping`);
-      continue;
-    }
+    if (!beforePath) continue;
 
     const imageB64 = fileToB64(beforePath);
     const backendCategory = CATEGORY_BACKEND_KEYS[cat];
     const subCategory = SUBCATEGORIES[cat];
+    const magicDerivs = MAGIC_DERIVATIVES[cat];
 
-    // ── STUDIO: Faithful + Balanced ──
-    console.log(`\n── ${cat.toUpperCase()} / STUDIO (faithful/balanced) ──`);
-    try {
-      const variants = await callEnhanceImage(
-        imageB64, backendCategory, subCategory, "faithful", "balanced", []
-      );
-      for (let i = 0; i < variants.length; i++) {
-        const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/studio/after-${i + 1}.png`);
-        // Variant URL is data:image/png;base64,... — extract and save
-        const b64Data = variants[i].url.replace(/^data:image\/\w+;base64,/, "");
-        fs.writeFileSync(dest, Buffer.from(b64Data, "base64"));
-        const score = variants[i].scores?.final_score || "?";
-        console.log(`    Saved: after-${i + 1}.png (score=${score}, strategy=${variants[i].strategy})`);
-        ok++;
+    // ── STUDIO: Faithful ──
+    for (const intensity of ["balanced", "intense"] as const) {
+      const tag = intensity === "balanced" ? "bal" : "int";
+      console.log(`\n── ${cat.toUpperCase()} / STUDIO (faithful/${intensity}) ──`);
+      try {
+        const variants = await callEnhanceImage(
+          imageB64, backendCategory, subCategory, "faithful", intensity, []
+        );
+        for (let i = 0; i < variants.length; i++) {
+          const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/studio/after-${tag}-${i + 1}.png`);
+          const b64Data = variants[i].url.replace(/^data:image\/\w+;base64,/, "");
+          fs.writeFileSync(dest, Buffer.from(b64Data, "base64"));
+          const score = variants[i].scores?.final_score || "?";
+          console.log(`    Saved: after-${tag}-${i + 1}.png (score=${score}, strategy=${variants[i].strategy})`);
+          ok++;
+        }
+      } catch (e) {
+        console.error(`    FAIL: ${e instanceof Error ? e.message : String(e)}`);
+        fail++;
       }
-    } catch (e) {
-      console.error(`    FAIL: ${e instanceof Error ? e.message : String(e)}`);
-      fail++;
     }
 
-    // ── MAGIC: Creative + Intense ──
-    console.log(`\n── ${cat.toUpperCase()} / MAGIC (creative/intense) ──`);
-    try {
-      const variants = await callEnhanceImage(
-        imageB64, backendCategory, subCategory, "creative", "intense", ["Luxury"]
-      );
-      for (let i = 0; i < variants.length; i++) {
-        const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/magic/after-${i + 1}.png`);
-        const b64Data = variants[i].url.replace(/^data:image\/\w+;base64,/, "");
-        fs.writeFileSync(dest, Buffer.from(b64Data, "base64"));
-        const score = variants[i].scores?.final_score || "?";
-        console.log(`    Saved: after-${i + 1}.png (score=${score}, strategy=${variants[i].strategy})`);
-        ok++;
+    // ── MAGIC: Creative ──
+    for (const intensity of ["balanced", "intense"] as const) {
+      const tag = intensity === "balanced" ? "bal" : "int";
+      console.log(`\n── ${cat.toUpperCase()} / MAGIC (creative/${intensity}) ──`);
+      try {
+        const variants = await callEnhanceImage(
+          imageB64, backendCategory, subCategory, "creative", intensity, magicDerivs
+        );
+        for (let i = 0; i < variants.length; i++) {
+          const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/magic/after-${tag}-${i + 1}.png`);
+          const b64Data = variants[i].url.replace(/^data:image\/\w+;base64,/, "");
+          fs.writeFileSync(dest, Buffer.from(b64Data, "base64"));
+          const score = variants[i].scores?.final_score || "?";
+          console.log(`    Saved: after-${tag}-${i + 1}.png (score=${score}, strategy=${variants[i].strategy})`);
+          ok++;
+        }
+      } catch (e) {
+        console.error(`    FAIL: ${e instanceof Error ? e.message : String(e)}`);
+        fail++;
       }
-    } catch (e) {
-      console.error(`    FAIL: ${e instanceof Error ? e.message : String(e)}`);
-      fail++;
     }
   }
 
-  console.log("\n═══════════════════════════════════════════════");
+  console.log("\n═══════════════════════════════════════════════════════");
   console.log(`  DONE: ${ok} succeeded, ${fail} failed`);
-  console.log("  Output: public/assets/examples/{category}/{mode}/after-{1-4}.png");
-  console.log("  Next: review images, keep best 3, update constants.ts scores");
-  console.log("═══════════════════════════════════════════════\n");
+  console.log("  Output: public/assets/examples/{category}/{mode}/after-{bal|int}-{1-N}.png");
+  console.log("");
+  console.log("  NEXT STEPS:");
+  console.log("  1. Review all generated images visually");
+  console.log("  2. For each category/mode, pick the best 3 (from ~8 candidates)");
+  console.log("  3. Rename winners to after-1.png, after-2.png, after-3.png");
+  console.log("  4. Update src/lib/constants.ts with paths and scores");
+  console.log("═══════════════════════════════════════════════════════\n");
 }
 
 main().catch(console.error);

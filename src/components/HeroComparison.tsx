@@ -29,7 +29,9 @@ export const HeroComparison = () => {
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scannerDoneRef = useRef(false);
 
-  const examples = LANDING_EXAMPLES[category][mode];
+  const rawExamples = LANDING_EXAMPLES[category][mode];
+  const fallbackExamples = LANDING_EXAMPLES[category][mode === "studio" ? "magic" : "studio"];
+  const examples = rawExamples.length > 0 ? rawExamples : fallbackExamples;
   const current = examples[pairIndex] || examples[0];
 
   // --- Scanner effect on first mount ---
@@ -164,13 +166,13 @@ export const HeroComparison = () => {
         })}
       </div>
 
-      {/* Mode toggle */}
-      <div className="flex bg-muted/50 rounded-full p-0.5 border border-border/50">
+      {/* Mode toggle — black encadré with coral gradient */}
+      <div className="flex rounded-full p-0.5 border border-primary/20" style={{ background: 'linear-gradient(135deg, hsl(0 0% 5%) 0%, hsl(var(--primary) / 0.35) 100%)' }}>
         <button
           className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "studio"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
+              : "text-white/60 hover:text-white"
           }`}
           onClick={() => switchMode("studio")}
         >
@@ -180,7 +182,7 @@ export const HeroComparison = () => {
           className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "magic"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
+              : "text-white/60 hover:text-white"
           }`}
           onClick={() => switchMode("magic")}
         >

@@ -495,19 +495,19 @@ tells their story. WEDDING GUESTS: Ensure each face is recognizable.
 
 ## TABLEAU RECAPITULATIF DES SCORES
 
-| Axe | Avant V16.0 | Apres V16.0 (W1-W4) | Apres V16.1 | Delta V16.1 |
-|-----|------------|----------------------|-------------|-------------|
-| 1. Groupe & Couple | 35 | 85 | **85** | — |
-| 2a. Pets / Animals | 40 | 90 | **93** | +3 (graduated freedom, myologie) |
-| 2b. Landscape / Architecture | 45 | 85 | **93** | +8 (Nature first-class, framing) |
-| 3. Architecte Biologique | 60 | 85 | **85** | — |
-| 4a. Derivatives Parity | 30 | 70 | **70** | — |
-| 4b. Expertise Forensique | 25 | 80 | **82** | +2 (terminologie myologie) |
-| 5. Alignement Faithful/Creative | 35 | 88 | **96** | +8 (parite universelle) |
-| 6a. Choix derives | 30 | 75 | **75** | — |
-| 6b. Enrichissement derives | 35 | 78 | **78** | — |
-| 6c. Bokeh/Color | 40 | 82 | **82** | — |
-| **GLOBAL** | **35** | **~82** | **~84** | **+2 (precision ciblage)** |
+| Axe | Avant V16.0 | Apres V16.0 (W1-W4) | Apres V16.1 | Apres V16.1-DB | Delta V16.1-DB |
+|-----|------------|----------------------|-------------|----------------|----------------|
+| 1. Groupe & Couple | 35 | 85 | 85 | **85** | — |
+| 2a. Pets / Animals | 40 | 90 | 93 | **93** | — |
+| 2b. Landscape / Architecture | 45 | 85 | 93 | **93** | — |
+| 3. Architecte Biologique | 60 | 85 | 85 | **85** | — |
+| 4a. Derivatives Parity | 30 | 70 | 70 | **95** | +25 (wiring + enrichissement + scenes) |
+| 4b. Expertise Forensique | 25 | 80 | 82 | **82** | — |
+| 5. Alignement Faithful/Creative | 35 | 88 | 96 | **96** | — |
+| 6a. Choix derives | 30 | 75 | 75 | **95** | +20 (Nature 0→5, Pets 5→9, Products 6→8, 6 langues) |
+| 6b. Enrichissement derives | 35 | 78 | 78 | **92** | +14 (11 fonctions enrichies + 1 nouvelle) |
+| 6c. Bokeh/Color | 40 | 82 | 82 | **95** | +13 (PETS_SOCIAL f/4, framingLogic f/2.8, +4 bokeh policies) |
+| **GLOBAL** | **35** | **~82** | **~84** | **~92** | **+8 (derivatives breakthrough)** |
 
 ---
 
@@ -612,16 +612,84 @@ Parite de liberte graduee : toutes les categories doivent miroir la courbe d'int
 |----------|--------|
 | Score initial (pre-V16.0) | 35/100 |
 | Score post-V16.0 | 82/100 (+47) |
-| **Score post-V16.1** | **84/100 (+2)** |
-| Axes impactes V16.1 | 2a (+3), 2b (+8), 4b (+2), 5 (+8) |
-| Axes >90 | 2a (93), 2b (93), 5 (96) |
-| Axes <80 | 4a (70), 6a (75), 6b (78) |
+| Score post-V16.1 | 84/100 (+2) |
+| **Score post-V16.1-DB** | **~92/100 (+8)** |
+| Axes impactes V16.1-DB | 4a (+25), 6a (+20), 6b (+14), 6c (+13) |
+| Axes >90 | 2a (93), 2b (93), 4a (95), 5 (96), 6a (95), 6b (92), 6c (95) |
+| Axes <90 | 1 (85), 3 (85), 4b (82) |
 
-### Pour atteindre 90+/100 (post-V16.1)
+---
 
-Les 3 axes sous 80 sont tous lies aux **derives** (contenu business, pas moteurs) :
-- **4a (70)** : Manque derives Architecture (Real Estate Interior, Portfolio Archi, Magazine)
-- **6a (75)** : Manque routing pour derives Architecture
-- **6b (78)** : Derives existants pas assez profonds (niveau Adoption 24 lignes vs Wedding 112 lignes)
+## STATUT POST-IMPLEMENTATION V16.1-DB "DERIVATIVES BREAKTHROUGH" (2026-03-05)
 
-**Conclusion** : Les moteurs sont a 93-96/100. Le plafond de verre est le **contenu des derives** (quantite + profondeur). Un 30 TO 3 dedie "DERIVATIVES EXCELLENCE" pourrait amener le global a 90+.
+### Objectif V16.1-DB
+Briser le plafond de verre des derives : wiring frontend (rendre accessible) + enrichissement (monter en qualite) + polish (bokeh/scenes).
+
+### Verification technique
+- `npx tsc --noEmit` = **0 erreurs**
+- `npx vitest run` = **150/150 pass**
+- `npx vite build` = **OK**
+
+### Fichiers modifies (10 fichiers, ~650 lignes)
+
+| Fichier | Etape | Changements |
+|---------|-------|-------------|
+| `src/lib/categoryMappings.ts` | E1 | +Nature SUBCATEGORY+DERIVATIVE mappings, +4 Pets derives, +2 Products derives |
+| `src/lib/translations/en.ts` | E1 | Nature 5 derives, Pets 9 derives, Products 8 derives |
+| `src/lib/translations/fr.ts` | E1 | Idem traduit |
+| `src/lib/translations/es.ts` | E1 | Idem traduit |
+| `src/lib/translations/de.ts` | E1 | Idem traduit |
+| `src/lib/translations/pt.ts` | E1 | Idem traduit |
+| `src/lib/translations/it.ts` | E1 | Idem traduit |
+| `supabase/functions/_shared/framingLogic.ts` | E1 | f/1.8 → f/2.8 face-only (BOKEH=RARE) |
+| `supabase/functions/_shared/contextualDerivatives.ts` | E2 | 11 fonctions enrichies ~25→~50 lignes + 1 nouvelle (generateNatureSocialMediaPrompt) + category-aware routing Social Media |
+| `supabase/functions/_shared/sceneDirectives.ts` | E3 | PETS_SOCIAL f/1.8-3.5→f/4 (6 couples), +4 scene sets (PETS_MEMORIAL, PETS_CALENDAR, NATURE_TRAVEL, NATURE_SEASONAL), +4 anti-patterns, +4 bokeh policies, +4 SCENE_MAP entries |
+
+### Changements detailles par etape
+
+**E1 — WIRING (rendre les derives accessibles frontend)**
+- Nature/Landscape : de 0 a 5 subcategories + 5 derivatives dans categoryMappings
+- Pets : +4 derivatives (Breeder, Memorial, Calendar, Pet Fashion)
+- Products : +2 derivatives (Social Media, Lifestyle)
+- 6 langues (en/fr/es/de/pt/it) mises a jour
+- framingLogic.ts : f/1.8 → f/2.8 (micro-fix reverse mirroring)
+
+**E2 — ENRICHISSEMENT (monter les derives au standard Portrait)**
+Toutes les 11 fonctions v16.0 enrichies avec :
+- Branchement `context.background` (indoor/outdoor/studio/etc.)
+- 3 niveaux d'intensite differencies (pas juste "plus ou moins fort")
+- Vocabulaire photographique specifique (phenotype, conformation, hyperfocal, raking light, etc.)
+- Integration `buildSceneDirectivePrompt` la ou manquant
+
+Nouvelle fonction `generateNatureSocialMediaPrompt` (v16.1) :
+- Landscape-type branching (mountain/sea/forest/sky)
+- Vertical 9:16 / square 1:1 social composition
+- f/8 sharp, ZERO bokeh
+- Category-aware routing (Nature Social Media ≠ Portrait Social Media)
+
+**E3 — POLISH (bokeh + scenes)**
+- PETS_SOCIAL_SCENES : 6 couples f/1.8-3.5 → f/4 (BOKEH=RARE)
+- PETS_ADOPTION_SCENES : inchange (exception documentee f/2.8 pour masquer contexte institutionnel)
+- +PETS_MEMORIAL_SCENES : 6 scenes (peaceful rest, favorite spot, golden portrait, companion bond, nature walk, dignified elder)
+- +PETS_CALENDAR_SCENES : 6 scenes (spring garden, summer adventure, autumn warmth, winter magic, holiday theme, timeless portrait)
+- +NATURE_TRAVEL_SCENES : 6 scenes (iconic viewpoint, path forward, local detail, golden hour, blue hour, aerial perspective)
+- +NATURE_SEASONAL_SCENES : 6 scenes (peak autumn, first snow, spring awakening, summer storm, fog/mist, night sky)
+
+### Score global V16.1-DB
+
+| Metrique | Valeur |
+|----------|--------|
+| Score initial (pre-V16.0) | 35/100 |
+| Score post-V16.0 | 82/100 (+47) |
+| Score post-V16.1 | 84/100 (+2) |
+| **Score post-V16.1-DB** | **~92/100 (+8)** |
+| Total delta depuis V0 | **+57 points** |
+
+### Pour atteindre 95+/100 (post-V16.1-DB)
+
+Les 3 axes restants sous 90 :
+- **1. Couple/Group (85)** : S2/S3 (Identity Score + tri par fidelite) = feature produit
+- **3. Architecte Biologique (85)** : BODY_EXTENSION_GUARD multi-sujet
+- **4b. Expertise Forensique (82)** : Metriques quantifiees dans plus de locks
+
+**Conclusion** : Le plafond de verre des derives est brise. 7 axes sur 10 sont a 92+. Les 3 axes restants concernent les moteurs engines (pas les derives) et des features produit UX. Le systeme est desormais equilibre — aucune categorie n'est "laissee pour compte".
