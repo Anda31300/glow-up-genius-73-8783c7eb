@@ -720,10 +720,13 @@ export const EDGE_BLEND_MAP: EdgeBlendEntry[] = [
 export const EDGE_BLEND_DEFAULT = 0.30;
 
 /**
- * v14.7: Master Canvas strength — single source of truth.
- * Previously hardcoded as 0.42 in aiClient.ts:3517.
+ * v16.3 OVERLAY GUARANTEE: Master Canvas strength — single source of truth.
+ * v14.7→v16.2: 0.42 — too low for edge regeneration (dark border paradox).
+ * v16.3: 0.80 — Nano fully regenerates outpainting areas. Subject protection
+ * is now handled by UNCONDITIONAL OVERLAY, not by low strength.
+ * Separation of responsibilities: strength = outpainting quality, overlay = subject protection.
  */
-export const MASTER_CANVAS_STRENGTH = 0.42;
+export const MASTER_CANVAS_STRENGTH = 0.80;
 
 /**
  * v16.2 BLEND UNIVERSEL PREMIUM: Eraser-active MC strength.

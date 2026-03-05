@@ -9,7 +9,7 @@ import {
   RefinementGoal
 } from "./types/gemini.ts";
 // 🎯 v14 SSOT: Universal Matrix is the single source of truth for all strength values
-import { getModelStrength, getEdgeBlendStrength, MASTER_CANVAS_STRENGTH, MASTER_CANVAS_ERASER_STRENGTH } from "./universalMatrix.ts";
+import { getModelStrength, MASTER_CANVAS_STRENGTH, MASTER_CANVAS_ERASER_STRENGTH } from "./universalMatrix.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -3400,7 +3400,7 @@ export async function prepareMasterCanvas(
   // SAFE_ZONE_MULTIPLIER = 0.85 → L'image occupe max 85% du canvas
   // Cela force un "padding artistique" autour du sujet pour une composition équilibrée
   // ═══════════════════════════════════════════════════════════════════════════
-  const SAFE_ZONE_MULTIPLIER = 0.85;  // v13.4: Max 85% of canvas for breathing room
+  const SAFE_ZONE_MULTIPLIER = 0.90;  // v16.3: Max 90% of canvas (per spec). Reduces gaps ~35% vs 0.85.
 
   const scaleX = targetWidth / sourceWidth;
   const scaleY = targetHeight / sourceHeight;
@@ -3419,8 +3419,8 @@ export async function prepareMasterCanvas(
   const gapTop = offsetY;
   const gapBottom = targetHeight - offsetY - scaledHeight;
 
-  console.log(`[MasterCanvas] 📐 SMART CONTAIN v13.4 (BREATHING ROOM):`);
-  console.log(`[MasterCanvas]    SAFE_ZONE_MULTIPLIER: ${SAFE_ZONE_MULTIPLIER} (subject uses max 85% of canvas)`);
+  console.log(`[MasterCanvas] 📐 SMART CONTAIN v16.3 (BREATHING ROOM):`);
+  console.log(`[MasterCanvas]    SAFE_ZONE_MULTIPLIER: ${SAFE_ZONE_MULTIPLIER} (subject uses max 90% of canvas)`);
   console.log(`[MasterCanvas]    Scale: ${containScale.toFixed(3)} (with breathing room)`);
   console.log(`[MasterCanvas]    Scaled size: ${scaledWidth}x${scaledHeight}`);
   console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTERED`);
@@ -3673,10 +3673,10 @@ ${instructions.sacredAnchors}
 ${LAW_1_SCENE_CONTINUITY}
 ${LAW_2_ANATOMICAL_CONNECTION}
 ${sacredAnchorsBlock}
-═══ STRENGTH MASKING v16.1 (ASYMMETRIC FORCE MATRIX + GRADIENT RAMP) ═══
-ZONE SUJET (Original pixels): Force = 0.40 (RESTORATION ONLY)
-ZONE EXTENSION (Outpainting): Force = 0.85 (GENERATION)
-GRADIENT RAMP (Edge blend transition): Force ramps smoothly 0.40→0.85 across the transition zone. No hard boundary.
+═══ OUTPAINTING FORCE v16.3 (HIGH STRENGTH + OVERLAY GUARANTEE) ═══
+GENERATION STRENGTH: 0.80 — Full regenerative power for outpainting areas.
+SUBJECT PROTECTION: Handled by pixel-level overlay compositing (NOT by low strength).
+RESULT: Clean, artifact-free edge extensions with zero dark borders.
 
 CRITICAL ANTI-REDRAW INSTRUCTION:
 Do NOT redraw the subject. Do NOT apply generative AI to the original pixels.
@@ -3772,12 +3772,16 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
   // ═══════════════════════════════════════════════════════════════════════════
   let finalImageBase64 = generatedCanvasBase64;
 
-  // v13.2: OVERLAY CONDITIONNEL - Ne pas écraser le travail de Nano si source floue
-  const shouldApplyOverlayFinal = shouldApplyOverlay && !isBlurrySource;
+  // v16.3 OVERLAY GUARANTEE: Overlay INCONDITIONNEL en faithful mode.
+  // v13.2→v16.2: Overlay was gated by !isBlurrySource → skipped for 80%+ of images.
+  // v16.3: Strength raised to 0.80 → Nano regenerates everything → OVERLAY protects subject.
+  // For blurry sources: enlarged feathering (80px) lets Nano deblur subject edges
+  // while overlay protects core identity at center.
+  const shouldApplyOverlayFinal = shouldApplyOverlay;
 
   if (shouldApplyOverlayFinal) {
-    console.log(`[MasterCanvas] 🛡️ STEP 7: COMPOSITE OVERLAY with CATEGORY-AWARE FEATHERING`);
-    console.log(`[MasterCanvas] 💡 Source is SHARP → Overlay ON (protecting original crisp details)`);
+    console.log(`[MasterCanvas] 🛡️ STEP 7: COMPOSITE OVERLAY v16.3 (UNCONDITIONAL in Faithful)`);
+    console.log(`[MasterCanvas] 💡 Source is ${isBlurrySource ? 'BLURRY → Overlay ON with enlarged feathering (identity core protected)' : 'SHARP → Overlay ON (protecting original crisp details)'}`);
 
     try {
       // Decode the generated canvas
@@ -3822,12 +3826,16 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
           return FEATHER_FLOOR;
         };
 
-        const FEATHER_SIZE = getFeatherSizeForCategory(category);
+        // v16.3 OVERLAY GUARANTEE: Blurry sources get ENLARGED feathering (80px)
+        // so Nano's deblurring on subject edges is preserved while core identity is protected.
+        const BLURRY_FEATHER_BOOST = 80;
+        const categoryFeather = getFeatherSizeForCategory(category);
+        const FEATHER_SIZE = isBlurrySource ? BLURRY_FEATHER_BOOST : categoryFeather;
         const featheredSource = resizedSource.clone();
         const srcWidth = featheredSource.width;
         const srcHeight = featheredSource.height;
 
-        console.log(`[MasterCanvas] 🌫️ Category "${category}" → ${FEATHER_SIZE}px feathering`);
+        console.log(`[MasterCanvas] 🌫️ Category "${category}" → ${FEATHER_SIZE}px feathering${isBlurrySource ? ' (BLURRY BOOST v16.3)' : ''}`);
 
         // Apply alpha feathering on all 4 edges
         for (let y = 1; y <= srcHeight; y++) {
@@ -3875,10 +3883,8 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
       // Continue without overlay
     }
   } else {
-    // v13.2: Explain why overlay was skipped
-    if (isBlurrySource) {
-      console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (v13.2 PARADOX FIX: Source is BLURRY → Trust Nano's deblurred result)`);
-    } else if (hasEraserPoints) {
+    // v16.3: Explain why overlay was skipped (only eraser or creative mode now)
+    if (hasEraserPoints) {
       console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (eraser active - would restore masked objects)`);
     } else {
       console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (creative mode)`);
@@ -3886,69 +3892,19 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 8: EDGE BLENDING PASS v16.2 (UNIVERSAL — Seamless Compositing)
+  // STEP 8: REMOVED v16.3 — EDGE BLENDING PASS (L'APPEL FANTÔME)
   // ═══════════════════════════════════════════════════════════════════════════
-  // v16.2 BLEND UNIVERSEL PREMIUM: Edge blending is now UNCONDITIONAL.
-  // Previously gated by shouldApplyOverlayFinal — skipped for 80%+ of images
-  // (those classified as "blurry" by aggressive detection at v13.3).
-  // NOW: Always run, regardless of overlay state. This is the ANTI-SEAM fix.
+  // v16.2: Was a 2nd Nano call at 0.30 strength for "edge blending"
+  // v16.3 OVERLAY GUARANTEE: REMOVED. With strength 0.80, Nano produces clean
+  // edges in STEP 6. The 2nd call was a bandaid on low-strength artifacts.
+  // Benefit: -33% API cost, -5s latency per Master Canvas operation.
   // ═══════════════════════════════════════════════════════════════════════════
-  if (finalImageBase64) {
-    const blendMode = shouldApplyOverlayFinal ? 'Overlay mode' : 'No Overlay mode';
-    console.log(`[MasterCanvas] 🔧 STEP 8: UNIVERSAL EDGE BLENDING (${blendMode})`);
-
-    try {
-      // Build category-specific edge blending prompt
-      const blendInstructions = getMasterCanvasInstructions(category);
-
-      const EDGE_BLEND_PROMPT = `SEAMLESS EDGE BLENDING for composited image.
-CRITICAL TASK: Blend any visible seam, cut line, or hard boundary where the ${blendInstructions.subjectDescriptor} meets the generated background.
-- EDGES: Smooth the transition zone between subject silhouette and surrounding area
-- LIGHTING: Match lighting intensity across the boundary seamlessly
-- COLOR: Ensure color continuity at the edge - no abrupt changes
-- TEXTURE: The subject's texture should flow naturally into the background
-- LUMINANCE: Match the background luminance and ISO noise profile to the subject's 14-bit depth
-Keep the ${blendInstructions.subjectDescriptor} appearance completely intact - ONLY blend the perimeter edges.
-This is EDGE REFINEMENT for seamless compositing, not subject modification.
-FORBIDDEN: ${blendInstructions.forbiddenActions}`;
-
-      // v16.2: Edge blend strength from universalMatrix.ts (SSOT — boosted +50%, floor 0.30)
-      const EDGE_BLEND_STRENGTH = getEdgeBlendStrength(category);
-
-      console.log(`[MasterCanvas] 🔧 Edge blend strength: ${EDGE_BLEND_STRENGTH} (category: ${category})`);
-      console.log(`[MasterCanvas] 🔧 Subject: ${blendInstructions.subjectDescriptor}`);
-
-      // Calculate aspect ratio for NANO call
-      const gcdValue = gcd(targetWidth, targetHeight);
-      const aspectRatioStr = `${targetWidth / gcdValue}:${targetHeight / gcdValue}`;
-
-      const blendedImageBase64 = await callNanoBananaImageGeneration(
-        EDGE_BLEND_PROMPT,
-        finalImageBase64,
-        {
-          aspectRatio: aspectRatioStr,
-          strength: EDGE_BLEND_STRENGTH,
-          renderMode: 'faithful',
-          mode: 'subtle'  // Minimal changes
-        }
-      );
-
-      if (blendedImageBase64) {
-        finalImageBase64 = blendedImageBase64;
-        console.log(`[MasterCanvas] ✅ Universal Blend applied (${blendMode})`);
-      } else {
-        console.warn(`[MasterCanvas] ⚠️ EDGE BLENDING returned null - using previous result`);
-      }
-    } catch (blendError) {
-      console.error(`[MasterCanvas] ⚠️ EDGE BLENDING FAILED:`, blendError instanceof Error ? blendError.message : 'Unknown');
-      // Continue with previous result (still better than nothing)
-    }
-  }
+  console.log(`[MasterCanvas] ⏭️ STEP 8 REMOVED (v16.3): Edge blend 2nd Nano call eliminated — clean edges from STEP 6 at strength 0.80`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v16.2 COMPLETE (Universal Edge Blending)`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v16.3 COMPLETE (Overlay Guarantee — no phantom blend call)`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {
