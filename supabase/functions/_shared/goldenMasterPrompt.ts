@@ -66,6 +66,11 @@ export function buildGoldenMasterPrompt(params: GoldenMasterPromptParams): strin
     category
   } = params;
 
+  // v16.2 BIOMETRIC SCOPE: Detect category type for Logic Matrix
+  const catLowerGM = (category || '').toLowerCase();
+  const isHumanCategoryGM = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLowerGM.includes(h));
+
   // Calculate recipe complexity based on mode
   let recipeComplexity = '';
   let recipeExample = '';
@@ -443,13 +448,23 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 3. **aesthetic_appeal** (${(weights.aesthetic * 100).toFixed(0)}%): Visual appeal, composition
 4. **identity_preservation** (${(weights.preservation * 100).toFixed(0)}%): Subject recognizability
 
-🎨 **CRITICAL: SKIN TONE DETECTION** (for portraits/people photos only):
-- If the image contains a person/people, analyze their skin tone
+${isHumanCategoryGM ? `🎨 **CRITICAL: SKIN TONE DETECTION** (HUMAN category detected: "${category}"):
+- Analyze the subject's skin tone carefully
 - Classify as: "very_light", "light", "medium", "medium_dark", "dark", "very_dark"
 - This is CRITICAL for ethical enhancement (preserve authentic complexion)
-- Return in new field: "detected_skin_tone": "medium_dark" (or null if no person visible)
+- Return in field: "detected_skin_tone": "medium_dark"
 - Also detect lighting conditions: "well_lit", "backlit", "low_light", "harsh_shadows", "overexposed"
-- Return in new field: "lighting_conditions": "backlit" (or null)
+- Return in field: "lighting_conditions": "backlit" (or null)` : `🎨 **BIOMETRIC LOGIC MATRIX v16.2** (NON-HUMAN category: "${category}"):
+⚠️ This image is NOT a human portrait. MANDATORY NULL returns for biometric fields:
+  • "detected_skin_tone": null
+  • "detected_gender": "unknown"
+  • "gender_confidence": 0.0
+  • "detected_age_group": "unknown"
+  • "person_count": 0
+  • "face_descriptions": []
+Do NOT analyze skin tone, gender, or age for non-human subjects (animals, landscapes, products, food, architecture).
+Returning non-null biometric values for a non-human category = TECHNICAL REJECTION.
+Still detect lighting_conditions normally (applies to all categories).`}
 
 🏠 **CRITICAL: ENVIRONMENT TYPE DETECTION** (v13.1 - SCENE CONTINUITY LAW):
 - Analyze the background/environment of the image
@@ -471,8 +486,8 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 - This is CRITICAL for zoom risk detection (prevents hallucination when upscaling from distant shot to close-up)
 - Return in new field: "detected_framing": "MEDIUM_SHOT" (MANDATORY field)
 
-👤 **CRITICAL: GENDER & AGE DETECTION** (for makeup/manicure conditional rules):
-- If the image contains a person/people, analyze and detect:
+${isHumanCategoryGM ? `👤 **CRITICAL: GENDER & AGE DETECTION** (HUMAN category — for makeup/manicure conditional rules):
+- Analyze and detect:
   1. **Gender**: Classify as "female", "male", "mixed" (for groups), or "unknown"
   2. **Gender Confidence**: Return a value between 0.0-1.0 (skip makeup rules if < 0.80)
   3. **Age Group**: Classify as "child", "teen", "adult", "senior", or "unknown"
@@ -482,7 +497,10 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 - Return in fields:
   • "detected_gender": "female" | "male" | "mixed" | "unknown"
   • "gender_confidence": 0.95 (0.0-1.0 scale)
-  • "detected_age_group": "adult" | "child" | "teen" | "senior" | "unknown"
+  • "detected_age_group": "adult" | "child" | "teen" | "senior" | "unknown"` : `👤 **GENDER & AGE: SKIPPED** (NON-HUMAN category — Logic Matrix v16.2):
+- Category "${category}" is NOT human. Gender/age detection is NOT applicable.
+- Return: "detected_gender": "unknown", "gender_confidence": 0.0, "detected_age_group": "unknown"
+- Do NOT attempt to infer human characteristics from non-human subjects.`}
 
 👥 **MANDATORY: PERSON COUNT** (v9.6.8 - CRITICAL FOR GROUP DEBLUR):
 - Count the EXACT number of people visible in the image
@@ -577,7 +595,8 @@ The "coherentPrompt" field is the MOST CRITICAL field in each recipe.
 DO NOT FORGET: coherentPrompt, coherentPrompt, coherentPrompt!`;
 
   // Phase 3 M1: CHARACTER LOCK — Identity Profile Injection
-  if (params.identityProfile && params.identityProfile.confidence_score && params.identityProfile.confidence_score > 0.3) {
+  // v16.2: GATED by isHumanCategory — Character Lock is ONLY for human portraits
+  if (isHumanCategoryGM && params.identityProfile && params.identityProfile.confidence_score && params.identityProfile.confidence_score > 0.3) {
     const ip = params.identityProfile;
     const characterLockSection = `
 

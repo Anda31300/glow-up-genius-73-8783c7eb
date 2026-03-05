@@ -485,6 +485,27 @@ serve(async (req) => {
     }
 
     // =========================================================
+    // 🧬 v16.2 BIOMETRIC SCOPE CONTROLLER — Centralized category gating
+    // RULE: Biometric data (skin, gender, age, face locks) ONLY for human categories.
+    // Non-human categories get null → zero contamination enters engines.
+    // =========================================================
+    const catLowerScope = (category || '').toLowerCase();
+    const isHumanCategoryScope = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+      .some(h => catLowerScope.includes(h));
+
+    const humanContext = isHumanCategoryScope ? {
+      characterLockActive,
+      characterLockProfile,
+    } : {
+      characterLockActive: false,
+      characterLockProfile: null,
+    };
+
+    if (!isHumanCategoryScope) {
+      console.log(`[enhance-image] 🧬 v16.2 BIOMETRIC SCOPE: NON-HUMAN category "${category}" — Character Lock DISABLED, skinTone will be null`);
+    }
+
+    // =========================================================
     // 🛑 v14 ABORT LOGIC: Track client disconnection
     // =========================================================
     let aborted = false;
@@ -1330,16 +1351,17 @@ serve(async (req) => {
             // 🔐 A2: CHARACTER LOCK BIOMETRIC CONSTRAINTS
             // Inject identity preservation directives into coherentPrompt
             // =========================================================
-            if (characterLockActive && characterLockProfile) {
+            // v16.2: Character Lock gated by humanContext (Biometric Scope Controller)
+            if (humanContext.characterLockActive && humanContext.characterLockProfile) {
               const clConstraints: string[] = [];
-              if (characterLockProfile.detected_skin_tone) {
-                clConstraints.push(`SKIN TONE LOCK: Preserve exact skin tone "${characterLockProfile.detected_skin_tone}". Zero color shift allowed.`);
+              if (humanContext.characterLockProfile.detected_skin_tone) {
+                clConstraints.push(`SKIN TONE LOCK: Preserve exact skin tone "${humanContext.characterLockProfile.detected_skin_tone}". Zero color shift allowed.`);
               }
-              if (characterLockProfile.detected_gender) {
-                clConstraints.push(`GENDER PRESERVATION: Subject is ${characterLockProfile.detected_gender}. Do not alter gender-specific features.`);
+              if (humanContext.characterLockProfile.detected_gender) {
+                clConstraints.push(`GENDER PRESERVATION: Subject is ${humanContext.characterLockProfile.detected_gender}. Do not alter gender-specific features.`);
               }
-              if (characterLockProfile.detected_age_group) {
-                clConstraints.push(`AGE GROUP LOCK: Subject is ${characterLockProfile.detected_age_group}. Do not age or de-age the subject.`);
+              if (humanContext.characterLockProfile.detected_age_group) {
+                clConstraints.push(`AGE GROUP LOCK: Subject is ${humanContext.characterLockProfile.detected_age_group}. Do not age or de-age the subject.`);
               }
               if (clConstraints.length > 0) {
                 const clBlock = `\n[CHARACTER LOCK — MANDATORY IDENTITY CONSTRAINTS]\n${clConstraints.join('\n')}\n[END CHARACTER LOCK]\n`;
@@ -1352,7 +1374,8 @@ serve(async (req) => {
             // 👥 v16.0 W2.2: FACE LOCK INJECTION from Gemini face_descriptions
             // S7: Validate face_descriptions schema before injection
             // =========================================================
-            if (geminiAnalysisData?.face_descriptions?.length > 1) {
+            // v16.2: Face Lock gated by isHumanCategoryScope (Biometric Scope Controller)
+            if (isHumanCategoryScope && geminiAnalysisData?.face_descriptions?.length > 1) {
               const validDescriptions = geminiAnalysisData.face_descriptions.filter(
                 (fd: { position?: string; distinguishing_features?: string; skin_tone?: string; hair_description?: string }) => fd.position && (fd.distinguishing_features || fd.skin_tone || fd.hair_description)
               );
@@ -1384,7 +1407,7 @@ serve(async (req) => {
                 coherentPrompt: recipeCoherentPrompt,
                 recipeContext: recipeDescription,
                 intensity: intensityMode,
-                skinTone: geminiAnalysisData?.detected_skin_tone,
+                skinTone: isHumanCategoryScope ? geminiAnalysisData?.detected_skin_tone : undefined, // v16.2: Biometric Scope
                 category,
                 subCategory,   // v8.0.19: For SCENE_LOCK - focus area
                 framingType,   // v8.0.19: For SCENE_LOCK - only Full Image gets lock
@@ -1443,7 +1466,7 @@ serve(async (req) => {
                 category,
                 framingType: framingType,
                 lightingConditions: geminiAnalysisData?.lighting_conditions,
-                skinTone: geminiAnalysisData?.detected_skin_tone,
+                skinTone: isHumanCategoryScope ? geminiAnalysisData?.detected_skin_tone : undefined, // v16.2: Biometric Scope
                 recipeContext: recipeDescription,
                 coherentPrompt: recipeCoherentPrompt,
                 // v9.6.14: CREATIVE ERASER - Pass removal points for generative fill
@@ -1488,8 +1511,8 @@ serve(async (req) => {
             });
             console.log(`[Variant ${i}] 📡 SSE variant_start sent: ${variantMeta.name}`);
 
-            // Sanitize
-            variantPrompt = sanitizePromptForGeneration(variantPrompt, renderMode);
+            // Sanitize — v16.2: Pass category for Landscape Shield biometric purge
+            variantPrompt = sanitizePromptForGeneration(variantPrompt, renderMode, undefined, category);
 
             if (variantPrompt.includes('[object Object]') || variantPrompt.includes('undefined')) {
               console.warn(`[Variant ${i}] ⚠️ Cleaning corrupted prompt`);

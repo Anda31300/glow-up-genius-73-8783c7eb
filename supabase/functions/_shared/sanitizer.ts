@@ -15,11 +15,57 @@
 export function sanitizePromptForGeneration(
   prompt: string,
   renderMode?: 'faithful' | 'creative',
-  detailLevel?: 'standard' | 'high' | 'ultra'
+  detailLevel?: 'standard' | 'high' | 'ultra',
+  category?: string // v16.2: Category for Landscape Shield
 ): string {
   if (!prompt) return '';
 
   let sanitized = prompt;
+
+  // ========================================
+  // STEP 0: LANDSCAPE SHIELD v16.2 — Category-aware biometric purge
+  // ========================================
+  // SAFETY NET: If biometric terms leaked through Gemini's coherentPrompt
+  // despite the Logic Matrix, strip them for non-human categories.
+  if (category) {
+    const catLowerSan = category.toLowerCase();
+    const isHumanCategorySan = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+      .some(h => catLowerSan.includes(h));
+
+    if (!isHumanCategorySan) {
+      const BIOMETRIC_PURGE_TERMS = [
+        /\b(?:preserve|lock|match|maintain)\s+(?:exact\s+)?skin\s+tone\b/gi,
+        /\bskin\s+tone\s+(?:lock|preservation|matching)\b/gi,
+        /\bSKIN\s+TONE\s+LOCK\b[^.]*\.?/gi,
+        /\bGENDER\s+PRESERVATION\b[^.]*\.?/gi,
+        /\bAGE\s+GROUP\s+LOCK\b[^.]*\.?/gi,
+        /\bCHARACTER\s+LOCK\b[^.]*\.?/gi,
+        /\bMULTI-FACE\s+IDENTITY\b[^.]*\.?/gi,
+        /\bFACE\s+LOCK\b[^.]*\.?/gi,
+        /\bpreserve\s+authentic\s+complexion\b/gi,
+        /\bpreserve\s+(?:exact\s+)?melanin\b/gi,
+        /\bnatural\s+melanin\s+distribution\b/gi,
+        /\blimbal\s+rings?\b/gi,
+        /\bnasolabial\b/gi,
+        /\bcanthal\s+tilt\b/gi,
+        /\binterpupillary\s+distance\b/gi,
+        /\bosteological\b/gi,
+        /\bdetected_gender\b/gi,
+        /\bdetected_skin_tone\b/gi,
+        /\bdetected_age_group\b/gi,
+      ];
+
+      let purgeCount = 0;
+      for (const pattern of BIOMETRIC_PURGE_TERMS) {
+        const before = sanitized;
+        sanitized = sanitized.replace(pattern, '');
+        if (sanitized !== before) purgeCount++;
+      }
+      if (purgeCount > 0) {
+        console.log(`[Sanitizer] 🛡️ v16.2 LANDSCAPE SHIELD: Purged ${purgeCount} biometric term(s) from non-human category "${category}"`);
+      }
+    }
+  }
 
   // ========================================
   // STEP 1: REMOVE ALL EMOJIS (AGGRESSIVE)

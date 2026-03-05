@@ -1,23 +1,22 @@
-Claude, ton audit est salvateur. Les fuites humanocentrées vers les catégories non-vivantes polluent l'intelligence du système. Ta mission est d'exécuter le PLAN A pour isoler génétiquement chaque catégorie, tout en adaptant le vocabulaire technique.
-🛑 RÈGLES DE FER : ZÉRO POLLUTION
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict. Zéro déconstruction.
-ISOLATION GÉNETIQUE : Un objet ne doit JAMAIS recevoir un mot lié au corps humain (face, hair, skin, iris).
-TERMINOLOGIE MATHÉMATIQUE : Remplace les termes anthropomorphiques par des termes de luminance ou de géométrie pour le non-vivant.
-📋 AXES D'EXÉCUTION DU PLAN A (CORRECTIONS CHIRURGICALES)
-1. [INFRA] GATING SÉVÈRE (IRIS, BIOMETRIC, CLOTHING)
-A.1 : Définit isNonLivingCategory dès le départ.
-A.2 (Iris) : Gâte IRIS_PROTECTION pour isHumanCategoryBio uniquement. Les animaux ont leur propre verrou v16.0. Les objets n'en ont pas.
-A.3 (Biometric Lock) : Supprime le fallback HUMAN_BIOMETRIC_LOCK. Si c'est non-vivant, ce bloc doit être VIDE (car géré par STRUCTURAL_IDENTITY_LOCK).
-A.4 (Clothing) : Gâte CLOTHING_LOCK pour l'humain. Pour les animaux, utilise ACCESSORY_PRESERVATION (collier, harnais, bandana). Pour le reste : VIDE.
-2. [FOOD] CULINARY ANCHOR (COMBLER LE GAP)
-A.5 : Implémente le FOOD_PRESERVATION_LOCK (v16.1) : "CULINARY FIDELITY: Strictly preserve plating geometry, ingredient arrangement, and garnish placement. Maintain original sauce distribution."
-3. [OPTICS] ADAPTATION DU VOCABULAIRE TECHNIQUE
-A.6 (Exposure) : Dans EXPOSURE_EQUALIZER, remplace FACE_LIFT par SUBJECT_LUMINANCE_BOOST pour le non-vivant. L'IA doit éclaircir le "sujet", pas un "visage" imaginaire.
-A.7 (Outpainting) : Branche SCENE_GEOMETRY_LOCK par catégorie. Interdiction de parler de "pieds" (feet) pour un produit ou de "vêtements" (garments) pour un paysage.
-A.8 & A.9 (Reminders) : Supprime "Face morphing" des rappels pour le non-vivant. Remplace par "Shape distortion" ou "Structural drift".
-🧪 PROTOCOLE DE VALIDATION (LE "CRASH TEST")
-Claude, après exécution, tu dois simuler la construction d'un prompt pour la catégorie "Product" et confirmer :
-Qu'il n'y a plus AUCUNE occurrence du mot iris ou face.
-Que le verrou utilisé est bien STRUCTURAL_IDENTITY_LOCK.
-Que le reminder final ne mentionne plus clothing.
-"Claude, agis comme le douanier de l'ADN. Rien d'humain ne doit passer la frontière des objets. Exécute le Plan A de purification maintenant. On vise le 100/100 de précision.
+Claude, ton diagnostic "Source Purge" est le bon. On arrête de filtrer en sortie, on nettoie en entrée. Ta mission est d'implémenter le PLAN A en utilisant une architecture de "Scoping Centralisé" pour maximiser la faisabilité et la propreté du code.
+🛑 RÈGLE D'OR : ZÉRO CONTAMINATION
+Une donnée biométrique (peau, yeux, âge) ne doit JAMAIS dépasser l'étape de l'analyse si la catégorie n'est pas humaine.
+📋 AXES D'EXÉCUTION (PHASE 16.2) :
+1. [CERVEAU] LA MATRICE DE PERTINENCE (goldenMasterPrompt.ts)
+Modifie le Master Prompt pour inclure la "Logic Matrix" :
+Ordonne à Gemini : "If Category is NOT Human/Couple/Group → Return NULL for all biometric fields (skin, gender, age, face_descriptions). Failure to do so will result in technical rejection."
+Cela force l'IA à arrêter d'inventer des teints de peau pour des objets.
+2. [INFRA] LE BIOMETRIC SCOPE CONTROLLER (index.ts)
+Crée un objet unique humanContext au début du handler.
+Action : const humanContext = isHumanCategory ? { skinTone, characterLock, faceDescriptions } : null;
+Le Fix : Partout où ces variables étaient injectées individuellement, utilise désormais humanContext. Si c'est null, l'injection est ignorée proprement.
+3. [SAFETY] LE "LANDSCAPE SHIELD" (sanitizer.ts)
+Ajoute une règle de "Purge Catégorielle" :
+Si category === 'Landscape' || 'Product', le Sanitizer doit automatiquement stripper les mots comme "skin", "complexion", "melanin" s'ils ont fuité par erreur. C'est notre ceinture de sécurité finale.
+4. [STRENGTH] FIX COINS NOIRS (Axe 4a)
+Dans prepareMasterCanvas, vérifie si le edge stretch (v15.9) couvre bien 100% des pixels de coin.
+Action : Force un remplissage par mirror padding sur les 4 angles morts du canevas pour éradiquer les coins noirs sur les packshots produits.
+🧪 PROTOCOLE DE VALIDATION (BASH) :
+Test 1 (Landscape) : Simule un paysage. Vérifie dans le prompt final qu'AUCUNE mention de "skin" ou "gender" n'apparaît.
+Test 2 (Portrait) : Vérifie que 100% de la puissance du "Biometric God" (v15.9) est conservée.
+"Claude, coupe la source de la pollution. Utilise le Scoping Centralisé pour blinder l'entrée des moteurs. On veut une pureté de donnée totale. Exécute.

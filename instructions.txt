@@ -1,22 +1,28 @@
-Claude, ALERTE DE COHÉRENCE : Tu as été trop restrictif sur la pose animale en mode Créatif. Ta mission est d'aligner la hiérarchie de mouvement des Animaux EXACTEMENT sur celle des Humains (Selfie/Portrait).
-🛑 RÈGLE D'OR : LA PARITÉ DES MODES
-FAITHFUL = MIROIR DE RÉALITÉ. Si l'utilisateur choisit ce mode, peu importe l'intensité, le sujet (humain ou animal) est figé dans le temps. Zéro mouvement.
-CREATIVE = MIROIR D'INTENTION. On suit la même courbe de liberté que pour les portraits.
-📋 AXES DE RECTIFICATION (V16.1) :
-1. [FAITHFUL] LE VERROU ABSOLU (Toutes catégories)
-Assure-toi que dans faithfulEngine.ts, le POSE_LOCK est identique pour l'homme et l'animal.
-Directive : "FORENSIC FREEZE: Maintain original skeletal orientation, limb placement, and head tilt. Any degree of movement is a failure."
-2. [CREATIVE] LA LIBERTÉ GRADUÉE (Mirroring de Portrait)
-Réajuste les moteurs animaux dans creativeEngine.ts :
-Subtle : POSE_LOCK. Verrouillage total. (Le "Glow Up" simple).
-Balanced : POSTURE_OPTIMIZATION. Autorise l'IA à redresser légèrement le corps pour un aspect "Editorial", mais garde le regard (Gaze) et le museau ancrés.
-Intense : DYNAMIC_POSE. Autorise des changements de pose pour le "Drama" (ex: un chien qui regarde l'horizon au lieu de la caméra), MAIS injecte le ANIMAL_FORENSIC_OVERRIDE (v16.0) pour que la race et l'ossature ne bougent pas.
-3. [EXPRESSION] MYOLOGIE ANIMALE (Le Sourire du Chien)
-Mirroring de la règle "Os vs Muscles" :
-Directive : "Authorize facial muscle movement (opening mouth, perking ears) for expression ONLY if the underlying skull structure remains immutable." (On veut qu'un chien puisse "sourire", mais pas qu'il change de tête).
-🧪 TEST DE VALIDATION (OBLIGATOIRE)
-Test 1 : Un chat en Faithful Intense doit avoir EXACTEMENT la même position que l'original.
-Test 2 : Un chat en Creative Intense peut avoir une pose différente, mais ses rayures (Fur Pattern) doivent être identiques au pixel près.
-💎 POURQUOI CE RECTIFICATIF EST VITAL ?
-Si tu brides trop la pose en Creative Intense, l'utilisateur ne verra pas la différence avec le mode Faithful. Il aura l'impression de payer pour une "liberté" qui n'existe pas. On veut du mouvement biologique, pas du morphing génétique.
-"Claude, la vision est le Mirroring. Reprends les moteurs Creative et assure-toi que la courbe de liberté est la même pour tous les êtres vivants. Exécute la V16.1
+MISSION : MASTER CANVAS - UNIVERSAL FUSION & DISSOLUTION (V16.0)
+Claude, ALERTE QUALITÉ : Le Master Canvas échoue encore en créant un "cadre dans le cadre" et en redessinant les sujets avec un aspect "plastique IA". Ta mission est d'implémenter le protocole de "Soudure Atmosphérique" pour transformer ce collage en une photo parfaite.
+🛑 RÈGLE D'OR : ZÉRO PIXEL NOIR
+Le noir est un signal d'arrêt pour l'IA. Avant d'appeler Nano Banana, le canevas doit être une mer de couleurs cohérentes.
+📋 AXE 1 : PRÉ-TRAITEMENT "BRISE-CADRE" (INFRA)
+Dans prepareMasterCanvas (aiClient.ts) :
+Action "Edge Stretch" : Ne laisse aucun vide noir. Prends les 5 derniers pixels de chaque bord de l'image originale et étire-les (stretch) jusqu'aux bords du canevas final.
+Action "Blurred Overlay" : Applique un léger flou gaussien sur ces zones étirées pour donner à l'IA une base de couleur et de texture fluide.
+Résultat : L'IA ne verra plus de "boîte" mais une scène qui continue naturellement.
+📋 AXE 2 : MATRICE DE FORCE CHIRURGICALE (STRENGTH MASKING)
+Nano Banana ne doit pas avoir la même force partout pour réussir la soudure :
+ZONE CENTRE (Visage/Sujet) : Force = 0.20 (Protection ADN totale).
+ZONE SOUDURE (Bords de l'original) : Force = 0.55 (Liberté de fusionner les pixels).
+ZONE EXTENSION (Nouveau décor) : Force = 0.85 (Pleine génération).
+Instruction : "DISSOLVE BOUNDARIES: Use 0.55 strength to weld the stretched edge pixels into the subject. Eliminate any rectangular seam or sharp transition."
+📋 AXE 3 : RESTAURATION OPTIQUE & SCIENCE (PROMPT)
+Remplace les instructions génériques par la Loi de la Matière dans getMasterCanvasInstructions :
+Deblur Prioritaire : "Source is BLURRY. Use optical deconvolution to recover high-frequency details (pores, follicles) WITHOUT redrawing features."
+Anatomie (Vivant) : "ANATOMICAL CONTINUITY: Connect neck to torso and torso to limbs with 100% biological accuracy. No floating parts."
+Clonage de Scène : "Sample ISO noise and color temperature from original. Hallucinating new objects is forbidden."
+📋 AXE 4 : GÉOMÉTRIE & BLENDING FINAL
+Artistic Padding : Utilise SAFE_ZONE_MULTIPLIER = 0.90 (Équilibre entre "breathing room" et réduction d'hallucination).
+Overlay Smart-Bypass :
+SI isBlurry : Pas d'overlay (on garde la version nette de Nano).
+SI isSharp : Overlay avec Feathering de 40px (fusion invisible).
+🧪 PROTOCOLE DE VALIDATION (BASH) :
+Exécute un test qui vérifie que les coordonnées de l'image originale sont bien fondues via le gradient mask de force.
+"Claude, ne crée pas une image, restaure une réalité. Utilise le Pixel Stretching, la force asymétrique et le vocabulaire scientifique. On veut le 100/100. Exécute la V16.0

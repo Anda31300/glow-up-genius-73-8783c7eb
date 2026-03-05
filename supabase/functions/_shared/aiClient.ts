@@ -1569,7 +1569,7 @@ export async function callNanoBananaImageGeneration(
       // 🛡️ v10.2 FIX: Use actual renderMode from options, not inferred from intensity
       const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
         (explicitMode === 'subtle' ? 'faithful' : 'creative');
-      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel);
+      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel, options?.category); // v16.2: Landscape Shield
       console.log(`[aiClient] SANITIZER: ${finalPrompt.length} → ${sanitizedPrompt.length} chars (${Math.round((1 - sanitizedPrompt.length / finalPrompt.length) * 100)}% reduction)`);
 
       // 🍌 v9.2.2: NANO BANANA OPTIMIZER - Compress & translate for image model
@@ -2547,7 +2547,7 @@ export async function callNanoBananaProGeneration(
       // 🛡️ v10.2 FIX: Use actual renderMode from options, not inferred from intensity
       const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
         (explicitMode === 'subtle' ? 'faithful' : 'creative');
-      const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel);
+      const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel, options?.category); // v16.2: Landscape Shield
 
       console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Prompt: ${cleanPrompt.length} chars`);
 
@@ -2824,7 +2824,7 @@ export async function callFlux2MaxGeneration(
       // 🧹 SANITIZE PROMPT
       const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
         (explicitMode === 'subtle' ? 'faithful' : 'creative');
-      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel);
+      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel, options?.category); // v16.2: Landscape Shield
 
       // 🛡️ v10.2: FAITHFUL = sanitize only, CREATIVE = optimize
       const isFaithfulMode = options?.renderMode === 'faithful';
@@ -3502,30 +3502,41 @@ export async function prepareMasterCanvas(
     console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
   }
 
-  // Handle corners: Use the corner pixel, stretched to fill
+  // v16.2 CORNER MIRROR PADDING: Use multi-pixel patch from each corner for natural blend
+  // Previous: 1px stretch → flat solid color corners → AI sees "black box" remnants
+  // Fix: Sample EDGE_SAMPLE_WIDTH×EDGE_SAMPLE_WIDTH patch from each corner, stretch to fill
+  const CORNER_SAMPLE = Math.max(EDGE_SAMPLE_WIDTH, 2); // Minimum 2px for gradient
   // Top-left corner
   if (gapLeft > 0 && gapTop > 0) {
-    const cornerPixel = resizedSource.clone().crop(1, 1, 1, 1);
-    const cornerStretch = cornerPixel.resize(gapLeft, gapTop);
+    const cornerPatch = resizedSource.clone().crop(1, 1, CORNER_SAMPLE, CORNER_SAMPLE);
+    const cornerStretch = cornerPatch.resize(gapLeft, gapTop);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY - gapTop);
+    console.log(`[MasterCanvas]    TOP-LEFT corner: ${gapLeft}x${gapTop}px filled with ${CORNER_SAMPLE}px mirror patch`);
   }
   // Top-right corner
   if (gapRight > 0 && gapTop > 0) {
-    const cornerPixel = resizedSource.clone().crop(scaledWidth, 1, 1, 1);
-    const cornerStretch = cornerPixel.resize(gapRight, gapTop);
+    const safeX = Math.max(1, scaledWidth - CORNER_SAMPLE + 1);
+    const cornerPatch = resizedSource.clone().crop(safeX, 1, CORNER_SAMPLE, CORNER_SAMPLE);
+    const cornerStretch = cornerPatch.resize(gapRight, gapTop);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY - gapTop);
+    console.log(`[MasterCanvas]    TOP-RIGHT corner: ${gapRight}x${gapTop}px filled with ${CORNER_SAMPLE}px mirror patch`);
   }
   // Bottom-left corner
   if (gapLeft > 0 && gapBottom > 0) {
-    const cornerPixel = resizedSource.clone().crop(1, scaledHeight, 1, 1);
-    const cornerStretch = cornerPixel.resize(gapLeft, gapBottom);
+    const safeY = Math.max(1, scaledHeight - CORNER_SAMPLE + 1);
+    const cornerPatch = resizedSource.clone().crop(1, safeY, CORNER_SAMPLE, CORNER_SAMPLE);
+    const cornerStretch = cornerPatch.resize(gapLeft, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY + scaledHeight);
+    console.log(`[MasterCanvas]    BOTTOM-LEFT corner: ${gapLeft}x${gapBottom}px filled with ${CORNER_SAMPLE}px mirror patch`);
   }
   // Bottom-right corner
   if (gapRight > 0 && gapBottom > 0) {
-    const cornerPixel = resizedSource.clone().crop(scaledWidth, scaledHeight, 1, 1);
-    const cornerStretch = cornerPixel.resize(gapRight, gapBottom);
+    const safeX = Math.max(1, scaledWidth - CORNER_SAMPLE + 1);
+    const safeY = Math.max(1, scaledHeight - CORNER_SAMPLE + 1);
+    const cornerPatch = resizedSource.clone().crop(safeX, safeY, CORNER_SAMPLE, CORNER_SAMPLE);
+    const cornerStretch = cornerPatch.resize(gapRight, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY + scaledHeight);
+    console.log(`[MasterCanvas]    BOTTOM-RIGHT corner: ${gapRight}x${gapBottom}px filled with ${CORNER_SAMPLE}px mirror patch`);
   }
 
   console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas fully filled (no ghost effect)`);
