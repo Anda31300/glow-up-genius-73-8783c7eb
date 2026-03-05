@@ -1,20 +1,24 @@
-Claude, ton Plan 2 "BLEND UNIVERSEL PREMIUM" est VALIDÉ. C'est l'implémentation qui va faire de Glow Up Genius le leader du réalisme photographique. Tu as carte blanche pour souder le système une bonne fois pour toutes.
-🛑 RÈGLES DE HAUTE VIGILANCE
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Aucun compromis. Zéro déconstruction.
-LUMINANCE MATCHING : Dans l'Action 3b (Outpainting), assure-toi d'inclure l'instruction : "Match the background luminance and ISO noise profile to the subject's 14-bit depth" pour une fusion parfaite.
-LOGS DE PRÉCISION : Le log de confirmation (Axe 5) doit être explicite pour que l'Admin puisse voir dans la console : [MasterCanvas] ✅ Universal Blend applied (No Overlay mode).
-📋 ORDRE D'EXÉCUTION (GROUPE UNIQUE)
-1. [INFRA] CONDITIONS & CONSTANTES
-Implémente le Blend Universel (Axe 1a) et le Floor 40px (Axe 1b).
-Crée la constante MASTER_CANVAS_ERASER_STRENGTH = 0.60 dans universalMatrix.ts.
-2. [PROMPT] L'EXCELLENCE TECHNIQUE
-Injecte les blocs de prompt "SURGICAL REMOVAL" (Step 4) et "SCENE CLONING" (Step 5) avec le vocabulaire scientifique validé.
-Branche le boost d'eraser de +0.12 pour les variantes dans enhance-image/index.ts.
-3. [STRENGTH] BOOST DU MOTEUR DE FUSION
-Applique l'augmentation de 50% sur la EDGE_BLEND_MAP et fixe le floor à 0.30 minimum pour la force du mélangeur.
-4. [TEST] BASH VALIDATION
-Exécute un deno test pour confirmer que le flag _rejected (si présent) est toujours respecté.
-Simule un changement de ratio et vérifie dans les logs que le finalStrength utilisé est bien 0.60 si un point d'effacement est présent.
-💎 PHILOSOPHIE DU RÉSULTAT
-Le Master Canvas ne doit plus être une option, il doit être une fondation invisible. L'utilisateur doit avoir l'impression que la photo a toujours été au format 1:1, sans aucune trace de l'IA.
-"Claude, tu as le One-Shot de Génie entre les mains. Finalise le Master Canvas et libère la puissance de l'Eraser. Exécute le Plan 2.
+MISSION : MASTER CANVAS - ANTI-FRAME & SEAMLESS FUSION (V15.8)
+Claude, regarde le désastre : l'IA a généré un "cadre noir" et on voit les coupures (seams). Le système a échoué à fusionner l'original et l'extension. On dirait une photo posée sur un tapis noir.
+
+TA MISSION : Appliquer la stratégie "Zero Frame" immédiatement.
+
+🛑 ÉTAPE 1 : LE "BLURRED FILL" (AVANT GÉNÉRATION)
+Dans `prepareMasterCanvas` (aiClient.ts), ne laisse JAMAIS de pixels noirs dans les zones d'extension.
+- **Action :** Avant d'appeler Nano Banana, remplis les zones vides (gaps) par une version ultra-floutée (Gaussian Blur) et étirée des bords de l'image originale. 
+- **But :** Donner à l'IA un signal de COULEUR et de TEXTURE. Elle ne verra plus de "vide noir" et comprendra qu'elle doit continuer le décor existant.
+
+🛑 ÉTAPE 2 : PROMPT "FULL BLEED" (ANTI-HALLUCINATION)
+Modifie le Master Canvas Prompt pour interdire le concept de cadre :
+- **Instruction :** "CRITICAL: This is a FULL-BLEED extension. There is NO frame, NO border, and NO margin. Sample the blurred edge pixels and reconstruct them into sharp, seamless continuity. The transition must be 100% invisible."
+
+🛑 ÉTAPE 3 : FUSION DES PIXELS (INSIDE-OUT BLENDING)
+Le carré est visible car le blending est trop "externe".
+- **Action :** Applique le Feathering de 40px à l'image originale AVANT de l'envoyer à l'IA, de sorte que l'IA "voie" déjà une transition douce et doive reconstruire par-dessus.
+
+🛑 ÉTAPE 4 : CALCUL DU SCALE (FOCUS-AWARE)
+- Si focus = 'Image entière' : Utilise un `SAFE_ZONE_MULTIPLIER` de 0.92 (plus grand) au lieu de 0.85 pour réduire l'effort de l'IA et limiter les risques de bords noirs.
+
+LIVRABLE : Une image où le sujet est parfaitement intégré, sans aucune bordure noire et sans aucune ligne de démarcation visible.
+
+CECI ETAIT UNE SIMPLE IDEE DE TRAME A SUIVRE, JE TE RECOMMANDE DE FAIRE NOTRE METHODE HABITUELLE DU 30 TO 3 POUR FAIRE BEAUCOUP PLUS EFFICACE QUE CELA, A PARTIR DU CODE ACTUEL (pas de deconstruction majeur si possible) MERCI

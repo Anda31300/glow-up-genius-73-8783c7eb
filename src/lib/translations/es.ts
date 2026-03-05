@@ -53,8 +53,8 @@ export const es = {
         startButton: 'Comenzar Ahora',
       },
       socialProof: '12.000+ fotos mejoradas por nuestra comunidad',
-      modeStudio: 'Studio',
-      modeMagic: 'Magia',
+      modeStudio: '\u2728 Studio Restore',
+      modeMagic: '\ud83e\ude84 Magic Transform',
     },
     onboarding: {
       title: 'Primeros pasos',

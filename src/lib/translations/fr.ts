@@ -62,8 +62,8 @@ export const fr = {
         startButton: 'Commencer maintenant',
       },
       socialProof: '12 000+ photos améliorées par notre communauté',
-      modeStudio: 'Studio',
-      modeMagic: 'Magie',
+      modeStudio: '\u2728 Studio Restore',
+      modeMagic: '\ud83e\ude84 Magic Transform',
     },
     onboarding: {
       title: 'Bien Commencer',

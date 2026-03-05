@@ -53,8 +53,8 @@ export const it = {
         startButton: 'Inizia Ora',
       },
       socialProof: '12.000+ foto migliorate dalla nostra community',
-      modeStudio: 'Studio',
-      modeMagic: 'Magia',
+      modeStudio: '\u2728 Studio Restore',
+      modeMagic: '\ud83e\ude84 Magic Transform',
     },
     onboarding: {
       title: 'Come iniziare',

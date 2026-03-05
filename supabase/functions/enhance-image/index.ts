@@ -1315,7 +1315,7 @@ serve(async (req) => {
             if (recipeCoherentPrompt.length < MIN_COHERENT_PROMPT_LENGTH) {
               const guardFallbackKey = findFallbackKey(category);
               const rescuePrompt = String(STATIC_FALLBACK_RECIPES[guardFallbackKey].coherentPrompt);
-              console.warn(`[Variant ${i}] v15.4 GUARD: coherentPrompt too short (${recipeCoherentPrompt.length} chars < ${MIN_COHERENT_PROMPT_LENGTH}) — rescued with "${fallbackKey}" static fallback`);
+              console.warn(`[Variant ${i}] v15.4 GUARD: coherentPrompt too short (${recipeCoherentPrompt.length} chars < ${MIN_COHERENT_PROMPT_LENGTH}) — rescued with "${guardFallbackKey}" static fallback`);
               recipeCoherentPrompt = rescuePrompt;
             }
 

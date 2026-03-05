@@ -1,17 +1,25 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { LANDING_EXAMPLES } from "@/lib/constants";
+import { LANDING_EXAMPLES, HERO_CATEGORIES } from "@/lib/constants";
+import type { HeroCategory, HeroMode } from "@/lib/constants";
+import { Camera, Users, Shirt, Dog } from "lucide-react";
 
-type HeroMode = "studio" | "magic";
+const categoryIcons: Record<HeroCategory, React.ComponentType<{ className?: string }>> = {
+  selfie: Camera,
+  couple: Users,
+  fashion: Shirt,
+  pets: Dog,
+};
 
 /**
- * HeroComparison - v17
- * Compact Card with pointer-based Before/After slider,
- * Studio/Magic toggle, auto-rotation 15s, scanner effect on mount.
+ * HeroComparison - v18
+ * Compact Card with category selector, mode toggle, pointer-based slider,
+ * auto-rotation 15s, scanner effect on mount.
  */
 export const HeroComparison = () => {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [category, setCategory] = useState<HeroCategory>("selfie");
   const [mode, setMode] = useState<HeroMode>("studio");
   const [pairIndex, setPairIndex] = useState(0);
   const [sliderPos, setSliderPos] = useState(50);
@@ -20,7 +28,7 @@ export const HeroComparison = () => {
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scannerDoneRef = useRef(false);
 
-  const examples = LANDING_EXAMPLES[mode];
+  const examples = LANDING_EXAMPLES[category][mode];
   const current = examples[pairIndex] || examples[0];
 
   // --- Scanner effect on first mount ---
@@ -63,13 +71,13 @@ export const HeroComparison = () => {
     if (autoTimerRef.current) clearInterval(autoTimerRef.current);
     autoTimerRef.current = setInterval(() => {
       setPairIndex(prev => {
-        const nextExamples = LANDING_EXAMPLES[mode];
-        return (prev + 1) % nextExamples.length;
+        const list = LANDING_EXAMPLES[category][mode];
+        return (prev + 1) % list.length;
       });
       setFadeKey(k => k + 1);
       setSliderPos(50);
     }, 15000);
-  }, [mode]);
+  }, [category, mode]);
 
   useEffect(() => {
     resetAutoTimer();
@@ -104,10 +112,19 @@ export const HeroComparison = () => {
     resetAutoTimer();
   }, [resetAutoTimer]);
 
-  // --- Mode/pair switching ---
-  const switchMode = (newMode: HeroMode) => {
-    if (newMode === mode) return;
-    setMode(newMode);
+  // --- Category / Mode / Pair switching ---
+  const switchCategory = (cat: HeroCategory) => {
+    if (cat === category) return;
+    setCategory(cat);
+    setPairIndex(0);
+    setSliderPos(50);
+    setFadeKey(k => k + 1);
+    resetAutoTimer();
+  };
+
+  const switchMode = (m: HeroMode) => {
+    if (m === mode) return;
+    setMode(m);
     setPairIndex(0);
     setSliderPos(50);
     setFadeKey(k => k + 1);
@@ -123,11 +140,33 @@ export const HeroComparison = () => {
   };
 
   return (
-    <div className="w-full max-w-xs mx-auto flex flex-col items-center gap-3">
-      {/* Mode toggle pills */}
-      <div className="flex bg-muted/50 rounded-full p-1 border border-border/50">
+    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-2">
+      {/* Category selector pills */}
+      <div className="flex gap-1 flex-wrap justify-center">
+        {HERO_CATEGORIES.map(cat => {
+          const Icon = categoryIcons[cat];
+          const isActive = category === cat;
+          return (
+            <button
+              key={cat}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+                isActive
+                  ? "bg-foreground text-background shadow-sm"
+                  : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
+              onClick={() => switchCategory(cat)}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {t(`category.categories.${cat}`)}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mode toggle */}
+      <div className="flex bg-muted/50 rounded-full p-0.5 border border-border/50">
         <button
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "studio"
               ? "bg-primary text-primary-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
@@ -137,7 +176,7 @@ export const HeroComparison = () => {
           {t('hero.modeStudio')}
         </button>
         <button
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "magic"
               ? "bg-primary text-primary-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
@@ -151,7 +190,7 @@ export const HeroComparison = () => {
       {/* Image comparison card */}
       <div
         ref={containerRef}
-        className="relative aspect-square max-h-[35vh] w-full rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
+        className="relative aspect-square max-h-[28vh] w-full rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
