@@ -9,7 +9,7 @@ import {
   RefinementGoal
 } from "./types/gemini.ts";
 // 🎯 v14 SSOT: Universal Matrix is the single source of truth for all strength values
-import { getModelStrength, MASTER_CANVAS_STRENGTH, MASTER_CANVAS_ERASER_STRENGTH } from "./universalMatrix.ts";
+import { getModelStrength } from "./universalMatrix.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -3352,6 +3352,172 @@ function getMasterCanvasInstructions(category: string): MasterCanvasInstructions
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// v16.3 FLUX FILL DEV: Purpose-built outpainting via mask-based inpainting
+// Used ONLY by prepareMasterCanvas. Nano Banana handles all other generation.
+// ═══════════════════════════════════════════════════════════════════════════
+async function callFluxFillDevOutpainting(
+  canvasBase64: string,
+  maskBase64: string,
+  prompt: string,
+  options?: { steps?: number; guidance?: number }
+): Promise<string | null> {
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
+
+  if (isCircuitOpenFor(_replicateCircuit)) {
+    console.warn(`[FluxFill] Replicate circuit OPEN — skipping`);
+    return null;
+  }
+
+  console.log(`[FluxFill] 🎨 Calling FLUX Fill Dev for mask-based outpainting`);
+  console.log(`[FluxFill] Canvas: ${canvasBase64.length} chars, Mask: ${maskBase64.length} chars`);
+  console.log(`[FluxFill] Prompt: ${prompt.length} chars, Steps: ${options?.steps ?? 28}, Guidance: ${options?.guidance ?? 30}`);
+
+  const input: Record<string, unknown> = {
+    image: canvasBase64,
+    mask: maskBase64,
+    prompt: prompt,
+    steps: options?.steps ?? 28,
+    guidance: options?.guidance ?? 30,
+    output_format: "png",
+    num_outputs: 1,
+    megapixels: "1",
+  };
+
+  try {
+    const createResponse = await fetch(
+      "https://api.replicate.com/v1/models/black-forest-labs/flux-fill-dev/predictions",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait"
+        },
+        body: JSON.stringify({ input }),
+        signal: createTimeoutSignal(API_TIMEOUT_MS)
+      }
+    );
+
+    if (!createResponse.ok) {
+      const status = createResponse.status;
+      if (status === 401 || status === 403) {
+        const errorText = await createResponse.text();
+        console.error(`[FluxFill] FAIL FAST: Auth error ${status}:`, errorText);
+        throw new Error(`FluxFill auth error ${status} — check REPLICATE_API_TOKEN`);
+      }
+      if (status === 429) {
+        console.warn(`[FluxFill] Rate limited (429)`);
+        throw new Error(`FluxFill rate limit exceeded`);
+      }
+      if (status >= 500) {
+        throw new Error(`FluxFill server error ${status}`);
+      }
+      const errorText = await createResponse.text();
+      throw new Error(`FluxFill error ${status}: ${errorText.substring(0, 200)}`);
+    }
+
+    const responseText = await createResponse.text();
+    console.log(`[FluxFill] Response preview: ${responseText.substring(0, 300)}`);
+
+    // Extract image URL from response (same regex patterns as Nano Banana)
+    let imageUrl: string | null = null;
+    let predictionId: string | undefined;
+
+    const idMatch = responseText.match(/"id"\s*:\s*"([^"]+)"/);
+    if (idMatch) predictionId = idMatch[1];
+
+    // Format 1: "output":["https://..."]
+    let outputMatch = responseText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+    if (outputMatch) imageUrl = outputMatch[1];
+    // Format 2: "output":"https://..."
+    if (!imageUrl) {
+      outputMatch = responseText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+      if (outputMatch) imageUrl = outputMatch[1];
+    }
+    // Format 3: replicate.delivery URL anywhere
+    if (!imageUrl) {
+      outputMatch = responseText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+      if (outputMatch) imageUrl = outputMatch[1];
+    }
+
+    console.log(`[FluxFill] Extracted: id=${predictionId}, hasURL=${!!imageUrl}`);
+
+    // Polling if needed (Prefer: wait may not have completed)
+    if (!imageUrl && predictionId) {
+      const maxAttempts = 60;
+      const pollInterval = 2000;
+      let attempts = 0;
+
+      while (!imageUrl && attempts < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, pollInterval));
+        attempts++;
+
+        const pollResponse = await fetch(
+          `https://api.replicate.com/v1/predictions/${predictionId}`,
+          {
+            headers: {
+              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+              "Content-Type": "application/json"
+            },
+            signal: createTimeoutSignal(15000)
+          }
+        );
+        if (!pollResponse.ok) break;
+
+        const pollText = await pollResponse.text();
+
+        // Check for failure
+        if (pollText.includes('"status":"failed"') || pollText.includes('"status": "failed"')) {
+          console.error(`[FluxFill] Prediction FAILED`);
+          break;
+        }
+
+        const pollMatch = pollText.match(/"output"\s*:\s*\[?\s*"(https?:\/\/[^"]+)"/);
+        if (pollMatch) imageUrl = pollMatch[1];
+
+        if (!imageUrl) {
+          const deliveryMatch = pollText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+          if (deliveryMatch) imageUrl = deliveryMatch[1];
+        }
+
+        console.log(`[FluxFill] Polling attempt ${attempts}: hasURL=${!!imageUrl}`);
+      }
+    }
+
+    if (!imageUrl) {
+      console.error(`[FluxFill] No image URL in response`);
+      return null;
+    }
+
+    console.log(`[FluxFill] Image URL: ${imageUrl.substring(0, 80)}...`);
+
+    // Download and convert to base64
+    const imageResponse = await fetch(imageUrl, { signal: createTimeoutSignal(30000) });
+    if (!imageResponse.ok) throw new Error(`Failed to fetch FluxFill result: ${imageResponse.status}`);
+
+    const imageBlob = await imageResponse.arrayBuffer();
+    const bytes = new Uint8Array(imageBlob);
+    let binary = '';
+    const chunkSize = 8192;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+      binary += String.fromCharCode(...chunk);
+    }
+    const base64Result = btoa(binary);
+
+    console.log(`[FluxFill] ✅ Success (${base64Result.length} chars)`);
+    recordSuccessFor(_replicateCircuit);
+    return `data:image/png;base64,${base64Result}`;
+
+  } catch (error) {
+    console.error(`[FluxFill] ❌ FAILED:`, error instanceof Error ? error.message : 'Unknown');
+    recordFailureFor(_replicateCircuit, 'FluxFill');
+    return null;
+  }
+}
+
 export async function prepareMasterCanvas(
   originalImageBase64: string,
   targetWidth: number,
@@ -3426,14 +3592,18 @@ export async function prepareMasterCanvas(
   console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTERED`);
   console.log(`[MasterCanvas]    Gaps (inc. padding): L=${gapLeft} R=${gapRight} T=${gapTop} B=${gapBottom}`);
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // OVERLAY LOGIC
-  // ═══════════════════════════════════════════════════════════════════════════
   const hasEraserPoints = removalPoints && removalPoints.length > 0;
-  const isFaithfulMode = renderMode === 'faithful';
-  const shouldApplyOverlay = isFaithfulMode && !hasEraserPoints;
 
-  console.log(`[MasterCanvas] 🛡️ OVERLAY: ${shouldApplyOverlay ? 'YES (Faithful + no eraser)' : 'NO'}`);
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.3: SHARPNESS DETECTION (for IRON LAW 3 — BIOMETRIC DEBLUR)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const sharpnessLower = (technicalDiagnosis?.sharpness || '').toLowerCase();
+  const SHARP_KEYWORDS = ['sharp', 'crisp', 'clear', 'high_sharpness', 'tack_sharp', 'in_focus'];
+  const isExplicitlySharp = SHARP_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
+  const isBlurrySource = !isExplicitlySharp;
+
+  console.log(`[MasterCanvas] 🔍 v13.3 Sharpness detection: "${sharpnessLower}" → ExplicitlySharp: ${isExplicitlySharp}, isBlurrySource: ${isBlurrySource}`);
+  console.log(`[MasterCanvas] 🎭 v16.3: Using FLUX Fill Dev (mask-based) — no overlay needed`);
 
   // Import imagescript
   const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
@@ -3539,15 +3709,67 @@ export async function prepareMasterCanvas(
     console.log(`[MasterCanvas]    BOTTOM-RIGHT corner: ${gapRight}x${gapBottom}px filled with ${CORNER_SAMPLE}px mirror patch`);
   }
 
-  console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas fully filled (no ghost effect)`);
+  console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas filled with color hints for FLUX Fill`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 4: ERASER COORDINATES (PROMPT ONLY)
+  // STEP 3b: BINARY MASK GENERATION v16.3 (FLUX Fill Dev)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // BLACK (0x000000FF) = preserve original pixels
+  // WHITE (0xFFFFFFFF) = regenerate (outpainting + eraser zones)
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[MasterCanvas] 🎭 STEP 3b: Generating binary mask for FLUX Fill Dev`);
+
+  const maskCanvas = new Image(targetWidth, targetHeight);
+
+  // Fill entire mask with WHITE (areas to regenerate)
+  for (let y = 1; y <= targetHeight; y++) {
+    for (let x = 1; x <= targetWidth; x++) {
+      maskCanvas.setPixelAt(x, y, 0xFFFFFFFF);
+    }
+  }
+
+  // Mark source area as BLACK (areas to preserve)
+  const srcStartX = offsetX + 1; // imagescript is 1-indexed
+  const srcStartY = offsetY + 1;
+  const srcEndX = Math.min(offsetX + scaledWidth, targetWidth);
+  const srcEndY = Math.min(offsetY + scaledHeight, targetHeight);
+  for (let y = srcStartY; y <= srcEndY; y++) {
+    for (let x = srcStartX; x <= srcEndX; x++) {
+      maskCanvas.setPixelAt(x, y, 0x000000FF);
+    }
+  }
+
+  console.log(`[MasterCanvas] 🎭 Mask: ${targetWidth}x${targetHeight}, preserve zone: (${srcStartX},${srcStartY})→(${srcEndX},${srcEndY})`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 4: ERASER COORDINATES (PROMPT + MASK)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v16.3: Eraser zones are now ALSO painted WHITE on the mask so FLUX Fill
+  // regenerates those areas too (not just prompted, but spatially targeted).
   // ═══════════════════════════════════════════════════════════════════════════
   let eraserPromptSection = '';
 
   if (hasEraserPoints) {
-    console.log(`[MasterCanvas] 🧹 ERASER: ${removalPoints.length} points`);
+    console.log(`[MasterCanvas] 🧹 ERASER: ${removalPoints.length} points (mask + prompt)`);
+
+    // Paint eraser zones as WHITE on mask (regenerate these areas)
+    for (const point of removalPoints) {
+      const canvasXCenter = Math.round(point.x * scaledWidth + offsetX);
+      const canvasYCenter = Math.round(point.y * scaledHeight + offsetY);
+      const radius = Math.round((point.radius || 0.05) * Math.max(scaledWidth, scaledHeight));
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          if (dx * dx + dy * dy <= radius * radius) {
+            const px = canvasXCenter + dx + 1; // 1-indexed
+            const py = canvasYCenter + dy + 1;
+            if (px >= 1 && px <= targetWidth && py >= 1 && py <= targetHeight) {
+              maskCanvas.setPixelAt(px, py, 0xFFFFFFFF); // White = regenerate
+            }
+          }
+        }
+      }
+      console.log(`[MasterCanvas]    Eraser zone at (${canvasXCenter},${canvasYCenter}) radius=${radius}px painted on mask`);
+    }
 
     const translatedDescriptions = removalPoints.map((point, idx) => {
       const canvasX = point.x * scaledWidth + offsetX;
@@ -3572,35 +3794,18 @@ PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
 ═══ END SURGICAL REMOVAL ═══`;
   }
 
-  // Encode canvas
+  // Encode canvas + mask
   const preparedCanvasBytes = await masterCanvas.encode();
   const preparedCanvasBase64 = bytesToBase64DataUrl(preparedCanvasBytes, 'image/png');
-  console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars`);
+  const preparedMaskBytes = await maskCanvas.encode();
+  const preparedMaskBase64 = bytesToBase64DataUrl(preparedMaskBytes, 'image/png');
+  console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars, Mask: ${preparedMaskBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: PROMPT v13.0 MASTER CANVAS HUB
-  // ═══════════════════════════════════════════════════════════════════════════
-  // v13.0: SMART_RESTORATION_LOCK + IDENTITY SHIELD + ANTI-HALO
-  // - PRIORITY 1: Défloutage conditionnel pendant outpainting
-  // - PRIORITY 2: Force asymétrique (0.20 centre / 0.85 bords)
-  // - PRIORITY 3: Instructions d'outpainting contextuelles
+  // STEP 5: PROMPT v16.3 (FLUX Fill Dev — 3 IRON LAWS + SACRED ANCHORS)
   // ═══════════════════════════════════════════════════════════════════════════
   const instructions = getMasterCanvasInstructions(category);
   console.log(`[MasterCanvas] 📋 Category "${category}" → Subject: ${instructions.subjectDescriptor}`);
-
-  // v13.3: AGGRESSIVE blur detection - If NOT explicitly sharp, treat as blurry
-  // This ensures we never overlay blurry pixels on Nano's deblurred result
-  const sharpnessLower = (technicalDiagnosis?.sharpness || '').toLowerCase();
-  const SHARP_KEYWORDS = ['sharp', 'crisp', 'clear', 'high_sharpness', 'tack_sharp', 'in_focus'];
-
-  // v13.3: Check if EXPLICITLY sharp - if not, assume blurry (conservative approach)
-  const isExplicitlySharp = SHARP_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
-
-  // v13.3 FIX: If sharpness !== 'sharp' → isBlurrySource = true
-  // This is MORE AGGRESSIVE than before - anything not explicitly sharp is treated as blurry
-  const isBlurrySource = !isExplicitlySharp;
-
-  console.log(`[MasterCanvas] 🔍 v13.3 Sharpness detection: "${sharpnessLower}" → ExplicitlySharp: ${isExplicitlySharp}, isBlurrySource: ${isBlurrySource}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // v13.1: 3 IRON LAWS SYSTEM
@@ -3638,9 +3843,9 @@ NO FLOATING PARTS AUTHORIZED. Every body part must be attached.
   const LAW_3_BIOMETRIC_DEBLUR = isBlurrySource
     ? `
 ═══ LOI 3: BIOMETRIC DEBLUR (Identity Shield v2) ═══
-Source is BLURRY. Apply HIGH STRENGTH for deblurring original pixels to restore sharpness.
-BUT apply ZERO CREATIVE FREEDOM for morphology to preserve identity.
-Match the restored pixels' grain to the new outpainted areas.
+Source is BLURRY. The generated outpainting areas must match the RESTORED sharpness level.
+Apply ZERO CREATIVE FREEDOM for morphology to preserve identity.
+Match the generated pixels' grain and sharpness to a restored version of the original.
 ${instructions.textureDirective || ''}
 REVEAL the true sharp version of THIS subject - do NOT generate a similar but different one.
 `
@@ -3673,22 +3878,21 @@ ${instructions.sacredAnchors}
 ${LAW_1_SCENE_CONTINUITY}
 ${LAW_2_ANATOMICAL_CONNECTION}
 ${sacredAnchorsBlock}
-═══ OUTPAINTING FORCE v16.3 (HIGH STRENGTH + OVERLAY GUARANTEE) ═══
-GENERATION STRENGTH: 0.80 — Full regenerative power for outpainting areas.
-SUBJECT PROTECTION: Handled by pixel-level overlay compositing (NOT by low strength).
-RESULT: Clean, artifact-free edge extensions with zero dark borders.
+═══ MASK-BASED SPATIAL CONTROL v16.3 (FLUX Fill Dev) ═══
+ZONE SUJET (Black mask): Original pixels are PRESERVED pixel-perfect by the mask. Do NOT regenerate them.
+ZONE EXTENSION (White mask): Generate realistic scene continuation to fill the masked areas.
+ALL generative power must be directed at the WHITE (masked) areas ONLY.
 
 CRITICAL ANTI-REDRAW INSTRUCTION:
 Do NOT redraw the subject. Do NOT apply generative AI to the original pixels.
-Use OPTICAL DECONVOLUTION to recover sharpness from original pixels ONLY.
 The subject must look PHOTOGRAPHICALLY RESTORED, not AI-generated.
-${isBlurrySource ? `DEBLUR MODE: Apply optical restoration to recover high-frequency details from the blurry original.` : `PRESERVE MODE: Original is sharp - protect all existing micro-details.`}
+${isBlurrySource ? `DEBLUR CONTEXT: Source is blurry — generated areas should match a SHARP, restored version of the scene.` : `PRESERVE CONTEXT: Original is sharp — generated areas must match the existing micro-detail quality.`}
 
 TRANSITION ZONE: Smooth ${transitionZonePx}px alpha gradient between original subject and generated background. Color temperature and luminance must match across this boundary.
 
 ═══ OUTPAINTING TASK ═══
 SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.
-EXTENSION GOAL: Extend the ${envTypeLabel} to fill the stretched color bands on the edges.
+EXTENSION GOAL: Extend the ${envTypeLabel} to fill the masked areas on the edges.
 
 CRITICAL PRESERVATION RULES:
 - ${instructions.preservationRules}
@@ -3700,7 +3904,7 @@ FORBIDDEN ACTIONS:
 - Do NOT change the environment type (indoor→outdoor is FORBIDDEN).
 
 TECHNICAL INSTRUCTIONS:
-- The edges contain stretched pixel artifacts (solid color bands) - transform these into realistic background.
+- The edges contain color hint bands from edge stretch — use as chromatic reference for outpainting.
 - Match perspective, lighting direction, and color temperature from the original image.
 - Create seamless transitions - no visible seam between original and generated content.
 - Use Luminance-Based Edge Occlusion for natural edge integration.
@@ -3720,191 +3924,54 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 6: CALL NANO (Strength 0.42 subject / 0.60 eraser)
+  // STEP 6: CALL FLUX FILL DEV (mask-based outpainting)
   // ═══════════════════════════════════════════════════════════════════════════
-  // v14.7: Strength now imported from universalMatrix.ts (single source of truth)
-  // v16.2: When eraser is active, use MASTER_CANVAS_ERASER_STRENGTH (0.60)
-  //        to give Nano enough latitude for surgical object removal.
+  // v16.3: Replaces Nano Banana img2img. FLUX Fill Dev uses a binary mask to
+  // precisely control which areas are regenerated (white) vs preserved (black).
+  // No prompt_strength parameter — the mask IS the spatial control.
+  // No overlay needed — original pixels are preserved pixel-perfect by the mask.
+  // Cost: 1 FLUX Fill Dev call (replaces 1 Nano + 1 Edge Blend = net savings).
   // ═══════════════════════════════════════════════════════════════════════════
-  const mcStrength = hasEraserPoints ? MASTER_CANVAS_ERASER_STRENGTH : MASTER_CANVAS_STRENGTH;
+  console.log(`[MasterCanvas] 🎨 STEP 6: Calling FLUX Fill Dev with canvas + mask`);
+  console.log(`[MasterCanvas]    Model: black-forest-labs/flux-fill-dev`);
+  console.log(`[MasterCanvas]    Mask: BLACK=${scaledWidth}x${scaledHeight} (preserve) / WHITE=edges (regenerate)`);
+  console.log(`[MasterCanvas]    Eraser zones in mask: ${hasEraserPoints ? removalPoints.length : 0}`);
 
-  console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
-  console.log(`[MasterCanvas]    Strength: ${mcStrength}${hasEraserPoints ? ' (ERASER BOOST v16.2)' : ''}`);
-  console.log(`[MasterCanvas]    Prompt length: ${MASTER_CANVAS_PROMPT.length} chars`);
-
-  let generatedCanvasBase64: string | null = null;
+  let finalImageBase64: string | null = null;
 
   try {
-    // Calculate aspect ratio string
-    const gcdValue = gcd(targetWidth, targetHeight);
-    const aspectRatioStr = `${targetWidth / gcdValue}:${targetHeight / gcdValue}`;
-
-    generatedCanvasBase64 = await callNanoBananaImageGeneration(
+    finalImageBase64 = await callFluxFillDevOutpainting(
+      preparedCanvasBase64,
+      preparedMaskBase64,
       MASTER_CANVAS_PROMPT,
-      preparedCanvasBase64,  // Use the PRE-PROCESSED canvas with masking
-      {
-        aspectRatio: aspectRatioStr,
-        strength: mcStrength,
-        renderMode: 'faithful',
-        mode: 'balanced'
-      }
+      { steps: 28, guidance: 30 }
     );
 
-    if (!generatedCanvasBase64) {
-      console.error(`[MasterCanvas] ❌ NANO BANANA returned null`);
+    if (!finalImageBase64) {
+      console.error(`[MasterCanvas] ❌ FLUX Fill Dev returned null`);
       return null;
     }
 
-    console.log(`[MasterCanvas] ✅ STEP 6 COMPLETE: AI generation successful`);
+    console.log(`[MasterCanvas] ✅ STEP 6 COMPLETE: FLUX Fill Dev outpainting successful`);
 
   } catch (error) {
-    console.error(`[MasterCanvas] ❌ NANO BANANA FAILED:`, error instanceof Error ? error.message : 'Unknown error');
+    console.error(`[MasterCanvas] ❌ FLUX Fill Dev FAILED:`, error instanceof Error ? error.message : 'Unknown error');
     return null;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 7: COMPOSITE OVERLAY (CONDITIONNEL v13.2 - LE PARADOXE DE L'OVERLAY)
+  // STEP 7 & 8: REMOVED v16.3
   // ═══════════════════════════════════════════════════════════════════════════
-  // v13.2 FIX: Si l'image est FLOUE, Nano l'a défloutée → NE PAS recoller
-  // les pixels flous originaux par-dessus sinon on annule le travail de Nano !
-  // - isBlurry = true  → OVERLAY OFF (on garde le résultat déflouté de Nano)
-  // - isBlurry = false → OVERLAY ON (on protège les pixels originaux nets)
+  // v16.3: Overlay (STEP 7) and Edge Blend (STEP 8) are NO LONGER NEEDED.
+  // FLUX Fill Dev preserves original pixels via the mask — pixel-perfect,
+  // no compositing artifacts, no seam, no feathering hacks.
   // ═══════════════════════════════════════════════════════════════════════════
-  let finalImageBase64 = generatedCanvasBase64;
-
-  // v16.3 OVERLAY GUARANTEE: Overlay INCONDITIONNEL en faithful mode.
-  // v13.2→v16.2: Overlay was gated by !isBlurrySource → skipped for 80%+ of images.
-  // v16.3: Strength raised to 0.80 → Nano regenerates everything → OVERLAY protects subject.
-  // For blurry sources: enlarged feathering (80px) lets Nano deblur subject edges
-  // while overlay protects core identity at center.
-  const shouldApplyOverlayFinal = shouldApplyOverlay;
-
-  if (shouldApplyOverlayFinal) {
-    console.log(`[MasterCanvas] 🛡️ STEP 7: COMPOSITE OVERLAY v16.3 (UNCONDITIONAL in Faithful)`);
-    console.log(`[MasterCanvas] 💡 Source is ${isBlurrySource ? 'BLURRY → Overlay ON with enlarged feathering (identity core protected)' : 'SHARP → Overlay ON (protecting original crisp details)'}`);
-
-    try {
-      // Decode the generated canvas
-      const generatedBytes = base64ToBytes(generatedCanvasBase64);
-      const generatedImage = await decode(generatedBytes) as InstanceType<typeof Image>;
-
-      if (generatedImage) {
-        // ═══════════════════════════════════════════════════════════════════════
-        // v13.4 CATEGORY-AWARE FEATHERING with 30px STANDARD (SMART-BYPASS)
-        // ═══════════════════════════════════════════════════════════════════════
-        // v13.4: Overlay only happens for SHARP sources - 30px is sufficient
-        // Because we skip overlay for blurry sources, we don't need massive feathering
-        // ═══════════════════════════════════════════════════════════════════════
-        // v16.2 BLEND UNIVERSEL PREMIUM: Floor 40px minimum for imperceptible transitions
-        const FEATHER_FLOOR = 40;
-        const getFeatherSizeForCategory = (cat: string): number => {
-          const catLower = (cat || '').toLowerCase();
-
-          // PETS/ANIMALS: Fur has complex edges — highest feathering
-          if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-            return 50;  // v16.2: Fur edges need maximum transition
-          }
-
-          // NATURE/LANDSCAPE: Natural edges blend well
-          if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
-            return 45;  // v16.2: Organic edges
-          }
-
-          // COUPLES/GROUPS: Multiple subjects
-          if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
-            return 42;  // v16.2: Multi-subject silhouettes
-          }
-
-          // FASHION/FOOD: Textured edges
-          if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing') ||
-              catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
-            return 42;  // v16.2: Textured edges
-          }
-
-          // PORTRAITS/SELFIES/PRODUCTS/ARCHITECTURE: Clean edges — use floor
-          // v16.2: All categories get minimum 40px for imperceptible transitions
-          return FEATHER_FLOOR;
-        };
-
-        // v16.3 OVERLAY GUARANTEE: Blurry sources get ENLARGED feathering (80px)
-        // so Nano's deblurring on subject edges is preserved while core identity is protected.
-        const BLURRY_FEATHER_BOOST = 80;
-        const categoryFeather = getFeatherSizeForCategory(category);
-        const FEATHER_SIZE = isBlurrySource ? BLURRY_FEATHER_BOOST : categoryFeather;
-        const featheredSource = resizedSource.clone();
-        const srcWidth = featheredSource.width;
-        const srcHeight = featheredSource.height;
-
-        console.log(`[MasterCanvas] 🌫️ Category "${category}" → ${FEATHER_SIZE}px feathering${isBlurrySource ? ' (BLURRY BOOST v16.3)' : ''}`);
-
-        // Apply alpha feathering on all 4 edges
-        for (let y = 1; y <= srcHeight; y++) {
-          for (let x = 1; x <= srcWidth; x++) {
-            // Calculate distance from nearest edge
-            const distLeft = x - 1;
-            const distRight = srcWidth - x;
-            const distTop = y - 1;
-            const distBottom = srcHeight - y;
-            const minDist = Math.min(distLeft, distRight, distTop, distBottom);
-
-            // Only modify pixels within feather zone
-            if (minDist < FEATHER_SIZE) {
-              const pixel = featheredSource.getPixelAt(x, y);
-              // Extract RGBA components (ImageScript uses RGBA format)
-              const r = (pixel >> 24) & 0xFF;
-              const g = (pixel >> 16) & 0xFF;
-              const b = (pixel >> 8) & 0xFF;
-              const a = pixel & 0xFF;
-
-              // Calculate new alpha based on distance (ease-out curve for smoother transition)
-              const t = minDist / FEATHER_SIZE;
-              const easedT = t * t * (3 - 2 * t);  // Smoothstep function
-              const featherAlpha = Math.round(easedT * a);
-              const newPixel = (r << 24) | (g << 16) | (b << 8) | featherAlpha;
-              featheredSource.setPixelAt(x, y, newPixel);
-            }
-          }
-        }
-
-        console.log(`[MasterCanvas] ✅ Feathering applied to ${srcWidth}x${srcHeight} source`);
-
-        // Composite: paste feathered original at position
-        generatedImage.composite(featheredSource, offsetX, offsetY);
-
-        // Encode back to base64
-        const compositeBytes = await generatedImage.encode();
-        finalImageBase64 = bytesToBase64DataUrl(compositeBytes, 'image/png');
-
-        console.log(`[MasterCanvas] ✅ OVERLAY COMPLETE at (${offsetX}, ${offsetY}) with ${FEATHER_SIZE}px feathering`);
-        console.log(`[MasterCanvas] 💡 Subject preserved with category-optimized edge transition`);
-      }
-    } catch (overlayError) {
-      console.error(`[MasterCanvas] ⚠️ OVERLAY FAILED:`, overlayError instanceof Error ? overlayError.message : 'Unknown');
-      // Continue without overlay
-    }
-  } else {
-    // v16.3: Explain why overlay was skipped (only eraser or creative mode now)
-    if (hasEraserPoints) {
-      console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (eraser active - would restore masked objects)`);
-    } else {
-      console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (creative mode)`);
-    }
-  }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 8: REMOVED v16.3 — EDGE BLENDING PASS (L'APPEL FANTÔME)
-  // ═══════════════════════════════════════════════════════════════════════════
-  // v16.2: Was a 2nd Nano call at 0.30 strength for "edge blending"
-  // v16.3 OVERLAY GUARANTEE: REMOVED. With strength 0.80, Nano produces clean
-  // edges in STEP 6. The 2nd call was a bandaid on low-strength artifacts.
-  // Benefit: -33% API cost, -5s latency per Master Canvas operation.
-  // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ⏭️ STEP 8 REMOVED (v16.3): Edge blend 2nd Nano call eliminated — clean edges from STEP 6 at strength 0.80`);
+  console.log(`[MasterCanvas] ⏭️ STEPS 7-8 REMOVED (v16.3): FLUX Fill mask = native subject preservation`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v16.3 COMPLETE (Overlay Guarantee — no phantom blend call)`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v16.3 COMPLETE (FLUX Fill Dev — mask-based outpainting)`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {
