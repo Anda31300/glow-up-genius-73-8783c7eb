@@ -31,11 +31,11 @@ export const AutoPilotBanner = memo(function AutoPilotBanner({ savings, onGenera
   const { t } = useLanguage();
 
   return (
-    <div className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-amber-500/10 p-4 space-y-3 animate-fade-in">
+    <div className="rounded-xl border border-warning/30 bg-gradient-to-r from-warning/10 via-warning/5 to-warning/10 p-4 space-y-3 animate-fade-in">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <Zap className="w-5 h-5 text-amber-500" />
-        <span className="font-semibold text-sm text-amber-600 dark:text-amber-400">
+        <Zap className="w-5 h-5 text-warning" />
+        <span className="font-semibold text-sm text-warning">
           {t('autopilot.header')}
         </span>
       </div>
@@ -56,7 +56,7 @@ export const AutoPilotBanner = memo(function AutoPilotBanner({ savings, onGenera
           onClick={onGenerateRemaining}
           disabled={loading}
           variant="outline"
-          className="w-full border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
+          className="w-full border-warning/40 text-warning hover:bg-warning/10"
         >
           {loading ? (
             <>

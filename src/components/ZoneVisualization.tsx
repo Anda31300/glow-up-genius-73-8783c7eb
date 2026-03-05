@@ -80,11 +80,11 @@ export const ZoneVisualization = ({
 
   // Couleurs par zone pour le curseur (alignées sur les zones définies)
   const getZoneColor = (score: number): string => {
-    if (score < 5) return 'bg-red-500';
-    if (score < 6.5) return 'bg-orange-400';
-    if (score < 8) return 'bg-yellow-400';
-    if (score < 9.5) return 'bg-green-500';
-    return 'bg-blue-500';
+    if (score < 5) return 'bg-error';
+    if (score < 6.5) return 'bg-warning';
+    if (score < 8) return 'bg-warning/70';
+    if (score < 9.5) return 'bg-success';
+    return 'bg-info';
   };
 
   const cursorColor = getZoneColor(validScore);
@@ -133,11 +133,11 @@ export const ZoneVisualization = ({
         <div className="relative h-8 bg-muted/50 rounded-full overflow-hidden border border-border/30">
           {/* Segments de zones en arrière-plan avec couleurs exactes */}
           <div className="absolute inset-0 flex">
-            <div className="w-[50%] bg-red-500" />
-            <div className="w-[15%] bg-orange-400" />
-            <div className="w-[15%] bg-yellow-400" />
-            <div className="w-[15%] bg-green-500" />
-            <div className="w-[5%] bg-blue-500" />
+            <div className="w-[50%] bg-error" />
+            <div className="w-[15%] bg-warning" />
+            <div className="w-[15%] bg-warning/70" />
+            <div className="w-[15%] bg-success" />
+            <div className="w-[5%] bg-info" />
           </div>
           
           {/* Repères numériques pour lecture précise */}
@@ -201,7 +201,7 @@ export const ZoneVisualization = ({
           </div>
           <div className="flex items-center gap-1.5">
             <div className="flex items-center gap-1">
-              <div className="w-0.5 h-4 bg-black dark:bg-white" />
+              <div className="w-0.5 h-4 bg-foreground" />
               <span className="text-base">🎯</span>
             </div>
             <span>Cible</span>

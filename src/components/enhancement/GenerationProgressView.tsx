@@ -1,5 +1,5 @@
 /**
- * v15.4 V3.1: GenerationProgressView — auto-start generation progress with goals + analysis preview.
+ * v16.2: GenerationProgressView — "Scanner d'Expert" progress with stage labels.
  * A7: Perceived speed — stage labels, dynamic percentage
  * A8: Accessibility — aria-live, role=progressbar, aria-busy
  */
@@ -13,10 +13,43 @@ interface GenerationProgressViewProps {
   autoStart: boolean;
 }
 
+/** Map backend stage keywords to icons for the "Scanner d'Expert" UI */
+const STAGE_ICONS: Record<string, string> = {
+  'initializ': '🔬',
+  'analyse': '🔬',
+  'analysis': '🔬',
+  'biom': '🔬',
+  'canevas': '📐',
+  'canvas': '📐',
+  'padding': '📐',
+  'smart': '📐',
+  'comput': '📐',
+  'calcul': '📐',
+  'génération': '🎨',
+  'generation': '🎨',
+  'sublim': '🎨',
+  'upscal': '📐',
+  'hd': '📐',
+  'scoring': '📊',
+  'évaluation': '📊',
+  'notation': '📊',
+  'quantum': '📊',
+  'complet': '✅',
+  'finalis': '✅',
+};
+
+function getStageLabelIcon(label: string): string {
+  const lower = label.toLowerCase();
+  for (const [keyword, icon] of Object.entries(STAGE_ICONS)) {
+    if (lower.includes(keyword)) return icon;
+  }
+  return '⚙️';
+}
+
 export const GenerationProgressView = memo(({ autoStart }: GenerationProgressViewProps) => {
   const {
     enhancedImages, currentIterationFocus, enhancing,
-    generationProgress, generationMessage, analysisPreview, t,
+    generationProgress, generationMessage, stageLabel, analysisPreview, t,
   } = useEnhancement();
 
   if (!autoStart || enhancedImages.length > 0) return null;
@@ -24,6 +57,8 @@ export const GenerationProgressView = memo(({ autoStart }: GenerationProgressVie
   const progressValue = generationProgress
     ? Math.round((generationProgress.current / generationProgress.total) * 100)
     : 0;
+
+  const stageLabelIcon = stageLabel ? getStageLabelIcon(stageLabel) : '';
 
   return (
     <div className="space-y-4" aria-busy={enhancing} role="region" aria-label={t('enhancement.generating')}>
@@ -33,7 +68,7 @@ export const GenerationProgressView = memo(({ autoStart }: GenerationProgressVie
           <ol className="space-y-3" aria-label={t('enhancement.targetImprovements')}>
             {currentIterationFocus.map(goal => (
               <li key={goal.factor} className="flex items-start gap-3 p-3 bg-background/50 rounded-lg">
-                <span className={goal.priority === 'critical' ? 'text-red-500' : 'text-yellow-500'} aria-hidden="true">
+                <span className={goal.priority === 'critical' ? 'text-error' : 'text-warning'} aria-hidden="true">
                   {goal.priority === 'critical' ? '🚨' : '⚡'}
                 </span>
                 <div className="flex-1">
@@ -49,10 +84,18 @@ export const GenerationProgressView = memo(({ autoStart }: GenerationProgressVie
 
       {(enhancing || generationProgress) && (
         <Card className="p-6 text-center space-y-4">
-          <div className="flex items-center justify-center gap-2" aria-live="polite">
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            <span>{t('enhancement.generating')}</span>
-          </div>
+          {/* v16.2: Scanner d'Expert — stage label with dynamic icon */}
+          {stageLabel ? (
+            <div className="flex items-center justify-center gap-2" aria-live="polite">
+              <span className="text-xl" aria-hidden="true">{stageLabelIcon}</span>
+              <span className="font-bold text-foreground">{stageLabel}</span>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center gap-2" aria-live="polite">
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span>{t('enhancement.generating')}</span>
+            </div>
+          )}
           {generationProgress && (
             <div className="space-y-2 mt-4">
               <div className="flex items-center justify-between text-sm">

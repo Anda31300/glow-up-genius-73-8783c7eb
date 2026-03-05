@@ -89,6 +89,7 @@ export const EnhancementFlow = ({
   const [currentAdvice, setCurrentAdvice] = useState(advice);
   const [currentExplanation, setCurrentExplanation] = useState("");
   const [generationProgress, setGenerationProgress] = useState<{ current: number; total: number } | null>(null);
+  const [detailLevel, setDetailLevel] = useState<'standard' | 'high' | 'ultra'>('standard');
   const [lastGeneratedVariants, setLastGeneratedVariants] = useState<SSEVariantData[]>([]);
 
   // === State: Hooks ===
@@ -132,6 +133,7 @@ export const EnhancementFlow = ({
     activeTab, setActiveTab,
     newVariantsHighlight, setNewVariantsHighlight,
     generationMessage, setGenerationMessage,
+    stageLabel, setStageLabel,
     autoModeInfo, setAutoModeInfo,
     autoModeSelected, setAutoModeSelected,
   } = useEnhancementUI();
@@ -228,7 +230,7 @@ export const EnhancementFlow = ({
     executeGeneration({
       historyId, originalImageUrl, category, subCategory, derivatives, originalScore,
       originalTheme, originalTechnical, originalAesthetic, originalPreservation,
-      analysisData, removalPoints, targetAspectRatio,
+      analysisData, removalPoints, targetAspectRatio, detailLevel,
       enhancementMode, autoModeSelected, renderMode, bananaModel,
       iterationCount, userChoices, preservationReducedOnce, scoreHistory,
       currentAdvice, currentExplanation, currentTheme, currentTechnical,
@@ -236,7 +238,7 @@ export const EnhancementFlow = ({
       selectedImage, currentStrategies, contextWeights, isBreakthroughMode,
       selectedModel, language,
       setEnhancementMode, setAutoModeInfo, setAutoModeSelected, setRenderMode,
-      setEnhancing, setCurrentIterationFocus, setGenerationMessage, setGenerationProgress,
+      setEnhancing, setCurrentIterationFocus, setGenerationMessage, setStageLabel, setGenerationProgress,
       setPreservationReducedOnce, setIsBreakthroughMode,
       setEnhancedImages, setAllGeneratedImages, setActiveTab,
       setVariantScores, setCurrentStrategies, setReinforcementInfo,
@@ -286,7 +288,7 @@ export const EnhancementFlow = ({
     executeGeneration({
       historyId, originalImageUrl, category, subCategory, derivatives, originalScore,
       originalTheme, originalTechnical, originalAesthetic, originalPreservation,
-      analysisData, removalPoints, targetAspectRatio,
+      analysisData, removalPoints, targetAspectRatio, detailLevel,
       enhancementMode, autoModeSelected, renderMode, bananaModel,
       iterationCount, userChoices, preservationReducedOnce, scoreHistory,
       currentAdvice, currentExplanation, currentTheme, currentTechnical,
@@ -294,7 +296,7 @@ export const EnhancementFlow = ({
       selectedImage, currentStrategies, contextWeights, isBreakthroughMode,
       selectedModel, language,
       setEnhancementMode, setAutoModeInfo, setAutoModeSelected, setRenderMode,
-      setEnhancing, setCurrentIterationFocus, setGenerationMessage, setGenerationProgress,
+      setEnhancing, setCurrentIterationFocus, setGenerationMessage, setStageLabel, setGenerationProgress,
       setPreservationReducedOnce, setIsBreakthroughMode,
       setEnhancedImages, setAllGeneratedImages, setActiveTab,
       setVariantScores, setCurrentStrategies, setReinforcementInfo,
@@ -399,7 +401,7 @@ export const EnhancementFlow = ({
     initialExplanation, advice,
     // Generation
     enhancing, analyzing, enhancedImages, allGeneratedImages,
-    generationMessage, generationProgress, lastGeneratedVariants,
+    generationMessage, generationProgress, stageLabel, lastGeneratedVariants,
     // Mode
     enhancementMode, renderMode, bananaModel, autoModeInfo,
     // Strategies
@@ -427,7 +429,7 @@ export const EnhancementFlow = ({
     language, t,
   }), [
     enhancing, analyzing, enhancedImages, allGeneratedImages,
-    generationMessage, generationProgress, enhancementMode, renderMode, bananaModel,
+    generationMessage, generationProgress, stageLabel, enhancementMode, renderMode, bananaModel,
     currentStrategies, selectedStrategy, reinforcementInfo, contextWeights,
     currentScore, currentTheme, currentTechnical, currentAesthetic, currentPreservation,
     previousTheme, previousTechnical, previousAesthetic, previousPreservation,
@@ -527,7 +529,7 @@ export const EnhancementFlow = ({
             </Card>
           )}
 
-          <EnhancementModeDialog open={showModeDialog} onSelect={handleModeSelect} category={category} isCreativeLocked={removalPoints.length > 0 || targetAspectRatio !== 'original'} />
+          <EnhancementModeDialog open={showModeDialog} onSelect={handleModeSelect} category={category} isCreativeLocked={removalPoints.length > 0 || targetAspectRatio !== 'original'} detailLevel={detailLevel} onDetailLevelChange={setDetailLevel} />
 
           {successDialogData && (
             <SuccessConfirmationDialog

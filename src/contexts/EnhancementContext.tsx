@@ -42,6 +42,7 @@ export interface EnhancementContextValue {
   allGeneratedImages: SSEVariantData[];
   generationMessage: string;
   generationProgress: { current: number; total: number } | null;
+  stageLabel: string;
   lastGeneratedVariants: SSEVariantData[];
 
   // --- Mode & model ---

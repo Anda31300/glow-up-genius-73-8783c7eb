@@ -19,7 +19,7 @@ export const IterationGoalsCard = () => {
         {currentIterationFocus.map(goal => (
           <li key={goal.factor} className="flex items-start gap-2">
             <span className="text-muted-foreground">-</span>
-            <span className={goal.priority === 'critical' ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}>
+            <span className={goal.priority === 'critical' ? 'text-error' : 'text-warning'}>
               {goal.priority === 'critical' ? '🚨' : '⚡'} <strong>{goal.label}</strong>: {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
               <span className="text-muted-foreground italic ml-2">({goal.description})</span>
             </span>

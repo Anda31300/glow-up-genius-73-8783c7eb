@@ -48,11 +48,11 @@ export const ScoreBreakdown = ({
   if (showLegacyScore || themeScore === undefined) {
     return (
       <div className="text-center bg-black/60 backdrop-blur-xl score-glass rounded-2xl border border-orange-500/30 p-6 shadow-[0_0_30px_rgba(249,115,22,0.15)]">
-        <p className="text-sm text-gray-200 mb-2">{t.finalScore}</p>
+        <p className="text-sm text-muted-foreground mb-2">{t.finalScore}</p>
         <p className="text-6xl font-bold bg-gradient-to-r from-orange-400 via-rose-400 to-orange-500 bg-clip-text text-transparent">
           {finalScore.toFixed(1)}
         </p>
-        <p className="text-xs text-gray-300 mt-2">/10</p>
+        <p className="text-xs text-muted-foreground mt-2">/10</p>
       </div>
     );
   }
@@ -111,7 +111,7 @@ export const ScoreBreakdown = ({
             </div>
 
             {/* Label */}
-            <p className="text-xs text-gray-300 mb-1 text-center leading-tight">
+            <p className="text-xs text-muted-foreground mb-1 text-center leading-tight">
               {score.icon && <span className="text-lg block">{score.icon}</span>}
               <span className="block px-1 min-h-[2.75rem] flex flex-col items-center justify-center text-center">
                 {score.label.includes('Esthétique') || score.label.includes('Aesthetic')
@@ -128,7 +128,7 @@ export const ScoreBreakdown = ({
               <span className="text-3xl font-bold bg-gradient-to-r from-orange-400 via-rose-400 to-orange-500 bg-clip-text text-transparent">
                 {score.value != null && Number.isFinite(score.value) ? score.value.toFixed(1) : '—'}
               </span>
-              <span className="text-sm text-gray-300">/10</span>
+              <span className="text-sm text-muted-foreground">/10</span>
             </div>
 
             {/* Progress bar - LAVA gradient */}
@@ -149,13 +149,13 @@ export const ScoreBreakdown = ({
         border-2 border-orange-500/40
         shadow-[0_0_40px_rgba(249,115,22,0.2),inset_0_1px_0_rgba(255,255,255,0.05)]
       ">
-        <p className="text-sm text-gray-300 mb-2 text-center font-medium">
+        <p className="text-sm text-muted-foreground mb-2 text-center font-medium">
           {t.finalScore}
         </p>
         <p className="text-7xl font-bold text-center bg-gradient-to-r from-orange-400 via-rose-400 to-orange-500 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(249,115,22,0.4)]">
           {finalScore.toFixed(1)}
         </p>
-        <p className="text-xs text-gray-300 text-center mt-2">
+        <p className="text-xs text-muted-foreground text-center mt-2">
           {t.weightedFormula}
         </p>
       </div>
@@ -185,15 +185,15 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
       shadow-[0_0_15px_rgba(249,115,22,0.08)]
     ">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-white">{label}</span>
+        <span className="text-sm font-medium text-foreground">{label}</span>
         <div className="flex items-center gap-3">
           <div className="flex flex-col items-center gap-0.5 px-2 py-1 bg-black/40 rounded border border-white/5">
-            <span className="text-sm text-gray-300">{before.toFixed(1)}</span>
-            <span className="text-xs text-gray-400">↓</span>
-            <span className="text-sm font-semibold text-white">{after.toFixed(1)}</span>
+            <span className="text-sm text-muted-foreground">{before.toFixed(1)}</span>
+            <span className="text-xs text-muted-foreground">↓</span>
+            <span className="text-sm font-semibold text-foreground">{after.toFixed(1)}</span>
           </div>
           <span className={`text-sm font-semibold ${
-            isImprovement ? 'text-emerald-400' : isRegression ? 'text-red-400' : 'text-gray-300'
+            isImprovement ? 'text-success' : isRegression ? 'text-error' : 'text-muted-foreground'
           }`}>
             {isImprovement && '+'}{delta.toFixed(1)} ({isImprovement && '+'}{deltaPercent}%)
           </span>

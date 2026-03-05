@@ -78,6 +78,18 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      // v16.2: Theme Engine motion tokens — CSS vars are the single source of truth
+      transitionDuration: {
+        instant: "var(--duration-instant)",
+        normal: "var(--duration-normal)",
+        slow: "var(--duration-slow)",
+      },
+      transitionTimingFunction: {
+        default: "var(--ease-default)",
+        "ease-in": "var(--ease-in)",
+        "ease-out": "var(--ease-out)",
+        bounce: "var(--ease-bounce)",
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

@@ -77,6 +77,7 @@ export interface GenerationContext {
   setEnhancing: (v: boolean) => void;
   setCurrentIterationFocus: (goals: AdaptiveGoal[] | null) => void;
   setGenerationMessage: (msg: string) => void;
+  setStageLabel: (label: string) => void;
   setGenerationProgress: (p: { current: number; total: number } | null) => void;
   setPreservationReducedOnce: (v: boolean) => void;
   setIsBreakthroughMode: (v: boolean) => void;
@@ -561,6 +562,7 @@ export async function executeGeneration(
             ? (ctx.language === 'fr' ? 'Finalisation' : 'Completing')
             : (data.stage as string) || '');
 
+          ctx.setStageLabel(stageLabel);
           ctx.setGenerationMessage(`${stageLabel} • ${pct}% • ~${etaSeconds}s`);
           ctx.setGenerationProgress({ current: pct, total: 100 });
         } else if (data.type === 'progress') {

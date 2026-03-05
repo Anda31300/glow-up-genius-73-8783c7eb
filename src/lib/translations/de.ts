@@ -734,6 +734,17 @@ export const de = {
       tip3: 'Vermeiden Sie stark gefilterte oder komprimierte Bilder',
       tip4: 'Zentrieren Sie Ihr Motiv im Rahmen für beste Ergebnisse',
     },
+    detailLevel: {
+      label: 'Detailstufe',
+      standard: 'Standard',
+      standardTag: 'Schnell',
+      standardDescription: 'Schnelle Verarbeitung in Standardqualität — ideal für Vorschauen',
+      high: 'High',
+      highDescription: 'HD / 2K Upscaling für scharfe, detaillierte Ergebnisse',
+      ultra: 'Ultra',
+      ultraDescription: 'Pro / 4K maximale Details — ideal für Drucke und große Displays',
+      premiumRequired: 'Premium-Abo für HD/4K-Upscaling erforderlich',
+    },
     plans: {
       title: 'Wählen Sie Ihren',
       titleHighlight: 'Plan',

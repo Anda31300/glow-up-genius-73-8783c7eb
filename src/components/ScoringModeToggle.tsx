@@ -52,7 +52,7 @@ export const ScoringModeToggle = ({ mode, onToggle, isCreativeLocked = false }: 
             disabled={isCreativeLocked}
             className={`w-full flex items-center gap-2 h-auto py-2 transition-all ${
               isCreativeLocked
-                ? 'opacity-50 cursor-not-allowed bg-gray-50 hover:bg-gray-50'
+                ? 'opacity-50 cursor-not-allowed bg-muted hover:bg-muted'
                 : mode === 'creative'
                   ? 'bg-primary text-primary-foreground'
                   : 'hover:bg-muted'
@@ -66,8 +66,8 @@ export const ScoringModeToggle = ({ mode, onToggle, isCreativeLocked = false }: 
 
           {/* Lock badge - positioned like Banana Pro premium badge */}
           {isCreativeLocked && (
-            <div className="absolute -top-1 -right-1 bg-gray-100 rounded-full p-1 border border-gray-200 z-10">
-              <Lock className="w-3 h-3 text-gray-500" />
+            <div className="absolute -top-1 -right-1 bg-muted rounded-full p-1 border border-border z-10">
+              <Lock className="w-3 h-3 text-muted-foreground" />
             </div>
           )}
         </div>

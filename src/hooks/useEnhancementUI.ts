@@ -20,6 +20,7 @@ export function useEnhancementUI() {
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [newVariantsHighlight, setNewVariantsHighlight] = useState(false);
   const [generationMessage, setGenerationMessage] = useState<string>('');
+  const [stageLabel, setStageLabel] = useState<string>('');
   const [autoModeInfo, setAutoModeInfo] = useState<{ chosenMode?: string; reasoning?: string } | null>(null);
   const [autoModeSelected, setAutoModeSelected] = useState(false);
 
@@ -32,6 +33,7 @@ export function useEnhancementUI() {
     activeTab, setActiveTab,
     newVariantsHighlight, setNewVariantsHighlight,
     generationMessage, setGenerationMessage,
+    stageLabel, setStageLabel,
     autoModeInfo, setAutoModeInfo,
     autoModeSelected, setAutoModeSelected,
   };

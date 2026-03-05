@@ -734,6 +734,17 @@ export const es = {
       tip3: 'Evita imágenes muy filtradas o comprimidas',
       tip4: 'Centra tu sujeto en el encuadre para mejores resultados',
     },
+    detailLevel: {
+      label: 'Nivel de detalle',
+      standard: 'Standard',
+      standardTag: 'Rápido',
+      standardDescription: 'Procesamiento rápido en calidad estándar — ideal para vistas previas',
+      high: 'High',
+      highDescription: 'Upscaling HD / 2K para resultados nítidos y detallados',
+      ultra: 'Ultra',
+      ultraDescription: 'Pro / 4K máximo detalle — ideal para impresión y grandes pantallas',
+      premiumRequired: 'Suscripción Premium requerida para upscaling HD/4K',
+    },
     plans: {
       title: 'Elige tu',
       titleHighlight: 'Plan',

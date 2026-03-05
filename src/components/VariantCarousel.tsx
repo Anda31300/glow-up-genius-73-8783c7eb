@@ -216,7 +216,7 @@ export const VariantCarousel = memo(({
 
                   {/* Badge "Score estimé" si fallback */}
                   {(variantData?.is_fallback_score || variant.scores?.is_fallback_score) && (
-                    <div className="absolute bottom-2 left-24 bg-amber-500/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-600/30" title={(variantData?.fallback_reason || variant.scores?.fallback_reason) || t('variant.estimatedTooltip')}>
+                    <div className="absolute bottom-2 left-24 bg-warning/90 backdrop-blur-sm px-2 py-1 rounded-full border border-warning/50" title={(variantData?.fallback_reason || variant.scores?.fallback_reason) || t('variant.estimatedTooltip')}>
                       <span className="text-white text-xs font-semibold">
                         ⚠️ {t('variant.estimated')}
                       </span>
@@ -225,7 +225,7 @@ export const VariantCarousel = memo(({
 
                   {/* Badge amélioration - positionné sous le bouton zoom */}
                   {improvement > 0 && (
-                    <div className="absolute top-12 right-2 bg-green-500/90 backdrop-blur-sm px-2 py-1 rounded-full">
+                    <div className="absolute top-12 right-2 bg-success/90 backdrop-blur-sm px-2 py-1 rounded-full">
                       <span className="text-white text-xs font-bold">
                         +{improvement.toFixed(1)}
                       </span>
@@ -234,7 +234,7 @@ export const VariantCarousel = memo(({
 
                   {/* 🔬 A1: HD badge when ESRGAN upscaled */}
                   {variant.upscaled && (
-                    <div className="absolute top-2 right-2 bg-violet-600/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-violet-400/30 z-10">
+                    <div className="absolute top-2 right-2 bg-accent/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-accent/40 z-10">
                       <span className="text-white text-[10px] font-bold tracking-wider">
                         {t('variant.hd')}
                       </span>
@@ -243,7 +243,7 @@ export const VariantCarousel = memo(({
 
                   {/* 🔐 v16.1: Character Lock badge */}
                   {variant.characterLockActive && (
-                    <div className="absolute top-2 right-2 bg-emerald-600/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-emerald-400/30 z-10" style={{ right: variant.upscaled ? '3.5rem' : '0.5rem' }}>
+                    <div className="absolute top-2 right-2 bg-success/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-success/40 z-10" style={{ right: variant.upscaled ? '3.5rem' : '0.5rem' }}>
                       <div className="flex items-center gap-1">
                         <Shield className="w-3 h-3 text-white" />
                         <span className="text-white text-[10px] font-bold tracking-wider">
@@ -256,7 +256,7 @@ export const VariantCarousel = memo(({
                   {/* 🌱 v16.1: Seed badge (copyable) */}
                   {variant.seed != null && (
                     <div
-                      className="absolute bottom-2 right-12 bg-slate-800/90 backdrop-blur-sm px-2 py-0.5 rounded-full cursor-pointer hover:bg-slate-700/90 transition-colors z-10"
+                      className="absolute bottom-2 right-12 bg-muted/90 backdrop-blur-sm px-2 py-0.5 rounded-full cursor-pointer hover:bg-muted/80 transition-colors z-10"
                       role="button"
                       tabIndex={0}
                       aria-label={`${t('variant.seed')}: ${variant.seed}`}
@@ -274,7 +274,7 @@ export const VariantCarousel = memo(({
                       }}
                     >
                       <div className="flex items-center gap-1">
-                        <Copy className="w-3 h-3 text-white/70" />
+                        <Copy className="w-3 h-3 text-muted-foreground" />
                         <span className="text-white text-[10px] font-mono">
                           {t('variant.seed')}: {variant.seed}
                         </span>
@@ -285,7 +285,7 @@ export const VariantCarousel = memo(({
                   {/* 🏆 v14.2: Expert's Choice badge + v14.5 C.3: Accept button */}
                   {bestVariantIndex === idx && (
                     <div className="absolute top-2 left-2 flex flex-col gap-1 animate-fade-in max-w-[70%]">
-                      <div className="bg-amber-500/95 backdrop-blur-sm px-2.5 py-1 rounded-full border border-amber-300/40 shadow-lg">
+                      <div className="bg-warning/95 backdrop-blur-sm px-2.5 py-1 rounded-full border border-warning/50 shadow-lg">
                         <span className="text-white text-xs font-bold">
                           {t('variant.expertChoice')}
                         </span>
@@ -300,7 +300,7 @@ export const VariantCarousel = memo(({
                       {onAcceptExpert && (
                         <Button
                           size="sm"
-                          className="bg-amber-500 hover:bg-amber-600 text-white text-xs h-7 px-2 min-h-[44px]"
+                          className="bg-warning hover:bg-warning/90 text-white text-xs h-7 px-2 min-h-[44px]"
                           onClick={(e) => { e.stopPropagation(); onAcceptExpert(idx); }}
                           aria-label={t('variant.acceptExpert')}
                         >
@@ -315,7 +315,7 @@ export const VariantCarousel = memo(({
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <div role="button" aria-label="View detailed scores" className="absolute bottom-2 right-2 bg-slate-800/90 backdrop-blur-sm p-1.5 rounded-full cursor-pointer hover:bg-slate-700/90 transition-colors">
+                          <div role="button" aria-label="View detailed scores" className="absolute bottom-2 right-2 bg-muted/90 backdrop-blur-sm p-1.5 rounded-full cursor-pointer hover:bg-muted/80 transition-colors">
                             <BarChart3 className="w-4 h-4 text-white" />
                           </div>
                         </TooltipTrigger>
@@ -327,7 +327,7 @@ export const VariantCarousel = memo(({
 
                             {/* Identity Score */}
                             <div className="flex items-center gap-2">
-                              <User className="w-3 h-3 text-blue-400" />
+                              <User className="w-3 h-3 text-info" />
                               <span className="text-xs w-16">{t('variant.identity')}</span>
                               <Progress
                                 value={(variantData.identity_preservation ?? variantData.preservation ?? 7) * 10}
@@ -340,7 +340,7 @@ export const VariantCarousel = memo(({
 
                             {/* Theme Score */}
                             <div className="flex items-center gap-2">
-                              <Palette className="w-3 h-3 text-purple-400" />
+                              <Palette className="w-3 h-3 text-accent" />
                               <span className="text-xs w-16">{t('variant.theme')}</span>
                               <Progress
                                 value={(variantData.theme_relevance ?? variantData.theme ?? 7) * 10}
@@ -353,7 +353,7 @@ export const VariantCarousel = memo(({
 
                             {/* Aesthetics Score */}
                             <div className="flex items-center gap-2">
-                              <Sparkles className="w-3 h-3 text-amber-400" />
+                              <Sparkles className="w-3 h-3 text-warning" />
                               <span className="text-xs w-16">{t('variant.aesthetics')}</span>
                               <Progress
                                 value={(variantData.aesthetic_appeal ?? variantData.aesthetic ?? 7) * 10}
@@ -366,7 +366,7 @@ export const VariantCarousel = memo(({
 
                             {/* Technical Score */}
                             <div className="flex items-center gap-2">
-                              <Settings2 className="w-3 h-3 text-green-400" />
+                              <Settings2 className="w-3 h-3 text-success" />
                               <span className="text-xs w-16">{t('variant.technical')}</span>
                               <Progress
                                 value={(variantData.technical_quality ?? variantData.technical ?? 7) * 10}
