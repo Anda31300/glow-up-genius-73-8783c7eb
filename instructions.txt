@@ -1,18 +1,1 @@
-Claude, ton plan est à 90% parfait. Pour atteindre le 100/100, tu dois intégrer ces 3 Verrous de Génie avant de commencer l'exécution.
-REPRENDS LA PROCÉDURE DEPUIS LA PHASE 0 (Lecture Architecture) et présente les 3 plans avec leurs scores Impact/Faisabilité.
-🛠️ AJUSTEMENT 1 : LA DICTATURE "OS vs MUSCLES" (ÉTAPE 1 & 4)
-Dans ton BIOMETRIC_IDENTITY_SUFFIX, ne dis pas seulement "Preserve exactly". Sois chirurgical :
-Directive : "OSTEOLOGY LOCK: Mandibular angle and Zygomatic width are static anchors. MYOLOGY FREEDOM: Muscular contraction for expressions (smiling) is authorized ONLY if the underlying skeletal anchors remain pixel-fixed. If morphing occurs, revert to skeletal default."
-🛠️ AJUSTEMENT 2 : L'INTERPOLATION DE PILOSITÉ (ÉTAPE 4)
-Pour que la Vague 4 soit "World Class", utilise le concept d' "Interpolation Folliculaire" :
-Directive : "BIOLOGICAL CONSISTENCY: Interpolate body hirsuteness density (arms/chest) directly from facial follicle concentration (brows/beard). A high eyebrows-to-forehead density ratio MUST result in visible androgenic hair on generated limbs. Zero-hair limbs on a subject with dense facial follicles is a BIOLOGICAL FAILURE."
-🛠️ AJUSTEMENT 3 : SCOPING DU SANITIZER (ÉTAPE 1.3)
-Pour éviter de casser le réalisme des objets inanimés, tes 17 règles de remplacement doivent être conditionnelles :
-Règle : Ne remplace "flawless" ou "porcelain" QUE si le prompt contient des mots clés liés au sujet (skin, makeup, base, face, complexion, beauty). Ne touche pas à ces mots s'ils décrivent un background, un product ou une architecture.
-🛑 RAPPEL PROCÉDURAL (NE PASSERAIT PAS L'AUDIT SANS ÇA)
-Claude, tu as oublié la Double Confirmation. Puisque tu vas modifier le moteur Creative ET le moteur Faithful, tu dois :
-Présenter tes 3 plans (30 TO 3) avec les scores.
-Attendre ma validation.
-Me demander : "Je vais maintenant modifier le moteur [Faithful/Creative], êtes-vous certain ?"
-Attendre ma réponse.
-"Claude, la vision est là. Tu as identifié les parasites. Maintenant, applique la procédure avec la précision d'un généticien. On attend tes 3 plans officiels.
+le bug du master canvas avec le probleme d'extension d'une image qui creer une démarquation (coupure) est de retour, et le magic eraser ne fonctionne plus non plus, il faut que tu retrouve via les audit ultradeep comment on été censé avoir résolu ca et pourquoi le probleme est-il reapparu recemment stp. C'est le bug le plus recurrent et difficile a resoudre qu'on a eu jusqu'ici meme si ca parait d'une simplicité folle, applique la meme rigueur que t'as appliqué pour la resolution de tout autre probleme, les memes instructions de prompt universal instructions, on evite de completement tout casser on vient simplement reparer l'existant, et on part sur le 30 to 3 stp je veux vraiment que tu trouves exactement ce qui coince et que ces problemes ne reviennent plus jamais

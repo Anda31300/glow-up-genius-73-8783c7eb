@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import {
   AlertDialog,
+  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
@@ -18,6 +20,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 interface EnhancementModeDialogProps {
   open: boolean;
   onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto', renderMode: 'faithful' | 'creative', bananaModel?: BananaModel) => void;
+  onCancel?: () => void;
   category?: string;
   isCreativeLocked?: boolean; // v15.2: Lock Creative when Master Canvas is active (aspect ratio / removal points)
   // v16.2: Detail level selector for ESRGAN upscaling
@@ -25,7 +28,7 @@ interface EnhancementModeDialogProps {
   onDetailLevelChange?: (level: 'standard' | 'high' | 'ultra') => void;
 }
 
-export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLocked = false, detailLevel = 'standard', onDetailLevelChange }: EnhancementModeDialogProps) => {
+export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCreativeLocked = false, detailLevel = 'standard', onDetailLevelChange }: EnhancementModeDialogProps) => {
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
   const [recommendedMode, setRecommendedMode] = useState<string | null>(null);
@@ -88,8 +91,8 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
   }, [open, category]);
 
   return (
-    <AlertDialog open={open}>
-      <AlertDialogContent className="max-w-[85vw] sm:max-w-md mx-auto max-h-[75vh] overflow-y-auto p-3 sm:p-4">
+    <AlertDialog open={open} onOpenChange={(v) => { if (!v && onCancel) onCancel(); }}>
+      <AlertDialogContent className="max-w-[85vw] sm:max-w-md mx-auto max-h-[75vh] overflow-y-auto p-3 sm:p-4 glass-card">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg sm:text-xl text-center mb-3 sm:mb-4">
             {t('enhancement.mode.dialog.title')}
@@ -222,7 +225,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
           {/* MODE AUTOMATIQUE */}
           <Button
             variant="outline"
-            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-info/10 hover:border-info transition-all border-2 border-info/30"
+            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-info/10 hover:border-info transition-all border-2 border-info/30 btn-interactive"
             onClick={() => onSelect('auto', renderMode, bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
@@ -242,7 +245,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
 
           <Button
             variant="outline"
-            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-destructive/10 hover:border-destructive transition-all"
+            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-destructive/10 hover:border-destructive transition-all btn-interactive"
             onClick={() => onSelect('intense', renderMode, bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
@@ -259,7 +262,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
 
           <Button
             variant="outline"
-            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-primary/10 hover:border-primary transition-all border-2 border-primary/50"
+            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-primary/10 hover:border-primary transition-all border-2 border-primary/50 btn-interactive"
             onClick={() => onSelect('balanced', renderMode, bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
@@ -279,7 +282,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
 
           <Button
             variant="outline"
-            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-secondary/10 hover:border-secondary transition-all"
+            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-secondary/10 hover:border-secondary transition-all btn-interactive"
             onClick={() => onSelect('subtle', 'faithful', bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
@@ -294,6 +297,12 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
             </div>
           </Button>
         </div>
+
+        <AlertDialogFooter className="mt-3">
+          <AlertDialogCancel className="w-full" onClick={() => onCancel?.()}>
+            {t('common.cancel')}
+          </AlertDialogCancel>
+        </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );

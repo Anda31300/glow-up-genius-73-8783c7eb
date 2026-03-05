@@ -162,17 +162,17 @@ const Upload = () => {
       
       <main className="container py-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">
+          <h1 className="text-3xl font-heading font-bold tracking-tight mb-2">
             {step === 'upload' && t('upload.title.upload')}
             {step === 'category' && t('upload.title.category')}
-            {step === 'mode' && (language === 'fr' ? 'Mode d\'amélioration' : 'Enhancement Mode')}
+            {step === 'mode' && t('upload.title.mode')}
             {step === 'analyzing' && t('upload.title.analyzing')}
             {step === 'result' && t('upload.title.result')}
           </h1>
           <p className="text-muted-foreground">
             {step === 'upload' && t('upload.subtitle.upload')}
             {step === 'category' && t('upload.subtitle.category')}
-            {step === 'mode' && (language === 'fr' ? 'Choisissez l\'intensité pour les 4 variantes' : 'Choose intensity for the 4 variants')}
+            {step === 'mode' && t('upload.subtitle.mode')}
             {step === 'analyzing' && <span role="status" aria-live="polite">{t('upload.subtitle.analyzing')}</span>}
             {step === 'result' && `${t('upload.result.score') || 'Score'}: ${((result?.final_score ?? result?.score) ?? 0).toFixed(1)}/10`}
           </p>
@@ -190,7 +190,7 @@ const Upload = () => {
             <div className="max-w-xs mx-auto relative">
               <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
                 <span className="text-xs font-semibold uppercase">
-                  {language === 'fr' ? '📷 Avant' : '📷 Before'}
+                  {t('upload.before')}
                 </span>
               </div>
               <img 
@@ -204,7 +204,7 @@ const Upload = () => {
             {/* Pro Tools: Aspect Ratio & Magic Eraser */}
             <div className="max-w-sm mx-auto space-y-4 p-4 bg-muted/20 rounded-xl border border-border/50">
               <h3 className="text-sm font-semibold text-center mb-3">
-                {language === 'fr' ? '🛠️ Outils Pro' : '🛠️ Pro Tools'}
+                {t('upload.proTools')}
               </h3>
 
               {/* Aspect Ratio Selector */}
@@ -243,10 +243,10 @@ const Upload = () => {
                     {creditsLoading ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        {language === 'fr' ? 'Chargement...' : 'Loading...'}
+                        {t('common.loading')}
                       </>
                     ) : (
-                      t('upload.category.select') || 'Choisir la catégorie'
+                      t('upload.category.select')
                     )}
                   </Button>
                 </DrawerTrigger>
@@ -352,7 +352,7 @@ const Upload = () => {
                 size="lg"
                 className="gradient-hero text-white font-semibold min-w-[200px]"
               >
-                {language === 'fr' ? 'Continuer' : 'Continue'}
+                {t('upload.continue')}
               </Button>
             </div>
           </div>
@@ -488,7 +488,7 @@ const Upload = () => {
               className="w-full"
               size="lg"
             >
-              Analyser une autre image
+              {t('upload.analyzeAnother')}
             </Button>
           </div>
         )}

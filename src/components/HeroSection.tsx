@@ -43,7 +43,7 @@ const HeroSection = () => {
           <span className="text-xs sm:text-sm font-medium text-primary">{t('hero.badge')}</span>
         </div>
 
-        <h1 className="hero-title font-bold leading-tight px-2" style={{ fontSize: 'clamp(1.75rem, 5vh, 3.75rem)' }}>
+        <h1 className="hero-title font-heading font-bold leading-tight tracking-tight px-2" style={{ fontSize: 'clamp(1.75rem, 5vh, 3.75rem)' }}>
           {t('hero.title')} <span className="text-primary">{t('hero.titleHighlight')}</span>
         </h1>
 
@@ -58,7 +58,7 @@ const HeroSection = () => {
         <div className="flex flex-col sm:flex-row justify-center items-center w-full sm:w-auto" style={{ gap: 'clamp(0.5rem, 1.2vh, 0.875rem)' }}>
           <Button
             size="lg"
-            className="gradient-hero text-white font-semibold shadow-glow hover:scale-105 transition-smooth group w-full sm:w-auto"
+            className="gradient-hero text-white font-semibold btn-glow hover:scale-105 transition-smooth group w-full sm:w-auto"
             style={{ padding: 'clamp(0.625rem, 1.5vh, 1rem) clamp(1.25rem, 2.5vh, 1.75rem)', fontSize: 'clamp(0.875rem, 1.6vh, 1rem)' }}
             onClick={() => navigate("/upload")}
           >
@@ -158,21 +158,21 @@ const HeroSection = () => {
           </div>
         </div>
 
-        {/* Process Steps - Hidden on mobile */}
-        <div className="hidden">
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">1. {t('hero.steps.upload')}</span>
-          <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">2. {t('hero.steps.analyze')}</span>
-          <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">3. {t('hero.steps.variants')}</span>
-          <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">4. {t('hero.steps.iteration')}</span>
-          <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">5. {t('hero.steps.validation')}</span>
+        {/* Process Steps - Hidden on mobile, visible on desktop */}
+        <div className="hidden md:flex items-center justify-center gap-2 flex-wrap">
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap text-sm">1. {t('hero.steps.upload')}</span>
+          <ArrowRight className="w-3 h-3 text-muted-foreground" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap text-sm">2. {t('hero.steps.analyze')}</span>
+          <ArrowRight className="w-3 h-3 text-muted-foreground" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap text-sm">3. {t('hero.steps.variants')}</span>
+          <ArrowRight className="w-3 h-3 text-muted-foreground" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap text-sm">4. {t('hero.steps.iteration')}</span>
+          <ArrowRight className="w-3 h-3 text-muted-foreground" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap text-sm">5. {t('hero.steps.validation')}</span>
         </div>
 
-        {/* Features grid - Hidden on mobile */}
-        <div className="hidden">
+        {/* Features grid - Hidden on mobile, visible on desktop */}
+        <div className="hidden md:grid grid-cols-3 gap-4">
           {[
             {
               icon: Sparkles,

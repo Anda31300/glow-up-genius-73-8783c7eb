@@ -142,7 +142,7 @@ const Auth = () => {
       <main className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md p-8 gradient-card shadow-elegant">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-2">{t('auth.signIn')}</h1>
+            <h1 className="text-3xl font-heading font-bold tracking-tight mb-2">{t('auth.signIn')}</h1>
             <p className="text-muted-foreground">{t('hero.subtitle')}</p>
           </div>
 
@@ -203,7 +203,7 @@ const Auth = () => {
                     <span className="w-full border-t" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+                    <span className="bg-card px-2 text-muted-foreground">{t('auth.orContinueWith')}</span>
                   </div>
                 </div>
 
@@ -271,14 +271,14 @@ const Auth = () => {
                     required
                   />
                   <p className="text-xs text-muted-foreground">
-                    Min 8 {t('settings.username').toLowerCase()}, 1 uppercase, 1 number
+                    {t('auth.passwordRequirements')}
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="signup-birthdate">
                     <Calendar className="w-4 h-4 inline mr-2" />
-                    Birth Date
+                    {t('auth.birthDate')}
                   </Label>
                   <Input
                     id="signup-birthdate"
@@ -317,7 +317,7 @@ const Auth = () => {
                     <span className="w-full border-t" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+                    <span className="bg-card px-2 text-muted-foreground">{t('auth.orContinueWith')}</span>
                   </div>
                 </div>
 

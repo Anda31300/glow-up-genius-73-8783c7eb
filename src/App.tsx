@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import PlasmaBackground from "@/components/PlasmaBackground";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -51,19 +52,22 @@ const App = () => {
                 <MaintenanceBanner show={!backendUp} />
                 <Suspense fallback={<div className="flex items-center justify-center min-h-screen" role="status" aria-label="Loading"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
                   <Routes>
+                    {/* Public routes */}
                     <Route path="/" element={<Index />} />
-                    <Route path="/upload" element={<Upload />} />
-                    <Route path="/history" element={<History />} />
-                    <Route path="/profile" element={<Profile />} />
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/plans" element={<Plans />} />
-                    <Route path="/settings" element={<Settings />} />
-                    <Route path="/admin" element={<Admin />} />
-                    <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
-                    <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
-                    <Route path="/admin/oracle" element={<AdminOracle />} />
                     <Route path="/before-after" element={<BeforeAfter />} />
-                    <Route path="/enhance/:id" element={<Enhance />} />
+                    {/* Protected routes */}
+                    <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
+                    <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+                    <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                    <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                    <Route path="/enhance/:id" element={<ProtectedRoute><Enhance /></ProtectedRoute>} />
+                    {/* Admin routes */}
+                    <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
+                    <Route path="/admin/diagnostics" element={<ProtectedRoute><AdminDiagnostics /></ProtectedRoute>} />
+                    <Route path="/admin/scoring" element={<ProtectedRoute><AdminScoringDiagnostics /></ProtectedRoute>} />
+                    <Route path="/admin/oracle" element={<ProtectedRoute><AdminOracle /></ProtectedRoute>} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>

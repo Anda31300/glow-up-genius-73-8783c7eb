@@ -57,14 +57,20 @@ export const de = {
       title: {
         upload: 'Bild Hochladen',
         category: 'Kategorie Auswählen',
+        mode: 'Verbesserungsmodus',
         analyzing: 'Analysiere...',
         result: 'Ihre Ergebnisse',
       },
       subtitle: {
         upload: 'Sofortige KI-gestützte Analyse',
         category: 'Helfen Sie uns, Ihr Bild zu verstehen',
+        mode: 'Wähle die Intensität für die 4 Varianten',
         analyzing: 'KI überprüft Ihr Bild',
       },
+      before: 'Vorher',
+      proTools: 'Pro-Werkzeuge',
+      continue: 'Weiter',
+      analyzeAnother: 'Ein anderes Foto analysieren',
       analyzing: {
         title: 'KI-Analyse Läuft',
         description: 'Unsere KI analysiert sorgfältig Ihr',
@@ -628,6 +634,13 @@ export const de = {
       nanoBananaDescription: 'Nano Banana - Zuverlässiges Standardmodell',
       fluxMaxDescription: 'FLUX 2 MAX - Hochqualitätsmodell der nächsten Generation',
       fluxMaxLocked: 'Upgrade auf Standard oder Pro, um FLUX 2 MAX freizuschalten',
+    },
+    dualMode: {
+      studioRestore: 'Studio Wiederherstellen',
+      magicTransform: 'Magische Verwandlung',
+      subtle: 'Subtil',
+      medium: 'Mittel',
+      intense: 'Intensiv',
     },
     modeSelector: {
       mode: 'Modus',

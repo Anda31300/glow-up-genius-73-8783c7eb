@@ -13,7 +13,7 @@ const MobileNav = () => {
     { icon: Home, label: t('nav.home'), path: "/" },
     { icon: Upload, label: t('nav.upload'), path: "/upload" },
     { icon: History, label: t('nav.history'), path: "/history" },
-    { icon: User, label: t('nav.profile'), path: "/profile" },
+    { icon: User, label: t('nav.profile'), path: "/settings" },
   ];
 
   const handleNavigation = (path: string) => {

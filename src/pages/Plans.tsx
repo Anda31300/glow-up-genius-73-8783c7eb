@@ -137,7 +137,7 @@ const Plans = () => {
       
       <main className="container py-12">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">
+          <h1 className="text-4xl font-heading font-bold tracking-tight mb-4">
             {t('plans.title')} <span className="text-primary">{t('plans.titleHighlight')}</span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -167,10 +167,10 @@ const Plans = () => {
                   <div className={`w-12 h-12 ${plan.color === 'text-primary' ? 'bg-primary/10' : 'bg-muted'} rounded-full flex items-center justify-center mx-auto`}>
                     <Icon className={`w-6 h-6 ${plan.color}`} />
                   </div>
-                  <h3 className="text-2xl font-bold">{plan.name}</h3>
+                  <h3 className="text-2xl font-heading font-bold tracking-tight">{plan.name}</h3>
                   <div className="space-y-1">
                     <div className="flex items-baseline justify-center">
-                      <span className="text-4xl font-bold">{plan.price}</span>
+                      <span className="text-4xl font-heading font-bold tracking-tight">{plan.price}</span>
                       <span className="text-muted-foreground ml-1">{plan.period}</span>
                     </div>
                     <p className="text-xs text-muted-foreground">{plan.limits}</p>

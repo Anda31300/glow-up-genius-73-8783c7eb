@@ -186,7 +186,7 @@ const BeforeAfter = () => {
       <main className="container py-4 md:py-8">
         <div className="max-w-4xl mx-auto space-y-6 md:space-y-8">
           <div className="text-center">
-            <h1 className="text-2xl md:text-3xl font-bold mb-2">{t('beforeAfter.title')}</h1>
+            <h1 className="text-2xl md:text-3xl font-heading font-bold tracking-tight mb-2">{t('beforeAfter.title')}</h1>
           </div>
 
           <Card className="p-4 md:p-8" id="before-after-content">

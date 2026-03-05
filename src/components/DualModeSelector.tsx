@@ -1,6 +1,7 @@
 import React from 'react';
 import { Wrench, Activity, Zap, Sparkles, Wand2, Flame, Lock } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type RenderMode = 'faithful' | 'creative';
 type IntensityMode = 'subtle' | 'balanced' | 'intense';
@@ -9,19 +10,12 @@ interface DualModeSelectorProps {
   currentMode: RenderMode;
   currentIntensity: IntensityMode;
   onModeSelect: (mode: RenderMode, intensity: IntensityMode) => void;
-  isCreativeLocked?: boolean; // v9.9: Lock Creative when Magic Eraser is active
+  isCreativeLocked?: boolean;
 }
 
 /**
- * DualModeSelector - Next-Gen UI Component
- *
- * A sleek, dark-themed mode selector with organic glow effects.
- * Replaces the old ScoringModeToggle with a more intuitive 2x3 grid layout.
- *
- * - Studio Restore (Faithful): Subtle, Medium, Intense
- * - Magic Transform (Creative): Subtle, Medium, Intense
- *
- * v9.9: isCreativeLocked prop - Locks Creative mode when Magic Eraser is active
+ * DualModeSelector - v16.3 Theme-Aware
+ * All colors use CSS vars — no hardcoded hex/Tailwind colors.
  */
 export function DualModeSelector({
   currentMode,
@@ -29,39 +23,41 @@ export function DualModeSelector({
   onModeSelect,
   isCreativeLocked = false
 }: DualModeSelectorProps) {
+  const { t } = useLanguage();
 
   const handleSelect = (mode: RenderMode, intensity: IntensityMode) => {
-    // Block Creative selection if locked
     if (mode === 'creative' && isCreativeLocked) return;
     onModeSelect(mode, intensity);
   };
 
-  // Helper to check if a button is active
   const isActive = (mode: RenderMode, intensity: IntensityMode) =>
     currentMode === mode && currentIntensity === intensity;
 
+  const activeClasses = (mode: RenderMode) =>
+    mode === 'faithful'
+      ? "bg-secondary text-primary border border-primary/30 shadow-lg shadow-primary/10"
+      : "bg-secondary text-accent border border-accent/30 shadow-lg shadow-accent/10";
+
+  const inactiveClasses = "bg-transparent text-muted-foreground hover:bg-muted/30 hover:text-foreground border border-transparent";
+
   return (
-    <div className="w-full relative overflow-hidden rounded-3xl bg-[#0F1115] border border-white/10 p-1.5 shadow-2xl ring-1 ring-black/50">
+    <div className="w-full relative overflow-hidden rounded-2xl bg-card border border-border p-1.5 shadow-2xl">
 
-      {/* 1. AMBIANCE FAITHFUL (Bleu Nuit - Visible seulement si faithful) */}
+      {/* Ambiance glow — faithful = primary, creative = accent */}
       <div
         className={cn(
-          "absolute inset-0 transition-opacity duration-500 ease-in-out pointer-events-none",
-          currentMode === 'faithful' ? "opacity-100" : "opacity-0"
+          "absolute inset-0 transition-opacity duration-slow pointer-events-none rounded-2xl",
+          currentMode === 'faithful' ? "opacity-60" : "opacity-0"
         )}
-        style={{
-          background: 'linear-gradient(90deg, rgba(20,30,50,0.8) 0%, rgba(15,23,42,0) 60%)',
-        }}
+        style={{ background: 'linear-gradient(90deg, hsl(var(--primary) / 0.15) 0%, transparent 60%)' }}
       />
-
-      {/* 2. AMBIANCE CREATIVE (Noir vers Corail - Visible seulement si creative) */}
       <div
         className={cn(
-          "absolute inset-0 transition-opacity duration-500 ease-in-out pointer-events-none",
-          currentMode === 'creative' ? "opacity-100" : "opacity-0"
+          "absolute inset-0 transition-opacity duration-slow pointer-events-none rounded-2xl",
+          currentMode === 'creative' ? "opacity-60" : "opacity-0"
         )}
         style={{
-          background: 'linear-gradient(90deg, rgba(0,0,0,0) 20%, rgba(255,120,90,0.5) 60%, rgba(255,80,60,0.9) 100%)',
+          background: 'linear-gradient(90deg, transparent 20%, hsl(var(--accent) / 0.2) 60%, hsl(var(--accent) / 0.35) 100%)',
           filter: 'blur(20px)',
           transform: 'scale(1.1)'
         }}
@@ -69,121 +65,62 @@ export function DualModeSelector({
 
       <div className="relative z-10 grid grid-cols-2 gap-4 p-2">
 
-        {/* === LEFT COLUMN: STUDIO RESTORE (Faithful) === */}
+        {/* LEFT: Studio Restore (Faithful) */}
         <div className="flex flex-col gap-2">
-          <span className="text-[10px] font-bold tracking-[0.2em] text-gray-400 uppercase text-center pl-1">
-            Studio Restore
+          <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase text-center">
+            {t('dualMode.studioRestore')}
           </span>
           <div className="grid grid-cols-3 gap-1">
-            {/* Subtle */}
-            <button
-              type="button"
-              onClick={() => handleSelect('faithful', 'subtle')}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isActive('faithful', 'subtle')
-                  ? "bg-[#1A1D24] text-blue-100 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
-              )}
-            >
-              <Wrench className="w-4 h-4" />
-              <span className="text-[9px] font-medium">Subtle</span>
-            </button>
-
-            {/* Medium */}
-            <button
-              type="button"
-              onClick={() => handleSelect('faithful', 'balanced')}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isActive('faithful', 'balanced')
-                  ? "bg-[#1A1D24] text-blue-100 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
-              )}
-            >
-              <Activity className="w-4 h-4" />
-              <span className="text-[9px] font-medium">Medium</span>
-            </button>
-
-            {/* Intense */}
-            <button
-              type="button"
-              onClick={() => handleSelect('faithful', 'intense')}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isActive('faithful', 'intense')
-                  ? "bg-[#1A1D24] text-blue-100 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
-              )}
-            >
-              <Zap className="w-4 h-4" />
-              <span className="text-[9px] font-medium">Intense</span>
-            </button>
+            {([
+              { intensity: 'subtle' as IntensityMode, icon: Wrench, label: t('dualMode.subtle') },
+              { intensity: 'balanced' as IntensityMode, icon: Activity, label: t('dualMode.medium') },
+              { intensity: 'intense' as IntensityMode, icon: Zap, label: t('dualMode.intense') },
+            ]).map(({ intensity, icon: Icon, label }) => (
+              <button
+                key={`faithful-${intensity}`}
+                type="button"
+                onClick={() => handleSelect('faithful', intensity)}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-instant min-h-[44px]",
+                  isActive('faithful', intensity) ? activeClasses('faithful') : inactiveClasses
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-[11px] font-medium">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* === RIGHT COLUMN: MAGIC TRANSFORM (Creative) === */}
-        <div className={cn(
-          "flex flex-col gap-2 transition-opacity duration-300",
-          isCreativeLocked && "opacity-40"
-        )}>
+        {/* RIGHT: Magic Transform (Creative) */}
+        <div className={cn("flex flex-col gap-2 transition-opacity duration-normal", isCreativeLocked && "opacity-40")}>
           <div className="flex items-center justify-center gap-1">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-gray-400 uppercase">
-              Magic Transform
+            <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
+              {t('dualMode.magicTransform')}
             </span>
-            {isCreativeLocked && <Lock className="w-3 h-3 text-gray-400" />}
+            {isCreativeLocked && <Lock className="w-3 h-3 text-muted-foreground" />}
           </div>
           <div className="grid grid-cols-3 gap-1">
-            {/* Subtle */}
-            <button
-              type="button"
-              onClick={() => handleSelect('creative', 'subtle')}
-              disabled={isCreativeLocked}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isCreativeLocked && "cursor-not-allowed",
-                isActive('creative', 'subtle')
-                  ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
-                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
-              )}
-            >
-              <Sparkles className="w-4 h-4" />
-              <span className="text-[9px] font-medium">Subtle</span>
-            </button>
-
-            {/* Medium */}
-            <button
-              type="button"
-              onClick={() => handleSelect('creative', 'balanced')}
-              disabled={isCreativeLocked}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isCreativeLocked && "cursor-not-allowed",
-                isActive('creative', 'balanced')
-                  ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
-                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
-              )}
-            >
-              <Wand2 className="w-4 h-4" />
-              <span className="text-[9px] font-medium">Medium</span>
-            </button>
-
-            {/* Intense - with Flame icon */}
-            <button
-              type="button"
-              onClick={() => handleSelect('creative', 'intense')}
-              disabled={isCreativeLocked}
-              className={cn(
-                "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isCreativeLocked && "cursor-not-allowed",
-                isActive('creative', 'intense')
-                  ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
-                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
-              )}
-            >
-              <Flame className="w-4 h-4" />
-              <span className="text-[9px] font-medium">Intense</span>
-            </button>
+            {([
+              { intensity: 'subtle' as IntensityMode, icon: Sparkles, label: t('dualMode.subtle') },
+              { intensity: 'balanced' as IntensityMode, icon: Wand2, label: t('dualMode.medium') },
+              { intensity: 'intense' as IntensityMode, icon: Flame, label: t('dualMode.intense') },
+            ]).map(({ intensity, icon: Icon, label }) => (
+              <button
+                key={`creative-${intensity}`}
+                type="button"
+                onClick={() => handleSelect('creative', intensity)}
+                disabled={isCreativeLocked}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-instant min-h-[44px]",
+                  isCreativeLocked && "cursor-not-allowed",
+                  isActive('creative', intensity) ? activeClasses('creative') : inactiveClasses
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-[11px] font-medium">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

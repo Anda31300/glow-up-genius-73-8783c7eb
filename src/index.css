@@ -1,6 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* v16.3: Glass card utility — theme-aware via CSS vars */
+@layer components {
+  .glass-card {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(var(--effect-glass-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--effect-glass-blur, 12px));
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: 0 8px 32px hsl(var(--primary) / 0.05);
+  }
+
+  /* v16.3: Ambient orb glow behind premium cards */
+  .ambient-orb {
+    position: relative;
+  }
+  .ambient-orb::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    border-radius: 50%;
+    background: radial-gradient(circle, hsl(var(--primary) / 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* v16.3: CTA glow button */
+  .btn-glow {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.15), 0 4px 12px hsl(var(--primary) / 0.1);
+    transition: box-shadow 0.3s ease;
+  }
+  .btn-glow:hover {
+    box-shadow: 0 0 30px hsl(var(--primary) / 0.25), 0 6px 16px hsl(var(--primary) / 0.15);
+  }
+
+  /* v16.3: Variant reveal 3-phase animation */
+  .variant-reveal {
+    animation: variant-reveal 600ms ease-out forwards;
+  }
+  @keyframes variant-reveal {
+    0% { opacity: 0; filter: grayscale(1) blur(4px); transform: scale(0.97); }
+    50% { opacity: 0.7; filter: grayscale(0.5) blur(0); transform: scale(1); }
+    100% { opacity: 1; filter: grayscale(0) blur(0); transform: scale(1); }
+  }
+
+  /* v16.3: Interactive button — hover lift + press squish */
+  .btn-interactive {
+    transition: transform var(--duration-instant, 150ms) ease, box-shadow var(--duration-instant, 150ms) ease;
+  }
+  .btn-interactive:hover {
+    transform: scale(1.02);
+    filter: brightness(1.05);
+  }
+  .btn-interactive:active {
+    transform: scale(0.97);
+  }
+
+  /* v16.3: Card stagger entrance — use animation-delay on children */
+  .card-stagger > * {
+    opacity: 0;
+    animation: card-in var(--duration-normal, 400ms) var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)) forwards;
+  }
+  .card-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .card-stagger > *:nth-child(2) { animation-delay: 80ms; }
+  .card-stagger > *:nth-child(3) { animation-delay: 160ms; }
+  .card-stagger > *:nth-child(4) { animation-delay: 240ms; }
+  .card-stagger > *:nth-child(5) { animation-delay: 320ms; }
+  .card-stagger > *:nth-child(6) { animation-delay: 400ms; }
+}
 
 /* Safe area insets for mobile devices */
 .safe-area-bottom {
@@ -55,6 +125,14 @@ All colors MUST be HSL.
     --ring: 210 100% 65%;
 
     --radius: 1rem;
+
+    /* v16.3: 5-Pillar Bridge — defaults when no pillar override is active */
+    --font-heading: 'DM Serif Display', Georgia, serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --struct-radius: 1rem;
+    --struct-padding: 1.25rem;
+    --struct-gap: 1rem;
+    --effect-glass-blur: 12px;
 
     /* 3.18: Unified animation system */
     --duration-instant: 150ms;
@@ -339,54 +417,70 @@ All colors MUST be HSL.
   }
 
   .theme-coral-dark {
-    /* GlowRate Coral Dark Theme */
-    --background: 240 9% 8%;      /* #141417 - Coral Dark BG 1 */
-    --foreground: 210 20% 98%;    /* #F9FAFB - Coral Dark Text */
+    /* GlowRate Coral Dark Theme — v16.3 Premium */
+    --background: 220 20% 5%;      /* Warm near-black, not pure neutral */
+    --foreground: 30 15% 96%;      /* Warm white, not cool blue */
 
-    --card: 240 11% 11%;          /* #1B1B1F - Coral Dark BG 2 */
-    --card-foreground: 210 20% 98%;
+    --card: 220 18% 9%;            /* Subtle warm charcoal */
+    --card-foreground: 30 15% 96%;
 
-    --popover: 240 11% 11%;
-    --popover-foreground: 210 20% 98%;
+    --popover: 220 18% 9%;
+    --popover-foreground: 30 15% 96%;
 
-    --primary: 5 100% 69%;        /* #FF6F61 - Coral Main */
+    --primary: 5 90% 65%;          /* Coral, -10% saturation for dark (no neon) */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 13% 13%;     /* #1F1F24 - Coral Dark Surface */
-    --secondary-foreground: 210 20% 98%;
+    --secondary: 220 16% 12%;      /* Warm dark surface */
+    --secondary-foreground: 30 15% 96%;
 
-    --muted: 240 13% 13%;
-    --muted-foreground: 233 5% 57%;  /* #8D8E96 - Coral Dark Muted Text */
+    --muted: 220 16% 12%;
+    --muted-foreground: 220 10% 55%;  /* Warm muted text */
 
-    --accent: 5 100% 74%;         /* #FF867E - Coral Soft Dark */
+    --accent: 10 85% 70%;          /* Warm coral accent, toned down */
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 63% 31%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive-foreground: 30 15% 96%;
 
-    --border: 240 12% 15%;
-    --input: 240 12% 15%;
-    --ring: 5 100% 69%;
+    --border: 220 14% 14%;
+    --input: 220 14% 14%;
+    --ring: 5 90% 65%;
 
     /* GlowRate Coral Dark-specific tokens */
-    --gr-coral-main: 5 100% 69%;  /* #FF6F61 */
-    --gr-coral-soft: 5 100% 74%;  /* #FF867E */
-    --gr-bg-1: 240 9% 8%;         /* #141417 */
-    --gr-bg-2: 240 11% 11%;       /* #1B1B1F */
-    --gr-surface: 240 13% 13%;    /* #1F1F24 */
-    --gr-text: 210 20% 98%;       /* #F9FAFB */
-    --gr-muted-text: 233 5% 57%;  /* #8D8E96 */
+    --gr-coral-main: 5 90% 65%;
+    --gr-coral-soft: 10 85% 70%;
+    --gr-bg-1: 220 20% 5%;
+    --gr-bg-2: 220 18% 9%;
+    --gr-surface: 220 16% 12%;
+    --gr-text: 30 15% 96%;
+    --gr-muted-text: 220 10% 55%;
 
     /* Background layers for dark animated gradient */
-    --cg-layer-1: 240 11% 11%;    /* #1B1B1F */
-    --cg-layer-2: 240 9% 8%;      /* #141417 */
-    --cg-layer-3: 240 13% 12%;    /* #201F23 */
+    --cg-layer-1: 220 18% 9%;
+    --cg-layer-2: 220 20% 5%;
+    --cg-layer-3: 220 16% 11%;
 
-    /* Coral Dark gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(5 100% 69%) 0%, hsl(5 100% 74%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(240 11% 11%) 0%, hsl(240 13% 13%) 100%);
-    --shadow-elegant: 0 10px 40px -10px hsl(5 100% 69% / 0.35);
-    --shadow-glow: 0 8px 32px -8px hsl(5 100% 69% / 0.4);
+    /* v16.3 Semantic status tokens (coral dark) */
+    --status-success: 142 72% 50%;
+    --status-success-bg: 142 72% 15%;
+    --status-warning: 38 92% 55%;
+    --status-warning-bg: 38 92% 15%;
+    --status-error: 0 84% 65%;
+    --status-error-bg: 0 84% 15%;
+    --status-info: 210 100% 65%;
+    --status-info-bg: 210 100% 15%;
+
+    /* v16.3 Glass effect tokens (coral dark — warm tint) */
+    --glass-bg: 20 10% 100% / 0.06;
+    --glass-border: 20 10% 100% / 0.10;
+    --overlay-subtle: 0 0% 0% / 0.40;
+
+    /* Coral Dark gradients — premium warm glow */
+    --gradient-hero: linear-gradient(135deg, hsl(5 90% 65%) 0%, hsl(10 85% 70%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(220 18% 9%) 0%, hsl(220 16% 12%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(5 90% 65% / 0.25);
+    --shadow-glow: 0 8px 32px -8px hsl(5 90% 65% / 0.3);
+    --shadow-coral: 0 0 20px hsl(5 90% 65% / 0.15);
   }
 
   /* ============================================

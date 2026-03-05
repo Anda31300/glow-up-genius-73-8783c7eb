@@ -78,7 +78,7 @@ const Profile = () => {
       </header>
       
       <main className="container py-8 space-y-6">
-        <h1 className="text-3xl font-bold">{t('profile.title')}</h1>
+        <h1 className="text-3xl font-heading font-bold tracking-tight">{t('profile.title')}</h1>
         
         {!user ? (
           <Card className="p-8 text-center space-y-4">

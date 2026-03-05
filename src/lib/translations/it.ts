@@ -57,14 +57,20 @@ export const it = {
       title: {
         upload: 'Carica La Tua Immagine',
         category: 'Seleziona Categoria',
+        mode: 'Modalit\u00e0 di miglioramento',
         analyzing: 'Analizzando...',
         result: 'I Tuoi Risultati',
       },
       subtitle: {
         upload: 'Analisi istantanea basata su IA',
         category: 'Aiutaci a capire la tua immagine',
+        mode: 'Scegli l\'intensit\u00e0 per le 4 varianti',
         analyzing: "L'IA sta esaminando la tua immagine",
       },
+      before: 'Prima',
+      proTools: 'Strumenti Pro',
+      continue: 'Continua',
+      analyzeAnother: 'Analizza un\'altra foto',
       analyzing: {
         title: 'Analisi IA in Corso',
         description: 'La nostra IA sta analizzando attentamente la tua immagine di',
@@ -628,6 +634,13 @@ export const it = {
       nanoBananaDescription: 'Nano Banana - Modello standard affidabile',
       fluxMaxDescription: 'FLUX 2 MAX - Modello di alta qualità di nuova generazione',
       fluxMaxLocked: 'Passa a Standard o Pro per sbloccare FLUX 2 MAX',
+    },
+    dualMode: {
+      studioRestore: 'Studio Ripristino',
+      magicTransform: 'Trasformazione Magica',
+      subtle: 'Sottile',
+      medium: 'Medio',
+      intense: 'Intenso',
     },
     modeSelector: {
       mode: 'Modalità',

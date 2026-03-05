@@ -156,7 +156,7 @@ export default function Enhance() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
         <div className="container max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4 mb-8">
             <div className="w-10 h-10" />
@@ -176,7 +176,7 @@ export default function Enhance() {
 
   if (error || !historyData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5 flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="mb-4 flex justify-center">
             <Logo />
@@ -191,7 +191,7 @@ export default function Enhance() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
       <div className="container max-w-6xl mx-auto px-4 py-8">
         {/* Header with back button */}
         <div className="flex items-center gap-4 mb-8">
@@ -207,17 +207,6 @@ export default function Enhance() {
           <Logo />
         </div>
 
-        {/* 🔍 DIAGNOSTIC: Log historyData before passing to EnhancementFlow */}
-        {console.log('[Enhance] 🔍 historyData before EnhancementFlow:', {
-          historyId: historyData.historyId || historyData.id,
-          hasImageUrl: !!(historyData.image_url || historyData.originalImageUrl),
-          imageUrlPreview: (historyData.image_url || historyData.originalImageUrl)?.substring(0, 50),
-          category: historyData.category,
-          subCategory: historyData.sub_category || historyData.subCategory,
-          hasDynamicStrategies: !!(historyData.dynamicStrategies || historyData.dynamic_strategies || historyData.advice_combinations),
-          dynamicStrategiesLength: (historyData.dynamicStrategies || historyData.dynamic_strategies || historyData.advice_combinations)?.length,
-          allKeys: Object.keys(historyData)
-        })}
         <EnhancementErrorBoundary>
           <Suspense
             fallback={

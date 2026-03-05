@@ -212,7 +212,7 @@ const History = () => {
       </header>
       
       <main className="container py-8">
-        <h1 className="text-3xl font-bold mb-6">{t('history.title')}</h1>
+        <h1 className="text-3xl font-heading font-bold tracking-tight mb-6">{t('history.title')}</h1>
         
         {pendingHistory.length > 0 && (
           <Card className="mb-6 p-4 border-orange-500/50 bg-orange-50/50 dark:bg-orange-950/20">
@@ -386,7 +386,7 @@ const History = () => {
                           <CollapsibleTrigger asChild>
                             <Button variant="outline" className="w-full">
                               {isOpen ? <ChevronUp className="w-4 h-4 mr-2" /> : <ChevronDown className="w-4 h-4 mr-2" />}
-                              {isOpen ? 'Masquer' : 'Voir'} les variantes {variants.length > 0 && `(${variants.length})`}
+                              {isOpen ? t('history.hide') : t('history.view')} {t('history.variants')} {variants.length > 0 && `(${variants.length})`}
                             </Button>
                           </CollapsibleTrigger>
                           <CollapsibleContent className="mt-4">
@@ -401,12 +401,12 @@ const History = () => {
                                   >
                                     <img 
                                       src={variantUrl}
-                                      alt={`Variante ${idx + 1}`}
+                                      alt={`${t('history.select')} ${idx + 1}`}
                                       className="w-full h-full object-cover rounded-lg border-2 border-border group-hover:border-primary transition-all"
                                     />
                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
                                       <span className="text-white opacity-0 group-hover:opacity-100 font-semibold">
-                                        Sélectionner
+                                        {t('history.select')}
                                       </span>
                                     </div>
                                     {typeof variant !== 'string' && variant?.score && (

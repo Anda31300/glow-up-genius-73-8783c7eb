@@ -181,7 +181,7 @@ export const VariantCarousel = memo(({
                     alt={`AI-enhanced photo variant ${idx + 1}`}
                     loading="lazy"
                     decoding="async"
-                    className="w-full aspect-square object-cover hover:border-primary transition-colors photo-frame"
+                    className="w-full aspect-square object-cover hover:border-primary transition-colors photo-frame variant-reveal"
                   />
 
                   {/* Action: Zoom - ImageViewer se positionne lui-même en absolute top-right */}

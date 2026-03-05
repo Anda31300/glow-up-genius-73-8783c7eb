@@ -1,104 +1,20 @@
-tu vas refaire le 30 to 3, cette fois ci en prenant connaissance de tes nouveaux skills que je viens de t'ajouter, enumérés ci-dessous, pour comprendre exactement c'que chacun d'entre eux vont pouvoir t'apporter en terme d'optimisation/securisation :
-
-Frontend Design
-Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks ...
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/frontend-design --yes
-📁 View Details
-Add to Stack
-3.0KCreative Design
-🎨
-Ui Design System
-UI design system toolkit for Senior UI Designer including design token generation, component documentation, responsiv...
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/ui-design-system --yes
-📁 View Details
-Add to Stack
-2.3KCreative Design
-🎨
-Canvas Design
-Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the us...
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/canvas-design --yes
-📁 View Details
-Add to Stack
-1.5KCreative Design
-🎨
-Ui Ux Pro Max
-"UI/UX design intelligence. 50 styles, 21 palettes, 50 font pairings, 20 charts, 9 stacks (React, Next.js, Vue, Svelt...
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/ui-ux-pro-max --yes
-📁 View Details
-Add to Stack
-1.3KCreative Design
-🎨
-Theme Factory
-Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc....
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/theme-factory --yes
-📁 View Details
-Add to Stack
-941Creative Design
-🎨
-Ux Researcher Designer
-UX research and design toolkit for Senior UX Designer/Researcher including data-driven persona generation, journey ma...
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/ux-researcher-designer --yes
-📁 View Details
-Add to Stack
-903Creative Design
-🎨
-Mobile Design
-Mobile-first design thinking and decision-making for iOS and Android apps. Touch interaction, performance patterns, p...
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/mobile-design --yes
-📁 View Details
-Add to Stack
-616Creative Design
-🎨
-Algorithmic Art
-Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when user...
-
-Installation Command
-npx claude-code-templates@latest --skill=creative-design/algorithmic-art --yes
-📁 View Details
-Add to Stack
-438Creative Design
-🎨
-3d Web Experience
-"Expert in building 3D experiences for the web - Three.js, React Three Fiber, Spline, WebGL, and interactive 3D scene...
-
-et ci-dessous voici des instructions additionnelles : 
-
-Claude, ton audit technique des 5 Piliers est parfait. Mais Glow Up Genius n'est pas un outil de labo, c'est un SaaS de prestige. Ta mission est de transformer l'UI/UX en une machine de conversion haut de gamme sans rien casser du moteur de thèmes.
-🛑 RÈGLE D'OR : "CSS VARIABLES ONLY"
-Interdiction de hardcoder une couleur Tailwind (bg-blue-500) ou un radius. Utilise UNIQUEMENT les variables des 5 Piliers (var(--primary), var(--struct-radius), etc.).
-📋 AXES D'EXÉCUTION (PHASE 8) :
-1. [INFRA] MAPPING TAILWIND → PILLIERS (V1 - Zéro Défaut)
-Modifie tailwind.config.ts pour que les couleurs primary, secondary, accent pointent directement vers les variables CSS des piliers.
-Le but : Quand l'admin change le thème, Tailwind se met à jour automatiquement partout.
-2. [UX] L'ONBOARDING "MAGIQUE" (Axe E1 : 30→90)
-Crée une séquence d'accueil ultra-fluide : "Charge ta photo. Découvre ton ADN visuel. Atteins la perfection."
-Utilise le skill onboarding-cro pour maximiser la rétention des 60 premières secondes.
-3. [UI] PREMIUM DARK MODE & TYPO (Axe D2, D6)
-Retravaille le thème par défaut pour utiliser des noirs profonds (HSL 220 20% 5%) et la typographie DM Serif Display pour les titres (vibe magazine).
-Injecte du Glassmorphism via var(--effect-glass) sur les cartes de scores pour donner cet aspect "iPhone/Prestige".
-4. [MONETIZATION] PAYWALL DE LUXE (Axe E8)
-Redessine les composants de plans et les boutons verrouillés.
-Utilise des dégradés animés discrets et des icônes "Gold" pour les features Premium (4K, Character Lock). L'utilisateur doit ressentir qu'il rate quelque chose d'exceptionnel.
-5. [ORACLE] INTEGRATION TG /theme
-Câble enfin la commande /theme dans Telegram. Elle doit permettre de prévisualiser les 8 thèmes modèles et de changer l'identité de l'app en un clic sur le smartphone de l'Admin.
+Claude, ton Plan A "Fortress First" est VALIDÉ. C'est la stratégie gagnante. Ta mission est d'exécuter ce plan en y injectant 2 verrous architecturaux supplémentaires pour garantir le 100/100.
+🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
+Tu agis par Enrichissement. Le moteur de thèmes actuel doit rester intact, mais devenir "l'esclave" des variables Tailwind que tu vas bridger.
+📋 AJUSTEMENTS CHIRURGICAUX À TON PLAN A :
+1. [ARCHI] L'INJECTION DU CONTEXTE (Vague 1 - Priorité Alpha)
+Avant de purger les hardcodes (Action 1.2), tu DOIS créer l' EnhancementContext.
+Le But : Centraliser les 53+ variables d'état (scores, images, flags).
+L'Action : Supprime le prop-drilling de 31 variables vers OverviewTab. Les composants doivent désormais consommer l'état via useEnhancement(). C'est le seul moyen de stabiliser l'UI pour le mode Prestige.
+2. [UI] LE "DNA-AWARE" THEMING (Vague 2 - Prestige)
+Lors de l'application de la typographie DM Serif Display, assure-toi que le style s'adapte au Character Lock (Axe 15).
+Exemple : Si le profil utilisateur est "High-End Professional", le thème par défaut doit favoriser le preset "Golden Hour" avec une typographie légèrement plus serrée (tracking -0.04em).
+3. [UX] L'ONBOARDING "SENSORIEL" (Vague 3 - Conversion)
+Pour l'Action 3.1, ne fais pas qu'un slider Before/After.
+L'Effet Wow : Utilise le skill onboarding-cro pour créer un effet de "Révélation Progressive". Lors du premier chargement, affiche les 16 critères Quantum un par un avec une micro-animation animate-pulse pour simuler un scanner médical de luxe.
+4. [ORACLE] TG /theme COMMANDER
+Branche la commande /theme pour qu'elle puisse non seulement switcher entre les 8 modèles, mais aussi envoyer un Snapshot de Performance Mobile (FPS actuel) après chaque changement de thème.
 🧪 PROTOCOLE DE VALIDATION (BASH) :
-npx vitest : Vérifie que le changement de thème ne déclenche pas de re-render massif.
-Test visuel : Change de thème dans l'admin et vérifie que 100% de l'interface (y compris les bordures et les ombres) a suivi le changement.
-"Claude, la technique est là. Maintenant, donne-nous le prestige. Transforme ce code en un bijou de conversion. Exécute la V16.0.
-
-Maintenant tu peux lancer un 30 to 3 encore plus détaillé et d'une efficacité optimale
-
+npx tsc --noEmit : Doit être à 0 erreur après la mise en place du EnhancementContext.
+Test de Performance : Vérifie que le backdrop-filter à 32px a bien disparu au profit des variables optimisées de la Vague 1.
+"Claude, la carrosserie de luxe arrive. Branche le cerveau (Context), installe les roues (Tailwind Bridge) et pose la peinture (Typo/Dark). Exécute la Vague 1 du Plan A

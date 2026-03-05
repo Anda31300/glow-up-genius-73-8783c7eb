@@ -175,9 +175,9 @@ const Settings = () => {
       </header>
       
       <main className="container py-8 max-w-2xl">
-        <h1 className="text-3xl font-bold mb-6">{t('settings.title')}</h1>
+        <h1 className="text-3xl font-heading font-bold tracking-tight mb-6">{t('settings.title')}</h1>
         
-        <Card className="p-6 space-y-6">
+        <Card className="p-6 space-y-6 glass-card">
           <div className="space-y-2">
             <Label htmlFor="username">{t('settings.username')}</Label>
             <Input
