@@ -566,11 +566,10 @@ EXECUTION PRIORITY: Preservation > Enhancement
   // ═══════════════════════════════════════════════════════════════════════════
   // v16.2 CATEGORY CLASSIFICATION — Early detection for category-aware gating
   // ═══════════════════════════════════════════════════════════════════════════
-  // These variables are defined EARLY because SCENE_GEOMETRY_LOCK (outpainting),
-  // BIOMETRIC_LOCK, IRIS_PROTECTION, CLOTHING_LOCK, and EXPOSURE_EQUALIZER
-  // all need category-awareness BEFORE the existing detection at line ~788.
+  // These variables reuse catLowerEarly (already declared above at v9.6.10 group detection).
+  // SCENE_GEOMETRY_LOCK (outpainting), BIOMETRIC_LOCK, IRIS_PROTECTION, CLOTHING_LOCK,
+  // and EXPOSURE_EQUALIZER all need category-awareness BEFORE the existing detection at line ~788.
   // ═══════════════════════════════════════════════════════════════════════════
-  const catLowerEarly = (category || '').toLowerCase();
   const isHumanCategoryBio = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLowerEarly.includes(h));
   const isAnimalCategoryEarly = catLowerEarly.includes('pet') || catLowerEarly.includes('animal');

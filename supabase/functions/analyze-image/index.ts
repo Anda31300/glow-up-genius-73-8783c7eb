@@ -1191,23 +1191,39 @@ serve(async (req) => {
   console.log(`[Request] 🚀 FUNCTION VERSION: ${FUNCTION_VERSION}`);
   console.log('[Request] Starting analysis request');
 
+  // Declare variables accessible in both try and catch blocks
+  let category: string | undefined;
+  let subCategory: string | undefined;
+  let language: string | undefined;
+  let variantIndex: number | undefined;
+  let iterationCount: number | undefined;
+  let enhancementMode: string | undefined;
+
   try {
     // Parse request body
     const {
       imageBase64,
-      category,
-      subCategory,
+      category: reqCategory,
+      subCategory: reqSubCategory,
       derivatives,
-      language,
-      variantIndex,
-      iterationCount,
+      language: reqLanguage,
+      variantIndex: reqVariantIndex,
+      iterationCount: reqIterationCount,
       scoringMode,
-      enhancementMode,
+      enhancementMode: reqEnhancementMode,
       renderMode: bodyRenderMode, // v15.2: User's EXPLICIT render mode choice
       // Pro Tools v9.6
       targetAspectRatio,
       removalPoints
     } = await req.json();
+
+    // Assign to outer-scope variables for catch block access
+    category = reqCategory;
+    subCategory = reqSubCategory;
+    language = reqLanguage;
+    variantIndex = reqVariantIndex;
+    iterationCount = reqIterationCount;
+    enhancementMode = reqEnhancementMode;
 
     // v16.1: Sanitize user-provided strings at API boundary
     const safeCategory = sanitizeUserInput(category || '', 100);

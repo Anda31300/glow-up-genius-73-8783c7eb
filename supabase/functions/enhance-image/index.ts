@@ -150,6 +150,13 @@ serve(async (req) => {
     return createUnsupportedMediaTypeResponse(corsHeaders);
   }
 
+  // Declare variables accessible in both try and catch blocks (for error reporting)
+  let category = '';
+  let subCategory: string | undefined;
+  let intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
+  let renderMode = 'faithful';
+  let bananaModel = 'banana';
+
   try {
     // 🛡️ v14.5 DG2: Auth fast-exit — prevent expensive SSE setup for unauthenticated requests
     const authHeader = req.headers.get('Authorization');
@@ -171,19 +178,19 @@ serve(async (req) => {
     // Support both old and new parameter names
     const image = body.image || body.imageBase64;
     // v16.1: Sanitize user-provided strings at boundary
-    const category = sanitizeUserInput(body.category || 'Selfie/Portrait', 100);
-    const subCategory = body.subCategory ? sanitizeUserInput(body.subCategory, 100) : undefined;
+    category = sanitizeUserInput(body.category || 'Selfie/Portrait', 100);
+    subCategory = body.subCategory ? sanitizeUserInput(body.subCategory, 100) : undefined;
     // v15.6: Strict validation — ONLY accept valid intensity values, never renderMode values
     const rawIntensity = body.mode || body.enhancementMode || 'balanced';
-    const intensityMode = (['subtle', 'balanced', 'intense'] as const).includes(rawIntensity) ? rawIntensity as 'subtle' | 'balanced' | 'intense' : 'balanced';
+    intensityMode = (['subtle', 'balanced', 'intense'] as const).includes(rawIntensity) ? rawIntensity as 'subtle' | 'balanced' | 'intense' : 'balanced';
     if (rawIntensity !== intensityMode) {
       console.error(`[enhance-image] 🚨 v15.6 INTENSITY FIX: invalid value "${rawIntensity}" → fallback "balanced"`);
     }
     const userLanguage = sanitizeUserInput(body.userLanguage || body.language || 'fr', 10);
     const derivatives = Array.isArray(body.derivatives) ? body.derivatives.map((d: unknown) => typeof d === 'string' ? sanitizeUserInput(d, 200) : d) : [];
-    const bananaModel = body.bananaModel || 'banana';
+    bananaModel = body.bananaModel || 'banana';
     // 🔒 v14.8 RENDER MODE LOCK: The user's choice is FINAL — no auto-override allowed
-    const renderMode = body.renderMode || 'faithful';
+    renderMode = body.renderMode || 'faithful';
     const finalRenderMode = renderMode; // Explicit lock: this value MUST NOT be changed
     const historyId = body.historyId;
     const precomputedStrategies = body.precomputedStrategies;
