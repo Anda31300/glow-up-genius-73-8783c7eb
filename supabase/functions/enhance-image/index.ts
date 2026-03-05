@@ -173,7 +173,12 @@ serve(async (req) => {
     // v16.1: Sanitize user-provided strings at boundary
     const category = sanitizeUserInput(body.category || 'Selfie/Portrait', 100);
     const subCategory = body.subCategory ? sanitizeUserInput(body.subCategory, 100) : undefined;
-    const intensityMode = body.mode || body.enhancementMode || 'balanced';
+    // v15.6: Strict validation — ONLY accept valid intensity values, never renderMode values
+    const rawIntensity = body.mode || body.enhancementMode || 'balanced';
+    const intensityMode = (['subtle', 'balanced', 'intense'] as const).includes(rawIntensity) ? rawIntensity as 'subtle' | 'balanced' | 'intense' : 'balanced';
+    if (rawIntensity !== intensityMode) {
+      console.error(`[enhance-image] 🚨 v15.6 INTENSITY FIX: invalid value "${rawIntensity}" → fallback "balanced"`);
+    }
     const userLanguage = sanitizeUserInput(body.userLanguage || body.language || 'fr', 10);
     const derivatives = Array.isArray(body.derivatives) ? body.derivatives.map((d: unknown) => typeof d === 'string' ? sanitizeUserInput(d, 200) : d) : [];
     const bananaModel = body.bananaModel || 'banana';
@@ -1534,7 +1539,7 @@ serve(async (req) => {
                 refinementIntensity
               );
 
-              console.log(`[Variant ${i}] 🔬 REFINEMENT STRENGTH: ${modelAwareStrength.toFixed(2)} (goal: ${refinementGoal}, model: ${bananaModel})`);
+              console.log(`[Variant ${i}] 🔬 REFINEMENT STRENGTH: ${(modelAwareStrength ?? 0).toFixed(2)} (goal: ${refinementGoal}, model: ${bananaModel})`);
             }
 
             // =========================================================
@@ -1586,7 +1591,7 @@ serve(async (req) => {
             if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = GROUP_MIN_STRENGTH;
-              console.log(`[Variant ${i}] 👥 GROUP STRENGTH BOOST v9.6.8 AGGRESSIVE: Couple/Group Faithful → strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (AGGRESSIVE min ${GROUP_MIN_STRENGTH} for multi-face reconstruction)`);
+              console.log(`[Variant ${i}] 👥 GROUP STRENGTH BOOST v9.6.8 AGGRESSIVE: Couple/Group Faithful → strength ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (AGGRESSIVE min ${GROUP_MIN_STRENGTH} for multi-face reconstruction)`);
             }
 
             // =========================================================
@@ -1602,9 +1607,9 @@ serve(async (req) => {
             if (needsOutpainting && finalStrength < OUTPAINTING_MIN_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = OUTPAINTING_MIN_STRENGTH;
-              console.log(`[Variant ${i}] 🎥 OUTPAINTING BOOST ACTIVATED: strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (min ${OUTPAINTING_MIN_STRENGTH} required for generative fill)`);
+              console.log(`[Variant ${i}] 🎥 OUTPAINTING BOOST ACTIVATED: strength ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (min ${OUTPAINTING_MIN_STRENGTH} required for generative fill)`);
             } else if (needsOutpainting) {
-              console.log(`[Variant ${i}] 🎥 OUTPAINTING: strength ${finalStrength.toFixed(2)} already sufficient (min ${OUTPAINTING_MIN_STRENGTH})`);
+              console.log(`[Variant ${i}] 🎥 OUTPAINTING: strength ${(finalStrength ?? 0).toFixed(2)} already sufficient (min ${OUTPAINTING_MIN_STRENGTH})`);
             }
 
             // =========================================================
@@ -1623,16 +1628,16 @@ serve(async (req) => {
             if (requiresMasterCanvas && !needsOutpainting && !deblurNeedsHigherStrength && !groupNeedsHigherStrength && finalStrength > MASTER_CANVAS_MAX_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = MASTER_CANVAS_MAX_STRENGTH;
-              console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP: ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (max ${MASTER_CANVAS_MAX_STRENGTH} to preserve edge blending)`);
+              console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP: ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (max ${MASTER_CANVAS_MAX_STRENGTH} to preserve edge blending)`);
             } else if (requiresMasterCanvas && (deblurNeedsHigherStrength || groupNeedsHigherStrength)) {
-              console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP SKIPPED: ${deblurNeedsHigherStrength ? 'DEBLUR' : 'GROUP'} mode needs strength ${finalStrength.toFixed(2)}`);
+              console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP SKIPPED: ${deblurNeedsHigherStrength ? 'DEBLUR' : 'GROUP'} mode needs strength ${(finalStrength ?? 0).toFixed(2)}`);
             }
 
             // =========================================================
             // v14.5 CM1: STRENGTH WARNING (outside optimal range)
             // =========================================================
             if (finalStrength < 0.20 || finalStrength > 0.85) {
-              console.warn(`[Variant ${i}] ⚠️ CM1 STRENGTH WARNING: finalStrength=${finalStrength.toFixed(2)} outside optimal [0.20-0.85]`);
+              console.warn(`[Variant ${i}] ⚠️ CM1 STRENGTH WARNING: finalStrength=${(finalStrength ?? 0).toFixed(2)} outside optimal [0.20-0.85]`);
             }
 
             // =========================================================
@@ -1646,7 +1651,7 @@ serve(async (req) => {
             if (intensityMode === 'subtle' && finalStrength > SUBTLE_MAX_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = SUBTLE_MAX_STRENGTH;
-              console.log(`[Variant ${i}] 🔒 v14.8 SUBTLE CAP: strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (max ${SUBTLE_MAX_STRENGTH} for subtle mode)`);
+              console.log(`[Variant ${i}] 🔒 v14.8 SUBTLE CAP: strength ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (max ${SUBTLE_MAX_STRENGTH} for subtle mode)`);
             }
 
             // =========================================================
@@ -1658,11 +1663,11 @@ serve(async (req) => {
             if (!(renderMode === 'creative' && intensityMode === 'intense') && finalStrength > COMPOUND_MAX_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = COMPOUND_MAX_STRENGTH;
-              console.log(`[Variant ${i}] 🛡️ BU1 COMPOUND CAP: ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (max ${COMPOUND_MAX_STRENGTH} to prevent over-processing)`);
+              console.log(`[Variant ${i}] 🛡️ BU1 COMPOUND CAP: ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (max ${COMPOUND_MAX_STRENGTH} to prevent over-processing)`);
             }
 
             // v14.5 CM4: Full strength trace log
-            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${modelAwareStrength.toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → compound=${finalStrength <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${finalStrength.toFixed(2)}`);
+            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
 
             // =========================================================
             // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)
@@ -2117,7 +2122,7 @@ serve(async (req) => {
 
                 // v16.1 AUTO-RESCUE: On RED, retry with -15% strength to reduce over-processing
                 const rescueStrength = Math.max(0.20, finalStrength * 0.85);
-                console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE: Retrying with strength ${rescueStrength.toFixed(2)} (was ${finalStrength.toFixed(2)})`);
+                console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE: Retrying with strength ${(rescueStrength ?? 0).toFixed(2)} (was ${(finalStrength ?? 0).toFixed(2)})`);
                 try {
                   const rescueResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
                     mode: intensityMode,

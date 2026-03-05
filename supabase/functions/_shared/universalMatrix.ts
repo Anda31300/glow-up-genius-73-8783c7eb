@@ -657,6 +657,11 @@ const STRENGTH_MIN = 0.15;
 const STRENGTH_MAX = 0.95;
 
 function clampStrength(value: number): number {
+  // v15.6: Guard against NaN/undefined — prevents .toFixed crash
+  if (typeof value !== 'number' || isNaN(value)) {
+    console.error(`[ModelStrength] 🚨 INVALID STRENGTH: ${value} → fallback ${STRENGTH_MIN}`);
+    return STRENGTH_MIN;
+  }
   if (value < STRENGTH_MIN) {
     console.warn(`[ModelStrength] ⚠️ CLAMP: ${value} < ${STRENGTH_MIN} → ${STRENGTH_MIN}`);
     return STRENGTH_MIN;
@@ -673,13 +678,21 @@ export function getModelStrength(
   renderMode: 'faithful' | 'creative',
   intensity: 'subtle' | 'balanced' | 'intense'
 ): number {
+  // v15.6: Validate inputs — prevent matrix[undefined] → undefined → .toFixed crash
+  const safeRenderMode = (renderMode === 'faithful' || renderMode === 'creative') ? renderMode : 'faithful';
+  const safeIntensity = (intensity === 'subtle' || intensity === 'balanced' || intensity === 'intense') ? intensity : 'balanced';
+
+  if (safeRenderMode !== renderMode || safeIntensity !== intensity) {
+    console.error(`[ModelStrength] 🚨 INVALID ARGS: renderMode="${renderMode}" → "${safeRenderMode}", intensity="${intensity}" → "${safeIntensity}"`);
+  }
+
   // 'banana-pro' = FLUX 2 MAX (powerful, needs less strength)
   // 'banana' = Nano Banana (softer, needs more strength)
   const matrix = model === 'banana-pro' ? FLUX_MATRIX : NANO_MATRIX;
-  const rawStrength = matrix[renderMode][intensity];
+  const rawStrength = matrix[safeRenderMode][safeIntensity];
   const strength = clampStrength(rawStrength);
 
-  console.log(`[ModelStrength] 🎯 ${model === 'banana-pro' ? 'FLUX' : 'NANO'} | ${renderMode} | ${intensity} → ${strength}`);
+  console.log(`[ModelStrength] 🎯 ${model === 'banana-pro' ? 'FLUX' : 'NANO'} | ${safeRenderMode} | ${safeIntensity} → ${strength}`);
 
   return strength;
 }

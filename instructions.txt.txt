@@ -1,24 +1,104 @@
-Claude, ton audit du code réel est validé. Le score de 55 sur les Thèmes est notre dernier grand chantier. Ta mission est d'exécuter le PLAN A pour souder l'interface à l'intelligence du système.
-🛑 RÈGLES DE FER : SÉQUENCE SOUVERAINE
-ZÉRO "ANY" : Pendant la migration des 10 composants (V2), tu dois supprimer tous les types any restants. Utilise les interfaces de src/types/enhancement.ts.
-PROTOCOLE @PROMPT_UNIVERSAL_INSTRUCTIONS : Audit d'intégrité avant chaque modification de fichier.
-LOI UNICITÉ : Pas de +=. Les variables CSS doivent être la seule source de vérité stylistique.
-📋 ORDRE D'EXÉCUTION DU PLAN A :
-1. [INFRA] TAILWIND & CSS TOKENS (V1)
-Étends tailwind.config.ts pour qu'il consomme tes variables CSS sémantiques (--motion-speed, --effect-glass, etc.).
-On veut que Tailwind devienne l'esclave de ton Theme Engine.
-2. [UI] MIGRATION "SANS FAILLE" (V2, V3, V4)
-Action : Migre les 10 composants identifiés (ceux qui hardcodent des couleurs/bordures).
-Le Fix : Remplace les classes bg-blue-500 par bg-primary ou bg-[var(--primary)].
-Kinetics (V3) : Branche les variables de mouvement (--motion-speed) sur les animations du VariantCarousel et des boutons.
-3. [A11Y] CERTIFICATION WCAG (V5)
-Contrastes : Remplace tous les text-gray-400 par text-gray-300 sur fonds sombres pour valider le ratio 4.5:1.
-Touch Targets : Force les zones cliquables à 44px (Pagination, Carousel).
-Skip Link : Ajoute le Skip-to-content pour les lecteurs d'écran.
-4. [UX] EXPERT FEEDBACK & 4K (V6, V7)
-Stage Labels : Dans GenerationProgressView, branche enfin les labels de stage venant du backend (ex: "🔬 Analyse des pores...", "📐 Calcul du Smart Padding...").
-Detail Selector : Ajoute le sélecteur detailLevel ('Standard', 'High', 'Ultra') dans l'UI. Puisque le backend ESRGAN est prêt (Axe 16: 80/100), c'est la feature de prestige finale.
-🧪 TEST DE CONFORMITÉ (BASH)
-npx tsc --noEmit : Doit être à 0 erreur après la suppression des any.
-npx vitest : Vérifie que la logique de detailLevel envoie bien le bon paramètre à enhance-image.
-"Claude, c'est l'heure de passer du code au produit de luxe. Branche le Theme Engine, sécurise l'accessibilité et active les labels d'expertise. Exécute le Plan A
+tu vas refaire le 30 to 3, cette fois ci en prenant connaissance de tes nouveaux skills que je viens de t'ajouter, enumérés ci-dessous, pour comprendre exactement c'que chacun d'entre eux vont pouvoir t'apporter en terme d'optimisation/securisation :
+
+Frontend Design
+Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks ...
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/frontend-design --yes
+📁 View Details
+Add to Stack
+3.0KCreative Design
+🎨
+Ui Design System
+UI design system toolkit for Senior UI Designer including design token generation, component documentation, responsiv...
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/ui-design-system --yes
+📁 View Details
+Add to Stack
+2.3KCreative Design
+🎨
+Canvas Design
+Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the us...
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/canvas-design --yes
+📁 View Details
+Add to Stack
+1.5KCreative Design
+🎨
+Ui Ux Pro Max
+"UI/UX design intelligence. 50 styles, 21 palettes, 50 font pairings, 20 charts, 9 stacks (React, Next.js, Vue, Svelt...
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/ui-ux-pro-max --yes
+📁 View Details
+Add to Stack
+1.3KCreative Design
+🎨
+Theme Factory
+Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc....
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/theme-factory --yes
+📁 View Details
+Add to Stack
+941Creative Design
+🎨
+Ux Researcher Designer
+UX research and design toolkit for Senior UX Designer/Researcher including data-driven persona generation, journey ma...
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/ux-researcher-designer --yes
+📁 View Details
+Add to Stack
+903Creative Design
+🎨
+Mobile Design
+Mobile-first design thinking and decision-making for iOS and Android apps. Touch interaction, performance patterns, p...
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/mobile-design --yes
+📁 View Details
+Add to Stack
+616Creative Design
+🎨
+Algorithmic Art
+Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when user...
+
+Installation Command
+npx claude-code-templates@latest --skill=creative-design/algorithmic-art --yes
+📁 View Details
+Add to Stack
+438Creative Design
+🎨
+3d Web Experience
+"Expert in building 3D experiences for the web - Three.js, React Three Fiber, Spline, WebGL, and interactive 3D scene...
+
+et ci-dessous voici des instructions additionnelles : 
+
+Claude, ton audit technique des 5 Piliers est parfait. Mais Glow Up Genius n'est pas un outil de labo, c'est un SaaS de prestige. Ta mission est de transformer l'UI/UX en une machine de conversion haut de gamme sans rien casser du moteur de thèmes.
+🛑 RÈGLE D'OR : "CSS VARIABLES ONLY"
+Interdiction de hardcoder une couleur Tailwind (bg-blue-500) ou un radius. Utilise UNIQUEMENT les variables des 5 Piliers (var(--primary), var(--struct-radius), etc.).
+📋 AXES D'EXÉCUTION (PHASE 8) :
+1. [INFRA] MAPPING TAILWIND → PILLIERS (V1 - Zéro Défaut)
+Modifie tailwind.config.ts pour que les couleurs primary, secondary, accent pointent directement vers les variables CSS des piliers.
+Le but : Quand l'admin change le thème, Tailwind se met à jour automatiquement partout.
+2. [UX] L'ONBOARDING "MAGIQUE" (Axe E1 : 30→90)
+Crée une séquence d'accueil ultra-fluide : "Charge ta photo. Découvre ton ADN visuel. Atteins la perfection."
+Utilise le skill onboarding-cro pour maximiser la rétention des 60 premières secondes.
+3. [UI] PREMIUM DARK MODE & TYPO (Axe D2, D6)
+Retravaille le thème par défaut pour utiliser des noirs profonds (HSL 220 20% 5%) et la typographie DM Serif Display pour les titres (vibe magazine).
+Injecte du Glassmorphism via var(--effect-glass) sur les cartes de scores pour donner cet aspect "iPhone/Prestige".
+4. [MONETIZATION] PAYWALL DE LUXE (Axe E8)
+Redessine les composants de plans et les boutons verrouillés.
+Utilise des dégradés animés discrets et des icônes "Gold" pour les features Premium (4K, Character Lock). L'utilisateur doit ressentir qu'il rate quelque chose d'exceptionnel.
+5. [ORACLE] INTEGRATION TG /theme
+Câble enfin la commande /theme dans Telegram. Elle doit permettre de prévisualiser les 8 thèmes modèles et de changer l'identité de l'app en un clic sur le smartphone de l'Admin.
+🧪 PROTOCOLE DE VALIDATION (BASH) :
+npx vitest : Vérifie que le changement de thème ne déclenche pas de re-render massif.
+Test visuel : Change de thème dans l'admin et vérifie que 100% de l'interface (y compris les bordures et les ombres) a suivi le changement.
+"Claude, la technique est là. Maintenant, donne-nous le prestige. Transforme ce code en un bijou de conversion. Exécute la V16.0.
+
+Maintenant tu peux lancer un 30 to 3 encore plus détaillé et d'une efficacité optimale
+
