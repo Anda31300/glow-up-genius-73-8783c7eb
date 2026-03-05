@@ -61,6 +61,18 @@ export const fr = {
         pointsGain: '+{points} pts',
         startButton: 'Commencer maintenant',
       },
+      socialProof: '12 000+ photos améliorées par notre communauté',
+    },
+    onboarding: {
+      title: 'Bien Commencer',
+      complete: 'Bravo ! Bienvenue sur GlowRate.',
+      step: {
+        firstEnhancement: 'Améliorez votre première photo',
+        tryTwoModes: 'Essayez 2 modes différents',
+        saveFavorite: 'Enregistrez un résultat favori',
+        tryCreative: 'Essayez le mode Créatif',
+        inviteFriend: 'Partagez avec un ami',
+      },
     },
     upload: {
       title: {

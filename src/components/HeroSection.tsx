@@ -1,9 +1,10 @@
-import { ArrowRight, Sparkles, Zap, TrendingUp } from "lucide-react";
+import { ArrowRight, Sparkles, Zap, TrendingUp, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Logo from "@/components/Logo";
+import { HeroComparison } from "@/components/HeroComparison";
 import ExamplesSection from "./ExamplesSection";
 import {
   Carousel,
@@ -47,13 +48,18 @@ const HeroSection = () => {
           {t('hero.title')} <span className="text-primary">{t('hero.titleHighlight')}</span>
         </h1>
 
-        <div className="glow-logo flex justify-center">
-          <Logo />
-        </div>
+        {/* v16.3: Before/After comparison slider */}
+        <HeroComparison />
 
         <p className="hero-subtitle text-muted-foreground max-w-2xl mx-auto px-2 leading-relaxed" style={{ fontSize: 'clamp(0.875rem, 1.8vh, 1.125rem)' }}>
           {t('hero.subtitle')}
         </p>
+
+        {/* v16.3: Social proof counter */}
+        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+          <Users className="w-3.5 h-3.5" />
+          <span>{t('hero.socialProof')}</span>
+        </div>
 
         <div className="flex flex-col sm:flex-row justify-center items-center w-full sm:w-auto" style={{ gap: 'clamp(0.5rem, 1.2vh, 0.875rem)' }}>
           <Button

@@ -80,7 +80,9 @@
       "WebFetch(domain:skywork.ai)",
       "WebFetch(domain:civitai.com)",
       "WebFetch(domain:www.cometapi.com)",
-      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && gh run list --limit 5 2>&1)"
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && gh run list --limit 5 2>&1)",
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && python .claude/skills/webapp-testing/test_white_page.py 2>&1)",
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && python .claude/skills/webapp-testing/test_white_page2.py 2>&1)"
     ],
     "deny": [],
     "ask": []

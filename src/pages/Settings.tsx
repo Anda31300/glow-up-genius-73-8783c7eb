@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import { ArrowLeft, Save, Loader2, Shield, Palette } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
+import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import type { Language } from "@/lib/translations";
 
 const Settings = () => {
@@ -294,6 +295,11 @@ const Settings = () => {
             {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
             {t('settings.saveButton')}
           </Button>
+        </Card>
+
+        {/* v16.3: Onboarding checklist */}
+        <Card className="mt-6 p-6 glass-card">
+          <OnboardingChecklist />
         </Card>
 
         {user && (
