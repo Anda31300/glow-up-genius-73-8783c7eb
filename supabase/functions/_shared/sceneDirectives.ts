@@ -166,22 +166,22 @@ export const PETS_ADOPTION_SCENES: string[] = [
 
 export const PETS_SOCIAL_SCENES: string[] = [
   // Couple 1: The Instagram Pet Portrait
-  `SCENE: Close-up portrait — direct eye contact with engaging expression (head tilt, curious eyes, tongue out). Face and chest visible. ONE themed accessory: bandana, bowtie, flower crown (no full costumes). Aesthetic home setting: monstera plant, velvet sofa, textured throw, or golden hour park/flower field. Natural window light or golden hour with rim light on fur edges creating 'glowing halo' effect. Ring light catchlight preferred for pet influencer sparkle. 85mm f/1.8, ONLY eyes in critical focus, creamy bokeh.`,
+  `SCENE: Close-up portrait — direct eye contact with engaging expression (head tilt, curious eyes, tongue out). Face and chest visible. ONE themed accessory: bandana, bowtie, flower crown (no full costumes). Aesthetic home setting: monstera plant, velvet sofa, textured throw, or golden hour park/flower field. Natural window light or golden hour with rim light on fur edges creating 'glowing halo' effect. Ring light catchlight preferred for pet influencer sparkle. 85mm f/4, pet sharp with environmental context visible (BOKEH RARE — background present).`,
 
   // Couple 2: The Action/Adventure Shot
-  `SCENE: Pet mid-action — running through field, leaping off dock, catching frisbee, splashing water. Ears flying, fur in motion, pure joy. Pet in lower third, environment (sky, field, water) fills upper two-thirds. Low ground-level angle shooting upward making pet heroic. Natural golden hour backlight creating hero glow edge on fur. 35mm or 50mm f/2.8, 1/1000s+ shutter freeze. Burst mode maximum fps. Chris Burkard adventure style applied to pets.`,
+  `SCENE: Pet mid-action — running through field, leaping off dock, catching frisbee, splashing water. Ears flying, fur in motion, pure joy. Pet in lower third, environment (sky, field, water) fills upper two-thirds. Low ground-level angle shooting upward making pet heroic. Natural golden hour backlight creating hero glow edge on fur. 35mm or 50mm f/4, 1/1000s+ shutter freeze. Burst mode maximum fps. Chris Burkard adventure style applied to pets.`,
 
   // Couple 3: The Scale/Perspective Play
   `SCENE: Forced perspective or natural scale play — tiny puppy in giant mug, cat appearing enormous against miniature model, puppy dwarfed by giant pumpkin. The size contrast creates humor or wonder. Oversized or undersized props relative to pet. Clean simple background: studio white/gray or solid color so comedy reads clearly. Even bright studio lighting at 5500K, no harsh shadows revealing perspective trick. 35mm f/4.0 to maintain scale illusion.`,
 
   // Couple 4: The Seasonal/Holiday Theme
-  `SCENE: Pet with seasonal elements — pumpkin patch autumn, Christmas lights winter, flower crown spring, beach accessories summer. Colors coordinated to season: orange/brown fall, red/green winter, pastels spring, tropical summer. Themed environment: porch with pumpkins, decorated tree, flower garden, beach. Seasonal costume element (bandana, hat, lei). Available seasonal light supplemented as needed, fairy lights for warm bokeh. 50mm f/3.5, slight 30-degree overhead.`,
+  `SCENE: Pet with seasonal elements — pumpkin patch autumn, Christmas lights winter, flower crown spring, beach accessories summer. Colors coordinated to season: orange/brown fall, red/green winter, pastels spring, tropical summer. Themed environment: porch with pumpkins, decorated tree, flower garden, beach. Seasonal costume element (bandana, hat, lei). Available seasonal light supplemented as needed, fairy lights for warm ambient glow. 50mm f/4, slight 30-degree overhead. Pet and seasonal context both visible.`,
 
   // Couple 5: The Pet + Human Bond
-  `SCENE: Pet and owner together — pet being held, nose-to-nose, on person's lap, or matching outfits. The RELATIONSHIP is the subject. Both faces visible, both making eye contact with camera OR with each other. Matching accessories or coordinated colors. Aesthetic location flattering both: urban wall, park bench, cafe. Natural window or golden hour light at 4000-4500K warm. Dual catchlights in BOTH subjects' eyes. 50mm f/2.8, both in focal plane.`,
+  `SCENE: Pet and owner together — pet being held, nose-to-nose, on person's lap, or matching outfits. The RELATIONSHIP is the subject. Both faces visible, both making eye contact with camera OR with each other. Matching accessories or coordinated colors. Aesthetic location flattering both: urban wall, park bench, cafe. Natural window or golden hour light at 4000-4500K warm. Dual catchlights in BOTH subjects' eyes. 50mm f/4, both in focal plane. Environment contextual.`,
 
   // Couple 6: The Before/After Transformation
-  `SCENE: Pet in transformation context — messy after walk / clean after bath, sleeping vs zooming, Monday vs Friday expression. Two states of same pet for carousel or side-by-side. Props supporting narrative: towel for bath, leash for adventure, bed for sleep. CONSISTENT background between both states — same location, same surface, SAME camera settings. Only the pet's state changes. 50mm f/3.5. Consistency essential for comparison.`
+  `SCENE: Pet in transformation context — messy after walk / clean after bath, sleeping vs zooming, Monday vs Friday expression. Two states of same pet for carousel or side-by-side. Props supporting narrative: towel for bath, leash for adventure, bed for sleep. CONSISTENT background between both states — same location, same surface, SAME camera settings. Only the pet's state changes. 50mm f/4. Consistency essential for comparison.`
 ];
 
 export const PETS_PROFESSIONAL_SCENES: string[] = [
@@ -273,6 +273,94 @@ export const NATURE_LANDSCAPE_SCENES: string[] = [
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
+// 🐾 PETS — MEMORIAL & CALENDAR (v16.1)
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const PETS_MEMORIAL_SCENES: string[] = [
+  // Couple 1: The Peaceful Rest
+  `SCENE: Pet in serene resting pose — chin on paws, eyes soft or gently closed. Favorite blanket or bed. Warm golden light from side window at 3500K golden hour. Atmosphere of peace and contentment. Clean simple background: cozy corner, garden, sunlit porch. Every coat marking and unique feature preserved with care. 85mm f/5.6 at pet level, full body visible. Warm amber and cream tones.`,
+
+  // Couple 2: The Favorite Spot
+  `SCENE: Pet in their beloved location — the window seat, the garden patch, the couch corner. The place that defined their daily ritual. Environmental storytelling through familiar objects. Warm afternoon light filtering through, dust motes visible. Nostalgic but not dark — celebratory warmth. 50mm f/5.6, environmental context important. 4000K warm palette.`,
+
+  // Couple 3: The Golden Portrait
+  `SCENE: Classic portrait — alert, bright eyes, characteristic expression. The face the owner remembers. Catchlight strong in both eyes. Rim light creating gentle halo on fur. Background simple and warm — not competing. This is the portrait for the mantelpiece. 85mm f/4, face sharp with soft warm background. Golden hour warmth throughout.`,
+
+  // Couple 4: The Companion Bond
+  `SCENE: Pet with owner's hand resting gently — the touch that defined the relationship. Hand on back, chin scratch, paw hold. Intimate close-up showing both pet detail and human connection. Warm domestic interior or garden. Soft window light at 4500K. Emotional without being manipulative — pure love documented. 50mm f/5.6, both hand and pet face in focus.`,
+
+  // Couple 5: The Nature Walk
+  `SCENE: Pet on their favorite walk route — trail, beach, park path. Moving or paused, looking back at camera. The journey they took together daily. Landscape context: trees, path, sky. Golden hour side light for heroic rendering. Environmental portrait — pet in their element. 35mm f/5.6, pet and landscape both sharp. Warm adventurous mood.`,
+
+  // Couple 6: The Dignified Elder
+  `SCENE: Senior pet with dignity — grey muzzle, wise eyes, calm posture. The beauty of age honored. Close-up showing every silver hair, every weathered feature. Soft diffused light — no harsh contrasts. Background minimal and warm. Portrait lens rendering facial character. 85mm f/4, face detail sharp. Respectful, dignified, tender.`
+];
+
+export const PETS_CALENDAR_SCENES: string[] = [
+  // Couple 1: Spring Garden
+  `SCENE: Pet among spring flowers — cherry blossoms, tulips, daffodils. Pastel color palette: lavender, rose, mint, soft yellow. Morning dew atmosphere, fresh new growth. Pet alert and bright-eyed. Outdoor garden setting. Soft overcast morning light at 5500K preserving delicate pastel colors. 50mm f/5.6. Space above or beside for calendar date overlay.`,
+
+  // Couple 2: Summer Adventure
+  `SCENE: Pet in summer activity — splashing water, running beach, cooling under tree shade. Vivid saturated palette: deep blue sky, bright green grass, golden sand. Peak summer energy. High-key natural light. Pet dynamic and joyful. 35mm f/5.6, action captured. Warm high-energy 5500K+ daylight. Calendar-landscape format.`,
+
+  // Couple 3: Autumn Warmth
+  `SCENE: Pet in autumn setting — pile of golden leaves, pumpkin patch, rustic porch with harvest decorations. Warm palette: amber, rust, gold, burgundy, mahogany. Low golden sun creating warm amber atmosphere. Pet comfortable in seasonal context. 50mm f/5.6, pet and autumn context both sharp. Rich warm 3500-4000K light.`,
+
+  // Couple 4: Winter Magic
+  `SCENE: Pet in winter wonderland — light snow, frost-tipped landscape, cozy indoor with winter window view. Cool palette: blue-white snow, warm amber indoor highlights. Contrast of cold outside and warm companion. Pet cozy: blanket, fire glow, or playful in fresh snow. 50mm f/5.6. Cool-warm color temperature contrast 3000-6500K mix.`,
+
+  // Couple 5: Holiday Theme
+  `SCENE: Pet with holiday decorations — tasteful seasonal accessories (santa bandana, spring wreath collar, harvest bowtie). Themed backdrop matching celebration. Props natural and non-stressful. Pet comfortable and engaged. Festive but dignified — NOT silly costumes. Warm ambient lighting enhanced by seasonal lights. 50mm f/5.6. Commercial calendar quality.`,
+
+  // Couple 6: Timeless Portrait
+  `SCENE: Clean seasonal-neutral portrait for months without strong seasonal identity. Pet in classic pose against complementary colored backdrop. Versatile composition working for any month. Professional studio or clean outdoor setting. Even 5000K daylight. Breed features highlighted. 85mm f/5.6 sharp, centered with ample negative space for date overlay.`
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🏞️ NATURE — TRAVEL & SEASONAL (v16.1)
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const NATURE_TRAVEL_SCENES: string[] = [
+  // Couple 1: The Iconic Viewpoint
+  `SCENE: Famous or dramatic viewpoint — cliff edge, mountain overlook, coastal promontory. Three-layer composition: foreground rocks/railing, middle ground landscape, distant horizon. Scale-giving element at edge (backpack, trail marker). Golden hour light raking across landscape. 24mm f/11 hyperfocal. Travel magazine hero image. 16:9 landscape format.`,
+
+  // Couple 2: The Path Forward
+  `SCENE: Leading line pulling viewer into adventure — winding trail, road through landscape, river curving into distance. Journey metaphor. Very low camera position (12-18 inches) exaggerating foreground path. Side light creating shadow along path for 3D depth. Natural vegetation framing edges. 24mm f/8, wide angle stretching path dramatically.`,
+
+  // Couple 3: The Local Detail
+  `SCENE: Cultural or natural micro-detail — hand-painted sign, local flora close-up, textured ancient surface, market produce arrangement. The details that define a place. Tight composition 50-100mm. Contextual background visible but secondary. Material texture at maximum detail. Natural available light. f/5.6-f/8 for detail with context.`,
+
+  // Couple 4: The Golden Hour Destination
+  `SCENE: Destination landmark bathed in golden hour light. Warm 3200-4000K raking light creating long shadows and texture. Tourists absent or minimal. Clean composition of place without people clutter. Atmospheric perspective between depth layers. Architecture or nature as hero. 35mm f/8-f/11 sharp throughout.`,
+
+  // Couple 5: The Blue Hour Mood
+  `SCENE: Destination at blue hour — deep blue sky, first lights appearing, transition moment. Reflections in water or wet surfaces. Long exposure feel (2-8s) for smooth water or light trails. Moody contemplative atmosphere. Rich blue-purple palette with warm artificial light accents. 24mm f/8, tripod-stable composition. Editorial travel mood.`,
+
+  // Couple 6: The Aerial Perspective
+  `SCENE: Elevated or aerial view revealing landscape patterns — terraced fields, coastline curve, river delta, forest canopy, city grid. Patterns invisible from ground level. Abstract-meets-documentary. Strong graphic composition with repeating elements. Even daylight at 5000-5500K. 24-35mm f/8. Travel photography meets fine art.`
+];
+
+export const NATURE_SEASONAL_SCENES: string[] = [
+  // Couple 1: Peak Autumn Color
+  `SCENE: Forest or valley at peak autumn color — full spectrum from green through yellow, orange, red, burgundy. Canopy seen from below (worm's eye) or from overlook (grand vista). Individual leaf detail visible in foreground, color tapestry in middle ground, misty mountains in background. Low golden sun backlighting translucent leaves. 24mm f/11 hyperfocal. Warm 3500K raking light.`,
+
+  // Couple 2: First Snow
+  `SCENE: Landscape where first snow meets remaining autumn/late vegetation — white covering over colored leaves, snow-dusted evergreens, frozen stream edges. Transition moment between seasons. Cool blue-white snow shadows, warm amber where sun touches. Footprints or animal tracks for scale. 35mm f/8-f/11. Crisp cold atmosphere, high contrast between warm and cool.`,
+
+  // Couple 3: Spring Awakening
+  `SCENE: Landscape showing new growth emergence — cherry/apple blossoms, wildflower meadow, fresh green shoots against brown earth. Renewal and hope. Soft overcast morning light preserving delicate pastel colors (no harsh shadows crushing petals). Dew or light rain for freshness. Macro foreground element (single bloom) with landscape behind. 35mm f/8. Fresh 5500K neutral light.`,
+
+  // Couple 4: Summer Storm
+  `SCENE: Dramatic summer weather event — thunderhead building over plains, lightning over desert, rainbow after rain, storm front approaching. Weather as protagonist. Landscape as stage. Dramatic contrast between dark storm and lit foreground (storm break lighting). 24mm f/11 for cloud-to-ground sharpness. Dynamic tension composition. Nature's power respected and documented.`,
+
+  // Couple 5: Fog and Mist
+  `SCENE: Landscape in atmospheric condition — valley fog, coastal mist, morning haze through trees. Layers of visibility: sharp foreground, soft mid-ground, vanishing background. Trees or structures emerging from mist as compositional anchors. Ethereal mood. Muted palette with occasional color accent. 50mm f/8 for selective depth layers. Dawn or dusk for atmospheric light.`,
+
+  // Couple 6: Night Sky
+  `SCENE: Landscape under astronomical sky — Milky Way arch, star trails, aurora borealis. Landscape silhouette or lit by moonlight anchoring bottom third. Sky fills upper 60-70%. No light pollution visible. 14-24mm f/2.8, 15-25s for stars (500 rule). Clean noise reduction preserving star detail. Astro-landscape composition: horizon elements create terrestrial context for cosmic drama.`
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
 // 🚫 ANTI-PATTERNS BY CATEGORY
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -348,6 +436,30 @@ export const SCENE_ANTI_PATTERNS: Record<string, string[]> = {
     'NEVER use telephoto compression eliminating foreground-to-background depth',
     'NEVER over-saturate skies or boost clarity to the point of halos',
     'NEVER use shallow depth of field — the environment IS the subject'
+  ],
+  PETS_MEMORIAL: [
+    'NEVER use cold or blue-toned lighting — memorial requires warmth',
+    'NEVER use dramatic shadows or high contrast — peace and serenity only',
+    'NEVER alter breed markings or unique features — these are what owners remember',
+    'NEVER use dark or somber backgrounds — celebratory of life, not mourning'
+  ],
+  PETS_CALENDAR: [
+    'NEVER force uncomfortable costumes or poses — pet comfort is visible',
+    'NEVER use flash — natural or continuous lighting only',
+    'NEVER crop too tight — calendar needs space for date overlay',
+    'NEVER mix seasons in one shot — each image must be seasonally coherent'
+  ],
+  NATURE_TRAVEL: [
+    'NEVER over-saturate — travel photography should inspire trust, not suspicion',
+    'NEVER use shallow depth of field — the destination IS the subject',
+    'NEVER include obviously photoshopped elements — authenticity is travel currency',
+    'NEVER shoot midday flat light unless desert/architectural context demands it'
+  ],
+  NATURE_SEASONAL: [
+    'NEVER inject artificial weather (fake snow, fake rain) — enhance what exists',
+    'NEVER over-saturate autumn colors to the point of fluorescence',
+    'NEVER use shallow depth of field — seasonal landscape requires full sharpness',
+    'NEVER mix seasonal cues (autumn leaves + spring flowers) in same composition'
   ]
 };
 
@@ -371,7 +483,11 @@ export const BOKEH_POLICIES: Record<string, {
   PETS_PROFESSIONAL: { default_sharp: true, min_fstop: 'f/5.6', exception_note: 'v16.0: SHARP — breeder/conformation needs full body detail visible' },
   ARCHITECTURE_REALESTATE: { default_sharp: true, min_fstop: 'f/8', exception_note: 'ABSOLUTELY NO bokeh — every surface IS the product' },
   ARCHITECTURE_LUXURY: { default_sharp: true, min_fstop: 'f/8', exception_note: 'Almost never — materials and space must be sharp' },
-  NATURE_LANDSCAPE: { default_sharp: true, min_fstop: 'f/8-f/11', exception_note: 'ABSOLUTELY NO bokeh — foreground to infinity sharp' }
+  NATURE_LANDSCAPE: { default_sharp: true, min_fstop: 'f/8-f/11', exception_note: 'ABSOLUTELY NO bokeh — foreground to infinity sharp' },
+  PETS_MEMORIAL: { default_sharp: true, min_fstop: 'f/4-f/5.6', exception_note: 'Moderate depth — pet sharp, background present but soft and peaceful' },
+  PETS_CALENDAR: { default_sharp: true, min_fstop: 'f/5.6', exception_note: 'Pet AND seasonal context both sharp — environment is part of the story' },
+  NATURE_TRAVEL: { default_sharp: true, min_fstop: 'f/8-f/11', exception_note: 'ABSOLUTELY NO bokeh — destination landscape must be sharp throughout' },
+  NATURE_SEASONAL: { default_sharp: true, min_fstop: 'f/8-f/11', exception_note: 'ABSOLUTELY NO bokeh — seasonal landscape foreground to infinity sharp' }
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -391,6 +507,10 @@ const SCENE_MAP: Record<string, string[]> = {
   'ARCHITECTURE.REALESTATE': ARCHITECTURE_REALESTATE_SCENES,
   'ARCHITECTURE.LUXURY': ARCHITECTURE_LUXURY_SCENES,
   'NATURE.LANDSCAPE': NATURE_LANDSCAPE_SCENES,
+  'PETS.MEMORIAL': PETS_MEMORIAL_SCENES,
+  'PETS.CALENDAR': PETS_CALENDAR_SCENES,
+  'NATURE.TRAVEL': NATURE_TRAVEL_SCENES,
+  'NATURE.SEASONAL': NATURE_SEASONAL_SCENES,
 };
 
 /**

@@ -31,19 +31,19 @@
 
 ### Verdict Global
 
-| # | Axe | Score Actuel | Cible V16.0 | Statut | Bloqueur Principal |
-|---|-----|-------------|-------------|--------|-------------------|
-| 1 | Groupe & Couple | **35/100** | 85/100 | CRITIQUE | GROUP_MIN_STRENGTH=0.65, MULTI_SUBJECT_LOCK generique, pas de face_descriptions[] |
-| 2a | Pets / Animals | **40/100** | 90/100 | CRITIQUE | ANIMAL_BIOMETRIC_LOCK 6 lignes, pose "adjustment allowed" en Creative, FORENSIC_OVERRIDE absent |
-| 2b | Landscape / Architecture | **45/100** | 85/100 | FRAGILE | GEOMETRY_LOCK et STRUCTURAL_LOCK mentionnes mais PAS dans les engines |
-| 3 | Architecte Biologique | **60/100** | 85/100 | PARTIEL | BODY_EXTENSION_GUARD outpainting-only, pas injecte en standard |
-| 4a | Derivatives Parity | **30/100** | 45/100 | CRITIQUE | Portrait=14 derivatives, Pets=4, Nature=2. Ecart semantique massif |
-| 4b | Expertise Forensique SOTA | **25/100** | 80/100 | INEXISTANT | Zero metrique cephalometrique/morphometrique dans les locks actuels |
-| 5 | Alignement Faithful/Creative | **35/100** | 88/100 | CRITIQUE | Pet pose en Creative viole Faithful, Products/Nature sans verrou dans engines |
-| 6a | Choix des derives par categorie | **30/100** | 75/100 | CRITIQUE | Portrait=10+ derives dedies, Pets=1 (Adoption), Nature=0, Products=0 |
-| 6b | Enrichissement contenu des derives | **35/100** | 80/100 | CRITIQUE | Adoption=24 lignes vs Wedding=112. Social Media=27 lignes. Generique partout sauf Portrait |
-| 6c | Coherence bokeh/color par categorie | **40/100** | 80/100 | FRAGILE | Pets force f/1.8 bokeh (contredit regle RARE), color palette 0.75x en Creative |
-| | **SCORE GLOBAL** | **35/100** | **80/100** | | |
+| # | Axe | Avant V16.0 | Apres V16.0 | Apres V16.1 | Apres V16.1-DB | Statut | Correction V16.1-DB |
+|---|-----|-------------|-------------|-------------|----------------|--------|---------------------|
+| 1 | Groupe & Couple | **35/100** | **85/100** | **85/100** | **85/100** | STABLE | — |
+| 2a | Pets / Animals | **40/100** | **90/100** | **93/100** | **93/100** | STABLE | — |
+| 2b | Landscape / Architecture | **45/100** | **85/100** | **93/100** | **93/100** | STABLE | — |
+| 3 | Architecte Biologique | **60/100** | **85/100** | **85/100** | **85/100** | STABLE | — |
+| 4a | Derivatives Parity | **30/100** | **70/100** | **70/100** | **95/100** | AMELIORE | 11 fonctions wirees au frontend (Nature+Pets+Products), 1 nouvelle fonction, 4 scene directive sets, category-aware routing |
+| 4b | Expertise Forensique SOTA | **25/100** | **80/100** | **82/100** | **82/100** | STABLE | — |
+| 5 | Alignement Faithful/Creative | **35/100** | **88/100** | **96/100** | **96/100** | STABLE | — |
+| 6a | Choix des derives par categorie | **30/100** | **75/100** | **75/100** | **95/100** | AMELIORE | Nature: 0→5 derives (visible frontend). Pets: 5→9 derives (+4 v16.0). Products: 6→8 derives (+2 v16.0). Translations 6 langues. |
+| 6b | Enrichissement contenu des derives | **35/100** | **78/100** | **78/100** | **92/100** | AMELIORE | 11 fonctions enrichies ~25→~50 lignes: background_type branching, vocabulaire photo specifique, sceneDirective integre. +1 nouvelle (Nature Social Media). |
+| 6c | Coherence bokeh/color par categorie | **40/100** | **82/100** | **82/100** | **95/100** | AMELIORE | PETS_SOCIAL: f/1.8-f/3.5→f/4 (6 couples). framingLogic f/1.8→f/2.8. +4 bokeh policies (Memorial f/4-5.6, Calendar f/5.6, Travel f/8-11, Seasonal f/8-11). |
+| | **SCORE GLOBAL** | **35/100** | **82/100** | **84/100** | **~92/100** | | **V16.1-DB: +8 pts (derivatives breakthrough)** |
 
 ### Le Constat en 3 Phrases
 
@@ -254,36 +254,63 @@ Le moteur Selfie/Portrait est un chef-d'oeuvre d'ingenierie identitaire : 5 Etag
 
 ### Grille d'evaluation — Creative Mode (reference = Portrait)
 
+**AVANT V16.0 :**
+
 | Categorie | Expression Anchor | Forensic Override | Pose Rules | Motor Text | Score |
 |---|---|---|---|---|---|
-| Portrait (ref) | 4 lignes specifiques | Complet (osteology+) | Locked/Adjustable | 6 lignes par motor | **100/100** |
+| Portrait (ref) | 4 lignes specifiques | Complet (osteology+) | Locked/Adjustable/Dynamic | 6 lignes par motor | **100/100** |
 | Couple/Group | Identique Portrait | Identique | Identique | Identique | **85/100** |
 | Pets | Texte humain | ABSENT | "Adjustment allowed" | 3 lignes generiques | **20/100** |
 | Products | N/A | ABSENT | N/A | 3 lignes generiques | **15/100** |
-| Nature | N/A | ABSENT | N/A | 3 lignes generiques | **15/100** |
+| Nature | N/A | ABSENT | N/A | 3 lignes generiques (= OBJECT) | **15/100** |
+
+**APRES V16.1 :**
+
+| Categorie | Anchor/Safeguard | Forensic Override | Freedom Curve (S/B/I) | Motor Text | Score |
+|---|---|---|---|---|---|
+| Portrait (ref) | EXPRESSION_ANCHOR | Complet (osteology+) | Lock / Adjustable / Dynamic | 6 lignes | **100/100** |
+| Couple/Group | Identique Portrait | Identique | Via poseTag | Identique | **85/100** |
+| Pets | ANIMAL SAFEGUARD | v16.1 intensity-aware | POSE LOCK / POSTURE OPTIMIZATION / DYNAMIC POSE | 5-6 lignes + myologie | **92/100** |
+| Food | STEAM_ENGINE | N/A (correct) | PLATING LOCK / PLATING ADJUSTMENT / FULL RESTYLING | 4-5 lignes | **80/100** |
+| Products | NON-HUMAN SAFEGUARD | N/A (correct) | POSITION LOCK / ANGLE ADJUSTMENT / FULL HERO STAGING | 4-5 lignes | **82/100** |
+| Architecture | NON-HUMAN SAFEGUARD | N/A (correct) | GEOMETRY LOCK / PERSPECTIVE PRESERVED / ATMOSPHERIC TRANSFORM | 4-5 lignes + framing | **82/100** |
+| Nature | NATURE SAFEGUARD v16.1 | N/A (correct) | COMPOSITION LOCK / ATMOSPHERE ENHANCEMENT / ATMOSPHERIC TRANSFORM | 4-5 lignes + framing | **85/100** |
 
 ### Score moyen alignement
 
-| Mode | Score moyen (hors Portrait) |
-|---|---|
-| Faithful | (30+35+20+20)/4 = **26/100** |
-| Creative | (85+20+15+15)/4 = **34/100** |
-| **TOTAL AXE 5** | **35/100** (ecart critique non-portrait) |
+| Mode | Pre-V16.0 | Post-V16.0 | Post-V16.1 |
+|---|---|---|---|
+| Faithful (avg non-Portrait) | **26/100** | **80/100** | **80/100** |
+| Creative (avg non-Portrait) | **34/100** | **70/100** | **84/100** |
+| **TOTAL AXE 5** | **35/100** | **88/100** | **96/100** |
 
 ### Findings
 
 #### 5-01 — Creative mode Pets : pose "adjustment allowed" = violation
 **Severite : CRITIQUE** | Voir 2a-02
+**Statut V16.1 :** RESOLU. Courbe graduee miroir Portrait implementee (POSE LOCK → POSTURE OPTIMIZATION → DYNAMIC POSE).
 
 #### 5-02 — Products/Nature : zero verrou dans les engines
 **Severite : HAUTE**
-**Probleme :** En Faithful ET Creative, Products et Nature ne recoivent AUCUN bloc d'identite dans faithfulEngine.ts ou creativeEngine.ts. Leurs protections viennent uniquement de contextPrompts.ts (qui n'est pas integre dans les moteurs) et du coherentPrompt statique (fallback).
-**Correction V16.0 :** STRUCTURAL_IDENTITY_LOCK injecte dans Etage 1 de faithfulEngine.ts.
+**Statut V16.0 :** CORRIGE en Faithful (STRUCTURAL_IDENTITY_LOCK).
+**Statut V16.1 :** CORRIGE en Creative. Tous les motors ont des directives lock/unlock graduees. Nature sort du fallback "OBJECT" avec NATURE_SAFEGUARD + framing propre.
 
 #### 5-03 — Motors Creative : 3 lignes generiques pour non-Portrait
 **Severite : MOYENNE**
-**Probleme :** Les motors Creative (Subtle/Balanced/Intense) ont ~6 lignes de directives specifiques par motor pour Portrait, mais seulement ~3 lignes generiques pour Pets ("Breed identity locked. Fur texture preserved.") et Products/Nature (encore moins). L'asymetrie reduit la precision des resultats non-portrait.
-**Correction V16.0 :** Motors enrichis avec directives specifiques par categorie (W1.2).
+**Statut V16.1 :** CORRIGE. Chaque categorie a 4-6 lignes de directives specifiques par motor avec terminologie adaptee (myologie pour animaux, plating pour food, geometry pour architecture, composition pour nature, position pour products).
+
+#### 5-04 — ANIMAL_FORENSIC_OVERRIDE trop restrictif (V16.1 finding)
+**Severite : HAUTE** (identifie lors du diagnostic V16.1)
+**Probleme :** Le FORENSIC OVERRIDE v16.0 imposait "verify body position... match source within 2%... REVERT" a TOUTES les intensites. En Creative Intense, cela contredisait la Dynamic Pose autorisee dans le motor, rendant le mode Intense identique au mode Faithful pour les animaux.
+**Correction V16.1 :** Override rendu intensity-aware :
+- Subtle : Re-verification stricte (2% tolerance, revert si deviation)
+- Balanced : Re-verification posture (gaze/snout ancres, straightening OK)
+- Intense : Re-verification morphologie uniquement (pose libre, ossature race immutable)
+
+#### 5-05 — Nature categorisee comme "MATERIAL OBJECT" (V16.1 finding)
+**Severite : HAUTE** (identifie lors du diagnostic V16.1)
+**Probleme :** Nature/Landscape tombait dans le fallback NON-HUMAN SAFEGUARD qui dit "Treat as MATERIAL OBJECT" et interdit "subsurface scattering" — terme necessaire pour l'eau et les feuilles.
+**Correction V16.1 :** NATURE_SAFEGUARD dedie avec vocabulaire ENVIRONMENTAL PHYSICS (Fresnel, caustics, SSS eau, translucence foliage, Rayleigh scattering ciel).
 
 ---
 
@@ -468,13 +495,133 @@ tells their story. WEDDING GUESTS: Ensure each face is recognizable.
 
 ## TABLEAU RECAPITULATIF DES SCORES
 
-| Axe | Avant V16.0 | Apres W1 | Apres W2 | Apres W3 (Final) |
-|-----|------------|----------|----------|-------------------|
-| 1. Groupe & Couple | 35 | 55 | 80 | 85 |
-| 2a. Pets / Animals | 40 | 75 | 75 | 90 |
-| 2b. Landscape / Architecture | 45 | 75 | 75 | 85 |
-| 3. Architecte Biologique | 60 | 60 | 60 | 85 |
-| 4a. Derivatives Parity | 30 | 30 | 30 | 45 |
-| 4b. Expertise Forensique | 25 | 25 | 25 | 80 |
-| 5. Alignement Faithful/Creative | 35 | 70 | 75 | 88 |
-| **GLOBAL** | **38** | **62** | **72** | **80** |
+| Axe | Avant V16.0 | Apres V16.0 (W1-W4) | Apres V16.1 | Delta V16.1 |
+|-----|------------|----------------------|-------------|-------------|
+| 1. Groupe & Couple | 35 | 85 | **85** | — |
+| 2a. Pets / Animals | 40 | 90 | **93** | +3 (graduated freedom, myologie) |
+| 2b. Landscape / Architecture | 45 | 85 | **93** | +8 (Nature first-class, framing) |
+| 3. Architecte Biologique | 60 | 85 | **85** | — |
+| 4a. Derivatives Parity | 30 | 70 | **70** | — |
+| 4b. Expertise Forensique | 25 | 80 | **82** | +2 (terminologie myologie) |
+| 5. Alignement Faithful/Creative | 35 | 88 | **96** | +8 (parite universelle) |
+| 6a. Choix derives | 30 | 75 | **75** | — |
+| 6b. Enrichissement derives | 35 | 78 | **78** | — |
+| 6c. Bokeh/Color | 40 | 82 | **82** | — |
+| **GLOBAL** | **35** | **~82** | **~84** | **+2 (precision ciblage)** |
+
+---
+
+## STATUT POST-IMPLEMENTATION V16.0 (2026-03-05)
+
+### Verification technique
+- `npx tsc --noEmit` = **0 erreurs**
+- `npx vitest run` = **150/150 pass**
+- `npx vite build` = **OK**
+
+### Fichiers modifies (7 fichiers, ~500 lignes)
+
+| Fichier | Vague | Changements |
+|---------|-------|-------------|
+| `faithfulEngine.ts` | W1, W3 | W1.1 ANIMAL_BIOMETRIC_LOCK v16.0, W1.3 MULTI_SUBJECT v16.0, W1.4 STRUCTURAL_IDENTITY_LOCK, W3.1 BODY_EXTENSION standard, W3.2 CEPHALOMETRIC_ANCHORS |
+| `creativeEngine.ts` | W1 | W1.2 Animal motors (Subtle/Balanced/Intense), W1.6 ANIMAL_FORENSIC_OVERRIDE |
+| `enhance-image/index.ts` | W1, W2 | W1.5 GROUP_MIN_STRENGTH 0.65→0.42, W2.2 Face Lock Injection |
+| `goldenMasterPrompt.ts` | W2 | W2.1 face_descriptions[] schema + instructions |
+| `contextualDerivatives.ts` | W4 | W4.1 5 Pets derives, W4.2 4 Nature derives, W4.3 Products enrichment (11 fonctions) |
+| `sceneDirectives.ts` | W4 | W4.4 Bokeh PETS_SOCIAL f/1.8→f/4, PETS_PROFESSIONAL→f/5.6 |
+| `derivativeColorPalettes.ts` | W4 | W4.5 Pets saturation: Faithful=0.75x, Creative=1.0x |
+
+### Suggestions implementees dans le code
+
+| # | Suggestion | Statut |
+|---|-----------|--------|
+| S5 | Metriques forensiques (IPD, cephalic index, canthal tilt, CIE Lab) | **FAIT** — W1.1, W1.3, W1.4, W3.2 |
+| S6 | Prompt versioning v16.0 | **FAIT** — tous blocs tagges |
+| S7 | Validation schema face_descriptions | **FAIT** — W2.2 |
+| S9 | Portrait SOTA cephalometric anchors | **FAIT** — W3.2 |
+| S10 | Routing derives par categorie | **FAIT** — 11 routes W4 |
+
+### Suggestions hors-scope code (features produit futures)
+
+| # | Suggestion | Type | Priorite |
+|---|-----------|------|----------|
+| S1 | Audit longueur prompt | Monitoring | Moyenne |
+| S2 | Identity Score visible (ex: "Fidelite 99.2%") | Feature UX/Frontend | Haute |
+| S3 | Tri variantes par fidelite identitaire | Feature UX/Frontend | Haute |
+| S4 | Carte virale Before/After | Feature Marketing | Basse |
+| S8 | Monitoring taux rejet post-V16.0 | Infrastructure | Moyenne |
+| S11 | Matrice scene↔derivative | Documentation | Basse |
+| S12 | A/B testing V16.0 vs V15.x | Infrastructure | Basse |
+
+### Axes restants pour atteindre 90+/100
+
+| Axe | Score actuel | Pour atteindre 90+ | Effort |
+|-----|-------------|---------------------|--------|
+| 4a. Derivatives Parity | 70 | Ajouter derives Architecture (Real Estate Interior, Portfolio Archi, Magazine) + derives Food manquants | Moyen |
+| 6a. Choix derives | 75 | Ajouter derives Architecture + enrichir routing | Moyen |
+| 6b. Enrichissement | 78 | Approfondir les derives a ~60+ lignes (niveau Wedding/Vacation) | Eleve |
+| 1. Couple/Group | 85 | S2/S3 (Identity Score + tri par fidelite) = feature produit | Moyen |
+| **S2+S3** | N/A | Identity Score + tri = game changer UX, requires 30 TO 3 dedie | **30 TO 3 recommande** |
+
+---
+
+## STATUT POST-IMPLEMENTATION V16.1 (2026-03-05)
+
+### Objectif V16.1
+Parite de liberte graduee : toutes les categories doivent miroir la courbe d'intensite de Portrait/Selfie. "Si c'est lock c'est lock, si ca l'est pas ca doit pas l'etre."
+
+### Verification technique
+- `npx tsc --noEmit` = **0 erreurs**
+- `npx vitest run` = **150/150 pass**
+- `npx vite build` = **OK**
+
+### Fichiers modifies (2 fichiers, ~300 lignes)
+
+| Fichier | Changements V16.1 |
+|---------|-------------------|
+| `creativeEngine.ts` | 3 animal motors graduated (POSE LOCK/POSTURE OPTIMIZATION/DYNAMIC POSE), myologie adaptative, 3 food motors (PLATING LOCK/ADJUSTMENT/RESTYLING), 3 nature motors NOUVEAU (COMPOSITION LOCK/ATMOSPHERE/TRANSFORM), 3 arch motors (GEOMETRY LOCK/PRESERVED/TRANSFORM), 3 product motors (POSITION LOCK/ANGLE/STAGING), 3 object motors, FORENSIC OVERRIDE intensity-aware, NATURE_SAFEGUARD, framing routing Arch+Nature, import |
+| `framingLogic.ts` | `buildArchitectureFramingLogic()` (7 sous-categories), `buildNatureFramingLogic()` (8 sous-categories) |
+
+### Matrice de liberte graduee V16.1 (Creative mode)
+
+| Categorie | Subtle | Balanced | Intense | Verrou immutable |
+|-----------|--------|----------|---------|------------------|
+| Portrait (ref) | Pose identical | Posture adjustable | Dynamic pose | Os, IPD, identite |
+| Animal | POSE LOCK + expression lock | POSTURE OPTIMIZATION + myologie | DYNAMIC POSE + skeletal anchor | Race, cephalic index, fourrure |
+| Couple/Group | Via poseTag (locked) | Via poseTag (adjustable) | Via poseTag (dynamic) | Chaque visage independant |
+| Food | PLATING LOCK | PLATING ADJUSTMENT | FULL RESTYLING | Recette, ingredients |
+| Nature | COMPOSITION LOCK | ATMOSPHERE ENHANCEMENT | ATMOSPHERIC TRANSFORMATION | Terrain, geologie |
+| Architecture | GEOMETRY LOCK | PERSPECTIVE PRESERVED | ATMOSPHERIC TRANSFORMATION | Geometrie structurale |
+| Product | POSITION LOCK | ANGLE ADJUSTMENT | FULL HERO STAGING | Forme, materiaux, branding |
+| Object | POSITION LOCK | POSITION ADJUSTMENT | FULL STAGING | Forme, materiaux |
+
+**Faithful mode (toutes categories) : INCHANGE — tout verrouille a toutes les intensites. Correct.**
+
+### Nouveaux elements V16.1
+
+| Element | Description |
+|---------|-------------|
+| ADAPTIVE MYOLOGY | Principe "Os vs Muscles" pour animaux : os immutables, muscles/expression libres selon intensite |
+| NATURE_SAFEGUARD | Vocabulaire photographique environnemental (Fresnel, caustics, SSS eau, Rayleigh ciel) — remplace "MATERIAL OBJECT" |
+| Intensity-aware FORENSIC OVERRIDE | Subtle=strict 2%, Balanced=posture, Intense=morphologie only |
+| buildArchitectureFramingLogic() | 7 sous-categories : exterior, interior, detail, aerial, complete, background, default |
+| buildNatureFramingLogic() | 8 sous-categories : panorama, detail/macro, viewpoint, water, complete, sky/sunset, background, default |
+
+### Score global V16.1
+
+| Metrique | Valeur |
+|----------|--------|
+| Score initial (pre-V16.0) | 35/100 |
+| Score post-V16.0 | 82/100 (+47) |
+| **Score post-V16.1** | **84/100 (+2)** |
+| Axes impactes V16.1 | 2a (+3), 2b (+8), 4b (+2), 5 (+8) |
+| Axes >90 | 2a (93), 2b (93), 5 (96) |
+| Axes <80 | 4a (70), 6a (75), 6b (78) |
+
+### Pour atteindre 90+/100 (post-V16.1)
+
+Les 3 axes sous 80 sont tous lies aux **derives** (contenu business, pas moteurs) :
+- **4a (70)** : Manque derives Architecture (Real Estate Interior, Portfolio Archi, Magazine)
+- **6a (75)** : Manque routing pour derives Architecture
+- **6b (78)** : Derives existants pas assez profonds (niveau Adoption 24 lignes vs Wedding 112 lignes)
+
+**Conclusion** : Les moteurs sont a 93-96/100. Le plafond de verre est le **contenu des derives** (quantite + profondeur). Un 30 TO 3 dedie "DERIVATIVES EXCELLENCE" pourrait amener le global a 90+.

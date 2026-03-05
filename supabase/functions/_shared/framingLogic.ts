@@ -36,7 +36,7 @@ export function buildPortraitFramingLogic(
   if (sub.includes('visage') || sub.includes('face')) {
     framing += `- EXTREME CLOSE-UP PORTRAIT (85mm lens equivalent)
 - Focus on eyes, skin texture, and facial details
-- Apply BOKEH depth of field (f/1.8 aperture simulation) to blur background naturally
+- Apply BOKEH depth of field (f/2.8 aperture simulation) to blur background naturally
 - Fix lens distortion: Flatter facial features, correct "big nose" effect from phone selfies
 - Professional portrait focal length rendering (avoid wide-angle distortion)
 - FOCAL CONSISTENCY: Maintain original lens compression. Do NOT zoom or scale the face beyond its natural biacromial ratio.`;
@@ -891,6 +891,169 @@ export function buildProductFramingLogic(
 - Professional commercial photography
 - Studio quality presentation
 - All edges and text sharp`;
+  }
+
+  return framing;
+}
+
+/**
+ * 🏛️ ARCHITECTURE FRAMING LOGIC (Architectural Camera) - v16.1
+ * Handles Focus/subCategory for Architecture/Real Estate/Interior category
+ */
+export function buildArchitectureFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  const sub = (subCategory || '').toLowerCase();
+
+  let framing = '🏛️ ARCHITECTURE FRAMING (Architectural Camera):\n';
+
+  // EXTÉRIEUR / EXTERIOR / FAÇADE
+  if (sub.includes('extérieur') || sub.includes('exterior') || sub.includes('façade') || sub.includes('facade')) {
+    framing += `- EXTERIOR ARCHITECTURE SHOT: Full building facade
+- FRAMING: Wide angle (16-24mm equivalent), vertical lines corrected
+- COMPOSITION: Full facade visible, sky included, ground anchoring
+- Perspective: Tilt-shift correction for vertical convergence
+- f/8-f/11 deep focus: sharp from foreground to building
+- Include surrounding context (street, landscaping) for scale`;
+  }
+
+  // INTÉRIEUR / INTERIOR
+  else if (sub.includes('intérieur') || sub.includes('interior') || sub.includes('pièce') || sub.includes('room')) {
+    framing += `- INTERIOR ARCHITECTURE SHOT: Room visibility
+- FRAMING: Wide angle (16-24mm equivalent), minimal distortion
+- COMPOSITION: Three walls visible for spatial context
+- Vertical lines straight, horizontal lines level
+- f/8 deep focus: sharp throughout room
+- Natural + artificial light balance`;
+  }
+
+  // DÉTAIL / DETAIL
+  else if (sub.includes('détail') || sub.includes('detail') || sub.includes('texture')) {
+    framing += `- ARCHITECTURAL DETAIL SHOT: Material and craftsmanship
+- FRAMING: Close-up on specific architectural element
+- Focus on: material texture, joinery, finish quality
+- f/5.6 for detail isolation with context`;
+  }
+
+  // VUE AÉRIENNE / AERIAL
+  else if (sub.includes('aérien') || sub.includes('aerial') || sub.includes('drone')) {
+    framing += `- AERIAL ARCHITECTURE SHOT: Elevated perspective
+- FRAMING: Elevated perspective showing roof, layout, surroundings
+- COMPOSITION: Building in context of environment
+- f/8 deep focus for full scene sharpness`;
+  }
+
+  // IMAGE COMPLÈTE / COMPLETE
+  else if (sub.includes('complète') || sub.includes('complete') || sub.includes('image') || sub.includes('full')) {
+    framing += `- COMPLETE ARCHITECTURAL VIEW: Full structure in context
+- FRAMING: Medium-wide angle showing complete structure
+- COMPOSITION: Building with environment, sky, ground
+${renderMode === 'faithful' ? '- FAITHFUL: Preserve exact perspective and geometry' : '- CREATIVE: May enhance atmosphere and lighting for editorial quality'}
+- f/8-f/11 deep focus throughout`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- BACKGROUND/SKY REPLACEMENT (Architecture)
+- Subject: MASK and PROTECT building structure exactly
+- Background/Sky: Replace for better atmosphere
+- Ensure lighting coherence with building surfaces`;
+  }
+
+  // DEFAULT
+  else {
+    framing += `- DEFAULT ARCHITECTURE SHOT: Full structure visibility
+- Professional architectural photography framing
+- Vertical lines corrected, f/8 deep focus
+- Clean, precise, geometric presentation`;
+  }
+
+  return framing;
+}
+
+/**
+ * 🏞️ NATURE FRAMING LOGIC (Landscape Camera) - v16.1
+ * Handles Focus/subCategory for Nature/Landscape/Scenery category
+ */
+export function buildNatureFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  const sub = (subCategory || '').toLowerCase();
+
+  let framing = '🏞️ NATURE FRAMING (Landscape Camera):\n';
+
+  // PANORAMA / WIDE
+  if (sub.includes('panorama') || sub.includes('wide') || sub.includes('large')) {
+    framing += `- PANORAMIC LANDSCAPE: Ultra-wide composition
+- FRAMING: Ultra-wide (14-24mm equivalent), horizon level
+- COMPOSITION: Rule of thirds, foreground interest, leading lines to depth
+- f/11 hyperfocal: sharp from foreground to infinity
+- Horizon on upper or lower third (never centered)`;
+  }
+
+  // DÉTAIL / DETAIL / MACRO
+  else if (sub.includes('détail') || sub.includes('detail') || sub.includes('macro') || sub.includes('fleur') || sub.includes('flower')) {
+    framing += `- NATURE DETAIL/MACRO: Close-up on natural element
+- FRAMING: Close-up or macro on specific subject (flower, leaf, insect, rock)
+- Focus on: texture, pattern, color, natural beauty
+- f/4-f/5.6 for subject isolation with environmental context
+- Sharp subject, softened background`;
+  }
+
+  // POINT DE VUE / VIEWPOINT
+  else if (sub.includes('point de vue') || sub.includes('viewpoint') || sub.includes('overlook') || sub.includes('sommet') || sub.includes('summit')) {
+    framing += `- VIEWPOINT/OVERLOOK: Elevated perspective
+- FRAMING: Wide angle from elevated position
+- COMPOSITION: Vast landscape below, depth layers visible
+- Foreground element (rocks, railing) for scale and depth
+- f/8-f/11 deep focus to infinity`;
+  }
+
+  // EAU / WATER
+  else if (sub.includes('eau') || sub.includes('water') || sub.includes('mer') || sub.includes('sea') || sub.includes('lac') || sub.includes('lake') || sub.includes('rivière') || sub.includes('river')) {
+    framing += `- WATER LANDSCAPE: Aquatic scene
+- FRAMING: Horizon level, water and sky balanced
+- COMPOSITION: Reflection quality, water surface character
+- Water texture preserved (choppy, calm, flowing)
+- f/8-f/11 deep focus, natural water motion`;
+  }
+
+  // IMAGE COMPLÈTE / COMPLETE / FULL
+  else if (sub.includes('complète') || sub.includes('complete') || sub.includes('image') || sub.includes('full')) {
+    framing += `- COMPLETE LANDSCAPE: Full scene composition
+- FRAMING: Standard landscape (24-35mm equivalent)
+- COMPOSITION: Foreground, middle ground, background layers visible
+${renderMode === 'faithful' ? '- FAITHFUL: Preserve exact scene composition and atmosphere' : '- CREATIVE: May enhance atmosphere, lighting, and mood for editorial quality'}
+- f/8-f/11 deep focus throughout scene`;
+  }
+
+  // CIEL / SKY / SUNSET / SUNRISE
+  else if (sub.includes('ciel') || sub.includes('sky') || sub.includes('coucher') || sub.includes('sunset') || sub.includes('lever') || sub.includes('sunrise')) {
+    framing += `- SKY/SUNSET LANDSCAPE: Atmospheric sky focus
+- FRAMING: Sky occupies upper 2/3 of frame
+- COMPOSITION: Dramatic sky with landscape silhouette
+- Cloud detail and color gradients preserved
+- f/8 for sky-to-horizon sharpness`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- SKY REPLACEMENT (Nature)
+- Scene: MASK and PROTECT landscape elements
+- Sky: Replace for better atmosphere
+- Ensure lighting coherence with terrain`;
+  }
+
+  // DEFAULT
+  else {
+    framing += `- DEFAULT LANDSCAPE SHOT: Full scene visibility
+- Professional landscape photography framing
+- Rule of thirds, horizon level, f/8-f/11 deep focus
+- Foreground to infinity sharpness`;
   }
 
   return framing;

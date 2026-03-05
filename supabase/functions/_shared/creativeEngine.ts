@@ -2,7 +2,7 @@
 
 import { getModulatedCreativeScope, buildCreativeScopeDirective, CONVERGENCE_NEGATIVES } from './sharedDirectives.ts';
 import { getThermalProfile, calculateDynamicBlurBoost, getSmartLightingCorrection, calculateQuantumFusion, getDerivativeZonePriority } from './signatureBlend.ts';
-import { buildPortraitFramingLogic, buildCoupleGroupFramingLogic, buildFashionFramingLogic, buildPetFramingLogic, buildFoodFramingLogic, buildProductFramingLogic } from './framingLogic.ts';
+import { buildPortraitFramingLogic, buildCoupleGroupFramingLogic, buildFashionFramingLogic, buildPetFramingLogic, buildFoodFramingLogic, buildProductFramingLogic, buildArchitectureFramingLogic, buildNatureFramingLogic } from './framingLogic.ts';
 import { getCreativeZoneDirective, getCreativeLightingDirective, type ScopeLocks, type GeminiLightingCondition } from './creativeZoneSystem.ts';
 import { buildColorPaletteDirective, getDerivativeColorPalette, normalizeSkinToneBucket } from './derivativeColorPalettes.ts';
 import { STEAM_ENGINE_FOOD } from './universalMatrix.ts';
@@ -59,6 +59,7 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   // v10.13: Non-living category detection for volumetric lighting
   const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
   const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isNatureCategory = catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('paysage');
   const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
@@ -88,33 +89,43 @@ Background enhanced. Outfit unchanged. Pose identical.
 Micro-contrast preserved. Film-like tonal response. Better version, same moment.
 ${EXPRESSION_ANCHOR_SUBTLE}
 ` : isAnimalCategory ? `
-SUBTLE ANIMAL (v16.0): Natural enhancement. Documentary precision.
+SUBTLE ANIMAL (v16.1): Natural enhancement. Documentary precision.
 ${warmthTag} ${sharpTag}
 Breed identity locked. Cephalic index preserved. Fur texture preserved with individual strand detail.
 Eyes: tapetum lucidum reflection preserved. Wet nose specularity enhanced.
-Pose IDENTICAL to source. Body position, head angle, paw placement — IMMUTABLE.
+POSE LOCK: Body position, head angle, paw placement, tail position — IDENTICAL to source. Zero repositioning.
+EXPRESSION LOCK: Maintain exact original expression. No mouth opening, no ear repositioning.
 Background enhanced. Same moment, better quality.
 ` : isFoodCategory ? `
-SUBTLE FOOD: Appetizing enhancement.
+SUBTLE FOOD (v16.1): Appetizing enhancement.
 ${warmthTag} ${sharpTag}
+PLATING LOCK: Dish arrangement, garnish placement, sauce position — IDENTICAL to source. Enhance quality, not composition.
 Soft directional light reveals texture depth.
 Steam and moisture enhanced. Colors appetizing.
 Gentle shadows define form. Fresh, inviting quality.
-` : isArchCategory ? `
-SUBTLE ARCHITECTURE: Space enhancement.
+` : isNatureCategory ? `
+SUBTLE NATURE (v16.1): Landscape enhancement.
 ${warmthTag} ${sharpTag}
-Soft light sculpts surfaces gently.
-Architectural lines crisp. Material textures defined.
+COMPOSITION LOCK: Horizon line, foreground/background layering, subject placement — IDENTICAL to source.
+Natural light enhanced. Color fidelity preserved. Texture detail sharpened (foliage, water, rock).
+Atmospheric haze preserved. f/8-f/11 deep focus. Same scene, better quality.
+` : isArchCategory ? `
+SUBTLE ARCHITECTURE (v16.1): Space enhancement.
+${warmthTag} ${sharpTag}
+GEOMETRY LOCK: Perspective lines, vanishing points, structural proportions — IDENTICAL to source.
+Soft light sculpts surfaces gently. Architectural lines crisp. Material textures defined.
 Gentle shadows add depth. Inviting atmosphere.
 ` : isProductCategory ? `
-SUBTLE PRODUCT: Commercial polish.
+SUBTLE PRODUCT (v16.1): Commercial polish.
 ${warmthTag} ${sharpTag}
+POSITION LOCK: Product angle, orientation, label visibility — IDENTICAL to source.
 Soft light wraps edges gently. Subtle shadows define form.
 Material surfaces enhanced. Shape respected, light sculpts volume.
 Clean, professional presentation.
 ` : `
-SUBTLE OBJECT: Quality enhancement.
+SUBTLE OBJECT (v16.1): Quality enhancement.
 ${warmthTag} ${sharpTag}
+POSITION LOCK: Subject angle, orientation, composition — IDENTICAL to source.
 Soft directional light adds gentle depth.
 Shape respected, light sculpts volume.
 Professional quality boost.
@@ -175,6 +186,7 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   // v10.13: Non-living category detection for volumetric lighting
   const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
   const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isNatureCategory = catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('paysage');
   const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
@@ -208,35 +220,42 @@ Natural ambient occlusion. Subsurface light scatter in skin.
 Clutter removed. Micro-contrast depth. Professional polish.
 ${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
-BALANCED ANIMAL (v16.0): Editorial pet photography.
+BALANCED ANIMAL (v16.1): Editorial pet photography.
 ${warmthTag} ${lightTag}
-Breed identity locked. Pose locked to source orientation.
-Fur layers detailed with directional accuracy. Eyes bright with natural tapetum glow.
-Scene upgrade allowed (lighting, background). Animal position IMMUTABLE.
-f/4 depth: subject sharp, background softened. No anthropomorphization.
+Breed identity locked. Fur layers detailed with directional accuracy. Eyes bright with natural tapetum glow.
+POSTURE OPTIMIZATION: Authorize slight body straightening for editorial quality (e.g., more upright posture, slight head tilt adjustment). Gaze direction and snout orientation remain ANCHORED to source. Paw placement may shift minimally for better composition.
+ADAPTIVE MYOLOGY: Authorize facial muscle movement (opening mouth, perking ears, tongue out) ONLY IF underlying skull structure remains immutable. Bones locked, muscles flexible.
+Scene upgrade allowed (lighting, background). f/4 depth: subject sharp, background softened. No anthropomorphization.
 ` : isFoodCategory ? `
-BALANCED FOOD: Commercial appetizing.
+BALANCED FOOD (v16.1): Commercial appetizing.
 ${warmthTag} ${lightTag}
+PLATING ADJUSTMENT: Minor restyling of garnish placement and sauce drizzle for editorial appeal. Core dish composition preserved. Ingredient identity unchanged.
 Directional key light sculpts dish volume. Defined shadows create depth.
 Steam rises naturally. Textures crisp and inviting.
 Colors rich and appetizing. Magazine food photography quality.
+` : isNatureCategory ? `
+BALANCED NATURE (v16.1): Editorial landscape.
+${warmthTag} ${lightTag}
+ATMOSPHERE ENHANCEMENT: Golden hour warmth, enhanced cloud drama, optimized haze. Core composition (horizon, foreground elements, subject placement) preserved. Light direction may shift for editorial quality.
+Color grading allowed for magazine appeal. Texture detail enhanced.
+f/8-f/11 deep focus. Travel magazine quality.
 ` : isArchCategory ? `
-BALANCED ARCHITECTURE: Editorial space.
+BALANCED ARCHITECTURE (v16.1): Editorial space.
 ${warmthTag} ${lightTag}
+PERSPECTIVE PRESERVED: Structural geometry and proportions locked. Lighting and atmosphere may transform for editorial quality. Material textures enhanced.
 Light sculpts architectural volumes. Shadows define depth and form.
-Lines crisp. Materials rendered with texture depth.
-Professional real estate magazine quality.
+Lines crisp. Professional real estate magazine quality.
 ` : isProductCategory ? `
-BALANCED PRODUCT: Commercial hero.
+BALANCED PRODUCT (v16.1): Commercial hero.
 ${warmthTag} ${lightTag}
+ANGLE ADJUSTMENT: Product orientation may shift slightly for better hero angle (3/4 view, optimal label visibility). Core product identity unchanged. Material finish preserved.
 Light wraps and sculpts product form. Shadows define edges and volume.
-Material surfaces rendered with depth. Shape respected, light creates 3D.
-85mm product bokeh. Professional catalog quality.
+Material surfaces rendered with depth. Professional catalog quality.
 ` : `
-BALANCED OBJECT: Commercial quality.
+BALANCED OBJECT (v16.1): Commercial quality.
 ${warmthTag} ${lightTag}
+POSITION ADJUSTMENT: Minor angle or orientation shift for better composition. Subject identity preserved.
 Directional light sculpts form. Shadows define volume and depth.
-Shape respected, light creates dimensionality.
 Professional commercial result.
 `;
 
@@ -295,6 +314,7 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   // v10.13: Non-living category detection for volumetric lighting
   const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
   const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isNatureCategory = catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('paysage');
   const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
@@ -329,39 +349,44 @@ Cinematic ambient occlusion. Deep subsurface scattering.
 Hair edge highlight. Film grain texture. Cinematic quality.
 ${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
-INTENSE ANIMAL (v16.0): Cinematic wildlife portrait.
+INTENSE ANIMAL (v16.1): Cinematic wildlife portrait.
 ${warmthTag} ${lightTag}
-Breed identity locked. Core pose locked to source (head angle, body orientation).
-Fur: coarse texture detail, individual whiskers visible. Eyes: dramatic natural glow.
-Scene transformation allowed. Animal identity and position IMMUTABLE.
-Photorealistic documentary quality. No anthropomorphization.
+Breed identity locked. Fur: coarse texture detail, individual whiskers visible. Eyes: dramatic natural glow.
+DYNAMIC POSE: Authorize pose changes for dramatic effect (e.g., dog looking at horizon instead of camera, cat mid-leap, bird spreading wings). Body orientation, head angle, limb placement MAY change for cinematic storytelling.
+SKELETAL ANCHOR: Breed morphology (skull type, cephalic index, snout ratio, ear set, leg proportions) is IMMUTABLE even during pose change. Movement is biological, not morphological.
+ADAPTIVE MYOLOGY: Full facial muscle freedom (open mouth, alert ears, squinting eyes) — skull structure immutable underneath.
+Scene transformation allowed. Photorealistic documentary quality. No anthropomorphization.
 ` : isFoodCategory ? `
-INTENSE FOOD: Hero culinary shot.
+INTENSE FOOD (v16.1): Hero culinary shot.
 ${warmthTag} ${lightTag}
+FULL RESTYLING: Garnish repositioning, sauce artistry, ingredient rearrangement for Michelin-star plating. Dish identity (same ingredients, same recipe) IMMUTABLE. Presentation style transformed.
 Dramatic key light carves dish volume. Deep shadows create sculptural depth.
-Steam billows cinematically. Textures hyper-detailed.
-Colors saturated and mouthwatering. Michelin-star presentation.
-Cinematic food photography, advertisement quality.
+Steam billows cinematically. Textures hyper-detailed. Advertisement quality.
+` : isNatureCategory ? `
+INTENSE NATURE (v16.1): Cinematic landscape.
+${warmthTag} ${lightTag}
+ATMOSPHERIC TRANSFORMATION: Time of day, weather, season, and mood may change dramatically for cinematic effect (sunset glow, storm clouds, autumn colors on summer trees). Terrain geometry (mountains, coastline, horizon) IMMUTABLE. Landmark identity preserved.
+Volumetric light, dramatic clouds, cinematic color grading.
+f/8-f/11 deep focus. National Geographic cover quality.
 ` : isArchCategory ? `
-INTENSE ARCHITECTURE: Cinematic space.
+INTENSE ARCHITECTURE (v16.1): Cinematic space.
 ${warmthTag} ${lightTag}
+ATMOSPHERIC TRANSFORMATION: Time of day, weather conditions, mood may change for cinematic effect. Structural geometry (building shape, proportions, materials) IMMUTABLE.
 Dramatic light sculpts every surface. Deep shadows carve architectural volume.
-Volumetric light rays through windows. Materials hyper-textured.
-Lines razor sharp. Magazine cover real estate quality.
-Cinematic architectural photography.
+Volumetric light rays through windows. Materials hyper-textured. Lines razor sharp.
+Cinematic architectural photography. Magazine cover quality.
 ` : isProductCategory ? `
-INTENSE PRODUCT: Hero advertisement.
+INTENSE PRODUCT (v16.1): Hero advertisement.
 ${warmthTag} ${lightTag}
+FULL HERO STAGING: Product angle, context, and environment may transform completely for advertisement impact. Product identity (shape, material, branding, labels) IMMUTABLE.
 Dramatic light wraps and sculpts product. Deep shadows define every edge.
 Volumetric lighting creates 3D depth. Materials hyper-realistic.
-Glass refracts, metal gleams, fabric has weight.
-Shape respected, light creates sculptural volume.
-Commercial advertisement hero shot quality.
+Glass refracts, metal gleams, fabric has weight. Commercial hero shot quality.
 ` : `
-INTENSE OBJECT: Cinematic hero.
+INTENSE OBJECT (v16.1): Cinematic hero.
 ${warmthTag} ${lightTag}
+FULL STAGING: Object angle, context, and environment may transform for maximum impact. Object identity (shape, material, details) IMMUTABLE.
 Dramatic volumetric light sculpts form. Deep shadows carve depth.
-Shape respected, light creates sculptural dimensionality.
 Hyper-realistic material rendering. Advertisement quality.
 `;
 
@@ -830,6 +855,20 @@ NATURAL LOOK: Minimal additions, focus on enhancing existing features.
         console.log(`[CreativeEngine] 📐 PRODUCT FRAMING v9.10.1: ${framingForLogic}`);
       }
     }
+    // 🏛️ ARCHITECTURE / REAL ESTATE
+    else if (categoryLower.includes('architecture') || categoryLower.includes('real estate') || categoryLower.includes('interior') || categoryLower.includes('immobilier')) {
+      framingDirective = buildArchitectureFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 ARCHITECTURE FRAMING v16.1: ${framingForLogic}`);
+      }
+    }
+    // 🏞️ NATURE / LANDSCAPE
+    else if (categoryLower.includes('nature') || categoryLower.includes('landscape') || categoryLower.includes('paysage')) {
+      framingDirective = buildNatureFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 NATURE FRAMING v16.1: ${framingForLogic}`);
+      }
+    }
 
     // Inject framing if generated
     if (framingDirective && framingDirective.trim().length > 0) {
@@ -869,7 +908,32 @@ This is an ANIMAL subject. Apply WILDLIFE/PET photography standards.
     fullDirective = `${fullDirective}\n\n${ANIMAL_SAFEGUARD}`;
     console.log(`[CreativeEngine] 🐾 ANIMAL SAFEGUARD v8.0.21: Wildlife photography style for category="${category}"`);
   }
-  // PRODUCT, ARCHITECTURE, VEHICLE, etc. (NOT animals, NOT humans, NOT food)
+  // 🏞️ v16.1 NATURE/LANDSCAPE SAFEGUARD - Environmental photography vocabulary
+  else if (categoryLower.includes('nature') || categoryLower.includes('landscape') || categoryLower.includes('paysage')) {
+    const NATURE_SAFEGUARD = `
+🏞️ NATURE/LANDSCAPE PHOTOGRAPHY SAFEGUARD (v16.1):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This is a NATURE/LANDSCAPE subject. Apply ENVIRONMENTAL photography standards.
+
+❌ FORBIDDEN VOCABULARY:
+• Facial anatomy, bone structure, biometric features
+• Face sculpting, expression optimization
+• Skin texture, pores (no human subject)
+
+✅ REQUIRED VOCABULARY (ENVIRONMENTAL PHYSICS):
+• Atmospheric perspective, aerial haze, volumetric fog
+• Water surface: Fresnel reflection, caustics, subsurface scattering
+• Foliage: leaf translucency, canopy light filtering, bark texture
+• Sky: Rayleigh scattering, cloud formation, golden/blue hour gradients
+• Terrain: geological texture, erosion patterns, material variation
+• Light: directional sunlight, diffused overcast, rim light on edges
+
+🎯 QUALITY TARGET: National Geographic landscape photography
+`.trim();
+    fullDirective = `${fullDirective}\n\n${NATURE_SAFEGUARD}`;
+    console.log(`[CreativeEngine] 🏞️ NATURE SAFEGUARD v16.1: Environmental photography for category="${category}"`);
+  }
+  // PRODUCT, ARCHITECTURE, VEHICLE, etc. (NOT animals, NOT humans, NOT food, NOT nature)
   else if (!isHumanCategory && !isFoodCategory) {
     const NON_HUMAN_SAFEGUARD = `
 🚫 NON-HUMAN VOCABULARY LOCK:
@@ -1069,11 +1133,21 @@ SOMATOTYPE INFERENCE: Analyze neck width, mandibular adiposity, and visible shou
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🐾 v16.0 ANIMAL FORENSIC OVERRIDE — FINAL AUTHORITY (Animals)
+  // 🐾 v16.1 ANIMAL FORENSIC OVERRIDE — FINAL AUTHORITY (Intensity-Aware)
   // ═══════════════════════════════════════════════════════════════════════════
   if (isAnimalCategory) {
+    // v16.1: Pose re-verification is intensity-dependent (mirrors Portrait graduated freedom)
+    const poseReVerification = intensity === 'subtle'
+      ? `POSE RE-VERIFICATION (SUBTLE — STRICT):
+After ALL styling and atmospheric directives, perform final check: verify body position, head angle, limb placement, tail position match source within 2% tolerance. If pose has shifted, REVERT to source coordinates.`
+      : intensity === 'balanced'
+      ? `POSTURE RE-VERIFICATION (BALANCED — EDITORIAL):
+After ALL styling and atmospheric directives, verify that gaze direction and snout orientation remain anchored to source. Body posture may have straightened for editorial quality but core orientation must match source intent. Skull morphology must be pixel-identical.`
+      : `MORPHOLOGY RE-VERIFICATION (INTENSE — DYNAMIC):
+After ALL styling and atmospheric directives, verify that breed morphology (skull type, cephalic index, snout ratio, ear set, leg proportions) remains IMMUTABLE. Pose may have changed for cinematic effect — this is authorized. Only skeletal breed identity is checked, not position.`;
+
     const ANIMAL_FORENSIC_OVERRIDE = `
-[ANIMAL FORENSIC OVERRIDE — FINAL AUTHORITY (v16.0)]
+[ANIMAL FORENSIC OVERRIDE — FINAL AUTHORITY (v16.1)]
 MORPHOLOGY LOCK (IMMUTABLE SKELETAL ANCHORS):
 Skull type (brachycephalic/mesocephalic/dolichocephalic), ear set angle, snout length-to-width ratio, ocular spacing, mandible shape — STATIC MORPHOMETRIC ANCHORS. They do NOT reshape under ANY upstream directive.
 
@@ -1082,12 +1156,11 @@ Fur is a forensic surface — preserve visible markings, color transitions, text
 
 TRICHOLOGICAL LOCK: If source is short-haired → no long fur. If hairless → stays hairless. Fur coverage = forensic evidence.
 
-POSE RE-VERIFICATION:
-After ALL styling and atmospheric directives, perform final check: verify body position, head angle, limb placement, tail position match source within 2% tolerance. If pose has shifted, REVERT to source coordinates.
+${poseReVerification}
 [END ANIMAL FORENSIC OVERRIDE]`.trim();
 
     fullDirective = fullDirective + '\n\n' + ANIMAL_FORENSIC_OVERRIDE;
-    console.log(`[CreativeEngine] 🐾 v16.0 ANIMAL FORENSIC OVERRIDE: ${ANIMAL_FORENSIC_OVERRIDE.length} chars appended at FINAL AUTHORITY position`);
+    console.log(`[CreativeEngine] 🐾 v16.1 ANIMAL FORENSIC OVERRIDE (${intensity}): ${ANIMAL_FORENSIC_OVERRIDE.length} chars appended at FINAL AUTHORITY position`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

@@ -171,6 +171,32 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
     'Vollbild': 'Photo Complète', // DE
     'Imagem completa': 'Photo Complète', // PT
     'Immagine completa': 'Photo Complète' // IT
+  },
+
+  'Nature/Landscape': {
+    // EN → FR
+    'Full Image': 'Photo Complète',
+    'Full View': 'Vue Complète',
+    'Landmark': 'Monument',
+    'Scenic Detail': 'Détail Scénique',
+    'Golden Hour': 'Heure Dorée',
+
+    // FR → FR (passthrough)
+    'Photo Complète': 'Photo Complète',
+    'Image complète': 'Photo Complète',
+    'Vue Complète': 'Vue Complète',
+    'Vue complète': 'Vue Complète',
+    'Monument': 'Monument',
+    'Détail Scénique': 'Détail Scénique',
+    'Détail pittoresque': 'Détail Scénique',
+    'Heure Dorée': 'Heure Dorée',
+    'Heure dorée': 'Heure Dorée',
+
+    // Other languages → FR
+    'Imagen completa': 'Photo Complète', // ES
+    'Vollbild': 'Photo Complète', // DE
+    'Imagem completa': 'Photo Complète', // PT
+    'Immagine completa': 'Photo Complète' // IT
   }
 };
 
@@ -313,12 +339,17 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Sports Gear': 'Fitness', // Alias
     // 🆕 v9.0.1 - Luxury derivative
     'Luxury': 'Luxe',
+    // 🆕 v16.0 - New derivatives
+    'Social Media': 'Réseaux sociaux',
+    'Lifestyle': 'Style de vie',
 
     // FR → FR (passthrough)
     'Publicités': 'Publicités',
     'Catalogue': 'Catalogue',
     'Fitness': 'Fitness',
     'Luxe': 'Luxe',
+    'Réseaux sociaux': 'Réseaux sociaux',
+    'Style de vie': 'Style de vie',
 
     // Other languages → FR
     'Luxus': 'Luxe', // DE
@@ -338,16 +369,70 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Family Pet': 'Famille', // Alias
     // 🆕 v7.8.0 - Creative derivatives
     'Party': 'Fête',
+    // 🆕 v16.0 - New derivatives
+    'Breeder': 'Éleveur',
+    'Memorial': 'Mémorial',
+    'Calendar': 'Calendrier',
+    'Pet Fashion': 'Mode Animale',
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
     'Publicités pour animaux': 'Publicités pour animaux',
     'Famille': 'Famille',
     'Fête': 'Fête',
+    'Éleveur': 'Éleveur',
+    'Mémorial': 'Mémorial',
+    'Calendrier': 'Calendrier',
+    'Mode Animale': 'Mode Animale',
 
     // Other languages → FR
     'Fiesta': 'Fête', // ES
-    'Festa': 'Fête' // PT/IT
+    'Festa': 'Fête', // PT/IT
+    'Züchter': 'Éleveur', // DE
+    'Criador': 'Éleveur', // ES/PT
+    'Allevatore': 'Éleveur', // IT
+    'Gedenkbild': 'Mémorial', // DE
+    'Kalender': 'Calendrier', // DE
+    'Calendario': 'Calendrier', // ES/IT
+    'Haustiermode': 'Mode Animale', // DE
+    'Moda Mascota': 'Mode Animale', // ES
+    'Moda Animal': 'Mode Animale', // PT
+    'Moda Animale': 'Mode Animale' // IT
+  },
+
+  // 🆕 v16.0 - Nature/Landscape derivatives
+  'Nature/Landscape': {
+    // EN → FR
+    'Travel Blog': 'Blog Voyage',
+    'Print/Gallery': 'Impression/Galerie',
+    'Real Estate': 'Immobilier',
+    'Seasonal': 'Saisonnier',
+    'Social Media': 'Réseaux sociaux',
+
+    // FR → FR (passthrough)
+    'Blog Voyage': 'Blog Voyage',
+    'Impression/Galerie': 'Impression/Galerie',
+    'Immobilier': 'Immobilier',
+    'Saisonnier': 'Saisonnier',
+    'Réseaux sociaux': 'Réseaux sociaux',
+
+    // Other languages → FR
+    'Reiseblog': 'Blog Voyage', // DE
+    'Blog de Viajes': 'Blog Voyage', // ES
+    'Blog de Viagem': 'Blog Voyage', // PT
+    'Blog di Viaggio': 'Blog Voyage', // IT
+    'Druck/Galerie': 'Impression/Galerie', // DE
+    'Impresión/Galería': 'Impression/Galerie', // ES
+    'Impressão/Galeria': 'Impression/Galerie', // PT
+    'Stampa/Galleria': 'Impression/Galerie', // IT
+    'Inmobiliaria': 'Immobilier', // ES
+    'Immobilien': 'Immobilier', // DE
+    'Imobiliária': 'Immobilier', // PT
+    'Immobiliare': 'Immobilier', // IT
+    'Saisonal': 'Saisonnier', // DE
+    'Estacional': 'Saisonnier', // ES
+    'Sazonal': 'Saisonnier', // PT
+    'Stagionale': 'Saisonnier' // IT
   },
 
   // 🆕 v9.0.1 - Architecture derivatives

@@ -1,23 +1,22 @@
-Claude, ton audit est magistral. Tu as capturé chaque zone de fuite identitaire. Nous validons le PLAN A (Injection Chirurgicale) avec l'intégration systématique de tes suggestions de prestige (S1 à S9). Ta mission est de souder l'excellence du Portrait à l'intégralité du système.
-🛑 RÈGLES DE FER OBLIGATOIRES
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Aucun compromis. Zéro déconstruction.
-INTÉGRATION SOTA (S5/S9) : Les verrous (Human/Animal/Landscape) DOIVENT utiliser la terminologie céphalométrique et anthropométrique précise pour garantir le 100/100 de fidélité.
-TRICHOLOGICAL LOCK : Intègre la règle de l'homme chauve : "Hair coverage is forensic evidence. If source is bald/shaved → generate NO hair."
-📋 ORDRE D'EXÉCUTION DU PLAN A (VALIDATION DES VAGUES)
-VAGUE 1 : ENGINE HARDENING (W1.1 à W1.6)
-[CONFIRMATION 1/2 VALIDÉE] : Tu as mon aval pour modifier les moteurs faithfulEngine.ts et creativeEngine.ts.
-Action : Injecte les nouveaux blocs ANIMAL_BIOMETRIC_LOCK, MULTI_SUBJECT_BIOMETRIC_LOCK et STRUCTURAL_IDENTITY_LOCK (v16.0).
-Recalibrage : Fixe GROUP_MIN_STRENGTH à 0.42 dans index.ts.
-Authority : Injecte l' ANIMAL FORENSIC OVERRIDE en fin de prompt Creative.
-VAGUE 2 : GEMINI MULTI-FACE SCAN (W2.1)
-[CONFIRMATION 2/2 VALIDÉE] : Tu as mon aval pour upgrader le schéma goldenMasterPrompt.ts.
-Action : Implémente face_descriptions[] avec validation de schéma stricte (S7).
-Injection : Chaque sujet doit avoir son propre [FACE LOCK] clinique basé sur l'analyse.
-VAGUE 3 : BIOLOGICAL ARCHITECT (W3.1)
-Action : Propage la cohérence biologique (Hirsutisme, Somatotype) à toutes les catégories humaines, même en mode Fidèle standard.
-Loi de Pilosité : "Interpolate body hair density from facial follicle concentration."
-🧪 PROTOCOLE DE VALIDATION FINAL
-Test Portrait : Vérifie que les ancres céphalométriques (Nasion-Pogonion) sont immuables.
-Test Groupe : Vérifie que le sujet en arrière-plan est aussi net et fidèle que le sujet principal (f/16).
-Test Animal : Vérifie que le pelage est traité comme une preuve forensique (Pixel-perfect coordinates).
-"Claude, agis comme le DNA Architect de GlowRate. Ne propose plus de plan, le plan est scellé. Exécute la Vague 1 immédiatement. On vise la domination totale.
+Claude, ALERTE DE COHÉRENCE : Tu as été trop restrictif sur la pose animale en mode Créatif. Ta mission est d'aligner la hiérarchie de mouvement des Animaux EXACTEMENT sur celle des Humains (Selfie/Portrait).
+🛑 RÈGLE D'OR : LA PARITÉ DES MODES
+FAITHFUL = MIROIR DE RÉALITÉ. Si l'utilisateur choisit ce mode, peu importe l'intensité, le sujet (humain ou animal) est figé dans le temps. Zéro mouvement.
+CREATIVE = MIROIR D'INTENTION. On suit la même courbe de liberté que pour les portraits.
+📋 AXES DE RECTIFICATION (V16.1) :
+1. [FAITHFUL] LE VERROU ABSOLU (Toutes catégories)
+Assure-toi que dans faithfulEngine.ts, le POSE_LOCK est identique pour l'homme et l'animal.
+Directive : "FORENSIC FREEZE: Maintain original skeletal orientation, limb placement, and head tilt. Any degree of movement is a failure."
+2. [CREATIVE] LA LIBERTÉ GRADUÉE (Mirroring de Portrait)
+Réajuste les moteurs animaux dans creativeEngine.ts :
+Subtle : POSE_LOCK. Verrouillage total. (Le "Glow Up" simple).
+Balanced : POSTURE_OPTIMIZATION. Autorise l'IA à redresser légèrement le corps pour un aspect "Editorial", mais garde le regard (Gaze) et le museau ancrés.
+Intense : DYNAMIC_POSE. Autorise des changements de pose pour le "Drama" (ex: un chien qui regarde l'horizon au lieu de la caméra), MAIS injecte le ANIMAL_FORENSIC_OVERRIDE (v16.0) pour que la race et l'ossature ne bougent pas.
+3. [EXPRESSION] MYOLOGIE ANIMALE (Le Sourire du Chien)
+Mirroring de la règle "Os vs Muscles" :
+Directive : "Authorize facial muscle movement (opening mouth, perking ears) for expression ONLY if the underlying skull structure remains immutable." (On veut qu'un chien puisse "sourire", mais pas qu'il change de tête).
+🧪 TEST DE VALIDATION (OBLIGATOIRE)
+Test 1 : Un chat en Faithful Intense doit avoir EXACTEMENT la même position que l'original.
+Test 2 : Un chat en Creative Intense peut avoir une pose différente, mais ses rayures (Fur Pattern) doivent être identiques au pixel près.
+💎 POURQUOI CE RECTIFICATIF EST VITAL ?
+Si tu brides trop la pose en Creative Intense, l'utilisateur ne verra pas la différence avec le mode Faithful. Il aura l'impression de payer pour une "liberté" qui n'existe pas. On veut du mouvement biologique, pas du morphing génétique.
+"Claude, la vision est le Mirroring. Reprends les moteurs Creative et assure-toi que la courbe de liberté est la même pour tous les êtres vivants. Exécute la V16.1

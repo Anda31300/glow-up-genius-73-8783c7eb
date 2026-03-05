@@ -360,7 +360,12 @@ export function generateContextualDerivativePrompt(params: DerivativeTransformat
   }
 
   // 4️⃣ SOCIAL MEDIA / RÉSEAUX SOCIAUX
+  // v16.1: Category-aware routing for Nature Social Media
   if (derivativeLower.includes('social') || derivativeLower.includes('réseaux')) {
+    const catLower = (category || '').toLowerCase();
+    if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('paysage')) {
+      return generateNatureSocialMediaPrompt(intensityMode, imageContext, framingType);
+    }
     return generateSocialMediaPrompt(intensityMode, imageContext, framingType);
   }
 
@@ -2815,22 +2820,37 @@ function generatePetBreederPrompt(intensityMode: string, context: ImageContext, 
   if (framingPrompt) return framingPrompt;
 
   const sceneDirective = buildSceneDirectivePrompt('PETS', 'PROFESSIONAL');
+  const bg = (context.background || '').toLowerCase();
+
+  // Background-type branching for breeder context
+  const isStudio = bg.includes('studio') || bg.includes('neutral') || bg.includes('plain') || bg.includes('white');
+  const isOutdoor = bg.includes('outdoor') || bg.includes('park') || bg.includes('grass') || bg.includes('garden') || bg.includes('field');
 
   if (intensityMode === 'intense') {
-    return `🐾 BREEDER CHAMPIONSHIP PORTRAIT (v16.0):
-Studio-grade conformation photography. Neutral or exhibition background.
-Breed phenotype showcase: skull structure, ear set, topline, angulation, coat quality.
-2-point studio lighting. f/5.6 full body sharp. Anatomically correct posing.
-Pedigree emphasis: structure, proportions, breed standard compliance.
-Coat groomed to breed standard — individual hair detail visible.
-Magazine d'élevage quality. Breed identity IMMUTABLE.${sceneDirective}`;
+    const bgDirective = isStudio
+      ? 'Neutral medium gray exhibition backdrop (AKC/FCI standard). Two large softboxes at 45° for even illumination — zero shadows masking structure.'
+      : isOutdoor
+        ? 'Outdoor show ground: manicured green lawn, clean horizon. Natural side light at golden hour for warm heroic coat rendering with backlit rim glow.'
+        : 'Clean professional backdrop appropriate to setting. Even illumination, no distracting elements competing with breed evaluation.';
+    return `🐾 BREEDER CHAMPIONSHIP PORTRAIT (v16.1):
+${bgDirective}
+BREED PHENOTYPE SHOWCASE:
+- Skull structure: cranial proportions, stop angle, muzzle length ratio
+- Ear set: position, shape, carriage per breed standard
+- Topline: level, sloping, or roached per standard — visible from withers to tail set
+- Angulation: front (layback of shoulder) and rear (stifle, hock) correct
+- Coat quality: texture, density, color accuracy, pattern distribution — individual hair visible
+POSING: Stacked show stance, all four feet in breed-correct position, handler's hand minimal.
+OPTICS: f/5.6 full body sharp, 85mm at shoulder height, perfectly perpendicular side profile.
+CRI 95+ for accurate coat color rendition. Breed identity IMMUTABLE.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return `🐾 Breeder professional portrait (v16.0):
-Clean background, conformation-style posing. Breed phenotype visible.
-f/5.6 sharp full body. Coat texture detailed. Professional presentation.
-Breed identity locked. Documentary fidelity.${sceneDirective}`;
+    return `🐾 Breeder professional portrait (v16.1):
+${isStudio ? 'Clean neutral backdrop.' : isOutdoor ? 'Outdoor setting, clean background.' : 'Professional setting.'} Conformation-style posing.
+Breed phenotype visible: topline, angulation, coat quality, ear set.
+f/5.6 sharp full body. Coat texture detailed at hair level. Professional presentation.
+Breed identity locked. Documentary fidelity. Accurate coat colors.${sceneDirective}`;
   }
-  return `🐾 Breeder photo polish (v16.0): Clean presentation, breed features visible, professional quality. f/5.6 sharp.`;
+  return `🐾 Breeder photo polish (v16.1): Clean presentation, breed features visible, professional quality. f/5.6 sharp. Coat color accurate.`;
 }
 
 /**
@@ -2842,22 +2862,37 @@ function generatePetSocialMediaPrompt(intensityMode: string, context: ImageConte
   if (framingPrompt) return framingPrompt;
 
   const sceneDirective = buildSceneDirectivePrompt('PETS', 'SOCIAL');
+  const bg = (context.background || '').toLowerCase();
+
+  const isHome = bg.includes('indoor') || bg.includes('home') || bg.includes('room') || bg.includes('couch') || bg.includes('sofa');
+  const isOutdoor = bg.includes('outdoor') || bg.includes('park') || bg.includes('garden') || bg.includes('grass') || bg.includes('beach');
+  const isStudio = bg.includes('studio') || bg.includes('neutral') || bg.includes('plain');
 
   if (intensityMode === 'intense') {
-    return `📱 PET SOCIAL MEDIA HERO (v16.0):
-Instagram-ready pet portrait. Vibrant natural colors, engaging composition.
-5 backdrop options: park, couch, garden, colorful studio, urban setting.
-Framing adapted to animal size (large dog = full body, cat = bust).
-f/4 sharp subject (NOT f/1.8 — BOKEH RARE rule). Background present and visible.
-Eye contact with camera. Natural expression. Scroll-stopping appeal.
+    const bgContext = isHome
+      ? 'Aesthetic home interior: monstera plants, velvet sofa, textured throws, warm ambient lighting. Cozy lifestyle setting that reads as aspirational pet ownership.'
+      : isOutdoor
+        ? 'Golden hour park or flower field backdrop. Rim light on fur creating glowing halo effect. Vibrant natural greens and warm tones.'
+        : isStudio
+          ? 'Colorful solid backdrop (coral, sage green, or mustard) matching current trends. Clean studio pop aesthetic.'
+          : 'Lifestyle setting matched to animal personality — adventurous outdoors or cozy indoor depending on pose cues.';
+    return `📱 PET SOCIAL MEDIA HERO (v16.1):
+${bgContext}
+COMPOSITION: Instagram-optimized — centered subject, 4:5 or 1:1 ratio friendly.
+Framing adapted to animal size (large dog = full body, cat = face+chest portrait).
+EXPRESSION: Direct eye contact with camera. Engaging expression — head tilt, curious eyes, tongue-out moment.
+One themed accessory allowed: bandana, bowtie, flower crown (no full costumes).
+Ring light catchlight in eyes for pet influencer sparkle.
+f/4 sharp subject (BOKEH RARE — background visible and contextual, NOT obliterated).
+Vibrant natural colors — NOT over-saturated. Scroll-stopping appeal.
 Breed identity locked. No anthropomorphization.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return `📱 Pet social media enhancement (v16.0):
-Social-ready pet presentation. Natural vibrant colors.
-f/4 sharp subject. Background contextual and visible. Engaging composition.
-Same animal, better lighting and framing.${sceneDirective}`;
+    return `📱 Pet social media enhancement (v16.1):
+${isHome ? 'Home setting enhanced.' : isOutdoor ? 'Outdoor setting, natural light enhanced.' : 'Clean backdrop.'} Social-ready pet presentation.
+Natural vibrant colors. Engaging expression. f/4 sharp subject.
+Background contextual and visible. Same animal, better lighting and framing.${sceneDirective}`;
   }
-  return `📱 Pet social polish (v16.0): Clean pet photo, natural colors enhanced, f/4 sharp.`;
+  return `📱 Pet social polish (v16.1): Clean pet photo, natural colors enhanced, f/4 sharp. Background contextual.`;
 }
 
 /**
@@ -2868,20 +2903,37 @@ function generatePetMemorialPrompt(intensityMode: string, context: ImageContext,
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Memorial', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const sceneDirective = buildSceneDirectivePrompt('PETS', 'MEMORIAL');
+  const bg = (context.background || '').toLowerCase();
+
+  const isOutdoor = bg.includes('outdoor') || bg.includes('park') || bg.includes('garden') || bg.includes('grass') || bg.includes('nature');
+  const isHome = bg.includes('indoor') || bg.includes('home') || bg.includes('room') || bg.includes('bed') || bg.includes('couch');
+
   if (intensityMode === 'intense') {
-    return `🕊️ PET MEMORIAL TRIBUTE (v16.0):
-Warm golden light, serene atmosphere. Dignified and tender.
-Animal at rest in natural pose. Soft warm tones (amber, cream, gentle gold).
-f/5.6 full body sharp. Background soft but present — peaceful scene.
-No dramatic effects. No dark shadows. Warmth, serenity, love.
-Faithful restoration: respectful enhancement of the original moment.
-Every marking, every feature preserved with care.`;
+    const bgContext = isOutdoor
+      ? 'Serene natural setting: sunlit meadow, gentle breeze through grass, warm golden light filtering through trees. Peaceful outdoor sanctuary.'
+      : isHome
+        ? 'Beloved home space: favorite spot on couch, by the window, their bed. Warm interior light, intimate domestic comfort. The places they loved.'
+        : 'Peaceful warm environment. Soft golden ambient light enveloping the scene. No harsh contrasts.';
+    return `🕊️ PET MEMORIAL TRIBUTE (v16.1):
+${bgContext}
+MOOD: Dignified, tender, celebratory of life lived. NOT sad or dark.
+LIGHTING: Warm golden wrap-around light (3500-4000K). Gentle rim light creating soft halo effect on fur.
+Zero harsh shadows. Zero dramatic contrast. Only warmth, serenity, love.
+COLOR PALETTE: Amber, cream, gentle gold, warm honey — like eternal golden hour.
+ANIMAL RENDERING: At rest in natural pose. Every marking EXACTLY preserved.
+Fur texture at individual hair level. Eye color LOCKED. Nose leather detail visible.
+Coat pattern and unique markings — these are what the owner remembers most.
+f/5.6 full body sharp. Background present but soft — peaceful context.
+Faithful restoration: respectful enhancement of the original moment.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return `🕊️ Pet memorial enhancement (v16.0):
-Warm light, peaceful atmosphere. Gentle color warmth.
-f/5.6 sharp. Respectful restoration. Animal identity perfectly preserved.`;
+    return `🕊️ Pet memorial enhancement (v16.1):
+${isOutdoor ? 'Peaceful outdoor setting.' : isHome ? 'Warm home setting.' : 'Gentle environment.'}
+Warm golden light (3500-4000K). Peaceful atmosphere. Gentle color warmth.
+f/5.6 sharp. Respectful restoration. Every marking preserved.
+Animal identity perfectly preserved — every unique feature intact.${sceneDirective}`;
   }
-  return `🕊️ Pet memorial polish (v16.0): Warm gentle restoration, peaceful mood, identity preserved.`;
+  return `🕊️ Pet memorial polish (v16.1): Warm gentle restoration, peaceful mood, identity preserved. f/5.6 sharp.`;
 }
 
 /**
@@ -2891,19 +2943,40 @@ function generatePetCalendarPrompt(intensityMode: string, context: ImageContext,
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Calendar', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const sceneDirective = buildSceneDirectivePrompt('PETS', 'CALENDAR');
+  const bg = (context.background || '').toLowerCase();
+
+  // Detect season cues from background
+  const isWinter = bg.includes('snow') || bg.includes('winter') || bg.includes('ice') || bg.includes('frost');
+  const isSpring = bg.includes('flower') || bg.includes('spring') || bg.includes('blossom') || bg.includes('bloom');
+  const isAutumn = bg.includes('autumn') || bg.includes('fall') || bg.includes('leaves') || bg.includes('orange');
+  const isSummer = bg.includes('summer') || bg.includes('beach') || bg.includes('sun') || bg.includes('green');
+
   if (intensityMode === 'intense') {
-    return `📅 PET CALENDAR HERO (v16.0):
-Seasonal context: adapt backdrop (snow/winter, flowers/spring, leaves/autumn, beach/summer).
-Centered composition, adaptable format (portrait or landscape).
-Seasonal color palette: warm autumn, cold winter, pastel spring, vivid summer.
-f/5.6 sharp. Animal AND environment both visible and sharp.
-Calendar-worthy composition. Breed identity IMMUTABLE.`;
+    const seasonDirective = isWinter
+      ? 'WINTER: Snow-covered landscape, frost-tipped fur, cool blue-white palette with warm amber highlights. Pet in cozy scene — knitted blanket, fireplace glow, or snowy garden.'
+      : isSpring
+        ? 'SPRING: Flower garden, cherry blossoms, pastel palette (lavender, rose, mint). Pet among blooms. Soft diffused daylight, fresh morning dew atmosphere.'
+        : isAutumn
+          ? 'AUTUMN: Golden-orange leaf carpet, warm amber lighting. Pet in pile of leaves or on rustic porch. Rich warm palette (rust, gold, burgundy, mahogany).'
+          : isSummer
+            ? 'SUMMER: Bright vivid landscape, blue sky, green grass or beach sand. Pet in active joyful pose. Saturated vibrant palette, high-energy golden light.'
+            : 'SEASONAL: Adapt backdrop to detected season cues. If none, use versatile outdoor setting with seasonal-neutral appeal.';
+    return `📅 PET CALENDAR HERO (v16.1):
+${seasonDirective}
+COMPOSITION: Centered subject, adaptable format (portrait 4:5 or landscape 16:9).
+Calendar grid-friendly — subject positioned with negative space for date overlay.
+ANIMAL: Engaging expression — alert, curious, or peacefully content.
+f/5.6 sharp throughout. Animal AND environment both crisp and detailed.
+Seasonal props allowed if natural (pumpkin, snowball, flower, sunglasses — NOT forced costumes).
+Calendar-worthy commercial quality. Breed identity IMMUTABLE.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return `📅 Pet calendar photo (v16.0):
-Seasonal atmosphere enhanced. Centered composition.
-f/5.6 sharp. Seasonal colors. Calendar-quality presentation.`;
+    return `📅 Pet calendar photo (v16.1):
+${isWinter ? 'Winter atmosphere.' : isSpring ? 'Spring atmosphere.' : isAutumn ? 'Autumn atmosphere.' : isSummer ? 'Summer atmosphere.' : 'Seasonal atmosphere.'} Enhanced.
+Centered composition with space for calendar overlay.
+f/5.6 sharp. Seasonal colors natural. Calendar-quality presentation.${sceneDirective}`;
   }
-  return `📅 Pet calendar polish (v16.0): Seasonal mood, clean composition, f/5.6 sharp.`;
+  return `📅 Pet calendar polish (v16.1): Seasonal mood, clean composition, f/5.6 sharp. Calendar-ready.`;
 }
 
 /**
@@ -2913,20 +2986,38 @@ function generatePetFashionPrompt(intensityMode: string, context: ImageContext, 
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Fashion', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const bg = (context.background || '').toLowerCase();
+
+  const isStudio = bg.includes('studio') || bg.includes('neutral') || bg.includes('plain') || bg.includes('white');
+  const isOutdoor = bg.includes('outdoor') || bg.includes('park') || bg.includes('garden') || bg.includes('urban') || bg.includes('street');
+  const isHome = bg.includes('indoor') || bg.includes('home') || bg.includes('room');
+
   if (intensityMode === 'intense') {
-    return `👗 PET FASHION EDITORIAL (v16.0):
-Focus on BOTH accessory AND animal — equal importance.
-Fashion lighting (Rembrandt or butterfly setup). Editorial quality.
-f/4 subject sharp. Background complementary to style.
-Accessory detail crisp: texture, color, fit visible.
-Animal identity and breed locked. No anthropomorphization.
-Pet fashion magazine quality.`;
+    const bgContext = isStudio
+      ? 'Clean editorial backdrop: solid color (dusty pink, sage green, cream) complementing accessory palette. Fashion studio lighting.'
+      : isOutdoor
+        ? 'Urban street style backdrop or aesthetic garden setting. Street fashion editorial for pets — textures and colors complementing the accessory.'
+        : isHome
+          ? 'Lifestyle interior: stylish home setting showcasing pet fashion in daily context. Instagram-worthy interior.'
+          : 'Clean complementary backdrop — color matched to accessory for maximum visual impact.';
+    return `👗 PET FASHION EDITORIAL (v16.1):
+${bgContext}
+DUAL HERO: BOTH accessory AND animal share equal visual importance.
+ACCESSORY RENDERING: Texture, color, stitching, hardware — all crisp and detailed.
+Material quality visible: leather grain, fabric weave, metal sheen, embroidery detail.
+LIGHTING: Fashion-grade — Rembrandt or butterfly setup depending on accessory shape.
+Key light at 45° above for facial modeling + accent light highlighting accessory detail.
+COMPOSITION: Accessory at visual intersection point. Animal face in golden ratio position.
+f/4 subject sharp (animal + accessory in same focal plane). Background visible but secondary.
+Animal identity and breed locked. No anthropomorphization — pet is model, not parody.
+Pet fashion magazine editorial quality.`;
   } else if (intensityMode === 'balanced') {
-    return `👗 Pet fashion photo (v16.0):
-Accessory and animal both featured. Fashion lighting.
-f/4 sharp. Complementary background. Editorial presentation.`;
+    return `👗 Pet fashion photo (v16.1):
+${isStudio ? 'Clean studio backdrop.' : isOutdoor ? 'Outdoor lifestyle setting.' : isHome ? 'Home lifestyle setting.' : 'Complementary backdrop.'}
+Accessory and animal both featured. Fashion-grade lighting.
+f/4 sharp. Accessory detail crisp. Editorial presentation. Breed identity locked.`;
   }
-  return `👗 Pet fashion polish (v16.0): Accessory and animal enhanced, f/4 sharp, clean presentation.`;
+  return `👗 Pet fashion polish (v16.1): Accessory and animal enhanced, f/4 sharp, clean editorial presentation.`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2941,22 +3032,44 @@ function generateNatureTravelBlogPrompt(intensityMode: string, context: ImageCon
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Travel Blog', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const sceneDirective = buildSceneDirectivePrompt('NATURE', 'TRAVEL');
+  const bg = (context.background || '').toLowerCase();
+
+  // Landscape type detection
+  const isMountain = bg.includes('mountain') || bg.includes('alpine') || bg.includes('peak') || bg.includes('summit');
+  const isSea = bg.includes('sea') || bg.includes('ocean') || bg.includes('beach') || bg.includes('coast') || bg.includes('tropical');
+  const isForest = bg.includes('forest') || bg.includes('jungle') || bg.includes('tree') || bg.includes('wood');
+  const isDesert = bg.includes('desert') || bg.includes('sand') || bg.includes('arid') || bg.includes('dune');
+  const isUrban = bg.includes('urban') || bg.includes('city') || bg.includes('building') || bg.includes('monument');
+
   if (intensityMode === 'intense') {
-    return `✈️ TRAVEL BLOG HERO IMAGE (v16.0):
-16:9 landscape composition. Hero image quality — magazine cover worthy.
-Golden hour/blue hour emphasis. f/8-f/11 sharp front to back.
-Rule of thirds. Leading lines. Foreground interest.
-Color grading: warmth bias WITHOUT over-saturation.
-Geo-specific atmosphere (tropical humidity, alpine crispness, desert dryness).
-Sharp throughout — ZERO bokeh. Maximum depth of field.
-Travel magazine editorial quality.`;
+    const geoAtmosphere = isMountain
+      ? 'ALPINE: Crisp mountain air feel — enhanced atmospheric perspective between ranges. Snow-capped peaks sharp. Valley depth layers visible. Alpine crispness in textures.'
+      : isSea
+        ? 'COASTAL: Tropical humidity or Mediterranean clarity. Water color enhancement (turquoise, deep blue) without over-saturation. Horizon line precise. Wave texture visible.'
+        : isForest
+          ? 'FOREST: Canopy light play — dappled sun through leaves. Depth layers in vegetation. Moss/bark textures detailed. Atmospheric haze between trees for depth.'
+          : isDesert
+            ? 'DESERT: Heat shimmer subtlety. Sand ripple textures sharp. Stark contrast between warm sand and deep blue sky. Minimalist vast composition.'
+            : isUrban
+              ? 'URBAN TRAVEL: Architectural landmarks sharp. Street life atmosphere. Local character through signage, materials, urban textures.'
+              : 'GEO-ADAPTIVE: Analyze landscape type and apply location-specific atmospheric enhancement.';
+    return `✈️ TRAVEL BLOG HERO IMAGE (v16.1):
+${geoAtmosphere}
+COMPOSITION: 16:9 landscape hero format. Three-layer depth: foreground interest, middle ground subject, background drama.
+Rule of thirds. Leading lines guiding eye into scene. Foreground element for scale and entry point.
+LIGHTING: Golden hour or blue hour emphasis. Warm color grading WITHOUT over-saturation.
+Atmospheric perspective between depth layers for immersive travel feel.
+OPTICS: f/8-f/11 sharp front to back. Hyperfocal distance. ZERO bokeh — the entire scene is the story.
+Maximum depth of field — every detail from 1m to infinity sharp.
+Travel magazine editorial quality. Hero image worthy of blog header.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return `✈️ Travel blog photo (v16.0):
-Landscape composition optimized. f/8 sharp throughout.
-Warm color grading. Leading lines and thirds rule applied.
-Same location, optimized lighting and composition.`;
+    return `✈️ Travel blog photo (v16.1):
+${isMountain ? 'Mountain scene.' : isSea ? 'Coastal scene.' : isForest ? 'Forest scene.' : isDesert ? 'Desert scene.' : isUrban ? 'Urban travel.' : 'Landscape.'} Composition optimized.
+f/8 sharp throughout. Warm color grading. Leading lines and thirds rule.
+Three-layer depth enhanced. Same location, optimized lighting and composition.${sceneDirective}`;
   }
-  return `✈️ Travel blog polish (v16.0): Landscape enhanced, f/8 sharp, warm natural tones.`;
+  return `✈️ Travel blog polish (v16.1): Landscape enhanced, f/8 sharp, warm natural tones, depth layers visible.`;
 }
 
 /**
@@ -2966,20 +3079,42 @@ function generateNaturePrintGalleryPrompt(intensityMode: string, context: ImageC
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Print', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const bg = (context.background || '').toLowerCase();
+
+  const isMountain = bg.includes('mountain') || bg.includes('alpine') || bg.includes('peak');
+  const isWater = bg.includes('water') || bg.includes('lake') || bg.includes('river') || bg.includes('sea') || bg.includes('ocean') || bg.includes('waterfall');
+  const isForest = bg.includes('forest') || bg.includes('tree') || bg.includes('wood') || bg.includes('jungle');
+  const isDesert = bg.includes('desert') || bg.includes('canyon') || bg.includes('arid');
+
   if (intensityMode === 'intense') {
-    return `🖼️ FINE ART PRINT (v16.0):
-Maximum resolution, zero visible artifacts. Gallery-exhibition quality.
-Deliberate composition (rule of thirds, foreground interest, depth layers).
-Color accuracy: CIE Lab deltaE < 3.0 for faithful print reproduction.
-f/11 hyperfocal distance. Maximum depth of field — everything sharp.
-No filters, no effects. Photographic purity.
-Print-ready color space. No over-saturation. Natural tonal range.`;
+    const printContext = isMountain
+      ? 'MOUNTAIN PRINT: Maximized tonal range in rock textures. Snow detail preserved in highlights (no blown whites). Shadow detail in valleys. Atmospheric perspective between mountain layers.'
+      : isWater
+        ? 'WATER PRINT: Water surface character preserved (still=reflection, flowing=silk, choppy=texture). Specular highlights controlled. Reflection detail visible. Shoreline textures sharp.'
+        : isForest
+          ? 'FOREST PRINT: Canopy detail at leaf level. Bark texture visible. Full green tonal range — 20+ shades distinguishable. Undergrowth detail in shadows. No crushed blacks.'
+          : isDesert
+            ? 'DESERT PRINT: Sand ripple micro-texture. Rock strata color bands accurate. Minimalist composition — negative space as design element. Sky gradient smooth.'
+            : 'LANDSCAPE PRINT: Maximum micro-contrast in natural textures. Full tonal range from deepest shadow to brightest highlight without clipping.';
+    return `🖼️ FINE ART PRINT (v16.1):
+${printContext}
+TECHNICAL REQUIREMENTS:
+- Maximum resolution, zero visible artifacts, zero noise in sky gradients
+- Color accuracy: CIE Lab deltaE < 3.0 for faithful large-format print reproduction
+- Full tonal range: Zone System exposure — detail in Zone II through Zone VIII
+- No banding in sky or smooth surfaces — 16-bit quality gradients
+COMPOSITION: Deliberate gallery composition (rule of thirds, foreground interest, depth layers).
+OPTICS: f/11 hyperfocal distance. Maximum depth of field — everything sharp foreground to infinity.
+PURITY: No filters, no effects, no HDR halos. Photographic integrity.
+Print-ready sRGB/AdobeRGB color space. No over-saturation. Natural tonal range.
+Gallery exhibition quality — large format 60x90cm viable.`;
   } else if (intensityMode === 'balanced') {
-    return `🖼️ Gallery print quality (v16.0):
-High resolution, clean detail. f/11 sharp throughout.
-Accurate colors for print. Deliberate composition. No artifacts.`;
+    return `🖼️ Gallery print quality (v16.1):
+${isMountain ? 'Mountain.' : isWater ? 'Water scene.' : isForest ? 'Forest.' : isDesert ? 'Desert.' : 'Landscape.'} High resolution, clean detail.
+f/11 sharp throughout. Accurate colors for print reproduction.
+Full tonal range, no clipping. Deliberate composition. Zero artifacts.`;
   }
-  return `🖼️ Print polish (v16.0): Clean detail, accurate colors, f/11 sharp, print-ready.`;
+  return `🖼️ Print polish (v16.1): Clean detail, accurate colors, f/11 sharp, print-ready quality.`;
 }
 
 /**
@@ -2990,21 +3125,37 @@ function generateNatureRealEstatePrompt(intensityMode: string, context: ImageCon
   if (framingPrompt) return framingPrompt;
 
   const sceneDirective = buildSceneDirectivePrompt('ARCHITECTURE', 'REALESTATE');
+  const bg = (context.background || '').toLowerCase();
+
+  const hasWater = bg.includes('water') || bg.includes('lake') || bg.includes('sea') || bg.includes('pool') || bg.includes('river');
+  const hasMountain = bg.includes('mountain') || bg.includes('hill') || bg.includes('view') || bg.includes('panorama');
+  const hasGarden = bg.includes('garden') || bg.includes('yard') || bg.includes('lawn') || bg.includes('tree') || bg.includes('landscape');
 
   if (intensityMode === 'intense') {
-    return `🏡 REAL ESTATE ENVIRONMENT (v16.0):
-Wide angle (24-35mm equivalent). f/8 sharp throughout.
-Sky attractive but REALISTIC — no sky replacement.
-Vegetation clean, terrain maintained but natural.
-Flattering but HONEST light — no forced golden hour.
-Property context: views, terrain, neighborhood appeal.
-Inviting atmosphere. Real estate photography standard.${sceneDirective}`;
+    const propertyContext = hasWater
+      ? 'WATERFRONT: Water surface clean and inviting (pool turquoise, lake serene, ocean expansive). Reflection quality enhanced. Shoreline manicured. Water = premium value signal.'
+      : hasMountain
+        ? 'MOUNTAIN VIEW: Vista depth layers enhanced — atmospheric perspective between ridges. Distant peaks sharp. View corridor unobstructed. Panoramic appeal maximized.'
+        : hasGarden
+          ? 'LANDSCAPED: Vegetation clean and maintained — trimmed hedges, manicured lawn, healthy trees. Garden design intentional. Flower beds colorful but natural.'
+          : 'PROPERTY ENVIRONMENT: Terrain and surroundings enhanced for maximum appeal while maintaining honest representation.';
+    return `🏡 REAL ESTATE ENVIRONMENT (v16.1):
+${propertyContext}
+WIDE ANGLE: 24-35mm equivalent capturing full property context.
+SKY: Attractive but REALISTIC — enhanced blue or golden hour warmth, NO sky replacement.
+VEGETATION: Clean, maintained, natural appearance. No artificial greening.
+LIGHTING: Flattering but HONEST — no forced golden hour if shot at midday.
+Enhancement reveals property potential WITHOUT misrepresentation.
+PROPERTY CONTEXT: Views, terrain, neighborhood appeal, lot boundaries implied.
+f/8 sharp throughout. Inviting atmosphere. Real estate photography standard.
+HONESTY RULE: Enhancement, not fabrication. What you see = what you get.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return `🏡 Real estate environment (v16.0):
-Wide angle, f/8 sharp. Natural sky. Clean vegetation.
-Honest flattering light. Property-worthy presentation.${sceneDirective}`;
+    return `🏡 Real estate environment (v16.1):
+${hasWater ? 'Waterfront enhanced.' : hasMountain ? 'View corridor enhanced.' : hasGarden ? 'Landscaping enhanced.' : 'Property environment enhanced.'}
+Wide angle, f/8 sharp. Natural sky. Clean vegetation. Honest flattering light.
+Property-worthy presentation. Enhancement without misrepresentation.${sceneDirective}`;
   }
-  return `🏡 Real estate polish (v16.0): Clean, sharp, honest presentation. f/8, natural light.`;
+  return `🏡 Real estate polish (v16.1): Clean, sharp, honest presentation. f/8, natural light.`;
 }
 
 /**
@@ -3014,19 +3165,90 @@ function generateNatureSeasonalPrompt(intensityMode: string, context: ImageConte
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Seasonal', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const sceneDirective = buildSceneDirectivePrompt('NATURE', 'SEASONAL');
+  const bg = (context.background || '').toLowerCase();
+
+  // Season detection from background cues
+  const isWinter = bg.includes('snow') || bg.includes('winter') || bg.includes('ice') || bg.includes('frost') || bg.includes('bare');
+  const isSpring = bg.includes('flower') || bg.includes('spring') || bg.includes('blossom') || bg.includes('bloom') || bg.includes('bud');
+  const isAutumn = bg.includes('autumn') || bg.includes('fall') || bg.includes('leaf') || bg.includes('orange') || bg.includes('red');
+  const isSummer = bg.includes('summer') || bg.includes('green') || bg.includes('lush') || bg.includes('vivid');
+  // Weather detection
+  const hasFog = bg.includes('fog') || bg.includes('mist') || bg.includes('haze');
+  const hasRain = bg.includes('rain') || bg.includes('wet') || bg.includes('storm');
+
   if (intensityMode === 'intense') {
-    return `🍂 SEASONAL NATURE PHOTOGRAPHY (v16.0):
-Season-specific color palette: warm amber autumn, cool blue-white winter, pastel spring, saturated vivid summer.
-Weather conditions preserved or enhanced: fog, snow, rain = atmospheric depth.
-f/8-f/11 sharp throughout. Landscape composition standard.
-Seasonal mood amplified. Weather = storytelling tool.
-No artificial weather injection — enhance what exists.`;
+    const seasonDirective = isWinter
+      ? 'WINTER PALETTE: Cool blue-white base. Ice crystal textures sharp. Snow surface detail (not blown white). Bare tree silhouettes graphic. Frost patterns micro-detailed. Cold breath atmosphere. Blue shadows on snow, warm highlights where sun touches.'
+      : isSpring
+        ? 'SPRING PALETTE: Pastel explosion — cherry pink, apple blossom white, fresh green shoots. New growth textures. Dew drops on petals. Soft diffused overcast light ideal for delicate colors. Pollen haze for atmospheric depth.'
+        : isAutumn
+          ? 'AUTUMN PALETTE: Warm amber, rust, gold, burgundy, mahogany. Leaf texture at vein level. Backlit translucent leaves glowing. Low-angle golden light creating long warm shadows. 30+ shades of fall color distinguishable.'
+          : isSummer
+            ? 'SUMMER PALETTE: Saturated vivid greens, deep blue sky, golden wheat fields. Full canopy density. Heat shimmer subtlety. High noon or golden hour — both valid for summer energy. Insect and bird life welcome.'
+            : 'SEASON-ADAPTIVE: Detect season from vegetation, light angle, and color cues. Apply appropriate seasonal palette and mood amplification.';
+    const weatherLayer = hasFog
+      ? '\nWEATHER: Fog/mist = depth storytelling tool. Layers of visibility. Objects fade into mist. Atmospheric perspective amplified. Mysterious, contemplative mood.'
+      : hasRain
+        ? '\nWEATHER: Rain/wet = reflective surfaces, saturated colors, dramatic clouds. Puddle reflections. Wet bark/stone textures enriched. Moody but beautiful.'
+        : '\nWEATHER: Preserve existing conditions. Enhance atmospheric effects — do NOT inject artificial weather.';
+    return `🍂 SEASONAL NATURE PHOTOGRAPHY (v16.1):
+${seasonDirective}${weatherLayer}
+COMPOSITION: Landscape standard — foreground interest, depth layers, rule of thirds.
+f/8-f/11 sharp throughout. Full depth of field. ZERO bokeh.
+Seasonal mood amplified through color grading and lighting enhancement.
+Weather conditions = storytelling tool, not obstacle.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return `🍂 Seasonal nature photo (v16.0):
-Season-appropriate color palette enhanced. Weather preserved.
-f/8 sharp. Seasonal mood. Natural landscape composition.`;
+    return `🍂 Seasonal nature photo (v16.1):
+${isWinter ? 'Winter blues/whites.' : isSpring ? 'Spring pastels.' : isAutumn ? 'Autumn warm tones.' : isSummer ? 'Summer vivids.' : 'Season-appropriate palette.'} Enhanced.
+${hasFog ? 'Fog/mist preserved.' : hasRain ? 'Wet conditions preserved.' : 'Weather preserved.'}
+f/8 sharp. Seasonal mood. Natural landscape composition.${sceneDirective}`;
   }
-  return `🍂 Seasonal polish (v16.0): Season colors enhanced, f/8 sharp, natural atmosphere.`;
+  return `🍂 Seasonal polish (v16.1): Season colors enhanced, f/8 sharp, natural atmosphere.`;
+}
+
+/**
+ * 🏞️ NATURE SOCIAL MEDIA: Landscape optimized for social platforms
+ * v16.1 NEW — dedicated handler for Nature category social media
+ */
+function generateNatureSocialMediaPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Social', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  const sceneDirective = buildSceneDirectivePrompt('NATURE', 'LANDSCAPE');
+  const bg = (context.background || '').toLowerCase();
+
+  const isMountain = bg.includes('mountain') || bg.includes('alpine') || bg.includes('peak') || bg.includes('summit');
+  const isSea = bg.includes('sea') || bg.includes('ocean') || bg.includes('beach') || bg.includes('coast');
+  const isForest = bg.includes('forest') || bg.includes('tree') || bg.includes('jungle') || bg.includes('wood');
+  const isSky = bg.includes('sunset') || bg.includes('sunrise') || bg.includes('sky') || bg.includes('cloud');
+
+  if (intensityMode === 'intense') {
+    const sceneContext = isMountain
+      ? 'MOUNTAIN SOCIAL: Dramatic peak composition. Vertical 9:16 or square 1:1 for Story/Reel. Leading lines from valley to summit. Epic scale feeling.'
+      : isSea
+        ? 'COASTAL SOCIAL: Turquoise water pop. Wave action or calm reflection depending on mood. Beach textures. Tropical or dramatic coastal energy.'
+        : isForest
+          ? 'FOREST SOCIAL: Canopy cathedral light. Path or trail as leading line. Green vibrancy enhanced but natural. Mystical or serene depending on light.'
+          : isSky
+            ? 'SKY SOCIAL: Dramatic cloud formations or sunset/sunrise gradients. Sky occupies 70% of frame. Silhouette landscape anchors bottom third.'
+            : 'LANDSCAPE SOCIAL: Most dramatic element of scene maximized. Composition optimized for mobile viewing impact.';
+    return `📱 NATURE SOCIAL MEDIA HERO (v16.1):
+${sceneContext}
+COMPOSITION: Vertical 9:16 (Story/Reel) or square 1:1 (Feed). Mobile-first framing.
+Color grading: Vibrant but NATURAL — enhanced saturation within realistic bounds.
+NOT the HDR-overcooked look. Natural drama, not artificial drama.
+OPTICS: f/8 sharp throughout — the ENTIRE landscape is the subject. ZERO bokeh.
+Leading lines, rule of thirds, foreground interest all apply in vertical format too.
+Scroll-stopping first impression. Thumb-pausing in feed.
+Nature's drama speaks for itself — enhance, don't fabricate.${sceneDirective}`;
+  } else if (intensityMode === 'balanced') {
+    return `📱 Nature social media (v16.1):
+${isMountain ? 'Mountain scene.' : isSea ? 'Coastal scene.' : isForest ? 'Forest scene.' : isSky ? 'Sky scene.' : 'Landscape.'}
+Social-optimized composition (vertical or square). f/8 sharp throughout.
+Vibrant natural colors. Leading lines. Scroll-stopping but authentic.${sceneDirective}`;
+  }
+  return `📱 Nature social polish (v16.1): Landscape social-ready, f/8 sharp, natural vibrant colors.`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -3040,20 +3262,41 @@ function generateProductSocialMediaPrompt(intensityMode: string, context: ImageC
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Product Social', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const bg = (context.background || '').toLowerCase();
+
+  // Product type detection from context
+  const isElectronics = bg.includes('tech') || bg.includes('desk') || bg.includes('screen') || bg.includes('electronic');
+  const isClothing = bg.includes('fabric') || bg.includes('cloth') || bg.includes('fashion') || bg.includes('textile');
+  const isCosmetic = bg.includes('cosmetic') || bg.includes('beauty') || bg.includes('skincare') || bg.includes('makeup');
+  const isFood = bg.includes('food') || bg.includes('kitchen') || bg.includes('organic') || bg.includes('ingredient');
+
   if (intensityMode === 'intense') {
-    return `📱 PRODUCT SOCIAL MEDIA HERO (v16.0):
-Square 1:1 composition preferred. Centered product.
-Lifestyle background (NOT white e-commerce backdrop).
+    const productContext = isElectronics
+      ? 'TECH SOCIAL: Clean modern surface (marble, dark slate, concrete). Screen ON showing content. Cable management. Cool-neutral color palette (silver, space gray, white). Minimalist tech lifestyle.'
+      : isClothing
+        ? 'FASHION SOCIAL: Styled flat-lay or on-body context. Texture visible (weave, knit, leather grain). Complementary accessories. Trend-aware styling. Natural fabric drape.'
+        : isCosmetic
+          ? 'BEAUTY SOCIAL: Product arranged with natural ingredients echo (flower petals, citrus, botanical). Texture swatch visible. Packaging detail. Aspirational bathroom or vanity context.'
+          : isFood
+            ? 'FOOD PRODUCT SOCIAL: Product in recipe context or styled with fresh ingredients. Appetizing preparation scene. Brand packaging featured but integrated naturally.'
+            : 'LIFESTYLE SOCIAL: Product in aspirational daily-use context. Natural integration into scene — not floating in void.';
+    return `📱 PRODUCT SOCIAL MEDIA HERO (v16.1):
+${productContext}
+COMPOSITION: Square 1:1 or 4:5 preferred (Instagram-native). Centered product fills 50-60% frame.
+BACKGROUND: Lifestyle setting — NOT white e-commerce void. Context tells the usage story.
+MOOD: Aspirational but attainable. "I want this in my life" feeling.
+LIGHTING: Natural-feeling light — window side-light or styled studio simulating natural.
 f/4-f/5.6 product sharp, context present but secondary.
-"In-use" feeling: product in its natural usage context.
-Colors vibrant but realistic. Social-platform optimized.
-Product detail crisp. Brand colors accurate.`;
+Colors vibrant but realistic — NOT over-saturated. Social-platform optimized.
+Product detail crisp: logo, text, texture all readable. Brand colors accurate.
+Scroll-stopping composition. Thumb-stopping in feed.`;
   } else if (intensityMode === 'balanced') {
-    return `📱 Product social photo (v16.0):
-Centered composition. Lifestyle context.
-f/4-f/5.6 product sharp. Social-ready presentation.`;
+    return `📱 Product social photo (v16.1):
+${isElectronics ? 'Tech lifestyle.' : isClothing ? 'Fashion context.' : isCosmetic ? 'Beauty context.' : isFood ? 'Food lifestyle.' : 'Lifestyle context.'}
+Centered composition 1:1/4:5. f/4-f/5.6 product sharp. Context visible.
+Social-ready. Brand colors accurate. Natural lighting feel.`;
   }
-  return `📱 Product social polish (v16.0): Clean product, lifestyle context, f/5.6 sharp.`;
+  return `📱 Product social polish (v16.1): Clean product, lifestyle context, f/5.6 sharp. Social-ready.`;
 }
 
 /**
@@ -3063,18 +3306,39 @@ function generateProductLifestylePrompt(intensityMode: string, context: ImageCon
   const framingPrompt = getFramingPreservationPrompt(framingType, 'Product Lifestyle', intensityMode);
   if (framingPrompt) return framingPrompt;
 
+  const bg = (context.background || '').toLowerCase();
+
+  const isHome = bg.includes('home') || bg.includes('room') || bg.includes('kitchen') || bg.includes('living') || bg.includes('indoor');
+  const isOutdoor = bg.includes('outdoor') || bg.includes('nature') || bg.includes('garden') || bg.includes('park') || bg.includes('beach');
+  const isWorkspace = bg.includes('desk') || bg.includes('office') || bg.includes('workspace') || bg.includes('studio');
+  const isCafe = bg.includes('cafe') || bg.includes('restaurant') || bg.includes('bar') || bg.includes('coffee');
+
   if (intensityMode === 'intense') {
-    return `🏠 PRODUCT LIFESTYLE HERO (v16.0):
-Product integrated in real-life environment. Storytelling composition.
-Natural or simulated-natural lighting. Warm inviting atmosphere.
-f/4 product sharp, environment contextual and complementary.
-The product tells a story of use. Aspirational but authentic.
-Material textures crisp. Brand identity preserved.
-Commercial lifestyle photography standard.`;
+    const lifestyleContext = isHome
+      ? 'HOME LIFESTYLE: Product in domestic bliss — morning coffee ritual, evening wind-down, weekend project. Warm interior light (3500-4500K). Lived-in but curated home. Comfort and authenticity.'
+      : isOutdoor
+        ? 'OUTDOOR LIFESTYLE: Product in adventure/leisure context — trail break, beach day, garden brunch. Natural golden hour light. Active but aspirational. Product as companion to experience.'
+        : isWorkspace
+          ? 'WORKSPACE LIFESTYLE: Product in productive creative context — organized desk, focused work session. Clean modern workspace. Natural window side-light. Productivity and purpose.'
+          : isCafe
+            ? 'SOCIAL LIFESTYLE: Product in social setting — cafe table, restaurant, gathering. Warm ambient atmosphere. Social proof context. Product as conversation piece.'
+            : 'ADAPTIVE LIFESTYLE: Product integrated in most coherent daily-use context based on product type and setting cues.';
+    return `🏠 PRODUCT LIFESTYLE HERO (v16.1):
+${lifestyleContext}
+STORYTELLING: The product tells a story of USE — not sitting on shelf, but integrated into a moment.
+Someone is using this, or just used it, or is about to. Evidence of human presence.
+COMPOSITION: Product at focal intersection. Environment provides context and narrative.
+Product fills 30-40% of frame (not 100% — lifestyle is about CONTEXT).
+LIGHTING: Natural or simulated-natural. Warm inviting atmosphere (4000-5000K).
+Side light from window or similar for dimensional product rendering.
+f/4 product sharp, environment present and complementary. Not blurred to void.
+Material textures crisp — you can feel the surface. Brand identity preserved.
+Commercial lifestyle photography standard. Aspirational but authentic.`;
   } else if (intensityMode === 'balanced') {
-    return `🏠 Product lifestyle photo (v16.0):
-Product in context. Natural lighting. f/4 sharp.
-Usage story. Authentic lifestyle presentation.`;
+    return `🏠 Product lifestyle photo (v16.1):
+${isHome ? 'Home context.' : isOutdoor ? 'Outdoor context.' : isWorkspace ? 'Workspace context.' : isCafe ? 'Social context.' : 'Lifestyle context.'}
+Product in natural use scene. Natural lighting (4000-5000K). f/4 sharp.
+Usage story visible. Authentic lifestyle. Brand identity preserved.`;
   }
-  return `🏠 Product lifestyle polish (v16.0): Product in context, natural light, f/4 sharp.`;
+  return `🏠 Product lifestyle polish (v16.1): Product in context, natural light, f/4 sharp. Authentic.`;
 }

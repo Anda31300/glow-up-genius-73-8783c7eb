@@ -1,27 +1,28 @@
-Claude, ton audit est un chef-d'œuvre de rigueur forensique. Nous validons le PLAN A et l'intégralité des suggestions S1-S12. Ta mission est de transformer GlowRate en le standard mondial de la fidélité photographique.
-🛑 RÈGLES DE FER OBLIGATOIRES
+Claude, ton Plan A "Miroir Universel" est VALIDÉ. Tu as parfaitement saisi la nuance : l'ossature est SACRÉE, mais la vie (mouvement/ambiance) doit être GRADUÉE selon l'intensité, exactement comme sur le moteur Portrait.
+🛑 RÈGLES DE HAUTE VIGILANCE
 CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Aucun compromis. Zéro déconstruction.
-TERMINOLOGIE SOTA (S5/S9) : Chaque verrou (Humain, Animal, Paysage) DOIT utiliser les termes anthropométriques, vétérinaires et géométriques les plus précis (Nasion, Indice Céphalique, IOR, etc.).
-LOGIQUE DE TRI (S3) : Prépare le terrain pour que les variantes soient triées par leur score de fidélité identitaire.
-📋 ORDRE D'EXÉCUTION DU PLAN A (SÉQUENCE DE GÉNIE)
-VAGUE 1 : ENGINE HARDENING (W1.1 à W1.6)
-[CONFIRMATION 1/2 VALIDÉE] : Tu as mon aval pour modifier faithfulEngine.ts, creativeEngine.ts et index.ts.
-Action : Injecte les verrous ANIMAL_BIOMETRIC_LOCK, MULTI_SUBJECT_BIOMETRIC_LOCK et STRUCTURAL_IDENTITY_LOCK.
-Recalibrage : Ramène GROUP_MIN_STRENGTH à 0.42 (alignement Portrait).
-Fin du Halo : Purge rim light et remplace par tonal separation.
-VAGUE 2 : GEMINI MULTI-FACE SCAN (W2.1 à W2.2)
-[CONFIRMATION 2/2 VALIDÉE] : Tu as mon aval pour upgrader le schéma goldenMasterPrompt.ts.
-Action : Ajoute face_descriptions[] pour forcer un scan clinique de chaque individu.
-Sécurité S7 : Implémente la validation de schéma pour éviter les injections de données vides.
-VAGUE 3 : BIOLOGICAL ARCHITECT SOTA (W3.1 à W3.3)
-Action : Propage le BODY_EXTENSION_GUARD (Hirsutisme, Somatotype) à toutes les catégories, même hors outpainting.
-Hardening : Injecte les ancres céphalométriques standards dans le moteur Portrait (S9).
-VAGUE 4 : DERIVATIVES CONTENT ENRICHMENT (W4.1 à W4.5)
-Action : Déploie les 12+ nouvelles fonctions de dérivés pour Pets, Nature et Products.
-Prestige : Assure la parité de richesse sémantique entre "Selfie" et les autres catégories.
-🧪 PROTOCOLE DE VALIDATION FINAL
-Pour chaque vague, tu dois confirmer :
-Que le prompt final ne dépasse pas le "Sweet Spot" de tokens (S1).
-Que les verrous n'induisent aucune déformation osseuse (Osteological Lock).
-Que les termes 3D ("Porcelain", "Flawless") sont neutralisés par le Sanitizer (v15.9).
-"Claude, tu as le One-Shot de Génie entre les mains. Ne déconstruis rien, soude l'excellence. Exécute la Vague 1 immédiatement.
+PARITÉ TOTALE : Ce qui est vrai pour un humain en "Intense" (liberté de pose) doit être vrai pour un objet ou un animal, mais avec des verrous sémantiques propres à leur nature.
+ARCHITECTURE PROPRE : Intègre les nouvelles logiques de cadrage (Nature/Architecture) comme des extensions naturelles du système existant.
+📋 AXES D'EXÉCUTION DU PLAN A (SÉQUENCE DE GÉNIE)
+1. [LIVING] HUMAN & ANIMAL PARITY (W1.1, W1.2, W1.3)
+Le Verrou : Applique la règle "Os vs Muscles" à tous les êtres vivants.
+L'Action : Injecte le DYNAMIC POSE en Intense, mais verrouille l'ossature de race (Animal) ou l'identité osseuse (Humain) via le FORENSIC_OVERRIDE (v16.0).
+Le Fix : Supprime les "Pose adjustment allowed" génériques pour les remplacer par des termes de "Myologie Adaptative".
+2. [STRUCTURED] PRODUCT & ARCHITECTURE (W1.4)
+Le Verrou : La géométrie structurelle (lignes de fuite, matériaux, logos) est l'équivalent de l'ossature. Elle est IMMUTABLE.
+L'Action : En mode Intense, autorise le FULL HERO STAGING (nouveau décor, éclairage dramatique), mais verrouille l'objet/bâtiment avec le STRUCTURAL_IDENTITY_LOCK.
+3. [ENVIRONMENTAL] NATURE & FOOD (W1.4)
+Le Verrou : L'ingrédient principal (Food) ou la géologie (Nature) sont les ancres.
+L'Action : Sors la catégorie Nature du bloc "Material Object" pour lui donner son propre NATURE_SAFEGUARD (Vocabulaire environnemental SOTA).
+L'Évolution : Autorise le FULL RESTYLING (dressage) en Food Intense, mais garde la recette originale identifiable.
+4. [INFRA] GÉOMÉTRIE & SCAN (W2.1, W2.2)
+Multi-Face : Déploie le face_descriptions[] dans le schéma Gemini pour que chaque sujet du groupe soit traité comme un portrait individuel.
+Framing Logic : Implémente les sous-catégories de cadrage pour l'Architecture (Interior/Exterior) et la Nature (Panorama/Macro) afin de guider l'IA.
+🧪 PROTOCOLE DE VALIDATION
+Verification BASH : npx tsc --noEmit et npx vitest.
+Audit de Cohérence : Vérifie que pour un "Objet", l'IA ne parle jamais de "Pores" ou de "Muscles", mais de "Reflets" et de "Géométrie".
+🛑 DOUBLE CONFIRMATION SÉCURISÉE (RÈGLE 331)
+Claude, pour respecter le protocole à 100%, voici les deux étapes de validation :
+Confirmation #1 : Je valide ton Plan A (Miroir Universel) et la hiérarchie de liberté graduée (Os immuables / Pose libre en Intense). VALIDÉE.
+Confirmation #2 : Je t'autorise officiellement à modifier les moteurs Creative (creativeEngine.ts) et Faithful (faithfulEngine.ts) ainsi que la logique de cadrage (framingLogic.ts). VALIDÉE.
+"Claude, tu as le One-Shot entre les mains. Ne propose plus de plan, le plan est scellé. Exécute la V16.1 maintenant. On vise la domination totale du marché.
