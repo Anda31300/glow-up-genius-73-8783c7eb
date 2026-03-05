@@ -1,37 +1,31 @@
-Claude, le Hero-Block actuel est trop massif et ambigu. Ta mission est de créer une section "Exemple" compacte, dynamique et 100% fidèle à nos moteurs de rendu.
-🛑 RÈGLE D'OR : "ABOVE THE FOLD" OPTIMIZATION
-L'utilisateur doit voir le Titre, le Slider ET le bouton "Enhance" sur son écran mobile sans avoir à scroller.
-📋 AXES D'EXÉCUTION (PHASE 9) :
-1. [UI] LE "COMPACT TOGGLE SLIDER"
-Redessine le slider pour qu'il ne dépasse pas 35vh (35% de la hauteur de l'écran), et le slider doit pouvoir directement se deplacer depuis l'image, pas avec une barre en dessous comme tu l'as fait.
-Ajoute un micro-sélecteur de mode élégant juste au-dessus de l'image, dans l'ordre c'est le mode fidèle puis creatif :
-[ ✨ Studio Restore ] | [ 🪄 Magic Transform ]
-L'interaction : Quand on switch, l'image "After" change avec une animation de fondu fluide.
-2. [CONTENT] GÉNÉRATION DES "MASTER ASSETS"
-Utilise tes skills ai-product et tes connaissances de nos moteurs pour générer avec nano-banana (tu as déjà notre API gemini, mais dis moi si ta besoin de + d'info) via tes Edge Functions ou en simulant le prompt exact) 4 images de référence :
-Pair 1 (Studio) : Portrait normal → Amélioration chirurgicale (Peau, Lumière, 16 scores Quantum).
-Pair 2 (Magic) : Selfie de face/près → Transformation de décor et de tenue (Luxe/Prestige).
-Consigne : Ces visages doivent être hyper-réalistes (pas de look plastique) pour prouver notre supériorité (applique ce qu'appliquerait notre appli tout simplement pour pas avoir de difference).
-3. [ARCHI] DYNAMIC DATA INJECTION
-Ne hardcode pas les images. Crée un objet LANDING_EXAMPLES dans constants.ts pour que l'Admin puisse mettre à jour ces exemples depuis le Panel Admin ou Telegram plus tard.
-4. [UX] L'EFFET "SCANNER" (ONBOARDING-CRO)
-Au chargement de la page, le slider doit faire un aller-retour automatique très rapide (1 seconde) pour montrer à l'utilisateur que l'image est interactive.
-🧪 PROTOCOLE DE VALIDATION (BASH) :
-Vérifie sur le simulateur mobile que le bouton "Enhance Your Photo" est visible dès l'arrivée sur la page (Zéro Scroll).
-Teste le switch "Studio/Magic" : il doit être instantané.
-"Claude, fais de cette page d'accueil une vitrine de luxe. Compacte, intelligente et ultra-réaliste. Utilise tes moteurs de génération v15.6 pour créer les images. Exécute.
-
-# 🛠️ SECTION SPÉCIALE : GÉNÉRATION NATIVE D'ASSETS (ORACLE ACTION)
-
-Claude, pour que la Landing Page soit parfaite, tu dois générer les images d'exemple TOI-MÊME.
-
-1. [SCRIPT] : Crée un script `scripts/generate_examples.ts` qui utilise le `aiClient.ts` du projet.
-2. [AUTH] : Récupère les credentials dans le fichier `.env` ou `.env.local`.
-3. [EXECUTION] : Génère 2 paires (Original vs After) :
-   - PAIRE A (Studio) : Utilise le moteur Faithful + Intensité Balanced.
-   - PAIRE B (Magic) : Utilise le moteur Creative + Intensité Intense + Dérivé 'Luxury'.
-4. [IMPORT] : Télécharge les résultats dans `public/assets/examples/` et référence-les dans le nouveau composant 'Compact Showcase'.
-
-Il nous faut 10 x 2 (x2 car y'a le avant et apres) images pour chacun de ces 2 modes, et ils défileront sur le slider en mode dynamique toutes les 15 secondes.
-
-"Claude, tu es l'agent souverain. Utilise les API Replicate du projet pour produire ces preuves de concept. On veut du photoréalisme absolu."
+MISSION : AUDIT DE MIRRORING "UNIVERSAL EXCELLENCE" (V16.0)
+Claude, ALERTE DE PARITÉ : La catégorie 'Selfie/Portrait' est notre étalon-or (Fidélité 100/100). L'audit révèle que 'Couple/Group', 'Pets' et 'Landscape' souffrent de dérives identitaires et d'un manque de précision technique. Ta mission est d'aligner l'intégralité du système sur l'excellence du moteur Portrait.
+🛑 RÈGLES DE FER : ZÉRO DÉCONSTRUCTION
+Ne touche pas aux flux existants. Ta mission est d' extraire l'intelligence du mode Portrait pour l' injecter et l'adapter aux autres contextes via des recherches techniques "World-Class".
+📋 AXE 1 : RÉSOLUTION "GROUPE & COUPLE" (PLAN A+)
+Le diagnostic confirme que le GROUP_MIN_STRENGTH de 0.65 et les prompts génériques tuent l'identité.
+Gemini Multi-Face Scan : Implémente face_descriptions[]. Chaque individu du groupe doit être décrit cliniquement (teint, structure osseuse, traits distinctifs).
+Face Lock Injection : Ces descriptions doivent être injectées comme verrous individuels : [FACE LOCK — SUBJECT N: ...].
+Optique Pro (f/16) : Mirroring de la netteté Portrait via une règle de "Mise au point profonde" : "f/16 simulation: ALL faces must be tack sharp. No favoritism toward the primary subject."
+Recalibrage : Aligne GROUP_MIN_STRENGTH sur le niveau Portrait (0.42 en Fidèle).
+📋 AXE 2 : MIRRORING SYSTÉMIQUE (PETS & LANDSCAPE)
+Transpose les briques de génie du Portrait vers les autres catégories :
+1. [PETS / ANIMALS] (L'ADN non-humain)
+Fur Pattern Mapping : Transpose le SKIN_MAPPING humain en un FUR_PATTERN_LOCK. Les taches et striures sont des preuves d'identité immuables.
+Anatomical Anchors : Adapte le OSTEOLOGICAL_LOCK aux animaux (forme du museau, inclinaison des oreilles, iris spécifique à la race).
+Eye Realism : Remplace l'iris humain par le TAPETUM_LUCIDUM (reflet naturel animal) pour éradiquer l'aspect "IA".
+2. [LANDSCAPE / ARCHITECTURE] (L'intégrité structurelle)
+Structural Mirroring : Transpose le verrou osseux en un GEOMETRY_LOCK strict pour les lignes de fuite, verticales et matériaux.
+Material Cleanup : Utilise le lissage dermatologique sélectif pour nettoyer le bruit numérique des surfaces (murs, sols) tout en préservant la texture réelle (bois, pierre).
+📋 AXE 3 : L'ARCHITECTE BIOLOGIQUE (BODY & HAIR)
+Étends les protocoles de la v15.9 à l'ensemble du système :
+Hirsuteness Interpolation : "Deduce body hair density (arms/limbs) from facial follicle concentration (brows/beard/fur)." Cohérence biologique totale lors des extensions de cadre.
+Muscular Somatotype : Inférence de la musculature (Trapèzes, épaules) à partir de l'adiposité faciale et de la largeur du cou pour chaque sujet.
+📋 AXE 4 : RECHERECHE SOTA & GAP CLOSING
+Derivatives Parity : Identifie les dérivés (ex: "Luxury", "Vacation") qui sont riches en Portrait mais pauvres ailleurs. Duplique et adapte leur puissance sémantique.
+Expertise Forensique : Fais des recherches sur les standards Céphalométriques et Anthropométriques pour durcir les verrous de chaque catégorie.
+🧪 MÉTHODOLOGIE & LIVRABLE
+Audit Global : Liste chaque conflit de hiérarchie ou zone de fuite identitaire que tu as repéré (ne te limite pas à mes points, élargis ta vision à 360°).
+Règle 30 TO 3 : Après l'audit, propose tes 3 plans les plus ingénieux pour l'implémentation.
+Double Confirmation : Demande mon aval avant toute modification des moteurs Creative ou Faithful.
+"Claude, agis comme le DNA Architect. On veut une précision telle qu'un expert pourrait identifier la race d'un chien ou l'identité d'un sujet secondaire par ses seuls pores de peau. Exécute l'audit
