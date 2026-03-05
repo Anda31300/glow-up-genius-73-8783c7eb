@@ -9,7 +9,7 @@ import {
   RefinementGoal
 } from "./types/gemini.ts";
 // 🎯 v14 SSOT: Universal Matrix is the single source of truth for all strength values
-import { getModelStrength, getEdgeBlendStrength, MASTER_CANVAS_STRENGTH } from "./universalMatrix.ts";
+import { getModelStrength, getEdgeBlendStrength, MASTER_CANVAS_STRENGTH, MASTER_CANVAS_ERASER_STRENGTH } from "./universalMatrix.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -3548,7 +3548,17 @@ export async function prepareMasterCanvas(
 
     eraserPromptSection = `
 
-REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
+═══ SURGICAL REMOVAL (MAGIC ERASER — PRIORITY HIGHEST) ═══
+TARGETS: ${removalPoints.length} object(s) marked for deletion.
+COORDINATES: ${translatedDescriptions}.
+ACTION: DELETE_TARGET + SEAMLESS_FILL.
+TECHNIQUE: Inpaint the marked coordinates by sampling surrounding textures and lighting.
+Match ISO noise profile exactly. Clone color temperature from adjacent pixels.
+FILL STRATEGY: Use background continuation (NOT blur, NOT clone stamp artifacts).
+The filled area must be INDISTINGUISHABLE from surrounding content.
+EDGE BLEND: Zero visible seams at removal boundary. Transition must be imperceptible.
+PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
+═══ END SURGICAL REMOVAL ═══`;
   }
 
   // Encode canvas
@@ -3697,13 +3707,16 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 6: CALL NANO (Strength 0.42 - preserve subject, only reconstruct edges)
+  // STEP 6: CALL NANO (Strength 0.42 subject / 0.60 eraser)
   // ═══════════════════════════════════════════════════════════════════════════
   // v14.7: Strength now imported from universalMatrix.ts (single source of truth)
-  // MASTER_CANVAS_STRENGTH = 0.42 — imported at top of file
+  // v16.2: When eraser is active, use MASTER_CANVAS_ERASER_STRENGTH (0.60)
+  //        to give Nano enough latitude for surgical object removal.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const mcStrength = hasEraserPoints ? MASTER_CANVAS_ERASER_STRENGTH : MASTER_CANVAS_STRENGTH;
 
   console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
-  console.log(`[MasterCanvas]    Strength: ${MASTER_CANVAS_STRENGTH}`);
+  console.log(`[MasterCanvas]    Strength: ${mcStrength}${hasEraserPoints ? ' (ERASER BOOST v16.2)' : ''}`);
   console.log(`[MasterCanvas]    Prompt length: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   let generatedCanvasBase64: string | null = null;
@@ -3718,7 +3731,7 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
       preparedCanvasBase64,  // Use the PRE-PROCESSED canvas with masking
       {
         aspectRatio: aspectRatioStr,
-        strength: MASTER_CANVAS_STRENGTH,
+        strength: mcStrength,
         renderMode: 'faithful',
         mode: 'balanced'
       }
@@ -3765,51 +3778,35 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
         // v13.4: Overlay only happens for SHARP sources - 30px is sufficient
         // Because we skip overlay for blurry sources, we don't need massive feathering
         // ═══════════════════════════════════════════════════════════════════════
+        // v16.2 BLEND UNIVERSEL PREMIUM: Floor 40px minimum for imperceptible transitions
+        const FEATHER_FLOOR = 40;
         const getFeatherSizeForCategory = (cat: string): number => {
           const catLower = (cat || '').toLowerCase();
 
-          // PORTRAITS/SELFIES: v13.4 - 30px for sharp sources
-          if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot')) {
-            return 30;  // v13.4: Standard for sharp sources
-          }
-
-          // COUPLES/GROUPS: Multiple subjects
-          if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
-            return 35;  // v13.4: Slightly more for groups
-          }
-
-          // PETS/ANIMALS: Fur has complex edges
+          // PETS/ANIMALS: Fur has complex edges — highest feathering
           if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-            return 45;  // v13.4: More for fur edges
-          }
-
-          // FOOD: Dishes often touch edges
-          if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
-            return 35;  // v13.4
-          }
-
-          // PRODUCTS: Clean edges
-          if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce')) {
-            return 30;  // v13.4
-          }
-
-          // FASHION: Fabric edges
-          if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
-            return 35;  // v13.4
-          }
-
-          // ARCHITECTURE: v13.4
-          if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building')) {
-            return 30;  // v13.4
+            return 50;  // v16.2: Fur edges need maximum transition
           }
 
           // NATURE/LANDSCAPE: Natural edges blend well
           if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
-            return 40;  // v13.4
+            return 45;  // v16.2: Organic edges
           }
 
-          // DEFAULT - v13.4 standard
-          return 30;
+          // COUPLES/GROUPS: Multiple subjects
+          if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
+            return 42;  // v16.2: Multi-subject silhouettes
+          }
+
+          // FASHION/FOOD: Textured edges
+          if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing') ||
+              catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
+            return 42;  // v16.2: Textured edges
+          }
+
+          // PORTRAITS/SELFIES/PRODUCTS/ARCHITECTURE: Clean edges — use floor
+          // v16.2: All categories get minimum 40px for imperceptible transitions
+          return FEATHER_FLOOR;
         };
 
         const FEATHER_SIZE = getFeatherSizeForCategory(category);

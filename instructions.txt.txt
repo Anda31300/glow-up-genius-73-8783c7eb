@@ -1,20 +1,37 @@
-Claude, ton Plan A "Fortress First" est VALIDÉ. C'est la stratégie gagnante. Ta mission est d'exécuter ce plan en y injectant 2 verrous architecturaux supplémentaires pour garantir le 100/100.
-🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
-Tu agis par Enrichissement. Le moteur de thèmes actuel doit rester intact, mais devenir "l'esclave" des variables Tailwind que tu vas bridger.
-📋 AJUSTEMENTS CHIRURGICAUX À TON PLAN A :
-1. [ARCHI] L'INJECTION DU CONTEXTE (Vague 1 - Priorité Alpha)
-Avant de purger les hardcodes (Action 1.2), tu DOIS créer l' EnhancementContext.
-Le But : Centraliser les 53+ variables d'état (scores, images, flags).
-L'Action : Supprime le prop-drilling de 31 variables vers OverviewTab. Les composants doivent désormais consommer l'état via useEnhancement(). C'est le seul moyen de stabiliser l'UI pour le mode Prestige.
-2. [UI] LE "DNA-AWARE" THEMING (Vague 2 - Prestige)
-Lors de l'application de la typographie DM Serif Display, assure-toi que le style s'adapte au Character Lock (Axe 15).
-Exemple : Si le profil utilisateur est "High-End Professional", le thème par défaut doit favoriser le preset "Golden Hour" avec une typographie légèrement plus serrée (tracking -0.04em).
-3. [UX] L'ONBOARDING "SENSORIEL" (Vague 3 - Conversion)
-Pour l'Action 3.1, ne fais pas qu'un slider Before/After.
-L'Effet Wow : Utilise le skill onboarding-cro pour créer un effet de "Révélation Progressive". Lors du premier chargement, affiche les 16 critères Quantum un par un avec une micro-animation animate-pulse pour simuler un scanner médical de luxe.
-4. [ORACLE] TG /theme COMMANDER
-Branche la commande /theme pour qu'elle puisse non seulement switcher entre les 8 modèles, mais aussi envoyer un Snapshot de Performance Mobile (FPS actuel) après chaque changement de thème.
+Claude, le Hero-Block actuel est trop massif et ambigu. Ta mission est de créer une section "Exemple" compacte, dynamique et 100% fidèle à nos moteurs de rendu.
+🛑 RÈGLE D'OR : "ABOVE THE FOLD" OPTIMIZATION
+L'utilisateur doit voir le Titre, le Slider ET le bouton "Enhance" sur son écran mobile sans avoir à scroller.
+📋 AXES D'EXÉCUTION (PHASE 9) :
+1. [UI] LE "COMPACT TOGGLE SLIDER"
+Redessine le slider pour qu'il ne dépasse pas 35vh (35% de la hauteur de l'écran), et le slider doit pouvoir directement se deplacer depuis l'image, pas avec une barre en dessous comme tu l'as fait.
+Ajoute un micro-sélecteur de mode élégant juste au-dessus de l'image, dans l'ordre c'est le mode fidèle puis creatif :
+[ ✨ Studio Restore ] | [ 🪄 Magic Transform ]
+L'interaction : Quand on switch, l'image "After" change avec une animation de fondu fluide.
+2. [CONTENT] GÉNÉRATION DES "MASTER ASSETS"
+Utilise tes skills ai-product et tes connaissances de nos moteurs pour générer avec nano-banana (tu as déjà notre API gemini, mais dis moi si ta besoin de + d'info) via tes Edge Functions ou en simulant le prompt exact) 4 images de référence :
+Pair 1 (Studio) : Portrait normal → Amélioration chirurgicale (Peau, Lumière, 16 scores Quantum).
+Pair 2 (Magic) : Selfie de face/près → Transformation de décor et de tenue (Luxe/Prestige).
+Consigne : Ces visages doivent être hyper-réalistes (pas de look plastique) pour prouver notre supériorité (applique ce qu'appliquerait notre appli tout simplement pour pas avoir de difference).
+3. [ARCHI] DYNAMIC DATA INJECTION
+Ne hardcode pas les images. Crée un objet LANDING_EXAMPLES dans constants.ts pour que l'Admin puisse mettre à jour ces exemples depuis le Panel Admin ou Telegram plus tard.
+4. [UX] L'EFFET "SCANNER" (ONBOARDING-CRO)
+Au chargement de la page, le slider doit faire un aller-retour automatique très rapide (1 seconde) pour montrer à l'utilisateur que l'image est interactive.
 🧪 PROTOCOLE DE VALIDATION (BASH) :
-npx tsc --noEmit : Doit être à 0 erreur après la mise en place du EnhancementContext.
-Test de Performance : Vérifie que le backdrop-filter à 32px a bien disparu au profit des variables optimisées de la Vague 1.
-"Claude, la carrosserie de luxe arrive. Branche le cerveau (Context), installe les roues (Tailwind Bridge) et pose la peinture (Typo/Dark). Exécute la Vague 1 du Plan A
+Vérifie sur le simulateur mobile que le bouton "Enhance Your Photo" est visible dès l'arrivée sur la page (Zéro Scroll).
+Teste le switch "Studio/Magic" : il doit être instantané.
+"Claude, fais de cette page d'accueil une vitrine de luxe. Compacte, intelligente et ultra-réaliste. Utilise tes moteurs de génération v15.6 pour créer les images. Exécute.
+
+# 🛠️ SECTION SPÉCIALE : GÉNÉRATION NATIVE D'ASSETS (ORACLE ACTION)
+
+Claude, pour que la Landing Page soit parfaite, tu dois générer les images d'exemple TOI-MÊME.
+
+1. [SCRIPT] : Crée un script `scripts/generate_examples.ts` qui utilise le `aiClient.ts` du projet.
+2. [AUTH] : Récupère les credentials dans le fichier `.env` ou `.env.local`.
+3. [EXECUTION] : Génère 2 paires (Original vs After) :
+   - PAIRE A (Studio) : Utilise le moteur Faithful + Intensité Balanced.
+   - PAIRE B (Magic) : Utilise le moteur Creative + Intensité Intense + Dérivé 'Luxury'.
+4. [IMPORT] : Télécharge les résultats dans `public/assets/examples/` et référence-les dans le nouveau composant 'Compact Showcase'.
+
+Il nous faut 10 x 2 (x2 car y'a le avant et apres) images pour chacun de ces 2 modes, et ils défileront sur le slider en mode dynamique toutes les 15 secondes.
+
+"Claude, tu es l'agent souverain. Utilise les API Replicate du projet pour produire ces preuves de concept. On veut du photoréalisme absolu."

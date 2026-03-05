@@ -707,22 +707,31 @@ export interface EdgeBlendEntry {
   comment: string;
 }
 
+// v16.2 BLEND UNIVERSEL PREMIUM: +50% all strengths, floor 0.30 minimum
 export const EDGE_BLEND_MAP: EdgeBlendEntry[] = [
-  { keywords: ['pet', 'animal', 'dog', 'cat'],               strength: 0.35, comment: 'Animals: fur edges are complex' },
-  { keywords: ['nature', 'landscape', 'outdoor'],             strength: 0.30, comment: 'Nature: organic edges blend naturally' },
-  { keywords: ['fashion', 'food', 'outfit'],                  strength: 0.28, comment: 'Fashion/Food: textured edges' },
-  { keywords: ['couple', 'group', 'family'],                  strength: 0.25, comment: 'Groups: multiple subjects' },
-  { keywords: ['product', 'packshot'],                        strength: 0.22, comment: 'Products: clean edges preferred' },
-  { keywords: ['portrait', 'selfie', 'architect'],            strength: 0.18, comment: 'Portraits/Arch: preserve sharp details' },
+  { keywords: ['pet', 'animal', 'dog', 'cat'],               strength: 0.50, comment: 'Animals: fur edges are complex — v16.2 boosted' },
+  { keywords: ['nature', 'landscape', 'outdoor'],             strength: 0.42, comment: 'Nature: organic edges blend naturally — v16.2 boosted' },
+  { keywords: ['fashion', 'food', 'outfit'],                  strength: 0.40, comment: 'Fashion/Food: textured edges — v16.2 boosted' },
+  { keywords: ['couple', 'group', 'family'],                  strength: 0.38, comment: 'Groups: multiple subjects — v16.2 boosted' },
+  { keywords: ['product', 'packshot'],                        strength: 0.33, comment: 'Products: clean edges preferred — v16.2 boosted' },
+  { keywords: ['portrait', 'selfie', 'architect'],            strength: 0.30, comment: 'Portraits/Arch: preserve sharp details — v16.2 boosted' },
 ];
 
-export const EDGE_BLEND_DEFAULT = 0.22;
+export const EDGE_BLEND_DEFAULT = 0.30;
 
 /**
  * v14.7: Master Canvas strength — single source of truth.
  * Previously hardcoded as 0.42 in aiClient.ts:3517.
  */
 export const MASTER_CANVAS_STRENGTH = 0.42;
+
+/**
+ * v16.2 BLEND UNIVERSEL PREMIUM: Eraser-active MC strength.
+ * When removalPoints are present, Nano needs more latitude (0.60) to
+ * surgically remove objects and fill with realistic content.
+ * Subject zone is still protected by ANTI-REDRAW prompt instructions.
+ */
+export const MASTER_CANVAS_ERASER_STRENGTH = 0.60;
 
 /**
  * v14.6 CM1: Category-aware edge blend strength — single source of truth.

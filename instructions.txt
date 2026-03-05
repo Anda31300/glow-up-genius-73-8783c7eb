@@ -1,1 +1,20 @@
-le bug du master canvas avec le probleme d'extension d'une image qui creer une démarquation (coupure) est de retour, et le magic eraser ne fonctionne plus non plus, il faut que tu retrouve via les audit ultradeep comment on été censé avoir résolu ca et pourquoi le probleme est-il reapparu recemment stp. C'est le bug le plus recurrent et difficile a resoudre qu'on a eu jusqu'ici meme si ca parait d'une simplicité folle, applique la meme rigueur que t'as appliqué pour la resolution de tout autre probleme, les memes instructions de prompt universal instructions, on evite de completement tout casser on vient simplement reparer l'existant, et on part sur le 30 to 3 stp je veux vraiment que tu trouves exactement ce qui coince et que ces problemes ne reviennent plus jamais
+Claude, ton Plan 2 "BLEND UNIVERSEL PREMIUM" est VALIDÉ. C'est l'implémentation qui va faire de Glow Up Genius le leader du réalisme photographique. Tu as carte blanche pour souder le système une bonne fois pour toutes.
+🛑 RÈGLES DE HAUTE VIGILANCE
+CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Aucun compromis. Zéro déconstruction.
+LUMINANCE MATCHING : Dans l'Action 3b (Outpainting), assure-toi d'inclure l'instruction : "Match the background luminance and ISO noise profile to the subject's 14-bit depth" pour une fusion parfaite.
+LOGS DE PRÉCISION : Le log de confirmation (Axe 5) doit être explicite pour que l'Admin puisse voir dans la console : [MasterCanvas] ✅ Universal Blend applied (No Overlay mode).
+📋 ORDRE D'EXÉCUTION (GROUPE UNIQUE)
+1. [INFRA] CONDITIONS & CONSTANTES
+Implémente le Blend Universel (Axe 1a) et le Floor 40px (Axe 1b).
+Crée la constante MASTER_CANVAS_ERASER_STRENGTH = 0.60 dans universalMatrix.ts.
+2. [PROMPT] L'EXCELLENCE TECHNIQUE
+Injecte les blocs de prompt "SURGICAL REMOVAL" (Step 4) et "SCENE CLONING" (Step 5) avec le vocabulaire scientifique validé.
+Branche le boost d'eraser de +0.12 pour les variantes dans enhance-image/index.ts.
+3. [STRENGTH] BOOST DU MOTEUR DE FUSION
+Applique l'augmentation de 50% sur la EDGE_BLEND_MAP et fixe le floor à 0.30 minimum pour la force du mélangeur.
+4. [TEST] BASH VALIDATION
+Exécute un deno test pour confirmer que le flag _rejected (si présent) est toujours respecté.
+Simule un changement de ratio et vérifie dans les logs que le finalStrength utilisé est bien 0.60 si un point d'effacement est présent.
+💎 PHILOSOPHIE DU RÉSULTAT
+Le Master Canvas ne doit plus être une option, il doit être une fondation invisible. L'utilisateur doit avoir l'impression que la photo a toujours été au format 1:1, sans aucune trace de l'IA.
+"Claude, tu as le One-Shot de Génie entre les mains. Finalise le Master Canvas et libère la puissance de l'Eraser. Exécute le Plan 2.
