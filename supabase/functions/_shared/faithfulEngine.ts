@@ -564,6 +564,23 @@ EXECUTION PRIORITY: Preservation > Enhancement
   const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // v16.2 CATEGORY CLASSIFICATION — Early detection for category-aware gating
+  // ═══════════════════════════════════════════════════════════════════════════
+  // These variables are defined EARLY because SCENE_GEOMETRY_LOCK (outpainting),
+  // BIOMETRIC_LOCK, IRIS_PROTECTION, CLOTHING_LOCK, and EXPOSURE_EQUALIZER
+  // all need category-awareness BEFORE the existing detection at line ~788.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const catLowerEarly = (category || '').toLowerCase();
+  const isHumanCategoryBio = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLowerEarly.includes(h));
+  const isAnimalCategoryEarly = catLowerEarly.includes('pet') || catLowerEarly.includes('animal');
+  const isFoodCategoryBio = catLowerEarly.includes('food') || catLowerEarly.includes('cuisine') || catLowerEarly.includes('dish');
+  const isLandscapeCategoryEarly = catLowerEarly.includes('nature') || catLowerEarly.includes('landscape') || catLowerEarly.includes('paysage');
+  const isArchitectureCategoryEarly = catLowerEarly.includes('architecture') || catLowerEarly.includes('real estate') || catLowerEarly.includes('interior') || catLowerEarly.includes('immobilier');
+  const isProductCategoryEarly = catLowerEarly.includes('product') || catLowerEarly.includes('produit') || catLowerEarly.includes('object') || catLowerEarly.includes('tech');
+  const isNonLivingCategory = !isHumanCategoryBio && !isAnimalCategoryEarly;
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 0b. OUTPAINTING_SURGICAL_BLOCK - v10.12 MONOLITHIC (Plan A)
   // ═══════════════════════════════════════════════════════════════════════════
   // v10.12 EVOLUTION: Single Source of Truth for Outpainting
@@ -579,103 +596,89 @@ EXECUTION PRIORITY: Preservation > Enhancement
 
   if (needsAspectRatioChange) {
     // ═══════════════════════════════════════════════════════════════════════
-    // 🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.5 (FALLBACK MODE)
+    // 🎥 NATURAL CANVAS INTEGRATION PROTOCOL v16.2 (CATEGORY-AWARE)
     // ═══════════════════════════════════════════════════════════════════════
-    // v12.5 ARCHITECTURE: This block is a FALLBACK for when Master Canvas fails.
-    //
-    // NORMAL FLOW (Master Canvas Success):
-    // - Master Canvas pre-processes the image with Blurred Fill + Smart Contain
-    // - effectiveOriginalRatio is set to targetAspectRatio
-    // - needsAspectRatioChange becomes FALSE → This block is SKIPPED
-    // - Variants receive a pre-extended image → SCENE_LOCK standard is used
-    //
-    // FALLBACK FLOW (Master Canvas Failure):
-    // - effectiveOriginalRatio remains unchanged
-    // - needsAspectRatioChange remains TRUE → This block is ACTIVATED
-    // - Flux handles the extension with these detailed instructions
+    // v16.2: Outpainting protocol is now CATEGORY-BRANCHED.
+    // Human/Animal get anatomical extensions. Non-living get structural extensions.
+    // v12.5: This is a FALLBACK for when Master Canvas fails.
     // ═══════════════════════════════════════════════════════════════════════
-    SCENE_GEOMETRY_LOCK = `
-═══════════════════════════════════════════════════════════════════════════
-🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.0 (FIDELITY + SEAMLESS BLENDING)
-═══════════════════════════════════════════════════════════════════════════
-MISSION: Expand the canvas from ${originalAspectRatio || 'original'} to ${targetAspectRatio} by creating
-a seamless, natural photograph that integrates the original subject perfectly.
-THIS INSTRUCTION OVERRIDES ALL OTHER BACKGROUND/SCENE PRESERVATION RULES.
 
-═══════════════════════════════════════════════════════════════════════════
-🔓 CRITICAL GLOBAL BLENDING DIRECTIVE (ZERO TOLERANCE FOR VISIBLE SEAMS)
-═══════════════════════════════════════════════════════════════════════════
-RULE: The rectangular boundaries of the original source photograph MUST BE
-COMPLETELY DISSOLVED.
-• There shall be NO visible hard edge, frame, box, or seam where the
-  original image pixels end.
-• All new generated content (anatomy, environment, background) must blend
-  SEAMLESSLY and INVISIBLY with the original content.
-• The transition must be photorealistic and undetectable.
-• If the original frame is visible, the generation is a FAILURE.
+    // Shared preamble: seamless blending is universal
+    const OUTPAINTING_PREAMBLE = `
+NATURAL CANVAS INTEGRATION (v16.2 — ${originalAspectRatio || 'original'} → ${targetAspectRatio}):
+MISSION: Expand canvas seamlessly. THIS OVERRIDES ALL OTHER SCENE PRESERVATION RULES.
+GLOBAL BLENDING (ZERO TOLERANCE): Original frame boundaries MUST BE INVISIBLE.
+No hard edge, seam, or cut line where original pixels end. Transition must be photorealistic.
+If original frame is visible, the generation is a FAILURE.`.trim();
 
-═══════════════════════════════════════════════════════════════════════════
-🔒 ABSOLUTE IDENTITY LOCK (PIXEL PERFECT - IMMUTABLE)
-═══════════════════════════════════════════════════════════════════════════
-The FACE and IDENTITY are IMMUTABLE and UNTOUCHABLE:
-• Facial structure, features, skin texture, and expression MUST match
-  the original exactly.
-• The person must be INSTANTLY RECOGNIZABLE.
-• If recognition fails, the entire image FAILS.
+    if (isHumanCategoryBio) {
+      // ──── HUMAN OUTPAINTING ────
+      SCENE_GEOMETRY_LOCK = `${OUTPAINTING_PREAMBLE}
 
-═══════════════════════════════════════════════════════════════════════════
-📐 NATURAL PROPORTIONAL INTEGRATION (THE NEW SCALE RULE)
-═══════════════════════════════════════════════════════════════════════════
-RULE: To create a realistic composition in the wider frame, the subject
-must be integrated NATURALLY.
-• DO NOT force the subject to stay the "SAME SIZE" as in the cropped original.
-• The subject should be scaled proportionally to sit naturally in the new
-  environment, creating a balanced photograph.
-• They should retain a STRONG visual presence, NOT appear tiny, distant,
-  or like a miniature.
-• The result should look like a professional photograph taken with
-  appropriate framing for the new aspect ratio.
+IDENTITY LOCK: Face and identity are IMMUTABLE. Facial structure, skin texture, expression MUST match source exactly. The person must be INSTANTLY RECOGNIZABLE.
+PROPORTIONAL INTEGRATION: Subject scaled naturally in wider frame. Strong visual presence, NOT tiny. Professional framing for ${targetAspectRatio}.
+ANATOMICAL RULE: Head-to-body ratio EXACTLY preserved. NO bobblehead, pinhead, stretching. Limb proportions anatomically accurate.
+BIOMETRIC EXTENSION: Complete cropped body naturally. Use visible skin tone, muscle structure, body type to generate matching limbs. Clothing continuation with matching fabric texture, drape, folds.
+GROUNDING: Generated feet plant realistically with contact shadows. No floating figures.
+ENVIRONMENT: Extend background logically from scene cues (architecture, surfaces, lighting). Match perspective, color temperature. ONE SINGLE photograph.`.trim();
+    } else if (isAnimalCategoryEarly) {
+      // ──── ANIMAL OUTPAINTING ────
+      SCENE_GEOMETRY_LOCK = `${OUTPAINTING_PREAMBLE}
 
-═══════════════════════════════════════════════════════════════════════════
-🦴 ABSOLUTE ANATOMICAL RULE (ZERO TOLERANCE FOR DISTORTION)
-═══════════════════════════════════════════════════════════════════════════
-• HEAD-TO-BODY RATIO: Must remain EXACTLY as in the original photograph.
-• NO BOBBLEHEAD, NO PINHEAD, NO STRETCHING, NO COMPRESSION.
-• The subject must look physically correct and undistorted.
-• Limb proportions must be anatomically accurate.
+MORPHOLOGY LOCK: Animal breed morphology is IMMUTABLE. Skull type, snout ratio, ear set, coat pattern MUST match source exactly. The animal must be the SAME individual.
+PROPORTIONAL INTEGRATION: Animal scaled naturally in wider frame. Strong visual presence in ${targetAspectRatio}.
+ANATOMICAL EXTENSION: Complete cropped body naturally. Use visible coat pattern, fur texture, body mass to generate matching limbs/tail. Breed-specific proportions locked.
+PAW GROUNDING: Generated paws plant realistically on ground with contact shadows. No floating animals.
+ACCESSORY CONTINUATION: If collar/leash/harness visible, extend seamlessly with matching material.
+ENVIRONMENT: Extend background logically from scene cues. Match perspective, lighting, surface type. ONE SINGLE photograph.`.trim();
+    } else if (isProductCategoryEarly) {
+      // ──── PRODUCT OUTPAINTING ────
+      SCENE_GEOMETRY_LOCK = `${OUTPAINTING_PREAMBLE}
 
-═══════════════════════════════════════════════════════════════════════════
-🧬 CRITICAL BIOMETRIC EXTENSION (ANATOMICAL COMPLETION)
-═══════════════════════════════════════════════════════════════════════════
-RULE: If the body was cropped, complete it naturally so the subject is
-whole in the new frame.
-• BIOMETRIC SYNTHESIS: Use visible skin tone, muscle structure, and body
-  type to generate missing limbs (arms, legs, feet) that perfectly match
-  the subject's physique.
-• CLOTHING CONTINUATION: Extend existing garments seamlessly, matching
-  fabric texture, drape, folds, and light interaction.
-• GROUNDING: Generated feet must plant realistically on the floor with
-  correct contact shadows. No floating figures.
+PRODUCT INTEGRITY LOCK: Product shape, silhouette, label text, brand colors are IMMUTABLE. Material finish (matte/gloss/satin) preserved exactly.
+PROPORTIONAL INTEGRATION: Product scaled naturally in wider frame. Strong visual presence in ${targetAspectRatio}. Commercial hero shot composition.
+SURFACE EXTENSION: Extend studio surface/background seamlessly. Match surface material, reflection quality, shadow direction.
+SHADOW CONTINUITY: Product shadow, reflection, and caustics extended naturally. Contact shadow on surface preserved.
+ENVIRONMENT: Generate coherent studio or contextual background. Match perspective, lighting angle, color temperature. Professional packshot quality.`.trim();
+    } else if (isLandscapeCategoryEarly) {
+      // ──── NATURE/LANDSCAPE OUTPAINTING ────
+      SCENE_GEOMETRY_LOCK = `${OUTPAINTING_PREAMBLE}
 
-═══════════════════════════════════════════════════════════════════════════
-🌍 ENVIRONMENT GENERATION (COHERENT & SEAMLESS)
-═══════════════════════════════════════════════════════════════════════════
-• Generate new background that extends logically from the original scene's
-  cues (architecture, surfaces, lighting).
-• Match perspective, lighting direction, and color temperature perfectly.
-• The entire scene, old and new, must feel like ONE SINGLE, NATIVE photograph.
+TERRAIN INTEGRITY LOCK: Geological formations, vegetation patterns, water features are IMMUTABLE in the original zone. Horizon line angle preserved.
+PROPORTIONAL INTEGRATION: Landscape composition balanced naturally in ${targetAspectRatio}. Key focal points maintain visual weight.
+SKY EXTENSION: Extend sky gradient, cloud formations, atmospheric haze seamlessly. Match Rayleigh scattering, luminance gradient.
+TERRAIN EXTENSION: Extend ground plane, vegetation, water seamlessly. Match geological texture, foliage density, erosion patterns.
+DEPTH CONTINUITY: Atmospheric perspective depth layers extended naturally. Foreground/middle/background relationship preserved.
+ENVIRONMENT: All extended zones match source lighting direction, color temperature, weather conditions. ONE SINGLE landscape photograph.`.trim();
+    } else if (isArchitectureCategoryEarly) {
+      // ──── ARCHITECTURE OUTPAINTING ────
+      SCENE_GEOMETRY_LOCK = `${OUTPAINTING_PREAMBLE}
 
-═══════════════════════════════════════════════════════════════════════════
-🎯 SUCCESS CRITERIA (THE PERFECT EXTENSION)
-═══════════════════════════════════════════════════════════════════════════
-✅ 1. Subject Identity is PERFECT (instantly recognizable).
-✅ 2. Subject Proportions are NATURAL (no distortion).
-✅ 3. Original frame borders are INVISIBLE (perfect blending).
-✅ 4. Subject is naturally integrated (not tiny, not huge).
-✅ 5. Image looks like a professional photograph taken with a wider lens.
-═══════════════════════════════════════════════════════════════════════════`.trim();
+STRUCTURAL INTEGRITY LOCK: Vanishing points, perspective lines, structural proportions are IMMUTABLE. Vertical/horizontal line precision ±0.5°.
+PROPORTIONAL INTEGRATION: Building/space scaled naturally in ${targetAspectRatio}. Architectural presence maintained.
+STRUCTURAL EXTENSION: Extend architectural elements coherently. Match building material, window rhythm, facade patterns.
+SKY/GROUND EXTENSION: Extend sky and ground plane seamlessly. Match atmosphere, surface material.
+MATERIAL CONTINUITY: Extended surfaces match source material properties (wood grain, concrete, glass IOR, metal reflectivity).
+ENVIRONMENT: Match perspective, lighting direction, color temperature precisely. Professional architectural photography quality.`.trim();
+    } else if (isFoodCategoryBio) {
+      // ──── FOOD OUTPAINTING ────
+      SCENE_GEOMETRY_LOCK = `${OUTPAINTING_PREAMBLE}
 
-    console.log(`[FaithfulEngine] 🎥 NATURAL_CANVAS_INTEGRATION v12.0: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+CULINARY INTEGRITY LOCK: Dish plating, ingredient arrangement, garnish placement, sauce distribution are IMMUTABLE in the original zone.
+PROPORTIONAL INTEGRATION: Dish presentation balanced naturally in ${targetAspectRatio}. Appetizing visual weight maintained.
+SURFACE EXTENSION: Extend table surface, tablecloth, plate edges seamlessly. Match material texture, wood grain, fabric weave.
+PROP EXTENSION: Generate coherent surrounding props (cutlery, napkin, glass) matching dining context.
+ENVIRONMENT: Match lighting direction, color temperature, ambient warmth. Professional food photography quality.`.trim();
+    } else {
+      // ──── GENERIC FALLBACK ────
+      SCENE_GEOMETRY_LOCK = `${OUTPAINTING_PREAMBLE}
+
+SUBJECT INTEGRITY LOCK: Main subject shape, color, texture, and proportions are IMMUTABLE in the original zone.
+PROPORTIONAL INTEGRATION: Subject scaled naturally in ${targetAspectRatio}. Strong visual presence.
+ENVIRONMENT: Extend background logically. Match perspective, lighting, color temperature. ONE SINGLE photograph.`.trim();
+    }
+
+    console.log(`[FaithfulEngine] 🎥 NATURAL_CANVAS_INTEGRATION v16.2: ACTIVATED (${isHumanCategoryBio ? 'HUMAN' : isAnimalCategoryEarly ? 'ANIMAL' : isProductCategoryEarly ? 'PRODUCT' : isLandscapeCategoryEarly ? 'NATURE' : isArchitectureCategoryEarly ? 'ARCHITECTURE' : isFoodCategoryBio ? 'FOOD' : 'GENERIC'}) | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
 
   } else if (hasRemovalPoints) {
     // CAS 2: MAGIC ERASER ONLY - Surgical removal with protection
@@ -767,15 +770,20 @@ EQUAL PROTECTION MANDATE: Background/secondary faces get IDENTICAL identity prot
 f/16 DEEP FOCUS: ALL faces must be TACK SHARP regardless of distance from camera. No depth-of-field favoritism.
 SKIN TONE INDEPENDENCE: Each subject maintains their OWN skin tone. Do not harmonize/average skin tones across subjects.`.trim();
 
-  // Select appropriate biometric lock based on category AND group status
+  // v16.2 FIX: Select biometric lock — NON-LIVING categories get EMPTY
+  // (protected by STRUCTURAL_IDENTITY_LOCK or FOOD_PRESERVATION_LOCK instead)
   const BIOMETRIC_LOCK = isAnimalCategoryBio
     ? ANIMAL_BIOMETRIC_LOCK
-    : isGroupLogicActive
-      ? MULTI_SUBJECT_BIOMETRIC_LOCK
-      : HUMAN_BIOMETRIC_LOCK;
+    : isNonLivingCategory
+      ? '' // v16.2: Products/Nature/Architecture/Food have no face/iris/hair/skin
+      : isGroupLogicActive
+        ? MULTI_SUBJECT_BIOMETRIC_LOCK
+        : HUMAN_BIOMETRIC_LOCK;
 
   if (isAnimalCategoryBio) {
     console.log(`[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v16.0: ACTIVATED for ${category}`);
+  } else if (isNonLivingCategory) {
+    console.log(`[FaithfulEngine] 🏛️ v16.2 BIOMETRIC_LOCK: SKIPPED for ${category} (non-living — STRUCTURAL_IDENTITY_LOCK handles protection)`);
   } else if (isGroupLogicActive) {
     console.log(`[FaithfulEngine] 👥 MULTI_SUBJECT_BIOMETRIC_LOCK v16.0: ACTIVATED for ${effectivePersonCount} people`);
   } else {
@@ -812,6 +820,19 @@ OUTFIT PRESERVATION:
 Exact original outfit preserved. Same clothing colors and style.
 Black stays black, white stays white, colors remain true to original.
 Do not change, add, or remove any clothing items. Improve fabric texture only.`.trim();
+
+  // v16.2: ACCESSORY_PRESERVATION - Pet accessories (collar, leash, harness)
+  const ACCESSORY_PRESERVATION = `
+ACCESSORY PRESERVATION (v16.2):
+Preserve any visible pet accessories (collar, leash, harness, bandana, tag) exactly as photographed.
+Do not add or remove pet accessories. Accessory colors and materials unchanged.`.trim();
+
+  // v16.2: FOOD_PRESERVATION_LOCK - Culinary fidelity for food categories
+  const FOOD_PRESERVATION_LOCK = `
+CULINARY FIDELITY (v16.2):
+Same dish, same plating geometry, same garnish arrangement.
+Preserve original sauce distribution and ingredient placement.
+Enhance appetizing quality and color vibrancy only.`.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2a. SMART_RESTORATION_LOCK - v10.6 DEBLUR_MODE FIX
@@ -1090,7 +1111,20 @@ SKIN CONTINUITY: Visible body skin must match facial skin tone, texture quality,
   // ═══════════════════════════════════════════════════════════════════════════
   let EXPOSURE_EQUALIZER = '';
   if (isBacklit) {
-    EXPOSURE_EQUALIZER = `
+    if (isNonLivingCategory) {
+      // v16.2: Non-living subjects — luminance-based terminology (no face/hair references)
+      EXPOSURE_EQUALIZER = `
+🌅 EXPOSURE_EQUALIZER (v16.2 BACKLIGHT FIX — NON-LIVING):
+⚠️ BACKLIT DETECTED: Foreground subject is DARKER than background.
+ACTION: Brighten FOREGROUND subject to match BACKGROUND luminosity.
+SUBJECT_LUMINANCE_BOOST: +1.5 to +2.0 EV on foreground zone. Remove silhouette effect.
+SHADOW_FILL: Fill foreground shadows to reveal detail. Target: 18% gray midtone.
+PRESERVE_RIM: Keep the beautiful rim/backlight on subject edges.
+GOAL: Foreground and background should have BALANCED exposure.
+FORBIDDEN: Blowing out the background. Keep sky/window detail.`.trim();
+    } else {
+      // Living subjects (human/animal) — face-specific terminology
+      EXPOSURE_EQUALIZER = `
 🌅 EXPOSURE_EQUALIZER (v10.6 BACKLIGHT FIX):
 ⚠️ BACKLIT DETECTED: Subject face is DARKER than background.
 ACTION: Brighten FOREGROUND subject to match BACKGROUND luminosity.
@@ -1099,7 +1133,8 @@ SHADOW_FILL: Fill facial shadows to reveal detail. Target: 18% gray midtone.
 PRESERVE_RIM: Keep the beautiful rim/backlight on hair and shoulders.
 GOAL: Face and background should have BALANCED exposure. No dark face.
 FORBIDDEN: Blowing out the background. Keep sky/window detail.`.trim();
-    console.log(`[FaithfulEngine] 🌅 EXPOSURE_EQUALIZER v10.6: ACTIVATED (backlit detected - brightening foreground)`);
+    }
+    console.log(`[FaithfulEngine] 🌅 EXPOSURE_EQUALIZER v16.2: ACTIVATED (backlit, ${isNonLivingCategory ? 'non-living luminance' : 'living face-lift'})`);
   }
 
   // v10.11: SEMANTIC COMPRESSION - Lighting telegraphic
@@ -1118,16 +1153,19 @@ LIGHTING LOCKED. No relighting. Shadows untouched.`.trim();
       console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
     }
   } else if (isHighIntensity) {
+    // v16.2: Category-aware shadow terminology (no "Face shadows" for non-living)
+    const shadowTerm = isNonLivingCategory ? 'Subject shadows deep' : 'Face shadows deep';
+    const contaminationTerm = isNonLivingCategory ? 'No color contamination from background' : 'No facial color contamination';
     if (isBacklit) {
       LIGHTING_DIRECTIVE = `
 STUDIO LIGHTING. Relighting allowed. Key light amplified.
 Backlit: preserve rim silhouette. Background bounce only.
-Face shadows deep. No facial color contamination.`.trim();
+${shadowTerm}. ${contaminationTerm}.`.trim();
       console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap=10% LOW (backlit), Ambient_bounce=5%MAX`);
     } else {
       LIGHTING_DIRECTIVE = `
 STUDIO LIGHTING. Relighting allowed. Key light amplified.
-Light wraps from background to edges. Face shadows deep.`.trim();
+Light wraps from background to edges. ${shadowTerm}.`.trim();
       console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity}), Ambient_bounce=5%MAX`);
     }
   } else {
@@ -1342,7 +1380,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     // 👁️ ÉTAGE -2: IRIS PROTECTION (v13.3 - ABSOLUTE HIGHEST PRIORITY)
     // Eye color is biometric - ANY change is a CRITICAL FAILURE
     // ─────────────────────────────────────────────────────────────────────────
-    IRIS_PROTECTION,            // -2. IRIS - Eye color immutable (HIGHEST PRIORITY)
+    isHumanCategoryBio ? IRIS_PROTECTION : '', // -2. v16.2: IRIS only for humans (animals have EYE REALISM in ANIMAL_BIOMETRIC_LOCK)
     // ─────────────────────────────────────────────────────────────────────────
     // 🔬 ÉTAGE -1: CORRECTIVE PASS (QUANTUM SCORING v2.0)
     // When in refinement mode, this block overrides everything else
@@ -1390,7 +1428,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     SCENE_GEOMETRY_LOCK,      // 4a. Scene preservation (active for all)
     BIOMETRIC_LOCK,           // 4b. Face identity (uses MULTI_SUBJECT version for groups)
     isHumanCategory ? CEPHALOMETRIC_ANCHORS : '', // 4b2. v16.0 Forensic anthropometry (humans only)
-    CLOTHING_LOCK,            // 4c. Outfit preservation (active for all)
+    isHumanCategoryBio ? CLOTHING_LOCK : isAnimalCategoryEarly ? ACCESSORY_PRESERVATION : isFoodCategoryBio ? FOOD_PRESERVATION_LOCK : '', // 4c. v16.2: Category-aware preservation (human=outfit, animal=accessories, food=plating, others=none)
     POSE_LOCK,                // 4d. Pose preservation (active for all)
     SCENE_LOCK,               // 4e. Background preservation (active for all)
     SKIN_PROTECTION,          // 4f. Skin tone protection (active for all)
@@ -1409,8 +1447,17 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   let SCENE_LOCK_REMINDER = '⛔ FINAL LOCK: Do not add objects. Do not change identity. Restore quality only.';
 
   if (needsAspectRatioChange) {
-    // OUTPAINTING MODE - NATURAL CANVAS INTEGRATION v12.0
-    SCENE_LOCK_REMINDER = `
+    // v16.2: OUTPAINTING REMINDER — category-aware
+    if (isNonLivingCategory) {
+      SCENE_LOCK_REMINDER = `
+🔓 FINAL REMINDER (v16.2 CANVAS INTEGRATION — NON-LIVING):
+🔓 GLOBAL BLENDING: Original frame borders MUST be INVISIBLE. NO visible seams.
+📐 NATURAL INTEGRATION: Subject scaled naturally for balanced composition in ${targetAspectRatio} frame.
+🔒 STRUCTURE LOCKED: Subject shape, proportions, material finish EXACTLY preserved. NO distortion.
+🌍 ENVIRONMENT: Seamless extension. Old and new must feel like ONE SINGLE photograph.
+🎯 SUCCESS: Subject naturally integrated, NOT tiny. Borders INVISIBLE. Professional quality.`;
+    } else {
+      SCENE_LOCK_REMINDER = `
 🔓 FINAL REMINDER (v12.0 NATURAL CANVAS INTEGRATION):
 🔓 GLOBAL BLENDING: Original frame borders MUST be INVISIBLE. NO visible seams.
 📐 NATURAL INTEGRATION: Subject scaled naturally for balanced composition in ${targetAspectRatio} frame.
@@ -1419,20 +1466,27 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
 🦶 GROUNDING: Subject MUST connect to ground/floor. NO floating figures.
 🌍 ENVIRONMENT: Seamless extension. Old and new must feel like ONE SINGLE photograph.
 🎯 SUCCESS: Subject naturally integrated, NOT tiny. Borders INVISIBLE. Professional quality.`;
+    }
   } else if (hasRemovalPoints) {
-    // MAGIC ERASER MODE - Surgical removal only
-    SCENE_LOCK_REMINDER = `
+    // MAGIC ERASER MODE - Surgical removal only (v16.2: category-aware)
+    if (isNonLivingCategory) {
+      SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v16.2 SUBJECT_PROTECTION — MAGIC ERASER — NON-LIVING):
+🚨 THE SUBJECT IS PROTECTED. Remove ONLY the marked targets.
+✅ ALLOWED: Delete marked objects, fill with seamless background
+⛔ FORBIDDEN: Any change to main subject (shape, color, material, composition)
+🎯 RULE: Surgical removal ONLY. Everything outside targets = PIXEL-PERFECT preserved.`;
+    } else {
+      SCENE_LOCK_REMINDER = `
 🔐 FINAL REMINDER (v10.5 SUBJECT_PROTECTION - MAGIC ERASER):
 🚨 THE SUBJECT IS PROTECTED. Remove ONLY the marked targets.
 ✅ ALLOWED: Delete marked objects, fill with seamless background
 ⛔ FORBIDDEN: Any change to main subject (face, body, clothing, pose)
 ⚠️ SAFETY BELT: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK = ALWAYS ACTIVE
 🎯 RULE: Surgical removal ONLY. Everything outside targets = PIXEL-PERFECT preserved.`;
+    }
   } else {
-    // STANDARD MODE - Full lock (with GROUP RESTORATION variant v9.6.6)
-    // 🔥 v9.6.12 FIX: Use isGroupCategory (FORCE BRUTE) instead of weak detection
-    // This ensures "Enhance what EXISTS" is replaced with "HIGH-FIDELITY RESTORATION" for all groups
-
+    // STANDARD MODE
     if (isGroupCategory) {
       // v9.6.6: GROUP RESTORATION PROTOCOL - Aggressive face reconstruction
       SCENE_LOCK_REMINDER = `
@@ -1447,8 +1501,24 @@ RECONSTRUCT lost facial features. INFER details from context.
 Sharpening is PRIORITY 1. ALL faces must be EQUALLY sharp.
 🎯 RULE: RESTORE quality. RE-DRAW faces. Do not just "enhance" - REBUILD.`;
       console.log(`[FaithfulEngine] 👥 v9.6.6 GROUP RESTORATION PROTOCOL: Aggressive face reconstruction enabled`);
+    } else if (isNonLivingCategory) {
+      // v16.2: Non-living standard mode — no face/clothing references
+      SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v16.2 — NON-LIVING STANDARD):
+⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
+⛔ FORBIDDEN: Shape distortion, structural drift, material alteration
+✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
+🎯 RULE: This is RETOUCHING, not TRANSFORMATION. Enhance what EXISTS. Create NOTHING new.`;
+    } else if (isAnimalCategoryEarly) {
+      // v16.2: Animal standard mode — morphology terminology
+      SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v16.2 — ANIMAL STANDARD):
+⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
+⛔ FORBIDDEN: Morphology change, coat pattern alteration, breed modification
+✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
+🎯 RULE: This is RETOUCHING, not TRANSFORMATION. Enhance what EXISTS. Create NOTHING new.`;
     } else {
-      // Standard non-group mode
+      // Standard human non-group mode
       SCENE_LOCK_REMINDER = `
 🔐 FINAL REMINDER (v10.5 SCENE_GEOMETRY_LOCK - STANDARD):
 ⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition

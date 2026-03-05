@@ -5,19 +5,17 @@
  * Uses EXISTING before images (no FLUX generation).
  *
  * For each category × mode (studio/magic):
- *   - 1 call with balanced → ~4 variants
- *   - 1 call with intense  → ~4 variants
- *   Total ~8 candidates per mode → user picks best 3
+ *   - 3 calls with balanced → ~3 variants
+ *   - 2 calls with intense  → ~2 variants
+ *   Total ~5 candidates per mode → auto-select best 3 by quantum score
  *
- * 5 categories × 2 modes × 2 intensities = 20 enhance-image calls
+ * 5 categories × 2 modes × 5 calls = 50 enhance-image calls
  *
  * Usage:
- *   REPLICATE_API_TOKEN=r8_xxx npx tsx scripts/generate_examples.ts
+ *   npx tsx scripts/generate_examples.ts
  *
- * Output: public/assets/examples/{category}/{mode}/after-bal-{1-N}.png
- *         public/assets/examples/{category}/{mode}/after-int-{1-N}.png
- *
- * Next: review images, keep best 3 per mode, rename to after-1/2/3, update constants.ts
+ * Output: public/assets/examples/{category}/{mode}/after-{1,2,3}.png (best 3 by score)
+ * Also generates: CONSTANTS_SNIPPET in console (copy into constants.ts)
  */
 
 import * as fs from "fs";
@@ -155,11 +153,6 @@ async function callEnhanceImage(
 // ─── MAIN ─────────────────────────────────────────────────
 async function main() {
   loadEnv();
-  const replicateToken = process.env.REPLICATE_API_TOKEN;
-  if (!replicateToken) {
-    console.error("Missing REPLICATE_API_TOKEN");
-    process.exit(1);
-  }
 
   // Create output dirs
   for (const cat of CATEGORIES) {
@@ -189,10 +182,16 @@ async function main() {
 
   // ═══════════════════════════════════════════════════════
   // Generate "after" via enhance-image pipeline
-  // Per category × mode: 1 balanced call + 1 intense call
-  // = 20 total calls (5 cat × 2 modes × 2 intensities)
+  // Per category × mode: 3 balanced calls + 2 intense calls = 5 candidates
+  // = 50 total calls (5 cat × 2 modes × 5 calls)
+  // Auto-select best 3 by score per mode
   // ═══════════════════════════════════════════════════════
-  console.log("\n═══ GENERATING AFTER IMAGES (20 enhance-image calls) ═══\n");
+  console.log("\n═══ GENERATING AFTER IMAGES (50 enhance-image calls) ═══\n");
+  console.log("  Per category × mode: 3 balanced + 2 intense = 5 candidates → keep best 3\n");
+
+  type Candidate = { url: string; score: number; tag: string; strategy: string };
+  const results: Record<string, Record<string, Candidate[]>> = {};
+  let callNum = 0;
 
   for (const cat of CATEGORIES) {
     const beforePath = beforePaths[cat];
@@ -202,61 +201,86 @@ async function main() {
     const backendCategory = CATEGORY_BACKEND_KEYS[cat];
     const subCategory = SUBCATEGORIES[cat];
     const magicDerivs = MAGIC_DERIVATIVES[cat];
+    results[cat] = { studio: [], magic: [] };
 
-    // ── STUDIO: Faithful ──
-    for (const intensity of ["balanced", "intense"] as const) {
-      const tag = intensity === "balanced" ? "bal" : "int";
-      console.log(`\n── ${cat.toUpperCase()} / STUDIO (faithful/${intensity}) ──`);
-      try {
-        const variants = await callEnhanceImage(
-          imageB64, backendCategory, subCategory, "faithful", intensity, []
-        );
-        for (let i = 0; i < variants.length; i++) {
-          const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/studio/after-${tag}-${i + 1}.png`);
-          const b64Data = variants[i].url.replace(/^data:image\/\w+;base64,/, "");
-          fs.writeFileSync(dest, Buffer.from(b64Data, "base64"));
-          const score = variants[i].scores?.final_score || "?";
-          console.log(`    Saved: after-${tag}-${i + 1}.png (score=${score}, strategy=${variants[i].strategy})`);
-          ok++;
-        }
-      } catch (e) {
-        console.error(`    FAIL: ${e instanceof Error ? e.message : String(e)}`);
-        fail++;
-      }
-    }
+    for (const modeLabel of ["studio", "magic"] as const) {
+      const renderMode = modeLabel === "studio" ? "faithful" : "creative";
+      const derivs = modeLabel === "studio" ? [] : magicDerivs;
 
-    // ── MAGIC: Creative ──
-    for (const intensity of ["balanced", "intense"] as const) {
-      const tag = intensity === "balanced" ? "bal" : "int";
-      console.log(`\n── ${cat.toUpperCase()} / MAGIC (creative/${intensity}) ──`);
-      try {
-        const variants = await callEnhanceImage(
-          imageB64, backendCategory, subCategory, "creative", intensity, magicDerivs
-        );
-        for (let i = 0; i < variants.length; i++) {
-          const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/magic/after-${tag}-${i + 1}.png`);
-          const b64Data = variants[i].url.replace(/^data:image\/\w+;base64,/, "");
-          fs.writeFileSync(dest, Buffer.from(b64Data, "base64"));
-          const score = variants[i].scores?.final_score || "?";
-          console.log(`    Saved: after-${tag}-${i + 1}.png (score=${score}, strategy=${variants[i].strategy})`);
-          ok++;
+      // 3 balanced + 2 intense = 5 candidates
+      const schedule: Array<{ intensity: "balanced" | "intense"; idx: number }> = [
+        { intensity: "balanced", idx: 1 },
+        { intensity: "balanced", idx: 2 },
+        { intensity: "balanced", idx: 3 },
+        { intensity: "intense", idx: 1 },
+        { intensity: "intense", idx: 2 },
+      ];
+
+      for (const { intensity, idx } of schedule) {
+        callNum++;
+        const tag = `${intensity}-${idx}`;
+        console.log(`\n[${callNum}/50] ${cat.toUpperCase()} / ${modeLabel.toUpperCase()} (${renderMode}/${intensity} #${idx})`);
+        try {
+          const variants = await callEnhanceImage(
+            imageB64, backendCategory, subCategory, renderMode, intensity, derivs
+          );
+          for (const v of variants) {
+            const score = typeof v.scores?.final_score === "number" ? v.scores.final_score : 0;
+            results[cat][modeLabel].push({ url: v.url, score, tag, strategy: v.strategy });
+            console.log(`    → score=${score}`);
+          }
+        } catch (e) {
+          console.error(`    FAIL: ${e instanceof Error ? e.message : String(e)}`);
+          fail++;
         }
-      } catch (e) {
-        console.error(`    FAIL: ${e instanceof Error ? e.message : String(e)}`);
-        fail++;
       }
     }
   }
 
+  // ═══════════════════════════════════════════════════════
+  // Auto-select best 3 by score, save as after-1/2/3.png
+  // Update constants.ts data
+  // ═══════════════════════════════════════════════════════
+  console.log("\n═══ SELECTING BEST 3 PER MODE (by score) ═══\n");
+
+  const constantsLines: string[] = [];
+
+  for (const cat of CATEGORIES) {
+    if (!results[cat]) continue;
+    constantsLines.push(`  // ${cat}`);
+
+    for (const modeLabel of ["studio", "magic"]) {
+      const candidates = results[cat][modeLabel];
+      // Sort by score descending
+      candidates.sort((a, b) => b.score - a.score);
+      const best3 = candidates.slice(0, 3);
+
+      console.log(`[${cat}/${modeLabel}] ${candidates.length} candidates → keeping ${best3.length}:`);
+      for (let i = 0; i < best3.length; i++) {
+        const c = best3[i];
+        const dest = path.resolve(process.cwd(), `public/assets/examples/${cat}/${modeLabel}/after-${i + 1}.png`);
+        const b64Data = c.url.replace(/^data:image\/\w+;base64,/, "");
+        fs.writeFileSync(dest, Buffer.from(b64Data, "base64"));
+        console.log(`  #${i + 1}: score=${c.score}, tag=${c.tag}, strategy=${c.strategy} → after-${i + 1}.png`);
+        ok++;
+      }
+
+      // Output constants.ts snippet
+      const beforeRef = `/assets/examples/${cat}/before.jpg`;
+      const scoreBefore = ({ selfie: 5.5, couple: 5.0, products: 4.5, nature: 4.0, pets: 5.0 } as Record<string, number>)[cat] || 5.0;
+      for (let i = 0; i < best3.length; i++) {
+        constantsLines.push(`    { before: "${beforeRef}", after: "/assets/examples/${cat}/${modeLabel}/after-${i + 1}.png", scoreBefore: ${scoreBefore}, scoreAfter: ${best3[i].score} },`);
+      }
+    }
+  }
+
+  console.log("\n═══ CONSTANTS.TS SNIPPET (copy-paste ready) ═══\n");
+  console.log(constantsLines.join("\n"));
+
   console.log("\n═══════════════════════════════════════════════════════");
-  console.log(`  DONE: ${ok} succeeded, ${fail} failed`);
-  console.log("  Output: public/assets/examples/{category}/{mode}/after-{bal|int}-{1-N}.png");
-  console.log("");
-  console.log("  NEXT STEPS:");
-  console.log("  1. Review all generated images visually");
-  console.log("  2. For each category/mode, pick the best 3 (from ~8 candidates)");
-  console.log("  3. Rename winners to after-1.png, after-2.png, after-3.png");
-  console.log("  4. Update src/lib/constants.ts with paths and scores");
+  console.log(`  DONE: ${ok} saved, ${fail} failed`);
+  console.log("  Best 3 per mode saved as after-1.png, after-2.png, after-3.png");
+  console.log("  Copy the snippet above into src/lib/constants.ts");
   console.log("═══════════════════════════════════════════════════════\n");
 }
 

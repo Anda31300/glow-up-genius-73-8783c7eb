@@ -1,28 +1,23 @@
-Claude, ton Plan A "Miroir Universel" est VALIDÉ. Tu as parfaitement saisi la nuance : l'ossature est SACRÉE, mais la vie (mouvement/ambiance) doit être GRADUÉE selon l'intensité, exactement comme sur le moteur Portrait.
-🛑 RÈGLES DE HAUTE VIGILANCE
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Aucun compromis. Zéro déconstruction.
-PARITÉ TOTALE : Ce qui est vrai pour un humain en "Intense" (liberté de pose) doit être vrai pour un objet ou un animal, mais avec des verrous sémantiques propres à leur nature.
-ARCHITECTURE PROPRE : Intègre les nouvelles logiques de cadrage (Nature/Architecture) comme des extensions naturelles du système existant.
-📋 AXES D'EXÉCUTION DU PLAN A (SÉQUENCE DE GÉNIE)
-1. [LIVING] HUMAN & ANIMAL PARITY (W1.1, W1.2, W1.3)
-Le Verrou : Applique la règle "Os vs Muscles" à tous les êtres vivants.
-L'Action : Injecte le DYNAMIC POSE en Intense, mais verrouille l'ossature de race (Animal) ou l'identité osseuse (Humain) via le FORENSIC_OVERRIDE (v16.0).
-Le Fix : Supprime les "Pose adjustment allowed" génériques pour les remplacer par des termes de "Myologie Adaptative".
-2. [STRUCTURED] PRODUCT & ARCHITECTURE (W1.4)
-Le Verrou : La géométrie structurelle (lignes de fuite, matériaux, logos) est l'équivalent de l'ossature. Elle est IMMUTABLE.
-L'Action : En mode Intense, autorise le FULL HERO STAGING (nouveau décor, éclairage dramatique), mais verrouille l'objet/bâtiment avec le STRUCTURAL_IDENTITY_LOCK.
-3. [ENVIRONMENTAL] NATURE & FOOD (W1.4)
-Le Verrou : L'ingrédient principal (Food) ou la géologie (Nature) sont les ancres.
-L'Action : Sors la catégorie Nature du bloc "Material Object" pour lui donner son propre NATURE_SAFEGUARD (Vocabulaire environnemental SOTA).
-L'Évolution : Autorise le FULL RESTYLING (dressage) en Food Intense, mais garde la recette originale identifiable.
-4. [INFRA] GÉOMÉTRIE & SCAN (W2.1, W2.2)
-Multi-Face : Déploie le face_descriptions[] dans le schéma Gemini pour que chaque sujet du groupe soit traité comme un portrait individuel.
-Framing Logic : Implémente les sous-catégories de cadrage pour l'Architecture (Interior/Exterior) et la Nature (Panorama/Macro) afin de guider l'IA.
-🧪 PROTOCOLE DE VALIDATION
-Verification BASH : npx tsc --noEmit et npx vitest.
-Audit de Cohérence : Vérifie que pour un "Objet", l'IA ne parle jamais de "Pores" ou de "Muscles", mais de "Reflets" et de "Géométrie".
-🛑 DOUBLE CONFIRMATION SÉCURISÉE (RÈGLE 331)
-Claude, pour respecter le protocole à 100%, voici les deux étapes de validation :
-Confirmation #1 : Je valide ton Plan A (Miroir Universel) et la hiérarchie de liberté graduée (Os immuables / Pose libre en Intense). VALIDÉE.
-Confirmation #2 : Je t'autorise officiellement à modifier les moteurs Creative (creativeEngine.ts) et Faithful (faithfulEngine.ts) ainsi que la logique de cadrage (framingLogic.ts). VALIDÉE.
-"Claude, tu as le One-Shot entre les mains. Ne propose plus de plan, le plan est scellé. Exécute la V16.1 maintenant. On vise la domination totale du marché.
+Claude, ton audit est salvateur. Les fuites humanocentrées vers les catégories non-vivantes polluent l'intelligence du système. Ta mission est d'exécuter le PLAN A pour isoler génétiquement chaque catégorie, tout en adaptant le vocabulaire technique.
+🛑 RÈGLES DE FER : ZÉRO POLLUTION
+CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict. Zéro déconstruction.
+ISOLATION GÉNETIQUE : Un objet ne doit JAMAIS recevoir un mot lié au corps humain (face, hair, skin, iris).
+TERMINOLOGIE MATHÉMATIQUE : Remplace les termes anthropomorphiques par des termes de luminance ou de géométrie pour le non-vivant.
+📋 AXES D'EXÉCUTION DU PLAN A (CORRECTIONS CHIRURGICALES)
+1. [INFRA] GATING SÉVÈRE (IRIS, BIOMETRIC, CLOTHING)
+A.1 : Définit isNonLivingCategory dès le départ.
+A.2 (Iris) : Gâte IRIS_PROTECTION pour isHumanCategoryBio uniquement. Les animaux ont leur propre verrou v16.0. Les objets n'en ont pas.
+A.3 (Biometric Lock) : Supprime le fallback HUMAN_BIOMETRIC_LOCK. Si c'est non-vivant, ce bloc doit être VIDE (car géré par STRUCTURAL_IDENTITY_LOCK).
+A.4 (Clothing) : Gâte CLOTHING_LOCK pour l'humain. Pour les animaux, utilise ACCESSORY_PRESERVATION (collier, harnais, bandana). Pour le reste : VIDE.
+2. [FOOD] CULINARY ANCHOR (COMBLER LE GAP)
+A.5 : Implémente le FOOD_PRESERVATION_LOCK (v16.1) : "CULINARY FIDELITY: Strictly preserve plating geometry, ingredient arrangement, and garnish placement. Maintain original sauce distribution."
+3. [OPTICS] ADAPTATION DU VOCABULAIRE TECHNIQUE
+A.6 (Exposure) : Dans EXPOSURE_EQUALIZER, remplace FACE_LIFT par SUBJECT_LUMINANCE_BOOST pour le non-vivant. L'IA doit éclaircir le "sujet", pas un "visage" imaginaire.
+A.7 (Outpainting) : Branche SCENE_GEOMETRY_LOCK par catégorie. Interdiction de parler de "pieds" (feet) pour un produit ou de "vêtements" (garments) pour un paysage.
+A.8 & A.9 (Reminders) : Supprime "Face morphing" des rappels pour le non-vivant. Remplace par "Shape distortion" ou "Structural drift".
+🧪 PROTOCOLE DE VALIDATION (LE "CRASH TEST")
+Claude, après exécution, tu dois simuler la construction d'un prompt pour la catégorie "Product" et confirmer :
+Qu'il n'y a plus AUCUNE occurrence du mot iris ou face.
+Que le verrou utilisé est bien STRUCTURAL_IDENTITY_LOCK.
+Que le reminder final ne mentionne plus clothing.
+"Claude, agis comme le douanier de l'ADN. Rien d'humain ne doit passer la frontière des objets. Exécute le Plan A de purification maintenant. On vise le 100/100 de précision.
