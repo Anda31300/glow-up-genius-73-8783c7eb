@@ -2,12 +2,13 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LANDING_EXAMPLES, HERO_CATEGORIES } from "@/lib/constants";
 import type { HeroCategory, HeroMode } from "@/lib/constants";
-import { Camera, Users, Shirt, Dog } from "lucide-react";
+import { Camera, Users, Package, Mountain, Dog } from "lucide-react";
 
 const categoryIcons: Record<HeroCategory, React.ComponentType<{ className?: string }>> = {
   selfie: Camera,
   couple: Users,
-  fashion: Shirt,
+  products: Package,
+  nature: Mountain,
   pets: Dog,
 };
 
@@ -190,7 +191,7 @@ export const HeroComparison = () => {
       {/* Image comparison card */}
       <div
         ref={containerRef}
-        className="relative aspect-square max-h-[28vh] w-full rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
+        className="relative aspect-square h-[32vh] max-w-full mx-auto rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -255,21 +256,30 @@ export const HeroComparison = () => {
         </div>
       </div>
 
-      {/* Pagination dots */}
+      {/* Numbered pagination buttons with bars */}
       {examples.length > 1 && (
-        <div className="flex justify-center gap-1">
+        <div className="flex justify-center gap-2">
           {examples.map((_, idx) => (
             <button
               key={idx}
-              className="flex items-center justify-center min-w-[44px] min-h-[44px]"
+              className="flex flex-col items-center gap-0.5 min-w-[44px] min-h-[44px] justify-center"
               onClick={() => goToPair(idx)}
               aria-label={`Example ${idx + 1}`}
             >
               <span
+                className={`text-[10px] font-bold transition-all duration-300 ${
+                  pairIndex === idx
+                    ? "text-primary"
+                    : "text-muted-foreground/50"
+                }`}
+              >
+                {idx + 1}
+              </span>
+              <span
                 className={`block h-1.5 rounded-full transition-all duration-300 ${
                   pairIndex === idx
                     ? "w-6 bg-primary"
-                    : "w-1.5 bg-primary/30 hover:bg-primary/50"
+                    : "w-3 bg-primary/30 hover:bg-primary/50"
                 }`}
               />
             </button>

@@ -86,7 +86,9 @@
       "Bash(cd C:/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && REPLICATE_API_TOKEN=r8_F3VnQtfKjzvOdtR4tnPYwMSS8aaQCcs1pPSBf npx tsx scripts/generate_examples.ts 2>&1)",
       "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && python .claude/skills/webapp-testing/scripts/with_server.py --server \"npx vite --port 8081\" --port 8081 -- python scripts/screenshot_hero.py 2>&1)",
       "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && python .claude/skills/webapp-testing/scripts/with_server.py --server \"npx vite preview --port 4173\" --port 4173 -- python scripts/screenshot_hero.py 2>&1)",
-      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && python scripts/check_hero.py 2>&1)"
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && python scripts/check_hero.py 2>&1)",
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && python .claude/skills/webapp-testing/scripts/with_server.py --server \"npx vite preview --port 4173\" --port 4173 -- python scripts/check_hero.py 2>&1)",
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && npx vite build 2>&1 | tail -3 && python .claude/skills/webapp-testing/scripts/with_server.py --server \"npx vite preview --port 4173\" --port 4173 -- python scripts/check_hero.py 2>&1)"
     ],
     "deny": [],
     "ask": []

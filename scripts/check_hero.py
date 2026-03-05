@@ -1,58 +1,52 @@
+import sys, os
+os.environ["PYTHONIOENCODING"] = "utf-8"
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 from playwright.sync_api import sync_playwright
-import os
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'tmp_screenshots')
 os.makedirs(OUT, exist_ok=True)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    page = browser.new_page(viewport={"width": 390, "height": 844})  # iPhone 14 size
+    page = browser.new_page(viewport={"width": 390, "height": 844})
     page.goto("http://localhost:4173")
     page.wait_for_load_state("networkidle")
-    page.wait_for_timeout(2500)  # Wait for scanner effect
+    page.wait_for_timeout(3000)
 
-    # Screenshot 1: Default view (selfie/studio)
-    path1 = os.path.join(OUT, "hero_selfie_studio.png")
-    page.screenshot(path=path1, full_page=False)
-    print(f"Saved: {path1}")
+    # 1. Default: selfie/studio
+    page.screenshot(path=os.path.join(OUT, "1_selfie.png"), full_page=False)
+    print("1. selfie saved")
 
-    # Screenshot 2: Click "Couple" category
-    couple_btn = page.locator("button", has_text="Couple")
-    if couple_btn.count() > 0:
-        couple_btn.first.click()
-        page.wait_for_timeout(600)
-        path2 = os.path.join(OUT, "hero_couple_studio.png")
-        page.screenshot(path=path2, full_page=False)
-        print(f"Saved: {path2}")
+    # 2. Products
+    page.locator("button", has_text="Products").first.click()
+    page.wait_for_timeout(600)
+    page.screenshot(path=os.path.join(OUT, "2_products.png"), full_page=False)
+    print("2. products saved")
 
-    # Screenshot 3: Click "Magic Transform" mode
-    magic_btn = page.locator("button", has_text="Magic")
-    if magic_btn.count() > 0:
-        magic_btn.first.click()
-        page.wait_for_timeout(600)
-        path3 = os.path.join(OUT, "hero_couple_magic.png")
-        page.screenshot(path=path3, full_page=False)
-        print(f"Saved: {path3}")
-
-    # Screenshot 4: Click "Pets"
-    pets_btn = page.locator("button", has_text="Pets")
-    if pets_btn.count() > 0:
-        pets_btn.first.click()
-        page.wait_for_timeout(600)
-        path4 = os.path.join(OUT, "hero_pets_magic.png")
-        page.screenshot(path=path4, full_page=False)
-        print(f"Saved: {path4}")
-
-    # Check console errors
-    errors = []
-    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
-    page.reload()
-    page.wait_for_load_state("networkidle")
-    page.wait_for_timeout(1000)
-
-    if errors:
-        print(f"Console errors: {errors}")
+    # 3. Landscape
+    btn = page.locator("button", has_text="Landscape")
+    if btn.count() > 0:
+        btn.first.click()
     else:
-        print("No console errors")
+        page.locator("button", has_text="Nature").first.click()
+    page.wait_for_timeout(600)
+    page.screenshot(path=os.path.join(OUT, "3_landscape.png"), full_page=False)
+    print("3. landscape saved")
+
+    # 4. Pets/magic
+    page.locator("button", has_text="Pets").first.click()
+    page.wait_for_timeout(300)
+    page.locator("button", has_text="Magic").first.click()
+    page.wait_for_timeout(600)
+    page.screenshot(path=os.path.join(OUT, "4_pets_magic.png"), full_page=False)
+    print("4. pets/magic saved")
+
+    # 5. Couple
+    page.locator("button", has_text="Couple").first.click()
+    page.wait_for_timeout(600)
+    page.screenshot(path=os.path.join(OUT, "5_couple_magic.png"), full_page=False)
+    print("5. couple/magic saved")
 
     browser.close()
+    print("Done")

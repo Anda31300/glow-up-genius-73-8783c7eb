@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { normalizeFullContext } from "@/lib/categoryMappings";
 import {
-  Camera, Users, Shirt, Dog,
+  Camera, Users, Package, Mountain, Dog,
 } from "lucide-react";
 
 interface CategoryData {
@@ -17,13 +17,14 @@ interface CategoryData {
 }
 
 const categoryKeys = [
-  'selfie', 'couple', 'fashion', 'pets'
+  'selfie', 'couple', 'products', 'nature', 'pets'
 ];
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   selfie: Camera,
   couple: Users,
-  fashion: Shirt,
+  products: Package,
+  nature: Mountain,
   pets: Dog,
 };
 
@@ -31,7 +32,8 @@ const categoryIcons: Record<string, React.ComponentType<{ className?: string }>>
 const categoryKeysMap: Record<string, string> = {
   selfie: "Selfie/Portrait",
   couple: "Couple/Group",
-  fashion: "Fashion/Outfit",
+  products: "Products",
+  nature: "Nature/Landscape",
   pets: "Pets/Animals",
 };
 
