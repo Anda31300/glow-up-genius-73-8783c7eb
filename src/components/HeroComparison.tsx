@@ -167,12 +167,12 @@ export const HeroComparison = () => {
       </div>
 
       {/* Mode toggle — black encadré with coral gradient */}
-      <div className="flex rounded-full p-0.5 border border-primary/20" style={{ background: 'linear-gradient(135deg, hsl(0 0% 5%) 0%, hsl(var(--primary) / 0.35) 100%)' }}>
+      <div className="flex rounded-full p-0.5 border border-primary/10" style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.65) 0%, hsl(var(--accent) / 0.65) 100%)' }}>
         <button
           className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "studio"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-white/60 hover:text-white"
+              : "text-white/70 hover:text-white"
           }`}
           onClick={() => switchMode("studio")}
         >
@@ -182,7 +182,7 @@ export const HeroComparison = () => {
           className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "magic"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-white/60 hover:text-white"
+              : "text-white/70 hover:text-white"
           }`}
           onClick={() => switchMode("magic")}
         >

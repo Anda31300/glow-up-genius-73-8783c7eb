@@ -92,7 +92,8 @@
       "WebFetch(domain:dev.to)",
       "WebFetch(domain:stable-diffusion-art.com)",
       "WebFetch(domain:help.apiyi.com)",
-      "WebFetch(domain:docs.bfl.ml)"
+      "WebFetch(domain:docs.bfl.ml)",
+      "Bash(python3:*)"
     ],
     "deny": [],
     "ask": []

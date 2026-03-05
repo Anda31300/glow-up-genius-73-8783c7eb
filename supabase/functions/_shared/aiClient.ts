@@ -3672,7 +3672,7 @@ export async function prepareMasterCanvas(
     console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
   }
 
-  // v16.2 CORNER MIRROR PADDING: Use multi-pixel patch from each corner for natural blend
+  // v16.2 CORNER STRETCH PADDING: Use multi-pixel patch from each corner for natural blend
   // Previous: 1px stretch → flat solid color corners → AI sees "black box" remnants
   // Fix: Sample EDGE_SAMPLE_WIDTH×EDGE_SAMPLE_WIDTH patch from each corner, stretch to fill
   const CORNER_SAMPLE = Math.max(EDGE_SAMPLE_WIDTH, 2); // Minimum 2px for gradient
@@ -3681,7 +3681,7 @@ export async function prepareMasterCanvas(
     const cornerPatch = resizedSource.clone().crop(1, 1, CORNER_SAMPLE, CORNER_SAMPLE);
     const cornerStretch = cornerPatch.resize(gapLeft, gapTop);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY - gapTop);
-    console.log(`[MasterCanvas]    TOP-LEFT corner: ${gapLeft}x${gapTop}px filled with ${CORNER_SAMPLE}px mirror patch`);
+    console.log(`[MasterCanvas]    TOP-LEFT corner: ${gapLeft}x${gapTop}px filled with ${CORNER_SAMPLE}px stretch patch`);
   }
   // Top-right corner
   if (gapRight > 0 && gapTop > 0) {
@@ -3689,7 +3689,7 @@ export async function prepareMasterCanvas(
     const cornerPatch = resizedSource.clone().crop(safeX, 1, CORNER_SAMPLE, CORNER_SAMPLE);
     const cornerStretch = cornerPatch.resize(gapRight, gapTop);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY - gapTop);
-    console.log(`[MasterCanvas]    TOP-RIGHT corner: ${gapRight}x${gapTop}px filled with ${CORNER_SAMPLE}px mirror patch`);
+    console.log(`[MasterCanvas]    TOP-RIGHT corner: ${gapRight}x${gapTop}px filled with ${CORNER_SAMPLE}px stretch patch`);
   }
   // Bottom-left corner
   if (gapLeft > 0 && gapBottom > 0) {
@@ -3697,7 +3697,7 @@ export async function prepareMasterCanvas(
     const cornerPatch = resizedSource.clone().crop(1, safeY, CORNER_SAMPLE, CORNER_SAMPLE);
     const cornerStretch = cornerPatch.resize(gapLeft, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY + scaledHeight);
-    console.log(`[MasterCanvas]    BOTTOM-LEFT corner: ${gapLeft}x${gapBottom}px filled with ${CORNER_SAMPLE}px mirror patch`);
+    console.log(`[MasterCanvas]    BOTTOM-LEFT corner: ${gapLeft}x${gapBottom}px filled with ${CORNER_SAMPLE}px stretch patch`);
   }
   // Bottom-right corner
   if (gapRight > 0 && gapBottom > 0) {
@@ -3706,7 +3706,7 @@ export async function prepareMasterCanvas(
     const cornerPatch = resizedSource.clone().crop(safeX, safeY, CORNER_SAMPLE, CORNER_SAMPLE);
     const cornerStretch = cornerPatch.resize(gapRight, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY + scaledHeight);
-    console.log(`[MasterCanvas]    BOTTOM-RIGHT corner: ${gapRight}x${gapBottom}px filled with ${CORNER_SAMPLE}px mirror patch`);
+    console.log(`[MasterCanvas]    BOTTOM-RIGHT corner: ${gapRight}x${gapBottom}px filled with ${CORNER_SAMPLE}px stretch patch`);
   }
 
   console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas filled with color hints for FLUX Fill`);
