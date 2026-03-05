@@ -88,10 +88,12 @@ Background enhanced. Outfit unchanged. Pose identical.
 Micro-contrast preserved. Film-like tonal response. Better version, same moment.
 ${EXPRESSION_ANCHOR_SUBTLE}
 ` : isAnimalCategory ? `
-SUBTLE ANIMAL: Natural enhancement.
+SUBTLE ANIMAL (v16.0): Natural enhancement. Documentary precision.
 ${warmthTag} ${sharpTag}
-Breed identity locked. Fur texture preserved.
-Eyes bright. Wet nose detail. Wildlife documentary style.
+Breed identity locked. Cephalic index preserved. Fur texture preserved with individual strand detail.
+Eyes: tapetum lucidum reflection preserved. Wet nose specularity enhanced.
+Pose IDENTICAL to source. Body position, head angle, paw placement — IMMUTABLE.
+Background enhanced. Same moment, better quality.
 ` : isFoodCategory ? `
 SUBTLE FOOD: Appetizing enhancement.
 ${warmthTag} ${sharpTag}
@@ -206,10 +208,12 @@ Natural ambient occlusion. Subsurface light scatter in skin.
 Clutter removed. Micro-contrast depth. Professional polish.
 ${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
-BALANCED ANIMAL: Editorial quality.
+BALANCED ANIMAL (v16.0): Editorial pet photography.
 ${warmthTag} ${lightTag}
-Breed identity locked. Subtle pose adjustment allowed.
-Fur layers detailed. Eyes bright. Documentary style.
+Breed identity locked. Pose locked to source orientation.
+Fur layers detailed with directional accuracy. Eyes bright with natural tapetum glow.
+Scene upgrade allowed (lighting, background). Animal position IMMUTABLE.
+f/4 depth: subject sharp, background softened. No anthropomorphization.
 ` : isFoodCategory ? `
 BALANCED FOOD: Commercial appetizing.
 ${warmthTag} ${lightTag}
@@ -325,11 +329,12 @@ Cinematic ambient occlusion. Deep subsurface scattering.
 Hair edge highlight. Film grain texture. Cinematic quality.
 ${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
-INTENSE ANIMAL: Cinematic wildlife.
+INTENSE ANIMAL (v16.0): Cinematic wildlife portrait.
 ${warmthTag} ${lightTag}
-Breed identity locked. Dynamic pose allowed.
-Fur detailed, coarse texture. Eyes glowing naturally.
-Photorealistic documentary quality.
+Breed identity locked. Core pose locked to source (head angle, body orientation).
+Fur: coarse texture detail, individual whiskers visible. Eyes: dramatic natural glow.
+Scene transformation allowed. Animal identity and position IMMUTABLE.
+Photorealistic documentary quality. No anthropomorphization.
 ` : isFoodCategory ? `
 INTENSE FOOD: Hero culinary shot.
 ${warmthTag} ${lightTag}
@@ -1061,6 +1066,28 @@ SOMATOTYPE INFERENCE: Analyze neck width, mandibular adiposity, and visible shou
     if (sanitizedCount > 0) {
       console.log(`[CreativeEngine] 🧹 v16.0 PARASITE NEUTRALIZER: ${sanitizedCount} identity-parasitic terms sanitized`);
     }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🐾 v16.0 ANIMAL FORENSIC OVERRIDE — FINAL AUTHORITY (Animals)
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isAnimalCategory) {
+    const ANIMAL_FORENSIC_OVERRIDE = `
+[ANIMAL FORENSIC OVERRIDE — FINAL AUTHORITY (v16.0)]
+MORPHOLOGY LOCK (IMMUTABLE SKELETAL ANCHORS):
+Skull type (brachycephalic/mesocephalic/dolichocephalic), ear set angle, snout length-to-width ratio, ocular spacing, mandible shape — STATIC MORPHOMETRIC ANCHORS. They do NOT reshape under ANY upstream directive.
+
+COAT EVIDENCE PRESERVATION:
+Fur is a forensic surface — preserve visible markings, color transitions, texture direction, density variations as biometric evidence markers. Selective grooming enhancement (reduce matting, enhance sheen) but LOCK pattern geometry.
+
+TRICHOLOGICAL LOCK: If source is short-haired → no long fur. If hairless → stays hairless. Fur coverage = forensic evidence.
+
+POSE RE-VERIFICATION:
+After ALL styling and atmospheric directives, perform final check: verify body position, head angle, limb placement, tail position match source within 2% tolerance. If pose has shifted, REVERT to source coordinates.
+[END ANIMAL FORENSIC OVERRIDE]`.trim();
+
+    fullDirective = fullDirective + '\n\n' + ANIMAL_FORENSIC_OVERRIDE;
+    console.log(`[CreativeEngine] 🐾 v16.0 ANIMAL FORENSIC OVERRIDE: ${ANIMAL_FORENSIC_OVERRIDE.length} chars appended at FINAL AUTHORITY position`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

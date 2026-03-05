@@ -366,9 +366,9 @@ export const BOKEH_POLICIES: Record<string, {
   PRODUCTS_ECOMMERCE: { default_sharp: true, min_fstop: 'f/8', exception_note: 'No bokeh for primary shots, f/4 for lifestyle only' },
   PRODUCTS_LUXURY: { default_sharp: false, min_fstop: 'f/4-f/8', exception_note: 'Controlled bokeh for desire and mystery' },
   PRODUCTS_TECH: { default_sharp: true, min_fstop: 'f/5.6-f/11', exception_note: 'Sharp for precision, f/2.8 for lifestyle only' },
-  PETS_ADOPTION: { default_sharp: false, min_fstop: 'f/2.8-f/3.5', exception_note: 'YES bokeh — must remove institutional background' },
-  PETS_SOCIAL: { default_sharp: false, min_fstop: 'f/1.8-f/2.8', exception_note: 'YES bokeh — pet must pop from background' },
-  PETS_PROFESSIONAL: { default_sharp: false, min_fstop: 'f/4-f/5.6', exception_note: 'Moderate — clean separation but body must be sharp' },
+  PETS_ADOPTION: { default_sharp: false, min_fstop: 'f/2.8-f/3.5', exception_note: 'YES bokeh — must remove institutional background (EXCEPTION to BOKEH RARE rule)' },
+  PETS_SOCIAL: { default_sharp: true, min_fstop: 'f/4-f/5.6', exception_note: 'v16.0: SHARP by default — BOKEH RARE rule. Pet AND environment both visible.' },
+  PETS_PROFESSIONAL: { default_sharp: true, min_fstop: 'f/5.6', exception_note: 'v16.0: SHARP — breeder/conformation needs full body detail visible' },
   ARCHITECTURE_REALESTATE: { default_sharp: true, min_fstop: 'f/8', exception_note: 'ABSOLUTELY NO bokeh — every surface IS the product' },
   ARCHITECTURE_LUXURY: { default_sharp: true, min_fstop: 'f/8', exception_note: 'Almost never — materials and space must be sharp' },
   NATURE_LANDSCAPE: { default_sharp: true, min_fstop: 'f/8-f/11', exception_note: 'ABSOLUTELY NO bokeh — foreground to infinity sharp' }

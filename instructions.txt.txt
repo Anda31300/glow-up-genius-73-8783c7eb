@@ -1,31 +1,27 @@
-MISSION : AUDIT DE MIRRORING "UNIVERSAL EXCELLENCE" (V16.0)
-Claude, ALERTE DE PARITÉ : La catégorie 'Selfie/Portrait' est notre étalon-or (Fidélité 100/100). L'audit révèle que 'Couple/Group', 'Pets' et 'Landscape' souffrent de dérives identitaires et d'un manque de précision technique. Ta mission est d'aligner l'intégralité du système sur l'excellence du moteur Portrait.
-🛑 RÈGLES DE FER : ZÉRO DÉCONSTRUCTION
-Ne touche pas aux flux existants. Ta mission est d' extraire l'intelligence du mode Portrait pour l' injecter et l'adapter aux autres contextes via des recherches techniques "World-Class".
-📋 AXE 1 : RÉSOLUTION "GROUPE & COUPLE" (PLAN A+)
-Le diagnostic confirme que le GROUP_MIN_STRENGTH de 0.65 et les prompts génériques tuent l'identité.
-Gemini Multi-Face Scan : Implémente face_descriptions[]. Chaque individu du groupe doit être décrit cliniquement (teint, structure osseuse, traits distinctifs).
-Face Lock Injection : Ces descriptions doivent être injectées comme verrous individuels : [FACE LOCK — SUBJECT N: ...].
-Optique Pro (f/16) : Mirroring de la netteté Portrait via une règle de "Mise au point profonde" : "f/16 simulation: ALL faces must be tack sharp. No favoritism toward the primary subject."
-Recalibrage : Aligne GROUP_MIN_STRENGTH sur le niveau Portrait (0.42 en Fidèle).
-📋 AXE 2 : MIRRORING SYSTÉMIQUE (PETS & LANDSCAPE)
-Transpose les briques de génie du Portrait vers les autres catégories :
-1. [PETS / ANIMALS] (L'ADN non-humain)
-Fur Pattern Mapping : Transpose le SKIN_MAPPING humain en un FUR_PATTERN_LOCK. Les taches et striures sont des preuves d'identité immuables.
-Anatomical Anchors : Adapte le OSTEOLOGICAL_LOCK aux animaux (forme du museau, inclinaison des oreilles, iris spécifique à la race).
-Eye Realism : Remplace l'iris humain par le TAPETUM_LUCIDUM (reflet naturel animal) pour éradiquer l'aspect "IA".
-2. [LANDSCAPE / ARCHITECTURE] (L'intégrité structurelle)
-Structural Mirroring : Transpose le verrou osseux en un GEOMETRY_LOCK strict pour les lignes de fuite, verticales et matériaux.
-Material Cleanup : Utilise le lissage dermatologique sélectif pour nettoyer le bruit numérique des surfaces (murs, sols) tout en préservant la texture réelle (bois, pierre).
-📋 AXE 3 : L'ARCHITECTE BIOLOGIQUE (BODY & HAIR)
-Étends les protocoles de la v15.9 à l'ensemble du système :
-Hirsuteness Interpolation : "Deduce body hair density (arms/limbs) from facial follicle concentration (brows/beard/fur)." Cohérence biologique totale lors des extensions de cadre.
-Muscular Somatotype : Inférence de la musculature (Trapèzes, épaules) à partir de l'adiposité faciale et de la largeur du cou pour chaque sujet.
-📋 AXE 4 : RECHERECHE SOTA & GAP CLOSING
-Derivatives Parity : Identifie les dérivés (ex: "Luxury", "Vacation") qui sont riches en Portrait mais pauvres ailleurs. Duplique et adapte leur puissance sémantique.
-Expertise Forensique : Fais des recherches sur les standards Céphalométriques et Anthropométriques pour durcir les verrous de chaque catégorie.
-🧪 MÉTHODOLOGIE & LIVRABLE
-Audit Global : Liste chaque conflit de hiérarchie ou zone de fuite identitaire que tu as repéré (ne te limite pas à mes points, élargis ta vision à 360°).
-Règle 30 TO 3 : Après l'audit, propose tes 3 plans les plus ingénieux pour l'implémentation.
-Double Confirmation : Demande mon aval avant toute modification des moteurs Creative ou Faithful.
-"Claude, agis comme le DNA Architect. On veut une précision telle qu'un expert pourrait identifier la race d'un chien ou l'identité d'un sujet secondaire par ses seuls pores de peau. Exécute l'audit
+Claude, ton audit est un chef-d'œuvre de rigueur forensique. Nous validons le PLAN A et l'intégralité des suggestions S1-S12. Ta mission est de transformer GlowRate en le standard mondial de la fidélité photographique.
+🛑 RÈGLES DE FER OBLIGATOIRES
+CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Aucun compromis. Zéro déconstruction.
+TERMINOLOGIE SOTA (S5/S9) : Chaque verrou (Humain, Animal, Paysage) DOIT utiliser les termes anthropométriques, vétérinaires et géométriques les plus précis (Nasion, Indice Céphalique, IOR, etc.).
+LOGIQUE DE TRI (S3) : Prépare le terrain pour que les variantes soient triées par leur score de fidélité identitaire.
+📋 ORDRE D'EXÉCUTION DU PLAN A (SÉQUENCE DE GÉNIE)
+VAGUE 1 : ENGINE HARDENING (W1.1 à W1.6)
+[CONFIRMATION 1/2 VALIDÉE] : Tu as mon aval pour modifier faithfulEngine.ts, creativeEngine.ts et index.ts.
+Action : Injecte les verrous ANIMAL_BIOMETRIC_LOCK, MULTI_SUBJECT_BIOMETRIC_LOCK et STRUCTURAL_IDENTITY_LOCK.
+Recalibrage : Ramène GROUP_MIN_STRENGTH à 0.42 (alignement Portrait).
+Fin du Halo : Purge rim light et remplace par tonal separation.
+VAGUE 2 : GEMINI MULTI-FACE SCAN (W2.1 à W2.2)
+[CONFIRMATION 2/2 VALIDÉE] : Tu as mon aval pour upgrader le schéma goldenMasterPrompt.ts.
+Action : Ajoute face_descriptions[] pour forcer un scan clinique de chaque individu.
+Sécurité S7 : Implémente la validation de schéma pour éviter les injections de données vides.
+VAGUE 3 : BIOLOGICAL ARCHITECT SOTA (W3.1 à W3.3)
+Action : Propage le BODY_EXTENSION_GUARD (Hirsutisme, Somatotype) à toutes les catégories, même hors outpainting.
+Hardening : Injecte les ancres céphalométriques standards dans le moteur Portrait (S9).
+VAGUE 4 : DERIVATIVES CONTENT ENRICHMENT (W4.1 à W4.5)
+Action : Déploie les 12+ nouvelles fonctions de dérivés pour Pets, Nature et Products.
+Prestige : Assure la parité de richesse sémantique entre "Selfie" et les autres catégories.
+🧪 PROTOCOLE DE VALIDATION FINAL
+Pour chaque vague, tu dois confirmer :
+Que le prompt final ne dépasse pas le "Sweet Spot" de tokens (S1).
+Que les verrous n'induisent aucune déformation osseuse (Osteological Lock).
+Que les termes 3D ("Porcelain", "Flawless") sont neutralisés par le Sanitizer (v15.9).
+"Claude, tu as le One-Shot de Génie entre les mains. Ne déconstruis rien, soude l'excellence. Exécute la Vague 1 immédiatement.

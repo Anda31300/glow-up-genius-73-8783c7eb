@@ -724,11 +724,15 @@ This is NON-NEGOTIABLE - eyes are biometric identifiers.`.trim();
   console.log(`[FaithfulEngine] 👁️ v13.3 IRIS_PROTECTION: INJECTED (ÉTAGE -1)`);
 
   const ANIMAL_BIOMETRIC_LOCK = `
-ANIMAL IDENTITY PROTECTION:
-Same animal, same breed, same unique markings and fur pattern.
-Eyes, ears, snout shape must remain exactly as in the original photo.
-Do not change the animal's appearance or mix with other breeds.
-IRIS LOCK: Eye color and pupil shape are IMMUTABLE.`.trim();
+ANIMAL IDENTITY PROTECTION (FORENSIC GRADE v16.0):
+MORPHOLOGICAL LOCK: Preserve EXACT snout length/width ratio, ear shape/set angle, skull dome profile, ocular spacing. Cephalic index LOCKED (brachycephalic >85, mesocephalic 75-85, dolichocephalic <75).
+FUR PATTERN LOCK: Markings (spots, stripes, patches, color transitions) are BIOMETRIC EVIDENCE. Pixel-perfect coordinate integrity. A tabby's stripes = fingerprints. Nose leather print = unique identifier.
+ANATOMICAL ANCHORS: Spine curvature, limb length ratios, tail set angle, paw size, body mass distribution — ALL IMMUTABLE. Skull-muzzle ratio LOCKED.
+POSE FREEZE (ABSOLUTE): Body position, head tilt angle, paw placement, tail position, ear orientation — LOCKED to source coordinates. Zero repositioning.
+EYE REALISM: Tapetum lucidum reflection (natural animal eye glow), pupil shape (round/slit) LOCKED. No humanization of animal eyes.
+BREED PHENOTYPE LOCK: Do NOT mix breeds. Breed-specific morphology (skull type, ear set, leg proportions) is IMMUTABLE.
+SKIN MAPPING EQUIVALENT: Nose leather pigmentation, paw pad color, inner ear coloring — preserve exactly.
+TRICHOLOGICAL LOCK: Hair/fur coverage is forensic evidence. If source animal is short-haired → generate NO long fur. If source is hairless breed → preserve hairless.`.trim();
 
   // v10.10: Natural language biometric lock (single subject)
   const HUMAN_BIOMETRIC_LOCK = `
@@ -741,14 +745,27 @@ HAIR COVERAGE LOCK: If source shows bald, shaved, or minimal hair, do NOT genera
 SKIN MAPPING: Attenuate temporary inflammation (acne, wounds) by 30%, but LOCK permanent biometric markers (moles, freckles, scars) with pixel-perfect coordinate integrity.
 BODY INFERENCE: When extending body, interpolate body hair density from facial follicle concentration (brows/beard). Deduce somatotype from neck width and jaw adiposity. Generated limbs must match the physiological type visible in face/neck.`.trim();
 
-  // v9.6.12 FLUX UPGRADE: Multi-subject biometric lock for groups/couples
+  // v16.0 W3.2: CEPHALOMETRIC ANCHORS (Forensic Anthropology Standard)
+  const CEPHALOMETRIC_ANCHORS = `
+CEPHALOMETRIC ANCHORS (Forensic Anthropology Standard v16.0):
+Nasion-Pogonion distance, Gonial angle, Mandibular plane angle — ±1.5° angular tolerance.
+Interpupillary distance (IPD) — CRITICAL biometric identifier, IMMUTABLE.
+Canthal tilt angle — ±2° tolerance, defines eye shape identity.
+Facial thirds ratio (trichion-glabella : glabella-subnasale : subnasale-menton) — LOCKED vertical proportions.
+Nasal index (width÷height) — ±0.05 tolerance.
+TRICHOLOGICAL LOCK: Hair coverage is forensic evidence. If source is bald/shaved → generate NO hair. If receding hairline → preserve exact hairline position.`.trim();
+
+  // v16.0 FLUX UPGRADE: Multi-subject biometric lock for groups/couples
   const MULTI_SUBJECT_BIOMETRIC_LOCK = `
-MULTI-SUBJECT IDENTITY PROTECTION (${effectivePersonCount} people):
-For EACH person in the photo: lock face structure, bone structure, and facial features.
-Every individual must remain clearly recognizable as themselves.
-Do not reshape any nose, jaw, cheekbones, or eye spacing on any subject.
-Do not blend features between subjects. Each identity is distinct and protected.
-Improve skin quality only. All ${effectivePersonCount} faces get equal identity protection.`.trim();
+MULTI-SUBJECT IDENTITY PROTECTION (${effectivePersonCount} people — v16.0):
+INDIVIDUAL FACE LOCKS: Each person is a DISTINCT biometric entity.
+[FACE LOCK — ALL SUBJECTS]: Lock bone structure (mandible angle, zygomatic width, frontal bone curvature), skin tone, iris color, hair texture/color, expression for EACH individual independently.
+CEPHALOMETRIC PARITY: Interpupillary distance (IPD), canthal tilt, nasal index, facial thirds ratio — preserved PER SUBJECT with ±2% tolerance.
+ZERO CROSS-CONTAMINATION: Do NOT blend features between subjects. Subject A's jaw does NOT influence Subject B.
+SPATIAL RELATIONSHIP LOCK: Relative positions, distances, and overlaps between subjects are IMMUTABLE.
+EQUAL PROTECTION MANDATE: Background/secondary faces get IDENTICAL identity protection as the primary subject. No degradation by depth.
+f/16 DEEP FOCUS: ALL faces must be TACK SHARP regardless of distance from camera. No depth-of-field favoritism.
+SKIN TONE INDEPENDENCE: Each subject maintains their OWN skin tone. Do not harmonize/average skin tones across subjects.`.trim();
 
   // Select appropriate biometric lock based on category AND group status
   const BIOMETRIC_LOCK = isAnimalCategoryBio
@@ -758,11 +775,32 @@ Improve skin quality only. All ${effectivePersonCount} faces get equal identity 
       : HUMAN_BIOMETRIC_LOCK;
 
   if (isAnimalCategoryBio) {
-    console.log(`[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13: ACTIVATED for ${category}`);
+    console.log(`[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v16.0: ACTIVATED for ${category}`);
   } else if (isGroupLogicActive) {
-    console.log(`[FaithfulEngine] 👥 MULTI_SUBJECT_BIOMETRIC_LOCK v9.6.12: ACTIVATED for ${effectivePersonCount} people`);
+    console.log(`[FaithfulEngine] 👥 MULTI_SUBJECT_BIOMETRIC_LOCK v16.0: ACTIVATED for ${effectivePersonCount} people`);
   } else {
     console.log(`[FaithfulEngine] 🦴 HUMAN_BIOMETRIC_LOCK: ACTIVATED for ${category}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 1b. STRUCTURAL_IDENTITY_LOCK v16.0 - Non-Human Subject Protection
+  // ═══════════════════════════════════════════════════════════════════════════
+  const isLandscapeCategory = catLowerBio.includes('nature') || catLowerBio.includes('landscape') || catLowerBio.includes('paysage');
+  const isArchitectureCategory = catLowerBio.includes('architecture') || catLowerBio.includes('real estate') || catLowerBio.includes('interior') || catLowerBio.includes('immobilier');
+  const isProductCategory = catLowerBio.includes('product') || catLowerBio.includes('produit') || catLowerBio.includes('object') || catLowerBio.includes('tech');
+
+  let STRUCTURAL_IDENTITY_LOCK = '';
+  if (isLandscapeCategory || isArchitectureCategory || isProductCategory) {
+    STRUCTURAL_IDENTITY_LOCK = `
+STRUCTURAL IDENTITY LOCK (NON-HUMAN SUBJECT v16.0):
+GEOMETRY LOCK: Vanishing points, horizon line, vertical lines (±0.5° tolerance), horizontal lines (±0.25° tolerance) — IMMUTABLE geometric anchors.
+MATERIAL FIDELITY: Preserve real surface textures (wood grain, stone porosity, metal reflectivity, glass IOR). Do NOT smooth or idealize materials.
+SELECTIVE NOISE REDUCTION: Remove digital sensor noise from smooth surfaces (sky, walls, water) while preserving genuine texture detail (bark, gravel, fabric weave).
+COLOR FIDELITY: Natural color palette preserved. No over-saturation. CIE Lab deltaE < 5.0 on key surfaces.
+COMPOSITION LOCK: Foreground/middle/background spatial layering — IMMUTABLE depth relationships.
+PERSPECTIVE INTEGRITY: Lens distortion characteristics preserved. Do NOT correct barrel/pincushion unless source is corrected.
+PRODUCT MATERIAL LOCK (if product): Preserve exact material finish (matte/gloss/satin), label text legibility, brand color accuracy.`.trim();
+    console.log(`[FaithfulEngine] 🏛️ STRUCTURAL_IDENTITY_LOCK v16.0: ACTIVATED for ${category}`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -997,21 +1035,32 @@ Improve skin texture and clarity while maintaining the authentic skin color.`.tr
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 3b. BODY_EXTENSION_GUARD - v15.9 Body extension identity (outpainting only)
+  // 3b. BODY_EXTENSION_GUARD - v16.0 Body coherence (standard + outpainting)
   // ═══════════════════════════════════════════════════════════════════════════
   let BODY_EXTENSION_GUARD = '';
 
   const isAnimalCatBody = category.toLowerCase().includes('pet') || category.toLowerCase().includes('animal');
-  if (needsAspectRatioChange && isHumanCategory && !isAnimalCatBody) {
-    BODY_EXTENSION_GUARD = `
-BODY EXTENSION IDENTITY GUARD (v15.9 — outpainting only):
+  if (isHumanCategory && !isAnimalCatBody) {
+    if (needsAspectRatioChange) {
+      // OUTPAINTING MODE: Full body extension guard
+      BODY_EXTENSION_GUARD = `
+BODY EXTENSION IDENTITY GUARD (v16.0 — outpainting active):
 SKIN TONE: Melanin distribution on extended body zones MUST match source facial skin exactly. Regional variation allowed (neck slightly paler, extremities slightly cooler) but base melanin = LOCKED.
 SKIN TEXTURE: Generated pore density, fine lines, and surface texture on extended zones MUST match visible source texture quality. If face shows visible pores → body shows proportional texture. If face shows fine lines → hands/arms show age-consistent texture.
 BODY HAIR: Follicular density interpolated from visible facial hair concentration. Dense facial hair → proportional limb/torso hair. Fine facial features → minimal vellus. NEVER default to artificially smooth hairless skin.
 SOMATOTYPE: Deduce from visible neck/shoulder/jaw structure. Ectomorph/Mesomorph/Endomorph proportions LOCKED to source indicators. Shoulder-to-waist ratio, limb thickness, muscle definition all consistent with facial structure cues.
 PROPORTIONS: Head-to-body ratio locked to anthropometric standards (7.5-8 heads for adults). Extended limbs proportional to visible body mass index cues.
 CLOTHING: Extended garment zones maintain fabric type, color, texture, drape, and construction quality consistent with visible source clothing. Seams, patterns, and wear marks extrapolated naturally.`.trim();
-    console.log(`[FaithfulEngine] BODY_EXTENSION_GUARD active for outpainting (category: ${category})`);
+      console.log(`[FaithfulEngine] BODY_EXTENSION_GUARD v16.0 active for OUTPAINTING (category: ${category})`);
+    } else {
+      // STANDARD MODE: Biological coherence guard (hirsuteness, somatotype)
+      BODY_EXTENSION_GUARD = `
+BIOLOGICAL COHERENCE GUARD (v16.0 — standard mode):
+BODY HAIR: Follicular density interpolated from visible facial hair concentration. Dense facial hair → proportional limb/torso hair. Fine facial features → minimal vellus. NEVER default to artificially smooth hairless skin.
+SOMATOTYPE: Deduce from visible neck/shoulder/jaw structure. Ectomorph/Mesomorph/Endomorph proportions LOCKED to source indicators.
+SKIN CONTINUITY: Visible body skin must match facial skin tone, texture quality, and age indicators.`.trim();
+      console.log(`[FaithfulEngine] BODY_EXTENSION_GUARD v16.0 active for STANDARD mode (category: ${category})`);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1340,11 +1389,13 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     // v9.6.12: FLUX model is powerful enough to restore sharpness WITH identity locks
     SCENE_GEOMETRY_LOCK,      // 4a. Scene preservation (active for all)
     BIOMETRIC_LOCK,           // 4b. Face identity (uses MULTI_SUBJECT version for groups)
+    isHumanCategory ? CEPHALOMETRIC_ANCHORS : '', // 4b2. v16.0 Forensic anthropometry (humans only)
     CLOTHING_LOCK,            // 4c. Outfit preservation (active for all)
     POSE_LOCK,                // 4d. Pose preservation (active for all)
     SCENE_LOCK,               // 4e. Background preservation (active for all)
     SKIN_PROTECTION,          // 4f. Skin tone protection (active for all)
     BODY_EXTENSION_GUARD,     // 4g. v15.9 Body extension identity (outpainting only)
+    STRUCTURAL_IDENTITY_LOCK, // 4h. v16.0 Structural identity lock (landscape/architecture/product)
   ].filter(s => s && s.length > 0);
 
   // ═══════════════════════════════════════════════════════════════════════════

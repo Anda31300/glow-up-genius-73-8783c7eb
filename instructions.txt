@@ -1,24 +1,23 @@
-MISSION : MASTER CANVAS - ANTI-FRAME & SEAMLESS FUSION (V15.8)
-Claude, regarde le désastre : l'IA a généré un "cadre noir" et on voit les coupures (seams). Le système a échoué à fusionner l'original et l'extension. On dirait une photo posée sur un tapis noir.
-
-TA MISSION : Appliquer la stratégie "Zero Frame" immédiatement.
-
-🛑 ÉTAPE 1 : LE "BLURRED FILL" (AVANT GÉNÉRATION)
-Dans `prepareMasterCanvas` (aiClient.ts), ne laisse JAMAIS de pixels noirs dans les zones d'extension.
-- **Action :** Avant d'appeler Nano Banana, remplis les zones vides (gaps) par une version ultra-floutée (Gaussian Blur) et étirée des bords de l'image originale. 
-- **But :** Donner à l'IA un signal de COULEUR et de TEXTURE. Elle ne verra plus de "vide noir" et comprendra qu'elle doit continuer le décor existant.
-
-🛑 ÉTAPE 2 : PROMPT "FULL BLEED" (ANTI-HALLUCINATION)
-Modifie le Master Canvas Prompt pour interdire le concept de cadre :
-- **Instruction :** "CRITICAL: This is a FULL-BLEED extension. There is NO frame, NO border, and NO margin. Sample the blurred edge pixels and reconstruct them into sharp, seamless continuity. The transition must be 100% invisible."
-
-🛑 ÉTAPE 3 : FUSION DES PIXELS (INSIDE-OUT BLENDING)
-Le carré est visible car le blending est trop "externe".
-- **Action :** Applique le Feathering de 40px à l'image originale AVANT de l'envoyer à l'IA, de sorte que l'IA "voie" déjà une transition douce et doive reconstruire par-dessus.
-
-🛑 ÉTAPE 4 : CALCUL DU SCALE (FOCUS-AWARE)
-- Si focus = 'Image entière' : Utilise un `SAFE_ZONE_MULTIPLIER` de 0.92 (plus grand) au lieu de 0.85 pour réduire l'effort de l'IA et limiter les risques de bords noirs.
-
-LIVRABLE : Une image où le sujet est parfaitement intégré, sans aucune bordure noire et sans aucune ligne de démarcation visible.
-
-CECI ETAIT UNE SIMPLE IDEE DE TRAME A SUIVRE, JE TE RECOMMANDE DE FAIRE NOTRE METHODE HABITUELLE DU 30 TO 3 POUR FAIRE BEAUCOUP PLUS EFFICACE QUE CELA, A PARTIR DU CODE ACTUEL (pas de deconstruction majeur si possible) MERCI
+Claude, ton audit est magistral. Tu as capturé chaque zone de fuite identitaire. Nous validons le PLAN A (Injection Chirurgicale) avec l'intégration systématique de tes suggestions de prestige (S1 à S9). Ta mission est de souder l'excellence du Portrait à l'intégralité du système.
+🛑 RÈGLES DE FER OBLIGATOIRES
+CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Aucun compromis. Zéro déconstruction.
+INTÉGRATION SOTA (S5/S9) : Les verrous (Human/Animal/Landscape) DOIVENT utiliser la terminologie céphalométrique et anthropométrique précise pour garantir le 100/100 de fidélité.
+TRICHOLOGICAL LOCK : Intègre la règle de l'homme chauve : "Hair coverage is forensic evidence. If source is bald/shaved → generate NO hair."
+📋 ORDRE D'EXÉCUTION DU PLAN A (VALIDATION DES VAGUES)
+VAGUE 1 : ENGINE HARDENING (W1.1 à W1.6)
+[CONFIRMATION 1/2 VALIDÉE] : Tu as mon aval pour modifier les moteurs faithfulEngine.ts et creativeEngine.ts.
+Action : Injecte les nouveaux blocs ANIMAL_BIOMETRIC_LOCK, MULTI_SUBJECT_BIOMETRIC_LOCK et STRUCTURAL_IDENTITY_LOCK (v16.0).
+Recalibrage : Fixe GROUP_MIN_STRENGTH à 0.42 dans index.ts.
+Authority : Injecte l' ANIMAL FORENSIC OVERRIDE en fin de prompt Creative.
+VAGUE 2 : GEMINI MULTI-FACE SCAN (W2.1)
+[CONFIRMATION 2/2 VALIDÉE] : Tu as mon aval pour upgrader le schéma goldenMasterPrompt.ts.
+Action : Implémente face_descriptions[] avec validation de schéma stricte (S7).
+Injection : Chaque sujet doit avoir son propre [FACE LOCK] clinique basé sur l'analyse.
+VAGUE 3 : BIOLOGICAL ARCHITECT (W3.1)
+Action : Propage la cohérence biologique (Hirsutisme, Somatotype) à toutes les catégories humaines, même en mode Fidèle standard.
+Loi de Pilosité : "Interpolate body hair density from facial follicle concentration."
+🧪 PROTOCOLE DE VALIDATION FINAL
+Test Portrait : Vérifie que les ancres céphalométriques (Nasion-Pogonion) sont immuables.
+Test Groupe : Vérifie que le sujet en arrière-plan est aussi net et fidèle que le sujet principal (f/16).
+Test Animal : Vérifie que le pelage est traité comme une preuve forensique (Pixel-perfect coordinates).
+"Claude, agis comme le DNA Architect de GlowRate. Ne propose plus de plan, le plan est scellé. Exécute la Vague 1 immédiatement. On vise la domination totale.

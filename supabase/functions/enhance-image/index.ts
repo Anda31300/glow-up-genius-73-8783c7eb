@@ -1342,6 +1342,26 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // 👥 v16.0 W2.2: FACE LOCK INJECTION from Gemini face_descriptions
+            // S7: Validate face_descriptions schema before injection
+            // =========================================================
+            if (geminiAnalysisData?.face_descriptions?.length > 1) {
+              const validDescriptions = geminiAnalysisData.face_descriptions.filter(
+                (fd: { position?: string; distinguishing_features?: string; skin_tone?: string; hair_description?: string }) => fd.position && (fd.distinguishing_features || fd.skin_tone || fd.hair_description)
+              );
+              if (validDescriptions.length > 1) {
+                const faceLocksBlock = validDescriptions
+                  .map((fd: { position?: string; bone_structure?: string; skin_tone?: string; distinguishing_features?: string; hair_description?: string; approximate_age?: string }, idx: number) =>
+                    `[FACE LOCK — SUBJECT ${idx + 1} (${fd.position || 'unknown'})]: ${fd.bone_structure || ''} face, ${fd.skin_tone || ''} skin, ${fd.distinguishing_features || 'no notable features'}. Hair: ${fd.hair_description || 'N/A'}. Age ~${fd.approximate_age || 'unknown'}.`
+                  )
+                  .join('\n');
+                recipeCoherentPrompt = `\n[MULTI-FACE IDENTITY LOCKS v16.0]\n${faceLocksBlock}\n[END MULTI-FACE LOCKS]\n` + recipeCoherentPrompt;
+                console.log(`[Variant ${i}] 👥 v16.0 FACE LOCKS: ${validDescriptions.length} subjects injected from Gemini face_descriptions`);
+              }
+              // S7 fallback: If validation fails, MULTI_SUBJECT_BIOMETRIC_LOCK v16.0 handles it generically
+            }
+
+            // =========================================================
             // BUILD PROMPT (Faithful or Creative)
             // =========================================================
             let variantPrompt = "";
@@ -1585,7 +1605,8 @@ serve(async (req) => {
             // SOLUTION v9.6.8: AGGRESSIVE strength for groups
             // - 0.75 gives AI enough freedom to RECONSTRUCT detail for tiny faces
             // - Combined with INVERSE_PRIORITY (smallest first) and ANTI-BLUR negative prompts
-            const GROUP_MIN_STRENGTH = clampOverride('GROUP_MIN_STRENGTH', 0.65, 0.10, 0.95);
+            const GROUP_MIN_STRENGTH = clampOverride('GROUP_MIN_STRENGTH', 0.42, 0.10, 0.95);
+            // v16.0: Was 0.65 — aligned with Portrait balanced (0.48) minus safety margin for multi-face
             const isGroupCategory = category.toLowerCase().includes('couple') || category.toLowerCase().includes('group');
 
             if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {

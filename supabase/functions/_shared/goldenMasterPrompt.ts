@@ -400,6 +400,18 @@ You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...".
   "gender_confidence": 0.0-1.0,
   "detected_age_group": "child" | "teen" | "adult" | "senior" | "unknown",
   "person_count": 1, // INTEGER: Exact number of people visible (0 if no people)
+  "face_descriptions": [ // v16.0: ONLY when person_count > 1 — clinical face scan per subject
+    {
+      "subject_index": 1,
+      "position": "left" | "center" | "right",
+      "skin_tone": "clinical description",
+      "bone_structure": "round" | "angular" | "oval",
+      "distinguishing_features": "mole on left cheek, bushy eyebrows, etc.",
+      "approximate_age": "20s" | "30s" | "etc.",
+      "gender_presentation": "male" | "female" | "ambiguous",
+      "hair_description": "short dark curly / bald / blonde ponytail / etc."
+    }
+  ],
   "staging_suggestions": {
     "add": ["element1", "element2"],
     "remove": ["unwanted_element"]
@@ -483,6 +495,21 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
   • Family photo with 5 people → person_count: 5
   • Group photo with 9 people (some blurry in back) → person_count: 9
   • Product photo (no people) → person_count: 0
+
+👥 **MULTI-FACE CLINICAL SCAN** (v16.0 — ONLY when person_count > 1):
+- When 2+ people are detected, provide a face_descriptions[] array
+- For EACH visible face, describe:
+  • subject_index: Sequential numbering (1, 2, 3...)
+  • position: "left", "center", or "right" relative to frame
+  • skin_tone: Clinical description (e.g., "fair with warm undertones", "deep olive")
+  • bone_structure: "round", "angular", or "oval"
+  • distinguishing_features: Unique identifiers (mole locations, bushy eyebrows, dimples, scars, glasses, etc.)
+  • approximate_age: "20s", "30s", "40s", etc.
+  • gender_presentation: "male", "female", or "ambiguous"
+  • hair_description: Specific (e.g., "short dark curly", "bald", "blonde ponytail")
+- This enables per-subject identity locking in multi-face images
+- If a face is too small/blurry to describe → still include with available info
+- Return in field: "face_descriptions": [{...}, {...}] (empty array if person_count <= 1)
 
 🔬 **CRITICAL: TECHNICAL DIAGNOSIS** (Photo Retoucher Analysis):
 - Analyze the image like a professional photo retoucher would:

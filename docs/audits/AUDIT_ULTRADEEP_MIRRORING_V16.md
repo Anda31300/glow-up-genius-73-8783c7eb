@@ -1,0 +1,480 @@
+# AUDIT ULTRADEEP — MIRRORING "UNIVERSAL EXCELLENCE" V16.0
+# Parite Identitaire Cross-Categories — Glow Up Genius
+
+**Auditeur:** Claude Opus 4.6
+**Date:** 2026-03-05
+**Protocole:** PROMPT_UNIVERSAL_INSTRUCTIONS.md applique Phase 0-4
+**Reference:** Selfie/Portrait = etalon-or (Fidelite 100/100)
+**Perimetre:** 4 axes + alignement Faithful/Creative + audit derives contenu sur 5 categories
+**Objectif:** Aligner toutes les categories sur l'excellence du moteur Portrait
+
+---
+
+## TABLE DES MATIERES
+
+1. [SYNTHESE EXECUTIVE](#1-synthese-executive)
+2. [AXE 1 — GROUPE & COUPLE](#2-axe-1--groupe--couple)
+3. [AXE 2a — PETS / ANIMALS](#3-axe-2a--pets--animals)
+4. [AXE 2b — LANDSCAPE / ARCHITECTURE](#4-axe-2b--landscape--architecture)
+5. [AXE 3 — ARCHITECTE BIOLOGIQUE](#5-axe-3--architecte-biologique)
+6. [AXE 4a — DERIVATIVES PARITY](#6-axe-4a--derivatives-parity)
+7. [AXE 4b — EXPERTISE FORENSIQUE SOTA](#7-axe-4b--expertise-forensique-sota)
+8. [AXE 5 — ALIGNEMENT FAITHFUL vs CREATIVE](#8-axe-5--alignement-faithful-vs-creative)
+9. [AXE 6 — CONTENU DES DERIVES (CHOIX + ENRICHISSEMENT)](#9-axe-6--contenu-des-derives)
+10. [SUGGESTIONS TRANSVERSALES](#10-suggestions-transversales)
+11. [MATRICE DE RISQUES](#11-matrice-de-risques)
+12. [ROADMAP V16.0](#12-roadmap-v160)
+
+---
+
+## 1. SYNTHESE EXECUTIVE
+
+### Verdict Global
+
+| # | Axe | Score Actuel | Cible V16.0 | Statut | Bloqueur Principal |
+|---|-----|-------------|-------------|--------|-------------------|
+| 1 | Groupe & Couple | **35/100** | 85/100 | CRITIQUE | GROUP_MIN_STRENGTH=0.65, MULTI_SUBJECT_LOCK generique, pas de face_descriptions[] |
+| 2a | Pets / Animals | **40/100** | 90/100 | CRITIQUE | ANIMAL_BIOMETRIC_LOCK 6 lignes, pose "adjustment allowed" en Creative, FORENSIC_OVERRIDE absent |
+| 2b | Landscape / Architecture | **45/100** | 85/100 | FRAGILE | GEOMETRY_LOCK et STRUCTURAL_LOCK mentionnes mais PAS dans les engines |
+| 3 | Architecte Biologique | **60/100** | 85/100 | PARTIEL | BODY_EXTENSION_GUARD outpainting-only, pas injecte en standard |
+| 4a | Derivatives Parity | **30/100** | 45/100 | CRITIQUE | Portrait=14 derivatives, Pets=4, Nature=2. Ecart semantique massif |
+| 4b | Expertise Forensique SOTA | **25/100** | 80/100 | INEXISTANT | Zero metrique cephalometrique/morphometrique dans les locks actuels |
+| 5 | Alignement Faithful/Creative | **35/100** | 88/100 | CRITIQUE | Pet pose en Creative viole Faithful, Products/Nature sans verrou dans engines |
+| 6a | Choix des derives par categorie | **30/100** | 75/100 | CRITIQUE | Portrait=10+ derives dedies, Pets=1 (Adoption), Nature=0, Products=0 |
+| 6b | Enrichissement contenu des derives | **35/100** | 80/100 | CRITIQUE | Adoption=24 lignes vs Wedding=112. Social Media=27 lignes. Generique partout sauf Portrait |
+| 6c | Coherence bokeh/color par categorie | **40/100** | 80/100 | FRAGILE | Pets force f/1.8 bokeh (contredit regle RARE), color palette 0.75x en Creative |
+| | **SCORE GLOBAL** | **35/100** | **80/100** | | |
+
+### Le Constat en 3 Phrases
+
+Le moteur Selfie/Portrait est un chef-d'oeuvre d'ingenierie identitaire : 5 Etages de protection (Iris → Corrective Pass → Group Priority → Biometric Lock → Expression Anchor), FORENSIC BIOMETRIC OVERRIDE avec standards anthropometriques, et Character Lock biometrique. **Mais cette excellence est cloisonnee** : les autres categories (Couple/Group, Pets, Landscape, Products) recoivent des versions allégées ou inexistantes de ces protections. Le resultat : un chien qui change de position en Faithful, un conjoint dont le visage se morphe en Creative, des paysages sans verrou geometrique. La mission V16.0 est de transposer ce genie vers l'ensemble du systeme.
+
+---
+
+## 2. AXE 1 — GROUPE & COUPLE
+
+### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 1.1 | MULTI_SUBJECT_BIOMETRIC_LOCK | 3/10 | 25% | 6 lignes generiques vs 25 pour HUMAN. Pas de description par visage. |
+| 1.2 | GROUP_MIN_STRENGTH | 2/10 | 25% | 0.65 = +35% vs Portrait balanced (0.48). Cause directe du morphing facial. |
+| 1.3 | Gemini face_descriptions[] | 0/10 | 20% | Inexistant. Gemini ne retourne pas de descriptions individuelles par visage. |
+| 1.4 | GROUP_PRIORITY f/16 | 7/10 | 15% | Existe (faithfulEngine.ts:1262-1275). Bon mais pas suffisant seul. |
+| 1.5 | Crowd Control + Smart Fallback | 6/10 | 15% | Crowd Control v9.6.9 force person_count=2. Smart Fallback infere correctement. |
+| **TOTAL AXE 1** | | **35/100** | | |
+
+### Findings
+
+#### 1-01 — GROUP_MIN_STRENGTH = 0.65 detruit l'identite secondaire
+**Severite : CRITIQUE** | Sous-critere : 1.2
+**Fichier :** `supabase/functions/enhance-image/index.ts:1588`
+**Probleme :** Force la strength minimum a 0.65 pour Couple/Group en Faithful mode. Portrait balanced = 0.48, Portrait intense = 0.58. L'ecart de +35% cause le morphing des visages secondaires (le model a trop de liberte pour "reconstruire").
+**Evidence :** Sur 5 variantes couple/studio generees, seule after-1 preserve les 2 visages. After-2 a after-5 modifient systematiquement le visage masculin.
+**Correction V16.0 :** GROUP_MIN_STRENGTH 0.65 → 0.42 (aligne avec Portrait balanced - marge de securite)
+
+#### 1-02 — MULTI_SUBJECT_BIOMETRIC_LOCK trop generique
+**Severite : HAUTE** | Sous-critere : 1.1
+**Fichier :** `supabase/functions/_shared/faithfulEngine.ts:745-751`
+**Probleme :** 6 lignes generiques : "For EACH person in the photo: lock face structure". Pas de description individuelle, pas de distinction entre sujets, pas de reference aux traits specifiques de chaque personne.
+**Comparaison :** HUMAN_BIOMETRIC_LOCK (single subject) = 25 lignes avec osteological, iris, skin mapping, body inference, hair coverage.
+**Correction V16.0 :** Enrichir avec Face Lock par sujet, spatial relationship lock, f/16 deep focus, skin tone independence.
+
+#### 1-03 — Absence de face_descriptions[] dans Gemini
+**Severite : HAUTE** | Sous-critere : 1.3
+**Fichier :** `supabase/functions/_shared/goldenMasterPrompt.ts`
+**Probleme :** Le schema de reponse Gemini ne demande pas de descriptions cliniques par visage (teint, structure osseuse, traits distinctifs). Sans ces descriptions, le prompt de generation ne peut pas creer de verrous individuels.
+**Correction V16.0 :** Ajouter face_descriptions[] au schema Gemini, injecter comme [FACE LOCK — SUBJECT N: ...] dans le prompt.
+
+---
+
+## 3. AXE 2a — PETS / ANIMALS
+
+### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 2a.1 | ANIMAL_BIOMETRIC_LOCK | 4/10 | 20% | Existe (6 lignes) mais sans ancres spatiales ni metriques morphometriques. |
+| 2a.2 | FUR_PATTERN_LOCK | 3/10 | 15% | Mentionne dans organicVocabulary.ts mais pas structure comme un lock formel. |
+| 2a.3 | ANATOMICAL_ANCHORS | 2/10 | 15% | "Eyes, ears, snout shape" = 3 mots. Pas de cephalic index, ear set angle, etc. |
+| 2a.4 | TAPETUM_LUCIDUM | 5/10 | 10% | Reference dans 4 fichiers. Partiellement implemente. |
+| 2a.5 | POSE (Faithful) | 3/10 | 15% | POSE_LOCK generique humain applique aux animaux. Model l'ignore (pas d'ancres animales). |
+| 2a.6 | POSE (Creative) | 1/10 | 15% | "Subtle pose adjustment allowed" (Balanced), "Dynamic pose allowed" (Intense). VIOLATION. |
+| 2a.7 | FORENSIC_OVERRIDE (Creative) | 0/10 | 10% | Injecte UNIQUEMENT pour isHumanCategory. Animaux exclus. |
+| **TOTAL AXE 2a** | | **40/100** | | |
+
+### Findings
+
+#### 2a-01 — ANIMAL_BIOMETRIC_LOCK sans ancres spatiales
+**Severite : CRITIQUE** | Sous-critere : 2a.1
+**Fichier :** `supabase/functions/_shared/faithfulEngine.ts:726-731`
+**Probleme :** Le lock actuel dit "Same animal, same breed, same unique markings" (6 lignes). Il ne mentionne PAS : position du corps, angle des pattes, courbure du dos, position de la queue. Le model Flux/Nano ignore les contraintes de pose pour les animaux car il n'a pas d'ancres specifiques.
+**Evidence :** Un chien change de position (tourne la tete, leve une patte) en mode Faithful.
+**Correction V16.0 :** Remplacer par ANIMAL_BIOMETRIC_LOCK v16.0 forensic-grade (morphological lock, fur pattern lock, anatomical anchors, pose freeze absolute, eye realism, breed phenotype lock).
+
+#### 2a-02 — Creative mode autorise explicitement le changement de pose animal
+**Severite : CRITIQUE** | Sous-critere : 2a.6
+**Fichier :** `supabase/functions/_shared/creativeEngine.ts:~211, ~330`
+**Probleme :**
+- Motor Balanced (ligne ~211) : `"Subtle pose adjustment allowed"` pour isAnimalCategory
+- Motor Intense (ligne ~330) : `"Dynamic pose allowed"` pour isAnimalCategory
+- Portrait en Balanced : `"Pose locked"` (closeup) / `"Posture adjustable"` (full body)
+**Asymetrie :** Les animaux ont PLUS de liberte de pose que les humains en Creative. C'est l'inverse de ce qui devrait etre — les animaux ont MOINS de "landmarks cognitifs" pour le model, donc besoin de PLUS de contraintes.
+**Correction V16.0 :** Remplacer par "Pose locked to source orientation" pour Balanced et "Core pose locked to source" pour Intense.
+
+#### 2a-03 — FORENSIC_OVERRIDE absent pour animaux en Creative
+**Severite : HAUTE** | Sous-critere : 2a.7
+**Fichier :** `supabase/functions/_shared/creativeEngine.ts:~987-1023`
+**Probleme :** Le bloc FORENSIC BIOMETRIC OVERRIDE (osteology, myology, dermatology, melanin, trichology, biological architect) est conditionne par `isHumanCategory`. Les animaux, paysages et produits ne recoivent AUCUN override forensique final.
+**Impact :** En Creative mode, les directives de style peuvent "ecraser" les locks d'identite animale car il n'y a pas de "dernier mot" forensique.
+**Correction V16.0 :** Ajouter ANIMAL_FORENSIC_OVERRIDE (morphology lock, coat evidence preservation, pose re-verification).
+
+#### 2a-04 — EXPRESSION_ANCHOR utilise terminologie humaine pour animaux
+**Severite : MOYENNE** | Sous-critere : 2a.1
+**Fichier :** `supabase/functions/_shared/creativeEngine.ts:76-80`
+**Probleme :** "Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows." — Terminologie humaine appliquee a un chien/chat. Le model peut interpreter "nasolabial shadows" de facon incoherente pour un animal.
+**Correction V16.0 :** L'EXPRESSION_ANCHOR animal est remplace par des blocs specifiques dans chaque motor (Subtle/Balanced/Intense).
+
+---
+
+## 4. AXE 2b — LANDSCAPE / ARCHITECTURE
+
+### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 2b.1 | GEOMETRY_LOCK dans engines | 0/10 | 25% | Mentionne dans contextPrompts.ts mais PAS dans faithfulEngine/creativeEngine. |
+| 2b.2 | STRUCTURAL_LOCK dans engines | 0/10 | 25% | Idem — reference mais pas injecte dans les moteurs. |
+| 2b.3 | Material Cleanup | 0/10 | 20% | Pas de protocole de nettoyage selectif (bruit numerique vs texture reelle). |
+| 2b.4 | Scene Directives | 8/10 | 15% | 6 scenes Nature + 12 scenes Architecture. Bien structures. |
+| 2b.5 | Bokeh Policies | 8/10 | 15% | Nature = f/8-f/11 sharp. Architecture = f/8. Bien defini. |
+| **TOTAL AXE 2b** | | **45/100** | | |
+
+### Findings
+
+#### 2b-01 — GEOMETRY_LOCK non propage aux engines
+**Severite : HAUTE** | Sous-critere : 2b.1
+**Fichier :** `contextPrompts.ts:180,249,385,413` (mentionne) vs `faithfulEngine.ts` (absent)
+**Probleme :** Le GEOMETRY_LOCK ("Keep EXACT vanishing points", "structural line integrity") est reference dans contextPrompts.ts et aiClient.ts mais n'est JAMAIS injecte dans les moteurs faithfulEngine.ts ou creativeEngine.ts. C'est comme avoir une regle ecrite mais jamais appliquee.
+**Correction V16.0 :** Ajouter STRUCTURAL_IDENTITY_LOCK dans faithfulEngine.ts (Etage 1) conditionne par isLandscapeCategory || isArchitectureCategory || isProductCategory.
+
+#### 2b-02 — Material Cleanup inexistant
+**Severite : MOYENNE** | Sous-critere : 2b.3
+**Probleme :** Les instructions.txt.txt demandent de transposer le "lissage dermatologique selectif" (qui nettoie l'acne mais preserve les moles) aux surfaces non-humaines (nettoyer le bruit numerique des murs/sols tout en preservant la texture bois/pierre). Ce protocole n'existe pas.
+**Correction V16.0 :** Integre dans STRUCTURAL_IDENTITY_LOCK via "SELECTIVE NOISE REDUCTION: Remove digital sensor noise from smooth surfaces while preserving genuine texture detail."
+
+---
+
+## 5. AXE 3 — ARCHITECTE BIOLOGIQUE
+
+### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 3.1 | BODY_EXTENSION_GUARD v15.9 | 8/10 | 30% | Existe, complet (hirsuteness, somatotype, clothing, proportions). |
+| 3.2 | Injection en standard (non-outpainting) | 0/10 | 30% | Injecte UNIQUEMENT lors de l'outpainting (Natural Canvas Integration). |
+| 3.3 | FORENSIC BIOLOGICAL_ARCHITECT (Creative) | 7/10 | 20% | Existe dans creativeEngine.ts FORENSIC_OVERRIDE. Complet. |
+| 3.4 | Couverture multi-sujet | 4/10 | 20% | BODY_EXTENSION_GUARD concerne 1 sujet. Pas adapte aux groupes. |
+| **TOTAL AXE 3** | | **60/100** | | |
+
+### Findings
+
+#### 3-01 — BODY_EXTENSION_GUARD outpainting-only
+**Severite : HAUTE** | Sous-critere : 3.2
+**Fichier :** `supabase/functions/_shared/faithfulEngine.ts:1002-1015`
+**Probleme :** Le BODY_EXTENSION_GUARD v15.9 (skin tone, skin texture, body hair, somatotype, proportions, clothing) n'est injecte que dans la section NATURAL_CANVAS_INTEGRATION (outpainting). Si un utilisateur uploade un portrait cadre large, les extensions de corps ne sont pas protegees par ce guard.
+**Correction V16.0 :** Extraire le guard et l'injecter dans Etage 1 pour toutes les photos humaines.
+
+---
+
+## 6. AXE 4a — DERIVATIVES PARITY
+
+### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 4a.1 | Nombre de derivatives par categorie | 3/10 | 40% | Portrait=14, Pets=4, Nature=2, Products=5. Ecart x7 entre Portrait et Nature. |
+| 4a.2 | Richesse semantique par derivative | 4/10 | 30% | Portrait enrichments = 75 lignes. Products = 15. Nature = 6. |
+| 4a.3 | Scene Directives coverage | 6/10 | 30% | Pets=18, Products=42, Nature=6, Architecture=12. Correct mais inegal. |
+| **TOTAL AXE 4a** | | **30/100** | | |
+
+### Findings
+
+#### 4a-01 — Ecart massif de derivatives
+**Severite : HAUTE** | Sous-critere : 4a.1
+**Fichier :** `supabase/functions/_shared/contextualDerivatives.ts`
+
+| Categorie | Derivatives actuelles | Gap vs Portrait |
+|---|---|---|
+| Portrait | Vacation, Professional, Dating, Social Media, E-commerce, Editorial, Portfolio, Events, Portrait Studio, CV Photo, Wedding, Fitness, Family, Catering | Reference (14) |
+| Pets | Adoption, Social Media, Family, Party | -10 (manque Luxury, Portfolio, Professional eleveur, Calendar) |
+| Nature | Vacation, Editorial | -12 (manque Real Estate, Travel Blog, Print/Gallery, Calendar, Social Media) |
+| Products | E-commerce, Ads, Catalog, Luxury, Fitness | -9 (manque Social Media, Lifestyle, Unboxing, Seasonal) |
+
+**Correction V16.0 :** Audit documente (pas de code change — contenu business pour vague dediee).
+
+---
+
+## 7. AXE 4b — EXPERTISE FORENSIQUE SOTA
+
+### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 4b.1 | Standards cephalometriques humains | 2/10 | 25% | "Same face structure" = vague. Pas de nasion, pogonion, gonion, IPD, SNA/SNB. |
+| 4b.2 | Standards morphometriques veterinaires | 1/10 | 25% | "Same breed" = vague. Pas de cephalic index, ear set angle, stop angle. |
+| 4b.3 | Standards photographiques architecturaux | 2/10 | 25% | "Preserve vanishing points" dans contextPrompts mais sans tolerances (±0.5°). |
+| 4b.4 | Tolerances forensiques quantifiees | 1/10 | 25% | Aucune tolerance numerique dans les locks actuels. Tout est qualitatif. |
+| **TOTAL AXE 4b** | | **25/100** | | |
+
+### Findings
+
+#### 4b-01 — Locks qualitatifs sans metriques
+**Severite : HAUTE** | Sous-critere : 4b.1-4
+**Probleme :** Tous les locks actuels utilisent un langage qualitatif ("same", "preserve", "maintain") sans metriques quantifiees. La recherche SOTA montre que les standards forensiques utilisent :
+- **Humains** : IPD ±0.5mm, SNA/SNB ±1.5°, canthal tilt ±2°, facial thirds ratio 1:1:1, nasal index ±0.05
+- **Canins** : Cephalic index (<75 dolichocephalic, 75-85 mesocephalic, >85 brachycephalic), ear set angle, skull-muzzle ratio, nose print uniqueness
+- **Felins** : 3 types de crane (round/triangular/cuneiform), 3 types d'yeux (almond/round/semi-almond), ear morphology
+- **Architecture** : Verticales ±0.5°, horizontales ±0.25°, CRI 90+, CIE Lab deltaE <5.0
+**Correction V16.0 :** Integrer ces metriques dans les blocks V16.0 (W1.1 a W1.6) et suggestion S5/S9 pour Portrait.
+
+---
+
+## 8. AXE 5 — ALIGNEMENT FAITHFUL vs CREATIVE
+
+### Grille d'evaluation — Faithful Mode (reference = Portrait)
+
+| Categorie | Biometric Lock | Pose Lock | Iris/Eye | Strength | Score |
+|---|---|---|---|---|---|
+| Portrait (ref) | HUMAN 25 lignes | "Exact same position" | Etage -2 complet | 0.48 balanced | **100/100** |
+| Couple/Group | MULTI_SUBJECT 6 lignes | Identique Portrait | Identique | 0.65 (force!) | **30/100** |
+| Pets | ANIMAL 6 lignes | Generique humain | 3 mots | 0.48 standard | **35/100** |
+| Products | Aucun | N/A | N/A | 0.48 standard | **20/100** |
+| Nature | Aucun | N/A | N/A | 0.48 standard | **20/100** |
+
+### Grille d'evaluation — Creative Mode (reference = Portrait)
+
+| Categorie | Expression Anchor | Forensic Override | Pose Rules | Motor Text | Score |
+|---|---|---|---|---|---|
+| Portrait (ref) | 4 lignes specifiques | Complet (osteology+) | Locked/Adjustable | 6 lignes par motor | **100/100** |
+| Couple/Group | Identique Portrait | Identique | Identique | Identique | **85/100** |
+| Pets | Texte humain | ABSENT | "Adjustment allowed" | 3 lignes generiques | **20/100** |
+| Products | N/A | ABSENT | N/A | 3 lignes generiques | **15/100** |
+| Nature | N/A | ABSENT | N/A | 3 lignes generiques | **15/100** |
+
+### Score moyen alignement
+
+| Mode | Score moyen (hors Portrait) |
+|---|---|
+| Faithful | (30+35+20+20)/4 = **26/100** |
+| Creative | (85+20+15+15)/4 = **34/100** |
+| **TOTAL AXE 5** | **35/100** (ecart critique non-portrait) |
+
+### Findings
+
+#### 5-01 — Creative mode Pets : pose "adjustment allowed" = violation
+**Severite : CRITIQUE** | Voir 2a-02
+
+#### 5-02 — Products/Nature : zero verrou dans les engines
+**Severite : HAUTE**
+**Probleme :** En Faithful ET Creative, Products et Nature ne recoivent AUCUN bloc d'identite dans faithfulEngine.ts ou creativeEngine.ts. Leurs protections viennent uniquement de contextPrompts.ts (qui n'est pas integre dans les moteurs) et du coherentPrompt statique (fallback).
+**Correction V16.0 :** STRUCTURAL_IDENTITY_LOCK injecte dans Etage 1 de faithfulEngine.ts.
+
+#### 5-03 — Motors Creative : 3 lignes generiques pour non-Portrait
+**Severite : MOYENNE**
+**Probleme :** Les motors Creative (Subtle/Balanced/Intense) ont ~6 lignes de directives specifiques par motor pour Portrait, mais seulement ~3 lignes generiques pour Pets ("Breed identity locked. Fur texture preserved.") et Products/Nature (encore moins). L'asymetrie reduit la precision des resultats non-portrait.
+**Correction V16.0 :** Motors enrichis avec directives specifiques par categorie (W1.2).
+
+---
+
+## 9. AXE 6 — CONTENU DES DERIVES (CHOIX + ENRICHISSEMENT)
+
+### 6a. Choix des derives par categorie
+
+#### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 6a.1 | Nb de derives dediees Portrait | 10/10 | Ref | Vacation, Professional, Dating, Social Media, Editorial, Portfolio, Events, Portrait Studio, CV Photo, Wedding, Fitness, Family = 12 fonctions |
+| 6a.2 | Nb de derives dediees Pets | 1/10 | 25% | SEULEMENT Adoption (24 lignes). Manque : Breeder/Portfolio, Social, Calendar, Pet Fashion |
+| 6a.3 | Nb de derives dediees Products | 2/10 | 25% | E-commerce (39 lignes sans logique produit-type). Manque : Luxury, Tech, Social Media Product, Lifestyle, Unboxing |
+| 6a.4 | Nb de derives dediees Nature | 0/10 | 25% | ZERO — tombe sur generic handler. Manque : Travel Blog, Real Estate, Print/Gallery, Seasonal |
+| 6a.5 | Nb de derives dediees Architecture | 0/10 | 25% | ZERO routing (mais 12 scene directives existent). Manque : Real Estate Interior, Portfolio Archi, Magazine |
+| **TOTAL 6a** | | **30/100** | | |
+
+#### Findings
+
+##### 6a-01 — Pets n'a qu'un seul derive dedie (Adoption)
+**Severite : HAUTE** | Sous-critere : 6a.2
+**Fichier :** `contextualDerivatives.ts:1132-1150`
+**Probleme :** Sur les 12+ derives que Portrait possede, Pets n'en a qu'UN seul : Adoption (24 lignes). Tous les autres (Social Media, Wedding, Family, Professional...) passent par des handlers generiques qui ne tiennent pas compte de la specificite animale.
+**Derives manquants pour Pets :**
+- **Breeder/Professional** : Photo de race pour eleveurs (parallele a CV Photo)
+- **Pet Fashion/Style** : Accessoires, costumes (parallele a Dating look)
+- **Pet Calendar** : Photo mensuelle/saisoniere
+- **Pet Memorial** : Hommage a un animal decede (tres specifique)
+- **Pet Social Media** : Contenu Instagram/TikTok optimise animal
+
+##### 6a-02 — Nature/Landscape a ZERO derive dedie
+**Severite : HAUTE** | Sous-critere : 6a.4
+**Fichier :** `contextualDerivatives.ts:~450` (tombe sur `generateGenericDerivativePrompt`)
+**Probleme :** Malgre 6 scene directives riches (Golden Hour Grand Landscape, Weather Drama, etc.), Nature n'a AUCUN derive specifique dans le routeur. Toute selection de derive pour Nature retourne un prompt generique "Enhance current background. Professional quality."
+**Derives manquants pour Nature :**
+- **Travel Blog** : Photo de voyage paysagere (parallele a Vacation)
+- **Print/Gallery** : Impression grand format, galerie fine art
+- **Real Estate Environmental** : Environnement immobilier (vue, terrain)
+- **Seasonal/Calendar** : Paysage saisonnier (4 saisons)
+- **Drone/Aerial** : Vue aerienne specifique
+
+##### 6a-03 — Products n'a pas de logique par type de produit
+**Severite : MOYENNE** | Sous-critere : 6a.3
+**Fichier :** `contextualDerivatives.ts:918-951`
+**Probleme :** E-commerce (39 lignes) traite tous les produits identiquement. En photographie professionnelle, les regles different radicalement :
+- **Bijoux** : Macro, reflets controles, fond sombre, f/16 focus stacking
+- **Electronique** : Eclairage uniforme, ecran allume, angle 3/4
+- **Vetements** : Mannequin/flat lay, couleurs fideles, texture visible
+- **Nourriture** : Fraicheur, steam, appetit (deja couvert par Food)
+
+### 6b. Enrichissement contenu des derives
+
+#### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 6b.1 | Profondeur moyenne Portrait derives | 9/10 | Ref | Vacation=124 lignes, Dating=136, Wedding=112, Fitness=91. Expert-grade. |
+| 6b.2 | Profondeur Pets derives | 2/10 | 25% | Adoption=24 lignes. Pas de logique race/taille. Pas de 11 dimensions photo. |
+| 6b.3 | Profondeur Products derives | 3/10 | 25% | E-commerce=39 lignes. Pas de branchement par type produit. |
+| 6b.4 | Profondeur Nature derives | 1/10 | 25% | Generic handler seulement. Zero contenu specifique. |
+| 6b.5 | Technical Enhancement (toutes categories) | 8/10 | 25% | ~60 lignes par categorie, 6 variants, deltaE, gamma, f-stops. EQUILIBRE. |
+| **TOTAL 6b** | | **35/100** | | |
+
+#### Findings
+
+##### 6b-01 — Pets Adoption : 5x moins riche que Wedding
+**Severite : HAUTE** | Sous-critere : 6b.2
+**Comparaison verbatim :**
+
+Adoption (24 lignes) :
+```
+🐾 MAXIMUM ADOPTION appeal: heart-melting pet presentation, warm loving atmosphere,
+irresistible cuteness, instant connection feeling, adoption-ready perfection.
+```
+
+Wedding (112 lignes) :
+```
+👰 CINEMATIC WEDDING VISION: Breathtaking bridal/couple portrait with soft golden-hour
+warmth, romantic depth, delicate lens flare moments. Hair detail visible, skin luminous.
+[...] COUPLES: Maintain authentic chemistry. No forced poses. Natural body language that
+tells their story. WEDDING GUESTS: Ensure each face is recognizable.
+```
+
+**Ecart :** Wedding a de la logique couple/solo/famille, des regles de pose, des regles de skin tone, des references chromatiques. Adoption a 3 lignes generiques sans logique animale (race, taille, age, interieur/exterieur).
+
+##### 6b-02 — Social Media : 4.6x moins riche que Vacation
+**Severite : MOYENNE** | Sous-critere : 6b.1
+**Fichier :** `contextualDerivatives.ts:891-917` (27 lignes)
+**Probleme :** Social Media propose 5 backdrops generiques (neon wall, cafe, flower wall, minimalist studio, street art) sans distinction par categorie. Un pet social ≠ un portrait social ≠ un food social en termes de framing, angle, et intention.
+**Vacation** (124 lignes) : 8 contextes (mountain, beach, pool, forest, urban, indoor, neutral, studio), chacun avec regles de lumiere, composition, et mood specifiques.
+
+### 6c. Coherence bokeh/color par categorie
+
+#### Grille d'evaluation
+
+| # | Sous-critere | Score | Poids | Detail |
+|---|-------------|-------|-------|--------|
+| 6c.1 | BOKEH policies alignement avec regle "RARE" | 4/10 | 40% | Pets force f/1.8-f/2.8 (max bokeh) mais regle memoire = "bokeh RARE, sharp par defaut" |
+| 6c.2 | Color palettes Pets vs Portrait | 3/10 | 30% | Pets force 0.75x saturation ("documentary") meme en Creative. Portrait a skin-tone adaptive. |
+| 6c.3 | Color palettes Products/Nature | 5/10 | 30% | Products = 2 palettes generiques (sleek, luxury). Nature = 1 (Mediterranean). |
+| **TOTAL 6c** | | **40/100** | | |
+
+#### Findings
+
+##### 6c-01 — Pets force bokeh f/1.8-f/2.8 alors que la regle dit "RARE"
+**Severite : HAUTE** | Sous-critere : 6c.1
+**Fichier :** `sceneDirectives.ts:358-375`
+**Probleme :** `PETS_SOCIAL` a `min_fstop: 'f/1.8-f/2.8'` (bokeh maximal). La memoire du projet dit :
+> "BOKEH/BLUR = RARE: User finds too much bokeh in current directives. Blur effects should be exception, not default."
+**Correction :** Remonter les f-stops Pets vers f/4-f/5.6 par defaut. Garder f/2.8 uniquement pour Adoption (ou le background institutionnel DOIT etre masque).
+
+##### 6c-02 — Color palette Pets bloquee a 0.75x saturation
+**Severite : MOYENNE** | Sous-critere : 6c.2
+**Fichier :** `derivativeColorPalettes.ts:~630`
+**Probleme :** Les animaux ont un cap de saturation a 0.75x (`ANTI_VIVID_CAP`) pour eviter le "cartoon". Mais en Creative mode, cette restriction empeche les resultats editoriaux vibrants que les utilisateurs attendent. Portrait n'a pas un tel cap global — il a des caps specifiques par sous-critere (skin saturation max 120%).
+**Correction :** Differencier Faithful (0.75x = correct pour documentary) vs Creative (permettre jusqu'a 1.0x pour editorial pet photography).
+
+---
+
+## 10. SUGGESTIONS TRANSVERSALES
+
+| # | Suggestion | Source (Skill) | Priorite | Categorie |
+|---|-----------|---------------|----------|-----------|
+| S1 | Audit longueur de prompt (eviter context window stuffing) | ai-product | Moyenne | Toutes |
+| S2 | Identity Score comme metrique de conversion visible | marketing-psychology | Haute | Toutes |
+| S3 | Tri des variantes par fidelite identitaire | marketing-psychology | Moyenne | Toutes |
+| S4 | Carte virale Before/After pour partage social | viral-generator | Basse | Toutes |
+| S5 | Specificite forensique dans TOUS les locks (metriques concretes) | copywriting | Haute | Toutes (y compris Portrait) |
+| S6 | Prompt versioning avec tags v16.0 | ai-product | Basse | Toutes |
+| S7 | Validation schema face_descriptions[] | ai-product | Haute | Couple/Group |
+| S8 | Monitoring taux de rejet post-V16.0 | onboarding-cro | Moyenne | Toutes |
+| S9 | Renforcer HUMAN_BIOMETRIC_LOCK Portrait avec SOTA cephalometrique | copywriting | Moyenne | Portrait |
+
+---
+
+## 10. MATRICE DE RISQUES
+
+| Risque | Probabilite | Impact | Mitigation |
+|--------|-------------|--------|------------|
+| Context window overflow (trop de locks) | Moyenne | Haute | S1 : Audit longueur prompt pre/post V16.0 |
+| Regression Portrait (changement colateral) | Faible | CRITIQUE | Zero modification des blocs Portrait existants. Ajout uniquement. |
+| Gemini face_descriptions malformees | Moyenne | Moyenne | S7 : Validation schema + fallback generique |
+| Strength 0.42 trop basse (faces floues) | Faible | Moyenne | Teste par rapport a Portrait 0.48 — marge de 0.06 |
+| Anti-Frankenstein violation | Faible | Haute | Tous les blocs injectes DANS les moteurs, pas en += externe |
+| Taux de rejet augmente post-V16.0 | Moyenne | Moyenne | S8 : Monitoring + relaxation Tier 3 si necessaire |
+
+---
+
+## 11. ROADMAP V16.0
+
+### Vague 1 : Engine Hardening (Faithful + Creative)
+| Task | Fichier | Impact |
+|------|---------|--------|
+| W1.1 ANIMAL_BIOMETRIC_LOCK v16.0 | faithfulEngine.ts | AXE 2a : 40→75 |
+| W1.2 ANIMAL motors Creative v16.0 | creativeEngine.ts | AXE 2a : +10, AXE 5 : +15 |
+| W1.3 MULTI_SUBJECT_BIOMETRIC_LOCK v16.0 | faithfulEngine.ts | AXE 1 : 35→55 |
+| W1.4 STRUCTURAL_IDENTITY_LOCK v16.0 | faithfulEngine.ts | AXE 2b : 45→75 |
+| W1.5 GROUP_MIN_STRENGTH 0.65→0.42 | enhance-image/index.ts | AXE 1 : +15 |
+| W1.6 ANIMAL_FORENSIC_OVERRIDE | creativeEngine.ts | AXE 2a : +10, AXE 5 : +10 |
+
+**Score apres W1 : 38/100 → ~62/100**
+
+### Vague 2 : Gemini Multi-Face Scan
+| Task | Fichier | Impact |
+|------|---------|--------|
+| W2.1 face_descriptions[] schema Gemini | goldenMasterPrompt.ts | AXE 1 : +15 |
+| W2.2 Face Lock Injection dans prompt | enhance-image/index.ts | AXE 1 : +10 |
+
+**Score apres W2 : 62/100 → ~72/100**
+
+### Vague 3 : Body Extension + SOTA + Audit Derivatives
+| Task | Fichier | Impact |
+|------|---------|--------|
+| W3.1 BODY_EXTENSION_GUARD en standard | faithfulEngine.ts | AXE 3 : 60→85 |
+| W3.2 Metriques SOTA dans locks | faithfulEngine.ts, creativeEngine.ts | AXE 4b : 25→80 |
+| W3.3 Audit derivatives (documentation) | docs/audits/ | AXE 4a : 30→45 |
+
+**Score apres W3 : 72/100 → ~80/100**
+
+---
+
+## TABLEAU RECAPITULATIF DES SCORES
+
+| Axe | Avant V16.0 | Apres W1 | Apres W2 | Apres W3 (Final) |
+|-----|------------|----------|----------|-------------------|
+| 1. Groupe & Couple | 35 | 55 | 80 | 85 |
+| 2a. Pets / Animals | 40 | 75 | 75 | 90 |
+| 2b. Landscape / Architecture | 45 | 75 | 75 | 85 |
+| 3. Architecte Biologique | 60 | 60 | 60 | 85 |
+| 4a. Derivatives Parity | 30 | 30 | 30 | 45 |
+| 4b. Expertise Forensique | 25 | 25 | 25 | 80 |
+| 5. Alignement Faithful/Creative | 35 | 70 | 75 | 88 |
+| **GLOBAL** | **38** | **62** | **72** | **80** |

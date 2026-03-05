@@ -446,6 +446,67 @@ export function generateContextualDerivativePrompt(params: DerivativeTransformat
     return generateCateringPrompt(intensityMode, imageContext, framingType);
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v16.0 NEW DERIVATIVES — Pets / Nature / Products
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // 🐾 PETS: Breeder/Professional
+  if ((derivativeLower.includes('breeder') || derivativeLower.includes('éleveur') || derivativeLower.includes('eleveur')) ||
+      (derivativeLower.includes('pet') && derivativeLower.includes('professional'))) {
+    return generatePetBreederPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🐾 PETS: Social Media
+  if (derivativeLower.includes('pet') && derivativeLower.includes('social')) {
+    return generatePetSocialMediaPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🐾 PETS: Memorial
+  if (derivativeLower.includes('memorial') || derivativeLower.includes('hommage')) {
+    return generatePetMemorialPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🐾 PETS: Calendar
+  if (derivativeLower.includes('calendar') || derivativeLower.includes('calendrier')) {
+    return generatePetCalendarPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🐾 PETS: Fashion/Style
+  if (derivativeLower.includes('pet') && (derivativeLower.includes('fashion') || derivativeLower.includes('style') || derivativeLower.includes('mode'))) {
+    return generatePetFashionPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🏞️ NATURE: Travel Blog
+  if ((derivativeLower.includes('travel') && derivativeLower.includes('blog')) ||
+      (derivativeLower.includes('voyage') && derivativeLower.includes('blog'))) {
+    return generateNatureTravelBlogPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🏞️ NATURE: Print/Gallery
+  if (derivativeLower.includes('print') || derivativeLower.includes('gallery') || derivativeLower.includes('galerie') || derivativeLower.includes('impression')) {
+    return generateNaturePrintGalleryPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🏞️ NATURE: Real Estate
+  if (derivativeLower.includes('real estate') || derivativeLower.includes('immobilier')) {
+    return generateNatureRealEstatePrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 🏞️ NATURE: Seasonal
+  if (derivativeLower.includes('seasonal') || derivativeLower.includes('saison')) {
+    return generateNatureSeasonalPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 📦 PRODUCTS: Social Media
+  if (derivativeLower.includes('product') && derivativeLower.includes('social')) {
+    return generateProductSocialMediaPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 📦 PRODUCTS: Lifestyle
+  if (derivativeLower.includes('lifestyle')) {
+    return generateProductLifestylePrompt(intensityMode, imageContext, framingType);
+  }
+
   // ❓ FALLBACK: Generic enhancement
   return generateGenericDerivativePrompt(derivative, intensityMode, imageContext, framingType);
 }
@@ -932,20 +993,35 @@ function generateEcommercePrompt(intensityMode: string, context: ImageContext, c
   // v10.0: Get scene directive for industry-standard presentation+setting
   const sceneDirective = buildSceneDirectivePrompt('PRODUCTS', 'ECOMMERCE');
 
+  // v16.0: Product-type specific directives
+  const catLowerEcom = category.toLowerCase();
+  let productTypeDirective = '';
+  if (catLowerEcom.includes('jewel') || catLowerEcom.includes('bijou')) {
+    productTypeDirective = ' JEWELRY: Macro lens detail, controlled reflections, f/16 focus stacking, dark/white backdrop.';
+  } else if (catLowerEcom.includes('electron') || catLowerEcom.includes('tech')) {
+    productTypeDirective = ' ELECTRONICS: Uniform lighting, screen visible if applicable, 3/4 angle, clean edges.';
+  } else if (catLowerEcom.includes('cloth') || catLowerEcom.includes('vêtement') || catLowerEcom.includes('fashion')) {
+    productTypeDirective = ' CLOTHING: Flat lay or mannequin, faithful colors, visible texture, f/8 sharp.';
+  } else if (catLowerEcom.includes('cosmet') || catLowerEcom.includes('beauty')) {
+    productTypeDirective = ' COSMETICS: Product texture visible, soft even lighting, controlled reflections.';
+  } else if (catLowerEcom.includes('food') || catLowerEcom.includes('aliment')) {
+    productTypeDirective = ' FOOD: Redirect to food derivatives for appetite appeal.';
+  }
+
   // 🖼️ FULL IMAGE: Can transform background
   if (background.includes('white') || background.includes('neutral') || background.includes('plain')) {
     // Clean background - perfect for e-commerce
     if (intensityMode === 'intense') {
-      return `🛍️ ${preservationWarning}OPTIMIZE for E-COMMERCE: pristine clean background, professional product lighting, high-clarity detail, commercial-ready presentation.${sceneDirective}`;
+      return `🛍️ ${preservationWarning}OPTIMIZE for E-COMMERCE: pristine clean background, professional product lighting, high-clarity detail, commercial-ready presentation.${productTypeDirective}${sceneDirective}`;
     } else {
-      return `🏬 ${preservationWarning}Enhance for e-commerce: clean background, clear product presentation, commercial quality.`;
+      return `🏬 ${preservationWarning}Enhance for e-commerce: clean background, clear product presentation, commercial quality.${productTypeDirective}`;
     }
   } else {
     // Lifestyle/contextual background
     if (intensityMode === 'intense') {
-      return `🎁 ${preservationWarning}LIFESTYLE E-COMMERCE: enhance current setting for product appeal, warm commercial lighting, aspirational presentation.${sceneDirective}`;
+      return `🎁 ${preservationWarning}LIFESTYLE E-COMMERCE: enhance current setting for product appeal, warm commercial lighting, aspirational presentation.${productTypeDirective}${sceneDirective}`;
     } else {
-      return `🛒 ${preservationWarning}Add e-commerce polish: enhance for product appeal, commercial presentation.`;
+      return `🛒 ${preservationWarning}Add e-commerce polish: enhance for product appeal, commercial presentation.${productTypeDirective}`;
     }
   }
 }
@@ -2724,4 +2800,281 @@ Respond EXACTLY in this JSON format (no additional text):
 
     return intelligentFallback;
   }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🐾 v16.0 PETS DERIVATIVES
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🐾 PET BREEDER/PROFESSIONAL: Conformation & pedigree photography
+ * Parallels CV Photo/Professional for Portrait.
+ */
+function generatePetBreederPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Breeder', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  const sceneDirective = buildSceneDirectivePrompt('PETS', 'PROFESSIONAL');
+
+  if (intensityMode === 'intense') {
+    return `🐾 BREEDER CHAMPIONSHIP PORTRAIT (v16.0):
+Studio-grade conformation photography. Neutral or exhibition background.
+Breed phenotype showcase: skull structure, ear set, topline, angulation, coat quality.
+2-point studio lighting. f/5.6 full body sharp. Anatomically correct posing.
+Pedigree emphasis: structure, proportions, breed standard compliance.
+Coat groomed to breed standard — individual hair detail visible.
+Magazine d'élevage quality. Breed identity IMMUTABLE.${sceneDirective}`;
+  } else if (intensityMode === 'balanced') {
+    return `🐾 Breeder professional portrait (v16.0):
+Clean background, conformation-style posing. Breed phenotype visible.
+f/5.6 sharp full body. Coat texture detailed. Professional presentation.
+Breed identity locked. Documentary fidelity.${sceneDirective}`;
+  }
+  return `🐾 Breeder photo polish (v16.0): Clean presentation, breed features visible, professional quality. f/5.6 sharp.`;
+}
+
+/**
+ * 🐾 PET SOCIAL MEDIA: Instagram/TikTok optimized pet photography
+ * Parallels Social Media for Portrait.
+ */
+function generatePetSocialMediaPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Social', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  const sceneDirective = buildSceneDirectivePrompt('PETS', 'SOCIAL');
+
+  if (intensityMode === 'intense') {
+    return `📱 PET SOCIAL MEDIA HERO (v16.0):
+Instagram-ready pet portrait. Vibrant natural colors, engaging composition.
+5 backdrop options: park, couch, garden, colorful studio, urban setting.
+Framing adapted to animal size (large dog = full body, cat = bust).
+f/4 sharp subject (NOT f/1.8 — BOKEH RARE rule). Background present and visible.
+Eye contact with camera. Natural expression. Scroll-stopping appeal.
+Breed identity locked. No anthropomorphization.${sceneDirective}`;
+  } else if (intensityMode === 'balanced') {
+    return `📱 Pet social media enhancement (v16.0):
+Social-ready pet presentation. Natural vibrant colors.
+f/4 sharp subject. Background contextual and visible. Engaging composition.
+Same animal, better lighting and framing.${sceneDirective}`;
+  }
+  return `📱 Pet social polish (v16.0): Clean pet photo, natural colors enhanced, f/4 sharp.`;
+}
+
+/**
+ * 🐾 PET MEMORIAL: Tribute & remembrance photography
+ * Sensitive, dignified, warm.
+ */
+function generatePetMemorialPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Memorial', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `🕊️ PET MEMORIAL TRIBUTE (v16.0):
+Warm golden light, serene atmosphere. Dignified and tender.
+Animal at rest in natural pose. Soft warm tones (amber, cream, gentle gold).
+f/5.6 full body sharp. Background soft but present — peaceful scene.
+No dramatic effects. No dark shadows. Warmth, serenity, love.
+Faithful restoration: respectful enhancement of the original moment.
+Every marking, every feature preserved with care.`;
+  } else if (intensityMode === 'balanced') {
+    return `🕊️ Pet memorial enhancement (v16.0):
+Warm light, peaceful atmosphere. Gentle color warmth.
+f/5.6 sharp. Respectful restoration. Animal identity perfectly preserved.`;
+  }
+  return `🕊️ Pet memorial polish (v16.0): Warm gentle restoration, peaceful mood, identity preserved.`;
+}
+
+/**
+ * 🐾 PET CALENDAR: Seasonal/monthly pet photography
+ */
+function generatePetCalendarPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Calendar', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `📅 PET CALENDAR HERO (v16.0):
+Seasonal context: adapt backdrop (snow/winter, flowers/spring, leaves/autumn, beach/summer).
+Centered composition, adaptable format (portrait or landscape).
+Seasonal color palette: warm autumn, cold winter, pastel spring, vivid summer.
+f/5.6 sharp. Animal AND environment both visible and sharp.
+Calendar-worthy composition. Breed identity IMMUTABLE.`;
+  } else if (intensityMode === 'balanced') {
+    return `📅 Pet calendar photo (v16.0):
+Seasonal atmosphere enhanced. Centered composition.
+f/5.6 sharp. Seasonal colors. Calendar-quality presentation.`;
+  }
+  return `📅 Pet calendar polish (v16.0): Seasonal mood, clean composition, f/5.6 sharp.`;
+}
+
+/**
+ * 🐾 PET FASHION/STYLE: Accessories, costumes, pet mode
+ */
+function generatePetFashionPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Pet Fashion', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `👗 PET FASHION EDITORIAL (v16.0):
+Focus on BOTH accessory AND animal — equal importance.
+Fashion lighting (Rembrandt or butterfly setup). Editorial quality.
+f/4 subject sharp. Background complementary to style.
+Accessory detail crisp: texture, color, fit visible.
+Animal identity and breed locked. No anthropomorphization.
+Pet fashion magazine quality.`;
+  } else if (intensityMode === 'balanced') {
+    return `👗 Pet fashion photo (v16.0):
+Accessory and animal both featured. Fashion lighting.
+f/4 sharp. Complementary background. Editorial presentation.`;
+  }
+  return `👗 Pet fashion polish (v16.0): Accessory and animal enhanced, f/4 sharp, clean presentation.`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🏞️ v16.0 NATURE/LANDSCAPE DERIVATIVES
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🏞️ NATURE TRAVEL BLOG: Hero image for travel content
+ * Parallels Vacation for Portrait.
+ */
+function generateNatureTravelBlogPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Travel Blog', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `✈️ TRAVEL BLOG HERO IMAGE (v16.0):
+16:9 landscape composition. Hero image quality — magazine cover worthy.
+Golden hour/blue hour emphasis. f/8-f/11 sharp front to back.
+Rule of thirds. Leading lines. Foreground interest.
+Color grading: warmth bias WITHOUT over-saturation.
+Geo-specific atmosphere (tropical humidity, alpine crispness, desert dryness).
+Sharp throughout — ZERO bokeh. Maximum depth of field.
+Travel magazine editorial quality.`;
+  } else if (intensityMode === 'balanced') {
+    return `✈️ Travel blog photo (v16.0):
+Landscape composition optimized. f/8 sharp throughout.
+Warm color grading. Leading lines and thirds rule applied.
+Same location, optimized lighting and composition.`;
+  }
+  return `✈️ Travel blog polish (v16.0): Landscape enhanced, f/8 sharp, warm natural tones.`;
+}
+
+/**
+ * 🏞️ NATURE PRINT/GALLERY: Fine art large format
+ */
+function generateNaturePrintGalleryPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Print', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `🖼️ FINE ART PRINT (v16.0):
+Maximum resolution, zero visible artifacts. Gallery-exhibition quality.
+Deliberate composition (rule of thirds, foreground interest, depth layers).
+Color accuracy: CIE Lab deltaE < 3.0 for faithful print reproduction.
+f/11 hyperfocal distance. Maximum depth of field — everything sharp.
+No filters, no effects. Photographic purity.
+Print-ready color space. No over-saturation. Natural tonal range.`;
+  } else if (intensityMode === 'balanced') {
+    return `🖼️ Gallery print quality (v16.0):
+High resolution, clean detail. f/11 sharp throughout.
+Accurate colors for print. Deliberate composition. No artifacts.`;
+  }
+  return `🖼️ Print polish (v16.0): Clean detail, accurate colors, f/11 sharp, print-ready.`;
+}
+
+/**
+ * 🏞️ NATURE REAL ESTATE: Property environment photography
+ */
+function generateNatureRealEstatePrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Real Estate', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  const sceneDirective = buildSceneDirectivePrompt('ARCHITECTURE', 'REALESTATE');
+
+  if (intensityMode === 'intense') {
+    return `🏡 REAL ESTATE ENVIRONMENT (v16.0):
+Wide angle (24-35mm equivalent). f/8 sharp throughout.
+Sky attractive but REALISTIC — no sky replacement.
+Vegetation clean, terrain maintained but natural.
+Flattering but HONEST light — no forced golden hour.
+Property context: views, terrain, neighborhood appeal.
+Inviting atmosphere. Real estate photography standard.${sceneDirective}`;
+  } else if (intensityMode === 'balanced') {
+    return `🏡 Real estate environment (v16.0):
+Wide angle, f/8 sharp. Natural sky. Clean vegetation.
+Honest flattering light. Property-worthy presentation.${sceneDirective}`;
+  }
+  return `🏡 Real estate polish (v16.0): Clean, sharp, honest presentation. f/8, natural light.`;
+}
+
+/**
+ * 🏞️ NATURE SEASONAL: 4-season & weather conditions photography
+ */
+function generateNatureSeasonalPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Nature Seasonal', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `🍂 SEASONAL NATURE PHOTOGRAPHY (v16.0):
+Season-specific color palette: warm amber autumn, cool blue-white winter, pastel spring, saturated vivid summer.
+Weather conditions preserved or enhanced: fog, snow, rain = atmospheric depth.
+f/8-f/11 sharp throughout. Landscape composition standard.
+Seasonal mood amplified. Weather = storytelling tool.
+No artificial weather injection — enhance what exists.`;
+  } else if (intensityMode === 'balanced') {
+    return `🍂 Seasonal nature photo (v16.0):
+Season-appropriate color palette enhanced. Weather preserved.
+f/8 sharp. Seasonal mood. Natural landscape composition.`;
+  }
+  return `🍂 Seasonal polish (v16.0): Season colors enhanced, f/8 sharp, natural atmosphere.`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 📦 v16.0 PRODUCTS DERIVATIVES (Enrichment + New)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 📦 PRODUCTS SOCIAL MEDIA: Product photography for social platforms
+ */
+function generateProductSocialMediaPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Product Social', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `📱 PRODUCT SOCIAL MEDIA HERO (v16.0):
+Square 1:1 composition preferred. Centered product.
+Lifestyle background (NOT white e-commerce backdrop).
+f/4-f/5.6 product sharp, context present but secondary.
+"In-use" feeling: product in its natural usage context.
+Colors vibrant but realistic. Social-platform optimized.
+Product detail crisp. Brand colors accurate.`;
+  } else if (intensityMode === 'balanced') {
+    return `📱 Product social photo (v16.0):
+Centered composition. Lifestyle context.
+f/4-f/5.6 product sharp. Social-ready presentation.`;
+  }
+  return `📱 Product social polish (v16.0): Clean product, lifestyle context, f/5.6 sharp.`;
+}
+
+/**
+ * 📦 PRODUCTS LIFESTYLE: Product in real-life setting
+ */
+function generateProductLifestylePrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Product Lifestyle', intensityMode);
+  if (framingPrompt) return framingPrompt;
+
+  if (intensityMode === 'intense') {
+    return `🏠 PRODUCT LIFESTYLE HERO (v16.0):
+Product integrated in real-life environment. Storytelling composition.
+Natural or simulated-natural lighting. Warm inviting atmosphere.
+f/4 product sharp, environment contextual and complementary.
+The product tells a story of use. Aspirational but authentic.
+Material textures crisp. Brand identity preserved.
+Commercial lifestyle photography standard.`;
+  } else if (intensityMode === 'balanced') {
+    return `🏠 Product lifestyle photo (v16.0):
+Product in context. Natural lighting. f/4 sharp.
+Usage story. Authentic lifestyle presentation.`;
+  }
+  return `🏠 Product lifestyle polish (v16.0): Product in context, natural light, f/4 sharp.`;
 }

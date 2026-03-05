@@ -622,12 +622,16 @@ export function getDerivativeColorPalette(
         theory: 'neutral' as ColorTheory,
         bias: 'neutral' as ColorBias
       };
-      console.log(`[ColorPalette] 🐾 Animal → Documentary Wildlife (FORCED NATURAL saturation)`);
+      // v16.0: Differentiate Faithful (documentary) vs Creative (editorial vibrant)
+      // Faithful: 0.75x cap for documentary fidelity (no vivid cartoon colors)
+      // Creative: 1.0x allows editorial pet photography with natural vibrant colors
+      const isCreativeIntensity = intensity === 'balanced' || intensity === 'intense';
+      const animalSaturation = isCreativeIntensity ? 1.0 : 0.75;
+      console.log(`[ColorPalette] 🐾 Animal → Documentary Wildlife (v16.0: saturation=${animalSaturation}, creative=${isCreativeIntensity})`);
 
-      // v9.0.7: FORCE NATURAL saturation for animals - ignore intensity setting
       return {
         ...basePalette,
-        saturationMultiplier: 0.75,  // NATURAL - no vivid cartoon colors
+        saturationMultiplier: animalSaturation,
         contrastMultiplier: 1.0
       };
     }
