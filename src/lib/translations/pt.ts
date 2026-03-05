@@ -771,6 +771,7 @@ export const pt = {
       premiumRequired: 'Assinatura Premium necessária para upscaling HD/4K',
     },
     plans: {
+      badge: 'Escolha o seu plano',
       title: 'Escolha o seu',
       titleHighlight: 'Plano',
       subtitle: 'Desbloqueie todo o potencial do GlowRate com planos adaptados às suas necessidades',

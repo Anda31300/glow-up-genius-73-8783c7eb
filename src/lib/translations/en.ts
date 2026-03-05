@@ -807,6 +807,7 @@ export const en = {
       premiumRequired: 'Premium subscription required for HD/4K upscaling',
     },
     plans: {
+      badge: 'Choose Your Plan',
       title: 'Choose Your',
       titleHighlight: 'Plan',
       subtitle: 'Unlock the full potential of GlowRate with plans tailored to your needs',

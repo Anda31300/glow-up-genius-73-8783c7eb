@@ -563,6 +563,109 @@ async function handleCallbackQuery(
     return new Response(JSON.stringify({ error: 'Unauthorized chat_id' }), { status: 401 });
   }
 
+  // ─── v16.3: Theme preview/apply callbacks ────────────────────
+  if (callbackData.startsWith('theme_preview:') || callbackData.startsWith('theme_apply:')) {
+    const themeAction = callbackData.split(':')[0];
+    const themeId = callbackData.split(':')[1];
+
+    const themeInfo: Record<string, { name: string; emoji: string; primary: string; accent: string; desc: string }> = {
+      coral: { name: 'Coral', emoji: '🪸', primary: '5 90% 65%', accent: '10 85% 70%', desc: 'Warm coral tones, elegant and modern' },
+      neon: { name: 'Neon Genesis', emoji: '💜', primary: '262 72% 58%', accent: '188 94% 53%', desc: 'Bold cyberpunk with purple-cyan contrast' },
+      golden: { name: 'Golden Hour', emoji: '🌅', primary: '32 95% 39%', accent: '40 90% 43%', desc: 'Luxurious warm gold, sunset vibes' },
+      arctic: { name: 'Arctic Aurora', emoji: '🧊', primary: '199 89% 48%', accent: '160 84% 39%', desc: 'Cool blue-green, fresh and clean' },
+      sakura: { name: 'Sakura Bloom', emoji: '🌸', primary: '330 64% 52%', accent: '340 60% 80%', desc: 'Soft pink cherry blossom aesthetic' },
+      slate: { name: 'Clean Slate', emoji: '🩶', primary: '218 11% 25%', accent: '215 16% 47%', desc: 'Minimal neutral gray, professional' },
+      forest: { name: 'Forest Calm', emoji: '🌲', primary: '85 80% 35%', accent: '85 57% 48%', desc: 'Natural green, earthy and serene' },
+      ocean: { name: 'Ocean Breeze', emoji: '🌊', primary: '221 72% 40%', accent: '29 57% 62%', desc: 'Deep navy blue with sandy accent' },
+      espresso: { name: 'Espresso', emoji: '☕', primary: '28 80% 27%', accent: '48 98% 89%', desc: 'Rich brown coffee tones, cozy' },
+      blue: { name: 'CyberGlow', emoji: '💙', primary: '213 100% 64%', accent: '331 100% 63%', desc: 'Classic blue-pink tech aesthetic' },
+      pastel: { name: 'Pastel', emoji: '🩷', primary: '340 87% 77%', accent: '17 100% 90%', desc: 'Soft pastel dream, gentle hues' },
+    };
+
+    const info = themeInfo[themeId];
+    if (!info) {
+      await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: '❌ Unknown theme' });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }
+
+    if (themeAction === 'theme_preview') {
+      // Show preview with Apply button
+      await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: `${info.emoji} ${info.name}` });
+      await telegramApi('sendMessage', {
+        chat_id: senderChatId,
+        text: `${info.emoji} *${info.name}*\n\n${info.desc}\n\n🎨 Primary: \`${info.primary}\`\nAccent: \`${info.accent}\`\n\nLight + Dark variants included.`,
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [
+              { text: '✅ Apply as Default', callback_data: `theme_apply:${themeId}` },
+              { text: '← Back to List', callback_data: 'theme_list' },
+            ],
+          ],
+        },
+      });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }
+
+    if (themeAction === 'theme_apply') {
+      // Save as default theme in theme_config
+      const themeSupa = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      await themeSupa
+        .from('theme_config')
+        .upsert({
+          config_key: 'default_theme_family',
+          config_value: { family: themeId, name: info.name, applied_at: new Date().toISOString() },
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'config_key' });
+
+      await telegramApi('answerCallbackQuery', {
+        callback_query_id: callbackId,
+        text: `✅ ${info.name} set as default!`,
+        show_alert: true,
+      });
+
+      // Edit the preview message to confirm
+      const previewMsgId = (message as Record<string, unknown>)?.message_id;
+      if (previewMsgId) {
+        await telegramApi('editMessageText', {
+          chat_id: senderChatId,
+          message_id: previewMsgId,
+          text: `${info.emoji} *${info.name}* — ✅ Applied as default theme\n\n${info.desc}\n\n_New users will see this theme on first visit._`,
+          parse_mode: 'Markdown',
+        });
+      }
+
+      return new Response(JSON.stringify({ ok: true, theme: themeId }), { status: 200 });
+    }
+  }
+
+  // v16.3: Back to theme list
+  if (callbackData === 'theme_list') {
+    await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: '🎨 Theme list' });
+    // Re-send the theme list (can't edit into inline keyboard easily)
+    const families = [
+      { id: 'coral', emoji: '🪸', name: 'Coral' }, { id: 'neon', emoji: '💜', name: 'Neon Genesis' },
+      { id: 'golden', emoji: '🌅', name: 'Golden Hour' }, { id: 'arctic', emoji: '🧊', name: 'Arctic Aurora' },
+      { id: 'sakura', emoji: '🌸', name: 'Sakura Bloom' }, { id: 'slate', emoji: '🩶', name: 'Clean Slate' },
+      { id: 'forest', emoji: '🌲', name: 'Forest Calm' }, { id: 'ocean', emoji: '🌊', name: 'Ocean Breeze' },
+      { id: 'espresso', emoji: '☕', name: 'Espresso' }, { id: 'blue', emoji: '💙', name: 'CyberGlow' },
+      { id: 'pastel', emoji: '🩷', name: 'Pastel' },
+    ];
+    const rows = [];
+    for (let i = 0; i < families.length; i += 2) {
+      const row = [{ text: `${families[i].emoji} ${families[i].name}`, callback_data: `theme_preview:${families[i].id}` }];
+      if (families[i + 1]) row.push({ text: `${families[i + 1].emoji} ${families[i + 1].name}`, callback_data: `theme_preview:${families[i + 1].id}` });
+      rows.push(row);
+    }
+    await telegramApi('sendMessage', {
+      chat_id: senderChatId,
+      text: `🎨 *GlowRate Theme Engine*\n\nTap a theme to preview.`,
+      parse_mode: 'Markdown',
+      reply_markup: { inline_keyboard: rows },
+    });
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  }
+
   // Parse callback_data: "fix_a:{feedbackId}" | "fix_b:{feedbackId}" | "fix_c:{feedbackId}"
   const [action, feedbackId] = callbackData.split(':');
   if (!feedbackId) {
@@ -850,25 +953,36 @@ Deno.serve(async (req: Request) => {
         return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
 
-      // Default: list families
+      // Default: list families with inline keyboard
       const families = [
-        { name: 'Coral', emoji: '🪸' },
-        { name: 'Neon Genesis', emoji: '💜' },
-        { name: 'Golden Hour', emoji: '🌅' },
-        { name: 'Arctic Aurora', emoji: '🧊' },
-        { name: 'Sakura Bloom', emoji: '🌸' },
-        { name: 'Clean Slate', emoji: '🩶' },
-        { name: 'Forest Calm', emoji: '🌲' },
-        { name: 'Ocean Breeze', emoji: '🌊' },
-        { name: 'Espresso', emoji: '☕' },
-        { name: 'CyberGlow', emoji: '💙' },
-        { name: 'Pastel', emoji: '🩷' },
+        { id: 'coral', name: 'Coral', emoji: '🪸', primary: '#FF6F61' },
+        { id: 'neon', name: 'Neon Genesis', emoji: '💜', primary: '#7C3AED' },
+        { id: 'golden', name: 'Golden Hour', emoji: '🌅', primary: '#C06A05' },
+        { id: 'arctic', name: 'Arctic Aurora', emoji: '🧊', primary: '#0EA5E9' },
+        { id: 'sakura', name: 'Sakura Bloom', emoji: '🌸', primary: '#D63384' },
+        { id: 'slate', name: 'Clean Slate', emoji: '🩶', primary: '#374151' },
+        { id: 'forest', name: 'Forest Calm', emoji: '🌲', primary: '#65A30D' },
+        { id: 'ocean', name: 'Ocean Breeze', emoji: '🌊', primary: '#1E40AF' },
+        { id: 'espresso', name: 'Espresso', emoji: '☕', primary: '#78350F' },
+        { id: 'blue', name: 'CyberGlow', emoji: '💙', primary: '#4A9CFF' },
+        { id: 'pastel', name: 'Pastel', emoji: '🩷', primary: '#F78DBA' },
       ];
-      const themeList = families.map((f) => `${f.emoji} ${f.name}`).join('\n');
+
+      // Build 2-column inline keyboard
+      const rows = [];
+      for (let i = 0; i < families.length; i += 2) {
+        const row = [{ text: `${families[i].emoji} ${families[i].name}`, callback_data: `theme_preview:${families[i].id}` }];
+        if (families[i + 1]) {
+          row.push({ text: `${families[i + 1].emoji} ${families[i + 1].name}`, callback_data: `theme_preview:${families[i + 1].id}` });
+        }
+        rows.push(row);
+      }
+
       await telegramApi('sendMessage', {
         chat_id: chatId,
-        text: `🎨 *GUG Theme Engine v4 (JSON Compiler)*\n\n${themeList}\n\n_/theme set \\{"primary\\_hsl":"..."\\} — Apply custom JSON_\n\n_4 thèmes Premium: Neon, Golden, Arctic, Sakura_`,
+        text: `🎨 *GlowRate Theme Engine*\n\nTap a theme to preview, then apply as default.\n\n_/theme set \\{"primary\\_hsl":"..."\\} — Custom JSON_`,
         parse_mode: 'Markdown',
+        reply_markup: { inline_keyboard: rows },
       });
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
