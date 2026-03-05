@@ -1613,6 +1613,23 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // 🧹 v16.2 ERASER STRENGTH BOOST — Magic Eraser needs latitude
+            // =========================================================
+            // When removalPoints are active (no MC or MC didn't handle them),
+            // boost strength by +0.12 so the model has enough creative freedom
+            // to surgically remove objects and fill with realistic content.
+            // Applied BEFORE compound cap to ensure it's properly bounded.
+            // =========================================================
+            const ERASER_BOOST = 0.12;
+            const hasVariantEraserActive = removalPoints && removalPoints.length > 0;
+
+            if (hasVariantEraserActive && !requiresMasterCanvas) {
+              const previousStrength = finalStrength;
+              finalStrength = finalStrength + ERASER_BOOST;
+              console.log(`[Variant ${i}] 🧹 v16.2 ERASER BOOST: ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (+${ERASER_BOOST} for ${removalPoints.length} removal point(s))`);
+            }
+
+            // =========================================================
             // 🎨 v12.9.15: MASTER CANVAS STRENGTH REDUCTION
             // =========================================================
             // When Master Canvas pre-processed the image, variants receive a composite
@@ -1667,7 +1684,7 @@ serve(async (req) => {
             }
 
             // v14.5 CM4: Full strength trace log
-            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
+            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → eraser=${hasVariantEraserActive?'+ERASER':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
 
             // =========================================================
             // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)

@@ -3695,13 +3695,15 @@ TECHNICAL INSTRUCTIONS:
 - Use Luminance-Based Edge Occlusion for natural edge integration.
 - FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges.
 
-═══ SCENE CLONING v13.4 (LOI DE FER) ═══
-SCENE CLONING: Do NOT hallucinate a new environment.
-Sample the ISO noise, color temperature, and luminance of the original image.
+═══ SCENE CLONING v16.2 (LOI DE FER — LUMINANCE MATCHING) ═══
+SCENE CLONING: Do NOT hallucinate new objects or a new environment.
+Sample color temperature and luminance from original pixels. Seamless atmospheric continuity is mandatory.
+Match the background luminance and ISO noise profile to the subject's 14-bit depth.
 The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
-- Match exact film grain pattern and noise level
+- Match exact film grain pattern and ISO noise level
 - Clone color temperature (warm/cool) from original
-- Preserve luminance distribution and dynamic range
+- Preserve luminance distribution and dynamic range across the boundary
+- Match shadow density and highlight rolloff at the transition zone
 - The generated areas must be INDISTINGUISHABLE from the original's photographic properties.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
@@ -3873,34 +3875,37 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 8: EDGE BLENDING PASS v12.9.14 (Seamless Compositing)
+  // STEP 8: EDGE BLENDING PASS v16.2 (UNIVERSAL — Seamless Compositing)
   // ═══════════════════════════════════════════════════════════════════════════
-  // After overlay, run a final NANO pass with very low strength to blend
-  // the transition zone between original subject and generated background.
-  // This eliminates the "cut and paste" look that can occur at edges.
+  // v16.2 BLEND UNIVERSEL PREMIUM: Edge blending is now UNCONDITIONAL.
+  // Previously gated by shouldApplyOverlayFinal — skipped for 80%+ of images
+  // (those classified as "blurry" by aggressive detection at v13.3).
+  // NOW: Always run, regardless of overlay state. This is the ANTI-SEAM fix.
   // ═══════════════════════════════════════════════════════════════════════════
-  if (shouldApplyOverlayFinal && finalImageBase64) {
-    console.log(`[MasterCanvas] 🔧 STEP 8: EDGE BLENDING PASS (Seamless Compositing)`);
+  if (finalImageBase64) {
+    const blendMode = shouldApplyOverlayFinal ? 'Overlay mode' : 'No Overlay mode';
+    console.log(`[MasterCanvas] 🔧 STEP 8: UNIVERSAL EDGE BLENDING (${blendMode})`);
 
     try {
       // Build category-specific edge blending prompt
-      const instructions = getMasterCanvasInstructions(category);
+      const blendInstructions = getMasterCanvasInstructions(category);
 
       const EDGE_BLEND_PROMPT = `SEAMLESS EDGE BLENDING for composited image.
-CRITICAL TASK: Blend any visible seam, cut line, or hard boundary where the ${instructions.subjectDescriptor} meets the generated background.
+CRITICAL TASK: Blend any visible seam, cut line, or hard boundary where the ${blendInstructions.subjectDescriptor} meets the generated background.
 - EDGES: Smooth the transition zone between subject silhouette and surrounding area
 - LIGHTING: Match lighting intensity across the boundary seamlessly
 - COLOR: Ensure color continuity at the edge - no abrupt changes
 - TEXTURE: The subject's texture should flow naturally into the background
-Keep the ${instructions.subjectDescriptor} appearance completely intact - ONLY blend the perimeter edges.
+- LUMINANCE: Match the background luminance and ISO noise profile to the subject's 14-bit depth
+Keep the ${blendInstructions.subjectDescriptor} appearance completely intact - ONLY blend the perimeter edges.
 This is EDGE REFINEMENT for seamless compositing, not subject modification.
-FORBIDDEN: ${instructions.forbiddenActions}`;
+FORBIDDEN: ${blendInstructions.forbiddenActions}`;
 
-      // v14.6 CM1: Edge blend strength from universalMatrix.ts (SSOT — no hardcoded values)
+      // v16.2: Edge blend strength from universalMatrix.ts (SSOT — boosted +50%, floor 0.30)
       const EDGE_BLEND_STRENGTH = getEdgeBlendStrength(category);
 
       console.log(`[MasterCanvas] 🔧 Edge blend strength: ${EDGE_BLEND_STRENGTH} (category: ${category})`);
-      console.log(`[MasterCanvas] 🔧 Subject: ${instructions.subjectDescriptor}`);
+      console.log(`[MasterCanvas] 🔧 Subject: ${blendInstructions.subjectDescriptor}`);
 
       // Calculate aspect ratio for NANO call
       const gcdValue = gcd(targetWidth, targetHeight);
@@ -3919,20 +3924,20 @@ FORBIDDEN: ${instructions.forbiddenActions}`;
 
       if (blendedImageBase64) {
         finalImageBase64 = blendedImageBase64;
-        console.log(`[MasterCanvas] ✅ EDGE BLENDING COMPLETE - Seamless compositing achieved`);
+        console.log(`[MasterCanvas] ✅ Universal Blend applied (${blendMode})`);
       } else {
-        console.warn(`[MasterCanvas] ⚠️ EDGE BLENDING returned null - using overlay result`);
+        console.warn(`[MasterCanvas] ⚠️ EDGE BLENDING returned null - using previous result`);
       }
     } catch (blendError) {
       console.error(`[MasterCanvas] ⚠️ EDGE BLENDING FAILED:`, blendError instanceof Error ? blendError.message : 'Unknown');
-      // Continue with overlay result (still better than nothing)
+      // Continue with previous result (still better than nothing)
     }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.9.15 COMPLETE (With Edge Blending)`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v16.2 COMPLETE (Universal Edge Blending)`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {
