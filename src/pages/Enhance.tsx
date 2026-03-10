@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SkeletonAnalysis } from "@/components/ui/skeleton-card";
 import { getPendingHistory } from "@/lib/pendingQueue";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { EnhancementFlowErrorBoundary } from "@/components/EnhancementFlowErrorBoundary";
 
 // 🚀 LAZY LOADING: Load EnhancementFlow only when needed
 const EnhancementFlow = lazy(() =>
@@ -15,33 +16,6 @@ const EnhancementFlow = lazy(() =>
     default: module.EnhancementFlow
   }))
 );
-
-const ErrorBoundaryContent = () => {
-  const { t } = useLanguage();
-  return (
-    <div className="text-center space-y-4">
-      <div className="mb-4 flex justify-center">
-        <Logo />
-      </div>
-      <p className="text-destructive">{t('enhance.displayError')}</p>
-      <Button onClick={() => (window.location.href = '/history')}>{t('enhance.backToHistory')}</Button>
-    </div>
-  );
-};
-
-class EnhancementErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
-  state = { hasError: false };
-  static getDerivedStateFromError() { return { hasError: true }; }
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[Enhance] Render error:', error, info);
-  }
-  render() {
-    if (this.state.hasError) {
-      return <ErrorBoundaryContent />;
-    }
-    return this.props.children;
-  }
-}
 
 export default function Enhance() {
   const { id } = useParams<{ id: string }>();
@@ -207,7 +181,7 @@ export default function Enhance() {
           <Logo />
         </div>
 
-        <EnhancementErrorBoundary>
+        <EnhancementFlowErrorBoundary>
           <Suspense
             fallback={
               <div className="flex items-center justify-center min-h-[400px]">
@@ -243,7 +217,7 @@ export default function Enhance() {
               targetAspectRatio={historyData.targetAspectRatio || location.state?.targetAspectRatio || 'original'}
             />
           </Suspense>
-        </EnhancementErrorBoundary>
+        </EnhancementFlowErrorBoundary>
       </div>
     </div>
   );

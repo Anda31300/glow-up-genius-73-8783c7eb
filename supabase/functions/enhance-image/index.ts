@@ -2365,6 +2365,27 @@ serve(async (req) => {
                 partial: true,
                 deliveredCount: generatedCount,
               });
+              // 💳 v17.0 FINANCIAL ATOMICITY: Full refund if timeout before any variant delivered
+              if (generatedCount === 0 && authenticatedUserId && operationId && !isRefinement) {
+                try {
+                  const adminClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+                  const { data: refundResult } = await adminClient.rpc('refund_credits_sse_failure', {
+                    p_user_id: authenticatedUserId,
+                    p_amount: creditCost,
+                    p_operation_id: operationId,
+                  });
+                  const refundRow = refundResult?.[0] || refundResult;
+                  if (refundRow?.success) {
+                    console.log(`[Credits] 💰 SSE timeout refund: ${creditCost} credits returned (new balance: ${refundRow.new_balance})`);
+                  } else {
+                    console.error(`[Credits] ❌ SSE timeout refund failed: ${refundRow?.error_code}`);
+                    captureException(new Error(`SSE timeout refund failed: ${refundRow?.error_code}`));
+                  }
+                } catch (refundErr) {
+                  console.error('[Credits] ❌ SSE timeout refund exception:', refundErr);
+                  captureException(refundErr);
+                }
+              }
               break;
             }
 
@@ -2512,8 +2533,28 @@ serve(async (req) => {
 
         } catch (err: unknown) {
           console.error("[enhance-image] Stream Error:", err);
+          captureException(err);
           const errMsg = err instanceof Error ? err.message : 'Stream error';
           await sendEvent({ type: 'error', error: errMsg });
+          // 💳 v17.0 FINANCIAL ATOMICITY: Full refund if stream crashed before any variant
+          if (generatedCount === 0 && authenticatedUserId && operationId && !isRefinement) {
+            try {
+              const adminClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+              const { data: refundResult } = await adminClient.rpc('refund_credits_sse_failure', {
+                p_user_id: authenticatedUserId,
+                p_amount: creditCost,
+                p_operation_id: operationId,
+              });
+              const refundRow = refundResult?.[0] || refundResult;
+              if (refundRow?.success) {
+                console.log(`[Credits] 💰 Stream error refund: ${creditCost} credits returned (new balance: ${refundRow.new_balance})`);
+              } else {
+                console.error(`[Credits] ❌ Stream error refund failed: ${refundRow?.error_code}`);
+              }
+            } catch (refundErr) {
+              console.error('[Credits] ❌ Stream error refund exception:', refundErr);
+            }
+          }
           controller.close();
         }
       }

@@ -182,7 +182,8 @@ async function callOracle(prompt: string): Promise<Record<string, unknown> | nul
   try {
     const cleaned = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
     return JSON.parse(cleaned);
-  } catch {
+  } catch (parseErr) {
+    captureException(parseErr);
     console.error('[telegram-handler] Oracle JSON parse failed:', text.slice(0, 300));
     return null;
   }
@@ -282,7 +283,8 @@ Réponds en JSON strict :
       reason: String(parsed.reason || 'No reason'),
       confidence: Number(parsed.confidence) || 0,
     };
-  } catch {
+  } catch (triageParseErr) {
+    captureException(triageParseErr);
     return { validated: true, reason: 'Triage parse failed — auto-approved', confidence: 0 };
   }
 }
@@ -432,7 +434,7 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
       try {
         const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
         await supabase.from('user_feedback').update({ telegram_status: 'failed', telegram_error: err }).eq('id', feedbackId);
-      } catch { /* non-blocking */ }
+      } catch (dbErr) { captureException(dbErr); /* non-blocking */ }
     }
   } else {
     telegramOk = true;
@@ -441,7 +443,7 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
       try {
         const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
         await supabase.from('user_feedback').update({ telegram_status: 'sent' }).eq('id', feedbackId);
-      } catch { /* non-blocking */ }
+      } catch (dbErr) { captureException(dbErr); /* non-blocking */ }
     }
   }
 
@@ -460,7 +462,7 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
         if (activeOv.size > 0) {
           overridesSection = `\nOverrides actifs (${activeOv.size}): ${Array.from(activeOv.entries()).map(([k, v]) => `${k}=${v}`).join(', ')}`;
         }
-      } catch { /* non-blocking */ }
+      } catch (ovErr) { captureException(ovErr); /* non-blocking */ }
 
       const oraclePrompt = buildCompactOraclePrompt({
         feedbackType,
