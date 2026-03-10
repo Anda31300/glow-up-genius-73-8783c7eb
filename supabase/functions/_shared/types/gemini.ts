@@ -752,6 +752,10 @@ export interface GeminiAnalysisData {
   };
   // 🆕 Phase 1 - Environment Type Detection
   environment_type?: 'indoor' | 'outdoor' | 'studio';
+  // 🔬 v18.0 Quantum fields (from Gemini analysis response)
+  perceptual_similarity?: number | null; // 0.0-1.0 structural identity match
+  confidence?: number | null; // Gemini scoring confidence
+  advice_combinations?: Record<string, unknown>[] | null; // Legacy strategy format
 }
 
 /**

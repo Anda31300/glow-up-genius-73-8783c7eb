@@ -9,7 +9,7 @@
  * @version 1.0.0
  */
 
-import type { GeminiAnalysisData } from './gemini.ts';
+import type { GeminiAnalysisData, EvaluationScores } from './gemini.ts';
 
 // ========================================
 // REQUEST TYPES
@@ -121,6 +121,9 @@ export interface AnalyzeImageResponse {
 
   // Metadata
   execution_time_ms: number;
+
+  // 🔬 v18.0 Quantum Scoring: 16-criteria scoring from initial analysis
+  quantum_scores?: EvaluationScores | null;
 }
 
 /**
@@ -145,6 +148,12 @@ export interface VariantScores {
   aesthetic_appeal: number;
   identity_preservation: number;
   improvement_delta: number;
+  /** Whether scores are AI-computed (false) or fallback estimates (true) */
+  isEstimated?: boolean;
+  /** Full 16-criteria quantum scores (available when isQuantum = true) */
+  quantum?: EvaluationScores | null;
+  /** Whether quantum scoring (16 criteria) was used vs legacy (4 criteria) */
+  isQuantum?: boolean;
 }
 
 /**

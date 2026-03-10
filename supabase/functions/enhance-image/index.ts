@@ -10,6 +10,7 @@ import {
   callNanoBananaImageGeneration,
   callFlux2MaxGeneration,
   scoreImageWithGemini,
+  scoreImageSmart,
   callGeminiVisionForAnalysis,
   detectAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
   detectImageDimensions,  // 🎨 v12.2: For Master Canvas dimension calculations
@@ -1958,16 +1959,41 @@ serve(async (req) => {
             };
 
             try {
-              // 🎯 v10.0 FIX: Score the GENERATED variant image (not original)
+              // 🎯 v18.0 QUANTUM FIX: Derive base64 for scoring (URL → inline_data conversion)
+              // finalImageUrl is base64 data URL for watermarked users; for non-watermarked it stays as URL.
               currentStage = 'scoring';
-              const rawScores = await scoreImageWithGemini(
-                generatedImageUrl, // This IS the generated variant image URL
+              let imageBase64ForScoring: string;
+              if (finalImageUrl.startsWith('data:')) {
+                imageBase64ForScoring = finalImageUrl;
+              } else {
+                // Download Replicate URL and convert to base64 data URL
+                const imgResp = await fetch(generatedImageUrl, { signal: AbortSignal.timeout(15_000) });
+                const imgBuf = new Uint8Array(await imgResp.arrayBuffer());
+                let bin = '';
+                for (let k = 0; k < imgBuf.length; k++) bin += String.fromCharCode(imgBuf[k]);
+                imageBase64ForScoring = `data:image/png;base64,${btoa(bin)}`;
+              }
+
+              // 🔬 QUANTUM SCORING: 16 criteria (identity/theme/aesthetics/technical × 4)
+              const { scores: quantumScores, isQuantum } = await scoreImageSmart(
+                imageBase64ForScoring,
                 category,
                 subCategory || 'portrait',
+                derivative,
                 recipeDescription
               );
-              scores = { ...rawScores, isEstimated: false };
-              console.log(`[Variant ${i}] 📊 Score: ${(scores.final_score ?? 0).toFixed(1)} (AI-scored)`);
+              scores = {
+                final_score: quantumScores.final_score,
+                identity_preservation: quantumScores.identity.score,
+                technical_quality: quantumScores.technical.score,
+                aesthetic_appeal: quantumScores.aesthetics.score,
+                theme_relevance: quantumScores.theme.score,
+                improvement_delta: 0,
+                isEstimated: false,
+                quantum: quantumScores,
+                isQuantum,
+              };
+              console.log(`[Variant ${i}] 📊 Score: ${(scores.final_score ?? 0).toFixed(1)} (${isQuantum ? 'quantum-16' : 'legacy-4'})`);
             } catch (scoreErr) {
               console.warn(`[Variant ${i}] ⚠️ Scoring failed, using variant-specific fallback: ${(scores.final_score ?? 0).toFixed(1)}`);
             }

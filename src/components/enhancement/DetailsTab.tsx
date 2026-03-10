@@ -48,6 +48,7 @@ export const DetailsTab = memo(() => {
     currentTheme, currentTechnical, currentAesthetic, currentPreservation,
     previousTheme, previousTechnical, previousAesthetic, previousPreservation,
     contextWeights, initialExplanation, advice, currentAdvice,
+    initialQuantumScores,
   } = useEnhancement();
 
   return (
@@ -76,6 +77,7 @@ export const DetailsTab = memo(() => {
                 !isValidScore(originalPreservation)
               }
               contextWeights={contextWeights}
+              quantumScores={initialQuantumScores}
             />
           </div>
 

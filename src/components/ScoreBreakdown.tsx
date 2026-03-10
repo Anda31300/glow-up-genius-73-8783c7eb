@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
+import type { EvaluationScores } from "@/types/enhancement";
 
 /** Animated SVG ring for score display */
 const ScoreRing = ({ score, size = 120 }: { score: number; size?: number }) => {
@@ -49,6 +51,8 @@ interface ScoreBreakdownProps {
     aesthetic: number;
     preservation: number;
   };
+  /** Full 16-criteria quantum scores — shows expandable section when provided */
+  quantumScores?: EvaluationScores | null;
 }
 
 /**
@@ -63,10 +67,12 @@ export const ScoreBreakdown = ({
   finalScore,
   showLegacyScore = false,
   isComparative = false,
-  contextWeights
+  contextWeights,
+  quantumScores
 }: ScoreBreakdownProps) => {
   const { language } = useLanguage();
   const t = translations[language].scores;
+  const [quantumOpen, setQuantumOpen] = useState(false);
 
   // Convert contextual weights from 0-1 to 0-100, or use defaults
   const weights = contextWeights ? {
@@ -201,6 +207,74 @@ export const ScoreBreakdown = ({
           {t.weightedFormula}
         </p>
       </div>
+
+      {/* 🔬 Quantum 16-criteria expandable section */}
+      {quantumScores && (
+        <div className="rounded-xl border border-primary/20 bg-card/60 backdrop-blur-sm overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setQuantumOpen(prev => !prev)}
+            className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-foreground hover:bg-primary/5 transition-colors"
+          >
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              {t.quantum?.title ?? 'Detailed Analysis — 16 criteria'}
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${quantumOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {quantumOpen && (
+            <div className="px-4 pb-4 space-y-3">
+              {([
+                { key: 'identity', label: t.quantum?.identity ?? 'Identity', score: quantumScores.identity.score, subs: [
+                  { k: 'osteological', v: quantumScores.identity.subScores.osteological },
+                  { k: 'skin_texture', v: quantumScores.identity.subScores.skin_texture },
+                  { k: 'skin_tone', v: quantumScores.identity.subScores.skin_tone },
+                  { k: 'feature_fidelity', v: quantumScores.identity.subScores.feature_fidelity },
+                ]},
+                { key: 'theme', label: t.quantum?.theme ?? 'Theme', score: quantumScores.theme.score, subs: [
+                  { k: 'lighting_match', v: quantumScores.theme.subScores.lighting_match },
+                  { k: 'background_logic', v: quantumScores.theme.subScores.background_logic },
+                  { k: 'outfit_coherence', v: quantumScores.theme.subScores.outfit_coherence },
+                  { k: 'mood_alignment', v: quantumScores.theme.subScores.mood_alignment },
+                ]},
+                { key: 'aesthetics', label: t.quantum?.aesthetics ?? 'Aesthetics', score: quantumScores.aesthetics.score, subs: [
+                  { k: 'color_harmony', v: quantumScores.aesthetics.subScores.color_harmony },
+                  { k: 'depth_bokeh', v: quantumScores.aesthetics.subScores.depth_bokeh },
+                  { k: 'composition', v: quantumScores.aesthetics.subScores.composition },
+                  { k: 'visual_pop', v: quantumScores.aesthetics.subScores.visual_pop },
+                ]},
+                { key: 'technical', label: t.quantum?.technical ?? 'Technical', score: quantumScores.technical.score, subs: [
+                  { k: 'sharpness', v: quantumScores.technical.subScores.sharpness },
+                  { k: 'denoise_quality', v: quantumScores.technical.subScores.denoise_quality },
+                  { k: 'exposure', v: quantumScores.technical.subScores.exposure },
+                  { k: 'resolution', v: quantumScores.technical.subScores.resolution },
+                ]},
+              ] as Array<{ key: string; label: string; score: number; subs: Array<{ k: string; v: number }> }>).map(({ key, label, score, subs }) => (
+                <div key={key} className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-foreground">{label}</span>
+                    <span className="text-xs font-bold text-primary">{score.toFixed(1)}/10</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {subs.map(({ k, v }) => (
+                      <div key={k} className="flex items-center justify-between px-2 py-1 rounded-md bg-muted/30">
+                        <span className="text-[10px] text-muted-foreground truncate">
+                          {(t.quantum as Record<string, string>)?.[k] ?? k.replace(/_/g, ' ')}
+                        </span>
+                        <span className="text-[10px] font-semibold text-foreground ml-1 shrink-0">
+                          {typeof v === 'number' ? v.toFixed(1) : '—'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
