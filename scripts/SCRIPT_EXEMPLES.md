@@ -163,26 +163,59 @@ SIGINT handler          // Ctrl+C = stop gracieux
 | nature | Existant | before.jpg en place |
 | pets | Existant | before.jpg en place |
 
-### After — État par Catégorie/Mode
-| Catégorie | Mode | Images | Status |
-|-----------|------|--------|--------|
-| selfie | studio | 1/3 | after-1 OK. Manque 2 (regénérer en intense) |
-| selfie | magic | 1/3 | after-1 OK (graffiti). Manque 2 (regénérer avec subCat "Full Body") |
-| couple | studio | 1/3 | after-1 OK. Manque 2 (regénérer en intense) |
-| couple | magic | 2/3 | after-1 (piscine) + after-2 (rue colorée). Manque 1 |
-| products | studio | 1/3 | after-1 OK. Manque 2 |
-| products | magic | 2/3 | after-2 (autumn) + after-3 (wood table). Manque 1 |
-| nature | studio | 0/3 | Tous inutilisables (artefacts). Full regen nécessaire |
-| nature | magic | 1/3 | Placeholder uniquement |
-| pets | studio | 0/3 | Trop subtils, remplacés. Full regen nécessaire |
-| pets | magic | 3/3 | ✓ Complet (after-2, after-3, after-4) |
+### After — État par Catégorie/Mode (mis à jour 2026-03-05)
+| Catégorie | Mode | Dans constants.ts | Fichiers utilisés | Status |
+|-----------|------|-------------------|-------------------|--------|
+| selfie | studio | 1/3 | after-1.png | Manque 2 (regénérer en intense) |
+| selfie | magic | 1/3 | after-1.png (graffiti) | Manque 2 (regénérer avec subCat "Full Body") |
+| couple | studio | 1/3 | after-1.png | Manque 2 (regénérer en intense) |
+| couple | magic | 2/3 | after-1.png (piscine) + after-2.png (rue colorée) | Manque 1 |
+| products | studio | **3/3 ✓** | after-1.png + after-2.png + after-3.png | Complet |
+| products | magic | **3/3 ✓** | after-1.png + after-2.png + after-3.png | Complet |
+| nature | studio | 1/3 | after-1.png (seul sans watermark) | after-2,3 ont watermark "Glow", inutilisables |
+| nature | magic | **3/3 ✓** | after-1.png (prairie fleurie) + after-int-1.png (rivière) + after-3.png (brumeux) | Complet |
+| pets | studio | 0/3 | — | Trop subtils, fallback auto vers magic |
+| pets | magic | **3/3 ✓** | after-2.png (penthouse NYC) + after-3.png (terrasse méditerranée) + after-4.png (hall marbre) | Complet |
+
+### Fichiers sur disque — Audit visuel (2026-03-05)
+| Fichier | Verdict | Raison |
+|---------|---------|--------|
+| nature/studio/after-1.png | ✓ OK | Enhancement subtil, carré 1:1, pas de watermark |
+| nature/studio/after-2.png | ✗ REJETÉ | Watermark "Glow" visible |
+| nature/studio/after-3.png | ✗ REJETÉ | Watermark "Glow" visible |
+| nature/magic/after-1.png | ✓ OK | Prairie de fleurs avec montagnes, carré 1:1, magnifique |
+| nature/magic/after-2.png | ✗ REJETÉ | Barres noires haut/bas (16:9 dans cadre carré) + écureuil |
+| nature/magic/after-3.png | ✓ OK | Montagnes brumeuses, carré 1:1, ambiance moody |
+| nature/magic/after-int-1.png | ✓ OK | Rivière sinueuse avec montagnes, carré 1:1, créatif |
+| products/studio/after-1.png | ✓ OK | Parfum, enhancement lumière chaude |
+| products/studio/after-2.png | ✓ OK | Parfum, cadrage plus large |
+| products/studio/after-3.png | ✓ OK | Parfum, lumière légèrement différente |
+| products/magic/after-1.png | ✓ OK | Parfum, transformation subtile |
+| products/magic/after-2.png | ✓ OK | Parfum, tons automne |
+| products/magic/after-3.png | ✓ OK | Parfum, table bois |
+| pets/studio/after-1,2,3.png | ✗ REJETÉ | Quasi identiques au before, trop subtils |
+| pets/magic/after-2,3,4.png | ✓ OK | Transformations spectaculaires (penthouse, terrasse, marbre) |
+
+### Fallback HeroComparison.tsx
+Le composant gère automatiquement les modes vides :
+```typescript
+const rawExamples = LANDING_EXAMPLES[category][mode];
+const fallbackExamples = LANDING_EXAMPLES[category][mode === "studio" ? "magic" : "studio"];
+const examples = rawExamples.length > 0 ? rawExamples : fallbackExamples;
+```
+→ Si `pets/studio` est vide `[]`, il affiche automatiquement `pets/magic`.
 
 ### Prochaine Session — TODO
 1. Recharger crédits Replicate/Supabase
-2. Regénérer selfie magic avec `subCategory: "Full Body"` + intense
-3. Compléter tous les slots manquants (voir tableau ci-dessus)
-4. Regénérer nature studio/magic (tous échoués)
-5. Regénérer pets studio (trop subtils)
+2. **Selfie magic** : regénérer avec `subCategory: "Full Body"` (pas "Face" !) + intense → besoin 2 images
+3. **Selfie studio** : regénérer en intense → besoin 2 images
+4. **Couple studio** : regénérer en intense → besoin 2 images
+5. **Couple magic** : regénérer → besoin 1 image
+6. **Nature studio** : regénérer en intense (after-2,3 ont watermark) → besoin 2 images
+7. ~~Products~~ : **COMPLET** (studio 3/3, magic 3/3)
+8. ~~Nature magic~~ : **COMPLET** (3/3)
+9. ~~Pets magic~~ : **COMPLET** (3/3)
+10. Pets studio : optionnel (le fallback magic fonctionne bien)
 
 ---
 
@@ -190,8 +223,8 @@ SIGINT handler          // Ctrl+C = stop gracieux
 
 ### Problèmes Identifiés par Catégorie
 - **Selfie studio** : after-2,3 avaient watermark "Glow" → remplacés
-- **Products studio** : after-1 avait coins noirs → MC manquant
-- **Products magic** : after-2,3 avaient coins noirs → MC manquant
-- **Nature studio** : TOUS les 3 inutilisables — artefacts glitch sévères + barres noires
-- **Nature magic** : after-1 orbes, after-3 écureuil halluciné + toile d'araignée (contamination IRIS)
-- **Pets studio** : TOUS les 3 trop subtils/inchangés → user a dit "on en veut pas"
+- **Products studio** : after-1 avait coins noirs → MC manquant (corrigé avec 1:1 + nouvelle gen)
+- **Products magic** : after-2,3 avaient coins noirs → MC manquant (corrigé avec 1:1 + nouvelle gen)
+- **Nature studio** : after-2,3 ont watermark "Glow" — after-1.png OK (seul utilisable)
+- **Nature magic** : after-2 barres noires (16:9 non croppé) — after-1, after-3, after-int-1 OK
+- **Pets studio** : TOUS les 3 trop subtils/inchangés → user a dit "on en veut pas", fallback magic

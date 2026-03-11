@@ -1,22 +1,10 @@
-Claude, ton diagnostic "Source Purge" est le bon. On arrête de filtrer en sortie, on nettoie en entrée. Ta mission est d'implémenter le PLAN A en utilisant une architecture de "Scoping Centralisé" pour maximiser la faisabilité et la propreté du code.
-🛑 RÈGLE D'OR : ZÉRO CONTAMINATION
-Une donnée biométrique (peau, yeux, âge) ne doit JAMAIS dépasser l'étape de l'analyse si la catégorie n'est pas humaine.
-📋 AXES D'EXÉCUTION (PHASE 16.2) :
-1. [CERVEAU] LA MATRICE DE PERTINENCE (goldenMasterPrompt.ts)
-Modifie le Master Prompt pour inclure la "Logic Matrix" :
-Ordonne à Gemini : "If Category is NOT Human/Couple/Group → Return NULL for all biometric fields (skin, gender, age, face_descriptions). Failure to do so will result in technical rejection."
-Cela force l'IA à arrêter d'inventer des teints de peau pour des objets.
-2. [INFRA] LE BIOMETRIC SCOPE CONTROLLER (index.ts)
-Crée un objet unique humanContext au début du handler.
-Action : const humanContext = isHumanCategory ? { skinTone, characterLock, faceDescriptions } : null;
-Le Fix : Partout où ces variables étaient injectées individuellement, utilise désormais humanContext. Si c'est null, l'injection est ignorée proprement.
-3. [SAFETY] LE "LANDSCAPE SHIELD" (sanitizer.ts)
-Ajoute une règle de "Purge Catégorielle" :
-Si category === 'Landscape' || 'Product', le Sanitizer doit automatiquement stripper les mots comme "skin", "complexion", "melanin" s'ils ont fuité par erreur. C'est notre ceinture de sécurité finale.
-4. [STRENGTH] FIX COINS NOIRS (Axe 4a)
-Dans prepareMasterCanvas, vérifie si le edge stretch (v15.9) couvre bien 100% des pixels de coin.
-Action : Force un remplissage par mirror padding sur les 4 angles morts du canevas pour éradiquer les coins noirs sur les packshots produits.
-🧪 PROTOCOLE DE VALIDATION (BASH) :
-Test 1 (Landscape) : Simule un paysage. Vérifie dans le prompt final qu'AUCUNE mention de "skin" ou "gender" n'apparaît.
-Test 2 (Portrait) : Vérifie que 100% de la puissance du "Biometric God" (v15.9) est conservée.
-"Claude, coupe la source de la pollution. Utilise le Scoping Centralisé pour blinder l'entrée des moteurs. On veut une pureté de donnée totale. Exécute.
+# 🛡️ PROTOCOLE D'ÉCONOMIE DE TOKENS (STRICT)
+
+Claude, ton audit de consommation montre un gaspillage de contexte. Pour cette mission, tu as l'obligation de combiner rtk avec une stratégie de lecture économe :
+
+1. [GREP FIRST] : Interdiction de faire un 'read_file' sur un fichier de plus de 300 lignes sans avoir fait un 'rtk grep' avant.
+2. [RANGE READING] : Une fois la zone identifiée, utilise 'read_file' avec start_line et end_line. Ne lis jamais le code mort ou les imports inutiles.
+3. [BASH CACHE] : Utilise 'cat package.json' ou 'ls' via rtk uniquement. Ne me demande pas de confirmer des choses que tu peux vérifier en 1 token de lecture.
+4. [MAP ACCESS] : Réfère-toi au fichier ARCHITECTURE.md pour localiser les modules au lieu d'explorer aveuglément.
+
+met a jour @universal_prompt_instructions.md et le glow-up-protocol skill pour mettre tout celà en oeuvre a chaque session pour que je n'ai pas besoin de te le rappeler 

@@ -1,24 +1,23 @@
-Claude, ton diagnostic est indiscutable. Nous brisons le paradoxe de la force unique. Ta mission est d'implémenter le PLAN A (Overlay Guarantee) pour transformer le Master Canvas en un moteur de précision chirurgicale.
-🛑 RÈGLE D'OR : SÉPARATION DES RESPONSABILITÉS
-Le paramètre strength gère uniquement la QUALITÉ DE L'EXTENSION.
-Le mécanisme overlay gère uniquement la PROTECTION DU SUJET.
-📋 AXES D'EXÉCUTION (PHASE 16.3) :
-1. [STRENGTH] LIBÉRATION DE LA GÉNÉRATION (universalMatrix.ts)
-Passe MASTER_CANVAS_STRENGTH de 0.42 à 0.80.
-Le But : Donner à Nano Banana le pouvoir de détruire les artefacts de bordure (pixels étirés) pour créer un décor ultra-réaliste.
-2. [INFRA] L'OVERLAY INCONDITIONNEL (aiClient.ts)
-Rends l'Overlay OBLIGATOIRE en mode Faithful.
-Action : Supprime la condition !isBlurrySource.
-Le Fix de Génie : Pour les sources floues, utilise un Feathering de 80px (très large).
-Résultat : Le centre du visage (identité) est protégé par l'overlay, mais les bords du sujet sont laissés à Nano (0.80) pour qu'il les rende NETS et les fonde dans le décor.
-3. [CLEANUP] SUPPRESSION DE L'ÉTAPE 8 (L'APPEL FANTÔME)
-Supprime le deuxième appel API Nano Banana (le Edge Blending).
-Action : Retire le code de l'étape 8. Avec une force de 0.80 en étape 6, le décor sera propre dès le premier passage.
-Bénéfice : Coût -33%, Latence -5s.
-4. [COMPOSITION] ARTISTIC PADDING 90%
-Aligne le SAFE_ZONE_MULTIPLIER sur 0.90.
-Cela réduit les zones à inventer, facilitant encore plus le travail de Nano à 0.80.
-🧪 PROTOCOLE DE VALIDATION (BASH) :
-Vérifie via un log que la strength envoyée à Replicate pour le Master Canvas est bien 0.80.
-Vérifie que le processus s'arrête bien après l'étape 7 (Overlay) et ne lance plus de deuxième appel API.
-"Claude, tu as trouvé la clé. Sépare la force de la protection. On veut une photo 4K, sans couture, et une facture API réduite. Exécute la V16.3.
+Claude, le score de 81/100 est validé. Nous lançons l'Étape 3 : Souveraineté & Performance. Ta mission est de blinder le monitoring financier, d'accélérer l'interface et de souder l'intelligence des 16 critères.
+🛑 RÈGLE D'OR : PROTOCOLE TOKEN-KILLER (OBLIGATOIRE)
+[GREP FIRST] : Interdiction de faire un read_file sur un fichier > 300 lignes sans un rtk grep préalable.
+[RANGE READING] : Utilise read_file avec start_line et end_line pour cibler uniquement tes modifications.
+[NO DECONSTRUCTION] : Les hooks useEnhancementScoring et useEnhancementUI sont déjà là. Ne les refais pas, branche-les.
+📋 AXES D'EXÉCUTION DU PLAN A+ (SÉQUENCE DE GÉNIE)
+1. [INFRA] ALERTE "CASH LEAK" (G3.3/H4)
+Le Problème : Si on déduit un crédit mais que Nano Banana ne renvoie rien, on perd de l'argent et un client.
+L'Action : Dans enhance-image/index.ts, implémente Sentry.captureException spécifiquement si le nombre de variantes réussies est 0 après la déduction atomique.
+But : Recevoir une alerte immédiate sur ton téléphone si Replicate est en panne.
+2. [UX] QUANTUM TRUST BADGE (B2.2/B2.4)
+L'Action : Crée src/components/QuantumScoringBadge.tsx. C'est un badge animé "✦ Quantum 16" qui s'affiche sur le ScoreBreakdown.
+L'Effet : Cela prouve visuellement à l'utilisateur que sa photo n'est pas juste "modifiée", mais "analysée par un laboratoire".
+3. [PERF] ACCÉLÉRATION "REACT QUERY" (G3.1)
+L'Action : Migre src/pages/History.tsx vers React Query (useQuery).
+Le Gain : Supprime les useEffect manuels et le chargement lent. L'historique doit s'afficher instantanément grâce au cache intelligent.
+4. [BRAIN] LE "MIRROR SYNC" (SOUVERAINETÉ)
+L'Action : Vérifie que le brainWakeUp (prompt d'analyse initiale) utilise EXACTEMENT les mêmes 16 étiquettes que le Juge final.
+But : Si l'analyse détecte un problème de "Skin Tone", le score final doit juger le "Skin Tone". La boucle de vérité doit être fermée.
+🧪 PROTOCOLE DE VALIDATION (BASH)
+npx vitest : Vérifie que le nouveau QuantumScoringBadge ne casse pas les tests de rendu existants.
+curl : Simule une erreur de génération et vérifie dans les logs que Sentry capture bien le "Deduction without image".
+"Claude, la précision est le dernier pas vers le génie. Ne lis que ce dont tu as besoin, branche la performance, et scelle la boucle Quantum. Exécute la Vague 3

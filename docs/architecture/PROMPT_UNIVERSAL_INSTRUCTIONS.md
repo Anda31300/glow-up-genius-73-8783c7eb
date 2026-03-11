@@ -542,6 +542,36 @@ Avant de valider toute modification, répondre OUI à chaque question:
 6. **EXEMPLES = SCHÉMA** - Les exemples doivent toujours refléter le schéma actuel
 7. **CLARIFIER AVANT D'AGIR** - Poser des questions et proposer des plans AVANT de coder
 8. **RÈGLE "30 TO 3"** - Appliquer systématiquement pour toute décision technique significative
+9. **ÉCONOMIE DE CONTEXTE** - Ne jamais lire un fichier complet si un grep suffit à identifier la zone d'action. Utiliser `rtk` pour toutes les commandes console. Si recherche documentaire externe : résumer en 5 lignes avant d'agir.
+
+---
+
+## ⚡ RÈGLE 0 : ÉCONOMIE DE CONTEXTE (Obligatoire, chaque session)
+
+**Origine:** Audit de consommation tokens — appliqué automatiquement à toute mission.
+
+### 3 Contraintes Absolues
+
+```
+1. GREP AVANT READ
+   - Ne jamais lire un fichier complet pour trouver une zone d'action.
+   - Utiliser grep/Grep pour localiser la ligne cible, PUIS lire ±30 lignes autour.
+   - Exception : lecture initiale de phase 0 (PROMPT_UNIVERSAL_INSTRUCTIONS.md).
+
+2. RTK SUR TOUTES LES COMMANDES CONSOLE
+   - Préfixer CHAQUE commande bash avec `rtk` : rtk git, rtk tsc, rtk vitest, rtk grep, etc.
+   - Jamais de commande nue sans rtk sauf si rtk n'a pas de filtre pour cette commande.
+
+3. RECHERCHE DOCUMENTAIRE = RÉSUMÉ 5 LIGNES
+   - Si recherche externe nécessaire (Sentry API, Supabase docs, Replicate, GitHub...)
+   - Résumer les trouvailles en ≤5 lignes AVANT de les appliquer au code.
+   - Ne pas inliner la doc brute dans le contexte.
+```
+
+### Application
+- S'applique à TOUTES les sessions, TOUTES les vagues, sans demande explicite.
+- Priorité : aussi haute que les règles anti-régression.
+- Violation = correction immédiate avant de continuer.
 
 ---
 
