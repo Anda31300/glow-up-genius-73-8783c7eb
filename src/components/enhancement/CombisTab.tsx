@@ -18,6 +18,7 @@ export const CombisTab = memo(() => {
     MAX_ITERATIONS, selectedImage, originalScore, enhancementMode,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
     autoPilotSavings, handleGenerateRemaining, isGeneratingRemaining,
+    initialQuantumScores,
   } = useEnhancement();
 
   if (iterationCount === 0) {
@@ -94,6 +95,7 @@ export const CombisTab = memo(() => {
               autoPilotSavings={autoPilotSavings}
               onGenerateRemaining={handleGenerateRemaining}
               isGeneratingRemaining={isGeneratingRemaining}
+              initialQuantumScores={initialQuantumScores}
             />
           </div>
         )}

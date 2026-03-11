@@ -19,6 +19,7 @@ export const OverviewTab = memo(() => {
     refinedVariants, isRefining,
     generateEnhancements, validateImage, selectImage, handleRefine,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
+    initialQuantumScores,
   } = useEnhancement();
 
   return (
@@ -70,6 +71,7 @@ export const OverviewTab = memo(() => {
             bestVariantIndex={bestVariantIndex}
             expertReasoning={autoModeInfo?.expertReasoning as string | null || null}
             onAcceptExpert={(idx) => selectImage(enhancedImages[idx], idx)}
+            initialQuantumScores={initialQuantumScores}
           />
         </div>
       )}
