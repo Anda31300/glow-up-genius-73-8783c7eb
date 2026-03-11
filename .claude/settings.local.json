@@ -96,7 +96,8 @@
       "Bash(python3:*)",
       "Bash(rtk grep:*)",
       "Bash(cd C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb:*)",
-      "Bash(echo EXIT:$?:*)"
+      "Bash(echo EXIT:$?:*)",
+      "Bash(cd \"C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb\" && node_modules/.bin/tsc --noEmit 2>&1)"
     ],
     "deny": [],
     "ask": []

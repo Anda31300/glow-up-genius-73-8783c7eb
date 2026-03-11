@@ -1,23 +1,22 @@
-Claude, le score de 81/100 est validé. Nous lançons l'Étape 3 : Souveraineté & Performance. Ta mission est de blinder le monitoring financier, d'accélérer l'interface et de souder l'intelligence des 16 critères.
-🛑 RÈGLE D'OR : PROTOCOLE TOKEN-KILLER (OBLIGATOIRE)
-[GREP FIRST] : Interdiction de faire un read_file sur un fichier > 300 lignes sans un rtk grep préalable.
-[RANGE READING] : Utilise read_file avec start_line et end_line pour cibler uniquement tes modifications.
-[NO DECONSTRUCTION] : Les hooks useEnhancementScoring et useEnhancementUI sont déjà là. Ne les refais pas, branche-les.
-📋 AXES D'EXÉCUTION DU PLAN A+ (SÉQUENCE DE GÉNIE)
-1. [INFRA] ALERTE "CASH LEAK" (G3.3/H4)
-Le Problème : Si on déduit un crédit mais que Nano Banana ne renvoie rien, on perd de l'argent et un client.
-L'Action : Dans enhance-image/index.ts, implémente Sentry.captureException spécifiquement si le nombre de variantes réussies est 0 après la déduction atomique.
-But : Recevoir une alerte immédiate sur ton téléphone si Replicate est en panne.
-2. [UX] QUANTUM TRUST BADGE (B2.2/B2.4)
-L'Action : Crée src/components/QuantumScoringBadge.tsx. C'est un badge animé "✦ Quantum 16" qui s'affiche sur le ScoreBreakdown.
-L'Effet : Cela prouve visuellement à l'utilisateur que sa photo n'est pas juste "modifiée", mais "analysée par un laboratoire".
-3. [PERF] ACCÉLÉRATION "REACT QUERY" (G3.1)
-L'Action : Migre src/pages/History.tsx vers React Query (useQuery).
-Le Gain : Supprime les useEffect manuels et le chargement lent. L'historique doit s'afficher instantanément grâce au cache intelligent.
-4. [BRAIN] LE "MIRROR SYNC" (SOUVERAINETÉ)
-L'Action : Vérifie que le brainWakeUp (prompt d'analyse initiale) utilise EXACTEMENT les mêmes 16 étiquettes que le Juge final.
-But : Si l'analyse détecte un problème de "Skin Tone", le score final doit juger le "Skin Tone". La boucle de vérité doit être fermée.
+Claude, ton audit est validé. Tes modifications sauvages sur VariantCarousel et DetailsTab sont acceptées car elles sont techniquement justes, mais tu dois maintenant finir le travail avec la rigueur du "Nexus Oracle".
+🛑 RÈGLE D'OR : ALIGNEMENT DES JUGES
+Le but est d'éliminer le biais de scoring qui donne l'impression que les photos régressent.
+📋 AXES D'EXÉCUTION DU SPRINT 1 (FINITION)
+1. [BACKEND] CALIBRATION DU JUGE (BUG-V18-01)
+Fichier : supabase/functions/_shared/aiClient.ts → scoreImageWithQuantumScoring.
+Action : Modifie la signature pour accepter contextualWeights.
+Prompt Juge : Injecte les poids dans le prompt de Gemini : "Priority: Identity is 40% of the grade. Do NOT penalize background blur if context is Portrait."
+Livrable : Un score final mathématiquement cohérent avec l'analyse initiale.
+2. [BACKEND] FIX DELTA RÉEL (BUG-V18-02)
+Fichier : supabase/functions/enhance-image/index.ts.
+Le Fix : Remplace le improvement_delta: 0 (ligne 1991) par le vrai calcul : quantumScores.final_score - originalScore.
+But : Arrêter de déclencher le RegressionDialog pour rien.
+3. [FRONTEND] UI QUANTUM MASTERCLASS (P0.1 / P0.2)
+Action : Termine l'intégration dans VariantCarousel.tsx. Le tooltip doit afficher les 16 mini-progress bars colorées (Vert/Ambre/Rouge).
+Badge de Confiance : Affiche le <QuantumScoringBadge isQuantum={true} /> sur CHAQUE variante pour prouver le traitement expert.
+4. [UX] DÉTAILS DE L'EXPERT (DetailsTab)
+Action : Dans DetailsTab.tsx, assure-toi que lorsqu'on sélectionne une variante, le ScoreBreakdown affiche les 16 critères de la variante ET de l'original côte à côte.
 🧪 PROTOCOLE DE VALIDATION (BASH)
-npx vitest : Vérifie que le nouveau QuantumScoringBadge ne casse pas les tests de rendu existants.
-curl : Simule une erreur de génération et vérifie dans les logs que Sentry capture bien le "Deduction without image".
-"Claude, la précision est le dernier pas vers le génie. Ne lis que ce dont tu as besoin, branche la performance, et scelle la boucle Quantum. Exécute la Vague 3
+Test 1 : Simule une génération. Si le score final du variant est inférieur à l'original alors que l'image est plus nette, le biais n'est pas corrigé.
+Test 2 : Vérifie que le improvement_delta dans le log n'est plus 0.
+"Claude, tu as le One-Shot de Génie entre les mains. Ne crée plus de dette, soude les types, aligne les juges, et rends le Quantum visible. Exécute la fin du Sprint 1
