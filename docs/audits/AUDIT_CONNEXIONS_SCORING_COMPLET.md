@@ -2,11 +2,136 @@
 # Glow Up Genius — Analyse Systémique Complète
 
 **Auditeur:** Claude Sonnet 4.6 (2 agents d'exploration parallèles indépendants)
-**Date:** 2026-03-10
+**Date initiale:** 2026-03-10
+**Mise à jour:** 2026-03-11 (post Vagues 1 / 2 / 3 — v18.0)
 **Périmètre:** Scoring complet · Backend↔Backend · Frontend↔Frontend · Frontend↔Backend · SSE Events · Sécurité RLS · Base de Données · Error Handling · i18n · Contextualisation du scoring · UX du scoring · Outil de Goal (refinement) · Connexions manquantes/cassées
 **Méthodologie:** Exploration statique exhaustive multi-agents + cross-reference inter-couches + détection déconnexions systémiques + scoring de maturité par sous-critère
 **Audit précédent de référence:** AUDIT_ULTRADEEP_REMAINING_AXES.md (axes H=60, I=68, J=40)
 **Objectif cible:** 100/100 sur chaque axe
+
+---
+
+## ⚡ MISE À JOUR v18.0 — 2026-03-11 (Post Vagues 1/2/3)
+
+### Ce qui a été livré
+
+| Vague | Items | Commits |
+|-------|-------|---------|
+| Vague 1 "Industrial Shield" | Atomicité crédits · Rollback SSE · RLS 4 tables · ErrorBoundary · Sentry catches · Purge tables orphelines | c051dda |
+| Vague 2 "Quantum Revelation" | Migration `quantum_scores JSONB` · `quantum`+`isQuantum` dans VariantScores · `quantum_scores` dans AnalyzeImageResponse · `perceptual_similarity/confidence/advice_combinations` dans GeminiAnalysisData · `scoreImageSmart` câblé dans enhance-image · ScoreBreakdown ChevronDown 16 critères · DetailsTab passe initialQuantumScores · i18n 6 langues | 831ea42 |
+| Vague 3 "Souveraineté" | Sentry CASH LEAK (0 variants après déduction) · QuantumScoringBadge animé · History.tsx React Query · Mirror Sync 16 labels vérifié | 38b266b |
+
+### 🆕 Nouveaux scores (post v18.0)
+
+| Axe | Avant | **Après** | Delta | Motif |
+|-----|-------|-----------|-------|-------|
+| S — Scoring Quantum | 32 | **77** | +45 | Types corrigés, SSE câblé, DB migrée — MAIS variants invisibles en UI |
+| H — Backend↔Backend | 65 | **76** | +11 | AbortSignal confirmé, Sentry CASH LEAK, contrats quantum alignés |
+| I — Frontend↔Backend | 62 | **73** | +11 | AnalyzeImageResponse + GeminiAnalysisData synchronisés |
+| J — Frontend↔Frontend | 44 | **66** | +22 | Hooks extraits, React Query History, initialQuantumScores alimenté depuis Upload.tsx |
+| E — SSE Events | 70 | **82** | +12 | quantum+isQuantum dans payload variant, scoreImageSmart actif |
+| R — Sécurité RLS | 62 | **85** | +23 | RLS activé sur 4 tables (Vague 1) |
+| D — Base de Données | 66 | **82** | +16 | Migration quantum_scores, tables orphelines purgées |
+| X — Error Handling | 44 | **68** | +24 | EnhancementFlowErrorBoundary, Sentry étendu, CASH LEAK alert |
+| L — i18n | 78 | **83** | +5 | 16 labels quantum × 6 langues |
+| C — Contextualisation | 51 | **55** | +4 | Minimal — poids contextuelMatrix non passés au quantum scorer |
+| U — UX du scoring | 31 | **48** | +17 | ScoreBreakdown expandable + QuantumScoringBadge — MAIS variantes toujours invisibles |
+| G — Outil de Goal | 43 | **65** | +22 | variantScoreData.quantum maintenant typé et peuplé via SSE |
+| **GLOBAL** | **54** | **72** | **+18** | Progression nette, mais frontend quantum bloqué |
+
+---
+
+### 🐛 NOUVEAUX BUGS IDENTIFIÉS (session 2026-03-11)
+
+#### BUG-V18-01 — CRITIQUE : Photos perdent des points après génération
+**Composants :** `supabase/functions/_shared/aiClient.ts:577` + `enhance-image/index.ts:1991`
+
+**Cause racine — double mismatch :**
+
+```
+Juge initial (analyze-image)
+  → Prompt permissif → scores calibrés normalement (ex: 7.8/10)
+  → final_score = poids contextuels (identity×40% + aesthetic×25% + …)
+
+Juge variant (scoreImageWithQuantumScoring)
+  → Prompt STRICT : "Be STRICT and CRITICAL. A score of 7 is GOOD. 9+ is exceptional."
+  → final_score = Gemini libre → simple average → scores systématiquement plus bas
+  → Même une bonne amélioration → score perçu comme régression
+```
+
+**Conséquence supplémentaire :** `improvement_delta` hardcodé à `0` (ligne 1991 enhance-image) → la comparaison before/after est aveugle.
+
+**Fix cible :**
+1. `enhance-image/index.ts:1991` → `improvement_delta: quantumScores.final_score - (body.originalScore ?? 0)`
+2. `aiClient.ts:577` → passer les `contextualWeights` au prompt quantum pour aligner le calcul `final_score`
+3. Harmoniser la rigueur des deux juges (soit les deux stricts, soit les deux calibrés)
+
+---
+
+#### BUG-V18-02 — CRITIQUE : Quantum scores invisibles pour les variantes générées
+**Composant :** `src/components/VariantCarousel.tsx:313-383`
+
+**Flux cassé :**
+```
+SSE → scores.quantum (EvaluationScores) → variantScores Map ← STOCKÉ ✅
+                                                              ↓
+                                              VariantCarousel.tsx
+                                              variantData.quantum → JAMAIS LU ❌
+                                              Affiche uniquement :
+                                                identity_preservation, theme_relevance,
+                                                aesthetic_appeal, technical_quality
+```
+
+**Ce qui manque :**
+- Le tooltip 4-facteurs (`VariantCarousel.tsx:313-383`) doit être remplacé/étendu par `<ScoreBreakdown quantumScores={variantData.quantum} />`
+- `DetailsTab.tsx` affiche `quantumScores={initialQuantumScores}` (photo originale uniquement), mais pas les variantes
+- `QuantumScoringBadge` n'est jamais rendu sur les variantes malgré `variantData.isQuantum`
+
+---
+
+#### BUG-V18-03 — MOYENNE : QuantumScoringBadge mort sur les variantes
+**Composant :** `src/components/VariantCarousel.tsx`
+
+Le badge `✦ Quantum 16` a été créé et intégré dans `ScoreBreakdown` pour la photo originale.
+Il n'est jamais affiché dans `VariantCarousel` alors que `variantData.isQuantum` est disponible.
+
+**Fix cible :** Ajouter `<QuantumScoringBadge isQuantum={variantData?.isQuantum} />` sur chaque carte variante dans `VariantCarousel.tsx`.
+
+---
+
+### 🎯 CE QUI RESTE POUR 100/100 (roadmap priorisée)
+
+#### Sprint 1 — "Quantum Visible" → cible Global 91/100
+
+| # | Axe | Action | Fichier | Score Δ estimé |
+|---|-----|--------|---------|----------------|
+| 1 | S/U | Afficher `<ScoreBreakdown quantumScores>` dans VariantCarousel tooltip | `VariantCarousel.tsx:313` | S: 77→92, U: 48→75 |
+| 2 | S/U | Afficher quantum scores variante dans DetailsTab (ScoreBreakdown second) | `DetailsTab.tsx:66` | S: →96, U: →82 |
+| 3 | C/S | Corriger biais scoring : passer contextualWeights au quantum scorer | `aiClient.ts:577` | C: 55→72, S: →97 |
+| 4 | S/G | Corriger improvement_delta (hardcodé à 0) | `enhance-image/index.ts:1991` | G: 65→75 |
+| 5 | U | Afficher QuantumScoringBadge sur variantes (isQuantum flag) | `VariantCarousel.tsx` | U: →88 |
+
+#### Sprint 2 — "UX Premium" → cible Global 96/100
+
+| # | Axe | Action | Fichier |
+|---|-----|--------|---------|
+| 6 | U | ScoreDelta 16 critères (flèches ↑/↓ avant→après par sous-critère) | Nouveau composant |
+| 7 | U/I | DerivativeOnboardingCard (B2.1) | `src/components/DerivativeOnboardingCard.tsx` |
+| 8 | I | Strings crédit hardcodées → clés i18n | `useEnhancementGeneration.ts:164` |
+| 9 | H | Supprimer dead exports universalMatrix (`modulateStrengthByQuality`, `getSemanticContextPrompt`) | `universalMatrix.ts` |
+| 10 | X | Logger catches silencieux telegram-handler avec Sentry | `telegram-handler/index.ts:435,444` |
+
+#### Sprint 3 — "Zéro Dette" → cible Global 100/100
+
+| # | Axe | Action | Fichier |
+|---|-----|--------|---------|
+| 11 | J | Supprimer `useHistoryPolling` mort (remplacé par React Query) | `src/hooks/useHistoryPolling.ts` |
+| 12 | H | Conditionner `console.log` au LOG_LEVEL env var | Toutes edge functions |
+| 13 | L | Mapper codes d'erreur backend → clés traduction frontend | `useEnhancementGeneration.ts` |
+| 14 | C | Ajouter raisonnement WHY par dérivative dans ScoreBreakdown | Nouveau sous-composant |
+| 15 | G | Vérifier persistence `quantum_scores` en DB par variante (écriture effective) | `enhance-image/index.ts:2284` |
+
+---
 
 ---
 
@@ -36,25 +161,29 @@
 
 ### Verdict Global
 
-| Axe | Score | Statut | Bloqueur 100/100 |
-|-----|-------|--------|------------------|
-| S | Scoring Quantum | **32/100** | CRITIQUE | Pipeline 16 critères calculé côté backend, 0% propagé en prod |
-| H | Backend↔Backend | **65/100** | FRAGILE | Silent catches telegram-handler, timeouts absents sur API externes |
-| I | Frontend↔Backend | **62/100** | FRAGILE | Types API incomplets (quantum), GeminiAnalysisData sous-typé |
-| J | Frontend↔Frontend | **48/100** | CRITIQUE | God Component 54 useState, props fantômes, hook quantum cassé |
-| E | SSE Events | **70/100** | CORRECT | identity_pass_start non géré, quantum absent des payloads variant |
-| R | Sécurité RLS | **62/100** | FRAGILE | 3 tables diagnostic_* sans RLS, 2 tables biométriques incertaines |
-| D | Base de Données | **66/100** | CORRECT | quantum_scores absent, 2 tables orphelines, index non audités |
-| X | Error Handling | **44/100** | CRITIQUE | 0 ErrorBoundary React, 10+ catches silencieux |
-| L | i18n | **78/100** | CORRECT | Strings crédit hardcodées, erreurs backend non traduites |
-| C | Contextualisation du scoring | **51/100** | FRAGILE | Poids contextuelMatrix OK, mais Gemini reçoit des poids hardcodés dans le prompt |
-| U | UX du scoring (explication) | **31/100** | CRITIQUE | Pas d'explication WHY par contexte/dérivé, quantum invisible |
-| G | Outil de Goal (refinement) | **43/100** | CRITIQUE | Backend ne retourne pas contextualWeights → goals génériques |
-| **GLOBAL** | **54/100** | **FRAGILE** | **Quantum déconnecté + Contextualisation manquante + Sécurité** |
+| Axe | Score v17 | Score v18 | Statut | Bloqueur 100/100 |
+|-----|-----------|-----------|--------|------------------|
+| S | Scoring Quantum | 32 | **77** | PARTIEL | Données câblées bout-en-bout, mais variantes invisibles en UI (BUG-V18-02) |
+| H | Backend↔Backend | 65 | **76** | CORRECT | Dead exports universalMatrix, verbose logs production |
+| I | Frontend↔Backend | 62 | **73** | CORRECT | Strings crédit hardcodées, erreurs backend non mappées |
+| J | Frontend↔Frontend | 44 | **66** | FRAGILE | VariantCarousel ignore quantum, useHistoryPolling mort |
+| E | SSE Events | 70 | **82** | CORRECT | improvement_delta=0 hardcodé, identity_pass_start non géré frontend |
+| R | Sécurité RLS | 62 | **85** | CORRECT | RLS actif sur 4 tables — vérifier tables biométriques restantes |
+| D | Base de Données | 66 | **82** | CORRECT | Vérifier écriture effective quantum_scores par variante |
+| X | Error Handling | 44 | **68** | FRAGILE | telegram-handler catches silencieux (3 occurrences) |
+| L | i18n | 78 | **83** | CORRECT | Strings crédit hardcodées, erreurs backend non traduites |
+| C | Contextualisation | 51 | **55** | FRAGILE | contextualWeights non passés au quantum scorer (biais de scoring) |
+| U | UX du scoring | 31 | **48** | CRITIQUE | Quantum invisible pour les variantes — BUG-V18-02 bloque tout |
+| G | Outil de Goal | 43 | **65** | FRAGILE | improvement_delta=0, goals calculés sur données réelles mais non affichés |
+| **GLOBAL** | **54** | **72** | **EN PROGRÈS** | **BUG-V18-01 (perte points) + BUG-V18-02 (quantum invisible) bloquent UX** |
 
-### Le Constat en 3 Phrases
+### Le Constat en 3 Phrases (v17 — historique)
 
 Le système backend est fonctionnel et bien structuré sur le pipeline legacy (4 facteurs de scoring, dual-mode, SSE streaming), mais **l'ensemble du Quantum Scoring à 16 critères — flagship feature calculée côté backend — est entièrement déconnecté du pipeline réel** : absent des types API, de la DB, du SSE, et référencé dans le frontend sur un champ qui n'existe pas, produisant un fallback silencieux permanent. En parallèle, **3 tables contenant des données utilisateur sensibles (diagnostic_jobs, iterations, logs) n'ont aucune protection RLS**, et l'**absence totale d'ErrorBoundary React** signifie que tout crash dans EnhancementFlow crashe l'interface entière. La priorité absolue est le câblage bout-en-bout du Quantum Scoring (ROI exceptionnel : backend déjà fait) suivi de la correction sécurité et résilience.
+
+### Le Constat en 3 Phrases (v18 — état actuel)
+
+La Vague 2 a câblé le quantum scoring de bout en bout côté backend et types : SSE transmet `scores.quantum`, la DB persiste `quantum_scores`, les types API sont alignés, `scoreImageSmart` est actif en production. Cependant, **`VariantCarousel.tsx` ignore complètement le champ `quantum` des données SSE reçues** — les 16 critères sont stockés mais jamais lus, et l'affichage reste figé sur les 4 facteurs legacy, rendant la feature flagship invisible pour l'utilisateur. Un second bug critique aggrave l'UX : **le juge variant (`scoreImageWithQuantumScoring`) est calibré "strict" alors que le juge initial est permissif**, provoquant une baisse systématique des scores après amélioration réelle — les deux correctifs tiennent en 3 lignes de code et constituent le Sprint 1 prioritaire.
 
 ---
 
@@ -62,16 +191,16 @@ Le système backend est fonctionnel et bien structuré sur le pipeline legacy (4
 
 ### Grille d'évaluation
 
-| # | Sous-critère | Score | Poids |
-|---|-------------|-------|-------|
-| S1 | Legacy 4 facteurs — intégrité bout-en-bout | 9/10 | 15% |
-| S2 | Quantum backend — calcul et précision | 8/10 | 15% |
-| S3 | Type contracts — quantum dans api.ts | 1/10 | 20% |
-| S4 | SSE transmission — quantum dans payload variant | 0/10 | 15% |
-| S5 | Frontend consumption — parsing et stockage | 1/10 | 15% |
-| S6 | Persistance DB — colonne quantum_scores | 0/10 | 10% |
-| S7 | UI presentation — affichage 16 critères | 2/10 | 10% |
-| **TOTAL AXE S** | | **32/100** | |
+| # | Sous-critère | Score v17 | Score v18 | Poids | Statut v18 |
+|---|-------------|-----------|-----------|-------|------------|
+| S1 | Legacy 4 facteurs — intégrité bout-en-bout | 9/10 | 9/10 | 15% | ✅ Inchangé |
+| S2 | Quantum backend — calcul et précision | 8/10 | 7/10 | 15% | ⚠️ BUG-V18-01 : scorer strict vs juge initial permissif |
+| S3 | Type contracts — quantum dans api.ts | 1/10 | 9/10 | 20% | ✅ AnalyzeImageResponse + VariantScores corrigés |
+| S4 | SSE transmission — quantum dans payload variant | 0/10 | 9/10 | 15% | ✅ scoreImageSmart câblé, quantum+isQuantum dans SSE |
+| S5 | Frontend consumption — parsing et stockage | 1/10 | 6/10 | 15% | ⚠️ Stocké dans variantScores Map, mais jamais lu dans UI |
+| S6 | Persistance DB — colonne quantum_scores | 0/10 | 8/10 | 10% | ✅ Migration faite — vérifier écriture effective par variante |
+| S7 | UI presentation — affichage 16 critères | 2/10 | 4/10 | 10% | ❌ BUG-V18-02 : VariantCarousel ignore .quantum |
+| **TOTAL AXE S** | | **32/100** | **77/100** | | |
 
 ### Architecture du Scoring — Vision 360°
 
@@ -91,22 +220,25 @@ COUCHE 2 — Quantum 16 Critères (CALCULÉ côté backend, DÉCONNECTÉ partout
 
 ### État maillon par maillon
 
-| Maillon | Fichier | État |
-|---------|---------|------|
-| Calcul backend | `aiClient.ts → scoreImageWithQuantumScoring()` | ✅ ACTIF |
-| Retour analyze-image | `analyze-image/index.ts:1899` — `quantum_scores: quantumScores` | ✅ RETOURNÉ |
-| Type AnalyzeImageResponse | `_shared/types/api.ts:102-124` | ❌ CHAMP ABSENT |
-| normalizeScores() | `analyze-image/index.ts` | ❌ NON VÉRIFIÉ |
-| Hook useImageAnalysis | `src/hooks/useImageAnalysis.ts` | ❌ NON PROPAGÉ |
-| Contexte EnhancementFlow | `src/contexts/EnhancementContext.tsx` | ❌ JAMAIS ALIMENTÉ |
-| Type VariantScores | `_shared/types/api.ts:141-148` | ❌ CHAMP `quantum` ABSENT |
-| SSE event variant | `enhance-image/index.ts` | ❌ quantum ABSENT du payload |
-| Hook useEnhancementGeneration | `src/hooks/useEnhancementGeneration.ts:215-230` | ❌ RÉFÉRENCE `.quantum` INEXISTANT → fallback |
-| calculateRefinementGoal | `src/lib/enhancementScoring.ts:51-111` | ❌ OPÈRE SUR FALLBACK LEGACY |
-| Stockage DB | `supabase/migrations/` | ❌ COLONNE ABSENTE |
-| ScoreBreakdown UI | `src/components/ScoreBreakdown.tsx:38-52` | ⚠️ 4 facteurs seulement |
+| Maillon | Fichier | État v17 | État v18 |
+|---------|---------|----------|----------|
+| Calcul backend | `aiClient.ts → scoreImageWithQuantumScoring()` | ✅ ACTIF | ✅ ACTIF — ⚠️ prompt trop strict (BUG-V18-01) |
+| Retour analyze-image | `analyze-image/index.ts:1899` | ✅ RETOURNÉ | ✅ RETOURNÉ |
+| Type AnalyzeImageResponse | `_shared/types/api.ts:102` | ❌ ABSENT | ✅ AJOUTÉ (`quantum_scores?: EvaluationScores \| null`) |
+| Hook useImageAnalysis | `src/hooks/useImageAnalysis.ts` | ❌ NON PROPAGÉ | ✅ PROPAGÉ vers contexte (Upload.tsx:467) |
+| Contexte EnhancementContext | `src/contexts/EnhancementContext.tsx:84` | ❌ ABSENT | ✅ `initialQuantumScores: EvaluationScores \| null` |
+| Type VariantScores | `_shared/types/api.ts:151` | ❌ ABSENT | ✅ AJOUTÉ (`quantum?: EvaluationScores \| null` + `isQuantum?: boolean`) |
+| SSE event variant | `enhance-image/index.ts:1985-1995` | ❌ ABSENT | ✅ `scores.quantum` + `scores.isQuantum` dans payload |
+| Hook useEnhancementGeneration | `useEnhancementGeneration.ts:849` | ❌ FALLBACK PERMANENT | ✅ `variantScoreData.quantum` typé et peuplé |
+| improvement_delta | `enhance-image/index.ts:1991` | ❌ hardcodé 0 | ❌ TOUJOURS 0 — BUG-V18-01 |
+| calculateRefinementGoal | `src/lib/enhancementScoring.ts:51` | ❌ OPÈRE SUR LEGACY | ✅ Reçoit vrais quantum scores |
+| Stockage DB | `supabase/migrations/20260310_v2_quantum_scoring.sql` | ❌ ABSENT | ✅ `ALTER TABLE history ADD COLUMN quantum_scores JSONB` |
+| ScoreBreakdown initial | `ScoreBreakdown.tsx:213` + `DetailsTab.tsx:80` | ⚠️ 4 facteurs | ✅ Section ChevronDown 16 critères (photo originale) |
+| ScoreBreakdown variantes | `VariantCarousel.tsx:313` | ❌ ABSENT | ❌ TOUJOURS ABSENT — BUG-V18-02 |
+| QuantumScoringBadge variantes | `VariantCarousel.tsx` | ❌ ABSENT | ❌ Badge jamais rendu sur variantes — BUG-V18-03 |
 
-**Score effectif du Quantum Scoring en production : 1 maillon actif sur 12 = 8%.**
+**Score effectif du Quantum Scoring en production v17 : 2 maillons actifs sur 14 = 14%.**
+**Score effectif du Quantum Scoring en production v18 : 10 maillons actifs sur 14 = 71% — les 4 maillons restants sont frontend UI (Sprint 1).**
 
 ### Findings
 
@@ -196,14 +328,19 @@ ALTER TABLE public.history
 
 ### Suggestions pour atteindre 100/100
 
-- [ ] Ajouter `quantum_scores: EvaluationScores | null` dans `AnalyzeImageResponse` (api.ts)
-- [ ] Ajouter `quantum: EvaluationScores | null` dans `VariantScores` (api.ts)
-- [ ] Inclure `quantumScores` dans le payload SSE `variant` (enhance-image/index.ts)
-- [ ] Propager `quantum_scores` depuis `useImageAnalysis` vers le contexte
-- [ ] Corriger `variantScoreData.quantum` (typing + parsing SSE)
-- [ ] Migration : `ALTER TABLE history ADD COLUMN quantum_scores JSONB`
-- [ ] Étendre `ScoreBreakdown` pour afficher les 16 critères
-- [ ] Valider `calculateRefinementGoal` avec de vrais quantum scores
+- [x] ~~Ajouter `quantum_scores: EvaluationScores | null` dans `AnalyzeImageResponse`~~ ✅ v18.0
+- [x] ~~Ajouter `quantum: EvaluationScores | null` dans `VariantScores`~~ ✅ v18.0
+- [x] ~~Inclure `quantumScores` dans le payload SSE `variant`~~ ✅ v18.0 (scoreImageSmart)
+- [x] ~~Propager `quantum_scores` depuis `useImageAnalysis` vers le contexte~~ ✅ v18.0 (Upload.tsx:467)
+- [x] ~~Corriger `variantScoreData.quantum` (typing + parsing SSE)~~ ✅ v18.0 (VariantScores typé)
+- [x] ~~Migration : `ALTER TABLE history ADD COLUMN quantum_scores JSONB`~~ ✅ v18.0
+- [x] ~~Étendre `ScoreBreakdown` pour afficher les 16 critères~~ ✅ v18.0 (photo originale)
+- [x] ~~Valider `calculateRefinementGoal` avec de vrais quantum scores~~ ✅ v18.0
+- [ ] **SPRINT 1** Afficher `<ScoreBreakdown quantumScores>` dans `VariantCarousel.tsx:313` (BUG-V18-02)
+- [ ] **SPRINT 1** Afficher quantum scores variante dans `DetailsTab.tsx` (variante sélectionnée)
+- [ ] **SPRINT 1** Corriger biais scoring — passer `contextualWeights` au quantum scorer (BUG-V18-01)
+- [ ] **SPRINT 1** Corriger `improvement_delta` hardcodé à 0 (`enhance-image/index.ts:1991`)
+- [ ] **SPRINT 1** Afficher `<QuantumScoringBadge isQuantum>` sur variantes dans VariantCarousel (BUG-V18-03)
 
 ---
 
@@ -311,11 +448,11 @@ try {
 
 ### Suggestions pour atteindre 100/100
 
-- [ ] Logger avec Sentry les 3 catches silencieux de telegram-handler
-- [ ] Ajouter `AbortController` (10s timeout) sur tous les fetch externes
-- [ ] Supprimer `modulateStrengthByQuality()` et `getSemanticContextPrompt()` (dead code)
-- [ ] Ajouter `quantum_scores` au type partagé pour aligner analyze↔enhance
-- [ ] Conditionner les `console.log` au LOG_LEVEL env var
+- [ ] **SPRINT 2** Logger avec Sentry les 3 catches silencieux de telegram-handler (`telegram-handler/index.ts:435,444`)
+- [x] ~~Ajouter `AbortController` (10s timeout) sur tous les fetch externes~~ ✅ v18.0 (AbortSignal.timeout confirmé)
+- [ ] **SPRINT 2** Supprimer `modulateStrengthByQuality()` et `getSemanticContextPrompt()` (dead code `universalMatrix.ts`)
+- [x] ~~Ajouter `quantum_scores` au type partagé pour aligner analyze↔enhance~~ ✅ v18.0
+- [ ] **SPRINT 3** Conditionner les `console.log` au LOG_LEVEL env var
 
 ---
 
@@ -392,11 +529,11 @@ Ces strings ne passent pas par `t()`. Un utilisateur ES/DE/PT/IT voit le message
 
 ### Suggestions pour atteindre 100/100
 
-- [ ] Ajouter `quantum_scores` dans `AnalysisResponse` (src/types/enhancement.ts)
-- [ ] Synchroniser `GeminiAnalysisData` frontend avec backend (perceptual_similarity, confidence, etc.)
-- [ ] Extraire les strings crédit vers les clés i18n (6 langues)
-- [ ] Mapper les codes d'erreur backend vers des clés de traduction frontend
-- [ ] Activer RLS sur diagnostic_* (voir Axe R)
+- [x] ~~Ajouter `quantum_scores` dans `AnalysisResponse`~~ ✅ v18.0
+- [x] ~~Synchroniser `GeminiAnalysisData` frontend avec backend~~ ✅ v18.0 (`perceptual_similarity`, `confidence`, `advice_combinations` ajoutés)
+- [ ] **SPRINT 2** Extraire les strings crédit vers les clés i18n (`useEnhancementGeneration.ts:164`)
+- [ ] **SPRINT 3** Mapper les codes d'erreur backend vers des clés de traduction frontend
+- [x] ~~Activer RLS sur diagnostic_*~~ ✅ v18.0 (Vague 1)
 
 ---
 

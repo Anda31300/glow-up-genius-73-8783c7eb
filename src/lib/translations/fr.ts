@@ -974,6 +974,7 @@ export const fr = {
       originalScores: 'Scores originaux',
       diagnosis: 'Diagnostic',
       improvementAdvice: 'Conseils d\'amélioration',
+      variantAnalysis: 'Variante sélectionnée — Analyse 16 critères',
     },
     overview: {
       newVariants: '{count} nouvelles variantes',

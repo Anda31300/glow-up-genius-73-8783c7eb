@@ -281,6 +281,7 @@ export interface VariantScoreData {
   perceptual_similarity?: number | null;
   contextualWeights?: Record<string, number>;
   quantum?: EvaluationScores;
+  isQuantum?: boolean;
   ok?: boolean;
   message?: string;
   status?: number;

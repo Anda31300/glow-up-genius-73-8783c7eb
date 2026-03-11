@@ -1988,7 +1988,7 @@ serve(async (req) => {
                 technical_quality: quantumScores.technical.score,
                 aesthetic_appeal: quantumScores.aesthetics.score,
                 theme_relevance: quantumScores.theme.score,
-                improvement_delta: 0,
+                improvement_delta: quantumScores.final_score - (body.originalScore ?? 0),
                 isEstimated: false,
                 quantum: quantumScores,
                 isQuantum,

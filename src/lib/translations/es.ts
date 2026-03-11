@@ -943,6 +943,7 @@ export const es = {
       originalScores: 'Puntuaciones originales',
       diagnosis: 'Diagnóstico',
       improvementAdvice: 'Consejos de mejora',
+      variantAnalysis: 'Variante seleccionada — Análisis de 16 criterios',
     },
     overview: {
       newVariants: '{count} nuevas variantes',

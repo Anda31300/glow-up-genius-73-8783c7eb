@@ -10,6 +10,8 @@ import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
 import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPilotBanner";
+import type { EvaluationScores } from "@/types/enhancement";
+import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 
 interface VariantScoreData {
   final_score?: number;
@@ -20,6 +22,8 @@ interface VariantScoreData {
   aesthetic_appeal?: number;
   technical_quality?: number;
   theme_relevance?: number;
+  quantum?: EvaluationScores;
+  isQuantum?: boolean;
   [key: string]: unknown;
 }
 
@@ -282,6 +286,13 @@ export const VariantCarousel = memo(({
                     </div>
                   )}
 
+                  {/* 🔬 v18.0: Quantum badge overlay */}
+                  {(variantData?.isQuantum || variant.scores?.isQuantum) && (
+                    <div className="absolute top-2 left-2 z-20">
+                      <QuantumScoringBadge isQuantum={true} />
+                    </div>
+                  )}
+
                   {/* 🏆 v14.2: Expert's Choice badge + v14.5 C.3: Accept button */}
                   {bestVariantIndex === idx && (
                     <div className="absolute top-2 left-2 flex flex-col gap-1 animate-fade-in max-w-[70%]">
@@ -319,11 +330,14 @@ export const VariantCarousel = memo(({
                             <BarChart3 className="w-4 h-4 text-white" />
                           </div>
                         </TooltipTrigger>
-                        <TooltipContent side="top" className="w-64 p-3">
+                        <TooltipContent side="top" className="w-80 p-3 max-h-[70vh] overflow-y-auto">
                           <div className="space-y-2">
-                            <p className="font-semibold text-sm mb-2">
-                              {t('variant.detailedScores')}
-                            </p>
+                            <div className="flex items-center justify-between mb-2">
+                              <p className="font-semibold text-sm">
+                                {t('variant.detailedScores')}
+                              </p>
+                              {variantData.isQuantum && <QuantumScoringBadge isQuantum={true} />}
+                            </div>
 
                             {/* Identity Score */}
                             <div className="flex items-center gap-2">
@@ -376,6 +390,36 @@ export const VariantCarousel = memo(({
                                 {(variantData.technical_quality ?? variantData.technical ?? 7).toFixed(1)}
                               </span>
                             </div>
+
+                            {/* 🔬 v18.0: Quantum 16 sub-criteria */}
+                            {variantData.quantum && (
+                              <div className="border-t border-border mt-2 pt-2 space-y-1.5">
+                                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                                  16-criteria detail
+                                </p>
+                                {(
+                                  [
+                                    { key: 'identity', subs: variantData.quantum.identity.subScores },
+                                    { key: 'theme', subs: variantData.quantum.theme.subScores },
+                                    { key: 'aesthetics', subs: variantData.quantum.aesthetics.subScores },
+                                    { key: 'technical', subs: variantData.quantum.technical.subScores },
+                                  ] as Array<{ key: string; subs: Record<string, number> }>
+                                ).map(({ key, subs }) => (
+                                  <div key={key} className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                                    {Object.entries(subs).map(([subKey, subVal]) => (
+                                      <div key={subKey} className="flex items-center justify-between">
+                                        <span className="text-[9px] text-muted-foreground truncate">
+                                          {subKey.replace(/_/g, ' ')}
+                                        </span>
+                                        <span className="text-[9px] font-semibold text-foreground ml-1 shrink-0">
+                                          {typeof subVal === 'number' ? subVal.toFixed(1) : '—'}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </TooltipContent>
                       </Tooltip>

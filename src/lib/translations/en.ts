@@ -979,6 +979,7 @@ export const en = {
       originalScores: 'Original Scores',
       diagnosis: 'Diagnosis',
       improvementAdvice: 'Improvement Advice',
+      variantAnalysis: 'Selected Variant — 16-criteria Analysis',
     },
     overview: {
       newVariants: '{count} new variants',

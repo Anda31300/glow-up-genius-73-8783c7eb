@@ -48,8 +48,12 @@ export const DetailsTab = memo(() => {
     currentTheme, currentTechnical, currentAesthetic, currentPreservation,
     previousTheme, previousTechnical, previousAesthetic, previousPreservation,
     contextWeights, initialExplanation, advice, currentAdvice,
-    initialQuantumScores,
+    initialQuantumScores, enhancedImages, selectedImage, currentScore,
   } = useEnhancement();
+
+  // 🔬 v18.0: Quantum scores for the currently selected variant
+  const selectedVariantData = enhancedImages.find(img => img.url === selectedImage);
+  const selectedVariantQuantum = selectedVariantData?.scores?.quantum ?? null;
 
   return (
     <Accordion type="single" collapsible defaultValue={iterationCount === 0 ? "initial" : "scores"}>
@@ -146,6 +150,24 @@ export const DetailsTab = memo(() => {
               before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
               after={currentPreservation ?? originalScore}
             />
+
+            {/* 🔬 v18.0: Quantum breakdown of selected variant */}
+            {selectedVariantQuantum && (
+              <div className="pt-2">
+                <h5 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+                  {t('details.variantAnalysis')}
+                </h5>
+                <ScoreBreakdown
+                  themeScore={selectedVariantData?.scores?.theme_relevance}
+                  technicalScore={selectedVariantData?.scores?.technical_quality}
+                  aestheticScore={selectedVariantData?.scores?.aesthetic_appeal}
+                  preservationScore={selectedVariantData?.scores?.identity_preservation}
+                  finalScore={selectedVariantData?.scores?.final_score ?? currentScore}
+                  contextWeights={contextWeights}
+                  quantumScores={selectedVariantQuantum}
+                />
+              </div>
+            )}
           </AccordionContent>
         </AccordionItem>
       )}
