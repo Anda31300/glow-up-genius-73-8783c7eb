@@ -542,7 +542,7 @@ Avant de valider toute modification, répondre OUI à chaque question:
 6. **EXEMPLES = SCHÉMA** - Les exemples doivent toujours refléter le schéma actuel
 7. **CLARIFIER AVANT D'AGIR** - Poser des questions et proposer des plans AVANT de coder
 8. **RÈGLE "30 TO 3"** - Appliquer systématiquement pour toute décision technique significative
-9. **ÉCONOMIE DE CONTEXTE** - Ne jamais lire un fichier complet si un grep suffit à identifier la zone d'action. Utiliser `rtk` pour toutes les commandes console. Si recherche documentaire externe : résumer en 5 lignes avant d'agir.
+9. **ÉCONOMIE DE CONTEXTE** — (1) Grep avant tout read sur fichier >300 lignes. (2) read_file avec start_line+end_line après grep. (3) `rtk` sur toutes commandes console. (4) Recherche externe = résumé 5 lignes. (5) Consulter ARCHITECTURE.md avant d'explorer aveuglément.
 
 ---
 
@@ -550,11 +550,11 @@ Avant de valider toute modification, répondre OUI à chaque question:
 
 **Origine:** Audit de consommation tokens — appliqué automatiquement à toute mission.
 
-### 3 Contraintes Absolues
+### 5 Contraintes Absolues
 
 ```
 1. GREP AVANT READ
-   - Ne jamais lire un fichier complet pour trouver une zone d'action.
+   - Interdiction de lire un fichier de plus de 300 lignes sans grep préalable.
    - Utiliser grep/Grep pour localiser la ligne cible, PUIS lire ±30 lignes autour.
    - Exception : lecture initiale de phase 0 (PROMPT_UNIVERSAL_INSTRUCTIONS.md).
 
@@ -566,6 +566,17 @@ Avant de valider toute modification, répondre OUI à chaque question:
    - Si recherche externe nécessaire (Sentry API, Supabase docs, Replicate, GitHub...)
    - Résumer les trouvailles en ≤5 lignes AVANT de les appliquer au code.
    - Ne pas inliner la doc brute dans le contexte.
+
+4. RANGE READING (lecture ciblée)
+   - Après grep, toujours utiliser read_file avec start_line + end_line.
+   - Jamais de lecture des imports/code mort en dehors de la zone d'action.
+   - Si une zone suffit (±30 lignes), ne pas lire le fichier entier.
+
+5. MAP ACCESS (navigation par carte)
+   - Consulter ARCHITECTURE.md / PROMPT_UNIVERSAL_INSTRUCTIONS.md pour localiser
+     les modules AVANT d'explorer aveuglément les répertoires.
+   - Ne jamais faire plusieurs read/glob successifs sur un même répertoire
+     si la carte d'architecture répond déjà à la question.
 ```
 
 ### Application

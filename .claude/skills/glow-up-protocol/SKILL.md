@@ -168,9 +168,11 @@ Before validating any modification, confirm YES to each item:
 
 Apply automatically on every task, without user request:
 
-1. **GREP BEFORE READ** — never read a full file to find an action zone; use grep to locate the target line, then read ±30 lines around it. Exception: Phase 0 mandatory files.
-2. **RTK ON ALL CONSOLE COMMANDS** — prefix every bash command with `rtk` (rtk git, rtk tsc, rtk vitest, rtk grep, etc.). No bare commands.
-3. **EXTERNAL RESEARCH = 5-LINE SUMMARY** — if external docs needed (Sentry, Supabase, Replicate, GitHub...), summarize findings in ≤5 lines BEFORE applying to code.
+1. **GREP BEFORE READ** — forbidden to read_file on any file >300 lines without a grep first. Use grep to locate the target line, then read ±30 lines around it. Exception: Phase 0 mandatory files.
+2. **RANGE READING** — after grep, always use read_file with start_line + end_line. Never read dead code or useless imports outside the action zone.
+3. **RTK ON ALL CONSOLE COMMANDS** — prefix every bash command with `rtk` (rtk git, rtk tsc, rtk vitest, rtk grep, etc.). No bare commands. Do not ask the user to confirm things you can verify yourself in 1 read.
+4. **EXTERNAL RESEARCH = 5-LINE SUMMARY** — if external docs needed (Sentry, Supabase, Replicate, GitHub...), summarize findings in ≤5 lines BEFORE applying to code.
+5. **MAP ACCESS** — consult ARCHITECTURE.md / PROMPT_UNIVERSAL_INSTRUCTIONS.md to locate modules BEFORE blindly exploring directories. Never run multiple successive read/glob on the same directory if the architecture map already answers the question.
 
 ---
 
@@ -184,4 +186,4 @@ Apply automatically on every task, without user request:
 6. EXAMPLES = SCHEMA — examples must always reflect current schema
 7. CLARIFY BEFORE ACTING — propose plans before coding
 8. 30 TO 3 — apply systematically for all significant decisions
-9. CONTEXT ECONOMY — grep before read, rtk always, 5-line research summaries
+9. CONTEXT ECONOMY — (1) grep before read on files >300 lines, (2) range reading with start/end line, (3) rtk always, (4) 5-line research summaries, (5) map access before blind exploration
