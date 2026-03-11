@@ -151,21 +151,56 @@ export const DetailsTab = memo(() => {
               after={currentPreservation ?? originalScore}
             />
 
-            {/* 🔬 v18.0: Quantum breakdown of selected variant */}
+            {/* 🔬 v18.1: Quantum breakdown — side-by-side original vs variant */}
             {selectedVariantQuantum && (
               <div className="pt-2">
-                <h5 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+                <h5 className="text-xs font-semibold text-muted-foreground uppercase mb-3">
                   {t('details.variantAnalysis')}
                 </h5>
-                <ScoreBreakdown
-                  themeScore={selectedVariantData?.scores?.theme_relevance}
-                  technicalScore={selectedVariantData?.scores?.technical_quality}
-                  aestheticScore={selectedVariantData?.scores?.aesthetic_appeal}
-                  preservationScore={selectedVariantData?.scores?.identity_preservation}
-                  finalScore={selectedVariantData?.scores?.final_score ?? currentScore}
-                  contextWeights={contextWeights}
-                  quantumScores={selectedVariantQuantum}
-                />
+                {initialQuantumScores ? (
+                  // Side-by-side layout when both scores are available
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold text-muted-foreground uppercase text-center mb-2">
+                        {t('beforeAfter.before')} — {originalScore.toFixed(1)}/10
+                      </p>
+                      <ScoreBreakdown
+                        themeScore={originalTheme}
+                        technicalScore={originalTechnical}
+                        aestheticScore={originalAesthetic}
+                        preservationScore={originalPreservation}
+                        finalScore={originalScore}
+                        contextWeights={contextWeights}
+                        quantumScores={initialQuantumScores}
+                      />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold text-primary uppercase text-center mb-2">
+                        {t('beforeAfter.after')} — {(selectedVariantData?.scores?.final_score ?? currentScore).toFixed(1)}/10
+                      </p>
+                      <ScoreBreakdown
+                        themeScore={selectedVariantData?.scores?.theme_relevance}
+                        technicalScore={selectedVariantData?.scores?.technical_quality}
+                        aestheticScore={selectedVariantData?.scores?.aesthetic_appeal}
+                        preservationScore={selectedVariantData?.scores?.identity_preservation}
+                        finalScore={selectedVariantData?.scores?.final_score ?? currentScore}
+                        contextWeights={contextWeights}
+                        quantumScores={selectedVariantQuantum}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  // Variant only
+                  <ScoreBreakdown
+                    themeScore={selectedVariantData?.scores?.theme_relevance}
+                    technicalScore={selectedVariantData?.scores?.technical_quality}
+                    aestheticScore={selectedVariantData?.scores?.aesthetic_appeal}
+                    preservationScore={selectedVariantData?.scores?.identity_preservation}
+                    finalScore={selectedVariantData?.scores?.final_score ?? currentScore}
+                    contextWeights={contextWeights}
+                    quantumScores={selectedVariantQuantum}
+                  />
+                )}
               </div>
             )}
           </AccordionContent>

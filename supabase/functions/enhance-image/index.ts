@@ -196,6 +196,8 @@ serve(async (req) => {
     const historyId = body.historyId;
     const precomputedStrategies = body.precomputedStrategies;
     const analysisData = body.analysisData;
+    // 🎯 v18.1: Contextual weights from initial analysis — passed to quantum scorer for judge alignment
+    const bodyContextualWeights = body.contextualWeights as { identity: number; theme: number; aesthetics: number; technical: number } | undefined;
     // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
     // 🎨 v12.2: Made mutable - can be cleared after Master Canvas processes them
     // v15.4 2.7: Cap removalPoints to 50 max — prevent payload bloat
@@ -1980,7 +1982,8 @@ serve(async (req) => {
                 category,
                 subCategory || 'portrait',
                 derivative,
-                recipeDescription
+                recipeDescription,
+                bodyContextualWeights
               );
               scores = {
                 final_score: quantumScores.final_score,

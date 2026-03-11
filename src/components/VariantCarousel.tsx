@@ -391,31 +391,49 @@ export const VariantCarousel = memo(({
                               </span>
                             </div>
 
-                            {/* 🔬 v18.0: Quantum 16 sub-criteria */}
+                            {/* 🔬 v18.1: Quantum 16 sub-criteria — colored mini progress bars */}
                             {variantData.quantum && (
-                              <div className="border-t border-border mt-2 pt-2 space-y-1.5">
-                                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                                  16-criteria detail
+                              <div className="border-t border-border mt-2 pt-2 space-y-2">
+                                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                                  ✦ 16-criteria quantum detail
                                 </p>
                                 {(
                                   [
-                                    { key: 'identity', subs: variantData.quantum.identity.subScores },
-                                    { key: 'theme', subs: variantData.quantum.theme.subScores },
-                                    { key: 'aesthetics', subs: variantData.quantum.aesthetics.subScores },
-                                    { key: 'technical', subs: variantData.quantum.technical.subScores },
-                                  ] as Array<{ key: string; subs: Record<string, number> }>
-                                ).map(({ key, subs }) => (
-                                  <div key={key} className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-                                    {Object.entries(subs).map(([subKey, subVal]) => (
-                                      <div key={subKey} className="flex items-center justify-between">
-                                        <span className="text-[9px] text-muted-foreground truncate">
-                                          {subKey.replace(/_/g, ' ')}
-                                        </span>
-                                        <span className="text-[9px] font-semibold text-foreground ml-1 shrink-0">
-                                          {typeof subVal === 'number' ? subVal.toFixed(1) : '—'}
-                                        </span>
-                                      </div>
-                                    ))}
+                                    { key: 'identity',   label: 'Identity',   cat: variantData.quantum.identity },
+                                    { key: 'theme',      label: 'Theme',      cat: variantData.quantum.theme },
+                                    { key: 'aesthetics', label: 'Aesthetics', cat: variantData.quantum.aesthetics },
+                                    { key: 'technical',  label: 'Technical',  cat: variantData.quantum.technical },
+                                  ] as Array<{ key: string; label: string; cat: { score: number; subScores: Record<string, number> } }>
+                                ).map(({ key, label, cat }) => (
+                                  <div key={key}>
+                                    <div className="flex items-center justify-between mb-1">
+                                      <span className="text-[10px] font-semibold text-foreground">{label}</span>
+                                      <span className={`text-[10px] font-bold ${cat.score >= 8 ? 'text-green-500' : cat.score >= 6 ? 'text-amber-500' : 'text-red-500'}`}>
+                                        {cat.score.toFixed(1)}
+                                      </span>
+                                    </div>
+                                    <div className="space-y-0.5">
+                                      {Object.entries(cat.subScores).map(([subKey, subVal]) => {
+                                        const v = typeof subVal === 'number' ? subVal : 0;
+                                        const barColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
+                                        return (
+                                          <div key={subKey} className="flex items-center gap-1.5">
+                                            <span className="text-[9px] text-muted-foreground w-20 shrink-0 truncate">
+                                              {subKey.replace(/_/g, ' ')}
+                                            </span>
+                                            <div className="flex-1 h-1 bg-muted/40 rounded-full overflow-hidden">
+                                              <div
+                                                className={`h-full rounded-full transition-all ${barColor}`}
+                                                style={{ width: `${Math.min(100, (v / 10) * 100)}%` }}
+                                              />
+                                            </div>
+                                            <span className={`text-[9px] font-bold w-6 shrink-0 text-right ${v >= 8 ? 'text-green-500' : v >= 6 ? 'text-amber-500' : 'text-red-500'}`}>
+                                              {v.toFixed(1)}
+                                            </span>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
                                   </div>
                                 ))}
                               </div>

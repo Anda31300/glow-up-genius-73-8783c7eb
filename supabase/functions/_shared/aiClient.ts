@@ -561,7 +561,8 @@ export async function scoreImageWithQuantumScoring(
   category: string,
   subCategory: string,
   derivative?: string,
-  context?: string
+  context?: string,
+  contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number }
 ): Promise<EvaluationScores> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
   if (!apiKey) throw new Error('GOOGLE_API_KEY not configured');
@@ -571,7 +572,20 @@ export async function scoreImageWithQuantumScoring(
     ? imageBase64.split('base64,')[1]
     : imageBase64;
 
-  console.log(`[QuantumScoring] 🔬 Analyzing ${category}/${subCategory} for ${derivative || 'general use'}`);
+  // 🎯 v18.1 JUDGE ALIGNMENT: Derive contextual weights from category (same logic as analyze-image)
+  const isPortraitContext = /portrait|person|selfie|headshot|model/i.test(`${category} ${subCategory}`);
+  const weights = contextualWeights ?? {
+    identity: isPortraitContext ? 0.40 : 0.25,
+    theme: isPortraitContext ? 0.15 : 0.20,
+    aesthetics: 0.25,
+    technical: isPortraitContext ? 0.20 : 0.30,
+  };
+  const wId  = Math.round(weights.identity   * 100);
+  const wTh  = Math.round(weights.theme      * 100);
+  const wAe  = Math.round(weights.aesthetics * 100);
+  const wTe  = Math.round(weights.technical  * 100);
+
+  console.log(`[QuantumScoring] 🔬 Analyzing ${category}/${subCategory} for ${derivative || 'general use'} | weights: Id=${wId}% Th=${wTh}% Ae=${wAe}% Te=${wTe}%`);
 
   // 🧠 QUANTUM SCORING SYSTEM INSTRUCTION
   const systemInstruction = `You are an elite image quality assessor using the QUANTUM SCORING SYSTEM.
@@ -582,6 +596,13 @@ You MUST provide reasoning for each category explaining WHY you gave that score.
 
 Be STRICT and CRITICAL. A score of 7 is good. A score of 9+ is exceptional.
 Use 0.5 increments. Default to 5.0 if you cannot assess a criterion.
+
+SCORING WEIGHTS FOR THIS IMAGE:
+- Identity: ${wId}% of final grade${isPortraitContext ? ' — PRIORITY: do NOT penalize natural background blur, it is expected for portraits.' : ''}
+- Theme: ${wTh}%
+- Aesthetics: ${wAe}%
+- Technical: ${wTe}%
+The final_score MUST be: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
 
 CRITICAL: Return ONLY a valid JSON object. NO markdown, NO explanations outside JSON.
 
@@ -641,25 +662,25 @@ Analyze this ${category} image (focus: ${subCategory}).${derivativeContext}
 
 SCORING CRITERIA:
 
-📍 IDENTITY (Weight: 35% for portraits, 15% for products)
+📍 IDENTITY (Weight: ${wId}%${isPortraitContext ? ' — highest priority, do NOT penalize natural bokeh/blur' : ''})
 - Osteological: Bone structure, skull shape, facial proportions preserved?
 - Skin Texture: Natural pores, micro-details, not plastic/smoothed?
 - Skin Tone: Melanin accurate, no color shift, natural look?
 - Feature Fidelity: Eyes, nose, mouth exact shape preserved?
 
-🎨 THEME (Weight: 20%)
+🎨 THEME (Weight: ${wTh}%)
 - Lighting Match: Does light direction/temperature fit ${derivative || 'general use'}?
 - Background Logic: Does background make sense for ${derivative || 'the context'}?
 - Outfit Coherence: Does clothing style fit the intended vibe?
 - Mood Alignment: Overall emotional feel matches intended use?
 
-✨ AESTHETICS (Weight: 25%)
+✨ AESTHETICS (Weight: ${wAe}%)
 - Color Harmony: Are colors balanced and pleasing?
 - Depth/Bokeh: Is subject-background separation good?
 - Composition: Is framing balanced, rule of thirds?
 - Visual Pop: Does it grab attention, scroll-stopping?
 
-🔧 TECHNICAL (Weight: 20%)
+🔧 TECHNICAL (Weight: ${wTe}%)
 - Sharpness: Are edges crisp, focus accurate?
 - Denoise Quality: Clean but NOT plastic/artificial?
 - Exposure: Highlights/shadows balanced, good dynamic range?
@@ -667,6 +688,7 @@ SCORING CRITERIA:
 
 ${context ? `Additional context: ${context}` : ''}
 
+FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
 REMEMBER: Be strict. 7/10 = good. 9/10 = exceptional.
 Return ONLY the JSON object.`;
 
@@ -719,12 +741,21 @@ Return ONLY the JSON object.`;
     // Validate and normalize using our type validator
     const validated = validateEvaluationScores(parsed);
 
-    console.log(`[QuantumScoring] ✅ Analysis complete:`);
+    // 🎯 v18.1 JUDGE ALIGNMENT: Override final_score with deterministic weighted formula
+    // Prevents Gemini from computing a free average that drifts from the initial analyzer's logic
+    validated.final_score = Math.round((
+      validated.identity.score   * weights.identity  +
+      validated.theme.score      * weights.theme     +
+      validated.aesthetics.score * weights.aesthetics +
+      validated.technical.score  * weights.technical
+    ) * 10) / 10;
+
+    console.log(`[QuantumScoring] ✅ Analysis complete (weights: Id=${wId}% Th=${wTh}% Ae=${wAe}% Te=${wTe}%):`);
     console.log(`  - Identity: ${validated.identity.score}/10 (${validated.identity.reasoning.substring(0, 50)}...)`);
     console.log(`  - Theme: ${validated.theme.score}/10`);
     console.log(`  - Aesthetics: ${validated.aesthetics.score}/10`);
     console.log(`  - Technical: ${validated.technical.score}/10`);
-    console.log(`  - Final: ${validated.final_score}/10`);
+    console.log(`  - Final (deterministic): ${validated.final_score}/10`);
 
     return validated;
   } catch (parseError) {
@@ -744,7 +775,8 @@ export async function scoreImageSmart(
   category: string,
   subCategory: string,
   derivative?: string,
-  context?: string
+  context?: string,
+  contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number }
 ): Promise<{ scores: EvaluationScores; isQuantum: boolean }> {
   try {
     const scores = await scoreImageWithQuantumScoring(
@@ -752,7 +784,8 @@ export async function scoreImageSmart(
       category,
       subCategory,
       derivative,
-      context
+      context,
+      contextualWeights
     );
     return { scores, isQuantum: true };
   } catch (error) {

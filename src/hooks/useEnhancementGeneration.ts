@@ -275,6 +275,13 @@ export async function executeGeneration(
       precomputedStrategies: ctx.currentStrategies.length > 0 ? ctx.currentStrategies : undefined,
       selectedRecipe: selectedRecipeForAdaptive || null,
       analysisData: ctx.analysisData || null,
+      // 🎯 v18.1: Pass contextual weights for quantum judge alignment
+      contextualWeights: ctx.contextWeights ? {
+        identity:   ctx.contextWeights.preservation ?? ctx.contextWeights.identity ?? 0.40,
+        theme:      ctx.contextWeights.theme      ?? 0.15,
+        aesthetics: ctx.contextWeights.aesthetic  ?? ctx.contextWeights.aesthetics ?? 0.25,
+        technical:  ctx.contextWeights.technical  ?? 0.20,
+      } : undefined,
       bananaModel: ctx.bananaModel || 'banana',
       removalPoints: ctx.removalPoints || [],
       targetAspectRatio: ctx.targetAspectRatio || 'original',
