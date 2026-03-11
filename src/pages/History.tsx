@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import CreditsCounter from "@/components/CreditsCounter";
@@ -36,91 +37,53 @@ const History = () => {
   const { user, loading: authLoading } = useAuth();
   const { backendUp } = useBackendStatus();
   const { t } = useLanguage();
-  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const queryClient = useQueryClient();
   const [pendingHistory, setPendingHistory] = useState<Record<string, unknown>[]>([]);
-  const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
+  // React Query: cache intelligent — chargement instantané au retour sur la page
+  const { data: history = [], isLoading } = useQuery<HistoryItem[]>({
+    queryKey: ['history', user?.id],
+    enabled: !!user,
+    staleTime: 30_000, // 30s before refetch
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("history")
+        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url")
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  // Pending queue init + auto-sync
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (authLoading) return;
+    if (!user) {
       toast.error(t('upload.errors.signInRequired'));
       navigate("/auth");
       return;
     }
 
-    if (user) {
-      loadHistory();
+    cleanupOldPending(7);
+    const pending = getPendingHistory();
+
+    if (history.length > 0) {
+      const dbImageUrls = history.map(item => item.image_url);
+      removeDuplicates(dbImageUrls);
     }
-  }, [user, authLoading, navigate, t]);
 
-  const loadHistory = async () => {
-    setLoading(true);
-    console.log('[History] Starting to load history...');
-    console.log('[History] User:', user?.id);
-    console.log('[History] Backend up:', backendUp);
-    
-    try {
-      // Cleanup old pending items (older than 7 days)
-      cleanupOldPending(7);
-      
-      // Load pending from localStorage
-      const pending = getPendingHistory();
-      console.log('[History] Pending items:', pending.length);
+    const cleanedPending = getPendingHistory();
+    setPendingHistory(cleanedPending);
 
-      // Always try to load from DB if user is authenticated
-      if (user) {
-        console.log('[History] User authenticated, loading from DB...');
-        try {
-          const { data, error } = await supabase
-            .from("history")
-            .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(50);
-
-          console.log('[History] DB query result:', { data, error });
-
-          if (!error && data) {
-            const dbHistory = data || [];
-            setHistory(dbHistory);
-            
-            // Remove duplicates: pending items that already exist in DB
-            const dbImageUrls = dbHistory.map(item => item.image_url);
-            removeDuplicates(dbImageUrls);
-            
-            // Reload pending after cleanup
-            const cleanedPending = getPendingHistory();
-            setPendingHistory(cleanedPending);
-            
-            // Auto-sync remaining pending items if any and backend is up
-            if (cleanedPending.length > 0 && backendUp) {
-              console.log('[History] Auto-syncing pending items...');
-              await syncPending();
-            }
-          } else {
-            // DB failed, show pending only
-            console.warn('[History] Failed to load from DB:', error);
-            setHistory([]);
-            setPendingHistory(pending);
-          }
-        } catch (dbError) {
-          // DB failed, show pending only
-          console.warn('[History] DB access error:', dbError);
-          setHistory([]);
-          setPendingHistory(pending);
-        }
-      } else {
-        setHistory([]);
-        setPendingHistory(pending);
-      }
-    } catch (error: unknown) {
-      console.error("Error loading history:", error);
-      toast.error(t('history.cannotLoadVariants'));
-    } finally {
-      setLoading(false);
+    if (cleanedPending.length > 0 && backendUp) {
+      syncPending();
     }
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, authLoading, history.length]);
 
   const syncPending = async () => {
     if (!backendUp || !user || pendingHistory.length === 0) {
@@ -147,7 +110,7 @@ const History = () => {
       clearPendingByIds(pendingHistory.map(p => p.id));
       setPendingHistory([]);
       toast.success(t('history.syncSuccess'));
-      loadHistory();
+      queryClient.invalidateQueries({ queryKey: ['history', user?.id] });
     } catch (error) {
       console.error("Sync error:", error);
       toast.error(t('history.syncError'));
@@ -195,7 +158,7 @@ const History = () => {
     }
   };
 
-  if (authLoading || loading) {
+  if (authLoading || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />

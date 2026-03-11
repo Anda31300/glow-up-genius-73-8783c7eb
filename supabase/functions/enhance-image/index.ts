@@ -2478,6 +2478,25 @@ serve(async (req) => {
           const rejected = (effectiveIterations - generatedCount);
           console.log(`[enhance-image] 📊 Results: ${fulfilled} generated, ${rejected} skipped${autoPilotTriggered ? ' (AUTO-PILOT)' : ''}`);
 
+          // 🚨 G3.3/H4 CASH LEAK ALERT: Credits deducted but zero images delivered
+          if (fulfilled === 0 && authenticatedUserId && operationId && !isRefinement) {
+            captureException(
+              new Error(`[CASH LEAK] Deduction without image: ${creditCost} credits deducted, 0 variants generated`),
+              {
+                function: 'enhance-image',
+                userId: authenticatedUserId,
+                operationId,
+                creditCost,
+                category,
+                subCategory,
+                renderMode,
+                bananaModel,
+                effectiveIterations,
+              }
+            );
+            console.error(`[Credits] 🚨 CASH LEAK ALERT: ${creditCost} credits deducted, 0 images generated (op: ${operationId})`);
+          }
+
           // ========================================
           // H. FIN DU STREAM + 🏆 v14.2 RANKING QUANTUM
           // ========================================

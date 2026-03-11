@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
 import type { EvaluationScores } from "@/types/enhancement";
+import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 
 /** Animated SVG ring for score display */
 const ScoreRing = ({ score, size = 120 }: { score: number; size?: number }) => {
@@ -216,9 +217,12 @@ export const ScoreBreakdown = ({
             onClick={() => setQuantumOpen(prev => !prev)}
             className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-foreground hover:bg-primary/5 transition-colors"
           >
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {t.quantum?.title ?? 'Detailed Analysis — 16 criteria'}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                {t.quantum?.title ?? 'Detailed Analysis — 16 criteria'}
+              </span>
+              <QuantumScoringBadge isQuantum={true} />
+            </div>
             <ChevronDown
               className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${quantumOpen ? 'rotate-180' : ''}`}
             />
