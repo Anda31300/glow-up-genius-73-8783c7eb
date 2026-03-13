@@ -250,11 +250,11 @@ On every mission, cover ALL of these dimensions before validating:
 After every session with significant work — **MANDATORY, including micro-sessions**:
 1. Run `rtk npx tsc --noEmit` — zero errors required
 2. Check Mission Coverage Matrix — any dimension missed?
-3. **Skill enrichment check (OBLIGATOIRE — pas optionnel) :**
+3. **Skill enrichment + creation check (OBLIGATOIRE — pas optionnel) :**
    - Relire chaque skill utilisé cette session
-   - Pour chacun : y a-t-il un nouveau pattern, edge case, workaround, ou "never do this" appris?
-   - Si OUI → mettre à jour le skill AVANT le commit final
-   - Si NON → confirmer explicitement "aucun enrichissement nécessaire" avant de passer à l'étape suivante
-   - Appliquer `proactive-skill-capture` checklist complète
+   - Pour chacun : y a-t-il un nouveau pattern, edge case, workaround, ou "never do this" appris? → mettre à jour AVANT le commit final
+   - Y a-t-il un nouveau domaine/méthodologie/pattern émergé cette session qui n'est couvert par AUCUN skill existant? → créer un nouveau skill si filtre Pareto validé
+   - Dans les deux cas : appliquer `proactive-skill-capture` checklist complète
+   - Confirmer explicitement "enrichissement OK / nouveau skill créé / aucun changement nécessaire" avant de passer à l'étape suivante
 4. Update MEMORY.md with session learnings
 5. Commit with descriptive message
