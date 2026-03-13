@@ -247,9 +247,14 @@ On every mission, cover ALL of these dimensions before validating:
 
 ## End-of-Session Protocol
 
-After every session with significant work:
+After every session with significant work — **MANDATORY, including micro-sessions**:
 1. Run `rtk npx tsc --noEmit` — zero errors required
 2. Check Mission Coverage Matrix — any dimension missed?
-3. Apply `proactive-skill-capture` — any new patterns to encode?
+3. **Skill enrichment check (OBLIGATOIRE — pas optionnel) :**
+   - Relire chaque skill utilisé cette session
+   - Pour chacun : y a-t-il un nouveau pattern, edge case, workaround, ou "never do this" appris?
+   - Si OUI → mettre à jour le skill AVANT le commit final
+   - Si NON → confirmer explicitement "aucun enrichissement nécessaire" avant de passer à l'étape suivante
+   - Appliquer `proactive-skill-capture` checklist complète
 4. Update MEMORY.md with session learnings
 5. Commit with descriptive message
