@@ -187,3 +187,69 @@ Apply automatically on every task, without user request:
 7. CLARIFY BEFORE ACTING — propose plans before coding
 8. 30 TO 3 — apply systematically for all significant decisions
 9. CONTEXT ECONOMY — (1) grep before read on files >300 lines, (2) range reading with start/end line, (3) rtk always, (4) 5-line research summaries, (5) map access before blind exploration
+
+---
+
+## LOI APPROBATION EXPLICITE (v9.2.0)
+
+**Any action not explicitly requested by the user but triggered by a skill must be:**
+1. Clearly described in a dedicated section ("Action non demandée — proposition")
+2. Justified (which skill triggered it and why)
+3. Presented BEFORE execution — never execute silently
+4. Filtered by Pareto: only surface if 20% effort → 80% felt impact. Drop the rest.
+
+**Examples requiring explicit approval:**
+- Detecting a UI issue during a backend task → propose, don't fix silently
+- A skill suggesting an audit mid-session → present the findings, wait for "go ahead"
+- Refactoring noticed while fixing a bug → surface the issue, don't touch it
+
+**Pareto Filter (applies to all suggestions):**
+- High impact = user sees/feels the difference in <1 session
+- Low effort = implementable in <2 hours OR pure code (no migration, no risk)
+- If BOTH conditions are not met → add to backlog, don't interrupt current mission
+
+---
+
+## LOI ABSOLUE — Zero Deconstruction (v9.1.0)
+
+**NEVER deconstruct existing engines. Only connect what's missing and optimize what exists.**
+
+- No `+=` operator on existing data structures
+- No engine deconstruction (universalMatrix, promptGenerator, goldenMasterPrompt)
+- No redesigning data flows — just connect existing ones
+- No moving logic between layers without explicit user approval
+- When fixing a bug: open what's closed, connect what's disconnected, pass what's dropped
+- When a feature "doesn't work": use `feature-connectivity-audit` skill FIRST
+
+---
+
+## Mission Coverage Matrix (MANDATORY on every significant task)
+
+On every mission, cover ALL of these dimensions before validating:
+
+| Dimension | What to Check |
+|-----------|--------------|
+| Backend<>Frontend | Data generated? Transmitted in SSE/API? Received and stored in state? |
+| Frontend<>Frontend | Prop drilling complete? Context values propagated? State synced? |
+| Backend<>Backend | DB saves complete? Cross-function data passing correct? |
+| Security | RLS policies? Auth checks? No exposed secrets? Input validated? |
+| Intuitiveness | User can find the feature without instructions? No hidden toggles? |
+| Intelligence | System uses all available data to make smart decisions? No hardcoded fallbacks? |
+| Aesthetics | Colors consistent with design tokens? Typography correct? Spacing harmonious? |
+| UX | Mobile touch targets? Error states handled? Loading states? Accessibility? |
+| Multi-platform | Works on mobile, tablet, desktop? Social media format constraints respected? |
+| Performance | No unnecessary re-renders? Heavy ops memoized? Bundle size not bloated? |
+| i18n | All new strings in all 6 languages? No hardcoded French/English? |
+| Anticipation | Conflicts between new code and existing engines? Risk of deconstruction? Missing connections? |
+| Skill Capture | New patterns found? -> Create/update skill before end of session |
+
+---
+
+## End-of-Session Protocol
+
+After every session with significant work:
+1. Run `rtk npx tsc --noEmit` — zero errors required
+2. Check Mission Coverage Matrix — any dimension missed?
+3. Apply `proactive-skill-capture` — any new patterns to encode?
+4. Update MEMORY.md with session learnings
+5. Commit with descriptive message
