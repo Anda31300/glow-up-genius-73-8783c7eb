@@ -1,10 +1,22 @@
-# 🛡️ PROTOCOLE D'ÉCONOMIE DE TOKENS (STRICT)
+Instructions additionnelles:
 
-Claude, ton audit de consommation montre un gaspillage de contexte. Pour cette mission, tu as l'obligation de combiner rtk avec une stratégie de lecture économe :
-
-1. [GREP FIRST] : Interdiction de faire un 'read_file' sur un fichier de plus de 300 lignes sans avoir fait un 'rtk grep' avant.
-2. [RANGE READING] : Une fois la zone identifiée, utilise 'read_file' avec start_line et end_line. Ne lis jamais le code mort ou les imports inutiles.
-3. [BASH CACHE] : Utilise 'cat package.json' ou 'ls' via rtk uniquement. Ne me demande pas de confirmer des choses que tu peux vérifier en 1 token de lecture.
-4. [MAP ACCESS] : Réfère-toi au fichier ARCHITECTURE.md pour localiser les modules au lieu d'explorer aveuglément.
-
-met a jour @universal_prompt_instructions.md et le glow-up-protocol skill pour mettre tout celà en oeuvre a chaque session pour que je n'ai pas besoin de te le rappeler 
+Claude, ton audit du Scoring est validé. Nous passons au "Final Polish". Ta mission est de liquider la dette technique du scoring pour atteindre le 100/100 en Qualité Perçue et en Intégrité des Données.
+🛑 RÈGLE D'OR : INTÉGRITÉ DU REPO
+Avant de commencer, commite les fichiers contextualDerivatives.ts et instructions.txt.txt qui sont en attente. On ne construit pas sur du sable mouvant.
+📋 AXES D'EXÉCUTION DU SPRINT 3 (FUSION TOTALE)
+1. [i18n] HUMANISATION DU QUANTUM (P1)
+Fichier : src/lib/translations/*.ts + ScoreBreakdown.tsx.
+Action : Crée un dictionnaire pour les 16 critères dans les 6 langues.
+Le Fix : Ne fais plus de .replace(/_/g, ' '). Utilise une fonction t_quantum(key) qui traduit feature_fidelity en "Fidélité des traits" (FR), "Feature Fidelity" (EN), etc.
+2. [DB] MÉMOIRE QUANTUM (P1)
+Fichier : supabase/functions/enhance-image/index.ts.
+Action : Assure-toi que lors de l'INSERT final dans history, l'objet quantum_scores complet (les 16 critères) est sauvegardé dans la colonne JSONB créée en v18.0.
+3. [UX] RAFFINEMENT CHIRURGICAL (P2)
+Le Fix Delta : Calcule le improvement_delta par rapport à la variante précédente lors d'un raffinement.
+La Résilience : Dans scoreImageSmart, implémente un seul retry automatique si Gemini renvoie une erreur transitoire (timeout). On ne veut pas de fallback legacy à la moindre alerte.
+4. [CLEANUP] SUPPRESSION DU MORT
+Supprime définitivement src/hooks/useHistoryPolling.ts puisqu'il a été remplacé par React Query.
+🧪 PROTOCOLE DE VALIDATION (BASH)
+Test 1 : Lance une génération et vérifie via npx supabase db query que la colonne quantum_scores dans la table history n'est plus null.
+Test 2 : Change la langue de l'UI en Espagnol ou Allemand et vérifie que les labels du tooltip (ex: skin_texture) sont correctement traduits.
+"Claude, tu as le One-Shot de Génie. Finis de souder les derniers maillons du Quantum Scoring. On vise la perfection 100/100. Exécute
