@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Progress } from "@/components/ui/progress";
 import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPilotBanner";
 import type { EvaluationScores } from "@/types/enhancement";
+import { t_quantum } from "@/lib/translations";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 
 interface VariantScoreData {
@@ -436,7 +437,7 @@ export const VariantCarousel = memo(({
                                           return (
                                             <div key={subKey} className="flex items-center gap-1.5">
                                               <span className="text-[9px] text-muted-foreground w-20 shrink-0 truncate">
-                                                {subKey.replace(/_/g, ' ')}
+                                                {t_quantum(subKey, language)}
                                               </span>
                                               <div className="flex-1 h-1 bg-muted/40 rounded-full overflow-hidden">
                                                 <div
@@ -490,7 +491,7 @@ export const VariantCarousel = memo(({
                                 const v = typeof subVal === 'number' ? subVal : 0;
                                 const barColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
                                 return (
-                                  <div key={subKey} className="flex-1 h-1.5 bg-muted/40 rounded-full overflow-hidden" title={`${subKey.replace(/_/g, ' ')}: ${v.toFixed(1)}`}>
+                                  <div key={subKey} className="flex-1 h-1.5 bg-muted/40 rounded-full overflow-hidden" title={`${t_quantum(subKey, language)}: ${v.toFixed(1)}`}>
                                     <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, (v / 10) * 100)}%` }} />
                                   </div>
                                 );

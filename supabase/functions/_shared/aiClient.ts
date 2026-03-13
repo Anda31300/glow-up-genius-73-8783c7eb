@@ -778,23 +778,29 @@ export async function scoreImageSmart(
   context?: string,
   contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number }
 ): Promise<{ scores: EvaluationScores; isQuantum: boolean }> {
+  const attemptQuantum = () => scoreImageWithQuantumScoring(
+    imageBase64, category, subCategory, derivative, context, contextualWeights
+  );
   try {
-    const scores = await scoreImageWithQuantumScoring(
-      imageBase64,
-      category,
-      subCategory,
-      derivative,
-      context,
-      contextualWeights
-    );
+    const scores = await attemptQuantum();
     return { scores, isQuantum: true };
-  } catch (error) {
-    console.warn('[scoreImageSmart] ⚠️ Quantum scoring failed, using legacy:', error);
+  } catch (firstError) {
+    const err = firstError instanceof Error ? firstError : new Error(String(firstError));
+    const isTransient = err.name === 'AbortError' || err.message.includes('timeout') ||
+      err.message.includes('503') || err.message.includes('429');
+    if (isTransient) {
+      console.warn('[scoreImageSmart] ⚠️ Transient error, retrying once:', err.message);
+      try {
+        const scores = await attemptQuantum();
+        return { scores, isQuantum: true };
+      } catch (retryError) {
+        console.warn('[scoreImageSmart] ⚠️ Retry failed, falling back to legacy:', retryError);
+      }
+    } else {
+      console.warn('[scoreImageSmart] ⚠️ Non-transient error, falling back to legacy:', err.message);
+    }
     const legacy = await scoreImageWithGemini(imageBase64, category, subCategory, context);
-    return {
-      scores: convertLegacyToEvaluationScores(legacy),
-      isQuantum: false
-    };
+    return { scores: convertLegacyToEvaluationScores(legacy), isQuantum: false };
   }
 }
 

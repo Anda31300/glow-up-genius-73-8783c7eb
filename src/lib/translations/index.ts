@@ -27,6 +27,12 @@ const loaders: Partial<Record<Language, () => Promise<{ [k: string]: Translation
   it: () => import('./it'),
 };
 
+/** Translate a quantum sub-score key (e.g. 'feature_fidelity') into the current language label. */
+export function t_quantum(key: string, lang: Language): string {
+  const q = translations[lang]?.scores?.quantum as Record<string, string> | undefined;
+  return q?.[key] ?? key.replace(/_/g, ' ');
+}
+
 /** Load a language's translations lazily. Returns once loaded. */
 export async function loadLanguage(lang: Language): Promise<void> {
   // en and fr are already loaded

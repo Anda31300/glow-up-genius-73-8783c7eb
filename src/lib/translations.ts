@@ -2,5 +2,5 @@
  * V4.7: Re-export from split translations module.
  * This file exists for backwards compatibility with existing imports.
  */
-export { translations, loadLanguage } from './translations/index';
+export { translations, loadLanguage, t_quantum } from './translations/index';
 export type { Language } from './translations/index';

@@ -221,6 +221,7 @@ serve(async (req) => {
     const isRefinement = body.isRefinement || false;
     const refinementGoal = body.refinementGoal || null; // 16 atomic goals: fix_osteological, fix_feature_fidelity, etc.
     const refinementDiagnosis = body.refinementDiagnosis || '';
+    const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
 
     // 🤖 v14.7 AUTO-PILOT v2: Continuation mode parameters
@@ -1991,7 +1992,7 @@ serve(async (req) => {
                 technical_quality: quantumScores.technical.score,
                 aesthetic_appeal: quantumScores.aesthetics.score,
                 theme_relevance: quantumScores.theme.score,
-                improvement_delta: quantumScores.final_score - (body.originalScore ?? 0),
+                improvement_delta: quantumScores.final_score - (isRefinement && previousVariantScore !== null ? previousVariantScore : (body.originalScore ?? 0)),
                 isEstimated: false,
                 quantum: quantumScores,
                 isQuantum,

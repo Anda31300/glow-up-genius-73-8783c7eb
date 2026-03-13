@@ -697,17 +697,30 @@ export async function executeGeneration(
             });
           }
 
-          // A4/A5: Store seeds + coherent prompts in history (non-blocking)
+          // A4/A5/v18: Store seeds + coherent prompts + quantum_scores in history (non-blocking)
           if (ctx.historyId && !ctx.historyId.startsWith('temp-')) {
-            if (Object.keys(collectedSeeds).length > 0 || Object.keys(collectedPrompts).length > 0) {
-              const updatePayload: Record<string, unknown> = {};
-              if (Object.keys(collectedSeeds).length > 0) updatePayload.variant_seeds = collectedSeeds;
-              if (Object.keys(collectedPrompts).length > 0) updatePayload.coherent_prompts = collectedPrompts;
-              // A4: combination_signature for replay
-              const sig = `${ctx.category || ''}_${ctx.renderMode || ''}_${ctx.enhancementMode || ''}_${ctx.bananaModel || ''}_${ctx.detailLevel || ''}`;
-              updatePayload.combination_signature = sig;
+            const updatePayload: Record<string, unknown> = {};
+            if (Object.keys(collectedSeeds).length > 0) updatePayload.variant_seeds = collectedSeeds;
+            if (Object.keys(collectedPrompts).length > 0) updatePayload.coherent_prompts = collectedPrompts;
+            // A4: combination_signature for replay
+            const sig = `${ctx.category || ''}_${ctx.renderMode || ''}_${ctx.enhancementMode || ''}_${ctx.bananaModel || ''}_${ctx.detailLevel || ''}`;
+            updatePayload.combination_signature = sig;
+            // v18: Save full 16-criteria quantum_scores JSONB
+            const quantumVariants = tempImages
+              .map((img, idx) => img.scores?.quantum ? {
+                index: idx,
+                final_score: img.scores.final_score ?? img.scores.score ?? 0,
+                identity: img.scores.quantum.identity,
+                theme: img.scores.quantum.theme,
+                aesthetics: img.scores.quantum.aesthetics,
+                technical: img.scores.quantum.technical,
+                isQuantum: img.scores.isQuantum ?? true,
+              } : null)
+              .filter(Boolean);
+            if (quantumVariants.length > 0) updatePayload.quantum_scores = { variants: quantumVariants };
+            if (Object.keys(updatePayload).length > 1) { // always has combination_signature
               supabase.from('history').update(updatePayload).eq('id', ctx.historyId).then(() => {
-                console.log('[A4/A5] Seeds + coherentPrompts stored in history');
+                console.log('[A4/A5/v18] Seeds + coherentPrompts + quantum_scores stored in history');
               });
             }
           }
@@ -911,6 +924,7 @@ export async function executeRefinement(
             final: afterScores.final_score
           },
           originalScore: ctx.originalScore,
+          previousVariantScore: afterScores.final_score,
           historyId: ctx.historyId,
           language: ctx.language,
           enhancementMode: 'subtle',

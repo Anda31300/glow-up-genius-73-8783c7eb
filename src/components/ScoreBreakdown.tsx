@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { translations } from "@/lib/translations";
+import { translations, t_quantum } from "@/lib/translations";
 import type { EvaluationScores } from "@/types/enhancement";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 
@@ -168,7 +168,7 @@ export const ScoreBreakdown = ({
                       {subs.map(({ k, v }) => (
                         <div key={k} className="flex items-center justify-between px-2 py-1 rounded-md bg-muted/30">
                           <span className="text-[10px] text-muted-foreground truncate">
-                            {(t.quantum as Record<string, string>)?.[k] ?? k.replace(/_/g, ' ')}
+                            {t_quantum(k, language)}
                           </span>
                           <span className="text-[10px] font-semibold text-foreground ml-1 shrink-0">
                             {typeof v === 'number' ? v.toFixed(1) : '—'}
@@ -350,7 +350,7 @@ export const ScoreBreakdown = ({
                     {subs.map(({ k, v }) => (
                       <div key={k} className="flex items-center justify-between px-2 py-1 rounded-md bg-muted/30">
                         <span className="text-[10px] text-muted-foreground truncate">
-                          {(t.quantum as Record<string, string>)?.[k] ?? k.replace(/_/g, ' ')}
+                          {t_quantum(k, language)}
                         </span>
                         <span className="text-[10px] font-semibold text-foreground ml-1 shrink-0">
                           {typeof v === 'number' ? v.toFixed(1) : '—'}
