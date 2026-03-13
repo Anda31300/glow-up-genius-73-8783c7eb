@@ -78,7 +78,7 @@ export interface EnhancementContextValue {
 
   // --- Quantum scoring ---
   bestVariantIndex: number | null;
-  refinedVariants: Set<number>;
+  refinedVariants: Record<number, number>;
   isRefining: boolean;
   lastRefinementResult: { goal: RefinementGoal; diagnosis: string; success: boolean } | null;
   initialQuantumScores: EvaluationScores | null;

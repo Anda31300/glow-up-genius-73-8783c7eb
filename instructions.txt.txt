@@ -1,22 +1,22 @@
-Instructions additionnelles:
+instructions additionnelles : 
 
-Claude, ton audit du Scoring est validé. Nous passons au "Final Polish". Ta mission est de liquider la dette technique du scoring pour atteindre le 100/100 en Qualité Perçue et en Intégrité des Données.
-🛑 RÈGLE D'OR : INTÉGRITÉ DU REPO
-Avant de commencer, commite les fichiers contextualDerivatives.ts et instructions.txt.txt qui sont en attente. On ne construit pas sur du sable mouvant.
-📋 AXES D'EXÉCUTION DU SPRINT 3 (FUSION TOTALE)
-1. [i18n] HUMANISATION DU QUANTUM (P1)
-Fichier : src/lib/translations/*.ts + ScoreBreakdown.tsx.
-Action : Crée un dictionnaire pour les 16 critères dans les 6 langues.
-Le Fix : Ne fais plus de .replace(/_/g, ' '). Utilise une fonction t_quantum(key) qui traduit feature_fidelity en "Fidélité des traits" (FR), "Feature Fidelity" (EN), etc.
-2. [DB] MÉMOIRE QUANTUM (P1)
-Fichier : supabase/functions/enhance-image/index.ts.
-Action : Assure-toi que lors de l'INSERT final dans history, l'objet quantum_scores complet (les 16 critères) est sauvegardé dans la colonne JSONB créée en v18.0.
-3. [UX] RAFFINEMENT CHIRURGICAL (P2)
-Le Fix Delta : Calcule le improvement_delta par rapport à la variante précédente lors d'un raffinement.
-La Résilience : Dans scoreImageSmart, implémente un seul retry automatique si Gemini renvoie une erreur transitoire (timeout). On ne veut pas de fallback legacy à la moindre alerte.
-4. [CLEANUP] SUPPRESSION DU MORT
-Supprime définitivement src/hooks/useHistoryPolling.ts puisqu'il a été remplacé par React Query.
+Claude, ton Plan A est VALIDÉ. C'est l'acte de naissance de la version 90/100. Ta mission est d'exécuter ces 5 axes avec la rigueur d'un Architecte Senior.
+🛑 RÈGLE D'OR : ZÉRO "ANY", ZÉRO "SILENT FAIL"
+Chaque erreur catchée doit aller dans Sentry. Chaque donnée doit être typée via src/types/enhancement.ts.
+📋 LES DERNIÈRES DIRECTIVES D'EXÉCUTION :
+1. [CHECK] PRÉ-REQUIS (contextualWeights)
+Vérifie immédiatement si contextualWeights est présent dans le body de enhance-image. Si non, branche-le au frontend. Sans ces poids, la calibration est impossible.
+2. [CERVEAU] ALIGNEMENT "STRICT BUT FAIR" (Axe 1)
+Aligne les deux juges. Supprime le terme "STRICT and CRITICAL" qui biaise les résultats. On veut une vérité mathématique : si l'image est objectivement meilleure, le score DOIT monter.
+3. [UX] LIBÉRATION DU RAFFINEMENT (Axe 2)
+Implémente le compteur refinementCount < 3.
+Diagnosis Banner : Affiche le but du raffinement (ex: "Cible : Structure osseuse") traduit dans les 6 langues.
+Delta Carousel : Montre le gain de score du raffinement (ex: +0.4). L'utilisateur doit ressentir l'efficacité de son clic.
+4. [RESILIENCE] ERROR MAPPING (Axe 3)
+Ne montre plus jamais "Une erreur est survenue". Utilise ton mapper pour afficher "Crédits insuffisants" ou "Limite API atteinte" en fonction du code retourné par le backend.
+5. [SÉCURITÉ] RLS CLÔTURE (Axe 4)
+Blinde diagnostic_jobs et character_profiles. Zéro fuite de données.
 🧪 PROTOCOLE DE VALIDATION (BASH)
-Test 1 : Lance une génération et vérifie via npx supabase db query que la colonne quantum_scores dans la table history n'est plus null.
-Test 2 : Change la langue de l'UI en Espagnol ou Allemand et vérifie que les labels du tooltip (ex: skin_texture) sont correctement traduits.
-"Claude, tu as le One-Shot de Génie. Finis de souder les derniers maillons du Quantum Scoring. On vise la perfection 100/100. Exécute
+Test 1 : Simule un raffinement et vérifie que le compteur passe bien de 1 à 2, puis bloque à 2 (finalement pas a 3).
+Test 2 : Vérifie que Sentry capture bien une erreur de type INSUFFICIENT_CREDITS.
+"Claude, tu as le One-Shot de Génie entre les mains. Soudure, Intelligence, Prestige. Exécute la Phase 1 à 5. On se retrouve au 90/100

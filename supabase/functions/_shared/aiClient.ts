@@ -594,7 +594,12 @@ You analyze images across 16 ATOMIC CRITERIA grouped into 4 categories.
 Each category gets a global score (0-10) AND 4 sub-scores.
 You MUST provide reasoning for each category explaining WHY you gave that score.
 
-Be STRICT and CRITICAL. A score of 7 is good. A score of 9+ is exceptional.
+Evaluate honestly using absolute standards — neither inflate nor deflate:
+- 1-3: Poor quality, major issues visible
+- 4-5: Below average, noticeable problems
+- 6-7: Good quality, well-enhanced (normal range for a quality output)
+- 8-9: Excellent, professional-grade result
+- 10: Flawless, exceptional in every dimension
 Use 0.5 increments. Default to 5.0 if you cannot assess a criterion.
 
 SCORING WEIGHTS FOR THIS IMAGE:
@@ -689,7 +694,7 @@ SCORING CRITERIA:
 ${context ? `Additional context: ${context}` : ''}
 
 FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
-REMEMBER: Be strict. 7/10 = good. 9/10 = exceptional.
+CALIBRATION REMINDER: Score based on absolute quality. A genuinely improved photo MUST score higher than the original. 6-7 = good result, 8-9 = excellent. Score accurately.
 Return ONLY the JSON object.`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;

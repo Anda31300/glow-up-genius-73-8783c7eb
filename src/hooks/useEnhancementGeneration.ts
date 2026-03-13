@@ -16,6 +16,7 @@ import {
   imageSourceToBase64,
 } from "@/lib/enhancementUtils";
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
+import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import type {
   EvaluationScores,
   RefinementGoal,
@@ -814,7 +815,7 @@ export interface RefinementContext {
   language: string;
   enhancedImages: SSEVariantData[];
   variantScores: Map<number, VariantScoreData>;
-  refinedVariants: Set<number>;
+  refinedVariants: Record<number, number>;
   initialQuantumScores: EvaluationScores | null;
   originalTheme?: number;
   originalTechnical?: number;
@@ -830,10 +831,11 @@ export interface RefinementContext {
   historyId: string;
   bananaModel: 'banana' | 'banana-pro';
 
+  t: (key: string) => string;
   setIsRefining: (v: boolean) => void;
   setLastRefinementResult: (r: { goal: RefinementGoal; diagnosis: string; success: boolean } | null) => void;
   setEnhancedImages: React.Dispatch<React.SetStateAction<SSEVariantData[]>>;
-  setRefinedVariants: React.Dispatch<React.SetStateAction<Set<number>>>;
+  setRefinedVariants: React.Dispatch<React.SetStateAction<Record<number, number>>>;
 }
 
 /**
@@ -844,8 +846,8 @@ export async function executeRefinement(
   ctx: RefinementContext,
   variantIndex: number
 ): Promise<void> {
-  if (ctx.refinedVariants.has(variantIndex)) {
-    toast.info(ctx.language === 'fr' ? 'Cette variante a déjà été affinée une fois.' : 'This variant has already been refined once.');
+  if ((ctx.refinedVariants[variantIndex] ?? 0) >= 2) {
+    toast.info(ctx.language === 'fr' ? 'Limite atteinte (2 max).' : 'Refinement limit reached (2 max).');
     return;
   }
 
@@ -947,7 +949,17 @@ export async function executeRefinement(
       }
     );
 
-    if (!response.ok) throw new Error(`Refinement request failed: ${response.status}`);
+    if (!response.ok) {
+      let errorCode: string | null = null;
+      try {
+        const errBody = await response.clone().json() as Record<string, unknown>;
+        errorCode = extractErrorCode(errBody);
+      } catch { /* parse failure, use HTTP status */ }
+      if (!errorCode) errorCode = extractErrorCode({ status: response.status });
+      const errKey = mapErrorToKey(errorCode);
+      const userMsg = ctx.t(errKey);
+      throw Object.assign(new Error(`Refinement failed: ${response.status}`), { errorCode, userMsg });
+    }
 
     const reader = response.body?.getReader();
     if (!reader) throw new Error('No response body');
@@ -973,9 +985,9 @@ export async function executeRefinement(
         ...refinedVariant!,
         isRefinement: true,
         refinedFrom: variantIndex,
-        refinementGoal: refinementResult.goal
-      } as SSEVariantData]);
-      ctx.setRefinedVariants(prev => new Set(prev).add(variantIndex));
+        refinementGoal: refinementResult.goal,
+      }]);
+      ctx.setRefinedVariants(prev => ({ ...prev, [variantIndex]: (prev[variantIndex] ?? 0) + 1 }));
       ctx.setLastRefinementResult({ ...refinementResult, success: true });
       toast.success(ctx.language === 'fr'
         ? `Affinage terminé (${refinementResult.goal}). Nouvelle variante ajoutée.`
@@ -986,8 +998,16 @@ export async function executeRefinement(
   } catch (error) {
     console.error('[handleRefine] Error:', error);
 
-    // Phase 7: Silent auto-report to Nexus Oracle
+    // Sentry capture — ZERO silent fail
     const refErr = error instanceof Error ? error : new Error(String(error));
+    import('@sentry/react').then(Sentry => {
+      Sentry.captureException(refErr, {
+        tags: { source: 'executeRefinement' },
+        extra: { category: ctx.category, subCategory: ctx.subCategory, language: ctx.language },
+      });
+    }).catch(() => { /* Sentry unavailable */ });
+
+    // Phase 7: Silent auto-report to Nexus Oracle
     autoReportError({
       source: 'executeRefinement',
       errorMessage: refErr.message,
@@ -995,7 +1015,10 @@ export async function executeRefinement(
       context: { category: ctx.category, subCategory: ctx.subCategory },
     }).catch(() => { /* non-blocking */ });
 
-    toast.error(ctx.language === 'fr' ? "Erreur lors de l'affinage. Veuillez réessayer." : 'Error during refinement. Please try again.');
+    // Use error mapper for user-facing message
+    const mappedErr = error as { userMsg?: string };
+    const userFacingMsg = mappedErr.userMsg ?? ctx.t('common.error');
+    toast.error(userFacingMsg);
     ctx.setLastRefinementResult({ ...refinementResult, success: false });
   } finally {
     ctx.setIsRefining(false);

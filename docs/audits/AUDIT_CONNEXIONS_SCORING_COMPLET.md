@@ -3,7 +3,7 @@
 
 **Auditeur:** Claude Sonnet 4.6 (2 agents d'exploration parallèles indépendants)
 **Date initiale:** 2026-03-10
-**Mise à jour:** 2026-03-11 (post Vagues 1 / 2 / 3 — v18.0)
+**Mise à jour:** 2026-03-13 (post Sprints 1/2/3 — v18.3 Final Polish)
 **Périmètre:** Scoring complet · Backend↔Backend · Frontend↔Frontend · Frontend↔Backend · SSE Events · Sécurité RLS · Base de Données · Error Handling · i18n · Contextualisation du scoring · UX du scoring · Outil de Goal (refinement) · Connexions manquantes/cassées
 **Méthodologie:** Exploration statique exhaustive multi-agents + cross-reference inter-couches + détection déconnexions systémiques + scoring de maturité par sous-critère
 **Audit précédent de référence:** AUDIT_ULTRADEEP_REMAINING_AXES.md (axes H=60, I=68, J=40)
@@ -38,6 +38,46 @@
 | U — UX du scoring | 31 | **48** | +17 | ScoreBreakdown expandable + QuantumScoringBadge — MAIS variantes toujours invisibles |
 | G — Outil de Goal | 43 | **65** | +22 | variantScoreData.quantum maintenant typé et peuplé via SSE |
 | **GLOBAL** | **54** | **72** | **+18** | Progression nette, mais frontend quantum bloqué |
+
+---
+
+### ⚡ MISE À JOUR v18.3 — 2026-03-13 (Post Sprints 1/2/3 — Final Polish)
+
+| Sprint | Items | Commits |
+|--------|-------|---------|
+| Sprint 1 "Quantum Visible" | DetailsTab inline QuantumPanel toujours visible · VariantCarousel quantum delta evolution original→variantes · ScoreBreakdown animated ring + section ouverte par défaut | 30b6865, f43f944, 563a47b |
+| Sprint 2 "Quantum Connected" | ScoreBreakdown `useState(true)` · calculateRefinementGoal cible toujours le plus faible sub-score absolu · VariantCarousel panel 16 critères persistent (hors TooltipContent) | quantum v18.3 |
+| Sprint 3 "Final Polish" | `t_quantum(key,lang)` 6 langues · quantum_scores JSONB écrit en DB · 1 retry transient dans scoreImageSmart · improvement_delta corrigé (previousVariantScore) · useHistoryPolling.ts supprimé | Sprint3 |
+
+### 🆕 Scores actualisés (post v18.3)
+
+| Axe | v18.0 | **v18.3** | Delta | Motif |
+|-----|-------|-----------|-------|-------|
+| S — Scoring Quantum | 77 | **95** | +18 | Panel persistent VariantCarousel, ScoreBreakdown open, DB écrite, retry, delta corrigé |
+| H — Backend↔Backend | 76 | **78** | +2 | scoreImageSmart retry améliore résilience |
+| I — Frontend↔Backend | 73 | **74** | +1 | Stable |
+| J — Frontend↔Frontend | 66 | **76** | +10 | useHistoryPolling supprimé, VariantCarousel lit quantum, t_quantum bridges translations |
+| E — SSE Events | 82 | **87** | +5 | improvement_delta corrigé (previousVariantScore) |
+| R — Sécurité RLS | 85 | **85** | 0 | Stable |
+| D — Base de Données | 82 | **90** | +8 | quantum_scores JSONB effectivement écrit par variante (Sprint 3 AXE 2) |
+| X — Error Handling | 68 | **71** | +3 | retry transient réduit les fallbacks silencieux |
+| L — i18n | 83 | **91** | +8 | t_quantum : 16 critères × 6 langues sans fallback snake_case |
+| C — Contextualisation | 55 | **55** | 0 | contextualWeights toujours non passés au quantum scorer — bloqueur restant |
+| U — UX du scoring | 48 | **84** | +36 | Panel persistent, ScoreBreakdown open, labels traduits, delta visible |
+| G — Outil de Goal | 65 | **88** | +23 | Cible le sub-score le plus faible, delta corrigé, diagnosis calculé |
+| **GLOBAL** | **72** | **81** | **+9** | Quantum scoring désormais fully visible et connecté |
+
+### 🎯 Bloqueurs restants pour 100/100
+
+| Axe | Bloqueur | Effort | Impact |
+|-----|---------|--------|--------|
+| C (55) | contextualWeights non passés au quantum scorer (biais calibration) | Moyen | +15 pts C |
+| X (71) | telegram-handler catches silencieux (3 occurrences) | Faible | +10 pts X |
+| I (74) | Strings crédit hardcodées, erreurs backend non traduites | Faible | +5 pts I |
+| H (78) | Dead exports universalMatrix, verbose logs production | Faible | +5 pts H |
+| G/S | refinedVariants lock (1 seul refinement autorisé) | Moyen | +5 pts G/S |
+| G/S | beforeScores accuracy quand initialQuantumScores=null | Faible | +3 pts G |
+| U | Afficher refinementGoal.diagnosis dans UI | Faible | +5 pts U |
 
 ---
 

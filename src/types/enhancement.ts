@@ -260,6 +260,10 @@ export interface SSEVariantData {
   characterLockActive?: boolean;
   seed?: number;
   coherentPromptPreview?: string;
+  // v18 Refinement tracking (client-side)
+  isRefinement?: boolean;
+  refinedFrom?: number;
+  refinementGoal?: string;
 }
 
 export interface VariantScoreData {
@@ -282,6 +286,7 @@ export interface VariantScoreData {
   contextualWeights?: Record<string, number>;
   quantum?: EvaluationScores;
   isQuantum?: boolean;
+  improvement_delta?: number;
   ok?: boolean;
   message?: string;
   status?: number;

@@ -16,7 +16,7 @@ export const OverviewTab = memo(() => {
     enhancing, analyzing, scoresReady, canContinue, newVariantsHighlight,
     currentStrategies, currentIterationFocus, enhancementMode,
     currentTheme, currentTechnical, currentAesthetic, currentPreservation,
-    refinedVariants, isRefining,
+    refinedVariants, isRefining, lastRefinementResult,
     generateEnhancements, validateImage, selectImage, handleRefine,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
     initialQuantumScores,
@@ -66,6 +66,7 @@ export const OverviewTab = memo(() => {
             onRefine={handleRefine}
             refinedVariants={refinedVariants}
             isRefining={isRefining}
+            lastRefinementResult={lastRefinementResult}
             historyId={historyId}
             sseRequestBody={sseRequestBody}
             bestVariantIndex={bestVariantIndex}

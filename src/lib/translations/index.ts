@@ -33,6 +33,12 @@ export function t_quantum(key: string, lang: Language): string {
   return q?.[key] ?? key.replace(/_/g, ' ');
 }
 
+/** Translate a RefinementGoal key (e.g. 'fix_osteological') into the current language label. */
+export function t_refinementGoal(goal: string, lang: Language): string {
+  const goals = (translations[lang]?.variant as Record<string, unknown>)?.goals as Record<string, string> | undefined;
+  return goals?.[goal] ?? goal.replace(/_/g, ' ');
+}
+
 /** Load a language's translations lazily. Returns once loaded. */
 export async function loadLanguage(lang: Language): Promise<void> {
   // en and fr are already loaded

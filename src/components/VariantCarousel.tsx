@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Progress } from "@/components/ui/progress";
 import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPilotBanner";
 import type { EvaluationScores } from "@/types/enhancement";
-import { t_quantum } from "@/lib/translations";
+import { t_quantum, t_refinementGoal } from "@/lib/translations";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 
 interface VariantScoreData {
@@ -60,8 +60,9 @@ interface VariantCarouselProps {
   originalImageUrl?: string; // v8.0.14: For Before/After comparison
   // 🔬 v12.9.4: Atomic Refinement support
   onRefine?: (index: number) => void;
-  refinedVariants?: Set<number>;
+  refinedVariants?: Record<number, number>;
   isRefining?: boolean;
+  lastRefinementResult?: { goal: string; diagnosis: string; success: boolean } | null;
   // Phase 7: Nexus Oracle — Feedback & Suggestions
   historyId?: string;
   sseRequestBody?: Record<string, unknown>;
@@ -91,8 +92,9 @@ export const VariantCarousel = memo(({
   originalImageUrl,
   // 🔬 v12.9.4: Atomic Refinement
   onRefine,
-  refinedVariants = new Set(),
+  refinedVariants = {},
   isRefining = false,
+  lastRefinementResult,
   // Phase 7: Nexus Oracle
   historyId,
   sseRequestBody,
@@ -146,6 +148,16 @@ export const VariantCarousel = memo(({
           loading={isGeneratingRemaining}
           language={language}
         />
+      )}
+
+      {/* 🔬 v18 Diagnosis banner — shown while refinement is processing */}
+      {isRefining && lastRefinementResult && (
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-sm">
+          <span className="text-primary animate-pulse">⚙️</span>
+          <span className="text-foreground font-medium">
+            {t('variant.refinementBanner').replace('{goal}', t_refinementGoal(lastRefinementResult.goal, language as import('@/lib/translations').Language))}
+          </span>
+        </div>
       )}
 
     <Carousel
@@ -236,6 +248,15 @@ export const VariantCarousel = memo(({
                     <div className="absolute top-12 right-2 bg-success/90 backdrop-blur-sm px-2 py-1 rounded-full">
                       <span className="text-white text-xs font-bold">
                         +{improvement.toFixed(1)}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* 🔬 v18 Refinement delta badge */}
+                  {variant.isRefinement && (variant.scores?.improvement_delta ?? 0) > 0 && (
+                    <div className="absolute top-12 left-2 bg-emerald-500/90 backdrop-blur-sm px-2 py-1 rounded-full z-10 border border-emerald-400/50">
+                      <span className="text-white text-xs font-bold">
+                        +{(variant.scores!.improvement_delta!).toFixed(1)}
                       </span>
                     </div>
                   )}
@@ -553,19 +574,21 @@ export const VariantCarousel = memo(({
                         <TooltipTrigger asChild>
                           <Button
                             onClick={() => onRefine(idx)}
-                            variant={refinedVariants.has(idx) ? "secondary" : "outline"}
+                            variant={(refinedVariants[idx] ?? 0) >= 2 ? "secondary" : "outline"}
                             size="icon"
-                            disabled={isAnalyzing || isRefining || refinedVariants.has(idx)}
-                            className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${refinedVariants.has(idx) ? "opacity-50" : ""}`}
+                            disabled={isAnalyzing || isRefining || (refinedVariants[idx] ?? 0) >= 2}
+                            className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${(refinedVariants[idx] ?? 0) >= 2 ? "opacity-50" : ""}`}
                             aria-label={t('variant.refineVariant').replace('{index}', String(idx + 1))}
                           >
                             <Wand2 className="w-4 h-4" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">
-                          {refinedVariants.has(idx)
+                          {(refinedVariants[idx] ?? 0) >= 2
                             ? t('variant.alreadyRefined')
-                            : t('variant.refineThis')
+                            : (refinedVariants[idx] === 1
+                              ? `${t('variant.refineThis')} (1/2)`
+                              : t('variant.refineThis'))
                           }
                         </TooltipContent>
                       </Tooltip>

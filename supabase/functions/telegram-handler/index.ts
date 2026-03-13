@@ -374,6 +374,7 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
       console.log(`[telegram-handler] Triage VALIDATED feedback ${feedbackId}: ${triageResult.reason}`);
     } catch (triageErr) {
       // Fail-open: triage error → let feedback through
+      captureException(triageErr, { context: 'triage-fail-open' });
       console.warn('[telegram-handler] Triage error (non-blocking, auto-approved):', triageErr);
     }
   }
@@ -531,6 +532,7 @@ ${optC?.description || '—'}
         });
       }
     } catch (oracleErr) {
+      captureException(oracleErr, { context: 'oracle-call-failed' });
       console.warn('[telegram-handler] Oracle call failed (non-blocking):', oracleErr);
     }
   }

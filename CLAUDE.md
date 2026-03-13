@@ -1,6 +1,6 @@
 # Glow Up Genius — Project Instructions
 
-## AUTO-PROTOCOL (EVERY SESSION, NO EXCEPTION)
+## AUTO-PROTOCOL — START OF SESSION (EVERY SESSION, NO EXCEPTION)
 
 At the start of EVERY session and EVERY task on this project, automatically apply the
 glow-up-protocol skill. No user request needed. This means:
@@ -12,6 +12,37 @@ glow-up-protocol skill. No user request needed. This means:
 5. Update architecture doc after every commit
 
 **The full protocol is in `.claude/skills/glow-up-protocol/SKILL.md`**
+
+## AUTO-PROTOCOL — END OF SESSION (EVERY SESSION, NO EXCEPTION)
+
+Before the final commit of any session with significant work, ALWAYS run this checklist.
+No user request needed. This is non-negotiable, including micro-sessions:
+
+### STEP 1 — TypeScript
+```bash
+node_modules/.bin/tsc --noEmit   # fallback if rtk npx tsc fails
+```
+Zero errors required.
+
+### STEP 2 — Mission Coverage Matrix self-check
+Ask: did this session touch all relevant dimensions?
+(Backend↔Frontend, DB, Security, i18n, UX, Performance, Skill Capture, Anticipation...)
+If a NEW dimension was discovered → add it to the matrix in glow-up-protocol/SKILL.md immediately.
+
+### STEP 3 — Skill utility review (answer these 3 questions explicitly in output)
+- Which 1-3 skills had measurable impact this session? How exactly?
+- Any skill activated without adding value? (flag for description update)
+- Any skill that slowed/misled? → fix it now
+
+### STEP 4 — Autonomous skill enrichment + creation
+WITHOUT WAITING FOR USER REQUEST:
+- Re-read each skill used this session → new pattern, edge case, "never do this"? → UPDATE the skill
+- Did this session produce a domain/pattern not covered by ANY existing skill? → CREATE a new skill (Pareto filter: will recur ≥3 sessions AND saves >30 min)
+- Confirm explicitly: "enrichissement OK / nouveau skill créé / aucun changement nécessaire"
+
+### STEP 5 — Update MEMORY.md with session learnings
+
+### STEP 6 — Commit
 
 ## RTK — MANDATORY ON ALL BASH COMMANDS
 

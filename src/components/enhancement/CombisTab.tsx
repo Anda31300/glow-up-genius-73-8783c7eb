@@ -14,7 +14,7 @@ export const CombisTab = memo(() => {
     t, iterationCount, enhancing, enhancedImages,
     variantScores, currentScore, generationMessage, generationProgress,
     newVariantsHighlight, currentStrategies, originalImageUrl, analyzing,
-    selectImage, handleRefine, refinedVariants, isRefining,
+    selectImage, handleRefine, refinedVariants, isRefining, lastRefinementResult,
     MAX_ITERATIONS, selectedImage, originalScore, enhancementMode,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
     autoPilotSavings, handleGenerateRemaining, isGeneratingRemaining,
@@ -87,6 +87,7 @@ export const CombisTab = memo(() => {
               onRefine={handleRefine}
               refinedVariants={refinedVariants}
               isRefining={isRefining}
+              lastRefinementResult={lastRefinementResult}
               historyId={historyId}
               sseRequestBody={sseRequestBody}
               bestVariantIndex={bestVariantIndex}

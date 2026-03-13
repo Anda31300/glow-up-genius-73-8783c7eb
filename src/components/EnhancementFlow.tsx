@@ -148,7 +148,7 @@ export const EnhancementFlow = ({
   } = useEnhancementModeHook(initialEnhancementMode);
 
   // === State: Quantum scoring ===
-  const [refinedVariants, setRefinedVariants] = useState<Set<number>>(new Set());
+  const [refinedVariants, setRefinedVariants] = useState<Record<number, number>>({});
   const [isRefining, setIsRefining] = useState(false);
   // 🏆 v14.2: Expert's Choice — best variant from backend ranking
   const [bestVariantIndex, setBestVariantIndex] = useState<number | null>(null);
@@ -258,7 +258,7 @@ export const EnhancementFlow = ({
       initialQuantumScores, originalTheme, originalTechnical, originalAesthetic,
       originalPreservation, originalScore, originalImageUrl, category, subCategory,
       derivatives, currentAdvice, currentExplanation, historyId, bananaModel,
-      setIsRefining, setLastRefinementResult, setEnhancedImages, setRefinedVariants,
+      t, setIsRefining, setLastRefinementResult, setEnhancedImages, setRefinedVariants,
     }, variantIndex);
   };
 

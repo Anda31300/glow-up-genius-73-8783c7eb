@@ -1,22 +1,34 @@
-Claude, ton audit est validé. Tes modifications sauvages sur VariantCarousel et DetailsTab sont acceptées car elles sont techniquement justes, mais tu dois maintenant finir le travail avec la rigueur du "Nexus Oracle".
-🛑 RÈGLE D'OR : ALIGNEMENT DES JUGES
-Le but est d'éliminer le biais de scoring qui donne l'impression que les photos régressent.
-📋 AXES D'EXÉCUTION DU SPRINT 1 (FINITION)
-1. [BACKEND] CALIBRATION DU JUGE (BUG-V18-01)
-Fichier : supabase/functions/_shared/aiClient.ts → scoreImageWithQuantumScoring.
-Action : Modifie la signature pour accepter contextualWeights.
-Prompt Juge : Injecte les poids dans le prompt de Gemini : "Priority: Identity is 40% of the grade. Do NOT penalize background blur if context is Portrait."
-Livrable : Un score final mathématiquement cohérent avec l'analyse initiale.
-2. [BACKEND] FIX DELTA RÉEL (BUG-V18-02)
-Fichier : supabase/functions/enhance-image/index.ts.
-Le Fix : Remplace le improvement_delta: 0 (ligne 1991) par le vrai calcul : quantumScores.final_score - originalScore.
-But : Arrêter de déclencher le RegressionDialog pour rien.
-3. [FRONTEND] UI QUANTUM MASTERCLASS (P0.1 / P0.2)
-Action : Termine l'intégration dans VariantCarousel.tsx. Le tooltip doit afficher les 16 mini-progress bars colorées (Vert/Ambre/Rouge).
-Badge de Confiance : Affiche le <QuantumScoringBadge isQuantum={true} /> sur CHAQUE variante pour prouver le traitement expert.
-4. [UX] DÉTAILS DE L'EXPERT (DetailsTab)
-Action : Dans DetailsTab.tsx, assure-toi que lorsqu'on sélectionne une variante, le ScoreBreakdown affiche les 16 critères de la variante ET de l'original côte à côte.
-🧪 PROTOCOLE DE VALIDATION (BASH)
-Test 1 : Simule une génération. Si le score final du variant est inférieur à l'original alors que l'image est plus nette, le biais n'est pas corrigé.
-Test 2 : Vérifie que le improvement_delta dans le log n'est plus 0.
-"Claude, tu as le One-Shot de Génie entre les mains. Ne crée plus de dette, soude les types, aligne les juges, et rends le Quantum visible. Exécute la fin du Sprint 1
+Scores actuels — post v18.3 Final Polish
+
+  ┌───────────────────────┬───────┬───────┬───────┐
+  │          Axe          │ v18.0 │ v18.3 │ Delta │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ S — Scoring Quantum   │ 77    │ 95    │ +18   │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ U — UX du scoring     │ 48    │ 84    │ +36   │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ G — Outil de Goal     │ 65    │ 88    │ +23   │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ L — i18n              │ 83    │ 91    │ +8    │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ D — Base de Données   │ 82    │ 90    │ +8    │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ E — SSE Events        │ 82    │ 87    │ +5    │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ J —                   │ 66    │ 76    │ +10   │
+  │ Frontend↔Frontend     │       │       │       │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ X — Error Handling    │ 68    │ 71    │ +3    │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ H — Backend↔Backend   │ 76    │ 78    │ +2    │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ I — Frontend↔Backend  │ 73    │ 74    │ +1    │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ R — Sécurité RLS      │ 85    │ 85    │ 0     │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ C — Contextualisation │ 55    │ 55    │ 0     │
+  ├───────────────────────┼───────┼───────┼───────┤
+  │ GLOBAL                │ 72    │ 81    │ +9    │
+  └───────────────────────┴───────┴───────┴───────┘
+
+détailles donc de facon tres détaillé, tout ce qu'il reste à faire pour atteindre une moyenne globale de 90/100, maintenant que tu es calé avec les skills, tu vas pouvoir faire ca en one shot, j'attends tes suggestions/questions avant qu'on en vienne au 30 to 3

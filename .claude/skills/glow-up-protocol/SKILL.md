@@ -243,6 +243,21 @@ On every mission, cover ALL of these dimensions before validating:
 | Anticipation | Conflicts between new code and existing engines? Risk of deconstruction? Missing connections? |
 | Skill Capture | New patterns found? -> Create/update skill before end of session |
 
+**MATRIX IS A LIVING DOCUMENT — AUTO-FEED RULE:**
+When a mission or deep research reveals a dimension not listed above → add it immediately to this matrix without waiting for user request. Two research types are particularly fertile for discovering new dimensions:
+- **Expert/technical research** (official docs, engineering blogs, RFC/specs): surfaces architecture, platform constraints, accessibility standards
+- **Competitive research** (see below): surfaces UX patterns, business metrics, onboarding flows, dimensions where we might be behind
+
+Pareto filter applies: only add if it will recur AND saves significant coverage in ≥3 future missions.
+
+**COMPETITIVE RESEARCH RULE:**
+When relevant to a mission — especially before a new wave or when evaluating UX quality:
+- Identify the 3-5 most similar products (photo AI, portrait enhancement, social media beauty tools)
+- Target only dimensions where we might be behind: onboarding, score explanation UX, mobile touch, error recovery, history management
+- Use App Store reviews + ProductHunt teardowns + engineering blogs — not generic blog posts
+- Summarize in ≤5 lines before applying. Automatically feed new dimensions into this matrix.
+- We likely lead on result quality — benchmark on UX and product experience, not output.
+
 ---
 
 ## End-of-Session Protocol
@@ -250,11 +265,15 @@ On every mission, cover ALL of these dimensions before validating:
 After every session with significant work — **MANDATORY, including micro-sessions**:
 1. Run `rtk npx tsc --noEmit` — zero errors required
 2. Check Mission Coverage Matrix — any dimension missed?
-3. **Skill enrichment + creation check (OBLIGATOIRE — pas optionnel) :**
+3. **Skill utility review (MANDATORY — answer these 3 questions explicitly):**
+   - Which 1-3 skills had measurable impact this session? How exactly (saved time, prevented error, guided decision)?
+   - Were any skills activated without adding value? (flag for description refinement)
+   - Did any skill slow down or mislead? → fix it immediately
+4. **Skill enrichment + creation check (OBLIGATOIRE — pas optionnel) :**
    - Relire chaque skill utilisé cette session
    - Pour chacun : y a-t-il un nouveau pattern, edge case, workaround, ou "never do this" appris? → mettre à jour AVANT le commit final
    - Y a-t-il un nouveau domaine/méthodologie/pattern émergé cette session qui n'est couvert par AUCUN skill existant? → créer un nouveau skill si filtre Pareto validé
    - Dans les deux cas : appliquer `proactive-skill-capture` checklist complète
    - Confirmer explicitement "enrichissement OK / nouveau skill créé / aucun changement nécessaire" avant de passer à l'étape suivante
-4. Update MEMORY.md with session learnings
-5. Commit with descriptive message
+5. Update MEMORY.md with session learnings
+6. Commit with descriptive message
