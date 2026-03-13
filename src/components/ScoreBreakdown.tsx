@@ -73,7 +73,7 @@ export const ScoreBreakdown = ({
 }: ScoreBreakdownProps) => {
   const { language } = useLanguage();
   const t = translations[language].scores;
-  const [quantumOpen, setQuantumOpen] = useState(false);
+  const [quantumOpen, setQuantumOpen] = useState(true);
 
   // Convert contextual weights from 0-1 to 0-100, or use defaults
   const weights = contextWeights ? {

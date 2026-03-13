@@ -468,6 +468,49 @@ export const VariantCarousel = memo(({
                   )}
                 </div>
 
+                {/* 🔬 v18.2: Quantum 16-criteria — persistent compact panel (moved out of Tooltip prison) */}
+                {variantData?.quantum && (
+                  <div className="px-3 py-2 border-t border-border/50">
+                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                      ✦ Quantum 16
+                    </p>
+                    <div className="space-y-1">
+                      {([
+                        { label: 'Id', cat: variantData.quantum.identity,   orig: initialQuantumScores?.identity },
+                        { label: 'Th', cat: variantData.quantum.theme,      orig: initialQuantumScores?.theme },
+                        { label: 'Ae', cat: variantData.quantum.aesthetics, orig: initialQuantumScores?.aesthetics },
+                        { label: 'Tc', cat: variantData.quantum.technical,  orig: initialQuantumScores?.technical },
+                      ] as Array<{ label: string; cat: { score: number; subScores: Record<string, number> }; orig?: { score: number; subScores: Record<string, number> } }>).map(({ label, cat, orig }) => {
+                        const catDelta = orig ? cat.score - orig.score : null;
+                        return (
+                          <div key={label} className="flex items-center gap-1.5">
+                            <span className="text-[9px] font-bold text-muted-foreground w-5 shrink-0">{label}</span>
+                            <div className="flex gap-0.5 flex-1">
+                              {Object.entries(cat.subScores).map(([subKey, subVal]) => {
+                                const v = typeof subVal === 'number' ? subVal : 0;
+                                const barColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
+                                return (
+                                  <div key={subKey} className="flex-1 h-1.5 bg-muted/40 rounded-full overflow-hidden" title={`${subKey.replace(/_/g, ' ')}: ${v.toFixed(1)}`}>
+                                    <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, (v / 10) * 100)}%` }} />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            <span className={`text-[9px] font-bold w-7 shrink-0 text-right ${cat.score >= 8 ? 'text-green-500' : cat.score >= 6 ? 'text-amber-500' : 'text-red-500'}`}>
+                              {cat.score.toFixed(1)}
+                            </span>
+                            {catDelta !== null && (
+                              <span className={`text-[9px] w-8 shrink-0 text-right ${catDelta > 0 ? 'text-green-500' : catDelta < 0 ? 'text-red-500' : 'text-muted-foreground'}`}>
+                                {catDelta > 0 ? '+' : ''}{catDelta.toFixed(1)}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {/* Strategy details */}
                 {(() => {
                   const variantStrategy = variant.strategy;
