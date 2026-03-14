@@ -345,6 +345,7 @@ serve(async (req) => {
     // ========================================
     let shouldApplyWatermark = true;
     let authenticatedUserId: string | null = null;
+    let isAdmin = false;
 
     if (authHeader && authHeader.startsWith('Bearer ')) {
       try {
@@ -366,7 +367,7 @@ serve(async (req) => {
             .eq('role', 'admin')
             .maybeSingle();
 
-          const isAdmin = !!roleData;
+          isAdmin = !!roleData;
           const subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
           const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra'];
           const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
@@ -548,6 +549,59 @@ serve(async (req) => {
             aborted = true; // v15.4 2.2: Mark as aborted to stop further work
           }
         };
+
+        // =========================================================
+        // 🧪 MOCK MODE — admin only, no Replicate credits used
+        // Triggered by body.mockMode === true (admin-only flag)
+        // =========================================================
+        if (body.mockMode === true && isAdmin) {
+          console.log('[enhance-image] 🧪 MOCK MODE activated by admin');
+          const MOCK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="#1a1a2e"/><rect x="20" y="20" width="472" height="472" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="8,4"/><text x="256" y="220" text-anchor="middle" font-family="monospace" font-size="22" fill="#7c3aed">&#x1F9EA; MOCK MODE</text><text x="256" y="260" text-anchor="middle" font-family="monospace" font-size="13" fill="#666">No credits used</text><text x="256" y="290" text-anchor="middle" font-family="monospace" font-size="11" fill="#444">Admin testing only</text></svg>`;
+          const MOCK_URL = `data:image/svg+xml;base64,${btoa(MOCK_SVG)}`;
+          const mockQuantumBase = {
+            feature_fidelity: 8.0, skin_texture: 8.0, skin_tone: 8.0, osteological_structure: 8.0,
+            mood_alignment: 8.0, outfit_coherence: 8.0, background_logic: 8.0, color_harmony: 8.0,
+            visual_pop: 8.0, composition: 8.0, depth_bokeh: 8.0, lighting_match: 8.0,
+            sharpness: 8.0, denoise: 8.0, exposure: 8.0, resolution: 8.0,
+          };
+          await sendEvent({ type: 'generation_start', totalVariants: 4, message: '[MOCK] Simulating generation…' });
+          for (let mi = 0; mi < 4; mi++) {
+            await sendEvent({ type: 'variant_start', variantIndex: mi, name: `Mock ${mi + 1}` });
+            await new Promise(r => setTimeout(r, 250));
+            const ms = parseFloat((7.0 + mi * 0.4).toFixed(1));
+            await sendEvent({
+              type: 'variant',
+              variantIndex: mi,
+              url: MOCK_URL,
+              scores: {
+                final_score: ms,
+                identity_preservation: ms,
+                technical_quality: ms,
+                aesthetic_appeal: ms,
+                theme_relevance: ms,
+                improvement_delta: parseFloat((0.3 + mi * 0.1).toFixed(1)),
+                isEstimated: false,
+                isQuantum: true,
+                quantum: {
+                  final_score: ms,
+                  identity: { score: ms, sub_scores: { feature_fidelity: mockQuantumBase.feature_fidelity, skin_texture: mockQuantumBase.skin_texture, skin_tone: mockQuantumBase.skin_tone, osteological_structure: mockQuantumBase.osteological_structure } },
+                  theme: { score: ms, sub_scores: { mood_alignment: mockQuantumBase.mood_alignment, outfit_coherence: mockQuantumBase.outfit_coherence, background_logic: mockQuantumBase.background_logic, color_harmony: mockQuantumBase.color_harmony } },
+                  aesthetics: { score: ms, sub_scores: { visual_pop: mockQuantumBase.visual_pop, composition: mockQuantumBase.composition, depth_bokeh: mockQuantumBase.depth_bokeh, lighting_match: mockQuantumBase.lighting_match } },
+                  technical: { score: ms, sub_scores: { sharpness: mockQuantumBase.sharpness, denoise: mockQuantumBase.denoise, exposure: mockQuantumBase.exposure, resolution: mockQuantumBase.resolution } },
+                },
+              },
+              seed: 1000 + mi,
+              upscaled: false,
+              characterLockActive: false,
+              coherentPromptPreview: '[MOCK MODE — no generation]',
+              settings: { mode: renderMode || 'faithful', intensity: intensityMode || 'balanced', derivative: derivatives[0] || '', detailLevel: body.detailLevel || 'standard' },
+              strategy: { name: `Mock Strategy ${mi + 1}`, description: 'Mock variant for admin UI testing', coherentPrompt: '[MOCK]', technical_focus: ['mock'] },
+            });
+          }
+          await sendEvent({ type: 'complete', score: 8.2, improvement: 0.5, best_variant_index: 3 });
+          controller.close();
+          return;
+        }
 
         try {
           // 🚨 DEBUG TRACE v12.7.2 - INSIDE STREAM

@@ -47,6 +47,9 @@ export interface GenerationContext {
   targetAspectRatio: string;
   detailLevel: 'standard' | 'high' | 'ultra';
 
+  // Admin mock mode — bypasses Replicate, no credits used
+  mockMode?: boolean;
+
   // State reads
   enhancementMode: 'intense' | 'balanced' | 'subtle' | null;
   autoModeSelected: boolean;
@@ -289,6 +292,8 @@ export async function executeGeneration(
       detailLevel: ctx.detailLevel || 'standard',
       // v15.1 BU3: Auto-Pilot continuation — only generate remaining variants
       ...(ctx.continuationParams ? ctx.continuationParams : {}),
+      // 🧪 Admin mock mode — bypasses Replicate
+      ...(ctx.mockMode ? { mockMode: true } : {}),
     };
 
     // Phase 7: Capture SSE request body for feedback replay (minus imageBase64 for size)
