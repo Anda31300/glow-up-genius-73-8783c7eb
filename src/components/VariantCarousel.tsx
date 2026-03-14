@@ -111,6 +111,9 @@ export const VariantCarousel = memo(({
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
+  // 🔬 v18.3: Track which variant has quantum panel open (click-toggle)
+  const [openQuantumPanel, setOpenQuantumPanel] = useState<number | null>(null);
+
   // 🏆 v14.2: Expert's Choice — auto-scroll carousel to best variant
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   useEffect(() => {
@@ -282,41 +285,6 @@ export const VariantCarousel = memo(({
                     </div>
                   )}
 
-                  {/* 🌱 v16.1: Seed badge (copyable) */}
-                  {variant.seed != null && (
-                    <div
-                      className="absolute bottom-2 right-12 bg-muted/90 backdrop-blur-sm px-2 py-0.5 rounded-full cursor-pointer hover:bg-muted/80 transition-colors z-10"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`${t('variant.seed')}: ${variant.seed}`}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          navigator.clipboard.writeText(String(variant.seed));
-                          import('sonner').then(({ toast }) => toast.success(t('variant.copiedSeed')));
-                        }
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigator.clipboard.writeText(String(variant.seed));
-                        import('sonner').then(({ toast }) => toast.success(t('variant.copiedSeed')));
-                      }}
-                    >
-                      <div className="flex items-center gap-1">
-                        <Copy className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-white text-[10px] font-mono">
-                          {t('variant.seed')}: {variant.seed}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* 🔬 v18.0: Quantum badge overlay */}
-                  {(variantData?.isQuantum || variant.scores?.isQuantum) && (
-                    <div className="absolute top-2 left-2 z-20">
-                      <QuantumScoringBadge isQuantum={true} />
-                    </div>
-                  )}
 
                   {/* 🏆 v14.2: Expert's Choice badge + v14.5 C.3: Accept button */}
                   {bestVariantIndex === idx && (
@@ -346,12 +314,17 @@ export const VariantCarousel = memo(({
                     </div>
                   )}
 
-                  {/* 🔬 v12.9.3: Stats Icon with 4-Score Tooltip (Quantum Scoring) */}
+                  {/* 🔬 v18.3: Stats button — coral, click-toggle quantum panel */}
                   {variantData && (
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <div role="button" aria-label="View detailed scores" className="absolute bottom-2 right-2 bg-muted/90 backdrop-blur-sm p-1.5 rounded-full cursor-pointer hover:bg-muted/80 transition-colors">
+                          <div
+                            role="button"
+                            aria-label="View detailed scores"
+                            className="absolute bottom-2 right-2 bg-primary/90 backdrop-blur-sm p-2 rounded-full cursor-pointer hover:bg-primary transition-colors flex items-center justify-center z-10"
+                            onClick={(e) => { e.stopPropagation(); setOpenQuantumPanel(prev => prev === idx ? null : idx); }}
+                          >
                             <BarChart3 className="w-4 h-4 text-white" />
                           </div>
                         </TooltipTrigger>
@@ -490,8 +463,8 @@ export const VariantCarousel = memo(({
                   )}
                 </div>
 
-                {/* 🔬 v18.2: Quantum 16-criteria — persistent compact panel (moved out of Tooltip prison) */}
-                {variantData?.quantum && (
+                {/* 🔬 v18.3: Quantum 16-criteria — shown only when stats button clicked */}
+                {variantData?.quantum && openQuantumPanel === idx && (
                   <div className="px-3 py-2 border-t border-border/50">
                     <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                       ✦ Quantum 16
