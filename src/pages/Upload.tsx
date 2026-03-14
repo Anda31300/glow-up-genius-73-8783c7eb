@@ -34,6 +34,7 @@ import { FaithfulModePopup, isFocusValidForFaithful } from "@/components/Faithfu
 import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioSelector";
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 import { PrestigeLoader } from "@/components/PrestigeLoader";
+import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -486,7 +487,14 @@ const Upload = () => {
                       originalAesthetic: result.aesthetic_appeal,
                       originalPreservation: result.identity_preservation,
                       // 🔬 v12.9.4: Pass Quantum Scores (16 atomic sub-criteria) for accurate refinement
-                      initialQuantumScores: result.quantum_scores || null,
+                      // Fallback: if quantum scoring failed in analyze-image, build from legacy 4 scores
+                      initialQuantumScores: result.quantum_scores || convertLegacyToEvaluationScores({
+                        theme_relevance: result.theme_relevance,
+                        technical_quality: result.technical_quality,
+                        aesthetic_appeal: result.aesthetic_appeal,
+                        identity_preservation: result.identity_preservation,
+                        final_score: result.final_score ?? result.score,
+                      }),
                       enhancementMode: enhancementMode,
                       renderMode: renderMode,
                       bananaModel: bananaModel, // 🍌 Pass banana model to EnhancementFlow
