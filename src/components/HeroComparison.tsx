@@ -2,14 +2,11 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LANDING_EXAMPLES, HERO_CATEGORIES } from "@/lib/constants";
 import type { HeroCategory, HeroMode } from "@/lib/constants";
-import { Camera, Users, Package, Mountain, Dog } from "lucide-react";
+import { Camera, Users } from "lucide-react";
 
 const categoryIcons: Record<HeroCategory, React.ComponentType<{ className?: string }>> = {
   selfie: Camera,
   couple: Users,
-  products: Package,
-  nature: Mountain,
-  pets: Dog,
 };
 
 /**

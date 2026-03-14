@@ -16,8 +16,10 @@ interface CategoryData {
   derivatives: string[];
 }
 
+// Focus mode: only Selfie/Portrait + Couple/Group active (others temporarily hidden)
 const categoryKeys = [
-  'selfie', 'couple', 'products', 'nature', 'pets'
+  'selfie', 'couple'
+  // 'products', 'nature', 'pets' — isolated pending full audit pass
 ];
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {

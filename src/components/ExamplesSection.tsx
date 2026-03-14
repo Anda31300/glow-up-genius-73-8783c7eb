@@ -4,10 +4,6 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import portraitBefore from "@/assets/example-portrait-before-new.jpg";
 import portraitAfter from "@/assets/example-portrait-after-new.jpg";
-import landscapeBefore from "@/assets/example-landscape-before-new.jpg";
-import landscapeAfter from "@/assets/example-landscape-after-new.jpg";
-import productBefore from "@/assets/example-product-before-new.jpg";
-import productAfter from "@/assets/example-product-after-new.jpg";
 
 interface ExamplesSectionProps {
   open: boolean;
@@ -30,25 +26,14 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
     },
     {
       id: 2,
-      category: "Nature/Landscape",
-      subCategory: "Full View",
-      derivatives: ["Travel", "Social Media"],
-      before: landscapeBefore,
-      after: landscapeAfter,
+      category: "Couple/Group",
+      subCategory: "Upper Body",
+      derivatives: ["Social Media", "Events"],
+      before: "/assets/examples/couple/before.jpg",
+      after: "/assets/examples/couple/magic/after-1.png",
       scoreBefore: 5.0,
-      scoreAfter: 9.5,
-      improvements: [t('examples.landscape.imp1'), t('examples.landscape.imp2'), t('examples.landscape.imp3'), t('examples.landscape.imp4')]
-    },
-    {
-      id: 3,
-      category: "Products",
-      subCategory: "Full Product",
-      derivatives: ["Marketplace", "E-commerce"],
-      before: productBefore,
-      after: productAfter,
-      scoreBefore: 4.5,
-      scoreAfter: 9.5,
-      improvements: [t('examples.product.imp1'), t('examples.product.imp2'), t('examples.product.imp3'), t('examples.product.imp4')]
+      scoreAfter: 9.4,
+      improvements: [t('examples.portrait.imp1'), t('examples.portrait.imp2'), t('examples.portrait.imp3'), t('examples.portrait.imp4')]
     }
   ];
 

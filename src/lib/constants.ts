@@ -5,10 +5,10 @@ export interface LandingExample {
   scoreAfter: number;
 }
 
-export type HeroCategory = "selfie" | "couple" | "products" | "nature" | "pets";
+export type HeroCategory = "selfie" | "couple";
 export type HeroMode = "studio" | "magic";
 
-export const HERO_CATEGORIES: HeroCategory[] = ["selfie", "couple", "products", "nature", "pets"];
+export const HERO_CATEGORIES: HeroCategory[] = ["selfie", "couple"];
 
 /**
  * LANDING_EXAMPLES — Dynamic data structure for hero showcase.
@@ -41,36 +41,6 @@ export const LANDING_EXAMPLES: Record<HeroCategory, Record<HeroMode, LandingExam
     magic: [
       { before: "/assets/examples/couple/before.jpg", after: "/assets/examples/couple/magic/after-1.png", scoreBefore: 5.0, scoreAfter: 9.4 },
       { before: "/assets/examples/couple/before.jpg", after: "/assets/examples/couple/magic/after-2.png", scoreBefore: 5.0, scoreAfter: 9.2 },
-    ],
-  },
-  products: {
-    studio: [
-      { before: "/assets/examples/products/before.jpg", after: "/assets/examples/products/studio/after-1.png", scoreBefore: 4.5, scoreAfter: 8.5 },
-      { before: "/assets/examples/products/before.jpg", after: "/assets/examples/products/studio/after-2.png", scoreBefore: 4.5, scoreAfter: 8.8 },
-      { before: "/assets/examples/products/before.jpg", after: "/assets/examples/products/studio/after-3.png", scoreBefore: 4.5, scoreAfter: 8.7 },
-    ],
-    magic: [
-      { before: "/assets/examples/products/before.jpg", after: "/assets/examples/products/magic/after-1.png", scoreBefore: 4.5, scoreAfter: 8.6 },
-      { before: "/assets/examples/products/before.jpg", after: "/assets/examples/products/magic/after-2.png", scoreBefore: 4.5, scoreAfter: 9.3 },
-      { before: "/assets/examples/products/before.jpg", after: "/assets/examples/products/magic/after-3.png", scoreBefore: 4.5, scoreAfter: 8.8 },
-    ],
-  },
-  nature: {
-    studio: [
-      { before: "/assets/examples/nature/before.jpg", after: "/assets/examples/nature/studio/after-1.png", scoreBefore: 4.0, scoreAfter: 8.5 },
-    ],
-    magic: [
-      { before: "/assets/examples/nature/before.jpg", after: "/assets/examples/nature/magic/after-1.png", scoreBefore: 4.0, scoreAfter: 9.3 },
-      { before: "/assets/examples/nature/before.jpg", after: "/assets/examples/nature/magic/after-int-1.png", scoreBefore: 4.0, scoreAfter: 9.5 },
-      { before: "/assets/examples/nature/before.jpg", after: "/assets/examples/nature/magic/after-3.png", scoreBefore: 4.0, scoreAfter: 8.8 },
-    ],
-  },
-  pets: {
-    studio: [],
-    magic: [
-      { before: "/assets/examples/pets/before.jpg", after: "/assets/examples/pets/magic/after-2.png", scoreBefore: 5.0, scoreAfter: 9.3 },
-      { before: "/assets/examples/pets/before.jpg", after: "/assets/examples/pets/magic/after-3.png", scoreBefore: 5.0, scoreAfter: 9.4 },
-      { before: "/assets/examples/pets/before.jpg", after: "/assets/examples/pets/magic/after-4.png", scoreBefore: 5.0, scoreAfter: 9.2 },
     ],
   },
 };
