@@ -152,6 +152,7 @@ export const EnhancementFlow = ({
   // === Admin mock mode ===
   const { isAdmin } = useCredits();
   const [mockMode, setMockMode] = useState(false);
+  console.log('[MockMode] isAdmin=', isAdmin);
 
   // === State: Quantum scoring ===
   const [refinedVariants, setRefinedVariants] = useState<Record<number, number>>({});
