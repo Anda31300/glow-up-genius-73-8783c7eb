@@ -314,195 +314,95 @@ export const VariantCarousel = memo(({
                     </div>
                   )}
 
-                  {/* 🔬 v18.3: Stats button — coral, click-toggle quantum panel */}
+                  {/* 🔬 v18.4: Stats button — coral, plain click (no hover tooltip) */}
                   {variantData && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div
-                            role="button"
-                            aria-label="View detailed scores"
-                            className="absolute bottom-2 right-2 bg-primary/90 backdrop-blur-sm p-2 rounded-full cursor-pointer hover:bg-primary transition-colors flex items-center justify-center z-10"
-                            onClick={(e) => { e.stopPropagation(); setOpenQuantumPanel(prev => prev === idx ? null : idx); }}
-                          >
-                            <BarChart3 className="w-4 h-4 text-white" />
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="w-80 p-3 max-h-[70vh] overflow-y-auto">
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between mb-2">
-                              <p className="font-semibold text-sm">
-                                {t('variant.detailedScores')}
-                              </p>
-                              {variantData.isQuantum && <QuantumScoringBadge isQuantum={true} />}
-                            </div>
-
-                            {/* Identity Score */}
-                            <div className="flex items-center gap-2">
-                              <User className="w-3 h-3 text-info" />
-                              <span className="text-xs w-16">{t('variant.identity')}</span>
-                              <Progress
-                                value={(variantData.identity_preservation ?? variantData.preservation ?? 7) * 10}
-                                className="h-1.5 flex-1"
-                              />
-                              <span className="text-xs font-mono w-8">
-                                {(variantData.identity_preservation ?? variantData.preservation ?? 7).toFixed(1)}
-                              </span>
-                            </div>
-
-                            {/* Theme Score */}
-                            <div className="flex items-center gap-2">
-                              <Palette className="w-3 h-3 text-accent" />
-                              <span className="text-xs w-16">{t('variant.theme')}</span>
-                              <Progress
-                                value={(variantData.theme_relevance ?? variantData.theme ?? 7) * 10}
-                                className="h-1.5 flex-1"
-                              />
-                              <span className="text-xs font-mono w-8">
-                                {(variantData.theme_relevance ?? variantData.theme ?? 7).toFixed(1)}
-                              </span>
-                            </div>
-
-                            {/* Aesthetics Score */}
-                            <div className="flex items-center gap-2">
-                              <Sparkles className="w-3 h-3 text-warning" />
-                              <span className="text-xs w-16">{t('variant.aesthetics')}</span>
-                              <Progress
-                                value={(variantData.aesthetic_appeal ?? variantData.aesthetic ?? 7) * 10}
-                                className="h-1.5 flex-1"
-                              />
-                              <span className="text-xs font-mono w-8">
-                                {(variantData.aesthetic_appeal ?? variantData.aesthetic ?? 7).toFixed(1)}
-                              </span>
-                            </div>
-
-                            {/* Technical Score */}
-                            <div className="flex items-center gap-2">
-                              <Settings2 className="w-3 h-3 text-success" />
-                              <span className="text-xs w-16">{t('variant.technical')}</span>
-                              <Progress
-                                value={(variantData.technical_quality ?? variantData.technical ?? 7) * 10}
-                                className="h-1.5 flex-1"
-                              />
-                              <span className="text-xs font-mono w-8">
-                                {(variantData.technical_quality ?? variantData.technical ?? 7).toFixed(1)}
-                              </span>
-                            </div>
-
-                            {/* 🔬 v18.1: Quantum 16 sub-criteria — colored mini progress bars + delta vs original */}
-                            {variantData.quantum && (
-                              <div className="border-t border-border mt-2 pt-2 space-y-2">
-                                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                                  ✦ 16-criteria quantum detail
-                                </p>
-                                {(
-                                  [
-                                    { key: 'identity',   label: 'Identity',   cat: variantData.quantum.identity,   orig: initialQuantumScores?.identity },
-                                    { key: 'theme',      label: 'Theme',      cat: variantData.quantum.theme,      orig: initialQuantumScores?.theme },
-                                    { key: 'aesthetics', label: 'Aesthetics', cat: variantData.quantum.aesthetics, orig: initialQuantumScores?.aesthetics },
-                                    { key: 'technical',  label: 'Technical',  cat: variantData.quantum.technical,  orig: initialQuantumScores?.technical },
-                                  ] as Array<{ key: string; label: string; cat: { score: number; subScores: Record<string, number> }; orig?: { score: number; subScores: Record<string, number> } }>
-                                ).map(({ key, label, cat, orig }) => {
-                                  const catDelta = orig ? cat.score - orig.score : null;
-                                  return (
-                                    <div key={key}>
-                                      <div className="flex items-center justify-between mb-1">
-                                        <span className="text-[10px] font-semibold text-foreground">{label}</span>
-                                        <div className="flex items-center gap-1">
-                                          {orig && (
-                                            <span className="text-[9px] text-muted-foreground">{orig.score.toFixed(1)} →</span>
-                                          )}
-                                          <span className={`text-[10px] font-bold ${cat.score >= 8 ? 'text-green-500' : cat.score >= 6 ? 'text-amber-500' : 'text-red-500'}`}>
-                                            {cat.score.toFixed(1)}
-                                          </span>
-                                          {catDelta !== null && (
-                                            <span className={`text-[9px] font-bold ${catDelta > 0 ? 'text-green-500' : catDelta < 0 ? 'text-red-500' : 'text-muted-foreground'}`}>
-                                              ({catDelta > 0 ? '+' : ''}{catDelta.toFixed(1)})
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-                                      <div className="space-y-0.5">
-                                        {Object.entries(cat.subScores).map(([subKey, subVal]) => {
-                                          const v = typeof subVal === 'number' ? subVal : 0;
-                                          const origV = orig ? (orig.subScores as Record<string, number>)[subKey] : undefined;
-                                          const delta = origV !== undefined ? v - origV : null;
-                                          const barColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
-                                          return (
-                                            <div key={subKey} className="flex items-center gap-1.5">
-                                              <span className="text-[9px] text-muted-foreground w-20 shrink-0 truncate">
-                                                {t_quantum(subKey, language)}
-                                              </span>
-                                              <div className="flex-1 h-1 bg-muted/40 rounded-full overflow-hidden">
-                                                <div
-                                                  className={`h-full rounded-full transition-all ${barColor}`}
-                                                  style={{ width: `${Math.min(100, (v / 10) * 100)}%` }}
-                                                />
-                                              </div>
-                                              <span className={`text-[9px] font-bold w-6 shrink-0 text-right ${v >= 8 ? 'text-green-500' : v >= 6 ? 'text-amber-500' : 'text-red-500'}`}>
-                                                {v.toFixed(1)}
-                                              </span>
-                                              {delta !== null && (
-                                                <span className={`text-[9px] w-8 shrink-0 text-right ${delta > 0 ? 'text-green-500' : delta < 0 ? 'text-red-500' : 'text-muted-foreground'}`}>
-                                                  {delta > 0 ? '+' : ''}{delta.toFixed(1)}
-                                                </span>
-                                              )}
-                                            </div>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                    <button
+                      type="button"
+                      aria-label="View detailed scores"
+                      className="absolute bottom-2 right-2 bg-primary/90 backdrop-blur-sm p-2 rounded-full cursor-pointer hover:bg-primary transition-colors flex items-center justify-center z-10"
+                      onClick={(e) => { e.stopPropagation(); setOpenQuantumPanel(prev => prev === idx ? null : idx); }}
+                    >
+                      <BarChart3 className="w-4 h-4 text-white" />
+                    </button>
                   )}
                 </div>
 
-                {/* 🔬 v18.3: Quantum 16-criteria — shown only when stats button clicked */}
+                {/* 🔬 v18.4: Quantum 16-criteria panel — click-toggled, stays open, full breakdown */}
                 {variantData?.quantum && openQuantumPanel === idx && (
-                  <div className="px-3 py-2 border-t border-border/50">
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
-                      ✦ Quantum 16
-                    </p>
-                    <div className="space-y-1">
-                      {([
-                        { label: 'Id', cat: variantData.quantum.identity,   orig: initialQuantumScores?.identity },
-                        { label: 'Th', cat: variantData.quantum.theme,      orig: initialQuantumScores?.theme },
-                        { label: 'Ae', cat: variantData.quantum.aesthetics, orig: initialQuantumScores?.aesthetics },
-                        { label: 'Tc', cat: variantData.quantum.technical,  orig: initialQuantumScores?.technical },
-                      ] as Array<{ label: string; cat: { score: number; subScores: Record<string, number> }; orig?: { score: number; subScores: Record<string, number> } }>).map(({ label, cat, orig }) => {
-                        const catDelta = orig ? cat.score - orig.score : null;
-                        return (
-                          <div key={label} className="flex items-center gap-1.5">
-                            <span className="text-[9px] font-bold text-muted-foreground w-5 shrink-0">{label}</span>
-                            <div className="flex gap-0.5 flex-1">
-                              {Object.entries(cat.subScores).map(([subKey, subVal]) => {
-                                const v = typeof subVal === 'number' ? subVal : 0;
-                                const barColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
-                                return (
-                                  <div key={subKey} className="flex-1 h-1.5 bg-muted/40 rounded-full overflow-hidden" title={`${t_quantum(subKey, language)}: ${v.toFixed(1)}`}>
-                                    <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, (v / 10) * 100)}%` }} />
-                                  </div>
-                                );
-                              })}
-                            </div>
-                            <span className={`text-[9px] font-bold w-7 shrink-0 text-right ${cat.score >= 8 ? 'text-green-500' : cat.score >= 6 ? 'text-amber-500' : 'text-red-500'}`}>
-                              {cat.score.toFixed(1)}
-                            </span>
-                            {catDelta !== null && (
-                              <span className={`text-[9px] w-8 shrink-0 text-right ${catDelta > 0 ? 'text-green-500' : catDelta < 0 ? 'text-red-500' : 'text-muted-foreground'}`}>
-                                {catDelta > 0 ? '+' : ''}{catDelta.toFixed(1)}
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
+                  <div className="px-3 py-3 border-t border-border/50 space-y-3">
+                    {/* Header */}
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-foreground uppercase tracking-wider">
+                        ✦ 16-criteria quantum detail
+                      </p>
+                      <button
+                        type="button"
+                        className="text-muted-foreground hover:text-foreground text-xs px-1"
+                        onClick={() => setOpenQuantumPanel(null)}
+                        aria-label="Close panel"
+                      >✕</button>
                     </div>
+                    {/* 4 categories */}
+                    {([
+                      { key: 'identity',   label: t('variant.identity'),   icon: '👤', cat: variantData.quantum.identity,   orig: initialQuantumScores?.identity },
+                      { key: 'theme',      label: t('variant.theme'),      icon: '🎨', cat: variantData.quantum.theme,      orig: initialQuantumScores?.theme },
+                      { key: 'aesthetics', label: t('variant.aesthetics'), icon: '✨', cat: variantData.quantum.aesthetics, orig: initialQuantumScores?.aesthetics },
+                      { key: 'technical',  label: t('variant.technical'),  icon: '⚙️', cat: variantData.quantum.technical,  orig: initialQuantumScores?.technical },
+                    ] as Array<{ key: string; label: string; icon: string; cat: { score: number; subScores: Record<string, number> }; orig?: { score: number; subScores: Record<string, number> } }>).map(({ key, label, icon, cat, orig }) => {
+                      const vals = Object.values(cat.subScores).filter(v => typeof v === 'number') as number[];
+                      const avgScore = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : cat.score;
+                      const origVals = orig ? (Object.values(orig.subScores).filter(v => typeof v === 'number') as number[]) : [];
+                      const origAvg = origVals.length > 0 ? origVals.reduce((a, b) => a + b, 0) / origVals.length : orig?.score;
+                      const catDelta = origAvg !== undefined ? avgScore - origAvg : null;
+                      const catColor = avgScore >= 8 ? 'text-green-500' : avgScore >= 6 ? 'text-amber-500' : 'text-red-500';
+                      return (
+                        <div key={key} className="space-y-1.5">
+                          {/* Category header */}
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-semibold text-foreground flex items-center gap-1">
+                              <span>{icon}</span>{label}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {origAvg !== undefined && (
+                                <span className="text-[9px] text-muted-foreground">{origAvg.toFixed(1)} →</span>
+                              )}
+                              <span className={`text-[10px] font-bold ${catColor}`}>{avgScore.toFixed(1)}</span>
+                              {catDelta !== null && catDelta !== 0 && (
+                                <span className={`text-[9px] font-bold ${catDelta > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                  ({catDelta > 0 ? '+' : ''}{catDelta.toFixed(1)})
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {/* 4 sub-criteria */}
+                          <div className="space-y-1 pl-1">
+                            {Object.entries(cat.subScores).map(([subKey, subVal]) => {
+                              const v = typeof subVal === 'number' ? subVal : 0;
+                              const origV = orig ? (orig.subScores as Record<string, number>)[subKey] : undefined;
+                              const delta = origV !== undefined ? v - origV : null;
+                              const barColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
+                              const scoreColor = v >= 8 ? 'text-green-500' : v >= 6 ? 'text-amber-500' : 'text-red-500';
+                              return (
+                                <div key={subKey} className="flex items-center gap-1.5">
+                                  <span className="text-[9px] text-muted-foreground w-24 shrink-0">
+                                    {t_quantum(subKey, language)}
+                                  </span>
+                                  <div className="flex-1 h-1.5 bg-muted/40 rounded-full overflow-hidden">
+                                    <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${Math.min(100, (v / 10) * 100)}%` }} />
+                                  </div>
+                                  <span className={`text-[9px] font-bold w-6 shrink-0 text-right ${scoreColor}`}>{v.toFixed(1)}</span>
+                                  {delta !== null && delta !== 0 && (
+                                    <span className={`text-[9px] w-8 shrink-0 text-right ${delta > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                      {delta > 0 ? '+' : ''}{delta.toFixed(1)}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
