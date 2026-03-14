@@ -375,26 +375,46 @@ export const VariantCarousel = memo(({
                             </div>
                           </div>
                           {/* 4 sub-criteria */}
-                          <div className="space-y-1 pl-1">
+                          <div className="space-y-1.5 pl-1">
                             {Object.entries(cat.subScores).map(([subKey, subVal]) => {
                               const v = typeof subVal === 'number' ? subVal : 0;
                               const origV = orig ? (orig.subScores as Record<string, number>)[subKey] : undefined;
                               const delta = origV !== undefined ? v - origV : null;
-                              const barColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
+                              const hasOrig = origV !== undefined;
+                              // Base fills up to the lower of the two scores (green/amber/red by variant score)
+                              const baseColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
+                              const basePct = Math.min(100, (Math.min(v, hasOrig ? origV! : v) / 10) * 100);
+                              const deltaPct = hasOrig && delta !== null ? Math.min(10, Math.abs(delta)) / 10 * 100 : 0;
+                              const deltaStartPct = hasOrig && delta !== null ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : 0;
                               const scoreColor = v >= 8 ? 'text-green-500' : v >= 6 ? 'text-amber-500' : 'text-red-500';
                               return (
                                 <div key={subKey} className="flex items-center gap-1.5">
                                   <span className="text-[9px] text-muted-foreground w-24 shrink-0">
                                     {t_quantum(subKey, language)}
                                   </span>
-                                  <div className="flex-1 h-1.5 bg-muted/40 rounded-full overflow-hidden">
-                                    <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${Math.min(100, (v / 10) * 100)}%` }} />
+                                  {/* Layered bar: base + delta extension */}
+                                  <div className="relative flex-1 h-2 bg-muted/40 rounded-full overflow-hidden">
+                                    {/* Base fill */}
+                                    <div
+                                      className={`absolute left-0 top-0 h-full ${baseColor}`}
+                                      style={{ width: `${hasOrig ? basePct : Math.min(100, (v / 10) * 100)}%` }}
+                                    />
+                                    {/* Delta extension: blue=gain, red=loss */}
+                                    {hasOrig && delta !== null && Math.abs(delta) > 0.05 && (
+                                      <div
+                                        className={`absolute top-0 h-full ${delta > 0 ? 'bg-blue-500' : 'bg-red-400'}`}
+                                        style={{ left: `${deltaStartPct}%`, width: `${deltaPct}%` }}
+                                      />
+                                    )}
                                   </div>
                                   <span className={`text-[9px] font-bold w-6 shrink-0 text-right ${scoreColor}`}>{v.toFixed(1)}</span>
-                                  {delta !== null && delta !== 0 && (
-                                    <span className={`text-[9px] w-8 shrink-0 text-right ${delta > 0 ? 'text-green-500' : 'text-red-500'}`}>
-                                      {delta > 0 ? '+' : ''}{delta.toFixed(1)}
+                                  {/* Delta label */}
+                                  {delta !== null && Math.abs(delta) > 0.05 ? (
+                                    <span className={`text-[9px] font-bold w-12 shrink-0 text-right ${delta > 0 ? 'text-blue-400' : 'text-red-400'}`}>
+                                      {delta > 0 ? '+' : ''}{delta.toFixed(1)} pts
                                     </span>
+                                  ) : (
+                                    <span className="w-12 shrink-0" />
                                   )}
                                 </div>
                               );
