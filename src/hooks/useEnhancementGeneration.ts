@@ -980,7 +980,7 @@ export async function executeRefinement(
         if (!sseLineRaw.startsWith('data: ')) continue;
         try {
           const sseData = JSON.parse(sseLineRaw.slice(6));
-          if (sseData.type === 'variant') refinedVariant = sseData.variant;
+          if (sseData.type === 'variant') refinedVariant = sseData as SSEVariantData;
         } catch { /* ignore parse errors for partial chunks */ }
       }
     }

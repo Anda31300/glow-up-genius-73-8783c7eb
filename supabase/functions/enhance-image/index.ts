@@ -2122,6 +2122,7 @@ serve(async (req) => {
                       identityPrompt = `FACIAL FEATURE RESTORATION from reference image.
                         HIGHEST PRIORITY: Restore EXACT facial proportions from reference.
                         - EYES: Match exact interpupillary distance, eye shape, lid position
+                        - STRICT IRIS PROTECTION: Use original pixel colors for the eyes. Any color shift is a failure.
                         - NOSE: Match original bridge width, nostril shape, tip angle
                         - MOUTH: Preserve lip shape, cupid's bow, commissure position
                         - EARS: If visible, match ear shape and position exactly
@@ -2162,6 +2163,7 @@ serve(async (req) => {
                         CRITICAL PRIORITY: EXACT match of bone structure - zygomatic arch, mandible angle, frontal bone.
                         EXACT match of feature proportions - interpupillary distance, nose bridge width, lip shape.
                         EXACT match of skin characteristics - texture, tone, melanin.
+                        STRICT IRIS PROTECTION: Use original pixel colors for the eyes. Any color shift is a failure.
                         Keep all technical improvements (lighting, color, sharpness) from enhanced image.
                         LOCK: Eye color, skin tone, facial bone structure, hair color, ear shape.
                         This is SURGICAL RESTORATION - recover the EXACT identity.`;

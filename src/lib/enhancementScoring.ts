@@ -97,8 +97,8 @@ export function calculateRefinementGoal(
   }
 
   // Global checks
-  if (after.final_score >= 8.5) {
-    return { goal: 'no_refinement_needed', diagnosis: `Excellent score (${after.final_score.toFixed(1)}/10). No refinement necessary.`, priority: 100 };
+  if (after.final_score >= 9.6) {
+    return { goal: 'no_refinement_needed', diagnosis: `Near-perfect score (${after.final_score.toFixed(1)}/10). No refinement necessary.`, priority: 100 };
   }
 
   // Intelligent fallback: always target the weakest sub-score — never fall back to generic polish
