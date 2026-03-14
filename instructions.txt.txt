@@ -1,22 +1,172 @@
-instructions additionnelles : 
+[Sentry] No VITE_SENTRY_DSN found — monitoring disabled
+Wc @ index--o74Wz9O.js:3
+glowrate-h1w73xfh2-glowrates-projects.vercel.app/:1  <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes">
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: false
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: false
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: false
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: false
+index--o74Wz9O.js:8 [Backend] Status OK
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: false
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: false
+edokwhbnurvgirjtzmyf.supabase.co/auth/v1/token?grant_type=password:1   Failed to load resource: the server responded with a status of 400 ()
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+UploadZone-CWZw8nS2.js:20 [UploadZone] Environment check: Object
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:8 [Backend] Status OK
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+edokwhbnurvgirjtzmyf.supabase.co/rest/v1/credit_transactions?select=id&operation_type=eq.deduction:1   Failed to load resource: the server responded with a status of 404 ()
+index--o74Wz9O.js:8 [Backend] Status OK
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+2index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+edokwhbnurvgirjtzmyf.supabase.co/rest/v1/credit_transactions?select=id&operation_type=eq.deduction:1   Failed to load resource: the server responded with a status of 404 ()
+index--o74Wz9O.js:8 [Backend] Status OK
+edokwhbnurvgirjtzmyf.supabase.co/rest/v1/profiles?select=*%2Cuser_roles%28role%29&order=created_at.desc:1   Failed to load resource: the server responded with a status of 400 ()
+Admin-CK2gyRZM.js:6  Error loading users: Object
+i @ Admin-CK2gyRZM.js:6
+edokwhbnurvgirjtzmyf.supabase.co/rest/v1/theme_config?select=config_key%2Cconfig_value:1   Failed to load resource: the server responded with a status of 404 ()
+sw.js:61  Connecting to 'https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2' violates the following Content Security Policy directive: "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://*.ingest.de.sentry.io". The action has been blocked.
+(anonymous) @ sw.js:61
+sw.js:61  Fetch API cannot load https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2. Refused to connect because it violates the document's Content Security Policy.
+(anonymous) @ sw.js:61
+UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2:1   Failed to load resource: the server responded with a status of 408 ()
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:8 [Backend] Status OK
+3index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+UploadZone-CWZw8nS2.js:20 [UploadZone] Environment check: Object
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:8 [Backend] Status OK
+UploadZone-CWZw8nS2.js:20 [UploadZone] File selected: Object
+UploadZone-CWZw8nS2.js:20  Creating a worker from 'blob:https://glowrate-h1w73xfh2-glowrates-projects.vercel.app/63af7db7-b905-4568-b82a-635d97f895ce' violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'". Note that 'worker-src' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.
+(anonymous) @ UploadZone-CWZw8nS2.js:20
+2index--o74Wz9O.js:8 [Backend] Status OK
+5index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+ui-vendor-DpydOySr.js:483  `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
 
-Claude, ton Plan A est VALIDÉ. C'est l'acte de naissance de la version 90/100. Ta mission est d'exécuter ces 5 axes avec la rigueur d'un Architecte Senior.
-🛑 RÈGLE D'OR : ZÉRO "ANY", ZÉRO "SILENT FAIL"
-Chaque erreur catchée doit aller dans Sentry. Chaque donnée doit être typée via src/types/enhancement.ts.
-📋 LES DERNIÈRES DIRECTIVES D'EXÉCUTION :
-1. [CHECK] PRÉ-REQUIS (contextualWeights)
-Vérifie immédiatement si contextualWeights est présent dans le body de enhance-image. Si non, branche-le au frontend. Sans ces poids, la calibration est impossible.
-2. [CERVEAU] ALIGNEMENT "STRICT BUT FAIR" (Axe 1)
-Aligne les deux juges. Supprime le terme "STRICT and CRITICAL" qui biaise les résultats. On veut une vérité mathématique : si l'image est objectivement meilleure, le score DOIT monter.
-3. [UX] LIBÉRATION DU RAFFINEMENT (Axe 2)
-Implémente le compteur refinementCount < 3.
-Diagnosis Banner : Affiche le but du raffinement (ex: "Cible : Structure osseuse") traduit dans les 6 langues.
-Delta Carousel : Montre le gain de score du raffinement (ex: +0.4). L'utilisateur doit ressentir l'efficacité de son clic.
-4. [RESILIENCE] ERROR MAPPING (Axe 3)
-Ne montre plus jamais "Une erreur est survenue". Utilise ton mapper pour afficher "Crédits insuffisants" ou "Limite API atteinte" en fonction du code retourné par le backend.
-5. [SÉCURITÉ] RLS CLÔTURE (Axe 4)
-Blinde diagnostic_jobs et character_profiles. Zéro fuite de données.
-🧪 PROTOCOLE DE VALIDATION (BASH)
-Test 1 : Simule un raffinement et vérifie que le compteur passe bien de 1 à 2, puis bloque à 2 (finalement pas a 3).
-Test 2 : Vérifie que Sentry capture bien une erreur de type INSUFFICIENT_CREDITS.
-"Claude, tu as le One-Shot de Génie entre les mains. Soudure, Intelligence, Prestige. Exécute la Phase 1 à 5. On se retrouve au 90/100
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+(anonymous) @ ui-vendor-DpydOySr.js:483
+ui-vendor-DpydOySr.js:483  Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ ui-vendor-DpydOySr.js:483
+Upload-CcfvC31N.js:1 [CategorySelector] 🔄 Normalization applied:
+Upload-CcfvC31N.js:1   Category: Couple/Group
+Upload-CcfvC31N.js:1   SubCategory: "Upper Body" → "Haut du corps"
+Upload-CcfvC31N.js:1   Derivatives: [Events] → [Événements]
+6index--o74Wz9O.js:8 [Backend] Status OK
+5index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+4index--o74Wz9O.js:8 [Backend] Status OK
+5index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+2index--o74Wz9O.js:8 [Backend] Status OK
+Upload-CcfvC31N.js:3 [Upload] Mode confirmed, starting analysis: auto
+Upload-CcfvC31N.js:3 🚀 [Upload] Starting analysis attempt 1/2
+Upload-CcfvC31N.js:3 [Upload] Original blob size: 1353609
+UploadZone-CWZw8nS2.js:20  Creating a worker from 'blob:https://glowrate-h1w73xfh2-glowrates-projects.vercel.app/63af7db7-b905-4568-b82a-635d97f895ce' violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'". Note that 'worker-src' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.
+(anonymous) @ UploadZone-CWZw8nS2.js:20
+Upload-CcfvC31N.js:3 [Upload] 🎯 Compressed to: 136867 bytes (~ 134 KB)
+Upload-CcfvC31N.js:3 🎯 [DIAGNOSTIC] About to invoke analyze-image Object
+10index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index--o74Wz9O.js:8 [Backend] Status OK
+Upload-CcfvC31N.js:3 ✅ [DIAGNOSTIC] analyze-image response received Object
+Upload-CcfvC31N.js:3 [Upload] ✅ Analysis response received: Object
+Upload-CcfvC31N.js:3 [Upload] 🔍 DIAGNOSTIC - Backend data structure: Object
+Upload-CcfvC31N.js:3 [Upload] 📊 Telemetry Object
+Upload-CcfvC31N.js:3 [Upload] ✅ Using strategies from backend: 4
+Upload-CcfvC31N.js:3 [Upload] ✅ Strategies: Array(4)
+Upload-CcfvC31N.js:3 [Upload] 🤖 AUTO mode - Using determined mode: balanced
+Upload-CcfvC31N.js:3 [Upload] Image uploaded to Storage: https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/generated-images/0c001e88-86f3-4b7b-ac68-e90c2166b8c0/original-1773450511780-p7yhnxnn.jpg
+Upload-CcfvC31N.js:3 [Upload] Saved to history DB: 237616ae-fc4d-4707-83d4-eae0d79067e5
+Upload-CcfvC31N.js:3 [Upload] ✅ Using Gemini strategies from analyze-image: 4
+index--o74Wz9O.js:8 [Backend] Status OK
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:8 [Backend] Status OK
+2index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+UploadZone-CWZw8nS2.js:20 [UploadZone] Environment check: Object
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index--o74Wz9O.js:2 [useAuth] Initial session loaded. hasSession: true
+index--o74Wz9O.js:8 [Backend] Status OK
+UploadZone-CWZw8nS2.js:20 [UploadZone] File selected: Object
+UploadZone-CWZw8nS2.js:20  Creating a worker from 'blob:https://glowrate-h1w73xfh2-glowrates-projects.vercel.app/63af7db7-b905-4568-b82a-635d97f895ce' violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'". Note that 'worker-src' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.
+(anonymous) @ UploadZone-CWZw8nS2.js:20
+ui-vendor-DpydOySr.js:483  `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
+
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+(anonymous) @ ui-vendor-DpydOySr.js:483
+ui-vendor-DpydOySr.js:483  Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ ui-vendor-DpydOySr.js:483
+index--o74Wz9O.js:8 [Backend] Status OK
+Upload-CcfvC31N.js:1 [CategorySelector] 🔄 Normalization applied:
+Upload-CcfvC31N.js:1   Category: Couple/Group
+Upload-CcfvC31N.js:1   SubCategory: "Upper Body" → "Haut du corps"
+Upload-CcfvC31N.js:1   Derivatives: [Events] → [Événements]
+Upload-CcfvC31N.js:3 [Upload] Mode confirmed, starting analysis: balanced
+Upload-CcfvC31N.js:3 🚀 [Upload] Starting analysis attempt 1/2
+Upload-CcfvC31N.js:3 [Upload] Original blob size: 1309193
+UploadZone-CWZw8nS2.js:20  Creating a worker from 'blob:https://glowrate-h1w73xfh2-glowrates-projects.vercel.app/63af7db7-b905-4568-b82a-635d97f895ce' violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline'". Note that 'worker-src' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.
+(anonymous) @ UploadZone-CWZw8nS2.js:20
+Upload-CcfvC31N.js:3 [Upload] 🎯 Compressed to: 161926 bytes (~ 158 KB)
+Upload-CcfvC31N.js:3 🎯 [DIAGNOSTIC] About to invoke analyze-image Object
+index--o74Wz9O.js:8 [Backend] Status OK
+Upload-CcfvC31N.js:3 ✅ [DIAGNOSTIC] analyze-image response received Object
+Upload-CcfvC31N.js:3 [Upload] ✅ Analysis response received: Object
+Upload-CcfvC31N.js:3 [Upload] 🔍 DIAGNOSTIC - Backend data structure: Object
+Upload-CcfvC31N.js:3 [Upload] 📊 Telemetry Object
+Upload-CcfvC31N.js:3 [Upload] ✅ Using strategies from backend: 4
+Upload-CcfvC31N.js:3 [Upload] ✅ Strategies: Array(4)
+Upload-CcfvC31N.js:3 [Upload] Image uploaded to Storage: https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/generated-images/0c001e88-86f3-4b7b-ac68-e90c2166b8c0/original-1773450599684-sftzqx.jpg
+Upload-CcfvC31N.js:3 [Upload] Saved to history DB: 76de0878-656d-460f-8daa-4a3069cf8fdd
+Upload-CcfvC31N.js:3 [Upload] ✅ Using Gemini strategies from analyze-image: 4
+index--o74Wz9O.js:8 [Backend] Status OK
+10index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index--o74Wz9O.js:8 [Backend] Status OK
+5index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+[NEW] Explain Console errors by using Copilot in Edge: click
+         
+         to explain an error. 
+        Learn more
+        Don't show again
+upload:1   Failed to load resource: the server responded with a status of 404 ()
+2index--o74Wz9O.js:8 [Backend] Status OK
+5index--o74Wz9O.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+3index--o74Wz9O.js:8 [Backend] Status OK
