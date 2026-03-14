@@ -12,6 +12,7 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
@@ -55,6 +56,15 @@ const Upload = () => {
   const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Admin mock mode — persisted in localStorage so EnhancementFlow can read it
+  const MOCK_KEY = 'glow-admin-mock';
+  const [mockMode, setMockMode] = useState(() => localStorage.getItem(MOCK_KEY) === '1');
+  const toggleMockMode = (val: boolean) => {
+    setMockMode(val);
+    if (val) localStorage.setItem(MOCK_KEY, '1');
+    else localStorage.removeItem(MOCK_KEY);
+  };
 
   const {
     result,
@@ -154,7 +164,19 @@ const Upload = () => {
             )}
             <Logo />
           </div>
-          <CreditsCounter />
+          <div className="flex items-center gap-3">
+            {isAdmin && (
+              <div className="flex items-center gap-2 px-2 py-1 rounded-lg border border-amber-500/30 bg-amber-500/5">
+                <span className="text-amber-400 text-xs font-mono font-semibold">🧪</span>
+                <Switch
+                  checked={mockMode}
+                  onCheckedChange={toggleMockMode}
+                  aria-label="Admin mock mode"
+                />
+              </div>
+            )}
+            <CreditsCounter />
+          </div>
         </div>
       </header>
 

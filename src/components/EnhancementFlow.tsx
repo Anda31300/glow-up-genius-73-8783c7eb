@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useNavigate } from "react-router-dom";
 import ProgressStepper from "@/components/ProgressStepper";
@@ -29,7 +28,6 @@ import {
   executeChooseAnotherVariant,
 } from "@/hooks/useEnhancementActions";
 import { useAutoPilot } from "@/hooks/useAutoPilot";
-import { useCredits } from "@/hooks/useCredits";
 import { useEnhancementMode as useEnhancementModeHook } from "@/hooks/useEnhancementMode";
 import { EnhancementContext, type EnhancementContextValue } from "@/contexts/EnhancementContext";
 import { EnhancementModeDialog } from "./EnhancementModeDialog";
@@ -149,10 +147,8 @@ export const EnhancementFlow = ({
     contextWeights, setContextWeights,
   } = useEnhancementModeHook(initialEnhancementMode);
 
-  // === Admin mock mode ===
-  const { isAdmin } = useCredits();
-  const [mockMode, setMockMode] = useState(false);
-  console.log('[MockMode] isAdmin=', isAdmin);
+  // === Admin mock mode — read from localStorage set on Upload page ===
+  const [mockMode] = useState(() => localStorage.getItem('glow-admin-mock') === '1');
 
   // === State: Quantum scoring ===
   const [refinedVariants, setRefinedVariants] = useState<Record<number, number>>({});
@@ -456,21 +452,6 @@ export const EnhancementFlow = ({
       <div className="space-y-6">
         {/* Mode Selection Banner */}
         <ModeBanner />
-
-        {/* Admin-only mock mode toggle */}
-        {isAdmin && (
-          <div className="flex items-center gap-3 px-4 py-2 rounded-lg border border-amber-500/30 bg-amber-500/5 w-fit">
-            <span className="text-amber-400 text-xs font-mono font-semibold">🧪 MOCK</span>
-            <Switch
-              checked={mockMode}
-              onCheckedChange={setMockMode}
-              aria-label="Admin mock mode"
-            />
-            {mockMode && (
-              <span className="text-amber-300 text-xs">No Replicate credits used</span>
-            )}
-          </div>
-        )}
 
         <ProgressStepper
           currentStep={Math.min(Math.max(1, iterationCount + 4), 5) as 1 | 2 | 3 | 4 | 5}
