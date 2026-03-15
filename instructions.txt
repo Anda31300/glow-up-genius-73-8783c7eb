@@ -1,22 +1,22 @@
-Claude, ton Plan A Affiné est VALIDÉ. Ta mission est d'implémenter le câblage des 'Negative Prompts' tout en créant un 'Filtre de Résolution de Conflits'. Le but est que la science du Technicien ne vienne jamais saboter l'intention du DA.
-🛑 RÈGLE D'OR : PRIORITÉ À L'HUMEUR
-Le Dérivé (LinkedIn, Dating, Vacation) définit l'ambiance finale. Si un mot clé négatif du technicien contredit l'ambiance positive du dérivé, le mot négatif est automatiquement révoqué.
-🛑 DOUBLE CONFIRMATION : MODE FIDÈLE (FAITHFUL)
-Je confirme officiellement : OUI, tu as mon aval pour modifier le moteur Faithful (signatureBlend.ts et enhance-image/index.ts) afin de filtrer et d'injecter les negative prompts. On vise la perfection chirurgicale.
-📋 AXES D'EXÉCUTION (L'INTELLIGENCE DU FILTRE)
-1. [BACKEND] LE RÉSOLUTEUR DE CONFLITS (Fix 1)
-Fichier : supabase/functions/enhance-image/index.ts.
-L'Action : Avant de fusionner les négatifs, implémente une fonction resolveNegativeConflicts(positivePrompt, negativePrompts).
-La Logique :
-Analyse les mots clés du DA Mood Target (ex: "warm", "golden", "vibrant").
-Si l'un de ces mots (ou ses racines) se trouve dans les negativePrompts du technicien (ex: "warm tones", "saturated"), supprime-le de la liste négative.
-Résultat : "Dating + Sculpteur" = Le sculpteur fait sa 3D, interdit le "split toning", mais autorise la chaleur du Dating.
-2. [INFRA] CÂBLAGE REPLICATE (Fix 2)
-Action : Passe la liste filtrée à callNanoBananaImageGeneration.
-Vérification : Assure-toi que les négatifs globaux (anti-CGI, anti-cartoon) restent intacts et s'ajoutent à la fin.
-3. [QUALITY] AUDIT DES "EXCLUSIONS DE TECHNIQUE"
-Action : Dans signatureBlend.ts, assure-toi de bien séparer les exclusions de Technique (ex: "high contrast", "lifted blacks") qui doivent rester, des exclusions de Style (ex: "warm", "cool") qui sont soumises au filtre de conflit.
-🧪 PROTOCOLE DE VALIDATION (BASH)
-Test de Conflit : Simule un appel V1 (Sculpteur) × Dating.
-Le Verdict : Inspecte le payload JSON. Le negative_prompt doit contenir "split toning" (technique interdite) mais ne doit PAS contenir "warm tones" (puisque le Dating en a besoin).
-"Claude, branche les verrous, mais laisse l'humeur respirer. On ne veut plus de contradictions, on veut de l'harmonie technique. Exécute la V18.5."
+🚀 MISSION : SPRINT I — FAITHFUL QUARANTINE & SIGNAL RECOVERY (V18.11)
+Claude, ton diagnostic est magistral. Nous avons pollué le mode Fidèle avec trop de métadonnées descriptives. Ta mission est d'exécuter le PLAN A pour isoler les moteurs de retouche du bruit sémantique.
+🛑 RÈGLE D'OR : L'AUTORITÉ DE LA FIN DE PROMPT
+En mode Fidèle, les derniers mots du prompt DOIVENT être des instructions de précision technique (ZONE_SYSTEM ou TECHNICIAN_FUSION). Toute description de "vibe" ou de "mood" placée en fin de prompt est un sabotage de la fidélité biométrique.
+📋 AXES DE RÉSOLUTION (ONE-SHOT CHIRURGICAL)
+1. [LOGIC] LA QUARANTAINE FIDÈLE (enhance-image/index.ts)
+Action : Modifie l'assemblage du variantPrompt pour le mode Faithful.
+Le Fix :
+SUPPRIME l'injection de contextualStr (les Mood Targets verbeux).
+SUPPRIME l'injection de contextPreamble (Time/Weather/Grooming).
+GARDE uniquement la 🔗 TECHNICIAN FUSION : utilise la version courte et technique que tu as conçue (ex: "Execute Professional mood through the Optician’s micro-contrast technique").
+Résultat : Le modèle reçoit l'ordre technique pur, avec juste un "hint" sur la direction du dérivé.
+2. [LOGIC] DÉPLOIEMENT CRÉATIF COMPLET
+Action : Pour le mode Creative, conserve l'architecture actuelle : Preamble + Mood Targets + Fusion Bridge.
+But : En mode Créatif, nous avons BESOIN de ce bruit sémantique pour transformer la scène.
+3. [ARCHI] CLEANUP buildContextPreamble
+Action : Assure-toi que cette fonction ne renvoie rien (ou est ignorée) si renderMode === 'faithful'. Elle doit devenir un outil exclusif au moteur Créatif.
+🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE DU LOG)
+Test de Signal : Génère un prompt "LinkedIn Fidèle".
+Le Verdict : Le prompt ne doit plus contenir de phrases comme "Warm approachable glow". Il doit se terminer par tes verrous biométriques et ta fusion technique courte.
+Vérification Biométrique : Vérifie que le OSTEOLOGICAL_LOCK (v15.9) n'est plus "écrasé" par du texte descriptif.
+"Claude, tu as le One-Shot de Rédemption. Rétablis la Quarantaine Fidèle, protège l'ADN du système, et rends sa précision au Sculpteur. Exécute la V18.11
