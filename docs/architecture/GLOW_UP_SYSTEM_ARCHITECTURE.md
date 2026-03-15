@@ -1,4 +1,4 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v18.11)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v18.12)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
 **Derniere mise a jour** : 2026-03-15 (v18.11 — Faithful Quarantine)
@@ -755,6 +755,44 @@ Tu uploades ta photo + choisis tes options
     - Meilleure version = "Expert's Choice"
     - Score >= 7.5 = selection automatique
 ```
+
+---
+
+## Changelog v18.12 — Guard Étanchéité + qualityGoal Purge + Multi-Refinement (2026-03-15)
+
+### Problemes resolus (4 axes)
+
+**P0-1 — Magic Eraser + Master Canvas (Guard Fusion Bridge)**
+Le bloc TECHNICIAN FUSION etait injecte inconditionnellement apres tout prompt faithful → conflits avec MAGIC_ERASER_DIRECTIVE (surgical removal) et POST_MASTER_CANVAS_MODE.
+
+**P0-2 — IRIS_PROTECTION failure + contamination qualityGoal**
+`signatureBlend.qualityGoal` ('attractive genuine connection-worthy' etc.) etait injecte dans ZONE_SYSTEM technicalDirectives → passait a travers la Quarantaine v18.11 → modifiait la couleur des yeux.
+
+**P1-1+P1-2 — Refinement multi-cycle + beforeScores accuracy**
+Cap de 2 cycles trop restrictif. beforeScores utilisait convertLegacy (meme valeur x16) quand initialQuantumScores absent → refinement goal arbitraire.
+
+**P1-3 — Expertise Appliquee invisible dans DetailsTab**
+Les directives techniques du Technicien (Dodge & Burn, Split Toning etc.) n'etaient pas exposees vers le frontend.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| FIX | `enhance-image/index.ts:1631` | Guard: `&& (!removalPoints?.length) && !masterCanvasUsed` |
+| FIX | `signatureBlend.ts` | `renderMode?` dans getSignatureBlend + 4 builders → qualityGoal vide si faithful |
+| FIX | `useEnhancementGeneration.ts` | Cap 2→10 cycles, arret intelligent score>=9.6, beforeScores=afterScores si pas de quantum initial |
+| UX | `VariantCarousel.tsx` | Tooltip mis a jour (X/10 cycles) |
+| UX | `enhance-image/index.ts:2494` | `technicalDirectives` ajouté au SSE strategy payload |
+| UX | `src/types/enhancement.ts` | `SSEVariantData.strategy.technicalDirectives?: string` |
+| UX | `DetailsTab.tsx` | Section "Expertise Appliquee" visible si variant selectionne |
+
+### Architecture resultante (v18.12)
+- **Magic Eraser** : prompt = moteur faithful pur + MAGIC_ERASER_DIRECTIVE. Aucun mood injecte apres.
+- **Master Canvas** : prompt = moteur faithful pur + POST_MASTER_CANVAS_MODE. Auto-suffisant.
+- **qualityGoal faithful** : '' (vide) → fallback neutre 'Studio quality.' active → ZONE_SYSTEM propre.
+- **qualityGoal creative** : inchange (garde le vocab mood Dating/Vacation/etc. pour differentiation).
+- **Refinement** : cycles jusqu'a 10 ou score 9.6. beforeScores intelligent (quantum ou fallback propre).
+- **Expertise Appliquee** : visible dans DetailsTab pour mode Faithful (Dodge&Burn, Split Toning etc.).
 
 ---
 
