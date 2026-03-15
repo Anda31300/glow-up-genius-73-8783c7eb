@@ -554,37 +554,44 @@ export function generateContextualDerivativePrompt(params: DerivativeTransformat
  */
 function generateFaithfulModePrompt(derivative: string, intensityMode: string, context: ImageContext, framingType?: string): string {
   const derivLower = derivative.toLowerCase();
-  const base = `FAITHFUL MODE - PRESERVE LOCATION: Do NOT change the setting or background location. Only adjust lighting, warmth, and atmosphere to suggest "${derivative}" mood.`;
 
-  // Per-derivative COLOR SCIENCE directives (v18.6 — precise physics, not adjectives)
-  let atmosphereGuide = '';
-  if (derivLower.includes('vacation') || derivLower.includes('vacances')) {
-    atmosphereGuide = 'HIGH DYNAMIC RANGE (HDR) recovery. Enhance sky and ground saturation without affecting skin tone. Sunny clarity focus: lift shadows, recover highlights. Boost ambient light temperature to 5500K (outdoor noon). Preserve natural skin hue — no warmth shift on face.';
+  // v18.8: Base reframed as additive mood target layer.
+  // The main retouching system (Sculptor/Colorist/Optician/Restorer) computes all technical
+  // parameters (color temperature, contrast, curves) via KELVIN-SPECTRUM + quantumFusion.
+  // This section defines only the INTENDED VISUAL OUTCOME — no Kelvin, no %, no EV.
+  const base = `🎯 DERIVATIVE MOOD TARGET [FAITHFUL] — Preserve exact location and background. The main retouching system above handles all technical parameters. This layer defines the intended visual outcome:`;
+
+  // DA Mood Targets — vocabulary of Artistic Director + Forensic Precision.
+  // Rule: No numeric constants. Guide intent, not technique. The 4 blend methods interpret these.
+  let moodTarget = '';
+  if (derivLower.includes('professional') || derivLower.includes('professionnel') || derivLower.includes('linkedin')) {
+    moodTarget = 'Priority: Authoritative executive presence. Crisp optical integrity. Neutral sobriety. Emphasize jawline definition and eye clarity. The subject should project confidence and trustworthiness — polished, not artificial.';
   } else if (derivLower.includes('dating') || derivLower.includes('rencontre')) {
-    atmosphereGuide = 'Soft warm AMBIENT WRAP at 3200K. Enhance skin radiance +10% (subtle luminosity lift). Soften harsh shadows (fill-light simulation, shadow density -20%). Vibrant but natural color palette. Slight vignette to draw focus. Boost eye catchlights.';
-  } else if (derivLower.includes('professional') || derivLower.includes('professionnel') || derivLower.includes('linkedin')) {
-    atmosphereGuide = '5600K NEUTRAL WHITE BALANCE. Boost micro-contrast on iris and jawline definition. Matte skin finish (reduce specular highlights -15%). Controlled highlight roll-off. Neutral color grade, no saturation shift. Sharp clarity on face structure — professional headshot standard.';
+    moodTarget = 'Priority: Warm approachable glow. Flattering romantic softness. Inviting facial volume. Subtle golden-hour wrap without identity drift. The subject should feel genuinely attractive and naturally radiant.';
+  } else if (derivLower.includes('vacation') || derivLower.includes('vacances')) {
+    moodTarget = 'Priority: Radiant leisure energy. High-end holiday clarity. Luminous environmental integration. Healthy sun-kissed vibrance. The subject should feel alive with outdoor vitality and travel joy.';
   } else if (derivLower.includes('fitness') || derivLower.includes('sport')) {
-    atmosphereGuide = 'HIGH-CONTRAST ATHLETIC GRADE: +20% local contrast on muscles. Cool-neutral 6000K. Enhance skin texture and definition (no smoothing). Dynamic rim lighting simulation. Deep shadows on body edges. Saturate clothing colors +15% without skin bleed.';
+    moodTarget = 'Priority: Athletic power and definition. Bold dimensional contrast. Dynamic energy. Skin texture revealed — no softening. The subject should project physical capability and focused discipline.';
   } else if (derivLower.includes('wedding') || derivLower.includes('mariage')) {
-    atmosphereGuide = 'SOFT LUMINOSITY GRADE: Pastel warmth 4800K. Gentle highlight bloom (+8% glow on highlights). Reduce micro-contrast on skin for porcelain finish. Lift global exposure +0.3 EV. Desaturate background slightly to bring subject forward. Dreamy soft-focus aura.';
+    moodTarget = 'Priority: Timeless elegance. Luminous dreamy softness. Ethereal romantic warmth. Porcelain clarity without clinical coldness. The subject should feel celebratory, pure, and emotionally present.';
   } else if (derivLower.includes('social') || derivLower.includes('instagram') || derivLower.includes('tiktok')) {
-    atmosphereGuide = 'AESTHETIC GRADE: Vibrant color pop +20% saturation on non-skin tones. Trendy tone curve (lifted blacks, slightly crushed whites). Consistent color cast per platform mood. Enhance skin clarity. Optimized contrast ratio for mobile screen viewing.';
-  } else if (derivLower.includes('editorial') || derivLower.includes('lookbook')) {
-    atmosphereGuide = 'EDITORIAL GRADE: Bold directional light simulation. High-fashion contrast curve (deep blacks, bright highlights). Desaturated skin tones with strong clothing color. Precise micro-contrast on facial structure. Magazine color palette — intentional, not naturalistic.';
+    moodTarget = 'Priority: Vibrant eye-catching freshness. Trendy aesthetic coherence. Platform-optimized color appeal. Clean skin radiance. The subject should feel scroll-stopping and visually magnetic.';
+  } else if (derivLower.includes('editorial') || derivLower.includes('lookbook') || derivLower.includes('fashion')) {
+    moodTarget = 'Priority: High-fashion intentionality. Bold directional drama. Structured graphic contrast. Skin and clothing as equal visual elements. The subject should feel curated, powerful, and magazine-worthy.';
   } else if (derivLower.includes('family') || derivLower.includes('famille')) {
-    atmosphereGuide = 'WARM NATURAL GRADE: 4200K golden interior warmth. Soft fill light to eliminate harsh shadows on faces. Gentle skin smoothing (age-appropriate). Lift shadow exposure +0.5 EV. Natural color rendition — authentic and inviting atmosphere.';
+    moodTarget = 'Priority: Natural warmth and comfort. Genuine inviting atmosphere. Soft fill that flatters all ages. Authentic connection feel. The subject(s) should feel safe, loved, and timelessly real.';
   } else {
-    atmosphereGuide = `Apply derivative-specific light physics to evoke "${derivative}" mood. Adjust color temperature, contrast, and skin rendering while preserving exact location and subject identity.`;
+    moodTarget = `Priority: ${derivative} mood achieved through atmospheric lighting harmony. Preserve identity — guide the eye, do not alter the subject.`;
   }
 
+  // Intensity law: Subtle = whisper of the mood, Balanced = clear direction, Intense = expressive peak
   const intensitySuffix = intensityMode === 'intense'
-    ? 'Apply STRONG atmospheric adjustments (lighting, color temperature, mood) — maximum atmosphere shift without location change.'
+    ? 'INTENSITY: FULL — Maximum atmosphere imprint. Push the vibe to its expressive peak while keeping identity intact.'
     : intensityMode === 'balanced'
-    ? 'Apply MODERATE atmospheric enhancements to clearly suggest the context.'
-    : 'Apply SUBTLE atmospheric touches — a gentle mood shift.';
+    ? 'INTENSITY: MODERATE — Clear unmistakable mood direction. Atmospheric but not overwhelming.'
+    : 'INTENSITY: SUBTLE — A delicate whisper of the mood. The viewer should feel it, not see it.';
 
-  return `${base}\n\n🎨 ATMOSPHERE GUIDE: ${atmosphereGuide}\n⚡ INTENSITY: ${intensitySuffix}`;
+  return `${base}\n${moodTarget}\n\n⚡ ${intensitySuffix}`;
 }
 
 /**
@@ -3422,30 +3429,35 @@ export function buildContextPreamble(
 
   // ── 1. MODE BOUCLAGE (injected first — highest priority) ──────────────────
   if (renderMode === 'faithful') {
-    parts.push(`🎯 RENDERING MODE: FAITHFUL — Goal is "${derivativeLower}" atmosphere at the CURRENT LOCATION. IGNORE background/setting changes entirely. Apply derivative-specific light physics and color science ONLY. No decor transformation.`);
+    // v18.8 FIX: Framed as ADDITIVE layer — the Sculpteur system (BIOMETRIC_LOCK, ZONE_SYSTEM,
+    // SKIN_PROTECTION, Sculpteur V1-V4) defined above takes full priority.
+    // Removed "ONLY" / "IGNORE" keywords that caused the model to override the main engine.
+    parts.push(`🎯 DERIVATIVE ATMOSPHERE LAYER [FAITHFUL] — The main retouching system above (BIOMETRIC_LOCK, ZONE_SYSTEM, SKIN_PROTECTION, all Sculpteur methods) remains fully active and takes priority. On top of those constraints, add "${derivativeLower}" mood through color temperature shifts and light physics — no background, decor, or setting change.`);
   } else if (renderMode === 'creative') {
     parts.push(`🎨 RENDERING MODE: CREATIVE — Fully transport the subject into a "${derivativeLower}" context. Background transformation is AUTHORIZED and expected. Match attire, setting, and atmosphere to the derivative world.`);
   }
 
-  // ── 2. TIME OF DAY — physical directives (not labels) ─────────────────────
+  // ── 2. TIME OF DAY — Context Imposed (v18.8: not a retouching instruction)
+  // The 4 blend methods honor this context through their own technical calculations.
   if (context.time_of_day && context.time_of_day !== 'unknown') {
     const timeDirectives: Record<string, string> = {
-      golden_hour: '⏰ TIME: GOLDEN HOUR — Apply warm 3200K color wrap. Long directional shadows. Amber rim light on subject edges. Enhance sky gradient from orange to deep blue if visible.',
-      evening: '⏰ TIME: EVENING — Mixed warm artificial light sources (3000-3500K). Reduce ambient exposure, lift fill light on face. Bokeh city lights in background if present. Skin: warm luminous finish.',
-      night: '⏰ TIME: NIGHT — High-ISO texture aesthetic (subtle grain acceptable). Mixed artificial lights — neon, street light, interior glow. Strong contrast. Subject lit from front light source; preserve dark atmosphere.',
-      day: '⏰ TIME: DAY — Bright natural light (5500-6500K). Even exposure. Reduce harsh midday shadows with fill simulation if overhead sun present. Clean whites, accurate color reproduction.',
+      golden_hour: '📍 CONTEXT: GOLDEN HOUR — Subject bathed in warm low-angle directional light. Long horizontal shadows. Amber-tinted edges. Sky gradient from orange to deep blue. The derivative atmosphere should harmonize with this natural lighting context.',
+      evening: '📍 CONTEXT: EVENING — Subject under mixed warm artificial light. Reduced ambient exposure, face lit by close fill source. City bokeh possible in background. The derivative atmosphere should feel urban and intimate.',
+      night: '📍 CONTEXT: NIGHT — Low ambient light with artificial point sources (neon, street lamps, interior glow). High-contrast scene with preserved dark atmosphere. The derivative atmosphere should honor this nocturnal context.',
+      day: '📍 CONTEXT: DAY — Subject in broad natural daylight. Even ambient exposure. Potential overhead sun creating midday shadows. The derivative atmosphere should feel clean and well-lit.',
     };
     const directive = timeDirectives[context.time_of_day];
     if (directive) parts.push(directive);
   }
 
-  // ── 3. WEATHER — physical directives + surface behavior ───────────────────
+  // ── 3. WEATHER — Context Imposed (v18.8: not a retouching instruction)
+  // Surface behavior and atmosphere described as context facts, not technical commands.
   if (context.weather && context.weather !== 'unknown') {
     const weatherDirectives: Record<string, string> = {
-      sunny: '🌤️ WEATHER: SUNNY — Defined hard shadows. High-contrast outdoor light. Enhance sky saturation. Skin: manage specular highlights to avoid overexposure on T-zone.',
-      overcast: '🌤️ WEATHER: OVERCAST — Soft diffused skylight, no hard shadows. Flat even illumination — ideal for skin. Slightly desaturate background sky. Lift overall exposure +0.3 EV.',
-      rainy: '🌧️ WEATHER: RAINY — Add wet surface reflections on ground/pavement if visible. Diffused cool skylight (7000K). Moody desaturated atmosphere. If subject is outdoors and no umbrella visible at intense mode: suggest umbrella prop in hand for contextual coherence.',
-      golden_hour: '🌅 WEATHER: GOLDEN HOUR — Warm 3200K glow. Soft directional rays from low sun. Long shadows. Enhance lens flare subtly. Skin: golden warm tone, not orange-shifted.',
+      sunny: '📍 CONTEXT: SUNNY CONDITIONS — Hard directional shadows, high ambient contrast. Saturated sky present. The derivative atmosphere should account for this intense outdoor light intensity.',
+      overcast: '📍 CONTEXT: OVERCAST CONDITIONS — Soft diffused skylight, no hard shadows. Flat even illumination. Muted sky. The derivative mood should feel grounded — not artificially brightened.',
+      rainy: '📍 CONTEXT: RAINY CONDITIONS — Wet surface reflections on ground if present. Cool diffused skylight. Moody desaturated atmosphere. If outdoor at intense mode, umbrella prop is contextually coherent.',
+      golden_hour: '📍 CONTEXT: GOLDEN HOUR LIGHT — Warm low-angle rays, long shadows, subtle lens flare possible. The derivative atmosphere should honor this cinematic natural light without shifting skin toward unnatural orange.',
     };
     const directive = weatherDirectives[context.weather];
     if (directive) parts.push(directive);
