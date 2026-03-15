@@ -260,6 +260,15 @@ export interface SSEVariantData {
   characterLockActive?: boolean;
   seed?: number;
   coherentPromptPreview?: string;
+  // v18.10: Strategy from SSE variant event (name + description from backend)
+  // Faithful mode: prestige signature title (Le Sculpteur, Le Coloriste, etc.)
+  // Creative mode: Gemini contextual recipe name
+  strategy?: {
+    name?: string;
+    description?: string;
+    coherentPrompt?: string;
+    technical_focus?: string[];
+  };
   // v18 Refinement tracking (client-side)
   isRefinement?: boolean;
   refinedFrom?: number;

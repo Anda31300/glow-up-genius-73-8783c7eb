@@ -539,6 +539,15 @@ export async function executeGeneration(
                 characterLockActive: data.characterLockActive === true,
                 seed: typeof data.seed === 'number' ? data.seed : undefined,
                 coherentPromptPreview: typeof data.coherentPromptPreview === 'string' ? data.coherentPromptPreview : undefined,
+                // v18.10: Store strategy so VariantCarousel displays correct name
+                // Without this field, variant.strategy is always undefined and the carousel
+                // falls back to strategies[idx] (initial Gemini analysis names — wrong in Faithful mode)
+                strategy: data.strategy ? {
+                  name: data.strategy.name,
+                  description: data.strategy.description,
+                  coherentPrompt: data.strategy.coherentPrompt,
+                  technical_focus: data.strategy.technical_focus,
+                } : undefined,
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);
