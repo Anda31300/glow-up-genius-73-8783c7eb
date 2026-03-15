@@ -2077,6 +2077,8 @@ serve(async (req) => {
             // SCORING - v10.0 AUDIT FIX: Each variant scored individually
             // =========================================================
             // 🎯 v10.0: Fallback scores are now variant-specific to avoid identical scores bug
+            // 🎯 v18.9: Hoisted to outer scope — reused by SafetyGuardrails to avoid URL→Base64 400 error
+            let imageBase64ForScoring = '';
             const variantFallbackOffset = i * 0.1; // Each variant gets slightly different fallback
             let scores = {
               final_score: 7.0 + variantFallbackOffset,
@@ -2091,7 +2093,7 @@ serve(async (req) => {
               // 🎯 v18.0 QUANTUM FIX: Derive base64 for scoring (URL → inline_data conversion)
               // finalImageUrl is base64 data URL for watermarked users; for non-watermarked it stays as URL.
               currentStage = 'scoring';
-              let imageBase64ForScoring: string;
+              // imageBase64ForScoring declared in outer scope (v18.9) — also used by SafetyGuardrails
               if (finalImageUrl.startsWith('data:')) {
                 imageBase64ForScoring = finalImageUrl;
               } else {
@@ -2341,7 +2343,9 @@ serve(async (req) => {
             //   - Oracle feedback loop (admin can see which variants flagged)
             let safetyWarning: string | undefined;
             try {
-              const safetyCheck = await detectOverProcessingWithGemini(image, publicUrl);
+              // v18.9 FIX: Use imageBase64ForScoring (already fetched+converted) instead of publicUrl.
+              // publicUrl is a Supabase storage URL — Gemini API rejects it as invalid inline_data.data.
+              const safetyCheck = await detectOverProcessingWithGemini(image, imageBase64ForScoring || publicUrl);
               if (safetyCheck.safetyLevel === 'RED') {
                 console.error(`[Variant ${i}] 🛡️ RED: Over-processing detected — ${safetyCheck.recommendation}`);
                 safetyWarning = `⚠️ ${safetyCheck.recommendation}`;
