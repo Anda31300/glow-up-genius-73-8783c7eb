@@ -1,22 +1,46 @@
-🚀 MISSION : SPRINT I — FAITHFUL QUARANTINE & SIGNAL RECOVERY (V18.11)
-Claude, ton diagnostic est magistral. Nous avons pollué le mode Fidèle avec trop de métadonnées descriptives. Ta mission est d'exécuter le PLAN A pour isoler les moteurs de retouche du bruit sémantique.
-🛑 RÈGLE D'OR : L'AUTORITÉ DE LA FIN DE PROMPT
-En mode Fidèle, les derniers mots du prompt DOIVENT être des instructions de précision technique (ZONE_SYSTEM ou TECHNICIAN_FUSION). Toute description de "vibe" ou de "mood" placée en fin de prompt est un sabotage de la fidélité biométrique.
-📋 AXES DE RÉSOLUTION (ONE-SHOT CHIRURGICAL)
-1. [LOGIC] LA QUARANTAINE FIDÈLE (enhance-image/index.ts)
-Action : Modifie l'assemblage du variantPrompt pour le mode Faithful.
-Le Fix :
-SUPPRIME l'injection de contextualStr (les Mood Targets verbeux).
-SUPPRIME l'injection de contextPreamble (Time/Weather/Grooming).
-GARDE uniquement la 🔗 TECHNICIAN FUSION : utilise la version courte et technique que tu as conçue (ex: "Execute Professional mood through the Optician’s micro-contrast technique").
-Résultat : Le modèle reçoit l'ordre technique pur, avec juste un "hint" sur la direction du dérivé.
-2. [LOGIC] DÉPLOIEMENT CRÉATIF COMPLET
-Action : Pour le mode Creative, conserve l'architecture actuelle : Preamble + Mood Targets + Fusion Bridge.
-But : En mode Créatif, nous avons BESOIN de ce bruit sémantique pour transformer la scène.
-3. [ARCHI] CLEANUP buildContextPreamble
-Action : Assure-toi que cette fonction ne renvoie rien (ou est ignorée) si renderMode === 'faithful'. Elle doit devenir un outil exclusif au moteur Créatif.
-🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE DU LOG)
-Test de Signal : Génère un prompt "LinkedIn Fidèle".
-Le Verdict : Le prompt ne doit plus contenir de phrases comme "Warm approachable glow". Il doit se terminer par tes verrous biométriques et ta fusion technique courte.
-Vérification Biométrique : Vérifie que le OSTEOLOGICAL_LOCK (v15.9) n'est plus "écrasé" par du texte descriptif.
-"Claude, tu as le One-Shot de Rédemption. Rétablis la Quarantaine Fidèle, protège l'ADN du système, et rends sa précision au Sculpteur. Exécute la V18.11
+index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
+index-gp1Yhk2X.js:2 [useAuth] Initial session loaded. hasSession: true
+2index-gp1Yhk2X.js:8 [Backend] Status OK
+3index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index-gp1Yhk2X.js:8 [Backend] Status OK
+3index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+ui-vendor-CBWHSC2o.js:478  Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ ui-vendor-CBWHSC2o.js:478
+f0c5915c-193a-4eae-bd7f-7a639b4c3ddb:1 [Intervention] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113
+ui-vendor-CBWHSC2o.js:478  Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ ui-vendor-CBWHSC2o.js:478
+2index-gp1Yhk2X.js:8 [Backend] Status OK
+EnhancementFlow-Ar1iZDDP.js:138  [SSE] 🔄 Stream interrupted after 3/4 variants. Attempting reconnection...
+sn @ EnhancementFlow-Ar1iZDDP.js:138
+index-gp1Yhk2X.js:8 [Backend] Status OK
+EnhancementFlow-Ar1iZDDP.js:139 [SSE] 🔄 Reconnection successful — all 4 variants delivered
+react-vendor-CE1QwwG_.js:32  Error: Minified React error #300; visit https://reactjs.org/docs/error-decoder.html?invariant=300 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at zi (react-vendor-CE1QwwG_.js:30:17156)
+    at Iu (react-vendor-CE1QwwG_.js:32:3134)
+    at vc (react-vendor-CE1QwwG_.js:32:44485)
+    at pc (react-vendor-CE1QwwG_.js:32:39513)
+    at Qd (react-vendor-CE1QwwG_.js:32:39444)
+    at il (react-vendor-CE1QwwG_.js:32:39302)
+    at Qu (react-vendor-CE1QwwG_.js:32:35719)
+    at cc (react-vendor-CE1QwwG_.js:32:34675)
+    at k (react-vendor-CE1QwwG_.js:17:1562)
+    at MessagePort.dn (react-vendor-CE1QwwG_.js:17:1930)
+Mu @ react-vendor-CE1QwwG_.js:32
+index-gp1Yhk2X.js:8 [Backend] Status OK
+2index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+20index-gp1Yhk2X.js:8 [Backend] Status OK
+2index-gp1Yhk2X.js:2 [useAuth] Refreshing session preemptively...
+6index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: TOKEN_REFRESHED hasSession: true
+index-gp1Yhk2X.js:8 [Backend] Status OK
+2index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+index-gp1Yhk2X.js:8 [Backend] Status OK
+[NEW] Explain Console errors by using Copilot in Edge: click
+         
+         to explain an error. 
+        Learn more
+        Don't show again
+f0c5915c-193a-4eae-bd7f-7a639b4c3ddb:1   Failed to load resource: the server responded with a status of 404 ()
+index-gp1Yhk2X.js:8 [Backend] Status OK
+4index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+9index-gp1Yhk2X.js:8 [Backend] Status OK
+2index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
