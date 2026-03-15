@@ -164,11 +164,11 @@ export async function executeGeneration(
 
     const userCreditsAvailable = profile?.credits || 0;
     if (!isUserAdmin && userCreditsAvailable < 20) {
-      toast.error(ctx.language === 'fr' ? 'Crédits insuffisants: 20 requis pour améliorer.' : 'Insufficient credits: 20 required.', {
+      toast.error(ctx.t('enhancement.toasts.insufficientCredits'), {
         description: ctx.language === 'fr'
           ? `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}`
           : `You have ${userCreditsAvailable} credit${userCreditsAvailable !== 1 ? 's' : ''}`,
-        action: { label: ctx.language === 'fr' ? 'Recharger mes crédits' : 'Top up credits', onClick: () => window.location.href = '/plans' }
+        action: { label: ctx.t('enhancement.toasts.insufficientCreditsAction'), onClick: () => window.location.href = '/plans' }
       });
       return;
     }
@@ -852,7 +852,7 @@ export async function executeRefinement(
   variantIndex: number
 ): Promise<void> {
   if ((ctx.refinedVariants[variantIndex] ?? 0) >= 2) {
-    toast.info(ctx.language === 'fr' ? 'Limite atteinte (2 max).' : 'Refinement limit reached (2 max).');
+    toast.info(ctx.t('enhancement.toasts.refinementLimitReached'));
     return;
   }
 
@@ -861,7 +861,7 @@ export async function executeRefinement(
 
   const variantScoreData = ctx.variantScores.get(variantIndex);
   if (!variantScoreData) {
-    toast.error(ctx.language === 'fr' ? 'Scores non disponibles pour cette variante.' : 'Scores not available for this variant.');
+    toast.error(ctx.t('enhancement.toasts.scoresUnavailable'));
     return;
   }
 

@@ -353,6 +353,13 @@ export const it = {
           },
         },
       },
+      toasts: {
+        insufficientCredits: 'Crediti insufficienti: 20 necessari per migliorare.',
+        insufficientCreditsAction: 'Ricarica crediti',
+        refinementLimitReached: 'Limite di affinamento raggiunto (max 2).',
+        scoresUnavailable: 'Punteggi non disponibili per questa variante.',
+        variantMaintained: 'Variante attuale mantenuta (nessuna regressione consentita)',
+      },
       mode: {
         dialog: {
           title: 'Quale stile di miglioramento preferisci?',

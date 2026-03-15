@@ -201,7 +201,7 @@ export async function executeSelectImage(
           outputScore: safeNewScore, timestamp: new Date().toISOString()
         });
       });
-      toast.info(ctx.language === 'fr' ? 'Variante actuelle maintenue (pas de régression autorisée)' : 'Current variant maintained (no regression allowed)', { duration: 3000 });
+      toast.info(ctx.t('enhancement.toasts.variantMaintained'), { duration: 3000 });
       return;
     }
 

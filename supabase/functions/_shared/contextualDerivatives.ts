@@ -187,6 +187,10 @@ export interface ImageContext {
   environment: string;   // Environment: 'natural', 'urban', 'professional', 'casual', 'domestic'
   lighting: string;      // Lighting: 'natural', 'artificial', 'mixed', 'golden_hour', 'overcast'
   setting: string;       // Setting: 'outdoor', 'indoor', 'studio', 'mixed'
+  // v18.5 Axe A3: Extended context fields (inferred from Gemini lighting_conditions + environment_type)
+  weather?: string;      // Weather inference: 'sunny', 'overcast', 'rainy', 'golden_hour', 'unknown'
+  time_of_day?: string;  // Time inference: 'day', 'golden_hour', 'evening', 'night', 'unknown'
+  scene_type?: string;   // Scene inference: 'interior', 'exterior', 'studio', 'unknown'
 }
 
 export interface DerivativeTransformationParams {

@@ -111,8 +111,15 @@ export const VariantCarousel = memo(({
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
-  // 🔬 v18.3: Track which variant has quantum panel open (click-toggle)
+  // 🔬 v18.5: Quantum panel — auto-opens for best variant ("effet labo"), click-toggleable
   const [openQuantumPanel, setOpenQuantumPanel] = useState<number | null>(null);
+
+  // Auto-open quantum panel for best variant when Expert's Choice is determined
+  useEffect(() => {
+    if (bestVariantIndex != null) {
+      setOpenQuantumPanel(bestVariantIndex);
+    }
+  }, [bestVariantIndex]);
 
   // 🏆 v14.2: Expert's Choice — auto-scroll carousel to best variant
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();

@@ -353,6 +353,13 @@ export const de = {
           },
         },
       },
+      toasts: {
+        insufficientCredits: 'Unzureichende Guthaben: 20 erforderlich zum Verbessern.',
+        insufficientCreditsAction: 'Guthaben aufladen',
+        refinementLimitReached: 'Verfeinerungslimit erreicht (max. 2).',
+        scoresUnavailable: 'Scores nicht verfügbar für diese Variante.',
+        variantMaintained: 'Aktuelle Variante beibehalten (keine Regression erlaubt)',
+      },
       mode: {
         dialog: {
           title: 'Welchen Verbesserungsstil bevorzugen Sie?',

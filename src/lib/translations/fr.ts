@@ -339,6 +339,13 @@ export const fr = {
           },
         },
       },
+      toasts: {
+        insufficientCredits: 'Crédits insuffisants: 20 requis pour améliorer.',
+        insufficientCreditsAction: 'Recharger mes crédits',
+        refinementLimitReached: 'Limite de raffinement atteinte (2 max).',
+        scoresUnavailable: 'Scores non disponibles pour cette variante.',
+        variantMaintained: 'Variante actuelle maintenue (pas de régression autorisée)',
+      },
       mode: {
         dialog: {
           title: 'Quel style d\'amélioration préférez-vous ?',

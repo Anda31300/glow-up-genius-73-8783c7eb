@@ -1550,11 +1550,35 @@ serve(async (req) => {
             if (derivative && geminiAnalysisData) {
               try {
                 const envType = String(geminiAnalysisData.environment_type || '');
+                const lightingConditions = String((geminiAnalysisData as Record<string, unknown>).lighting_conditions || '');
+
+                // v18.5 Axe A3: Infer weather/time_of_day/scene_type from available Gemini data
+                const weatherInference = (): string => {
+                  if (lightingConditions === 'backlit') return 'sunny';
+                  if (lightingConditions === 'harsh_shadows') return 'sunny';
+                  if (lightingConditions === 'well_lit' && envType.includes('outdoor')) return 'sunny';
+                  if (lightingConditions === 'low_light') return 'overcast';
+                  const lightingStr = String(geminiAnalysisData.lighting_type || '');
+                  if (lightingStr.includes('golden_hour') || lightingStr.includes('golden')) return 'golden_hour';
+                  if (lightingStr.includes('overcast') || lightingStr.includes('cloudy')) return 'overcast';
+                  return 'unknown';
+                };
+                const timeOfDayInference = (): string => {
+                  const lightingStr = String(geminiAnalysisData.lighting_type || '');
+                  if (lightingConditions === 'backlit' || lightingStr.includes('golden')) return 'golden_hour';
+                  if (lightingConditions === 'low_light') return 'evening';
+                  if (lightingConditions === 'well_lit') return 'day';
+                  return 'unknown';
+                };
+
                 const imageCtx: ImageContext = {
                   background: envType || 'indoor',
                   environment: envType || 'professional',
                   lighting: String(geminiAnalysisData.lighting_type || 'natural'),
                   setting: envType.toLowerCase().includes('outdoor') ? 'outdoor' : 'indoor',
+                  weather: weatherInference(),
+                  time_of_day: timeOfDayInference(),
+                  scene_type: envType === 'outdoor' ? 'exterior' : envType === 'studio' ? 'studio' : envType === 'indoor' ? 'interior' : 'unknown',
                 };
                 const contextualStr = generateContextualDerivativePrompt({
                   derivative,

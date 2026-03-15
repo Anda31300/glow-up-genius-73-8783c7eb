@@ -342,6 +342,13 @@ export const en = {
           },
         },
       },
+      toasts: {
+        insufficientCredits: 'Insufficient credits: 20 required to enhance.',
+        insufficientCreditsAction: 'Top up credits',
+        refinementLimitReached: 'Refinement limit reached (2 max).',
+        scoresUnavailable: 'Scores not available for this variant.',
+        variantMaintained: 'Current variant maintained (no regression allowed)',
+      },
       mode: {
         dialog: {
           title: 'What enhancement style do you prefer?',

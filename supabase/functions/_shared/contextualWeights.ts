@@ -42,17 +42,23 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     technical: 0.10,     // Technical quality tertiary
     theme: 0.05          // Thematic relevance minimal
   },
-  "Selfie/Portrait|Arrière-plan|Dating Apps": {
+  "Selfie/Portrait|Arrière-plan|Applications de rencontre": {
     preservation: 0.70,  // Dating: identity is CRITICAL
     aesthetic: 0.18,
     technical: 0.08,
     theme: 0.04
   },
-  "Selfie/Portrait|Arrière-plan|Professional": {
+  "Selfie/Portrait|Arrière-plan|Professionnel": {
     preservation: 0.60,  // Professional: slightly more flexibility
     aesthetic: 0.25,     // Professional appearance matters more
     technical: 0.12,
     theme: 0.03
+  },
+  "Selfie/Portrait|Arrière-plan|LinkedIn": {
+    preservation: 0.62,
+    aesthetic: 0.23,
+    technical: 0.13,
+    theme: 0.02
   },
   
   // Lighting modifications: MEDIUM-HIGH preservation
@@ -67,6 +73,12 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     aesthetic: 0.30,     // Studio lighting: aesthetic dominates
     technical: 0.18,
     theme: 0.02
+  },
+  "Selfie/Portrait|Éclairage|Réseaux sociaux": {
+    preservation: 0.50,
+    aesthetic: 0.32,
+    technical: 0.14,
+    theme: 0.04
   },
   
   // Color corrections: MEDIUM preservation
@@ -85,6 +97,84 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     theme: 0.05
   },
   
+  // Visage: MAXIMUM identity preservation (face-only focus)
+  "Selfie/Portrait|Visage|": {
+    preservation: 0.72,  // Face only: identity is everything
+    aesthetic: 0.18,
+    technical: 0.08,
+    theme: 0.02
+  },
+  "Selfie/Portrait|Visage|Réseaux sociaux": {
+    preservation: 0.68,
+    aesthetic: 0.22,
+    technical: 0.08,
+    theme: 0.02
+  },
+  "Selfie/Portrait|Visage|Applications de rencontre": {
+    preservation: 0.75,  // Dating face: absolute identity lock
+    aesthetic: 0.17,
+    technical: 0.06,
+    theme: 0.02
+  },
+  "Selfie/Portrait|Visage|LinkedIn": {
+    preservation: 0.70,
+    aesthetic: 0.18,
+    technical: 0.10,
+    theme: 0.02
+  },
+
+  // Haut du corps: HIGH preservation (face + torso)
+  "Selfie/Portrait|Haut du corps|": {
+    preservation: 0.60,
+    aesthetic: 0.22,
+    technical: 0.14,
+    theme: 0.04
+  },
+  "Selfie/Portrait|Haut du corps|LinkedIn": {
+    preservation: 0.62,
+    aesthetic: 0.22,
+    technical: 0.14,
+    theme: 0.02
+  },
+  "Selfie/Portrait|Haut du corps|Applications de rencontre": {
+    preservation: 0.65,
+    aesthetic: 0.22,
+    technical: 0.11,
+    theme: 0.02
+  },
+
+  // Corps entier: MEDIUM-HIGH preservation
+  "Selfie/Portrait|Corps entier|": {
+    preservation: 0.50,
+    aesthetic: 0.30,
+    technical: 0.16,
+    theme: 0.04
+  },
+
+  // Tenue: MEDIUM preservation (outfit focus, person secondary)
+  "Selfie/Portrait|Tenue|": {
+    preservation: 0.45,  // Outfit transformation allows more freedom
+    aesthetic: 0.38,     // Aesthetic of outfit is key
+    technical: 0.14,
+    theme: 0.03
+  },
+
+  // Maquillage: MEDIUM-HIGH preservation (face must stay recognizable)
+  "Selfie/Portrait|Maquillage|": {
+    preservation: 0.55,  // Face shape preserved, makeup enhanced
+    aesthetic: 0.33,     // Makeup aesthetic is the focus
+    technical: 0.10,
+    theme: 0.02
+  },
+
+  // Coiffure: MEDIUM-HIGH preservation
+  "Selfie/Portrait|Coiffure|": {
+    preservation: 0.58,  // Face preserved, hair can change
+    aesthetic: 0.28,
+    technical: 0.12,
+    theme: 0.02
+  },
+
   // Full enhancement: BALANCED
   "Selfie/Portrait|Photo Complète|": {
     preservation: 0.40,
@@ -92,33 +182,125 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     technical: 0.20,
     theme: 0.05
   },
+  "Selfie/Portrait|Photo Complète|Réseaux sociaux": {
+    preservation: 0.42,
+    aesthetic: 0.38,
+    technical: 0.16,
+    theme: 0.04
+  },
+  "Selfie/Portrait|Photo Complète|LinkedIn": {
+    preservation: 0.55,  // Professional: higher identity preservation
+    aesthetic: 0.26,
+    technical: 0.17,
+    theme: 0.02
+  },
+  "Selfie/Portrait|Photo Complète|Vacances": {
+    preservation: 0.38,
+    aesthetic: 0.42,     // Vacation: more aesthetic freedom
+    technical: 0.16,
+    theme: 0.04
+  },
+  "Selfie/Portrait|Photo Complète|Événements": {
+    preservation: 0.45,
+    aesthetic: 0.35,
+    technical: 0.16,
+    theme: 0.04
+  },
+  "Selfie/Portrait|Photo Complète|Applications de rencontre": {
+    preservation: 0.62,  // Dating full: identity critical
+    aesthetic: 0.25,
+    technical: 0.11,
+    theme: 0.02
+  },
+  "Selfie/Portrait|Photo Complète|Cyberpunk": {
+    preservation: 0.35,  // Creative: more transformation allowed
+    aesthetic: 0.30,
+    technical: 0.12,
+    theme: 0.23   // Theme-heavy for creative derivatives
+  },
+  "Selfie/Portrait|Photo Complète|Supercars": {
+    preservation: 0.35,
+    aesthetic: 0.32,
+    technical: 0.13,
+    theme: 0.20
+  },
+  "Selfie/Portrait|Photo Complète|Fête": {
+    preservation: 0.40,
+    aesthetic: 0.40,
+    technical: 0.12,
+    theme: 0.08
+  },
 
   // ===== COUPLE/GROUP CONTEXTS =====
-  
-  // Full Body: Multiple people require HIGH preservation
-  "Couple/Group|Full Body|": {
+  // Keys use FRENCH canonical strings as normalized by categoryMappings.ts:
+  //   'Full Image' → 'Corps entier', 'Faces Only' → 'Visages uniquement',
+  //   'Upper Body' → 'Haut du corps', 'Group Composition' → 'Composition de groupe',
+  //   'Background' → 'Arrière-plan', 'Dating' → 'Rencontres'
+
+  // Corps entier: Multiple people require HIGH preservation
+  "Couple/Group|Corps entier|": {
     preservation: 0.65,  // Multiple identities to preserve
     aesthetic: 0.25,
     technical: 0.08,
     theme: 0.02
   },
-  "Couple/Group|Full Body|Dating Apps": {
+  "Couple/Group|Corps entier|Rencontres": {
     preservation: 0.70,  // Dating: all faces must be recognizable
     aesthetic: 0.22,
     technical: 0.06,
     theme: 0.02
   },
-  
-  // Faces Only: MAXIMUM preservation (multiple faces)
-  "Couple/Group|Faces Only|": {
+  "Couple/Group|Corps entier|Réseaux sociaux": {
+    preservation: 0.65,
+    aesthetic: 0.26,
+    technical: 0.07,
+    theme: 0.02
+  },
+  "Couple/Group|Corps entier|Événements": {
+    preservation: 0.63,
+    aesthetic: 0.27,
+    technical: 0.08,
+    theme: 0.02
+  },
+
+  // Visages uniquement: MAXIMUM preservation (multiple faces)
+  "Couple/Group|Visages uniquement|": {
     preservation: 0.75,  // All faces must remain identical
     aesthetic: 0.18,
     technical: 0.05,
     theme: 0.02
   },
-  
-  // Background: HIGH preservation (group composition matters)
-  "Couple/Group|Background|": {
+  "Couple/Group|Visages uniquement|Rencontres": {
+    preservation: 0.78,  // Dating faces: absolute maximum
+    aesthetic: 0.16,
+    technical: 0.04,
+    theme: 0.02
+  },
+  "Couple/Group|Visages uniquement|Réseaux sociaux": {
+    preservation: 0.74,
+    aesthetic: 0.18,
+    technical: 0.06,
+    theme: 0.02
+  },
+
+  // Haut du corps: HIGH preservation
+  "Couple/Group|Haut du corps|": {
+    preservation: 0.68,
+    aesthetic: 0.22,
+    technical: 0.08,
+    theme: 0.02
+  },
+
+  // Composition de groupe: HIGH preservation (spatial arrangement critical)
+  "Couple/Group|Composition de groupe|": {
+    preservation: 0.70,  // Group composition + all faces
+    aesthetic: 0.20,
+    technical: 0.08,
+    theme: 0.02
+  },
+
+  // Arrière-plan: HIGH preservation (group composition matters)
+  "Couple/Group|Arrière-plan|": {
     preservation: 0.62,
     aesthetic: 0.22,
     technical: 0.12,
