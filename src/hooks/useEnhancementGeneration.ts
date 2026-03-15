@@ -971,18 +971,30 @@ export async function executeRefinement(
 
     const decoder = new TextDecoder();
     let refinedVariant: SSEVariantData | null = null;
+    // v18.7: Buffer accumulation — same pattern as executeEnhancement SSE handler.
+    // Prevents partial-chunk JSON.parse failures when variant payload spans multiple TCP chunks.
+    let sseBuffer = '';
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      const chunk = decoder.decode(value, { stream: true });
-      for (const sseLineRaw of chunk.split('\n')) {
-        if (!sseLineRaw.startsWith('data: ')) continue;
+      sseBuffer += decoder.decode(value, { stream: true });
+      const lines = sseBuffer.split('\n');
+      sseBuffer = lines.pop() || ''; // keep incomplete last line in buffer
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
         try {
-          const sseData = JSON.parse(sseLineRaw.slice(6));
+          const sseData = JSON.parse(line.slice(6));
           if (sseData.type === 'variant') refinedVariant = sseData as SSEVariantData;
-        } catch { /* ignore parse errors for partial chunks */ }
+        } catch { /* ignore non-JSON lines (heartbeat, empty lines) */ }
       }
+    }
+    // Flush any remaining buffer content
+    if (sseBuffer.startsWith('data: ')) {
+      try {
+        const sseData = JSON.parse(sseBuffer.slice(6));
+        if (sseData.type === 'variant') refinedVariant = sseData as SSEVariantData;
+      } catch { /* ignore */ }
     }
 
     if (refinedVariant) {

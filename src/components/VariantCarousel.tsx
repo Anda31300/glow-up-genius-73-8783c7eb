@@ -293,31 +293,14 @@ export const VariantCarousel = memo(({
                   )}
 
 
-                  {/* 🏆 v14.2: Expert's Choice badge + v14.5 C.3: Accept button */}
+                  {/* 🏆 v14.2: Expert's Choice badge only (reasoning + accept button removed per UX audit) */}
                   {bestVariantIndex === idx && (
-                    <div className="absolute top-2 left-2 flex flex-col gap-1 animate-fade-in max-w-[70%]">
-                      <div className="bg-warning/95 backdrop-blur-sm px-2.5 py-1 rounded-full border border-warning/50 shadow-lg">
-                        <span className="text-white text-xs font-bold">
+                    <div className="absolute top-2 left-2 animate-fade-in">
+                      <div className="bg-warning/95 backdrop-blur-sm px-2 py-0.5 rounded-full border border-warning/50 shadow-md">
+                        <span className="text-white text-[10px] font-bold">
                           {t('variant.expertChoice')}
                         </span>
                       </div>
-                      {expertReasoning && (
-                        <div className="bg-black/60 backdrop-blur-sm px-2 py-1 rounded-lg">
-                          <span className="text-white/90 text-[10px] leading-tight line-clamp-2">
-                            {expertReasoning}
-                          </span>
-                        </div>
-                      )}
-                      {onAcceptExpert && (
-                        <Button
-                          size="sm"
-                          className="bg-warning hover:bg-warning/90 text-white text-xs h-7 px-2 min-h-[44px]"
-                          onClick={(e) => { e.stopPropagation(); onAcceptExpert(idx); }}
-                          aria-label={t('variant.acceptExpert')}
-                        >
-                          {t('variant.acceptExpert')}
-                        </Button>
-                      )}
                     </div>
                   )}
 
@@ -364,22 +347,40 @@ export const VariantCarousel = memo(({
                       const catColor = avgScore >= 8 ? 'text-green-500' : avgScore >= 6 ? 'text-amber-500' : 'text-red-500';
                       return (
                         <div key={key} className="space-y-1.5">
-                          {/* Category header */}
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-semibold text-foreground flex items-center gap-1">
-                              <span>{icon}</span>{label}
-                            </span>
-                            <div className="flex items-center gap-1">
-                              {origAvg !== undefined && (
-                                <span className="text-[9px] text-muted-foreground">{origAvg.toFixed(1)} →</span>
-                              )}
-                              <span className={`text-[10px] font-bold ${catColor}`}>{avgScore.toFixed(1)}</span>
-                              {catDelta !== null && catDelta !== 0 && (
-                                <span className={`text-[9px] font-bold ${catDelta > 0 ? 'text-green-500' : 'text-red-500'}`}>
-                                  ({catDelta > 0 ? '+' : ''}{catDelta.toFixed(1)})
-                                </span>
-                              )}
+                          {/* Category header with bar */}
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-semibold text-foreground flex items-center gap-1">
+                                <span>{icon}</span>{label}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                {origAvg !== undefined && (
+                                  <span className="text-[9px] text-muted-foreground">{origAvg.toFixed(1)} →</span>
+                                )}
+                                <span className={`text-[10px] font-bold ${catColor}`}>{avgScore.toFixed(1)}</span>
+                                {catDelta !== null && catDelta !== 0 && (
+                                  <span style={{ color: catDelta > 0 ? '#22c55e' : '#ef4444' }} className="text-[9px] font-bold">
+                                    ({catDelta > 0 ? '+' : ''}{catDelta.toFixed(1)})
+                                  </span>
+                                )}
+                              </div>
                             </div>
+                            {/* Category-level bar */}
+                            {(() => {
+                              const catFillColor = avgScore >= 8 ? '#22c55e' : avgScore >= 6 ? '#f59e0b' : '#ef4444';
+                              const catOrigPct = origAvg !== undefined ? Math.min(100, (Math.min(avgScore, origAvg) / 10) * 100) : Math.min(100, (avgScore / 10) * 100);
+                              const catDeltaVal = origAvg !== undefined ? avgScore - origAvg : null;
+                              const catDeltaPct = catDeltaVal !== null ? Math.min(100, Math.abs(catDeltaVal) / 10 * 100) : 0;
+                              const catDeltaStart = origAvg !== undefined ? Math.min(100, (Math.min(avgScore, origAvg) / 10) * 100) : 0;
+                              return (
+                                <div className="relative h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(128,128,128,0.25)' }}>
+                                  <div className="absolute left-0 top-0 h-full rounded-full" style={{ width: `${origAvg !== undefined ? catOrigPct : Math.min(100, (avgScore / 10) * 100)}%`, background: catFillColor }} />
+                                  {catDeltaVal !== null && Math.abs(catDeltaVal) > 0.05 && (
+                                    <div className="absolute top-0 h-full rounded-full" style={{ left: `${catDeltaStart}%`, width: `${catDeltaPct}%`, background: catDeltaVal > 0 ? '#3b82f6' : '#f87171' }} />
+                                  )}
+                                </div>
+                              );
+                            })()}
                           </div>
                           {/* 4 sub-criteria */}
                           <div className="space-y-1.5 pl-1">
@@ -388,36 +389,27 @@ export const VariantCarousel = memo(({
                               const origV = orig ? (orig.subScores as Record<string, number>)[subKey] : undefined;
                               const delta = origV !== undefined ? v - origV : null;
                               const hasOrig = origV !== undefined;
-                              // Base fills up to the lower of the two scores (green/amber/red by variant score)
-                              const baseColor = v >= 8 ? 'bg-green-500' : v >= 6 ? 'bg-amber-500' : 'bg-red-500';
-                              const basePct = Math.min(100, (Math.min(v, hasOrig ? origV! : v) / 10) * 100);
-                              const deltaPct = hasOrig && delta !== null ? Math.min(10, Math.abs(delta)) / 10 * 100 : 0;
+                              // Inline styles — bypass Tailwind JIT purge for dynamic colors
+                              const fillColor = v >= 8 ? '#22c55e' : v >= 6 ? '#f59e0b' : '#ef4444';
+                              const scoreTextColor = v >= 8 ? '#22c55e' : v >= 6 ? '#f59e0b' : '#ef4444';
+                              const basePct = hasOrig ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : Math.min(100, (v / 10) * 100);
+                              const deltaPct = hasOrig && delta !== null ? Math.min(100, Math.abs(delta) / 10 * 100) : 0;
                               const deltaStartPct = hasOrig && delta !== null ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : 0;
-                              const scoreColor = v >= 8 ? 'text-green-500' : v >= 6 ? 'text-amber-500' : 'text-red-500';
                               return (
                                 <div key={subKey} className="flex items-center gap-1.5">
                                   <span className="text-[9px] text-muted-foreground w-24 shrink-0">
                                     {t_quantum(subKey, language)}
                                   </span>
-                                  {/* Layered bar: base + delta extension */}
-                                  <div className="relative flex-1 h-2 bg-muted/40 rounded-full overflow-hidden">
-                                    {/* Base fill */}
-                                    <div
-                                      className={`absolute left-0 top-0 h-full ${baseColor}`}
-                                      style={{ width: `${hasOrig ? basePct : Math.min(100, (v / 10) * 100)}%` }}
-                                    />
-                                    {/* Delta extension: blue=gain, red=loss */}
+                                  {/* Layered bar — inline styles prevent Tailwind JIT purge */}
+                                  <div className="relative flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(128,128,128,0.25)' }}>
+                                    <div className="absolute left-0 top-0 h-full" style={{ width: `${basePct}%`, background: fillColor }} />
                                     {hasOrig && delta !== null && Math.abs(delta) > 0.05 && (
-                                      <div
-                                        className={`absolute top-0 h-full ${delta > 0 ? 'bg-blue-500' : 'bg-red-400'}`}
-                                        style={{ left: `${deltaStartPct}%`, width: `${deltaPct}%` }}
-                                      />
+                                      <div className="absolute top-0 h-full" style={{ left: `${deltaStartPct}%`, width: `${deltaPct}%`, background: delta > 0 ? '#3b82f6' : '#f87171' }} />
                                     )}
                                   </div>
-                                  <span className={`text-[9px] font-bold w-6 shrink-0 text-right ${scoreColor}`}>{v.toFixed(1)}</span>
-                                  {/* Delta label */}
+                                  <span className="text-[9px] font-bold w-6 shrink-0 text-right" style={{ color: scoreTextColor }}>{v.toFixed(1)}</span>
                                   {delta !== null && Math.abs(delta) > 0.05 ? (
-                                    <span className={`text-[9px] font-bold w-12 shrink-0 text-right ${delta > 0 ? 'text-blue-400' : 'text-red-400'}`}>
+                                    <span className="text-[9px] font-bold w-12 shrink-0 text-right" style={{ color: delta > 0 ? '#60a5fa' : '#f87171' }}>
                                       {delta > 0 ? '+' : ''}{delta.toFixed(1)} pts
                                     </span>
                                   ) : (
