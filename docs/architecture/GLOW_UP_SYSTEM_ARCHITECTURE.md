@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v14.7)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v18.10)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-02-24 (Session Clean Sweep + Bug Fixes)
+**Derniere mise a jour** : 2026-03-15 (v18.10 — Les 4 Techniciens Branchés)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -13,6 +13,7 @@
 3. [Les cerveaux de l'IA](#3-les-cerveaux-de-lia)
 4. [La force de retouche](#4-la-force-de-retouche)
 5. [Comment l'IA ecrit ses instructions](#5-comment-lia-ecrit-ses-instructions)
+5b. [Le Moteur de Retouche Pro — Les 4 Techniciens (Mode Fidele)](#5b-le-moteur-de-retouche-pro--les-4-techniciens-mode-fidele)
 6. [Le filtre anti-betises](#6-le-filtre-anti-betises)
 7. [Le verrou d'identite (Character Lock)](#7-le-verrou-didentite-character-lock)
 8. [Le systeme de notation](#8-le-systeme-de-notation)
@@ -143,12 +144,19 @@ Pour chaque version, voici ce qui se passe :
 
 **a) Preparation des instructions pour l'IA :**
 
-L'IA a besoin d'instructions ecrites (un "prompt") pour savoir quoi faire. Le systeme :
-- Prend la recette de l'etape 6
-- Nettoie les instructions : supprime les termes qui pourraient donner un resultat "cartoon" (style Pixar, Disney, etc.)
-- Supprime les termes contradictoires : en mode Faithful, il retire tout ce qui dit "change les vetements" ; en mode Creative, il retire tout ce qui dit "ne change rien"
-- Pour les animaux, il retire les termes bizarres (vetements, comportements humains)
-- Si ta photo est floue, il GARDE les termes de nettete (normalement supprimes en mode creatif) parce que rattraper le flou est prioritaire
+L'IA a besoin d'instructions ecrites (un "prompt") pour savoir quoi faire. La preparation est radicalement differente selon le mode choisi :
+
+**En mode Creatif :**
+- Prend la recette generee par Gemini (contextuelle, derivee-aware)
+- Nettoie les instructions : supprime les termes "cartoon", les contradictions de mode, les termes bizarres pour animaux
+- Si ta photo est floue, garde les termes de nettete car rattraper le flou est prioritaire
+
+**En mode Fidele :**
+Le mode Creatif est completement mis de cote. Un systeme entierement different prend le relais : **Le Moteur des 4 Techniciens** (voir section 5b pour le detail complet).
+- Le Technicien actif (Sculpteur, Coloriste, Opticien ou Restaurateur) pilote la retouche via son systeme ZONE_SYSTEM exclusif
+- Le diagnostic technique de Gemini (coherentPrompt) est utilise, mais sa description creative est purgee
+- La touche unique du Derive (LinkedIn, Dating, Vacances, etc.) est fusionnee avec la methode du Technicien
+- Un jeu de "negative prompts" specifique au Technicien est injecte pour bloquer les derives non voulus
 
 **b) Calcul de la force de retouche :**
 
@@ -329,6 +337,151 @@ Si tu as active le verrou d'identite dans les Reglages et que le systeme est suf
 ### Injection de la Reference de Style
 
 Si tu as defini un style esthetique prefere dans les Reglages, ces preferences sont injectees dans les instructions : "applique ce style visuel tout en preservant l'identite".
+
+---
+
+## 5b. Le Moteur de Retouche Pro — Les 4 Techniciens (Mode Fidele)
+
+> **Fichier source** : `supabase/functions/_shared/signatureBlend.ts`
+> **Entree** : `getSignatureBlend(variantIndex, analysisData, derivative, intensity, ...)`
+> **Utilise dans** : `supabase/functions/enhance-image/index.ts` (boucle variant, mode Faithful uniquement)
+
+C'est le coeur du mode Fidele. Au lieu de laisser Gemini "inventer" une retouche creative, le systeme confie chaque variante a un Technicien specialise qui applique une methode de retouche photo professionnelle rigoureuse.
+
+### Les 4 Techniciens
+
+Chaque generation en mode Fidele produit 4 variantes. Chaque variante est assignee a un Technicien different, dans l'ordre :
+
+---
+
+**Variante 1 — Le Sculpteur** (`Le Sculpteur — Volume & Relief`)
+- **Fichier** : `buildPuristBlend()` dans `signatureBlend.ts`
+- **Technique** : Dodge & Burn — la manipulation de la lumiere par zones
+- **Ce qu'il fait** : Il sculpte le volume et le relief via la lumiere et les ombres. Il eclaircit les zones hautes (front, pommettes) et assombrit les zones creuses (joues, tempes) pour creer une impression de profondeur et de modelage 3D. Aucun changement de couleur.
+- **Ce qu'il interdit** : color grading, split toning, decalage de teinte, rotation de couleur
+- **Philosophie** : "La lumiere cree la forme. L'ombre cree la profondeur."
+
+---
+
+**Variante 2 — Le Coloriste** (`Le Coloriste — Cinema`)
+- **Fichier** : `buildSculptorBlend()` dans `signatureBlend.ts`
+- **Technique** : Split Toning cinematique (complementaires Teal/Amber)
+- **Ce qu'il fait** : Il applique un etalonnage des couleurs inspire du cinema. Les ombres prennent des teintes froides (teal), les lumieres des teintes chaudes (ambre), creant un contraste de couleur professionnel. La peau est protegee en priorite.
+- **Ce qu'il interdit** : peau grise, tons malades, vert sur la peau, couleurs boueuses, look delave
+- **Philosophie** : "La couleur raconte une histoire. Le contraste cree l'emotion."
+
+---
+
+**Variante 3 — L'Opticien** (`L'Opticien — Clarte HD`)
+- **Fichier** : `buildEditorialBlend()` dans `signatureBlend.ts`
+- **Technique** : Micro-contraste + simulation optique de lentille
+- **Ce qu'il fait** : Il maximise la clarte et la nettete percue de la photo. Il augmente le micro-contraste (les petits details deviennent plus nets), reduit le haze (la voile de brume) et ameliore la precision optique globale. L'effet est comme regarder la photo a travers un objectif haut de gamme.
+- **Ce qu'il interdit** : halo, bloom, lueurs artificielles, aberration chromatique, flare, brume/brouillard artificiel, texture de peau croquante ou sur-nette
+- **Philosophie** : "La clarte revele la verite. La precision inspire confiance."
+
+---
+
+**Variante 4 — Le Restaurateur** (`Le Restaurateur — Correction Pure`)
+- **Fichier** : `buildCorrectorBlend()` dans `signatureBlend.ts`
+- **Technique** : Separation de frequences (Frequency Separation) + correction tonale pure
+- **Ce qu'il fait** : Il corrige les defauts techniques sans aucune interpretation artistique. Il separe la texture de la couleur (technique pro de retouche beaute), corrige les tons plats, equalise les zones sombres et claires, et restore la naturalite. Zero stylisation.
+- **Ce qu'il interdit** : color grading, look cinematique, eclairage creatif, relighting semantique, lissage excessif, peau plastique
+- **Philosophie** : "Corriger sans interpreter. Restaurer sans travestir."
+
+---
+
+### Le Calcul Mathematique par Technicien
+
+Chaque Technicien ne travaille pas en aveugle — il recoit un profil thermique precis calcule a partir de l'analyse de ta photo :
+
+- **`getThermalProfile(lightingConditions, derivative)`** : calcule le profil de lumiere (chaud, neutre, froid) selon les conditions de la photo et le contexte cible
+- **`calculateQuantumFusion(derivative, thermal)`** : ajuste les deltas de chaleur, saturation et contraste specifiques
+- **`getDerivativeZonePriority(derivative, thermal)`** : retourne les modificateurs par zone (chaleur, micro-contraste, finition de peau, objectif qualite, etc.)
+
+Ces calculs produisent les `technicalDirectives` et la `philosophy` injectees dans le ZONE_SYSTEM.
+
+### Le ZONE_SYSTEM
+
+C'est le coeur technique de chaque prompt en mode Fidele. Il est injecte APRES le diagnostic Gemini mais AVANT les verrous biometriques :
+
+```
+VARIANT:
+[philosophy du Technicien — ex: "SCULPTOR: Light and shadow dimension."]
+
+TECHNICAL:
+[technicalDirectives — ex: "V1: Dodge and burn mastery. Balanced depth. Studio quality."]
+```
+
+Ce bloc dit a l'IA : "Tu es CE technicien. Tu utilises CETTE methode. Rien d'autre."
+
+### La Fusion Technicien × Derive (v18.10)
+
+Chaque photo a un contexte cible (le "Derive") : LinkedIn, Dating, Vacances, Social, Mariage, etc. Ces derives apportent une ambiance visuelle specifique.
+
+**Le probleme sans fusion** : tous les Techniciens auraient recu la meme instruction de derive ("ambiance chaleureuse Dating") et l'auraient exprimee de la meme facon → 4 variantes identiques.
+
+**La solution (Fusion Bridge v18.10)** : apres l'injection du derive, un pont de fusion est ajoute. Il dit au Technicien actif comment exprimer l'ambiance du derive AVEC SA METHODE SPECIFIQUE :
+
+| Technicien | Derive Dating | Methode d'expression |
+|------------|---------------|---------------------|
+| Sculpteur | "Warm approachable glow" | Via Dodge & Burn — la chaleur vient de la lumiere modelee, pas de la couleur |
+| Coloriste | "Warm approachable glow" | Via Split Toning — tons ambre en lumiere, couleur porte l'emotion |
+| Opticien | "Warm approachable glow" | Via micro-contraste — la clarte projette la chaleur, pas de derive colorimetrique |
+| Restaurateur | "Warm approachable glow" | Via separation de frequences — correction tonale uniquement, zero stylisation |
+
+**Fichier** : `enhance-image/index.ts`, fonction inline `resolveNegativeConflicts` + bloc FUSION BRIDGE apres `generateContextualDerivativePrompt`
+
+### Le Resolveur de Conflits (v18.10)
+
+Chaque Technicien a sa liste de "negative prompts" — des instructions qui disent a l'IA de generation ce qu'elle ne doit PAS faire. Par exemple :
+- Le Sculpteur interdit le color grading et le split toning (ce ne sont pas ses outils)
+- L'Opticien interdit les halos et les lueurs artificielles
+
+**Le probleme sans resolveur** : le Sculpteur interdit aussi "warm tones" — mais le derive Dating requiert une ambiance chaleureuse. Conflit direct → resultat degrade.
+
+**La solution (resolveNegativeConflicts)** :
+1. Le systeme lit les mots-cles d'ambiance actifs dans le prompt positif (`warm`, `golden`, `glow`, `vibrant`, `luminous`, `cinematic`, `film`, `cool`, `radiant`, `vivid`)
+2. Il utilise des "word boundaries" pour eviter les faux positifs (`glow` match "glow" mais PAS "glowing skin" — qui est un artefact qu'on veut toujours bloquer)
+3. Il retire automatiquement les negatives du Technicien qui entrent en conflit avec l'ambiance active
+4. Il conserve TOUJOURS les negatives de technique (split toning, color grading, hue rotation) — ceux-ci ne conflictent jamais avec une ambiance
+
+**Resultat Sculpteur × Dating** :
+- ✅ Conserve : `split toning`, `color grading`, `hue rotation` (methodes interdites au Sculpteur)
+- 🔁 Revoque : `warm tones`, `cool tones` (l'ambiance Dating a besoin de chaleur — la regle d'or: l'humeur prime)
+
+**Fichier** : `enhance-image/index.ts`, function `resolveNegativeConflicts()` (niveau module)
+
+### Resume du Flux Mode Fidele Complet
+
+```
+1. getSignatureBlend(variantIndex=0..3)
+      → Technicien selectionne (Sculpteur / Coloriste / Opticien / Restaurateur)
+      → Calcul thermique + quantumFusion + zonePriority
+      → philosophy + technicalDirectives + negativePrompts
+
+2. buildFaithfulPrompt({ signatureBlend, coherentPrompt, recipeContext: '' })
+      → ZONE_SYSTEM injecte (philosophy + technicalDirectives)
+      → Verrous biometriques (IRIS_PROTECTION si portrait/selfie)
+      → recipeContext vide = description creative Gemini purgee (v18.9)
+
+3. buildContextPreamble()
+      → Conditions physiques (heure, meteo, environnement)
+      → Intelligence de genre (soins adaptes)
+
+4. generateContextualDerivativePrompt() → DA Mood Target du Derive
+      → "Warm approachable glow" pour Dating, "Authoritative presence" pour LinkedIn, etc.
+
+5. FUSION BRIDGE (v18.10)
+      → "Achieve [mood] through [TECHNICIAN] technique ONLY"
+
+6. resolveNegativeConflicts(variantPrompt, signatureBlend.negativePrompts)
+      → Retire les negatives qui conflictent avec l'ambiance active
+      → Conserve les negatives de technique
+
+7. callNanoBananaImageGeneration(prompt, image, { technicianNegativePrompts: filtered })
+      → Prompt positif = Technicien + Diagnostic + Derive + Fusion
+      → Prompt negatif = Global + Categorie + Technicien (filtre)
+```
 
 ---
 
@@ -595,6 +748,30 @@ Tu uploades ta photo + choisis tes options
     - Meilleure version = "Expert's Choice"
     - Score >= 7.5 = selection automatique
 ```
+
+---
+
+## Changelog v18.10 — Les 4 Techniciens Branchés (2026-03-15)
+
+### Probleme resolu
+Les negative prompts specifiques a chaque Technicien (Sculpteur, Coloriste, Opticien, Restaurateur) etaient calcules dans `signatureBlend.ts` mais **jamais transmis** au modele de generation Nano Banana. Resultat : tous les Techniciens recevaient le meme jeu de negatives generiques → retouches identiques et generiques pour les 4 variantes.
+
+De plus, le DA Mood Target du Derive (ambiance Dating, LinkedIn, etc.) etait identique pour toutes les variantes — aucun pont entre la methode du Technicien et l'ambiance visee.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| QUALITY | `enhance-image/index.ts` | `resolveNegativeConflicts()` — filtre les conflits Technicien × Derive avec word boundaries |
+| INFRA | `enhance-image/index.ts` | Injection `technicianNegativePrompts` avant appel Nano Banana (Faithful uniquement) |
+| INFRA | `_shared/aiClient.ts` | Parametre `technicianNegativePrompts?: string[]` dans options + injection avant `negative_prompt` final |
+| QUALITY | `enhance-image/index.ts` | FUSION BRIDGE v18.10 — lie l'ambiance du Derive a la methode exclusive du Technicien actif |
+
+### Architecture post-fix (mode Faithful)
+- **4 prompts negatifs differents** : Sculpteur ≠ Coloriste ≠ Opticien ≠ Restaurateur au niveau de l'IA de generation
+- **4 fusions derivees differentes** : chaque Technicien exprime l'ambiance du Derive via SA methode
+- **Regle d'or preservee** : si un negatif du Technicien contredit l'ambiance du Derive, il est automatiquement revoque (l'humeur prime sur la technique)
+- **Artefacts toujours bloques** : `glowing skin`, `soft focus`, `split toning` etc. ne sont jamais revoques meme si le prompt positif contient des mots similaires (word boundaries)
 
 ---
 
