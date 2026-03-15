@@ -396,9 +396,8 @@ export const EnhancementFlow = ({
     );
   }
 
-  if (enhancementDone) return null;
-
   // v15.4 V3.2: Build EnhancementContext value — centralizes all state for sub-components
+  // ⚠️ MUST be before any early return — React Rules of Hooks (useMemo must always be called)
   const enhancementContextValue: EnhancementContextValue = useMemo(() => ({
     // Immutable props
     historyId, originalImageUrl, category, subCategory, derivatives,
@@ -445,6 +444,9 @@ export const EnhancementFlow = ({
     newVariantsHighlight, scoresReady, canContinue, autoModeInfo, lastGeneratedVariants,
     language, t,
   ]);
+
+  // === Early return after all hooks (React Rules of Hooks compliance) ===
+  if (enhancementDone) return null;
 
   // === JSX Render ===
   return (
