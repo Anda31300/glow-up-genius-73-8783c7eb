@@ -595,3 +595,25 @@ Tu uploades ta photo + choisis tes options
     - Meilleure version = "Expert's Choice"
     - Score >= 7.5 = selection automatique
 ```
+
+---
+
+## Changelog v18.9 — Purge Pollution Creative (2026-03-15)
+
+### Probleme resolu
+En mode Faithful, les recettes Gemini (generees en mode creatif par defaut) etaient injectees dans le moteur via `GEMINI_RECIPE` (stage 1b de faithfulEngine). Ces descriptions creatives ("Apply editorial cinematic look", "golden hour clarity") polluaient les instructions destinees aux 4 methodes de retouche pro (Sculpteur/Coloriste/Opticien/Restaurateur), rendant le resultat "aleatoire" plutot que technique et precis.
+
+De plus, les titres des variantes affichaient le nom Gemini creatif ("golden hour clarity") au lieu du titre prestige de la signature ("Le Sculpteur — Volume & Relief").
+
+### Corrections appliquees
+
+| Type | Fichier | Ligne | Changement |
+|------|---------|-------|------------|
+| QUALITY | enhance-image/index.ts | ~1472 | `recipeContext: ''` en mode Faithful — purge description creative Gemini |
+| UX | enhance-image/index.ts | ~2402 | `strategy.name` utilise `signatureBlend.title` en mode Faithful |
+
+### Architecture post-fix (mode Faithful)
+- **Pilote la retouche** : `coherentPrompt` (diagnostic technique Gemini) + `signatureBlend` (ZONE_SYSTEM — 4 methodes mathematiques)
+- **Supprime du moteur** : `recipeDescription` Gemini (creative, contextuelle, non-deterministe)
+- **Titres affich es** : "Le Sculpteur — Volume & Relief", "Le Coloriste — Cinema", etc.
+- **Mode Creatif** : inchange — `recipeDescription` toujours utilisee comme `recipeContext`
