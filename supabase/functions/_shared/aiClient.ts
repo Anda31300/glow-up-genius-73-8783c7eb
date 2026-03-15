@@ -3964,7 +3964,8 @@ CRITICAL PRESERVATION RULES:
 FORBIDDEN ACTIONS:
 - ${instructions.forbiddenActions}
 - Do NOT crop, resize, or reposition the subject.
-- Do NOT change the environment type (indoor→outdoor is FORBIDDEN).
+- Do NOT change the environment type (indoor→outdoor is FORBIDDEN).${hasEraserPoints ? `
+- v18.12 ERASER+OUTPAINT GUARD: Do NOT add ANY people, persons, humans or living beings in the EXTENSION areas. Extensions are BACKGROUND ONLY (scenery, architecture, objects, environment). A subject was surgically removed — do NOT regenerate or replace them in the extended canvas.` : ''}
 
 TECHNICAL INSTRUCTIONS:
 - The edges contain color hint bands from edge stretch — use as chromatic reference for outpainting.

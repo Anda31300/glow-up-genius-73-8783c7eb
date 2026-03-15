@@ -160,13 +160,29 @@ export const VariantCarousel = memo(({
         />
       )}
 
-      {/* 🔬 v18 Diagnosis banner — shown while refinement is processing */}
-      {isRefining && lastRefinementResult && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 text-sm">
-          <span className="text-primary animate-pulse">⚙️</span>
-          <span className="text-foreground font-medium">
-            {t('variant.refinementBanner').replace('{goal}', t_refinementGoal(lastRefinementResult.goal, language as import('@/lib/translations').Language))}
-          </span>
+      {/* 🔬 v18 Diagnosis banner — shown during AND after refinement */}
+      {lastRefinementResult && (
+        <div className={`flex flex-col gap-1 px-3 py-2 rounded-lg border text-sm ${
+          isRefining
+            ? 'bg-primary/10 border-primary/20'
+            : lastRefinementResult.success
+              ? 'bg-green-500/10 border-green-500/20'
+              : 'bg-muted/40 border-border/50'
+        }`}>
+          <div className="flex items-center gap-2">
+            <span className={isRefining ? 'text-primary animate-pulse' : 'text-muted-foreground'}>
+              {isRefining ? '⚙️' : lastRefinementResult.success ? '✅' : '🔬'}
+            </span>
+            <span className="text-foreground font-medium">
+              {t('variant.refinementBanner').replace('{goal}', t_refinementGoal(lastRefinementResult.goal, language as import('@/lib/translations').Language))}
+            </span>
+          </div>
+          {/* v18.12 P2-1: Diagnosis visible persistently after refinement */}
+          {!isRefining && lastRefinementResult.diagnosis && (
+            <p className="text-xs text-muted-foreground pl-6 leading-relaxed">
+              {lastRefinementResult.diagnosis}
+            </p>
+          )}
         </div>
       )}
 
