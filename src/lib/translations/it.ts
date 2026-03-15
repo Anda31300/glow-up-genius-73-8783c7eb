@@ -399,6 +399,8 @@ export const it = {
       chooseCategory: 'Scegli Categoria',
       chooseFocus: 'Scegli Focus',
       purpose: 'Scopo (Opzionale)',
+      derivativeHintFaithful: 'Ottimizza luce e carnagione per un look {derivative}.',
+      derivativeHintCreative: 'Ti trasporta in un ambiente {derivative} con uno stile adatto.',
       continueAnalysis: "Continua all'Analisi",
       categories: {
         selfie: 'Selfie/Ritratto',

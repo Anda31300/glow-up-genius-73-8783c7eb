@@ -556,26 +556,26 @@ function generateFaithfulModePrompt(derivative: string, intensityMode: string, c
   const derivLower = derivative.toLowerCase();
   const base = `FAITHFUL MODE - PRESERVE LOCATION: Do NOT change the setting or background location. Only adjust lighting, warmth, and atmosphere to suggest "${derivative}" mood.`;
 
-  // Per-derivative atmosphere signature
+  // Per-derivative COLOR SCIENCE directives (v18.6 — precise physics, not adjectives)
   let atmosphereGuide = '';
   if (derivLower.includes('vacation') || derivLower.includes('vacances')) {
-    atmosphereGuide = 'Warm golden-hour tones, relaxed saturation, joyful sun-drenched light — wherever you are becomes your getaway.';
+    atmosphereGuide = 'HIGH DYNAMIC RANGE (HDR) recovery. Enhance sky and ground saturation without affecting skin tone. Sunny clarity focus: lift shadows, recover highlights. Boost ambient light temperature to 5500K (outdoor noon). Preserve natural skin hue — no warmth shift on face.';
   } else if (derivLower.includes('dating') || derivLower.includes('rencontre')) {
-    atmosphereGuide = 'Soft flattering warm light, gentle depth, romantic low-contrast glow — enhances approachability and natural charm.';
+    atmosphereGuide = 'Soft warm AMBIENT WRAP at 3200K. Enhance skin radiance +10% (subtle luminosity lift). Soften harsh shadows (fill-light simulation, shadow density -20%). Vibrant but natural color palette. Slight vignette to draw focus. Boost eye catchlights.';
   } else if (derivLower.includes('professional') || derivLower.includes('professionnel') || derivLower.includes('linkedin')) {
-    atmosphereGuide = 'Crisp neutral-cool lighting, professional contrast, sharp clarity — confident and authoritative presence.';
+    atmosphereGuide = '5600K NEUTRAL WHITE BALANCE. Boost micro-contrast on iris and jawline definition. Matte skin finish (reduce specular highlights -15%). Controlled highlight roll-off. Neutral color grade, no saturation shift. Sharp clarity on face structure — professional headshot standard.';
   } else if (derivLower.includes('fitness') || derivLower.includes('sport')) {
-    atmosphereGuide = 'High-contrast energetic tones, cool saturation boost, dynamic directional light — projects strength and vitality.';
+    atmosphereGuide = 'HIGH-CONTRAST ATHLETIC GRADE: +20% local contrast on muscles. Cool-neutral 6000K. Enhance skin texture and definition (no smoothing). Dynamic rim lighting simulation. Deep shadows on body edges. Saturate clothing colors +15% without skin bleed.';
   } else if (derivLower.includes('wedding') || derivLower.includes('mariage')) {
-    atmosphereGuide = 'Soft pastel warmth, dreamy luminosity, elegant light bloom — timeless romantic mood.';
+    atmosphereGuide = 'SOFT LUMINOSITY GRADE: Pastel warmth 4800K. Gentle highlight bloom (+8% glow on highlights). Reduce micro-contrast on skin for porcelain finish. Lift global exposure +0.3 EV. Desaturate background slightly to bring subject forward. Dreamy soft-focus aura.';
   } else if (derivLower.includes('social') || derivLower.includes('instagram') || derivLower.includes('tiktok')) {
-    atmosphereGuide = 'Vibrant aesthetic tones, trendy color grading, visual pop — optimized for scroll-stopping impact.';
+    atmosphereGuide = 'AESTHETIC GRADE: Vibrant color pop +20% saturation on non-skin tones. Trendy tone curve (lifted blacks, slightly crushed whites). Consistent color cast per platform mood. Enhance skin clarity. Optimized contrast ratio for mobile screen viewing.';
   } else if (derivLower.includes('editorial') || derivLower.includes('lookbook')) {
-    atmosphereGuide = 'Bold directional light, high-fashion contrast, editorial color palette — magazine-worthy atmosphere.';
+    atmosphereGuide = 'EDITORIAL GRADE: Bold directional light simulation. High-fashion contrast curve (deep blacks, bright highlights). Desaturated skin tones with strong clothing color. Precise micro-contrast on facial structure. Magazine color palette — intentional, not naturalistic.';
   } else if (derivLower.includes('family') || derivLower.includes('famille')) {
-    atmosphereGuide = 'Warm natural light, soft shadows, cozy inviting tones — nurturing and authentic family mood.';
+    atmosphereGuide = 'WARM NATURAL GRADE: 4200K golden interior warmth. Soft fill light to eliminate harsh shadows on faces. Gentle skin smoothing (age-appropriate). Lift shadow exposure +0.5 EV. Natural color rendition — authentic and inviting atmosphere.';
   } else {
-    atmosphereGuide = `Adjust lighting and color tone to best evoke the "${derivative}" mood while preserving exact location.`;
+    atmosphereGuide = `Apply derivative-specific light physics to evoke "${derivative}" mood. Adjust color temperature, contrast, and skin rendering while preserving exact location and subject identity.`;
   }
 
   const intensitySuffix = intensityMode === 'intense'
@@ -3406,15 +3406,24 @@ Usage story visible. Authentic lifestyle. Brand identity preserved.`;
 // ============================================================================
 
 /**
- * Build a context preamble from inferred image metadata.
+ * Build a context preamble from inferred image metadata and rendering mode.
+ * v18.6: Added renderMode parameter — mode-aware directive injected first.
  * Returns an empty string when no meaningful context is available.
  */
 export function buildContextPreamble(
   context: ImageContext,
   derivativeLower: string,
-  intensityMode: string
+  intensityMode: string,
+  renderMode?: string
 ): string {
   const parts: string[] = [];
+
+  // Mode-aware directive (BOUCLAGE — v18.6)
+  if (renderMode === 'faithful') {
+    parts.push(`🎯 RENDERING MODE: FAITHFUL — Goal is "${derivativeLower}" atmosphere at the CURRENT LOCATION. IGNORE background/setting changes entirely. Apply derivative-specific light physics and color science ONLY. No decor transformation.`);
+  } else if (renderMode === 'creative') {
+    parts.push(`🎨 RENDERING MODE: CREATIVE — Fully transport the subject into a "${derivativeLower}" context. Background transformation is AUTHORIZED and expected. Match attire, setting, and atmosphere to the derivative world.`);
+  }
 
   // Time of day
   if (context.time_of_day && context.time_of_day !== 'unknown') {

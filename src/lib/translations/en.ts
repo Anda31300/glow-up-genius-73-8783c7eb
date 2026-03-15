@@ -391,6 +391,8 @@ export const en = {
       focusOnly: 'AI will analyze and enhance ONLY this focus.',
       derivativesHelp: 'These usages help the AI adapt its judgment and advice.',
       purpose: 'Purpose (Optional)',
+      derivativeHintFaithful: 'Optimises lighting & skin for a {derivative} look.',
+      derivativeHintCreative: 'Transports you into a {derivative} setting with matching style.',
       continueAnalysis: 'Continue to Analysis',
       categories: {
         selfie: 'Selfie/Portrait',

@@ -1580,8 +1580,8 @@ serve(async (req) => {
                   time_of_day: timeOfDayInference(),
                   scene_type: envType === 'outdoor' ? 'exterior' : envType === 'studio' ? 'studio' : envType === 'indoor' ? 'interior' : 'unknown',
                 };
-                // v18.5 Axe F1: Context preamble (time_of_day, weather, beach attire)
-                const contextPreamble = buildContextPreamble(imageCtx, derivative.toLowerCase(), intensityMode);
+                // v18.6 Axe F1: Context preamble (renderMode bouclage + time_of_day, weather, beach attire)
+                const contextPreamble = buildContextPreamble(imageCtx, derivative.toLowerCase(), intensityMode, renderMode);
                 if (contextPreamble) {
                   variantPrompt = `${variantPrompt}\n\n${contextPreamble}`;
                 }

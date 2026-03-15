@@ -399,6 +399,8 @@ export const pt = {
       chooseCategory: 'Escolher Categoria',
       chooseFocus: 'Escolher Foco',
       purpose: 'Finalidade (Opcional)',
+      derivativeHintFaithful: 'Otimiza iluminação e tom de pele para resultado {derivative}.',
+      derivativeHintCreative: 'Transporta para um cenário {derivative} com estilo adaptado.',
       continueAnalysis: 'Continuar para Análise',
       categories: {
         selfie: 'Selfie/Retrato',

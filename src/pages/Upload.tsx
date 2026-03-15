@@ -275,15 +275,15 @@ const Upload = () => {
                 </DrawerTrigger>
                 <DrawerContent className="max-h-[90vh]">
                   <ScrollArea className="h-[70vh] px-4 py-6">
-                    <CategorySelector onSelect={handleCategorySelect} />
+                    <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} />
                   </ScrollArea>
                 </DrawerContent>
               </Drawer>
             </div>
-            
+
             {/* CategorySelector normal sur desktop */}
             <div className="hidden">
-              <CategorySelector onSelect={handleCategorySelect} />
+              <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} />
             </div>
           </div>
         )}

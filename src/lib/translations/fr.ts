@@ -388,6 +388,8 @@ export const fr = {
       focusOnly: 'L\'IA analysera et améliorera UNIQUEMENT ce focus.',
       derivativesHelp: 'Ces usages aident l\'IA à adapter son jugement et ses conseils.',
       purpose: 'Objectif (Optionnel)',
+      derivativeHintFaithful: 'Optimise l\'éclairage et le teint pour un rendu {derivative} pro.',
+      derivativeHintCreative: 'Te transporte dans un décor {derivative} avec une tenue adaptée.',
       continueAnalysis: 'Continuer vers l\'Analyse',
       categories: {
         selfie: 'Selfie/Portrait',

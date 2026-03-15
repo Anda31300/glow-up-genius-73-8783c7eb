@@ -41,13 +41,15 @@ const categoryKeysMap: Record<string, string> = {
 
 interface CategorySelectorProps {
   onSelect: (category: string, subCategory: string, derivatives: string[]) => void;
+  renderMode?: 'faithful' | 'creative';
 }
 
-const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
+const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelectorProps) => {
   const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("");
   const [selectedDerivatives, setSelectedDerivatives] = useState<string[]>([]);
+  const [hoveredDerivative, setHoveredDerivative] = useState<string | null>(null);
   const subCategoryRef = useRef<HTMLDivElement>(null);
   const derivativesRef = useRef<HTMLDivElement>(null);
 
@@ -193,6 +195,10 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
                   selectedDerivatives.includes(deriv) ? "bg-secondary" : ""
                 }`}
                 onClick={() => toggleDerivative(deriv)}
+                onMouseEnter={() => setHoveredDerivative(deriv)}
+                onMouseLeave={() => setHoveredDerivative(null)}
+                onFocus={() => setHoveredDerivative(deriv)}
+                onBlur={() => setHoveredDerivative(null)}
                 onKeyDown={(e: React.KeyboardEvent) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -204,6 +210,18 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
               </Badge>
             ))}
           </div>
+          {/* Dynamic hint — changes per renderMode */}
+          {(() => {
+            const activeDerivative = hoveredDerivative ?? (selectedDerivatives.length > 0 ? selectedDerivatives[selectedDerivatives.length - 1] : null);
+            if (!activeDerivative) return null;
+            const hintKey = renderMode === 'creative' ? 'category.derivativeHintCreative' : 'category.derivativeHintFaithful';
+            const hint = t(hintKey).replace('{derivative}', activeDerivative);
+            return (
+              <p className="text-xs text-muted-foreground italic animate-in fade-in duration-200">
+                {hint}
+              </p>
+            );
+          })()}
         </div>
       )}
 
