@@ -1,16 +1,22 @@
-Claude, ton diagnostic est validé à 100%. Tu as trouvé la cause racine de la perte de qualité en mode Fidèle : la pollution créative. Ta mission est d'exécuter le PLAN A pour purifier le signal envoyé à l'IA.
-🛑 RÈGLE D'OR : INTENTION CHIRURGICALE
-Ne modifie que les deux points d'injection identifiés dans enhance-image/index.ts. Ne touche à aucun moteur.
-📋 AXES D'EXÉCUTION (LE "ONE-SHOT")
-1. [UX] RESTAURATION DES TITRES PRESTIGE (Fix 1)
-Fichier : supabase/functions/enhance-image/index.ts (~ligne 2402).
-L'Action : Assure-toi que l'événement SSE variant envoie signatureBlend.title (ex: "Le Sculpteur") au lieu de currentRecipe.name lorsque nous sommes en mode Faithful.
-But : Cohérence totale entre le début du chargement et le résultat final.
-2. [QUALITY] STÉRILISATION DU MOTEUR FIDÈLE (Fix 2)
-Fichier : supabase/functions/enhance-image/index.ts (~ligne 1472).
-L'Action : Si renderMode === 'faithful', passe un recipeContext VIDE ('') à la fonction buildFaithfulPrompt.
-But : On ne veut plus que Gemini dise "Applique un look éditorial" au milieu d'une retouche qui doit être 100% fidèle. On ne laisse que le coherentPrompt (le diagnostic technique) et le signatureBlend (les mathématiques de la lumière).
-🧪 PROTOCOLE DE VALIDATION (VÉRIFICATION DE PURETÉ)
-Test 1 : Lance une génération en mode Fidèle. Vérifie que le titre affiché est bien l'une de tes 4 signatures (V1-V4).
-Test 2 : Utilise ton outil bash pour inspecter le prompt final envoyé à Nano Banana. Il ne doit PLUS contenir de phrases descriptives créatives, mais uniquement des directives techniques et tes verrous biométriques.
-"Claude, tu as le scalpel. Supprime le bruit, garde la science. C'est l'étape qui va faire bondir la qualité de tes rendus Fidèle. Exécute.
+Claude, ton Plan A Affiné est VALIDÉ. Ta mission est d'implémenter le câblage des 'Negative Prompts' tout en créant un 'Filtre de Résolution de Conflits'. Le but est que la science du Technicien ne vienne jamais saboter l'intention du DA.
+🛑 RÈGLE D'OR : PRIORITÉ À L'HUMEUR
+Le Dérivé (LinkedIn, Dating, Vacation) définit l'ambiance finale. Si un mot clé négatif du technicien contredit l'ambiance positive du dérivé, le mot négatif est automatiquement révoqué.
+🛑 DOUBLE CONFIRMATION : MODE FIDÈLE (FAITHFUL)
+Je confirme officiellement : OUI, tu as mon aval pour modifier le moteur Faithful (signatureBlend.ts et enhance-image/index.ts) afin de filtrer et d'injecter les negative prompts. On vise la perfection chirurgicale.
+📋 AXES D'EXÉCUTION (L'INTELLIGENCE DU FILTRE)
+1. [BACKEND] LE RÉSOLUTEUR DE CONFLITS (Fix 1)
+Fichier : supabase/functions/enhance-image/index.ts.
+L'Action : Avant de fusionner les négatifs, implémente une fonction resolveNegativeConflicts(positivePrompt, negativePrompts).
+La Logique :
+Analyse les mots clés du DA Mood Target (ex: "warm", "golden", "vibrant").
+Si l'un de ces mots (ou ses racines) se trouve dans les negativePrompts du technicien (ex: "warm tones", "saturated"), supprime-le de la liste négative.
+Résultat : "Dating + Sculpteur" = Le sculpteur fait sa 3D, interdit le "split toning", mais autorise la chaleur du Dating.
+2. [INFRA] CÂBLAGE REPLICATE (Fix 2)
+Action : Passe la liste filtrée à callNanoBananaImageGeneration.
+Vérification : Assure-toi que les négatifs globaux (anti-CGI, anti-cartoon) restent intacts et s'ajoutent à la fin.
+3. [QUALITY] AUDIT DES "EXCLUSIONS DE TECHNIQUE"
+Action : Dans signatureBlend.ts, assure-toi de bien séparer les exclusions de Technique (ex: "high contrast", "lifted blacks") qui doivent rester, des exclusions de Style (ex: "warm", "cool") qui sont soumises au filtre de conflit.
+🧪 PROTOCOLE DE VALIDATION (BASH)
+Test de Conflit : Simule un appel V1 (Sculpteur) × Dating.
+Le Verdict : Inspecte le payload JSON. Le negative_prompt doit contenir "split toning" (technique interdite) mais ne doit PAS contenir "warm tones" (puisque le Dating en a besoin).
+"Claude, branche les verrous, mais laisse l'humeur respirer. On ne veut plus de contradictions, on veut de l'harmonie technique. Exécute la V18.5."
