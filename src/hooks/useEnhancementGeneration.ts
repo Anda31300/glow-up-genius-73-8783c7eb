@@ -42,7 +42,8 @@ export interface GenerationContext {
   originalTechnical?: number;
   originalAesthetic?: number;
   originalPreservation?: number;
-  analysisData: { detected_skin_tone?: string; lighting_conditions?: string } | undefined;
+  analysisData: { detected_skin_tone?: string; lighting_conditions?: string; technical_diagnosis?: { sharpness?: string; exposure?: string; noise_level?: string; corrections_needed?: number } } | undefined;
+  initialQuantumScores?: EvaluationScores | null;
   removalPoints: Array<{ x: number; y: number; id: string }>;
   targetAspectRatio: string;
   detailLevel: 'standard' | 'high' | 'ultra';
@@ -279,6 +280,21 @@ export async function executeGeneration(
       precomputedStrategies: ctx.currentStrategies.length > 0 ? ctx.currentStrategies : undefined,
       selectedRecipe: selectedRecipeForAdaptive || null,
       analysisData: ctx.analysisData || null,
+      // 🔌 v19.0: Pass quantum weakness targets — 2-3 lowest sub-scores to focus enhancement
+      initialWeaknesses: (() => {
+        const qs = ctx.initialQuantumScores;
+        if (!qs) return undefined;
+        const subs: Array<{ name: string; score: number }> = [];
+        for (const [cat, catData] of Object.entries(qs)) {
+          if (cat === 'final_score') continue;
+          const cd = catData as { subScores?: Record<string, number> };
+          for (const [sub, val] of Object.entries(cd.subScores || {})) {
+            if (typeof val === 'number') subs.push({ name: sub.replace(/_/g, ' '), score: val });
+          }
+        }
+        const weakest = subs.sort((a, b) => a.score - b.score).slice(0, 3).filter(s => s.score < 7.5);
+        return weakest.length > 0 ? weakest.map(s => `${s.name} (${s.score.toFixed(1)})`).join(', ') : undefined;
+      })(),
       // 🎯 v18.1: Pass contextual weights for quantum judge alignment
       contextualWeights: ctx.contextWeights ? {
         identity:   ctx.contextWeights.preservation ?? ctx.contextWeights.identity ?? 0.40,

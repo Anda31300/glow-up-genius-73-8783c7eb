@@ -270,6 +270,8 @@ serve(async (req) => {
     const refinementDiagnosis = body.refinementDiagnosis || '';
     const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
+    // 🔌 v19.0: Quantum weakness targets from initial analysis (2-3 lowest sub-scores)
+    const initialWeaknesses: string = body.initialWeaknesses || '';
 
     // 🤖 v14.7 AUTO-PILOT v2: Continuation mode parameters
     const autoPilotContinue = body.autoPilotContinue || false;
@@ -1679,6 +1681,14 @@ serve(async (req) => {
             if (renderMode === 'creative' && removalPoints && removalPoints.length > 0) {
               variantPrompt = `${variantPrompt}\n\nANTI-PERSON GUARD: Do not regenerate human figures or faces in the removal area. Replace with background context only.`;
               console.log(`[Variant ${i}] 🛡️ v18.13 Anti-person guard injected (${removalPoints.length} eraser points)`);
+            }
+
+            // =========================================================
+            // 🔌 v19.0: QUANTUM WEAKNESS TARGETING — inject detected weak areas for initial generation
+            // =========================================================
+            if (!isRefinement && initialWeaknesses) {
+              variantPrompt = `${variantPrompt}\n\n🎯 QUANTUM WEAKNESS TARGETS (detected in original image): ${initialWeaknesses}.\nPrioritize measurable improvement on these specific dimensions while preserving all other qualities.`;
+              console.log(`[Variant ${i}] 🎯 v19.0 Quantum weakness targets injected: ${initialWeaknesses}`);
             }
 
             // =========================================================

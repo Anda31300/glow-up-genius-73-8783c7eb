@@ -481,6 +481,12 @@ const Upload = () => {
                       dynamicStrategies: dynamicStrategies,
                       precomputedStrategies: dynamicStrategies,
                       originalScore: result.final_score || result.score,
+                      // 🔌 v19.0: Pass full analysisData bridge — technical_diagnosis → isBlurrySource in backend
+                      analysisData: result.detected_skin_tone || result.lighting_conditions || result.technical_diagnosis ? {
+                        detected_skin_tone: result.detected_skin_tone,
+                        lighting_conditions: result.lighting_conditions,
+                        technical_diagnosis: result.technical_diagnosis,
+                      } : undefined,
                       // 🔬 v12.9.4: Pass legacy scores for fallback
                       originalTheme: result.theme_relevance,
                       originalTechnical: result.technical_quality,

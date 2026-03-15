@@ -233,7 +233,7 @@ export const EnhancementFlow = ({
     executeGeneration({
       historyId, originalImageUrl, category, subCategory, derivatives, originalScore,
       originalTheme, originalTechnical, originalAesthetic, originalPreservation,
-      analysisData, removalPoints, targetAspectRatio, detailLevel,
+      analysisData, initialQuantumScores, removalPoints, targetAspectRatio, detailLevel,
       enhancementMode, autoModeSelected, renderMode, bananaModel,
       iterationCount, userChoices, preservationReducedOnce, scoreHistory,
       currentAdvice, currentExplanation, currentTheme, currentTechnical,
@@ -292,7 +292,7 @@ export const EnhancementFlow = ({
     executeGeneration({
       historyId, originalImageUrl, category, subCategory, derivatives, originalScore,
       originalTheme, originalTechnical, originalAesthetic, originalPreservation,
-      analysisData, removalPoints, targetAspectRatio, detailLevel,
+      analysisData, initialQuantumScores, removalPoints, targetAspectRatio, detailLevel,
       enhancementMode, autoModeSelected, renderMode, bananaModel,
       iterationCount, userChoices, preservationReducedOnce, scoreHistory,
       currentAdvice, currentExplanation, currentTheme, currentTechnical,

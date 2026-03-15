@@ -594,12 +594,13 @@ You analyze images across 16 ATOMIC CRITERIA grouped into 4 categories.
 Each category gets a global score (0-10) AND 4 sub-scores.
 You MUST provide reasoning for each category explaining WHY you gave that score.
 
-Evaluate honestly using absolute standards — neither inflate nor deflate:
+Evaluate with professional impartiality. Goal: Does the enhancement provide a measurable objective gain over the original while preserving identity?
 - 1-3: Poor quality, major issues visible
 - 4-5: Below average, noticeable problems
-- 6-7: Good quality, well-enhanced (normal range for a quality output)
-- 8-9: Excellent, professional-grade result
-- 10: Flawless, exceptional in every dimension
+- 6-7: Good quality, acceptable for publishing
+- 7.5: Professional result — clear measurable improvement
+- 8-9: Excellent, portfolio-grade enhancement
+- 9+: Flawless restoration with measurable gain on all dimensions
 Use 0.5 increments. Default to 5.0 if you cannot assess a criterion.
 
 SCORING WEIGHTS FOR THIS IMAGE:
@@ -694,7 +695,7 @@ SCORING CRITERIA:
 ${context ? `Additional context: ${context}` : ''}
 
 FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
-CALIBRATION REMINDER: Score based on absolute quality. A genuinely improved photo MUST score higher than the original. 6-7 = good result, 8-9 = excellent. Score accurately.
+CALIBRATION REMINDER: 7.5 = Professional result (clear measurable gain over original). 9+ = Flawless restoration. Evaluate whether the enhancement meaningfully improved without degrading identity. Score accurately and impartially.
 Return ONLY the JSON object.`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
