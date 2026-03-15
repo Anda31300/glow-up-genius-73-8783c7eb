@@ -1,18 +1,16 @@
-Claude, ton audit de signal est validé. On ne crée rien, on libère. Ta mission est d'exécuter le PLAN A pour supprimer les barnacles (doublons) et autoriser la physique dermatologique (SSS) dans le flux final.
-🛑 RÈGLE D'OR : LA LOI DU SIGNAL PUR
-Le prompt final doit être dense, sans littérature inutile. Chaque mot restant doit être une instruction de précision.
-📋 AXES D'EXÉCUTION (LA MÉTHODE CHIRURGICALE)
-1. [DATA] PURGE DES DOUBLONS (framingLogic.ts)
-Action : Dans buildPortraitContextLogic, retire les lignes - Lighting: ... et - Sharpness: ... pour les dérivés LinkedIn, Dating, Social et Vacation.
-Raison : Ces axes sont désormais gérés avec une précision supérieure par les Mood Targets (V18.7) et les Signature Blends (V9.1.0).
-Verrou : Garde précieusement les sections Expression, Background et Posture qui restent uniques.
-2. [INFRA] WHITELIST EXPERTISE (sanitizer.ts)
-L'Action : Déplace le terme subsurface scattering (et ses variantes SSS) de la liste des termes à stripper vers la Whitelist de Sécurité.
-Raison : C'est un paramètre de physique cutanée vitale pour nos moteurs de retouche pro. Le supprimer en mode Fidèle était une erreur de parité.
-🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE FINALE)
-Vérification de Prompt : Génère le prompt final pour "Dating Fidèle".
-Le Verdict :
-Il ne doit plus y avoir deux lignes parlant de "Lighting".
-Le terme "subsurface scattering" doit apparaître clairement dans le bloc technique.
-La longueur totale du prompt doit avoir baissé.
-"Claude, tu as le scalpel final. Nettoie les barnacles, libère la physique SSS, et scelle l'architecture souveraine. On vise le 100/100 de prestige. Exécute le Sprint H.
+Claude, ton diagnostic est validé à 100%. Tu as trouvé la cause racine de la perte de qualité en mode Fidèle : la pollution créative. Ta mission est d'exécuter le PLAN A pour purifier le signal envoyé à l'IA.
+🛑 RÈGLE D'OR : INTENTION CHIRURGICALE
+Ne modifie que les deux points d'injection identifiés dans enhance-image/index.ts. Ne touche à aucun moteur.
+📋 AXES D'EXÉCUTION (LE "ONE-SHOT")
+1. [UX] RESTAURATION DES TITRES PRESTIGE (Fix 1)
+Fichier : supabase/functions/enhance-image/index.ts (~ligne 2402).
+L'Action : Assure-toi que l'événement SSE variant envoie signatureBlend.title (ex: "Le Sculpteur") au lieu de currentRecipe.name lorsque nous sommes en mode Faithful.
+But : Cohérence totale entre le début du chargement et le résultat final.
+2. [QUALITY] STÉRILISATION DU MOTEUR FIDÈLE (Fix 2)
+Fichier : supabase/functions/enhance-image/index.ts (~ligne 1472).
+L'Action : Si renderMode === 'faithful', passe un recipeContext VIDE ('') à la fonction buildFaithfulPrompt.
+But : On ne veut plus que Gemini dise "Applique un look éditorial" au milieu d'une retouche qui doit être 100% fidèle. On ne laisse que le coherentPrompt (le diagnostic technique) et le signatureBlend (les mathématiques de la lumière).
+🧪 PROTOCOLE DE VALIDATION (VÉRIFICATION DE PURETÉ)
+Test 1 : Lance une génération en mode Fidèle. Vérifie que le titre affiché est bien l'une de tes 4 signatures (V1-V4).
+Test 2 : Utilise ton outil bash pour inspecter le prompt final envoyé à Nano Banana. Il ne doit PLUS contenir de phrases descriptives créatives, mais uniquement des directives techniques et tes verrous biométriques.
+"Claude, tu as le scalpel. Supprime le bruit, garde la science. C'est l'étape qui va faire bondir la qualité de tes rendus Fidèle. Exécute.
