@@ -3425,6 +3425,11 @@ export function buildContextPreamble(
   renderMode?: string,
   detectedGender?: string
 ): string {
+  // v18.11 FAITHFUL QUARANTINE: faithful engine is self-sufficient.
+  // Context preamble is a Creative-only tool — injects DA mood vocabulary which corrupts
+  // the precision signal of BIOMETRIC_LOCK + ZONE_SYSTEM in faithful mode.
+  if (renderMode === 'faithful') return '';
+
   const parts: string[] = [];
 
   // ── 1. MODE BOUCLAGE (injected first — highest priority) ──────────────────

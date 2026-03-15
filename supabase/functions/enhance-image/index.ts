@@ -1587,10 +1587,12 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // 🧠 v18.5 Axe C: CONTEXTUAL DERIVATIVE INJECTION
-            // Wire contextualDerivatives.ts — imageContext (lighting, environment)
-            // becomes the orchestrator for each derivative transformation.
-            // Additive only: does NOT touch engine logic.
+            // 🧠 v18.5 Axe C / v18.11 FAITHFUL QUARANTINE
+            // FAITHFUL: Fusion Bridge only — no DA Mood Targets, no context preamble.
+            //   RÈGLE D'OR: last words of faithful prompt = precision locks, not mood descriptions.
+            //   The engine (BIOMETRIC_LOCK + ZONE_SYSTEM + SKIN_PROTECTION) is self-sufficient.
+            //   Only the TECHNICIAN FUSION hint is injected: short, technical, derivative-aware.
+            // CREATIVE: Full contextual deployment — preamble + mood targets + fusion (unchanged).
             // =========================================================
             if (derivative && geminiAnalysisData) {
               try {
@@ -1625,40 +1627,42 @@ serve(async (req) => {
                   time_of_day: timeOfDayInference(),
                   scene_type: envType === 'outdoor' ? 'exterior' : envType === 'studio' ? 'studio' : envType === 'indoor' ? 'interior' : 'unknown',
                 };
-                // v18.7: Context preamble — renderMode bouclage + time/weather physical directives + thermal check + gender grooming
-                const detectedGender = String(geminiAnalysisData.detected_gender || 'unknown');
-                const contextPreamble = buildContextPreamble(imageCtx, derivative.toLowerCase(), intensityMode, renderMode, detectedGender);
-                if (contextPreamble) {
-                  variantPrompt = `${variantPrompt}\n\n${contextPreamble}`;
-                }
 
-                const contextualStr = generateContextualDerivativePrompt({
-                  derivative,
-                  intensityMode,
-                  renderMode: renderMode as 'faithful' | 'creative',
-                  category,
-                  imageContext: imageCtx,
-                  framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
-                  focus: subCategory,
-                });
-                if (contextualStr) {
-                  variantPrompt = `${variantPrompt}\n\n🧠 CONTEXTUAL ADAPTATION (${derivative.toUpperCase()}):\n${contextualStr}`;
-                  // v18.10: FUSION BRIDGE — Binds DA Mood Target to the active technician's unique method.
-                  // Without this, all 4 variants receive the same mood target and apply it identically.
-                  // Each technician must express the derivative atmosphere through THEIR specific toolset only.
-                  if (renderMode === 'faithful' && signatureBlend) {
-                    const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
-                    const fusionByTech: Record<string, string> = {
-                      SCULPTOR: 'Achieve this mood through Dodge & Burn light modeling and volumetric sculpting. Light shapes the emotion — no color grading tools from other variants.',
-                      COLORIST: 'Achieve this mood through Split Toning and cinematic tonal mapping. Color carries the emotion — no geometric sculpting or structural tools from other variants.',
-                      OPTICIAN: 'Achieve this mood through micro-contrast, optical acuity and perceptual focus precision. Clarity projects the emotion — no warmth drift or color remapping from other variants.',
-                      RESTORER: 'Achieve this mood through frequency separation and pure tone correction only. Tonal precision conveys the emotion — zero stylization, no creative grading.',
-                    };
-                    const fusionInstruction = fusionByTech[techId] ?? `Express this mood exclusively through ${techId.toLowerCase()} technique.`;
-                    variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
-                    console.log(`[Variant ${i}] 🔗 v18.10 Fusion Bridge injected: ${techId} × ${derivative}`);
+                if (renderMode === 'faithful' && signatureBlend) {
+                  // v18.11 FAITHFUL QUARANTINE: engine is self-sufficient — inject ONLY the Fusion Bridge.
+                  // Short, technical, derivative-aware. No mood descriptions. No DA vocab.
+                  const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
+                  const der = derivative;
+                  const fusionByTech: Record<string, string> = {
+                    SCULPTOR: `Execute ${der} mood through Dodge & Burn light modeling. Sculpt volume and emotional light — no color grading.`,
+                    COLORIST: `Execute ${der} mood through Split Toning and tonal mapping. Color conveys the atmosphere — no geometric changes.`,
+                    OPTICIAN: `Execute ${der} mood through micro-contrast and optical precision. Clarity projects the emotion — no warmth drift.`,
+                    RESTORER: `Execute ${der} mood through frequency separation. Tonal precision only — zero stylization.`,
+                  };
+                  const fusionInstruction = fusionByTech[techId] ?? `Execute ${der} mood through ${techId.toLowerCase()} technique only.`;
+                  variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
+                  console.log(`[Variant ${i}] 🔗 v18.11 Faithful Quarantine — Fusion only: ${techId} × ${der}`);
+                } else {
+                  // v18.11 CREATIVE: Full contextual deployment (preamble + DA mood targets)
+                  const detectedGender = String(geminiAnalysisData.detected_gender || 'unknown');
+                  const contextPreamble = buildContextPreamble(imageCtx, derivative.toLowerCase(), intensityMode, renderMode, detectedGender);
+                  if (contextPreamble) {
+                    variantPrompt = `${variantPrompt}\n\n${contextPreamble}`;
                   }
-                  console.log(`[Variant ${i}] 🧠 Axe C: Contextual derivative injected "${derivative}" (env: ${envType || 'unknown'}, lighting: ${geminiAnalysisData.lighting_type || 'unknown'})`);
+
+                  const contextualStr = generateContextualDerivativePrompt({
+                    derivative,
+                    intensityMode,
+                    renderMode: renderMode as 'faithful' | 'creative',
+                    category,
+                    imageContext: imageCtx,
+                    framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
+                    focus: subCategory,
+                  });
+                  if (contextualStr) {
+                    variantPrompt = `${variantPrompt}\n\n🧠 CONTEXTUAL ADAPTATION (${derivative.toUpperCase()}):\n${contextualStr}`;
+                    console.log(`[Variant ${i}] 🧠 Creative contextual injected: "${derivative}" (env: ${envType || 'unknown'})`);
+                  }
                 }
               } catch (ctxErr) {
                 console.warn(`[Variant ${i}] ⚠️ Contextual derivative injection non-fatal:`, ctxErr);
