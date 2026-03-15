@@ -119,6 +119,38 @@ className="card-stagger"      // staggered fade-in for lists/grids
 - Never set `border-radius: 8px` directly — use `rounded-struct` token
 - Never add `text-muted-foreground` on colored badge backgrounds — use `text-white`
 
+## Tailwind JIT Purge — Dynamic Color Classes (CRITICAL)
+
+**Problem**: Dynamic Tailwind classes built via ternary/template literal are PURGED by JIT at build time.
+```tsx
+// ❌ WILL BE PURGED — class not in source → JIT removes it
+const color = score > 80 ? 'bg-green-500' : 'bg-red-500';
+<div className={color} />
+
+// ❌ ALSO PURGED
+<div className={`bg-${delta > 0 ? 'blue' : 'red'}-500`} />
+```
+
+**Fix**: Use inline styles with explicit hex values for dynamic colors.
+```tsx
+// ✅ SAFE — inline style always rendered
+const fillColor = score > 80 ? '#22c55e' : score > 60 ? '#f59e0b' : '#ef4444';
+<div style={{ background: fillColor }} />
+
+// ✅ SAFE for delta overlays
+const deltaColor = delta > 0 ? '#3b82f6' : '#f87171';
+<div style={{ background: deltaColor, width: `${pct}%` }} />
+```
+
+**Project hex palette for data viz:**
+- Green (good score): `#22c55e`
+- Amber (medium score): `#f59e0b`
+- Red (low score/loss): `#ef4444` or `#f87171`
+- Blue (gain): `#3b82f6`
+- Track (progress bar bg): `rgba(128,128,128,0.25)` — works on both light/dark, no Tailwind needed
+
+**Exception**: Static hardcoded classes like `bg-green-500` (no variable) are safe — JIT sees the literal string.
+
 ## Realism / Identity Preservation in UI
 
 Per MOT D'ORDRE (Vague Pre-4 audit):
