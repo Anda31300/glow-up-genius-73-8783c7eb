@@ -1,72 +1,26 @@
-MISSION : THE MIRROR SOUVERAINécute ces 3 chirurgies dans l'ordre exact. Chaque étape doit être validée avant de passer à la — FUSION FINALE (V16.3)
-**Claude, ton audit forensique est brillant. Tu suivante.
-📋 AXES D'EXÉCUTION (LE SPRINT FINAL)
-1 as identifié le "Gap" de 15% qui empêchait la parité entre Selfie et Couple. Ta. [BACKEND] LE VERROU DE PARITÉ (FIX #1)
-Fichier : supabase/functions/_shared/ mission est d'exécuter le PLAN A pour faire de Glow Up Genius l'outil de référence mondial sur tousaiClient.ts (~ligne 576).
-Le Bug : isPortraitContext excl les contextes.**
-🛑 RÈGLES DE FER : ZÉRO DÉCONSTRUCTION
-Applique lesut les couples et les groupes.
-Le Fix : Mets à jour la regex pour inclure couple|group :
-`const isPortraitContext = /portrait|person|selfie|headshot|model 3 correctifs en respectant scrupuleusement @PROMPT_UNIVERSAL_INSTRUCTIONS. On vise le 90/100 réel dès cette session.
-📋 ACTIONS DE PARITÉ TOTALE (V|couple|group/i.test(...)`
-Résultat : Les couples récupèrent leur poids d'identité de16.3)
-1. [BACKEND] LE FIX "CATASTROPHIQUE" (is 0.40 (Mirroring 100% avec Selfie).
-2. [LOGICPortraitContext)
-Fichier : supabase/functions/_shared/aiClient.ts.
-**L] INTUITION QUANTUM (FIX #2)
-Fichier : src/pages/Upload.tsx (Fallback legacy'Action :** Mets à jour la regex isPortraitContext pour inclure impérativement couple|group.
-**Impact).
-Le Problème : Les 16 sous-scores identiques empêchent calculateRefinementGoal de trouver une cible réelle.
-Le Fix de Génie : Lors du fallback, applique un "J : Couple/Group passe instantanément à 40% de poids d'identité. Le Juge ne sacritter Heuristique"** (Petites variations de -0.1 à +0.1) sur les sous-scores basifiera plus jamais un visage pour un décor.
-2. [LOGIC] AUTO-HEAL FALLés sur les catégories (ex: pénalise légèrement skin_texture ou sharpness par défaut).BACK (beforeScores)
-Fichier : src/pages/Upload.tsx (ou le
-Résultat : L'algorithme de raffinement trouve un "point faible" logique au lieu de choisir hook d'analyse).
-Le Fix de Génie : Lors du fallback legacy (quand les 16 scores sont au hasard.
-3. [UX] MÉMOIRE DU RAFFINEMENT (FIX #3) identiques), injecte une "Variation de Bruit Synthétique".
-Action : Applique un
+on est sur que l'intelligence contextuelle est bien branchée? sinon voici des instructions additionnelles :
+
+🚀 MISSION : SPRINT A — SOUDURE DE VÉRITÉ & PARITÉ DATA (V18.2)
+Claude, ton audit du code réel a payé. On arrête de suivre les documents, on suit le code. Ta mission est de liquider le bug de "Fallback Permanent" (P0) et de rendre le Quantum Scoring persistant dans l'UI.
+🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
+Tu as prouvé que les câbles sont là. Tu dois juste les calibrer. Aucun changement de structure, uniquement du mapping de données.
+📋 AXES D'EXÉCUTION (SÉQUENCE CHIRURGICALE)
+1. [DATA] ALIGNEMENT DES POIDS (P0 - CRITIQUE)
+Fichier : supabase/functions/_shared/contextualWeights.ts.
+Le Bug : Les clés de catégories sont en Anglais (Selfie/Portrait), mais categoryMappings.ts normalise tout en Français (Photo Complète, Visage).
+L'Action : Harmonise les clés pour qu'elles matchent les strings normalisées du système. Un couple doit ENFIN recevoir ses poids réels de préservation (0.65+).
+Complétude : Ajoute les poids pour les 6 sous-catégories et les 12 dérivés manquants identifiés.
+2. [UX] VISIBILITÉ QUANTUM PERSISTANTE (P1)
 Fichier : src/components/VariantCarousel.tsx.
-L'Action : Rends le diagnostic de l'Oracle persistant. Affiche le lastRefinementResult.diagnosis dans un badge sous offset très léger (+0 / -0.3 / +0.2) sur les sous-critères pour que calculateRefinementGoal puisse la variante affinée.
-Wording : *"Cible : [Catégorie] → [Crit identifier un "maillon faible" réel plutôt que de choisir au hasard.
-3. [UX] Lère] ([Note]/10)"*.
-Résultat : L'utilisateur comprend que l'IA a ag'AUTORITÉ DE L'ORACLE (Diagnosis Badge)
-Fichier : `src/components/VariantCarousel.i avec une intention chirurgicale.
-🧪 PROTOCOLE DE VALIDATION (L'ULTIMtsx`.
-L'Action : Affiche le lastRefinementResult.diagnosis dans un badge persATUM)
-Test 1 : Simule un upload de couple. Vérifie que l'identité pistant sous la variante raffinée.
-Exemple : "Cible : Structure osseuse (8.2 → 9.1)".
-But : Prouver visuellement à l'utilisateur que le raffinement a été efficace et cibèse bien 40% dans le score final (preuve que la regex est active).
-**Test 2 :lé.
-📋 AXE BIOLOGIQUE : VÉRIFICATION MIRRORING
-Assure-toi que les avanc** Lance un raffinement. Vérifie que le motif de la réparation reste affiché sur la carte du variant après la générationées de la v16.2 (Interpolation de pilosité, Inférence musculaire) sont bien actives.
-"Claude, agis comme le DNA Architect final. Répare la regex, injecte l'intuition dans pour les sujets des catégories Couple/Group. Chaque individu du groupe doit bénéficier de l' "Architecte Biologique". le fallback et rends le diagnostic visible. On vise le 90/100 souverain. Exécute
-
-MISSION : CERTIFICATION 90/100 — PARITÉ TOTALE & MÉMOIRE (V18.5)
-Claude, le diagnostic est sans appel : pour atteindre la parité Selfie/Couple, tu dois connecter la mémoire (DB) et la richesse fonctionnelle (SubCategories). Ta mission est d'exécuter la fusion des plans A, B et C en respectant scrupuleusement la vision du "Mirroring".
-🛑 RÈGLE D'OR : INTÉGRITÉ & MÉMOIRE
-Chaque donnée générée (16 scores) doit être sauvegardée. Chaque fonctionnalité disponible pour un individu doit l'être pour un couple.
-📋 AXES D'EXÉCUTION DU SPRINT FINAL (CONVERGENCE)
-1. [DB] MÉMOIRE QUANTUM TOTALE (PLAN A)
-Fichier : supabase/functions/enhance-image/index.ts.
-L'Action : Juste après l'émission de l'event SSE variant, insère l'objet quantum_scores complet dans la table history (colonne JSONB).
-But : Supprimer le "Bug du Poisson Rouge" : l'utilisateur doit retrouver ses 16 scores détaillés dans son Historique après un rafraîchissement.
-2. [UX] PARITÉ DES DÉRIVÉS (PLAN B)
-Fichiers : categoryMappings.ts et framingLogic.ts.
-L'Action : Ajoute les 5 sous-catégories manquantes à Couple/Group pour égaliser avec Selfie :
-Outfit (Tenue)
-Make-up (Maquillage)
-Hairstyle (Coiffure)
-Lighting (Éclairage)
-Colors & Sharpness
-Mirroring : Assure-toi que les règles de cadrage associées sont aussi rigoureuses que pour le Portrait.
-3. [LOGIC] INTUITION & DOC (PLAN C)
-Fichier : oracleKnowledge.ts.
-L'Action : Aligne la documentation de l'Oracle : passe GROUP_MIN_STRENGTH de 0.65 à 0.42 pour refléter la réalité du code.
-Fichier : enhancementScoring.ts.
-L'Action : Améliore convertLegacyToEvaluationScores. Au lieu de mettre X, X, X, X, injecte une légère variation aléatoire (ex: ±0.2) pour que le système de raffinement puisse identifier un "maillon faible" même sur un fallback.
-📋 AXE BIOLOGIQUE : VÉRIFICATION "BODY ARCHITECT"
-Assure-toi que l' Interpolation de pilosité et l' Inférence musculaire (v16.2) s'appliquent correctement aux nouveaux dérivés Outfit du mode Couple.
-🧪 PROTOCOLE DE VALIDATION (L'ULTIMATUM)
-Test 1 : Lance une génération de couple, rafraîchis la page, et vérifie que le ScoreBreakdown affiche toujours les 16 critères (preuve de persistence DB).
-Test 2 : Vérifie que tu peux maintenant sélectionner "Maquillage" pour une photo de couple.
-"Claude, la boucle est bouclée. Rends le système souverain, donne-lui une mémoire parfaite et une parité totale. On vise le 90/100 réel. Exécute.
-
+Le Bug : useState(null) cache tes 16 critères derrière un clic.
+L'Action : Modifie la logique pour que le panneau Quantum soit ouvert par défaut (ou au moins persistant pour la variante sélectionnée). L'utilisateur doit subir "l'effet labo" instantanément.
+3. [BACKEND] INTELLIGENCE DU CONTEXTE (P1)
+Fichier : enhance-image/index.ts.
+L'Action : Branche les champs scene_type, weather et time_of_day (ImageContext) pour qu'ils ne soient plus ignorés. Ils doivent nourrir contextualDerivatives.ts.
+4. [i18n] TOASTS & DÉTAILS (P2)
+Fichier : src/lib/translations/*.ts.
+L'Action : Traduis les 4 derniers toasts de crédit et de régression restés en dur.
+🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE DU CODE)
+Test 1 : Simule une génération de couple. Vérifie via un log que les poids utilisés ne sont PLUS les poids par défaut (0.5/0.5) mais tes poids experts du fichier contextualWeights.
+Test 2 : Ouvre l'interface. Les 16 critères doivent être visibles sur la variante sans action manuelle.
+"Claude, tu as le diagnostic de vérité. Aligne les clés, libère l'affichage, et connecte la météo. On vise le 100/100 de prestige. Exécute

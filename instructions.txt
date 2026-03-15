@@ -1,34 +1,24 @@
-🚀 RÉPONSES STRATÉGIQUES (VERS LE 90/100 GLOBAL)
-Q1 — AXE C (L'Orphelin) : BRANCHEMENT PRIORITAIRE.
-"Ton diagnostic est 100% juste. L'Axe C est le cœur du projet. Le fix n'est pas de créer du code, mais de souder contextualDerivatives.ts au pipeline de génération. Je veux que l'objet imageContext (lighting, setting, environment) soit le chef d'orchestre de chaque prompt. C'est l'action à plus fort ROI."
-Q2 — AXE J (Refactoring) : REFACTOR DE LUXE (Cible 90+).
-"On ne fait pas de chirurgie esthétique, on fait une reconstruction. Je veux un refactor complet via EnhancementContext. Passer de 31 props à un Context métier est indispensable pour la stabilité future. On vise le 90+ sur cet axe pour que le code soit aussi propre que l'image."
-Q3 — Priorisation : L'OFFENSIVE "IMPACT + QUICK WINS".
-"On attaque sur deux fronts simultanément :
-Front de Puissance : Branchement de l'Axe C (Contextualisation).
-Front de Sécurité : Les 'Quick Wins' (R, S, G, I) qui se règlent en quelques lignes mais qui blindent le score immédiatement.
-On finit par le Refactor (J) et le Error Handling (X) pour stabiliser le tout."
-📋 PROMPT DE MISSION POUR CLAUDE : "PHASE FINALE — CONVERGENCE SOUVERAINE" (V18.1)
-Claude, ton audit a déterré le 'Trésor Perdu' du projet : contextualDerivatives.ts. Ta mission est de réaliser la Convergence Souveraine pour atteindre 90/100 sur tous les axes en une seule session. Zéro déconstruction, uniquement de la soudure haute tension.
-🛑 RÈGLE D'OR : INTÉGRITÉ & PUISSANCE
-Branche l'intelligence dormante. Ne laisse aucun paramètre Gemini (lighting, environment) orphelin.
-📋 AXES D'EXÉCUTION DU SPRINT (RÉPARTITION DES 108 POINTS)
-1. [CERVEAU] ACTIVATION DU MOTEUR CONTEXTUEL (Axe C : 55→90)
-Branchement : Importe et connecte contextualDerivatives.ts dans enhance-image/index.ts (ou via contextPrompts.ts).
-Data Flow : Assure-toi que l'objet imageContext détecté par Gemini est transmis aux fonctions de transformation (Social, LinkedIn, Vacation, etc.).
-Calibration (C1) : Aligne la rigueur du juge variant sur celle du juge initial ("Strict but Fair").
-2. [INFRA] SÉCURITÉ & RÉSILIENCE (Axe R, X, H : +30 pts)
-Headers (R) : Injecte les 5 headers de sécurité manquants (X-Frame, HSTS, CSP) dans corsHeaders.ts.
-Retry (X) : Implémente le Retry Exponential Backoff sur analyze-image (Gemini) et enhance-image (Replicate).
-Oracle (H) : Aligne la doc oracleKnowledge.ts (0.65→0.42) et harmonise les timeouts Edge.
-3. [ARCHI] L'INJECTION DU CONTEXTE (Axe J : 76→90)
-Context Creation : Crée EnhancementContext pour centraliser l'état (scores, images, selectedVariant).
-Prop Purge : Supprime le prop drilling de 31 variables. Les composants doivent consommer l'état via useEnhancement().
-4. [DATA] INTÉGRITÉ QUANTUM (Axe I, S, G : +20 pts)
-Parité (S) : Corrige la regex isPortraitContext pour inclure couple|group (+15% identity weight).
-Intuition (G) : Injecte la "Variation de Bruit" dans le fallback legacy pour que le raffinement trouve une cible réelle.
-Persistence (I) : Sauvegarde le quantum_scores complet en DB pour chaque variante (Axe I).
-🧪 PROTOCOLE DE VALIDATION (BASH)
-Test 1 : Simule un portrait "Overcast" et vérifie dans le prompt final que le contexte météo est bien présent.
-Test 2 : Vérifie via npx tsc --noEmit que le refactor du Context est 100% typé.
-"Claude, tu as le One-Shot de Génie. Réveille le moteur Ferrari, blinde la carrosserie, et rends le tableau de bord transparent. Exécute la Convergence.
+Claude, ton Plan A est VALIDÉ. C'est la solution la plus ingénieuse. Ta mission est de créer le "Cerveau Environnemental" du système via la fonction buildContextPreamble. On ne répare pas, on élève le niveau de conscience de l'IA.
+🛑 RÈGLE D'OR : ÉTANCHÉITÉ & PARITÉ
+Applique le protocole @PROMPT_UNIVERSAL_INSTRUCTIONS. Le préambule doit être injecté AVANT les instructions spécifiques du dérivé.
+📋 AXES D'EXÉCUTION (LE "ONE-SHOT" CONTEXTUEL)
+1. [ARCHI] LE HELPER SOUVERAIN (buildContextPreamble)
+Fichier : contextualDerivatives.ts.
+Action : Crée ce helper qui transforme les données froides de imageContext en directives physiques :
+Time of Day : "Golden Hour" → Warm 3200K wrap, long shadows. "Night" → Mixed artificial lights, high ISO texture.
+Weather : "Rainy" → Wet surface reflections, diffused skylight, added umbrella prop if appropriate.
+Thermal Check : Aligne la tenue sur la météo (Linen/Cotton si chaud, Layers si froid).
+2. [DATA] LA FIN DE LA BIBLIOTHÈQUE (Fix F1)
+Fichier : getBackgroundInstruction().
+L'Action : Remplace les phrases génériques par un Pool de 10 Lieux de Prestige par type de dérivé :
+Dating : Rooftop bar, cozy candlelit bistro, sunset terrace, flower garden...
+Professional : Modern glass office, executive lounge, minimalist showroom...
+But : Tuer l'hallucination de la "bibliothèque sombre" pour tous les utilisateurs.
+3. [UX] L'INTELLIGENCE DU GENRE (F1.1)
+L'Action : Assure-toi que le préambule adapte le "Grooming" au genre détecté :
+Female : Peau lumineuse, maquillage adapté à l'heure du jour.
+Male : Texture de barbe nette, suppression de la brillance T-zone.
+🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE DU PROMPT)
+Test 1 : Simule un appel Vacation + Weather: Sunny + Time: Sunset. Vérifie que le prompt final mentionne la température de couleur chaude ET le décor de plage.
+Test 2 : Vérifie que le OSTEOLOGICAL_LOCK (v15.9) est toujours présent APRÈS ton préambule. Le prestige ne doit pas écraser la génétique.
+"Claude, branche les turbines contextuelles. Donne une âme et une météo à chaque photo. On veut le 100/100 industriel ce soir. Exécute le Plan A.

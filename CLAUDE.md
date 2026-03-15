@@ -35,10 +35,12 @@ If a NEW dimension was discovered → add it to the matrix in glow-up-protocol/S
 - Any skill that slowed/misled? → fix it now
 
 ### STEP 4 — Autonomous skill enrichment + creation
-WITHOUT WAITING FOR USER REQUEST:
-- Re-read each skill used this session → new pattern, edge case, "never do this"? → UPDATE the skill
-- Did this session produce a domain/pattern not covered by ANY existing skill? → CREATE a new skill (Pareto filter: will recur ≥3 sessions AND saves >30 min)
-- Confirm explicitly: "enrichissement OK / nouveau skill créé / aucun changement nécessaire"
+WITHOUT WAITING FOR USER REQUEST — this is non-negotiable:
+1. **INVOKE skill-creator** (via Skill tool) to apply Step 6 (Iterate) to all skills used this session
+2. For each skill invoked: re-read its SKILL.md → new pattern / edge case / "never do this" found? → UPDATE the file immediately
+3. Did this session produce a domain/pattern not covered by ANY skill? → CREATE a new skill (Pareto filter: recurs ≥3 sessions AND saves >30 min)
+4. **INVOKE proactive-skill-capture** checklist to confirm nothing was missed
+5. Confirm explicitly in output: "skill-creator enrichissement OK / skill créé: [name] / aucun changement nécessaire"
 
 ### STEP 5 — Update MEMORY.md with session learnings
 

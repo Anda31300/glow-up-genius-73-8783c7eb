@@ -3,10 +3,11 @@ name: glow-up-ui-patterns
 description: >
   Project-specific UI/UX patterns for Glow Up Genius. Covers the Piliers Bridge
   design system (font-heading, glass-card, coral tokens), dark mode premium rules,
-  glassmorphism, animation standards, and component-level aesthetics. Use this
-  skill when touching any visual component in Glow Up Genius — to ensure new UI
-  work aligns with the existing premium design system and doesn't break established
-  patterns. Auto-activates on any session touching src/components/ or CSS/Tailwind.
+  glassmorphism, animation standards, and component-level aesthetics. MANDATORY
+  activation on ANY edit to: src/components/*.tsx, src/components/enhancement/*.tsx,
+  VariantCarousel.tsx, ScoreBreakdown.tsx, DetailsTab.tsx, QuantumPanel.tsx,
+  EnhancementFlow.tsx, or any Tailwind/CSS change. Also activates when adding
+  useState/useEffect to a visual component — verify animation + dark mode compliance.
 ---
 
 # Glow Up Genius — UI Patterns Reference

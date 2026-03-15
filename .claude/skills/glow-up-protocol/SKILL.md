@@ -133,6 +133,12 @@ Anti-patterns to avoid:
 
 **New entity protocol:** See `docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md` section "PROTOCOLE D'EXTENSION v8.0.3" for full file list when adding new categories or derivatives.
 
+**If modifying `contextualDerivatives.ts` derivatives:**
+- `getBackgroundInstruction()` — derivative-specific location pools (8 categories). Adding a new derivative → add a new `if` branch with 5-10 specific locations.
+- `generateFaithfulModePrompt()` — per-derivative atmosphere signature. New derivative → add atmosphere guide string (1 sentence describing the lighting/color mood).
+- `buildContextPreamble()` — exported function called from enhance-image. Reads weather/time_of_day/scene_type from ImageContext. Beach attire hint only for vacation+outdoor at intense/balanced.
+- `generateFaithfulBackgroundFocusPrompt()` — special case: Faithful + "Arrière-plan" focus. New derivative → add `backgroundSuggestion` branch.
+
 ---
 
 ## Post-Commit — Mandatory Update

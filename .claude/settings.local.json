@@ -119,7 +119,9 @@
       "Bash(python:*)",
       "Bash(PYTHONIOENCODING=utf-8 python:*)",
       "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && rtk npx tsc --noEmit 2>&1)",
-      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && node_modules/.bin/tsc --noEmit 2>&1)"
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && node_modules/.bin/tsc --noEmit 2>&1)",
+      "Bash(echo === $lang ===:*)",
+      "Bash(cd \"C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb\" && rtk npx tsc --noEmit 2>&1)"
     ],
     "deny": [],
     "ask": []
