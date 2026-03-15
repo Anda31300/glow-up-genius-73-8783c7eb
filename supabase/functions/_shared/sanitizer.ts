@@ -133,19 +133,20 @@ export function sanitizePromptForGeneration(
   // - Dodge, Burn, Curves, Levels, Clarity, Vibrance
   //
   // ONLY remove truly problematic 3D/game terms:
-  // v15.1 BU1: In Creative mode, "ambient occlusion" and "subsurface scattering"
-  // describe REAL lighting/skin phenomena (soft shadows, skin translucency).
-  // Only strip in Faithful mode where they could confuse the restoration pipeline.
+  // v18.8 WHITELIST UPDATE: "subsurface scattering" is VITAL dermatological physics
+  // (skin translucency, light diffusion through epidermis). Used by signatureBlend
+  // thermal/skin models in BOTH modes. Removing it in Faithful mode was a parity error.
+  // WHITELISTED (never strip): subsurface scattering, SSS, Luminosity Masking, Kajiya-Kay
   const removeOnly3DTerms = renderMode === 'creative'
     ? [
         /\bray tracing\b/gi,                    // 3D rendering — always strip
         /\bPBR\b/gi,                            // Physically Based Rendering — always strip
       ]
     : [
-        /\bambient occlusion\b/gi,              // 3D rendering term (safe in Creative)
-        /\bsubsurface scattering\b/gi,          // 3D skin rendering (safe in Creative)
+        /\bambient occlusion\b/gi,              // Pure 3D rendering (no photographic equivalent)
         /\bray tracing\b/gi,                    // 3D rendering
         /\bPBR\b/gi,                            // Physically Based Rendering (3D)
+        // subsurface scattering: REMOVED from strip list (v18.8) — dermatological physics
       ];
   for (const pattern of removeOnly3DTerms) {
     sanitized = sanitized.replace(pattern, '');

@@ -167,10 +167,8 @@ export function buildPortraitContextLogic(
   // LINKEDIN / PROFESSIONAL
   if (derivative.includes('linkedin') || derivative.includes('profess')) {
     context += `PROFESSIONAL CORPORATE HEADSHOT:
-- Lighting: Studio softbox lighting (controlled, even, flattering)
 - Background: Clean solid color (grey, blue, white) OR subtle blurred office environment
 - Expression: Confident, approachable, trustworthy professional demeanor
-- Sharpness: Crisp focus, professional clarity
 - Color palette: Navy, neutral, business tones (avoid loud colors)
 - Posture: Upright, shoulders back, confident stance
 ${renderMode === 'creative' ? `- CREATIVE MODE: Can transform casual clothing → business attire (blazer, button-down shirt)
@@ -180,7 +178,6 @@ ${renderMode === 'creative' ? `- CREATIVE MODE: Can transform casual clothing �
   // DATING / RENCONTRE
   else if (derivative.includes('dating') || derivative.includes('rencontre') || derivative.includes('tinder')) {
     context += `LIFESTYLE DATING PORTRAIT:
-- Lighting: Golden hour natural lighting (warm, flattering, romantic)
 - Background: Blurred outdoor environment (cafe, park, urban) OR indoor lifestyle setting
 - Expression: Genuine warm smile, approachable and friendly vibe
 - Color palette: Warm inviting tones (golden, amber, soft earth tones)
@@ -193,10 +190,8 @@ ${renderMode === 'creative' ? `- CREATIVE MODE: Can enhance outfit to casual-sty
   // SOCIAL / RÉSEAUX SOCIAUX
   else if (derivative.includes('social') || derivative.includes('réseaux') || derivative.includes('instagram')) {
     context += `TRENDY SOCIAL MEDIA AESTHETIC:
-- Lighting: High contrast fashion lighting with dramatic shadows
 - Color palette: Punchy vibrant colors, trendy color grading (teal & orange, moody tones)
 - Atmosphere: Modern, stylish, fashion-forward aesthetic
-- Sharpness: Ultra-sharp details, high clarity
 - Vibe: Eye-catching, scroll-stopping, trendy visual appeal
 ${renderMode === 'creative' && intensityMode === 'intense' ? `- CREATIVE INTENSE: Bold fashion choices, dramatic pose, statement look` : `- Enhance existing style with trendy color grading and modern aesthetic`}`;
   }
@@ -204,7 +199,6 @@ ${renderMode === 'creative' && intensityMode === 'intense' ? `- CREATIVE INTENSE
   // VACANCES / VACATION
   else if (derivative.includes('vacances') || derivative.includes('vacation') || derivative.includes('holiday')) {
     context += `SUN-DRENCHED VACATION PORTRAIT:
-- Lighting: Bright natural outdoor lighting, sunny atmosphere
 - Color palette: Vibrant saturated colors (blues, greens, warm skin tones)
 - Background: Outdoor vacation setting (beach, mountains, city landmark, nature)
 - Atmosphere: Relaxed, joyful, carefree vacation vibes
