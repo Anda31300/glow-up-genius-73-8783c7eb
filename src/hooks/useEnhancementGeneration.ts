@@ -563,6 +563,7 @@ export async function executeGeneration(
                   description: data.strategy.description,
                   coherentPrompt: data.strategy.coherentPrompt,
                   technical_focus: data.strategy.technical_focus,
+                  technicalDirectives: data.strategy.technicalDirectives,
                 } : undefined,
               }];
             });
