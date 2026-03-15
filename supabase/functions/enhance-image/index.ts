@@ -1598,6 +1598,21 @@ serve(async (req) => {
                 });
                 if (contextualStr) {
                   variantPrompt = `${variantPrompt}\n\n🧠 CONTEXTUAL ADAPTATION (${derivative.toUpperCase()}):\n${contextualStr}`;
+                  // v18.10: FUSION BRIDGE — Binds DA Mood Target to the active technician's unique method.
+                  // Without this, all 4 variants receive the same mood target and apply it identically.
+                  // Each technician must express the derivative atmosphere through THEIR specific toolset only.
+                  if (renderMode === 'faithful' && signatureBlend) {
+                    const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
+                    const fusionByTech: Record<string, string> = {
+                      SCULPTOR: 'Achieve this mood through Dodge & Burn light modeling and volumetric sculpting. Light shapes the emotion — no color grading tools from other variants.',
+                      COLORIST: 'Achieve this mood through Split Toning and cinematic tonal mapping. Color carries the emotion — no geometric sculpting or structural tools from other variants.',
+                      OPTICIAN: 'Achieve this mood through micro-contrast, optical acuity and perceptual focus precision. Clarity projects the emotion — no warmth drift or color remapping from other variants.',
+                      RESTORER: 'Achieve this mood through frequency separation and pure tone correction only. Tonal precision conveys the emotion — zero stylization, no creative grading.',
+                    };
+                    const fusionInstruction = fusionByTech[techId] ?? `Express this mood exclusively through ${techId.toLowerCase()} technique.`;
+                    variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
+                    console.log(`[Variant ${i}] 🔗 v18.10 Fusion Bridge injected: ${techId} × ${derivative}`);
+                  }
                   console.log(`[Variant ${i}] 🧠 Axe C: Contextual derivative injected "${derivative}" (env: ${envType || 'unknown'}, lighting: ${geminiAnalysisData.lighting_type || 'unknown'})`);
                 }
               } catch (ctxErr) {
