@@ -95,7 +95,7 @@ const QuantumPanel = ({ scores, origScores, origFinalScore }: QuantumPanelProps)
         return (
           <div
             key={key}
-            className="rounded-xl border border-primary/15 bg-card/60 backdrop-blur-sm p-3 space-y-2"
+            className="rounded-xl border border-primary/15 bg-card/60 backdrop-blur-sm p-3 sm:p-4 space-y-2"
           >
             {/* Category header */}
             <div className="flex items-center justify-between">
@@ -136,26 +136,29 @@ const QuantumPanel = ({ scores, origScores, origFinalScore }: QuantumPanelProps)
                 const delta = origV !== undefined ? v - origV : null;
 
                 return (
-                  <div key={subKey} className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground w-24 shrink-0 capitalize">
+                  // v18.13 E8: mobile-first — label above bar on narrow screens
+                  <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+                    <span className="text-[10px] text-muted-foreground capitalize sm:w-24 sm:shrink-0">
                       {subKey.replace(/_/g, ' ')}
                     </span>
-                    <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${barColor(v)}`}
-                        style={{ width: `${Math.min(100, (v / 10) * 100)}%` }}
-                      />
-                    </div>
-                    <span className={`text-[10px] font-bold w-7 text-right shrink-0 ${scoreColor(v)}`}>
-                      {v.toFixed(1)}
-                    </span>
-                    {delta !== null ? (
-                      <span className={`text-[10px] font-semibold w-8 text-right shrink-0 ${deltaColor(delta)}`}>
-                        {delta > 0 ? '+' : ''}{delta.toFixed(1)}
+                    <div className="flex items-center gap-2 flex-1">
+                      <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${barColor(v)}`}
+                          style={{ width: `${Math.min(100, (v / 10) * 100)}%` }}
+                        />
+                      </div>
+                      <span className={`text-[10px] font-bold w-7 text-right shrink-0 ${scoreColor(v)}`}>
+                        {v.toFixed(1)}
                       </span>
-                    ) : (
-                      <span className="w-8 shrink-0" />
-                    )}
+                      {delta !== null ? (
+                        <span className={`text-[10px] font-semibold w-8 text-right shrink-0 ${deltaColor(delta)}`}>
+                          {delta > 0 ? '+' : ''}{delta.toFixed(1)}
+                        </span>
+                      ) : (
+                        <span className="w-8 shrink-0" />
+                      )}
+                    </div>
                   </div>
                 );
               })}

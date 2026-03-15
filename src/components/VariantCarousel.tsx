@@ -62,7 +62,7 @@ interface VariantCarouselProps {
   onRefine?: (index: number) => void;
   refinedVariants?: Record<number, number>;
   isRefining?: boolean;
-  lastRefinementResult?: { goal: string; diagnosis: string; success: boolean } | null;
+  lastRefinementResult?: { goal: string; diagnosis: string; success: boolean; delta?: number } | null;
   // Phase 7: Nexus Oracle — Feedback & Suggestions
   historyId?: string;
   sseRequestBody?: Record<string, unknown>;
@@ -160,31 +160,51 @@ export const VariantCarousel = memo(({
         />
       )}
 
-      {/* 🔬 v18 Diagnosis banner — shown during AND after refinement */}
-      {lastRefinementResult && (
-        <div className={`flex flex-col gap-1 px-3 py-2 rounded-lg border text-sm ${
-          isRefining
-            ? 'bg-primary/10 border-primary/20'
-            : lastRefinementResult.success
-              ? 'bg-green-500/10 border-green-500/20'
-              : 'bg-muted/40 border-border/50'
-        }`}>
-          <div className="flex items-center gap-2">
-            <span className={isRefining ? 'text-primary animate-pulse' : 'text-muted-foreground'}>
-              {isRefining ? '⚙️' : lastRefinementResult.success ? '✅' : '🔬'}
-            </span>
-            <span className="text-foreground font-medium">
-              {t('variant.refinementBanner').replace('{goal}', t_refinementGoal(lastRefinementResult.goal, language as import('@/lib/translations').Language))}
-            </span>
+      {/* 🔬 v18.13 Diagnosis banner — rich format: [Category] → [Criterion] (+[Delta]) */}
+      {lastRefinementResult && (() => {
+        // v18.13 Axis 2: Map goal to {category key, sub key} for t_quantum display
+        const GOAL_TO_CAT: Record<string, string> = {
+          fix_osteological: 'identity', fix_feature_fidelity: 'identity',
+          fix_skin_texture: 'identity', fix_skin_tone: 'identity',
+          fix_sharpness: 'technical', fix_denoise: 'technical',
+          fix_exposure: 'technical', fix_resolution: 'technical',
+          fix_lighting_match: 'theme', fix_background_logic: 'theme',
+          fix_outfit_coherence: 'theme', fix_mood_alignment: 'theme',
+          fix_color_harmony: 'aesthetics', fix_depth_bokeh: 'aesthetics',
+          fix_composition: 'aesthetics', fix_visual_pop: 'aesthetics',
+        };
+        const lang = language as import('@/lib/translations').Language;
+        const catKey = GOAL_TO_CAT[lastRefinementResult.goal];
+        const subKey = lastRefinementResult.goal.replace(/^fix_/, '');
+        const richLabel = catKey
+          ? `${t_quantum(catKey, lang)} → ${t_quantum(subKey, lang)}${
+              lastRefinementResult.delta !== undefined
+                ? ` (${lastRefinementResult.delta > 0 ? '+' : ''}${lastRefinementResult.delta.toFixed(1)})`
+                : ''
+            }`
+          : t_refinementGoal(lastRefinementResult.goal, lang);
+        return (
+          <div className={`flex flex-col gap-1 px-3 py-2 rounded-lg border text-sm ${
+            isRefining
+              ? 'bg-primary/10 border-primary/20'
+              : lastRefinementResult.success
+                ? 'bg-green-500/10 border-green-500/20'
+                : 'bg-muted/40 border-border/50'
+          }`}>
+            <div className="flex items-center gap-2">
+              <span className={isRefining ? 'text-primary animate-pulse' : 'text-muted-foreground'}>
+                {isRefining ? '⚙️' : lastRefinementResult.success ? '✅' : '🔬'}
+              </span>
+              <span className="text-foreground font-medium">{richLabel}</span>
+            </div>
+            {!isRefining && lastRefinementResult.diagnosis && (
+              <p className="text-xs text-muted-foreground pl-6 leading-relaxed">
+                {lastRefinementResult.diagnosis}
+              </p>
+            )}
           </div>
-          {/* v18.12 P2-1: Diagnosis visible persistently after refinement */}
-          {!isRefining && lastRefinementResult.diagnosis && (
-            <p className="text-xs text-muted-foreground pl-6 leading-relaxed">
-              {lastRefinementResult.diagnosis}
-            </p>
-          )}
-        </div>
-      )}
+        );
+      })()}
 
     <Carousel
       setApi={setCarouselApi}
@@ -335,7 +355,7 @@ export const VariantCarousel = memo(({
 
                 {/* 🔬 v18.4: Quantum 16-criteria panel — click-toggled, stays open, full breakdown */}
                 {variantData?.quantum && openQuantumPanel === idx && (
-                  <div className="px-3 py-3 border-t border-border/50 space-y-3">
+                  <div className="px-3 sm:px-4 py-3 border-t border-border/50 space-y-3">
                     {/* Header */}
                     <div className="flex items-center justify-between">
                       <p className="text-[11px] font-bold text-foreground uppercase tracking-wider">
@@ -412,25 +432,28 @@ export const VariantCarousel = memo(({
                               const deltaPct = hasOrig && delta !== null ? Math.min(100, Math.abs(delta) / 10 * 100) : 0;
                               const deltaStartPct = hasOrig && delta !== null ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : 0;
                               return (
-                                <div key={subKey} className="flex items-center gap-1.5">
-                                  <span className="text-[9px] text-muted-foreground w-24 shrink-0">
+                                // v18.13 E8: label above bar on mobile, inline on sm+
+                                <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-1.5">
+                                  <span className="text-[9px] text-muted-foreground sm:w-24 sm:shrink-0">
                                     {t_quantum(subKey, language)}
                                   </span>
-                                  {/* Layered bar — inline styles prevent Tailwind JIT purge */}
-                                  <div className="relative flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(128,128,128,0.25)' }}>
-                                    <div className="absolute left-0 top-0 h-full" style={{ width: `${basePct}%`, background: fillColor }} />
-                                    {hasOrig && delta !== null && Math.abs(delta) > 0.05 && (
-                                      <div className="absolute top-0 h-full" style={{ left: `${deltaStartPct}%`, width: `${deltaPct}%`, background: delta > 0 ? '#3b82f6' : '#f87171' }} />
+                                  <div className="flex items-center gap-1.5 flex-1">
+                                    {/* Layered bar — inline styles prevent Tailwind JIT purge */}
+                                    <div className="relative flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(128,128,128,0.25)' }}>
+                                      <div className="absolute left-0 top-0 h-full" style={{ width: `${basePct}%`, background: fillColor }} />
+                                      {hasOrig && delta !== null && Math.abs(delta) > 0.05 && (
+                                        <div className="absolute top-0 h-full" style={{ left: `${deltaStartPct}%`, width: `${deltaPct}%`, background: delta > 0 ? '#3b82f6' : '#f87171' }} />
+                                      )}
+                                    </div>
+                                    <span className="text-[9px] font-bold w-6 shrink-0 text-right" style={{ color: scoreTextColor }}>{v.toFixed(1)}</span>
+                                    {delta !== null && Math.abs(delta) > 0.05 ? (
+                                      <span className="text-[9px] font-bold w-12 shrink-0 text-right" style={{ color: delta > 0 ? '#60a5fa' : '#f87171' }}>
+                                        {delta > 0 ? '+' : ''}{delta.toFixed(1)} pts
+                                      </span>
+                                    ) : (
+                                      <span className="w-12 shrink-0" />
                                     )}
                                   </div>
-                                  <span className="text-[9px] font-bold w-6 shrink-0 text-right" style={{ color: scoreTextColor }}>{v.toFixed(1)}</span>
-                                  {delta !== null && Math.abs(delta) > 0.05 ? (
-                                    <span className="text-[9px] font-bold w-12 shrink-0 text-right" style={{ color: delta > 0 ? '#60a5fa' : '#f87171' }}>
-                                      {delta > 0 ? '+' : ''}{delta.toFixed(1)} pts
-                                    </span>
-                                  ) : (
-                                    <span className="w-12 shrink-0" />
-                                  )}
                                 </div>
                               );
                             })}

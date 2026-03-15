@@ -847,7 +847,7 @@ export interface RefinementContext {
 
   t: (key: string) => string;
   setIsRefining: (v: boolean) => void;
-  setLastRefinementResult: (r: { goal: RefinementGoal; diagnosis: string; success: boolean } | null) => void;
+  setLastRefinementResult: (r: { goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number } | null) => void;
   setEnhancedImages: React.Dispatch<React.SetStateAction<SSEVariantData[]>>;
   setRefinedVariants: React.Dispatch<React.SetStateAction<Record<number, number>>>;
 }
@@ -1009,6 +1009,48 @@ export async function executeRefinement(
     }
 
     if (refinedVariant) {
+      // v18.13 Axis 4: REGRESSION STOP — warn user if refined score degraded > 0.5 pts
+      const prevFinalScore = variantScoreData.final_score ?? variantScoreData.score ?? 0;
+      const newFinalScore = refinedVariant.scores?.quantum?.final_score ?? refinedVariant.scores?.final_score ?? 0;
+      if (newFinalScore > 0 && prevFinalScore > 0 && newFinalScore < prevFinalScore - 0.5) {
+        toast.warning(ctx.language === 'fr'
+          ? `L'IA détecte une dégradation (${prevFinalScore.toFixed(1)} → ${newFinalScore.toFixed(1)}). Nous vous conseillons de garder la version précédente.`
+          : `AI detected degradation (${prevFinalScore.toFixed(1)} → ${newFinalScore.toFixed(1)}). We recommend keeping the previous version.`,
+          { duration: 6000 }
+        );
+      }
+
+      // v18.13 Axis 2: Compute criterion-level delta for rich diagnosis banner
+      const GOAL_CRITERION: Record<string, { cat: 'identity' | 'theme' | 'aesthetics' | 'technical'; sub: string }> = {
+        fix_osteological:     { cat: 'identity',   sub: 'osteological' },
+        fix_feature_fidelity: { cat: 'identity',   sub: 'feature_fidelity' },
+        fix_skin_texture:     { cat: 'identity',   sub: 'skin_texture' },
+        fix_skin_tone:        { cat: 'identity',   sub: 'skin_tone' },
+        fix_sharpness:        { cat: 'technical',  sub: 'sharpness' },
+        fix_denoise:          { cat: 'technical',  sub: 'denoise_quality' },
+        fix_exposure:         { cat: 'technical',  sub: 'exposure' },
+        fix_resolution:       { cat: 'technical',  sub: 'resolution' },
+        fix_lighting_match:   { cat: 'theme',      sub: 'lighting_match' },
+        fix_background_logic: { cat: 'theme',      sub: 'background_logic' },
+        fix_outfit_coherence: { cat: 'theme',      sub: 'outfit_coherence' },
+        fix_mood_alignment:   { cat: 'theme',      sub: 'mood_alignment' },
+        fix_color_harmony:    { cat: 'aesthetics', sub: 'color_harmony' },
+        fix_depth_bokeh:      { cat: 'aesthetics', sub: 'depth_bokeh' },
+        fix_composition:      { cat: 'aesthetics', sub: 'composition' },
+        fix_visual_pop:       { cat: 'aesthetics', sub: 'visual_pop' },
+      };
+      let criterionDelta: number | undefined;
+      const goalCriterion = GOAL_CRITERION[refinementResult.goal];
+      if (goalCriterion && refinedVariant.scores?.quantum) {
+        const refinedCat = refinedVariant.scores.quantum[goalCriterion.cat];
+        const prevCat = afterScores[goalCriterion.cat];
+        if (refinedCat && prevCat) {
+          const refinedSub = (refinedCat.subScores as Record<string, number>)[goalCriterion.sub] ?? 0;
+          const prevSub = (prevCat.subScores as Record<string, number>)[goalCriterion.sub] ?? 0;
+          criterionDelta = refinedSub - prevSub;
+        }
+      }
+
       ctx.setEnhancedImages(prev => [...prev, {
         ...refinedVariant!,
         isRefinement: true,
@@ -1016,7 +1058,7 @@ export async function executeRefinement(
         refinementGoal: refinementResult.goal,
       }]);
       ctx.setRefinedVariants(prev => ({ ...prev, [variantIndex]: (prev[variantIndex] ?? 0) + 1 }));
-      ctx.setLastRefinementResult({ ...refinementResult, success: true });
+      ctx.setLastRefinementResult({ ...refinementResult, success: true, delta: criterionDelta });
       toast.success(ctx.language === 'fr'
         ? `Affinage terminé (${refinementResult.goal}). Nouvelle variante ajoutée.`
         : `Refinement complete (${refinementResult.goal}). New variant added.`);

@@ -80,7 +80,7 @@ export interface EnhancementContextValue {
   bestVariantIndex: number | null;
   refinedVariants: Record<number, number>;
   isRefining: boolean;
-  lastRefinementResult: { goal: RefinementGoal; diagnosis: string; success: boolean } | null;
+  lastRefinementResult: { goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number } | null;
   initialQuantumScores: EvaluationScores | null;
   analysisPreview: Record<string, unknown> | null;
 

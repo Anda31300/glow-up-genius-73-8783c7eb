@@ -1672,6 +1672,16 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // 🛡️ v18.13 C5: CREATIVE ERASER ANTI-PERSON GUARD
+            // =========================================================
+            // When Magic Eraser is active in creative mode (standalone — no MC),
+            // explicitly forbid person regeneration in fill areas.
+            if (renderMode === 'creative' && removalPoints && removalPoints.length > 0) {
+              variantPrompt = `${variantPrompt}\n\nANTI-PERSON GUARD: Do not regenerate human figures or faces in the removal area. Replace with background context only.`;
+              console.log(`[Variant ${i}] 🛡️ v18.13 Anti-person guard injected (${removalPoints.length} eraser points)`);
+            }
+
+            // =========================================================
             // SSE: VARIANT_START EVENT (Pre-announce to Frontend)
             // =========================================================
             // v8.0.7: Send metadata BEFORE generation so UI can show loading state

@@ -158,7 +158,7 @@ export const EnhancementFlow = ({
   // v14.5 C.5: Analysis preview data from Gemini during generation
   const [analysisPreview, setAnalysisPreview] = useState<Record<string, unknown> | null>(null);
   const [lastRefinementResult, setLastRefinementResult] = useState<{
-    goal: RefinementGoal; diagnosis: string; success: boolean;
+    goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number;
   } | null>(null);
   const [initialQuantumScores, setInitialQuantumScores] = useState<EvaluationScores | null>(initialQuantumScoresProp);
 

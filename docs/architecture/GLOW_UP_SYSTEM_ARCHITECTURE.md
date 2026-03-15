@@ -1,4 +1,4 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v18.12)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v18.13)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
 **Derniere mise a jour** : 2026-03-15 (v18.11 — Faithful Quarantine)
@@ -757,6 +757,39 @@ Tu uploades ta photo + choisis tes options
 ```
 
 ---
+
+## Changelog v18.13 — Mobile Prestige + Diagnostic Riche + Anti-Person Guard (2026-03-15)
+
+### Problemes resolus (4 axes)
+
+**Axe 1 — Mobile Prestige (E8 fix)**
+Labels w-24 shrink-0 dans les rows sub-score → remplacés par `flex-col sm:flex-row` (label au-dessus sur mobile, inline sur desktop). Conteneur QuantumPanel p-3 → `sm:p-4`. Fichiers: DetailsTab.tsx, VariantCarousel.tsx.
+
+**Axe 2 — Diagnostic Riche (E7 fix)**
+Bandeau refinement affichait le nom du goal traduit. Maintenant: format `[Catégorie] → [Critère] (+delta)` ex. "Identité → Structure osseuse (+0.6)". Delta calculé depuis scores avant/après refinement. Fichiers: useEnhancementGeneration.ts, VariantCarousel.tsx, EnhancementFlow.tsx, EnhancementContext.tsx.
+
+**Axe 3 — C5 Anti-person Guard creative eraser**
+Magic Eraser en mode créatif (sans Master Canvas) pouvait régénérer la personne effacée dans les zones fill. Ajout directive ANTI-PERSON GUARD quand `renderMode === 'creative' && removalPoints.length > 0`. Fichier: enhance-image/index.ts:~1674.
+
+**Axe 4 — Regression Stop**
+Après un cycle de refinement, si le score final chute de plus de 0.5 pts, toast.warning affiché. Fichier: useEnhancementGeneration.ts.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| UX | `DetailsTab.tsx` | sub-score rows responsive (flex-col sm:flex-row) + sm:p-4 |
+| UX | `VariantCarousel.tsx` | sub-score rows responsive + diagnostic riche `Cat → Crit (±delta)` |
+| UX | `EnhancementFlow.tsx` | type lastRefinementResult + delta?: number |
+| UX | `EnhancementContext.tsx` | type lastRefinementResult + delta?: number |
+| UX | `useEnhancementGeneration.ts` | GOAL_CRITERION_MAP + criterionDelta + regression stop |
+| SAFETY | `enhance-image/index.ts:~1674` | ANTI-PERSON GUARD creative eraser |
+
+### Architecture resultante (v18.13)
+- **Mobile** : panel quantum lisible sur 320px (label au-dessus de la barre, flex-col mobile / flex-row desktop)
+- **Diagnostic** : `Identité → Structure osseuse (+0.6)` — précis, localisé, delta réel
+- **Creative Eraser** : ANTI-PERSON GUARD dans toutes les variantes quand eraser actif
+- **Regression** : warning utilisateur si score baisse >0.5 pts après refinement
 
 ## Changelog v18.12 — Guard Étanchéité + qualityGoal Purge + Multi-Refinement (2026-03-15)
 
