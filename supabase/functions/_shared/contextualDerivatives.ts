@@ -101,21 +101,21 @@ function getBackgroundInstruction(intensityMode: string, derivative: string): st
   // Derivative-specific location pools — Gemini must pick from these, not invent
   let locationPool = '';
   if (derivLower.includes('dating') || derivLower.includes('rencontre')) {
-    locationPool = 'cozy café terrace | stylish rooftop bar | romantic city park at dusk | trendy brasserie | upscale cocktail lounge | boutique hotel garden | lively street market | intimate wine bar';
+    locationPool = 'stylish rooftop bar at sunset | cozy candlelit bistro | flower garden terrace | chic cocktail lounge | romantic city park at dusk | boutique hotel courtyard | lively street market evening | intimate wine bar | seaside promenade at golden hour | trendy speakeasy interior';
   } else if (derivLower.includes('professional') || derivLower.includes('professionnel') || derivLower.includes('linkedin')) {
-    locationPool = 'modern open-plan office | executive boardroom | co-working space with city view | professional lobby | glass conference room with skyline';
+    locationPool = 'modern glass-wall office | executive lounge with city view | minimalist design showroom | co-working space with exposed brick | boardroom with panoramic windows | professional lobby with marble floor | rooftop business terrace | library with clean bookshelves | conference room with skyline | elegant hotel lobby meeting space';
   } else if (derivLower.includes('vacation') || derivLower.includes('vacances')) {
-    locationPool = 'tropical beach with turquoise water | scenic mountain terrace | charming European old-town square | luxury resort poolside | lush rainforest trail';
+    locationPool = 'tropical beach with turquoise water | luxury resort poolside | charming European old-town square | scenic mountain terrace café | lush rainforest trail | Santorini-style whitewashed terrace | lakeside jetty at golden hour | cobblestone Mediterranean village | jungle waterfall clearing | desert dunes at sunset';
   } else if (derivLower.includes('fitness') || derivLower.includes('sport')) {
-    locationPool = 'modern gym with equipment | outdoor bootcamp zone | scenic park running path | rooftop yoga deck | sports stadium training ground';
+    locationPool = 'modern gym with equipment | outdoor bootcamp zone | scenic park running path | rooftop yoga deck | sports stadium training ground | coastal cliff trail | industrial-style CrossFit box | indoor cycling studio | martial arts dojo | mountain hiking trail';
   } else if (derivLower.includes('wedding') || derivLower.includes('mariage')) {
-    locationPool = 'elegant garden ceremony | romantic château courtyard | floral arch altar | luxury ballroom | seaside wedding venue';
+    locationPool = 'elegant garden with floral arch | romantic château courtyard | luxury ballroom with chandeliers | seaside wedding venue | vineyard reception at golden hour | botanical greenhouse | cathedral stone archway | clifftop ceremony with ocean view | lavender field Provence | candlelit villa terrace';
   } else if (derivLower.includes('social') || derivLower.includes('instagram') || derivLower.includes('tiktok')) {
-    locationPool = 'aesthetic café corner | colorful street art wall | rooftop sunset backdrop | lush botanic garden | minimalist studio setting';
+    locationPool = 'aesthetic pastel café corner | colorful street art wall | rooftop sunset backdrop | lush botanic garden | minimalist white studio | neon-lit urban night scene | flower market stall | coastal boardwalk | vintage shop interior | geometric architecture facade';
   } else if (derivLower.includes('editorial') || derivLower.includes('lookbook') || derivLower.includes('fashion')) {
-    locationPool = 'high-fashion studio backdrop | architectural urban location | art deco interior | brutalist concrete setting | minimalist white space';
+    locationPool = 'high-fashion photography studio | architectural brutalist exterior | art deco grand interior | industrial warehouse with skylights | minimalist white gallery space | rooftop with graphic shadows | urban glass reflection facade | classical stone colonnade | desert salt flat expanse | luxury penthouse terrace';
   } else if (derivLower.includes('family') || derivLower.includes('famille')) {
-    locationPool = 'warm home living room | blooming garden | sunny park with trees | cozy kitchen scene | comfortable backyard';
+    locationPool = 'warm living room with natural light | blooming garden path | sunny park with tall trees | cozy kitchen with morning light | comfortable backyard terrace | farmhouse dining room | beach at low tide | snowy garden in winter | treehouse playground | sunlit country porch';
   }
 
   const locationHint = locationPool
@@ -3400,63 +3400,95 @@ Usage story visible. Authentic lifestyle. Brand identity preserved.`;
 }
 
 // ============================================================================
-// 🧠 v18.5 Axe F1: buildContextPreamble
-// Bridges weather/time_of_day/scene_type (Sprint A3) to derivative prompts.
+// 🧠 v18.7: buildContextPreamble — Environmental Brain
+// Bridges imageContext + gender + renderMode into physical Gemini directives.
 // Called from enhance-image/index.ts BEFORE generateContextualDerivativePrompt.
+// Inject BEFORE derivative-specific instructions (per ÉTANCHÉITÉ rule).
 // ============================================================================
 
 /**
- * Build a context preamble from inferred image metadata and rendering mode.
- * v18.6: Added renderMode parameter — mode-aware directive injected first.
+ * Build a context preamble from inferred image metadata, rendering mode and gender.
+ * v18.7: Physical directives (not labels), Thermal Check, Gender Intelligence.
  * Returns an empty string when no meaningful context is available.
  */
 export function buildContextPreamble(
   context: ImageContext,
   derivativeLower: string,
   intensityMode: string,
-  renderMode?: string
+  renderMode?: string,
+  detectedGender?: string
 ): string {
   const parts: string[] = [];
 
-  // Mode-aware directive (BOUCLAGE — v18.6)
+  // ── 1. MODE BOUCLAGE (injected first — highest priority) ──────────────────
   if (renderMode === 'faithful') {
     parts.push(`🎯 RENDERING MODE: FAITHFUL — Goal is "${derivativeLower}" atmosphere at the CURRENT LOCATION. IGNORE background/setting changes entirely. Apply derivative-specific light physics and color science ONLY. No decor transformation.`);
   } else if (renderMode === 'creative') {
     parts.push(`🎨 RENDERING MODE: CREATIVE — Fully transport the subject into a "${derivativeLower}" context. Background transformation is AUTHORIZED and expected. Match attire, setting, and atmosphere to the derivative world.`);
   }
 
-  // Time of day
+  // ── 2. TIME OF DAY — physical directives (not labels) ─────────────────────
   if (context.time_of_day && context.time_of_day !== 'unknown') {
-    const timeLabel: Record<string, string> = {
-      golden_hour: 'golden hour (warm directional light, long shadows)',
-      evening: 'evening (low ambient light, warm artificial sources)',
-      night: 'night (dark atmosphere, artificial lighting dominant)',
-      day: 'daytime (bright natural light)',
+    const timeDirectives: Record<string, string> = {
+      golden_hour: '⏰ TIME: GOLDEN HOUR — Apply warm 3200K color wrap. Long directional shadows. Amber rim light on subject edges. Enhance sky gradient from orange to deep blue if visible.',
+      evening: '⏰ TIME: EVENING — Mixed warm artificial light sources (3000-3500K). Reduce ambient exposure, lift fill light on face. Bokeh city lights in background if present. Skin: warm luminous finish.',
+      night: '⏰ TIME: NIGHT — High-ISO texture aesthetic (subtle grain acceptable). Mixed artificial lights — neon, street light, interior glow. Strong contrast. Subject lit from front light source; preserve dark atmosphere.',
+      day: '⏰ TIME: DAY — Bright natural light (5500-6500K). Even exposure. Reduce harsh midday shadows with fill simulation if overhead sun present. Clean whites, accurate color reproduction.',
     };
-    const label = timeLabel[context.time_of_day] ?? context.time_of_day;
-    parts.push(`⏰ TIME CONTEXT: Image taken during ${label} — preserve or enhance this quality.`);
+    const directive = timeDirectives[context.time_of_day];
+    if (directive) parts.push(directive);
   }
 
-  // Weather
+  // ── 3. WEATHER — physical directives + surface behavior ───────────────────
   if (context.weather && context.weather !== 'unknown') {
-    const weatherLabel: Record<string, string> = {
-      sunny: 'sunny conditions (bright light, defined shadows)',
-      overcast: 'overcast light (diffused, soft, no harsh shadows)',
-      rainy: 'rain/wet conditions (reflections, moody atmosphere)',
-      golden_hour: 'golden hour light (warm glow, soft directional rays)',
+    const weatherDirectives: Record<string, string> = {
+      sunny: '🌤️ WEATHER: SUNNY — Defined hard shadows. High-contrast outdoor light. Enhance sky saturation. Skin: manage specular highlights to avoid overexposure on T-zone.',
+      overcast: '🌤️ WEATHER: OVERCAST — Soft diffused skylight, no hard shadows. Flat even illumination — ideal for skin. Slightly desaturate background sky. Lift overall exposure +0.3 EV.',
+      rainy: '🌧️ WEATHER: RAINY — Add wet surface reflections on ground/pavement if visible. Diffused cool skylight (7000K). Moody desaturated atmosphere. If subject is outdoors and no umbrella visible at intense mode: suggest umbrella prop in hand for contextual coherence.',
+      golden_hour: '🌅 WEATHER: GOLDEN HOUR — Warm 3200K glow. Soft directional rays from low sun. Long shadows. Enhance lens flare subtly. Skin: golden warm tone, not orange-shifted.',
     };
-    const label = weatherLabel[context.weather] ?? context.weather;
-    parts.push(`🌤️ WEATHER CONTEXT: ${label} — maintain atmospheric coherence.`);
+    const directive = weatherDirectives[context.weather];
+    if (directive) parts.push(directive);
   }
 
-  // Beach/vacation attire hint (solves "swimwear at beach" use case)
+  // ── 4. THERMAL CHECK — attire aligned to weather temperature ──────────────
+  if (context.weather && context.weather !== 'unknown' && intensityMode !== 'subtle') {
+    const hotWeather = context.weather === 'sunny' || context.weather === 'golden_hour';
+    const coldWeather = context.weather === 'rainy' || context.weather === 'overcast';
+    const isOutdoor = context.setting === 'outdoor' || context.scene_type === 'exterior';
+
+    if (hotWeather && isOutdoor && intensityMode === 'intense') {
+      parts.push(`👗 THERMAL CHECK: Hot/sunny outdoor context — if full-body framing, attire should align: light linen, cotton, breathable fabrics. Avoid heavy layers or dark wool. Vacation derivatives: beach-appropriate attire acceptable.`);
+    } else if (coldWeather && isOutdoor) {
+      parts.push(`🧥 THERMAL CHECK: Cool/rainy outdoor context — if full-body framing, attire should align: layers, light jacket, or coat contextually coherent. Avoid bare arms or summer-only clothing.`);
+    }
+  }
+
+  // ── 5. BEACH/VACATION ATTIRE (specific override) ──────────────────────────
   const isVacation = derivativeLower.includes('vacation') || derivativeLower.includes('vacances');
   const isBeach = context.background.includes('beach') || context.background.includes('ocean') || context.background.includes('sea');
-  if (isVacation && (isBeach || context.setting === 'outdoor')) {
+  if (isVacation && (isBeach || context.setting === 'outdoor') && intensityMode !== 'subtle') {
     if (intensityMode === 'intense') {
-      parts.push(`👙 BEACH ATTIRE CONTEXT: If the derivative places the subject in a beach or poolside environment, attire may reflect vacation context (swimwear, light summer outfit, sandals) — only when anatomically coherent with original pose and full-body framing.`);
-    } else if (intensityMode === 'balanced') {
+      parts.push(`👙 BEACH ATTIRE: Derivative places subject in beach/poolside environment — attire may reflect vacation context (swimwear, light summer outfit, sandals). Only when anatomically coherent with original pose and full-body framing.`);
+    } else {
       parts.push(`👗 VACATION ATTIRE: Light summer clothing consistent with outdoor vacation context may be suggested.`);
+    }
+  }
+
+  // ── 6. GENDER INTELLIGENCE — grooming adapted to detected gender ───────────
+  if (detectedGender && detectedGender !== 'unknown') {
+    if (detectedGender === 'female') {
+      const timeOfDay = context.time_of_day ?? 'unknown';
+      const makeupTone = (timeOfDay === 'evening' || timeOfDay === 'night')
+        ? 'evening makeup: deeper lip color, defined eye liner, luminous highlight'
+        : timeOfDay === 'golden_hour'
+        ? 'golden-hour makeup: warm peachy tones, dewy finish, soft glow'
+        : 'daytime makeup: natural finish, light coverage, subtle color';
+      parts.push(`💄 GENDER GROOMING [FEMALE]: Enhance skin luminosity — soft radiant finish. Apply ${makeupTone}. Smooth flyaways subtly. No T-zone shine. Enhance eye catchlights.`);
+    } else if (detectedGender === 'male') {
+      parts.push(`🪒 GENDER GROOMING [MALE]: Clean beard/stubble texture — define edges without over-sharpening. Remove T-zone shine (forehead, nose bridge). Skin: healthy matte finish with natural pore texture preserved. Enhance jawline definition with subtle contrast.`);
+    } else if (detectedGender === 'mixed') {
+      parts.push(`👥 GENDER GROOMING [GROUP]: Apply gender-appropriate grooming to each visible face — luminous finish for female subjects, matte texture for male subjects. No universal skin smoothing across all faces.`);
     }
   }
 

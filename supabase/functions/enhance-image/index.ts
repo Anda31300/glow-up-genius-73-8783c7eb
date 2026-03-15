@@ -1580,8 +1580,9 @@ serve(async (req) => {
                   time_of_day: timeOfDayInference(),
                   scene_type: envType === 'outdoor' ? 'exterior' : envType === 'studio' ? 'studio' : envType === 'indoor' ? 'interior' : 'unknown',
                 };
-                // v18.6 Axe F1: Context preamble (renderMode bouclage + time_of_day, weather, beach attire)
-                const contextPreamble = buildContextPreamble(imageCtx, derivative.toLowerCase(), intensityMode, renderMode);
+                // v18.7: Context preamble — renderMode bouclage + time/weather physical directives + thermal check + gender grooming
+                const detectedGender = String(geminiAnalysisData.detected_gender || 'unknown');
+                const contextPreamble = buildContextPreamble(imageCtx, derivative.toLowerCase(), intensityMode, renderMode, detectedGender);
                 if (contextPreamble) {
                   variantPrompt = `${variantPrompt}\n\n${contextPreamble}`;
                 }
