@@ -1,46 +1,206 @@
-index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: INITIAL_SESSION hasSession: true
-index-gp1Yhk2X.js:2 [useAuth] Initial session loaded. hasSession: true
-2index-gp1Yhk2X.js:8 [Backend] Status OK
-3index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
-index-gp1Yhk2X.js:8 [Backend] Status OK
-3index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
-ui-vendor-CBWHSC2o.js:478  Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
-(anonymous) @ ui-vendor-CBWHSC2o.js:478
-f0c5915c-193a-4eae-bd7f-7a639b4c3ddb:1 [Intervention] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113
-ui-vendor-CBWHSC2o.js:478  Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
-(anonymous) @ ui-vendor-CBWHSC2o.js:478
-2index-gp1Yhk2X.js:8 [Backend] Status OK
-EnhancementFlow-Ar1iZDDP.js:138  [SSE] 🔄 Stream interrupted after 3/4 variants. Attempting reconnection...
-sn @ EnhancementFlow-Ar1iZDDP.js:138
-index-gp1Yhk2X.js:8 [Backend] Status OK
-EnhancementFlow-Ar1iZDDP.js:139 [SSE] 🔄 Reconnection successful — all 4 variants delivered
-react-vendor-CE1QwwG_.js:32  Error: Minified React error #300; visit https://reactjs.org/docs/error-decoder.html?invariant=300 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
-    at zi (react-vendor-CE1QwwG_.js:30:17156)
-    at Iu (react-vendor-CE1QwwG_.js:32:3134)
-    at vc (react-vendor-CE1QwwG_.js:32:44485)
-    at pc (react-vendor-CE1QwwG_.js:32:39513)
-    at Qd (react-vendor-CE1QwwG_.js:32:39444)
-    at il (react-vendor-CE1QwwG_.js:32:39302)
-    at Qu (react-vendor-CE1QwwG_.js:32:35719)
-    at cc (react-vendor-CE1QwwG_.js:32:34675)
-    at k (react-vendor-CE1QwwG_.js:17:1562)
-    at MessagePort.dn (react-vendor-CE1QwwG_.js:17:1930)
-Mu @ react-vendor-CE1QwwG_.js:32
-index-gp1Yhk2X.js:8 [Backend] Status OK
-2index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
-20index-gp1Yhk2X.js:8 [Backend] Status OK
-2index-gp1Yhk2X.js:2 [useAuth] Refreshing session preemptively...
-6index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: TOKEN_REFRESHED hasSession: true
-index-gp1Yhk2X.js:8 [Backend] Status OK
-2index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
-index-gp1Yhk2X.js:8 [Backend] Status OK
-[NEW] Explain Console errors by using Copilot in Edge: click
-         
-         to explain an error. 
-        Learn more
-        Don't show again
-f0c5915c-193a-4eae-bd7f-7a639b4c3ddb:1   Failed to load resource: the server responded with a status of 404 ()
-index-gp1Yhk2X.js:8 [Backend] Status OK
-4index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
-9index-gp1Yhk2X.js:8 [Backend] Status OK
-2index-gp1Yhk2X.js:2 [useAuth] onAuthStateChange: SIGNED_IN hasSession: true
+09:30:43.740 Running build in Washington, D.C., USA (East) – iad1
+09:30:43.741 Build machine configuration: 2 cores, 8 GB
+09:30:43.936 Cloning github.com/Anda31300/glow-up-genius-73-8783c7eb (Branch: main, Commit: d3ba80c)
+09:30:50.967 Warning: Failed to fetch one or more git submodules
+09:30:50.968 Cloning completed: 7.032s
+09:30:51.209 Restored build cache from previous deployment (61VtN1gyrd9JbYfbQ8KNUcwSDDMR)
+09:30:51.598 Running "vercel build"
+09:30:52.263 Vercel CLI 50.32.4
+09:30:53.124 Installing dependencies...
+09:30:55.144 
+09:30:55.145 up to date in 2s
+09:30:55.146 
+09:30:55.146 187 packages are looking for funding
+09:30:55.146   run `npm fund` for details
+09:30:55.181 Running "npm run build"
+09:30:55.309 
+09:30:55.309 > vite_react_shadcn_ts@0.0.1 build
+09:30:55.310 > vite build
+09:30:55.310 
+09:30:55.677 [36mvite v5.4.21 [32mbuilding for production...[36m[39m
+09:30:55.735 transforming...
+09:31:00.552 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/translations/en.ts: [33mDuplicate key "autopilot" in object literal[33m
+09:31:00.552 824|        copiedSeed: 'Seed copied!',
+09:31:00.553 825|      },
+09:31:00.553 826|      autopilot: {
+09:31:00.553    |      ^
+09:31:00.553 827|        header: 'Auto-Pilot Activated',
+09:31:00.554 828|        excellentScore: 'Excellent score detected:',
+09:31:00.554 [39m
+09:31:00.636 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/translations/fr.ts: [33mDuplicate key "autopilot" in object literal[33m
+09:31:00.637 819|        copiedSeed: 'Seed copie !',
+09:31:00.637 820|      },
+09:31:00.638 821|      autopilot: {
+09:31:00.638    |      ^
+09:31:00.638 822|        header: 'Auto-Pilot active',
+09:31:00.638 823|        excellentScore: 'Excellent score detecte :',
+09:31:00.639 [39m
+09:31:00.644 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/translations/es.ts: [33mDuplicate key "autopilot" in object literal[33m
+09:31:00.650 788|        copiedSeed: 'Seed copiada!',
+09:31:00.650 789|      },
+09:31:00.651 790|      autopilot: {
+09:31:00.651    |      ^
+09:31:00.651 791|        header: 'Auto-Pilot activado',
+09:31:00.652 792|        excellentScore: 'Puntuacion excelente detectada:',
+09:31:00.652 [39m
+09:31:00.726 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/translations/de.ts: [33mDuplicate key "autopilot" in object literal[33m
+09:31:00.726 788|        copiedSeed: 'Seed kopiert!',
+09:31:00.727 789|      },
+09:31:00.730 790|      autopilot: {
+09:31:00.730    |      ^
+09:31:00.730 791|        header: 'Auto-Pilot aktiviert',
+09:31:00.731 792|        excellentScore: 'Ausgezeichneter Score erkannt:',
+09:31:00.731 [39m
+09:31:00.862 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/translations/pt.ts: [33mDuplicate key "autopilot" in object literal[33m
+09:31:00.870 788|        copiedSeed: 'Seed copiada!',
+09:31:00.870 789|      },
+09:31:00.870 790|      autopilot: {
+09:31:00.870    |      ^
+09:31:00.870 791|        header: 'Auto-Pilot ativado',
+09:31:00.870 792|        excellentScore: 'Pontuacao excelente detectada:',
+09:31:00.870 [39m
+09:31:00.908 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/translations/it.ts: [33mDuplicate key "autopilot" in object literal[33m
+09:31:00.909 788|        copiedSeed: 'Seed copiato!',
+09:31:00.910 789|      },
+09:31:00.910 790|      autopilot: {
+09:31:00.910    |      ^
+09:31:00.910 791|        header: 'Auto-Pilot attivato',
+09:31:00.911 792|        excellentScore: 'Punteggio eccellente rilevato:',
+09:31:00.911 [39m
+09:31:00.912 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Dessert" in object literal[33m
+09:31:00.917 107|      'Gros plan': 'Gros plan',
+09:31:00.918 108|      'Boisson': 'Boisson',
+09:31:00.918 109|      'Dessert': 'Dessert',
+09:31:00.919    |      ^
+09:31:00.919 110|      'Ingrédients': 'Ingrédients',
+09:31:00.919 111|      'Dressage de table': 'Dressage de table',
+09:31:00.920 [39m
+09:31:00.921 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Action" in object literal[33m
+09:31:00.922 162|      'Portrait d\'animal': 'Portrait d\'animal',
+09:31:00.922 163|      'Propriétaire+Animal': 'Propriétaire+Animal',
+09:31:00.922 164|      'Action': 'Action',
+09:31:00.922    |      ^
+09:31:00.923 165|      'Détail de race': 'Détail de race',
+09:31:00.923 166|      'Arrière-plan': 'Arrière-plan',
+09:31:00.923 [39m
+09:31:00.925 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Fitness" in object literal[33m
+09:31:00.925 233|      'Photo CV': 'Photo CV',
+09:31:00.925 234|      'Mariage': 'Mariage',
+09:31:00.925 235|      'Fitness': 'Fitness',
+09:31:00.926    |      ^
+09:31:00.926 236|      'Cyberpunk': 'Cyberpunk',
+09:31:00.926 237|      'Supercars': 'Supercars',
+09:31:00.927 [39m
+09:31:00.928 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Cyberpunk" in object literal[33m
+09:31:00.928 234|      'Mariage': 'Mariage',
+09:31:00.929 235|      'Fitness': 'Fitness',
+09:31:00.929 236|      'Cyberpunk': 'Cyberpunk',
+09:31:00.929    |      ^
+09:31:00.929 237|      'Supercars': 'Supercars',
+09:31:00.930 238|      'Fête': 'Fête',
+09:31:00.930 [39m
+09:31:00.931 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Supercars" in object literal[33m
+09:31:00.932 235|      'Fitness': 'Fitness',
+09:31:00.932 236|      'Cyberpunk': 'Cyberpunk',
+09:31:00.932 237|      'Supercars': 'Supercars',
+09:31:00.932    |      ^
+09:31:00.933 238|      'Fête': 'Fête',
+09:31:00.933 239|  
+09:31:00.933 [39m
+09:31:00.939 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Cyberpunk" in object literal[33m
+09:31:00.939 266|      'Mariage': 'Mariage',
+09:31:00.940 267|      'Famille': 'Famille',
+09:31:00.940 268|      'Cyberpunk': 'Cyberpunk',
+09:31:00.940    |      ^
+09:31:00.940 269|      'Supercars': 'Supercars',
+09:31:00.940 270|      'Fête': 'Fête',
+09:31:00.941 [39m
+09:31:00.941 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Supercars" in object literal[33m
+09:31:00.941 267|      'Famille': 'Famille',
+09:31:00.941 268|      'Cyberpunk': 'Cyberpunk',
+09:31:00.942 269|      'Supercars': 'Supercars',
+09:31:00.942    |      ^
+09:31:00.942 270|      'Fête': 'Fête',
+09:31:00.942 271|  
+09:31:00.942 [39m
+09:31:00.943 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Fitness" in object literal[33m
+09:31:00.946 297|      'Éditorial': 'Éditorial',
+09:31:00.946 298|      'Mariage': 'Mariage',
+09:31:00.946 299|      'Fitness': 'Fitness',
+09:31:00.947    |      ^
+09:31:00.949 300|      'Luxe': 'Luxe',
+09:31:00.950 301|  
+09:31:00.950 [39m
+09:31:00.954 [1m[33m[plugin:vite:esbuild][39m[22m [33m[plugin vite:esbuild] src/lib/categoryMappings.ts: [33mDuplicate key "Fitness" in object literal[33m
+09:31:00.954 347|      'Publicités': 'Publicités',
+09:31:00.955 348|      'Catalogue': 'Catalogue',
+09:31:00.955 349|      'Fitness': 'Fitness',
+09:31:00.955    |      ^
+09:31:00.955 350|      'Luxe': 'Luxe',
+09:31:00.955 351|      'Réseaux sociaux': 'Réseaux sociaux',
+09:31:00.956 [39m
+09:31:04.391 [32m✓[39m 2198 modules transformed.
+09:31:05.094 rendering chunks...
+09:31:05.619 computing gzip size...
+09:31:05.668 [2mdist/[22m[32mindex.html                                  [39m[1m[2m  2.24 kB[22m[1m[22m[2m │ gzip:   0.90 kB[22m
+09:31:05.669 [2mdist/[22m[2massets/[22m[35mindex-B2QBpBZ2.css                   [39m[1m[2m136.26 kB[22m[1m[22m[2m │ gzip:  23.24 kB[22m
+09:31:05.669 [2mdist/[22m[2massets/[22m[36mindex-BdQq_4o_.js                    [39m[1m[2m  0.06 kB[22m[1m[22m[2m │ gzip:   0.08 kB[22m
+09:31:05.670 [2mdist/[22m[2massets/[22m[36mindex-DkKsPmh0.js                    [39m[1m[2m  0.24 kB[22m[1m[22m[2m │ gzip:   0.18 kB[22m
+09:31:05.670 [2mdist/[22m[2massets/[22m[36minput-BFiSApgv.js                    [39m[1m[2m  0.66 kB[22m[1m[22m[2m │ gzip:   0.39 kB[22m
+09:31:05.670 [2mdist/[22m[2massets/[22m[36mbadge-C-1Vnlsx.js                    [39m[1m[2m  0.75 kB[22m[1m[22m[2m │ gzip:   0.39 kB[22m
+09:31:05.670 [2mdist/[22m[2massets/[22m[36mImageViewer-BdzOIsWq.js              [39m[1m[2m  0.79 kB[22m[1m[22m[2m │ gzip:   0.48 kB[22m
+09:31:05.670 [2mdist/[22m[2massets/[22m[36mindex-DlXty2u1.js                    [39m[1m[2m  1.07 kB[22m[1m[22m[2m │ gzip:   0.65 kB[22m
+09:31:05.670 [2mdist/[22m[2massets/[22m[36mtable-BtvKpgZy.js                    [39m[1m[2m  1.56 kB[22m[1m[22m[2m │ gzip:   0.56 kB[22m
+09:31:05.671 [2mdist/[22m[2massets/[22m[36mpendingQueue-Bjod5Tji.js             [39m[1m[2m  1.70 kB[22m[1m[22m[2m │ gzip:   0.64 kB[22m
+09:31:05.671 [2mdist/[22m[2massets/[22m[36mProgressStepper-rGGgjynX.js          [39m[1m[2m  1.70 kB[22m[1m[22m[2m │ gzip:   0.80 kB[22m
+09:31:05.671 [2mdist/[22m[2massets/[22m[36mindex-DyD5Kwop.js                    [39m[1m[2m  2.21 kB[22m[1m[22m[2m │ gzip:   0.99 kB[22m
+09:31:05.671 [2mdist/[22m[2massets/[22m[36mdialog-CPk94PTn.js                   [39m[1m[2m  2.21 kB[22m[1m[22m[2m │ gzip:   0.87 kB[22m
+09:31:05.671 [2mdist/[22m[2massets/[22m[36mswitch-5oSnh8pZ.js                   [39m[1m[2m  2.55 kB[22m[1m[22m[2m │ gzip:   1.27 kB[22m
+09:31:05.671 [2mdist/[22m[2massets/[22m[36mprogress-K3t1y9Z-.js                 [39m[1m[2m  3.40 kB[22m[1m[22m[2m │ gzip:   1.61 kB[22m
+09:31:05.672 [2mdist/[22m[2massets/[22m[36mProfile-TtKL7ZXa.js                  [39m[1m[2m  4.04 kB[22m[1m[22m[2m │ gzip:   1.41 kB[22m
+09:31:05.672 [2mdist/[22m[2massets/[22m[36maccordion-7MaHgfED.js                [39m[1m[2m  4.68 kB[22m[1m[22m[2m │ gzip:   1.86 kB[22m
+09:31:05.672 [2mdist/[22m[2massets/[22m[36malert-dialog-B6VlPCEf.js             [39m[1m[2m  4.98 kB[22m[1m[22m[2m │ gzip:   1.84 kB[22m
+09:31:05.672 [2mdist/[22m[2massets/[22m[36mPlans-DqCzJ9uL.js                    [39m[1m[2m  5.92 kB[22m[1m[22m[2m │ gzip:   1.91 kB[22m
+09:31:05.672 [2mdist/[22m[2massets/[22m[36mtabs-Cm7vZy_0.js                     [39m[1m[2m  6.69 kB[22m[1m[22m[2m │ gzip:   2.67 kB[22m
+09:31:05.672 [2mdist/[22m[2massets/[22m[36mEnhance-B8HSrel9.js                  [39m[1m[2m  8.25 kB[22m[1m[22m[2m │ gzip:   3.13 kB[22m
+09:31:05.673 [2mdist/[22m[2massets/[22m[36mDetailsTab-BZW-NnsC.js               [39m[1m[2m  8.28 kB[22m[1m[22m[2m │ gzip:   2.68 kB[22m
+09:31:05.673 [2mdist/[22m[2massets/[22m[36mCombisTab-qbKL6Oqm.js                [39m[1m[2m  8.38 kB[22m[1m[22m[2m │ gzip:   2.54 kB[22m
+09:31:05.673 [2mdist/[22m[2massets/[22m[36mBeforeAfter-BnPNm2Ww.js              [39m[1m[2m  8.46 kB[22m[1m[22m[2m │ gzip:   2.94 kB[22m
+09:31:05.673 [2mdist/[22m[2massets/[22m[36mslider-BBhwFwdW.js                   [39m[1m[2m  8.84 kB[22m[1m[22m[2m │ gzip:   3.53 kB[22m
+09:31:05.673 [2mdist/[22m[2massets/[22m[36mAdminScoringDiagnostics-BqyKg2wH.js  [39m[1m[2m  9.63 kB[22m[1m[22m[2m │ gzip:   2.38 kB[22m
+09:31:05.673 [2mdist/[22m[2massets/[22m[36mOverviewTab-BzbefCBv.js              [39m[1m[2m  9.77 kB[22m[1m[22m[2m │ gzip:   3.34 kB[22m
+09:31:05.674 [2mdist/[22m[2massets/[22m[36mHistory-BK9o2B9y.js                  [39m[1m[2m  9.99 kB[22m[1m[22m[2m │ gzip:   2.92 kB[22m
+09:31:05.674 [2mdist/[22m[2massets/[22m[36menhancementScoring-yTA6OylV.js       [39m[1m[2m 11.06 kB[22m[1m[22m[2m │ gzip:   2.47 kB[22m
+09:31:05.674 [2mdist/[22m[2massets/[22m[36mscroll-area-Bb1yR_kz.js              [39m[1m[2m 12.59 kB[22m[1m[22m[2m │ gzip:   3.97 kB[22m
+09:31:05.674 [2mdist/[22m[2massets/[22m[36mScoreBreakdown-D1e34cMe.js           [39m[1m[2m 13.52 kB[22m[1m[22m[2m │ gzip:   3.20 kB[22m
+09:31:05.674 [2mdist/[22m[2massets/[22m[36mSettings-CjV9aIVe.js                 [39m[1m[2m 14.95 kB[22m[1m[22m[2m │ gzip:   4.67 kB[22m
+09:31:05.674 [2mdist/[22m[2massets/[22m[36mAdminOracle-LdR6Hxao.js              [39m[1m[2m 20.03 kB[22m[1m[22m[2m │ gzip:   5.27 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mselect-4LeVlTKO.js                   [39m[1m[2m 22.55 kB[22m[1m[22m[2m │ gzip:   7.86 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mAdmin-RRMjmbPm.js                    [39m[1m[2m 30.25 kB[22m[1m[22m[2m │ gzip:   7.40 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mAdminDiagnostics-C57jO7k6.js         [39m[1m[2m 33.58 kB[22m[1m[22m[2m │ gzip:  10.26 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mquery-vendor-BAeRFSTt.js             [39m[1m[2m 37.90 kB[22m[1m[22m[2m │ gzip:  11.44 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mVariantCarousel-CyorUGnM.js          [39m[1m[2m 44.83 kB[22m[1m[22m[2m │ gzip:  15.35 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mUploadZone-DHGDnTYa.js               [39m[1m[2m 58.09 kB[22m[1m[22m[2m │ gzip:  22.99 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mAuth-DJq2bIkd.js                     [39m[1m[2m 61.58 kB[22m[1m[22m[2m │ gzip:  14.38 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mui-vendor-CBWHSC2o.js                [39m[1m[2m 83.79 kB[22m[1m[22m[2m │ gzip:  24.63 kB[22m
+09:31:05.675 [2mdist/[22m[2massets/[22m[36mUpload-DjQhy2EQ.js                   [39m[1m[2m 84.54 kB[22m[1m[22m[2m │ gzip:  25.55 kB[22m
+09:31:05.676 [2mdist/[22m[2massets/[22m[36mEnhancementFlow-Ar1iZDDP.js          [39m[1m[2m 98.75 kB[22m[1m[22m[2m │ gzip:  27.77 kB[22m
+09:31:05.676 [2mdist/[22m[2massets/[22m[36mreact-vendor-CE1QwwG_.js             [39m[1m[2m160.75 kB[22m[1m[22m[2m │ gzip:  52.53 kB[22m
+09:31:05.676 [2mdist/[22m[2massets/[22m[36msupabase-vendor-DPza20Fm.js          [39m[1m[2m170.52 kB[22m[1m[22m[2m │ gzip:  43.98 kB[22m
+09:31:05.676 [2mdist/[22m[2massets/[22m[36mindex-gp1Yhk2X.js                    [39m[1m[2m190.09 kB[22m[1m[22m[2m │ gzip:  62.11 kB[22m
+09:31:05.676 [2mdist/[22m[2massets/[22m[36mtranslations-BRAkqCy6.js             [39m[1m[2m218.40 kB[22m[1m[22m[2m │ gzip:  75.22 kB[22m
+09:31:05.676 [2mdist/[22m[2massets/[22m[36mindex-izfoVEVv.js                    [39m[1m[33m418.19 kB[39m[22m[2m │ gzip: 138.85 kB[22m
+09:31:05.676 [32m✓ built in 9.97s[39m
+09:31:05.676 [33m
+09:31:05.676 (!) Some chunks are larger than 300 kB after minification. Consider:
+09:31:05.676 - Using dynamic import() to code-split the application
+09:31:05.676 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+09:31:05.676 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+09:31:06.073 Using TypeScript 5.9.3 (local user-provided)
+09:31:08.456 Build Completed in /vercel/output [15s]
+09:31:08.602 Deploying outputs...
+09:31:14.812 Deployment completed
+09:31:15.849 Creating build cache...
+09:31:42.880 Created build cache: 27s
+09:31:42.883 Uploading build cache [132.61 MB]
+09:31:45.783 Build cache uploaded: 2.907s
