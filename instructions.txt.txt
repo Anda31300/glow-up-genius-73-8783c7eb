@@ -1,26 +1,2 @@
-on est sur que l'intelligence contextuelle est bien branchée? sinon voici des instructions additionnelles :
-
-🚀 MISSION : SPRINT A — SOUDURE DE VÉRITÉ & PARITÉ DATA (V18.2)
-Claude, ton audit du code réel a payé. On arrête de suivre les documents, on suit le code. Ta mission est de liquider le bug de "Fallback Permanent" (P0) et de rendre le Quantum Scoring persistant dans l'UI.
-🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
-Tu as prouvé que les câbles sont là. Tu dois juste les calibrer. Aucun changement de structure, uniquement du mapping de données.
-📋 AXES D'EXÉCUTION (SÉQUENCE CHIRURGICALE)
-1. [DATA] ALIGNEMENT DES POIDS (P0 - CRITIQUE)
-Fichier : supabase/functions/_shared/contextualWeights.ts.
-Le Bug : Les clés de catégories sont en Anglais (Selfie/Portrait), mais categoryMappings.ts normalise tout en Français (Photo Complète, Visage).
-L'Action : Harmonise les clés pour qu'elles matchent les strings normalisées du système. Un couple doit ENFIN recevoir ses poids réels de préservation (0.65+).
-Complétude : Ajoute les poids pour les 6 sous-catégories et les 12 dérivés manquants identifiés.
-2. [UX] VISIBILITÉ QUANTUM PERSISTANTE (P1)
-Fichier : src/components/VariantCarousel.tsx.
-Le Bug : useState(null) cache tes 16 critères derrière un clic.
-L'Action : Modifie la logique pour que le panneau Quantum soit ouvert par défaut (ou au moins persistant pour la variante sélectionnée). L'utilisateur doit subir "l'effet labo" instantanément.
-3. [BACKEND] INTELLIGENCE DU CONTEXTE (P1)
-Fichier : enhance-image/index.ts.
-L'Action : Branche les champs scene_type, weather et time_of_day (ImageContext) pour qu'ils ne soient plus ignorés. Ils doivent nourrir contextualDerivatives.ts.
-4. [i18n] TOASTS & DÉTAILS (P2)
-Fichier : src/lib/translations/*.ts.
-L'Action : Traduis les 4 derniers toasts de crédit et de régression restés en dur.
-🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE DU CODE)
-Test 1 : Simule une génération de couple. Vérifie via un log que les poids utilisés ne sont PLUS les poids par défaut (0.5/0.5) mais tes poids experts du fichier contextualWeights.
-Test 2 : Ouvre l'interface. Les 16 critères doivent être visibles sur la variante sans action manuelle.
-"Claude, tu as le diagnostic de vérité. Aligne les clés, libère l'affichage, et connecte la météo. On vise le 100/100 de prestige. Exécute
+Audit ciblé du mode Créatif pour vérifier qu'aucune des       
+  modifications v18.9/v18.10 ne l'a touché.
