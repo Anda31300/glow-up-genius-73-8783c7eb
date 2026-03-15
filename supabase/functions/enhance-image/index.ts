@@ -132,6 +132,51 @@ async function applyLogoWatermark(base64Image: string): Promise<string> {
 }
 
 // ========================================
+// 🔧 v18.10: CONFLICT RESOLVER — Negative Prompt Intelligence
+// ========================================
+// Prevents technician negatives from sabotaging the derivative's intended mood.
+// RÈGLE D'OR: The Derivative defines the final atmosphere.
+// If a technician's negative keyword contradicts an active mood word in the positive prompt,
+// that negative is automatically revoked for this generation.
+//
+// Uses \b word boundaries to avoid false positives:
+//   'glow' matches "glow" but NOT "glowing skin" → artifact blockers are preserved.
+//
+// Covers ALL derivatives (Dating, Wedding, Vacation, Social, Editorial, LinkedIn, Fitness…)
+// dynamically — no hardcoded derivative names.
+function resolveNegativeConflicts(positivePrompt: string, technicianNegatives: string[]): string[] {
+  // Mood roots that could appear in derivative Mood Targets AND in technician negatives.
+  // Conservative list: only terms where real conflicts have been identified.
+  // 'soft' intentionally excluded — 'soft focus' is always an artifact, not a mood conflict.
+  const CONFLICT_MOOD_ROOTS = [
+    'warm', 'golden', 'glow', 'vibrant', 'luminous',
+    'cinematic', 'film', 'cool', 'radiant', 'vivid',
+  ];
+
+  const promptLower = positivePrompt.toLowerCase();
+
+  // Find which mood roots are active in the positive prompt (whole-word match)
+  const activeMoodRoots = CONFLICT_MOOD_ROOTS.filter(root =>
+    new RegExp(`\\b${root}\\b`).test(promptLower)
+  );
+
+  if (activeMoodRoots.length === 0) return technicianNegatives;
+
+  // Filter: remove any technician negative whose text contains an active mood root
+  // as a whole word. Keeps all technique exclusions (split toning, color grading, etc.)
+  const filtered = technicianNegatives.filter(neg => {
+    const negLower = neg.toLowerCase();
+    return !activeMoodRoots.some(root => new RegExp(`\\b${root}\\b`).test(negLower));
+  });
+
+  const removed = technicianNegatives.length - filtered.length;
+  if (removed > 0) {
+    console.log(`[resolveNegativeConflicts] 🔧 ${removed} conflicting negative(s) revoked (active mood roots: ${activeMoodRoots.join(', ')})`);
+  }
+  return filtered;
+}
+
+// ========================================
 // 🚀 MAIN HANDLER - SSE STREAMING v8.0.6
 // ========================================
 // Initialize Sentry once at module load
@@ -1913,13 +1958,26 @@ serve(async (req) => {
               } else {
                 // Nano Banana - Standard model via Replicate
                 console.log(`[Variant ${i}] 🍌 Calling NANO BANANA...`);
+
+                // v18.10: Technician negative prompts — conflict-resolved against active derivative mood.
+                // Only injected in Faithful mode (where signatureBlend technicians are active).
+                // Creative mode: no technician, no negatives to inject.
+                const technicianNegatives = (renderMode === 'faithful' && signatureBlend?.negativePrompts)
+                  ? resolveNegativeConflicts(variantPrompt, signatureBlend.negativePrompts)
+                  : [];
+                if (technicianNegatives.length > 0) {
+                  const techId = (signatureBlend?.philosophy || '').split(':')[0].trim();
+                  console.log(`[Variant ${i}] 🔒 Technician [${techId}] — ${technicianNegatives.length} negative prompts injected`);
+                }
+
                 const nanoResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                   aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
                   renderMode,  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
                   detailLevel,  // 🎯 Phase 3: Resolution control (M8 Pro 4K)
-                  seed: variantSeed  // 🌱 A2: Reproducible generation
+                  seed: variantSeed,  // 🌱 A2: Reproducible generation
+                  technicianNegativePrompts: technicianNegatives,  // v18.10: Filtered technician exclusions
                 });
                 generatedImageUrl = nanoResult || '';  // Handle null case
               }

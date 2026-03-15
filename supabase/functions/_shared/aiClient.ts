@@ -1524,6 +1524,7 @@ export async function callNanoBananaImageGeneration(
     renderMode?: 'faithful' | 'creative';  // 🛡️ v10.2: For optimizer bypass
     detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
     seed?: number;  // 🌱 A2 Seed Bridge: Deterministic seed for Sandbox Replay
+    technicianNegativePrompts?: string[];  // v18.10: Filtered technician-specific exclusions (Faithful mode)
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -1858,6 +1859,13 @@ export async function callNanoBananaImageGeneration(
       if (zoomNegativePrompts.length > 0) {
         negativePromptParts.push(...zoomNegativePrompts);
         console.log(`[aiClient] 📸 Zoom Guard added ${zoomNegativePrompts.length} anti-hallucination negative prompts`);
+      }
+
+      // v18.10: Inject technician-specific negative prompts (pre-filtered for derivative conflicts)
+      // These come LAST so they layer on top of global/category negatives without overriding them.
+      if (options?.technicianNegativePrompts && options.technicianNegativePrompts.length > 0) {
+        negativePromptParts.push(...options.technicianNegativePrompts);
+        console.log(`[aiClient] 🔧 Technician negatives injected: ${options.technicianNegativePrompts.length} terms`);
       }
 
       input.negative_prompt = negativePromptParts.join(", ");
