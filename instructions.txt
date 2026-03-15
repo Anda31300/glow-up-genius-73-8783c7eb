@@ -1,24 +1,18 @@
-Claude, ton Plan A est VALIDÉ. C'est la solution la plus ingénieuse. Ta mission est de créer le "Cerveau Environnemental" du système via la fonction buildContextPreamble. On ne répare pas, on élève le niveau de conscience de l'IA.
-🛑 RÈGLE D'OR : ÉTANCHÉITÉ & PARITÉ
-Applique le protocole @PROMPT_UNIVERSAL_INSTRUCTIONS. Le préambule doit être injecté AVANT les instructions spécifiques du dérivé.
-📋 AXES D'EXÉCUTION (LE "ONE-SHOT" CONTEXTUEL)
-1. [ARCHI] LE HELPER SOUVERAIN (buildContextPreamble)
-Fichier : contextualDerivatives.ts.
-Action : Crée ce helper qui transforme les données froides de imageContext en directives physiques :
-Time of Day : "Golden Hour" → Warm 3200K wrap, long shadows. "Night" → Mixed artificial lights, high ISO texture.
-Weather : "Rainy" → Wet surface reflections, diffused skylight, added umbrella prop if appropriate.
-Thermal Check : Aligne la tenue sur la météo (Linen/Cotton si chaud, Layers si froid).
-2. [DATA] LA FIN DE LA BIBLIOTHÈQUE (Fix F1)
-Fichier : getBackgroundInstruction().
-L'Action : Remplace les phrases génériques par un Pool de 10 Lieux de Prestige par type de dérivé :
-Dating : Rooftop bar, cozy candlelit bistro, sunset terrace, flower garden...
-Professional : Modern glass office, executive lounge, minimalist showroom...
-But : Tuer l'hallucination de la "bibliothèque sombre" pour tous les utilisateurs.
-3. [UX] L'INTELLIGENCE DU GENRE (F1.1)
-L'Action : Assure-toi que le préambule adapte le "Grooming" au genre détecté :
-Female : Peau lumineuse, maquillage adapté à l'heure du jour.
-Male : Texture de barbe nette, suppression de la brillance T-zone.
-🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE DU PROMPT)
-Test 1 : Simule un appel Vacation + Weather: Sunny + Time: Sunset. Vérifie que le prompt final mentionne la température de couleur chaude ET le décor de plage.
-Test 2 : Vérifie que le OSTEOLOGICAL_LOCK (v15.9) est toujours présent APRÈS ton préambule. Le prestige ne doit pas écraser la génétique.
-"Claude, branche les turbines contextuelles. Donne une âme et une météo à chaque photo. On veut le 100/100 industriel ce soir. Exécute le Plan A.
+Claude, ton audit de signal est validé. On ne crée rien, on libère. Ta mission est d'exécuter le PLAN A pour supprimer les barnacles (doublons) et autoriser la physique dermatologique (SSS) dans le flux final.
+🛑 RÈGLE D'OR : LA LOI DU SIGNAL PUR
+Le prompt final doit être dense, sans littérature inutile. Chaque mot restant doit être une instruction de précision.
+📋 AXES D'EXÉCUTION (LA MÉTHODE CHIRURGICALE)
+1. [DATA] PURGE DES DOUBLONS (framingLogic.ts)
+Action : Dans buildPortraitContextLogic, retire les lignes - Lighting: ... et - Sharpness: ... pour les dérivés LinkedIn, Dating, Social et Vacation.
+Raison : Ces axes sont désormais gérés avec une précision supérieure par les Mood Targets (V18.7) et les Signature Blends (V9.1.0).
+Verrou : Garde précieusement les sections Expression, Background et Posture qui restent uniques.
+2. [INFRA] WHITELIST EXPERTISE (sanitizer.ts)
+L'Action : Déplace le terme subsurface scattering (et ses variantes SSS) de la liste des termes à stripper vers la Whitelist de Sécurité.
+Raison : C'est un paramètre de physique cutanée vitale pour nos moteurs de retouche pro. Le supprimer en mode Fidèle était une erreur de parité.
+🧪 PROTOCOLE DE VALIDATION (L'ÉPREUVE FINALE)
+Vérification de Prompt : Génère le prompt final pour "Dating Fidèle".
+Le Verdict :
+Il ne doit plus y avoir deux lignes parlant de "Lighting".
+Le terme "subsurface scattering" doit apparaître clairement dans le bloc technique.
+La longueur totale du prompt doit avoir baissé.
+"Claude, tu as le scalpel final. Nettoie les barnacles, libère la physique SSS, et scelle l'architecture souveraine. On vise le 100/100 de prestige. Exécute le Sprint H.
