@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v18.10)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v18.11)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-03-15 (v18.10 — Les 4 Techniciens Branchés)
+**Derniere mise a jour** : 2026-03-15 (v18.11 — Faithful Quarantine)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -414,22 +414,29 @@ TECHNICAL:
 
 Ce bloc dit a l'IA : "Tu es CE technicien. Tu utilises CETTE methode. Rien d'autre."
 
-### La Fusion Technicien × Derive (v18.10)
+### La Fusion Technicien × Derive (v18.11 — Quarantaine Fidele)
 
 Chaque photo a un contexte cible (le "Derive") : LinkedIn, Dating, Vacances, Social, Mariage, etc. Ces derives apportent une ambiance visuelle specifique.
 
-**Le probleme sans fusion** : tous les Techniciens auraient recu la meme instruction de derive ("ambiance chaleureuse Dating") et l'auraient exprimee de la meme facon → 4 variantes identiques.
+**Le probleme v18.10 (regression identifiee)** : les "DA Mood Targets" verbeux (`generateContextualDerivativePrompt`) etaient injectes APRES le moteur faithful. L'IA de generation lisait "Warm approachable glow. Flattering romantic softness." EN DERNIER et le prioritisait sur les verrous de precision BIOMETRIC_LOCK + ZONE_SYSTEM → les scores BAISSAIENT apres generation.
 
-**La solution (Fusion Bridge v18.10)** : apres l'injection du derive, un pont de fusion est ajoute. Il dit au Technicien actif comment exprimer l'ambiance du derive AVEC SA METHODE SPECIFIQUE :
+**REGLE D'OR (v18.11)** : les derniers mots du prompt faithful DOIVENT etre des instructions de precision technique. Toute description de "vibe" ou de "mood" placee en fin de prompt sabote la fidelite biometrique.
 
-| Technicien | Derive Dating | Methode d'expression |
-|------------|---------------|---------------------|
-| Sculpteur | "Warm approachable glow" | Via Dodge & Burn — la chaleur vient de la lumiere modelee, pas de la couleur |
-| Coloriste | "Warm approachable glow" | Via Split Toning — tons ambre en lumiere, couleur porte l'emotion |
-| Opticien | "Warm approachable glow" | Via micro-contraste — la clarte projette la chaleur, pas de derive colorimetrique |
-| Restaurateur | "Warm approachable glow" | Via separation de frequences — correction tonale uniquement, zero stylisation |
+**La solution (Faithful Quarantine v18.11)** :
+- Mode Fidele : le moteur est auto-suffisant. On injecte UNIQUEMENT le Fusion Bridge — court, technique, specifique au technicien actif.
+- Mode Creatif : deploiement contextuel complet inchange (preamble + DA Mood Targets + references).
 
-**Fichier** : `enhance-image/index.ts`, fonction inline `resolveNegativeConflicts` + bloc FUSION BRIDGE apres `generateContextualDerivativePrompt`
+Format du Fusion Bridge (mode fidele) :
+`"Execute [derive] mood through [methode technicien]. [contrainte negative courte]."`
+
+| Technicien | Instruction injectee |
+|------------|---------------------|
+| Sculpteur | Execute [derive] mood through Dodge & Burn light modeling. Sculpt volume and emotional light — no color grading. |
+| Coloriste | Execute [derive] mood through Split Toning and tonal mapping. Color conveys the atmosphere — no geometric changes. |
+| Opticien | Execute [derive] mood through micro-contrast and optical precision. Clarity projects the emotion — no warmth drift. |
+| Restaurateur | Execute [derive] mood through frequency separation. Tonal precision only — zero stylization. |
+
+**Fichier** : `enhance-image/index.ts` bloc v18.11 (ligne ~1631) + `contextualDerivatives.ts/buildContextPreamble` guard faithful
 
 ### Le Resolveur de Conflits (v18.10)
 
@@ -748,6 +755,24 @@ Tu uploades ta photo + choisis tes options
     - Meilleure version = "Expert's Choice"
     - Score >= 7.5 = selection automatique
 ```
+
+---
+
+## Changelog v18.11 — Faithful Quarantine (2026-03-15)
+
+### Probleme resolu
+Regression identifiee depuis v18.5 : `generateContextualDerivativePrompt` injectait les "DA Mood Targets" verbeux (`"Warm approachable glow. Flattering romantic softness."`) APRES le moteur faithful. L'IA de generation lisait ces descriptions aesthetic-floues EN DERNIER et les prioritisait sur les verrous de precision BIOMETRIC_LOCK + ZONE_SYSTEM → les scores BAISSAIENT systematiquement apres enhancement.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| FIX | `enhance-image/index.ts` | Mode Fidele : skip contextPreamble + skip contextualStr → injecte UNIQUEMENT Fusion Bridge (court, technique) |
+| FIX | `_shared/contextualDerivatives.ts` | `buildContextPreamble` : guard `if (renderMode === 'faithful') return ''` en defense en profondeur |
+
+### Architecture resultante
+- Mode Fidele : moteur pur + 1 seule ligne Fusion Bridge. Aucun vocab aesthetique apres les verrous.
+- Mode Creatif : deploiement complet inchange (preamble + DA Mood Targets + references contextuelles).
 
 ---
 
