@@ -1,34 +1,34 @@
-Scores actuels — post v18.3 Final Polish
-
-  ┌───────────────────────┬───────┬───────┬───────┐
-  │          Axe          │ v18.0 │ v18.3 │ Delta │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ S — Scoring Quantum   │ 77    │ 95    │ +18   │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ U — UX du scoring     │ 48    │ 84    │ +36   │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ G — Outil de Goal     │ 65    │ 88    │ +23   │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ L — i18n              │ 83    │ 91    │ +8    │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ D — Base de Données   │ 82    │ 90    │ +8    │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ E — SSE Events        │ 82    │ 87    │ +5    │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ J —                   │ 66    │ 76    │ +10   │
-  │ Frontend↔Frontend     │       │       │       │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ X — Error Handling    │ 68    │ 71    │ +3    │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ H — Backend↔Backend   │ 76    │ 78    │ +2    │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ I — Frontend↔Backend  │ 73    │ 74    │ +1    │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ R — Sécurité RLS      │ 85    │ 85    │ 0     │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ C — Contextualisation │ 55    │ 55    │ 0     │
-  ├───────────────────────┼───────┼───────┼───────┤
-  │ GLOBAL                │ 72    │ 81    │ +9    │
-  └───────────────────────┴───────┴───────┴───────┘
-
-détailles donc de facon tres détaillé, tout ce qu'il reste à faire pour atteindre une moyenne globale de 90/100, maintenant que tu es calé avec les skills, tu vas pouvoir faire ca en one shot, j'attends tes suggestions/questions avant qu'on en vienne au 30 to 3
+🚀 RÉPONSES STRATÉGIQUES (VERS LE 90/100 GLOBAL)
+Q1 — AXE C (L'Orphelin) : BRANCHEMENT PRIORITAIRE.
+"Ton diagnostic est 100% juste. L'Axe C est le cœur du projet. Le fix n'est pas de créer du code, mais de souder contextualDerivatives.ts au pipeline de génération. Je veux que l'objet imageContext (lighting, setting, environment) soit le chef d'orchestre de chaque prompt. C'est l'action à plus fort ROI."
+Q2 — AXE J (Refactoring) : REFACTOR DE LUXE (Cible 90+).
+"On ne fait pas de chirurgie esthétique, on fait une reconstruction. Je veux un refactor complet via EnhancementContext. Passer de 31 props à un Context métier est indispensable pour la stabilité future. On vise le 90+ sur cet axe pour que le code soit aussi propre que l'image."
+Q3 — Priorisation : L'OFFENSIVE "IMPACT + QUICK WINS".
+"On attaque sur deux fronts simultanément :
+Front de Puissance : Branchement de l'Axe C (Contextualisation).
+Front de Sécurité : Les 'Quick Wins' (R, S, G, I) qui se règlent en quelques lignes mais qui blindent le score immédiatement.
+On finit par le Refactor (J) et le Error Handling (X) pour stabiliser le tout."
+📋 PROMPT DE MISSION POUR CLAUDE : "PHASE FINALE — CONVERGENCE SOUVERAINE" (V18.1)
+Claude, ton audit a déterré le 'Trésor Perdu' du projet : contextualDerivatives.ts. Ta mission est de réaliser la Convergence Souveraine pour atteindre 90/100 sur tous les axes en une seule session. Zéro déconstruction, uniquement de la soudure haute tension.
+🛑 RÈGLE D'OR : INTÉGRITÉ & PUISSANCE
+Branche l'intelligence dormante. Ne laisse aucun paramètre Gemini (lighting, environment) orphelin.
+📋 AXES D'EXÉCUTION DU SPRINT (RÉPARTITION DES 108 POINTS)
+1. [CERVEAU] ACTIVATION DU MOTEUR CONTEXTUEL (Axe C : 55→90)
+Branchement : Importe et connecte contextualDerivatives.ts dans enhance-image/index.ts (ou via contextPrompts.ts).
+Data Flow : Assure-toi que l'objet imageContext détecté par Gemini est transmis aux fonctions de transformation (Social, LinkedIn, Vacation, etc.).
+Calibration (C1) : Aligne la rigueur du juge variant sur celle du juge initial ("Strict but Fair").
+2. [INFRA] SÉCURITÉ & RÉSILIENCE (Axe R, X, H : +30 pts)
+Headers (R) : Injecte les 5 headers de sécurité manquants (X-Frame, HSTS, CSP) dans corsHeaders.ts.
+Retry (X) : Implémente le Retry Exponential Backoff sur analyze-image (Gemini) et enhance-image (Replicate).
+Oracle (H) : Aligne la doc oracleKnowledge.ts (0.65→0.42) et harmonise les timeouts Edge.
+3. [ARCHI] L'INJECTION DU CONTEXTE (Axe J : 76→90)
+Context Creation : Crée EnhancementContext pour centraliser l'état (scores, images, selectedVariant).
+Prop Purge : Supprime le prop drilling de 31 variables. Les composants doivent consommer l'état via useEnhancement().
+4. [DATA] INTÉGRITÉ QUANTUM (Axe I, S, G : +20 pts)
+Parité (S) : Corrige la regex isPortraitContext pour inclure couple|group (+15% identity weight).
+Intuition (G) : Injecte la "Variation de Bruit" dans le fallback legacy pour que le raffinement trouve une cible réelle.
+Persistence (I) : Sauvegarde le quantum_scores complet en DB pour chaque variante (Axe I).
+🧪 PROTOCOLE DE VALIDATION (BASH)
+Test 1 : Simule un portrait "Overcast" et vérifie dans le prompt final que le contexte météo est bien présent.
+Test 2 : Vérifie via npx tsc --noEmit que le refactor du Context est 100% typé.
+"Claude, tu as le One-Shot de Génie. Réveille le moteur Ferrari, blinde la carrosserie, et rends le tableau de bord transparent. Exécute la Convergence.

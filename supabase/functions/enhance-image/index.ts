@@ -29,6 +29,8 @@ import { getModelStrength } from "../_shared/universalMatrix.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
+// 🧠 v18.5 Axe C: Contextual Derivatives — context-relative prompt enrichment
+import { generateContextualDerivativePrompt, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // v16.1: API boundary validation
 import { validateEnhanceRequest } from "../_shared/apiSchemas.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
@@ -1540,6 +1542,39 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // 🧠 v18.5 Axe C: CONTEXTUAL DERIVATIVE INJECTION
+            // Wire contextualDerivatives.ts — imageContext (lighting, environment)
+            // becomes the orchestrator for each derivative transformation.
+            // Additive only: does NOT touch engine logic.
+            // =========================================================
+            if (derivative && geminiAnalysisData) {
+              try {
+                const envType = String(geminiAnalysisData.environment_type || '');
+                const imageCtx: ImageContext = {
+                  background: envType || 'indoor',
+                  environment: envType || 'professional',
+                  lighting: String(geminiAnalysisData.lighting_type || 'natural'),
+                  setting: envType.toLowerCase().includes('outdoor') ? 'outdoor' : 'indoor',
+                };
+                const contextualStr = generateContextualDerivativePrompt({
+                  derivative,
+                  intensityMode,
+                  renderMode: renderMode as 'faithful' | 'creative',
+                  category,
+                  imageContext: imageCtx,
+                  framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
+                  focus: subCategory,
+                });
+                if (contextualStr) {
+                  variantPrompt = `${variantPrompt}\n\n🧠 CONTEXTUAL ADAPTATION (${derivative.toUpperCase()}):\n${contextualStr}`;
+                  console.log(`[Variant ${i}] 🧠 Axe C: Contextual derivative injected "${derivative}" (env: ${envType || 'unknown'}, lighting: ${geminiAnalysisData.lighting_type || 'unknown'})`);
+                }
+              } catch (ctxErr) {
+                console.warn(`[Variant ${i}] ⚠️ Contextual derivative injection non-fatal:`, ctxErr);
+              }
+            }
+
+            // =========================================================
             // SSE: VARIANT_START EVENT (Pre-announce to Frontend)
             // =========================================================
             // v8.0.7: Send metadata BEFORE generation so UI can show loading state
@@ -1902,8 +1937,10 @@ serve(async (req) => {
               // FLUX fail → fallback to Nano Banana (cheaper).
               // Nano Banana fail → retry Nano Banana (never escalate to FLUX for cost).
               // Guarantees 4 images output without visible error to user.
+              // v18.5 Axe X: 2s recovery delay before shadow retry (transient error recovery)
               // =========================================================
-              console.log(`[Variant ${i}] 🔄 SHADOW RETRY on Nano Banana...`);
+              console.log(`[Variant ${i}] 🔄 SHADOW RETRY on Nano Banana (2s recovery delay)...`);
+              await new Promise(r => setTimeout(r, 2000));
               await sendEvent({
                 type: 'status',
                 message: userLanguage === 'fr'
@@ -2572,6 +2609,36 @@ serve(async (req) => {
           const bestScore = variantScoresCollector.find(v => v.index === bestVariantIndex)?.final_score || 0;
 
           console.log(`[enhance-image] 🏆 RANKING: best=#${bestVariantIndex} (${(bestScore ?? 0).toFixed(1)}/10), order=[${ranking.join(',')}]`);
+
+          // 🎯 v18.5 Axe I: Save quantum_scores per variant to DB BEFORE complete event
+          // Ensures "Bug du Poisson Rouge" is fixed even if frontend fails after complete event
+          if (historyId && variantScoresCollector.length > 0) {
+            try {
+              const quantumVariants = variantScoresCollector
+                .map(v => {
+                  const q = (v.scores as Record<string, unknown>).quantum as Record<string, unknown> | undefined;
+                  if (!q) return null;
+                  return {
+                    index: v.index,
+                    final_score: v.final_score,
+                    identity: q.identity,
+                    theme: q.theme,
+                    aesthetics: q.aesthetics,
+                    technical: q.technical,
+                    isQuantum: (v.scores as Record<string, unknown>).isQuantum ?? true,
+                  };
+                })
+                .filter(Boolean);
+              if (quantumVariants.length > 0) {
+                await supabase.from('history').update({
+                  quantum_scores: { variants: quantumVariants }
+                }).eq('id', historyId);
+                console.log(`[enhance-image] 💾 quantum_scores saved for ${quantumVariants.length} variant(s) (Axe I)`);
+              }
+            } catch (dbErr) {
+              console.warn('[enhance-image] ⚠️ quantum_scores DB save failed (non-fatal):', dbErr);
+            }
+          }
 
           // 🎯 v14.7: Generate dynamic expertise summary for Expert's Choice banner
           const bestScores = variantScoresCollector.find(v => v.index === bestVariantIndex)?.scores || {};

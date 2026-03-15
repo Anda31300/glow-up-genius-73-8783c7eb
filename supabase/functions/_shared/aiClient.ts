@@ -573,7 +573,7 @@ export async function scoreImageWithQuantumScoring(
     : imageBase64;
 
   // 🎯 v18.1 JUDGE ALIGNMENT: Derive contextual weights from category (same logic as analyze-image)
-  const isPortraitContext = /portrait|person|selfie|headshot|model/i.test(`${category} ${subCategory}`);
+  const isPortraitContext = /portrait|person|selfie|headshot|model|couple|group/i.test(`${category} ${subCategory}`);
   const weights = contextualWeights ?? {
     identity: isPortraitContext ? 0.40 : 0.25,
     theme: isPortraitContext ? 0.15 : 0.20,
@@ -2154,8 +2154,19 @@ export async function callNanoBananaImageGeneration(
     } catch (error: unknown) {
       console.error("[aiClient] Image generation failed:", error);
 
-      // Si c'est une erreur de rate limit et qu'on a des retries restants, on continue la boucle
-      if (error instanceof Error && error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
+      // v18.5 Axe X: Exponential backoff on ALL transient errors (rate limit, timeout, 503/502)
+      const errMsg = error instanceof Error ? error.message : String(error);
+      const errName = error instanceof Error ? error.name : '';
+      const isTransient = errName === 'AbortError' ||
+        errMsg.includes('Rate limit') ||
+        errMsg.includes('timeout') ||
+        errMsg.includes('503') ||
+        errMsg.includes('502');
+
+      if (isTransient && retryCount < MAX_RETRIES) {
+        const delayMs = Math.pow(2, retryCount) * 1000;
+        console.warn(`[aiClient] ⚠️ Nano Banana transient, retry ${retryCount + 1}/${MAX_RETRIES} in ${delayMs}ms: ${errMsg.substring(0, 80)}`);
+        await new Promise(r => setTimeout(r, delayMs));
         retryCount++;
         continue;
       }

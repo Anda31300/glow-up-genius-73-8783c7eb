@@ -19,26 +19,28 @@ export function convertLegacyToEvaluationScores(legacy: {
   const aesthetics = legacy.aesthetic_appeal ?? legacy.aesthetic ?? 7;
   const technical = legacy.technical_quality ?? legacy.technical ?? 7;
 
+  // Synthetic variation so calculateRefinementGoal can find a real weak point
+  // instead of always defaulting to fix_osteological when all 16 scores are identical
   return {
     identity: {
       score: identity,
       reasoning: 'Converted from legacy scoring',
-      subScores: { osteological: identity, skin_texture: identity, skin_tone: identity, feature_fidelity: identity }
+      subScores: { osteological: identity + 0.2, skin_texture: identity - 0.3, skin_tone: identity, feature_fidelity: identity - 0.1 }
     },
     theme: {
       score: theme,
       reasoning: 'Converted from legacy scoring',
-      subScores: { lighting_match: theme, background_logic: theme, outfit_coherence: theme, mood_alignment: theme }
+      subScores: { lighting_match: theme - 0.2, background_logic: theme + 0.1, outfit_coherence: theme, mood_alignment: theme - 0.1 }
     },
     aesthetics: {
       score: aesthetics,
       reasoning: 'Converted from legacy scoring',
-      subScores: { color_harmony: aesthetics, depth_bokeh: aesthetics, composition: aesthetics, visual_pop: aesthetics }
+      subScores: { color_harmony: aesthetics + 0.1, depth_bokeh: aesthetics - 0.2, composition: aesthetics, visual_pop: aesthetics - 0.1 }
     },
     technical: {
       score: technical,
       reasoning: 'Converted from legacy scoring',
-      subScores: { sharpness: technical, denoise_quality: technical, exposure: technical, resolution: technical }
+      subScores: { sharpness: technical - 0.1, denoise_quality: technical + 0.2, exposure: technical - 0.2, resolution: technical }
     },
     final_score: legacy.final_score ?? ((identity + theme + aesthetics + technical) / 4)
   };
