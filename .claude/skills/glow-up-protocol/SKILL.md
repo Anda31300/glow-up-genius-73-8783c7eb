@@ -100,6 +100,13 @@ Before touching ANYTHING affecting Faithful mode:
 - Never modify Creative/Faithful without the 2 confirmations
 - Never add forced structures (ex: "4 RECIPE STRUCTURE")
 - Never copy patterns from one mode to the other without validation
+- **NEVER append text after `buildFaithfulPrompt()` output except the Fusion Bridge** — anything appended is read LAST by the image gen model and overrides precision locks. DA Mood Targets, contextPreamble, weather/time directives are Creative-only tools. (v18.11 lesson: caused score regression across ALL faithful variants)
+
+**RÈGLE D'OR — Prompt Ordering (Faithful Mode):**
+Last words of faithful prompt MUST be precision locks (ZONE_SYSTEM / TECHNICIAN_FUSION), not mood descriptions.
+- SAFE to append: `🔗 TECHNICIAN FUSION [X]: Execute [derivative] mood through [technique]. [constraint].`
+- FORBIDDEN after faithful engine: DA Mood Targets, contextPreamble, vibe/atmosphere descriptions
+- `buildContextPreamble` = Creative-only. Enforce with guard: `if(renderMode==='faithful') return ''`
 
 ---
 
