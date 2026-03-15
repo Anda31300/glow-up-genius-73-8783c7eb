@@ -1469,7 +1469,7 @@ serve(async (req) => {
                 variantIndex: i,
                 signatureBlend,
                 coherentPrompt: recipeCoherentPrompt,
-                recipeContext: recipeDescription,
+                recipeContext: '', // v18.9: Faithful mode — creative recipe description purged. Only coherentPrompt (technical diagnosis) + signatureBlend (ZONE_SYSTEM) drive the retouch.
                 intensity: intensityMode,
                 skinTone: isHumanCategoryScope ? geminiAnalysisData?.detected_skin_tone : undefined, // v16.2: Biometric Scope
                 category,
@@ -2400,8 +2400,14 @@ serve(async (req) => {
               },
               // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display
               strategy: {
-                name: currentRecipe.name || `Variante ${i + 1}`,
-                description: recipeDescription,
+                // v18.9: Faithful mode — display prestige signature title (Le Sculpteur/Le Coloriste/etc.)
+                // Creative mode — display Gemini recipe name (contextual, derivative-aware)
+                name: (renderMode === 'faithful' && signatureBlend)
+                  ? `${signatureBlend.title} — ${signatureBlend.subtitle}`
+                  : currentRecipe.name || `Variante ${i + 1}`,
+                description: (renderMode === 'faithful' && signatureBlend)
+                  ? signatureBlend.philosophy?.split('\n')[0] || signatureBlend.subtitle
+                  : recipeDescription,
                 coherentPrompt: recipeCoherentPrompt.substring(0, 300), // Limit for SSE
                 technical_focus: currentRecipe.technical_focus || []
               },
