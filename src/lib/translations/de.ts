@@ -623,8 +623,8 @@ export const de = {
       faithful: 'Originalgetreu',
       creative: 'Kreativ',
       creativeLocked: 'Der Kreativmodus ist mit der Option "Etwas/Jemanden entfernen" nicht verfügbar',
-      faithfulDescription: 'Bewahrt die Identität des Motivs (Gesicht, Produkt...) vor allem',
-      creativeDescription: 'Kreatives Rendering: priorisiert visuelle Wirkung und mutige Transformationen',
+      faithfulDescription: 'Ort bewahrt — Derivat passt nur Licht und Stimmung an',
+      creativeDescription: 'In die Welt des Derivats versetzt — Hintergrund und Atmosphäre vollständig transformiert',
     },
     removal: {
       button: {

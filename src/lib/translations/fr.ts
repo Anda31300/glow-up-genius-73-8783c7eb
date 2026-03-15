@@ -684,8 +684,8 @@ export const fr = {
       faithful: 'Fidèle',
       creative: 'Créatif',
       creativeLocked: 'Le mode Créatif est indisponible avec l\'option "Supprimer quelqu\'un/quelque chose"',
-      faithfulDescription: 'Préserve l\'identité du sujet (visage, produit...) avant tout',
-      creativeDescription: 'Rendu créatif : privilégie l\'impact visuel et les transformations audacieuses',
+      faithfulDescription: 'Lieu préservé — le dérivé adapte seulement l\'ambiance lumineuse sur place',
+      creativeDescription: 'Vous transporte dans l\'univers du dérivé — fond et atmosphère transformés',
     },
     removal: {
       button: {

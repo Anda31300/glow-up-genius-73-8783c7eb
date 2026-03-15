@@ -623,8 +623,8 @@ export const pt = {
       faithful: 'Fiel',
       creative: 'Criativo',
       creativeLocked: 'O modo Criativo não está disponível com a opção "Remover algo/alguém"',
-      faithfulDescription: 'Preserva a identidade do sujeito (rosto, produto...) acima de tudo',
-      creativeDescription: 'Renderização criativa: prioriza impacto visual e transformações ousadas',
+      faithfulDescription: 'Local preservado — o derivado ajusta apenas a luz e o ambiente',
+      creativeDescription: 'Transportado para o universo do derivado — fundo e atmosfera totalmente transformados',
     },
     removal: {
       button: {

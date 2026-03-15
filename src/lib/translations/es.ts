@@ -623,8 +623,8 @@ export const es = {
       faithful: 'Fiel',
       creative: 'Creativo',
       creativeLocked: 'El modo Creativo no está disponible con la opción "Eliminar algo/alguien"',
-      faithfulDescription: 'Preserva la identidad del sujeto (rostro, producto...) ante todo',
-      creativeDescription: 'Renderizado creativo: prioriza el impacto visual y transformaciones audaces',
+      faithfulDescription: 'Lugar preservado — el derivado ajusta solo la luz y el ambiente',
+      creativeDescription: 'Te transporta al universo del derivado — fondo y atmósfera completamente transformados',
     },
     removal: {
       button: {

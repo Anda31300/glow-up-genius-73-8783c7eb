@@ -623,8 +623,8 @@ export const it = {
       faithful: 'Fedele',
       creative: 'Creativo',
       creativeLocked: 'La modalità Creativa non è disponibile con l\'opzione "Rimuovi qualcosa/qualcuno"',
-      faithfulDescription: 'Preserva l\'identità del soggetto (viso, prodotto...) prima di tutto',
-      creativeDescription: 'Rendering creativo: prioritizza l\'impatto visivo e trasformazioni audaci',
+      faithfulDescription: 'Luogo preservato — il derivato regola solo luce e atmosfera',
+      creativeDescription: 'Trasportato nell\'universo del derivato — sfondo e atmosfera completamente trasformati',
     },
     removal: {
       button: {

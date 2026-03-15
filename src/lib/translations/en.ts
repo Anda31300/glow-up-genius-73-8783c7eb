@@ -689,8 +689,8 @@ export const en = {
       faithful: 'Faithful',
       creative: 'Creative',
       creativeLocked: 'Creative mode is unavailable with the "Remove anything/anyone" option',
-      faithfulDescription: 'Preserves your subject\'s identity (face, product...) above all',
-      creativeDescription: 'Creative render: prioritizes visual impact and bold transformations',
+      faithfulDescription: 'Location preserved — derivative tunes lighting & mood only',
+      creativeDescription: 'Transports you into the derivative\'s world — background & atmosphere fully transformed',
     },
     removal: {
       button: {

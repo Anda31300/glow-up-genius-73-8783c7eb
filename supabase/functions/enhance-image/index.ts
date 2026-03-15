@@ -30,7 +30,7 @@ import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeFo
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
 // 🧠 v18.5 Axe C: Contextual Derivatives — context-relative prompt enrichment
-import { generateContextualDerivativePrompt, type ImageContext } from "../_shared/contextualDerivatives.ts";
+import { generateContextualDerivativePrompt, buildContextPreamble, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // v16.1: API boundary validation
 import { validateEnhanceRequest } from "../_shared/apiSchemas.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
@@ -1580,6 +1580,12 @@ serve(async (req) => {
                   time_of_day: timeOfDayInference(),
                   scene_type: envType === 'outdoor' ? 'exterior' : envType === 'studio' ? 'studio' : envType === 'indoor' ? 'interior' : 'unknown',
                 };
+                // v18.5 Axe F1: Context preamble (time_of_day, weather, beach attire)
+                const contextPreamble = buildContextPreamble(imageCtx, derivative.toLowerCase(), intensityMode);
+                if (contextPreamble) {
+                  variantPrompt = `${variantPrompt}\n\n${contextPreamble}`;
+                }
+
                 const contextualStr = generateContextualDerivativePrompt({
                   derivative,
                   intensityMode,

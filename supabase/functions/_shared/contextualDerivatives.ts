@@ -93,16 +93,43 @@ function getFramingConstraints(framingType?: string): FramingConstraints {
  * 🎨 Get background instruction based on intensity (CREATIVE MODE)
  * Per universalMatrix.ts: Creative mode ALWAYS allows background transform
  * Intensity controls the DEGREE of transformation
+ * v18.5 Axe F2: Derivative-specific location pools prevent Gemini from inventing generic settings
  */
 function getBackgroundInstruction(intensityMode: string, derivative: string): string {
+  const derivLower = derivative.toLowerCase();
+
+  // Derivative-specific location pools — Gemini must pick from these, not invent
+  let locationPool = '';
+  if (derivLower.includes('dating') || derivLower.includes('rencontre')) {
+    locationPool = 'cozy café terrace | stylish rooftop bar | romantic city park at dusk | trendy brasserie | upscale cocktail lounge | boutique hotel garden | lively street market | intimate wine bar';
+  } else if (derivLower.includes('professional') || derivLower.includes('professionnel') || derivLower.includes('linkedin')) {
+    locationPool = 'modern open-plan office | executive boardroom | co-working space with city view | professional lobby | glass conference room with skyline';
+  } else if (derivLower.includes('vacation') || derivLower.includes('vacances')) {
+    locationPool = 'tropical beach with turquoise water | scenic mountain terrace | charming European old-town square | luxury resort poolside | lush rainforest trail';
+  } else if (derivLower.includes('fitness') || derivLower.includes('sport')) {
+    locationPool = 'modern gym with equipment | outdoor bootcamp zone | scenic park running path | rooftop yoga deck | sports stadium training ground';
+  } else if (derivLower.includes('wedding') || derivLower.includes('mariage')) {
+    locationPool = 'elegant garden ceremony | romantic château courtyard | floral arch altar | luxury ballroom | seaside wedding venue';
+  } else if (derivLower.includes('social') || derivLower.includes('instagram') || derivLower.includes('tiktok')) {
+    locationPool = 'aesthetic café corner | colorful street art wall | rooftop sunset backdrop | lush botanic garden | minimalist studio setting';
+  } else if (derivLower.includes('editorial') || derivLower.includes('lookbook') || derivLower.includes('fashion')) {
+    locationPool = 'high-fashion studio backdrop | architectural urban location | art deco interior | brutalist concrete setting | minimalist white space';
+  } else if (derivLower.includes('family') || derivLower.includes('famille')) {
+    locationPool = 'warm home living room | blooming garden | sunny park with trees | cozy kitchen scene | comfortable backyard';
+  }
+
+  const locationHint = locationPool
+    ? ` Pick one of these specific locations: [${locationPool}]`
+    : '';
+
   switch (intensityMode) {
     case 'intense':
-      return `TRANSFORM background to match ${derivative} context (dramatic transformation authorized)`;
+      return `TRANSFORM background to a ${derivative} setting (dramatic transformation authorized).${locationHint}`;
     case 'balanced':
-      return `Enhance/adapt background for ${derivative} atmosphere (moderate transformation)`;
+      return `Adapt background to ${derivative} atmosphere (moderate transformation).${locationHint}`;
     case 'subtle':
     default:
-      return `Subtle background enhancement for ${derivative} mood (minor adjustments only)`;
+      return `Subtle background enhancement for ${derivative} mood (minor adjustments only).${locationHint}`;
   }
 }
 
@@ -523,17 +550,41 @@ export function generateContextualDerivativePrompt(params: DerivativeTransformat
 
 /**
  * 🛡️ FAITHFUL MODE: NO location change, only atmosphere adjustments
+ * v18.5 Axe F3: Per-derivative atmosphere guidance — each derivative has a distinct visual mood
  */
 function generateFaithfulModePrompt(derivative: string, intensityMode: string, context: ImageContext, framingType?: string): string {
+  const derivLower = derivative.toLowerCase();
   const base = `FAITHFUL MODE - PRESERVE LOCATION: Do NOT change the setting or background location. Only adjust lighting, warmth, and atmosphere to suggest "${derivative}" mood.`;
 
-  if (intensityMode === 'intense') {
-    return `${base} Apply STRONG atmospheric adjustments (lighting, color temperature, mood) while keeping the exact same location.`;
-  } else if (intensityMode === 'balanced') {
-    return `${base} Apply MODERATE atmospheric enhancements to suggest the context.`;
+  // Per-derivative atmosphere signature
+  let atmosphereGuide = '';
+  if (derivLower.includes('vacation') || derivLower.includes('vacances')) {
+    atmosphereGuide = 'Warm golden-hour tones, relaxed saturation, joyful sun-drenched light — wherever you are becomes your getaway.';
+  } else if (derivLower.includes('dating') || derivLower.includes('rencontre')) {
+    atmosphereGuide = 'Soft flattering warm light, gentle depth, romantic low-contrast glow — enhances approachability and natural charm.';
+  } else if (derivLower.includes('professional') || derivLower.includes('professionnel') || derivLower.includes('linkedin')) {
+    atmosphereGuide = 'Crisp neutral-cool lighting, professional contrast, sharp clarity — confident and authoritative presence.';
+  } else if (derivLower.includes('fitness') || derivLower.includes('sport')) {
+    atmosphereGuide = 'High-contrast energetic tones, cool saturation boost, dynamic directional light — projects strength and vitality.';
+  } else if (derivLower.includes('wedding') || derivLower.includes('mariage')) {
+    atmosphereGuide = 'Soft pastel warmth, dreamy luminosity, elegant light bloom — timeless romantic mood.';
+  } else if (derivLower.includes('social') || derivLower.includes('instagram') || derivLower.includes('tiktok')) {
+    atmosphereGuide = 'Vibrant aesthetic tones, trendy color grading, visual pop — optimized for scroll-stopping impact.';
+  } else if (derivLower.includes('editorial') || derivLower.includes('lookbook')) {
+    atmosphereGuide = 'Bold directional light, high-fashion contrast, editorial color palette — magazine-worthy atmosphere.';
+  } else if (derivLower.includes('family') || derivLower.includes('famille')) {
+    atmosphereGuide = 'Warm natural light, soft shadows, cozy inviting tones — nurturing and authentic family mood.';
   } else {
-    return `${base} Apply SUBTLE atmospheric touches.`;
+    atmosphereGuide = `Adjust lighting and color tone to best evoke the "${derivative}" mood while preserving exact location.`;
   }
+
+  const intensitySuffix = intensityMode === 'intense'
+    ? 'Apply STRONG atmospheric adjustments (lighting, color temperature, mood) — maximum atmosphere shift without location change.'
+    : intensityMode === 'balanced'
+    ? 'Apply MODERATE atmospheric enhancements to clearly suggest the context.'
+    : 'Apply SUBTLE atmospheric touches — a gentle mood shift.';
+
+  return `${base}\n\n🎨 ATMOSPHERE GUIDE: ${atmosphereGuide}\n⚡ INTENSITY: ${intensitySuffix}`;
 }
 
 /**
@@ -3346,4 +3397,59 @@ Product in natural use scene. Natural lighting (4000-5000K). f/4 sharp.
 Usage story visible. Authentic lifestyle. Brand identity preserved.`;
   }
   return `🏠 Product lifestyle polish (v16.1): Product in context, natural light, f/4 sharp. Authentic.`;
+}
+
+// ============================================================================
+// 🧠 v18.5 Axe F1: buildContextPreamble
+// Bridges weather/time_of_day/scene_type (Sprint A3) to derivative prompts.
+// Called from enhance-image/index.ts BEFORE generateContextualDerivativePrompt.
+// ============================================================================
+
+/**
+ * Build a context preamble from inferred image metadata.
+ * Returns an empty string when no meaningful context is available.
+ */
+export function buildContextPreamble(
+  context: ImageContext,
+  derivativeLower: string,
+  intensityMode: string
+): string {
+  const parts: string[] = [];
+
+  // Time of day
+  if (context.time_of_day && context.time_of_day !== 'unknown') {
+    const timeLabel: Record<string, string> = {
+      golden_hour: 'golden hour (warm directional light, long shadows)',
+      evening: 'evening (low ambient light, warm artificial sources)',
+      night: 'night (dark atmosphere, artificial lighting dominant)',
+      day: 'daytime (bright natural light)',
+    };
+    const label = timeLabel[context.time_of_day] ?? context.time_of_day;
+    parts.push(`⏰ TIME CONTEXT: Image taken during ${label} — preserve or enhance this quality.`);
+  }
+
+  // Weather
+  if (context.weather && context.weather !== 'unknown') {
+    const weatherLabel: Record<string, string> = {
+      sunny: 'sunny conditions (bright light, defined shadows)',
+      overcast: 'overcast light (diffused, soft, no harsh shadows)',
+      rainy: 'rain/wet conditions (reflections, moody atmosphere)',
+      golden_hour: 'golden hour light (warm glow, soft directional rays)',
+    };
+    const label = weatherLabel[context.weather] ?? context.weather;
+    parts.push(`🌤️ WEATHER CONTEXT: ${label} — maintain atmospheric coherence.`);
+  }
+
+  // Beach/vacation attire hint (solves "swimwear at beach" use case)
+  const isVacation = derivativeLower.includes('vacation') || derivativeLower.includes('vacances');
+  const isBeach = context.background.includes('beach') || context.background.includes('ocean') || context.background.includes('sea');
+  if (isVacation && (isBeach || context.setting === 'outdoor')) {
+    if (intensityMode === 'intense') {
+      parts.push(`👙 BEACH ATTIRE CONTEXT: If the derivative places the subject in a beach or poolside environment, attire may reflect vacation context (swimwear, light summer outfit, sandals) — only when anatomically coherent with original pose and full-body framing.`);
+    } else if (intensityMode === 'balanced') {
+      parts.push(`👗 VACATION ATTIRE: Light summer clothing consistent with outdoor vacation context may be suggested.`);
+    }
+  }
+
+  return parts.length > 0 ? `📍 IMAGE CONTEXT ANALYSIS:\n${parts.join('\n')}\n` : '';
 }
