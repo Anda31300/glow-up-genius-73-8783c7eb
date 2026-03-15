@@ -3851,8 +3851,9 @@ COORDINATES: ${translatedDescriptions}.
 ACTION: DELETE_TARGET + SEAMLESS_FILL.
 TECHNIQUE: Inpaint the marked coordinates by sampling surrounding textures and lighting.
 Match ISO noise profile exactly. Clone color temperature from adjacent pixels.
-FILL STRATEGY: Use background continuation (NOT blur, NOT clone stamp artifacts).
-The filled area must be INDISTINGUISHABLE from surrounding content.
+FILL STRATEGY: Use ENVIRONMENT ONLY (walls, floor, furniture, scenery, objects, sky, architecture) — NEVER generate persons or faces.
+ANTI-PERSON GUARD (ERASURE ZONE): The space left by the removed subject MUST be filled with background environment ONLY. Generating any human face, body, person, or living being to replace or fill the removed area is ABSOLUTELY FORBIDDEN. Use ONLY inanimate environment: surfaces, textures, objects, architecture.
+The filled area must be INDISTINGUISHABLE from surrounding environmental content.
 EDGE BLEND: Zero visible seams at removal boundary. Transition must be imperceptible.
 PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
 ═══ END SURGICAL REMOVAL ═══`;
@@ -3966,7 +3967,8 @@ FORBIDDEN ACTIONS:
 - ${instructions.forbiddenActions}
 - Do NOT crop, resize, or reposition the subject.
 - Do NOT change the environment type (indoor→outdoor is FORBIDDEN).${hasEraserPoints ? `
-- v18.12 ERASER+OUTPAINT GUARD: Do NOT add ANY people, persons, humans or living beings in the EXTENSION areas. Extensions are BACKGROUND ONLY (scenery, architecture, objects, environment). A subject was surgically removed — do NOT regenerate or replace them in the extended canvas.` : ''}
+- v19.1 ANTI-PERSON ABSOLUTE GUARD: Do NOT add ANY people, persons, faces, humans or living beings ANYWHERE — neither in EXTENSION areas nor in ERASURE zones. ALL generated content (border extensions AND erased regions) must be ENVIRONMENT ONLY: scenery, architecture, objects, surfaces, furniture. A subject was surgically removed — do NOT regenerate, replace, or hallucinate any human in any part of the canvas.` : ''}
+- ANTI-DARK-FRAME: Do NOT create dark borders, dark frames, vignettes, or darkening gradients at any edge or at the transition between original and generated content. All generated edges must be seamlessly bright and naturally continuous with adjacent pixels.
 
 TECHNICAL INSTRUCTIONS:
 - The edges contain color hint bands from edge stretch — use as chromatic reference for outpainting.
