@@ -653,6 +653,9 @@ Framing=Face/Closeup. Visible_collar/neckline=PRESERVED. No_wardrobe_change.`;
         console.log(`[CreativeEngine] 👔 OUTFIT: LOCKED (face-only framing)`);
       }
       // Body visible - apply derivative-specific outfit logic
+      // v18.11: Vacation / Professional / Dating outfit removed from here.
+      // contextualDerivatives.ts injects superior framing-aware, context-aware outfit guidance
+      // for these derivatives. Engine handles only non-contextualDerivatives cases + THERMAL COHERENCE.
       else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('cyber') || derivativeLower.includes('neon')) {
         outfitDirective = `
 👔 OUTFIT_DIRECTIVE (CYBERPUNK):
@@ -660,30 +663,6 @@ STYLE: Techwear, matte black layers, futuristic structure.
 FABRIC: Technical materials, reflective accents, urban tactical.
 ⛔ FORBIDDEN: Traditional suits, formal wear, bright colors.`;
         console.log(`[CreativeEngine] 👔 OUTFIT: CYBERPUNK techwear applied`);
-      }
-      else if (derivativeLower.includes('vacation') || derivativeLower.includes('travel') || derivativeLower.includes('beach')) {
-        outfitDirective = `
-👔 OUTFIT_DIRECTIVE (VACATION):
-STYLE: Casual linen, summer wear, relaxed fit.
-FABRIC: Light, breathable, natural textures.
-⛔ FORBIDDEN: Suits, formal wear, heavy fabrics.`;
-        console.log(`[CreativeEngine] 👔 OUTFIT: VACATION casual applied`);
-      }
-      else if (derivativeLower.includes('linkedin') || derivativeLower.includes('corporate') || derivativeLower.includes('business') || derivativeLower.includes('professional')) {
-        outfitDirective = `
-👔 OUTFIT_DIRECTIVE (PROFESSIONAL):
-STYLE: Professional blazer, structured shoulders, business attire.
-FABRIC: Premium wool, crisp cotton, quality textures.
-COLORS: Navy, charcoal, black, subtle patterns.`;
-        console.log(`[CreativeEngine] 👔 OUTFIT: PROFESSIONAL blazer applied`);
-      }
-      else if (derivativeLower.includes('dating') || derivativeLower.includes('tinder') || derivativeLower.includes('romance')) {
-        outfitDirective = `
-👔 OUTFIT_DIRECTIVE (DATING):
-STYLE: Stylish casual, well-fitted, approachable yet attractive.
-FABRIC: Quality fabrics with texture. Avoid formal stiffness.
-VIBE: Confident but not overdressed.`;
-        console.log(`[CreativeEngine] 👔 OUTFIT: DATING casual applied`);
       }
       else {
         // v16.0: OUTFIT SWAP with THERMAL COHERENCE
