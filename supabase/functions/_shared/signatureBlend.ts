@@ -1053,7 +1053,8 @@ export function getSignatureBlend(
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
   removalPoints?: Array<{ x: number; y: number; id: string }>,  // 🎯 v9.6: Magic Eraser support
-  category?: string  // 🛡️ v10.3: Category for anatomical safety
+  category?: string,  // 🛡️ v10.3: Category for anatomical safety
+  renderMode?: string  // v18.12: Pass to builders to neutralize qualityGoal in faithful mode
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
   const blendIndex = Math.max(0, Math.min(3, variantIndex));
@@ -1069,18 +1070,19 @@ export function getSignatureBlend(
   // 🎯 v9.6: Pass removalPoints to V3 (Editorial) for Magic Eraser exception
   // 🛡️ v10.3: Pass isHumanCategory for anatomical safety
   // 🛡️ v10.2: Pass catLower to V3/V4 for POLYMORPHIC category adaptation (Food/Animal/Product)
+  // v18.12: Pass renderMode to neutralize qualityGoal subjective vocab in faithful mode
   const safeData: Record<string, unknown> = analysisData || {};
   switch (blendIndex) {
     case 0:
-      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory);
+      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
     case 1:
-      return buildSculptorBlend(safeData, derivative, intensity, isHumanCategory);
+      return buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
     case 2:
-      return buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower);
+      return buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower, renderMode);
     case 3:
-      return buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower);
+      return buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode);
     default:
-      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory);
+      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
   }
 }
 
@@ -1097,7 +1099,8 @@ function buildPuristBlend(
   analysisData: Record<string, unknown>,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
-  isHumanCategory: boolean = true  // 🛡️ v10.3: Default to human for backward compatibility
+  isHumanCategory: boolean = true,  // 🛡️ v10.3: Default to human for backward compatibility
+  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -1220,7 +1223,7 @@ ${sculptTag}
 ${skinTag} ${depthTag}`,
     technicalDirectives: `V1: Dodge and burn mastery.
 ${dzp.blackPointMod > 0 ? 'Crushed blacks, cinematic.' : dzp.blackPointMod < 0 ? 'Lifted shadows, airy.' : 'Balanced depth.'}
-Full dynamic range. ${dzp.qualityGoal || 'Studio quality.'}`,
+Full dynamic range. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Studio quality.') : ''}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1248,7 +1251,8 @@ function buildSculptorBlend(
   analysisData: Record<string, unknown>,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
-  isHumanCategory: boolean = true  // 🛡️ v10.3: Default to human for backward compatibility
+  isHumanCategory: boolean = true,  // 🛡️ v10.3: Default to human for backward compatibility
+  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -1409,7 +1413,7 @@ ${depthTag} ${contrastTag}`,
     technicalDirectives: `V2: Split toning mastery.
 ${dzp.warmthShift >= 200 ? 'Warm palette, golden.' : dzp.warmthShift <= -100 ? 'Cool palette, teal.' : 'Balanced tones.'}
 ${dzp.saturationMod > 0 ? 'Vibrant colors.' : dzp.saturationMod < 0 ? 'Refined desaturation.' : 'True colors.'}
-${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${dzp.qualityGoal || 'Cinematic quality.'}`,
+${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Cinematic quality.') : ''}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1440,7 +1444,8 @@ function buildEditorialBlend(
   intensity: 'subtle' | 'balanced' | 'intense',
   removalPoints?: Array<{ x: number; y: number; id: string }>,  // 🎯 v9.6: Magic Eraser support
   isHumanCategory: boolean = true,  // 🛡️ v10.2: POLYMORPHIC category adaptation
-  catLower: string = ''  // 🛡️ v10.2: Full category string for fine-grained detection
+  catLower: string = '',  // 🛡️ v10.2: Full category string for fine-grained detection
+  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -1627,7 +1632,7 @@ Dehaze applied. High definition. Vibrant colors.
 ${rolloffTag} Leica quality.`,
     technicalDirectives: `V3: Optical precision mastery.
 ${wbTag} Chromatic aberration removed. Lens distortion corrected.
-85mm portrait quality. No HDR. No halos. ${dzp.qualityGoal || 'Optical excellence.'}`,
+85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Optical excellence.') : ''}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1661,7 +1666,8 @@ function buildCorrectorBlend(
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
   isHumanCategory: boolean = true,  // 🛡️ v10.2: POLYMORPHIC category adaptation
-  catLower: string = ''  // 🛡️ v10.2: Full category string for fine-grained detection
+  catLower: string = '',  // 🛡️ v10.2: Full category string for fine-grained detection
+  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -1792,7 +1798,7 @@ Tone transitions smoothed. ${skinTag} ${blackTag}
 ${corrTag} Same photo, better quality.`,
     technicalDirectives: `V4: Frequency separation mastery.
 Pores and grain untouched. Noise reduced. White balance neutral.
-No color grading. No artistic effects. ${dzp.qualityGoal || 'Technical excellence.'}`,
+No color grading. No artistic effects. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Technical excellence.') : ''}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,

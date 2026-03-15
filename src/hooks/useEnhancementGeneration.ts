@@ -860,7 +860,9 @@ export async function executeRefinement(
   ctx: RefinementContext,
   variantIndex: number
 ): Promise<void> {
-  if ((ctx.refinedVariants[variantIndex] ?? 0) >= 2) {
+  // v18.12 P1-1: Multi-cycle refinement — hard cap raised to 10. Intelligent stop is
+  // goal === 'no_refinement_needed' OR score >= 9.6 (physics ceiling for enhancement).
+  if ((ctx.refinedVariants[variantIndex] ?? 0) >= 10) {
     toast.info(ctx.t('enhancement.toasts.refinementLimitReached'));
     return;
   }
@@ -874,14 +876,8 @@ export async function executeRefinement(
     return;
   }
 
-  const beforeScores: EvaluationScores = ctx.initialQuantumScores || convertLegacyToEvaluationScores({
-    theme_relevance: ctx.originalTheme,
-    technical_quality: ctx.originalTechnical,
-    aesthetic_appeal: ctx.originalAesthetic,
-    identity_preservation: ctx.originalPreservation,
-    final_score: ctx.originalScore
-  });
-
+  // v18.12 P1-2: afterScores computed FIRST so it can serve as beforeScores baseline
+  // when initialQuantumScores is absent (prevents meaningless delta from convertLegacy x16).
   const afterScores: EvaluationScores = variantScoreData.quantum
     ? variantScoreData.quantum
     : convertLegacyToEvaluationScores({
@@ -892,9 +888,15 @@ export async function executeRefinement(
         final_score: variantScoreData.final_score ?? variantScoreData.score
       });
 
+  // v18.12 P1-2: If no initialQuantumScores, use variant's own scores as baseline.
+  // calculateRefinementGoal will have delta=0 everywhere → targets weakest absolute sub-score.
+  // Far more accurate than convertLegacy which returns same value x16.
+  const beforeScores: EvaluationScores = ctx.initialQuantumScores ?? afterScores;
+
   const refinementResult = calculateRefinementGoal(beforeScores, afterScores);
 
-  if (refinementResult.goal === 'no_refinement_needed') {
+  // v18.12 P1-1: Intelligent stop — convergence or physics ceiling
+  if (refinementResult.goal === 'no_refinement_needed' || afterScores.final_score >= 9.6) {
     toast.success(ctx.language === 'fr'
       ? `Score excellent (${afterScores.final_score}/10). Pas d'affinage nécessaire.`
       : `Excellent score (${afterScores.final_score}/10). No refinement needed.`);

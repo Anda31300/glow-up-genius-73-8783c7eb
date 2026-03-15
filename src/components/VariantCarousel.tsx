@@ -466,21 +466,21 @@ export const VariantCarousel = memo(({
                         <TooltipTrigger asChild>
                           <Button
                             onClick={() => onRefine(idx)}
-                            variant={(refinedVariants[idx] ?? 0) >= 2 ? "secondary" : "outline"}
+                            variant={(refinedVariants[idx] ?? 0) >= 10 ? "secondary" : "outline"}
                             size="icon"
-                            disabled={isAnalyzing || isRefining || (refinedVariants[idx] ?? 0) >= 2}
-                            className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${(refinedVariants[idx] ?? 0) >= 2 ? "opacity-50" : ""}`}
+                            disabled={isAnalyzing || isRefining || (refinedVariants[idx] ?? 0) >= 10}
+                            className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${(refinedVariants[idx] ?? 0) >= 10 ? "opacity-50" : ""}`}
                             aria-label={t('variant.refineVariant').replace('{index}', String(idx + 1))}
                           >
                             <Wand2 className="w-4 h-4" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">
-                          {(refinedVariants[idx] ?? 0) >= 2
+                          {(refinedVariants[idx] ?? 0) >= 10
                             ? t('variant.alreadyRefined')
-                            : (refinedVariants[idx] === 1
-                              ? `${t('variant.refineThis')} (1/2)`
-                              : t('variant.refineThis'))
+                            : (refinedVariants[idx] ?? 0) > 0
+                              ? `${t('variant.refineThis')} (${refinedVariants[idx]}/10)`
+                              : t('variant.refineThis')
                           }
                         </TooltipContent>
                       </Tooltip>

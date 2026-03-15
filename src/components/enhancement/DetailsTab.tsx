@@ -181,6 +181,9 @@ export const DetailsTab = memo(() => {
   const selectedVariantData = enhancedImages.find(img => img.url === selectedImage);
   const selectedVariantQuantum = selectedVariantData?.scores?.quantum ?? null;
   const variantFinalScore = selectedVariantData?.scores?.final_score ?? currentScore;
+  // v18.12 P1-3: Expertise Appliquée — technician method directives
+  const technicalDirectives = selectedVariantData?.strategy?.technicalDirectives ?? null;
+  const strategyName = selectedVariantData?.strategy?.name ?? null;
 
   // Determine whether to show quantum panel for the variant
   const showVariantQuantum = iterationCount > 0 && !!selectedVariantQuantum;
@@ -253,6 +256,25 @@ export const DetailsTab = memo(() => {
           <ScoreDelta label={t('scores.preservation')}
             before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
             after={currentPreservation ?? originalScore} />
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════
+          🔬 v18.12 Expertise Appliquée — visible when variant selected in faithful mode
+          ═══════════════════════════════════════════════════ */}
+      {iterationCount > 0 && technicalDirectives && (
+        <div className="space-y-1.5 rounded-lg border border-border/50 bg-muted/20 p-3">
+          <h5 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            🔬 Expertise appliquée
+          </h5>
+          {strategyName && (
+            <p className="text-xs font-semibold text-primary">{strategyName}</p>
+          )}
+          <div className="text-xs text-muted-foreground space-y-0.5">
+            {technicalDirectives.split('\n').filter(l => l.trim()).map((line, i) => (
+              <p key={i} className="leading-relaxed">{line.trim()}</p>
+            ))}
+          </div>
         </div>
       )}
 

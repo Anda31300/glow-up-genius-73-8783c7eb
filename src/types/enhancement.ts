@@ -268,6 +268,7 @@ export interface SSEVariantData {
     description?: string;
     coherentPrompt?: string;
     technical_focus?: string[];
+    technicalDirectives?: string; // v18.12: Expertise Appliquée — Technician method description
   };
   // v18 Refinement tracking (client-side)
   isRefinement?: boolean;

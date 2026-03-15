@@ -1508,7 +1508,7 @@ serve(async (req) => {
 
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
-              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category);
+              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode);
 
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
@@ -1628,7 +1628,9 @@ serve(async (req) => {
                   scene_type: envType === 'outdoor' ? 'exterior' : envType === 'studio' ? 'studio' : envType === 'indoor' ? 'interior' : 'unknown',
                 };
 
-                if (renderMode === 'faithful' && signatureBlend) {
+                if (renderMode === 'faithful' && signatureBlend
+                    && (!removalPoints || removalPoints.length === 0)  // v18.12 GUARD: Magic Eraser is surgical — no mood injection
+                    && !masterCanvasUsed) {                             // v18.12 GUARD: Master Canvas is self-sufficient — no mood injection
                   // v18.11 FAITHFUL QUARANTINE: engine is self-sufficient — inject ONLY the Fusion Bridge.
                   // Short, technical, derivative-aware. No mood descriptions. No DA vocab.
                   const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
@@ -2490,7 +2492,11 @@ serve(async (req) => {
                   ? signatureBlend.philosophy?.split('\n')[0] || signatureBlend.subtitle
                   : recipeDescription,
                 coherentPrompt: recipeCoherentPrompt.substring(0, 300), // Limit for SSE
-                technical_focus: currentRecipe.technical_focus || []
+                technical_focus: currentRecipe.technical_focus || [],
+                // v18.12 P1-3: Expertise Appliquée — expose technician directives to frontend
+                technicalDirectives: (renderMode === 'faithful' && signatureBlend)
+                  ? (signatureBlend.technicalDirectives || '').substring(0, 300)
+                  : undefined
               },
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)
               ...(safetyWarning ? { safetyWarning } : {})
