@@ -95,7 +95,6 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
     'Food Styling': 'Plat complet', // Alias backend
     'Close-up': 'Gros plan',
     'Drink': 'Boisson',
-    'Dessert': 'Dessert',
     'Ingredients': 'Ingrédients',
     'Table Setting': 'Dressage de table',
     'Background': 'Arrière-plan',
@@ -151,7 +150,6 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
     'Pet Portrait': 'Portrait d\'animal',
     'Full Pet': 'Portrait d\'animal', // Alias backend
     'Owner+Pet': 'Propriétaire+Animal',
-    'Action': 'Action',
     'Breed Detail': 'Détail de race',
     'Background': 'Arrière-plan',
     'Lighting': 'Éclairage',
@@ -217,11 +215,8 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'CV Photo': 'Photo CV',
     'Resume': 'Photo CV', // Alias
     'Wedding': 'Mariage',
-    'Fitness': 'Fitness',
     'Sport': 'Fitness', // Alias
     // 🆕 v7.8.0 - Creative derivatives
-    'Cyberpunk': 'Cyberpunk',
-    'Supercars': 'Supercars',
     'Party': 'Fête',
 
     // FR → FR (passthrough)
@@ -254,8 +249,6 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Family': 'Famille',
     'Family Portrait': 'Famille', // Alias
     // 🆕 v7.8.0 - Creative derivatives
-    'Cyberpunk': 'Cyberpunk',
-    'Supercars': 'Supercars',
     'Party': 'Fête',
 
     // FR → FR (passthrough)
@@ -284,7 +277,6 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     // 🆕 v2.5.0 - New derivatives
     'Wedding': 'Mariage',
     'Bridal': 'Mariage', // Alias
-    'Fitness': 'Fitness',
     'Sport': 'Fitness', // Alias
     'Sportswear': 'Fitness', // Alias
     'Activewear': 'Fitness', // Alias
@@ -333,7 +325,6 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Ads': 'Publicités',
     'Catalog': 'Catalogue',
     // 🆕 v2.5.0 - New derivatives
-    'Fitness': 'Fitness',
     'Sport': 'Fitness', // Alias
     'Gym Equipment': 'Fitness', // Alias
     'Sports Gear': 'Fitness', // Alias

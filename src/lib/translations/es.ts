@@ -666,15 +666,6 @@ export const es = {
       reload: 'Recargar página',
       returnHome: 'Volver al inicio',
     },
-    autopilot: {
-      header: 'Piloto automático activado',
-      excellentScore: 'Puntuación excelente:',
-      variantsSaved: '{skipped} variante(s) ahorrada(s)',
-      creditsRefunded: '{credits} créditos reembolsados',
-      generating: 'Generando...',
-      generateRemaining: 'Generar {skipped} variante(s) más ({cost} créditos)',
-      hint: 'El resultado ya es excelente. Los créditos ahorrados han sido reembolsados a tu cuenta.',
-    },
     bananaModel: {
       label: 'Modelo de generación',
       nanoBananaDescription: 'Nano Banana - Modelo estándar confiable',

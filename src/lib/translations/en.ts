@@ -732,15 +732,6 @@ export const en = {
       reload: 'Reload page',
       returnHome: 'Return to home',
     },
-    autopilot: {
-      header: 'Auto-pilot activated',
-      excellentScore: 'Excellent score:',
-      variantsSaved: '{skipped} variant(s) saved',
-      creditsRefunded: '{credits} credits refunded',
-      generating: 'Generating...',
-      generateRemaining: 'Generate {skipped} more variant(s) ({cost} credits)',
-      hint: 'The result is already excellent. Saved credits have been refunded to your account.',
-    },
     bananaModel: {
       label: 'Generation model',
       nanoBananaDescription: 'Nano Banana - Reliable standard model',
