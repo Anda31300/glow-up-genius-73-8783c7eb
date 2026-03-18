@@ -2211,7 +2211,8 @@ serve(async (req) => {
                 subCategory || 'portrait',
                 derivative,
                 recipeDescription,
-                bodyContextualWeights
+                bodyContextualWeights,
+                true  // isEnhanced: prevents penalizing intentional retouching (skin smoothing, grading)
               );
               scores = {
                 final_score: quantumScores.final_score,

@@ -562,7 +562,8 @@ export async function scoreImageWithQuantumScoring(
   subCategory: string,
   derivative?: string,
   context?: string,
-  contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number }
+  contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number },
+  isEnhanced?: boolean
 ): Promise<EvaluationScores> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
   if (!apiKey) throw new Error('GOOGLE_API_KEY not configured');
@@ -669,10 +670,14 @@ Analyze this ${category} image (focus: ${subCategory}).${derivativeContext}
 SCORING CRITERIA:
 
 📍 IDENTITY (Weight: ${wId}%${isPortraitContext ? ' — highest priority, do NOT penalize natural bokeh/blur' : ''})
-- Osteological: Bone structure, skull shape, facial proportions preserved?
+${isEnhanced ? `⚠️ ENHANCED IMAGE — identity = RECOGNIZABILITY ONLY. Intentional retouching (skin smoothing, color grading, lighting) is NOT a flaw.
+- Osteological: Same face shape/proportions as original subject? (8+ = clearly same person)
+- Skin Texture: Is retouching natural-looking and consistent? (do NOT penalize smoothing — it is intentional)
+- Skin Tone: Is skin tone consistent with the subject? (do NOT penalize intentional color grading)
+- Feature Fidelity: Are eyes/nose/mouth recognizably the same person's features?` : `- Osteological: Bone structure, skull shape, facial proportions preserved?
 - Skin Texture: Natural pores, micro-details, not plastic/smoothed?
 - Skin Tone: Melanin accurate, no color shift, natural look?
-- Feature Fidelity: Eyes, nose, mouth exact shape preserved?
+- Feature Fidelity: Eyes, nose, mouth exact shape preserved?`}
 
 🎨 THEME (Weight: ${wTh}%)
 - Lighting Match: Does light direction/temperature fit ${derivative || 'general use'}?
@@ -692,6 +697,7 @@ SCORING CRITERIA:
 - Exposure: Highlights/shadows balanced, good dynamic range?
 - Resolution: Fine details preserved at pixel level?
 
+${isEnhanced ? `📸 ENHANCED IMAGE CONTEXT: This is a professionally retouched/enhanced version of an original photo. The goal was to IMPROVE it. Score whether it achieves a measurable gain over a typical unretouched photo. Improvements like skin smoothing, color grading, lighting enhancement, sharpening are EXPECTED and should NOT lower the score.` : ''}
 ${context ? `Additional context: ${context}` : ''}
 
 FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
@@ -782,10 +788,11 @@ export async function scoreImageSmart(
   subCategory: string,
   derivative?: string,
   context?: string,
-  contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number }
+  contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number },
+  isEnhanced?: boolean
 ): Promise<{ scores: EvaluationScores; isQuantum: boolean }> {
   const attemptQuantum = () => scoreImageWithQuantumScoring(
-    imageBase64, category, subCategory, derivative, context, contextualWeights
+    imageBase64, category, subCategory, derivative, context, contextualWeights, isEnhanced
   );
   try {
     const scores = await attemptQuantum();
