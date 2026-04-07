@@ -64,11 +64,13 @@ export const useCredits = () => {
   }, [data?.credits]);
 
   // Realtime subscription → invalidate query cache
+  // V15.15: unique channel name per mount to avoid "cannot add postgres_changes after subscribe()"
   useEffect(() => {
     if (!user) return;
 
+    const channelName = `credits-${user.id}-${Math.random().toString(36).slice(2, 8)}`;
     const channel = supabase
-      .channel('credits-changes')
+      .channel(channelName)
       .on(
         'postgres_changes',
         {
