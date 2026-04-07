@@ -4733,9 +4733,10 @@ export async function callGeminiImageGeneration(
 /** Cache for the winning platform API configuration (survives across calls within same invocation) */
 let _platformWinningConfig: {
   authHeader: string;
+  extraHeaders?: Record<string, string>;
   submitUrl: string;
-  payloadBuilder: 'webui' | 'platform';
-  pollPattern: 'jobs' | 'requests';
+  payloadBuilder: 'v2sdk' | 'webui' | 'platform' | 'generations';
+  pollPattern: 'jobs' | 'requests' | 'generations';
 } | null = null;
 
 export async function callHiggsfieldPlatformBearer(
@@ -4782,8 +4783,15 @@ export async function callHiggsfieldPlatformBearer(
   };
   const dims = dimensionMap[ar] || { w: 1024, h: 1024 };
 
-  // ── Build payloads for both API styles ──
-  // Web UI style (used by fnf.higgsfield.ai)
+  // ── Build payloads for ALL API styles ──
+
+  // V2 SDK style: { input: { prompt, aspect_ratio } } — official JS/Python SDK format
+  const v2Input: Record<string, unknown> = {
+    prompt,
+    aspect_ratio: ar,
+  };
+
+  // Web UI style (used by fnf.higgsfield.ai): { params: {...}, use_unlim: true }
   const webuiPayload: Record<string, unknown> = {
     params: {
       prompt,
@@ -4797,13 +4805,23 @@ export async function callHiggsfieldPlatformBearer(
     use_unlim: true,
   };
 
-  // Platform API style (used by platform.higgsfield.ai/v1/)
+  // Platform V1 style: { params: { prompt, aspect_ratio } }
   const platformParams: Record<string, unknown> = {
     prompt,
     aspect_ratio: ar,
   };
 
-  // ── Image upload (try both platform styles) ──
+  // api.higgsfield.ai style: { task, model, prompt, width, height }
+  const generationsPayload: Record<string, unknown> = {
+    task: 'text-to-image',
+    model: primaryModel,
+    prompt,
+    width: dims.w,
+    height: dims.h,
+  };
+
+  // ── Image upload ──
+  let uploadedImageUrl: string | null = null;
   if (imageBase64) {
     const authForUpload = apiKey ? `Key ${apiKey.replace(/[\r\n\s]+/g, '').trim()}` : `Bearer ${jwt}`;
     try {
@@ -4834,9 +4852,12 @@ export async function callHiggsfieldPlatformBearer(
             signal: createTimeoutSignal(60000),
           });
           if (putResp.ok && publicUrl) {
-            // Inject into both payload styles
+            uploadedImageUrl = publicUrl as string;
+            // Inject into all payload styles
+            v2Input.input_images = [{ type: 'image_url', image_url: publicUrl }];
             platformParams.input_images = [{ type: 'image_url', image_url: publicUrl }];
             (webuiPayload.params as Record<string, unknown>).input_images = [{ type: 'image_url', image_url: publicUrl }];
+            generationsPayload.input_image = publicUrl;
             console.log(`[Platform] ✅ Image uploaded: ${(publicUrl as string).substring(0, 80)}...`);
           } else {
             console.warn(`[Platform] S3 PUT failed: ${putResp.status} — text-only`);
@@ -4850,24 +4871,31 @@ export async function callHiggsfieldPlatformBearer(
     }
   }
 
-  // ── Auth methods to try (ordered by likelihood) ──
-  const authMethods: { name: string; header: string }[] = [];
-  if (apiKey) {
-    const sanitizedKey = apiKey.replace(/[\r\n\s]+/g, '').trim();
-    authMethods.push({ name: 'Key', header: `Key ${sanitizedKey}` });
-  }
-  if (jwt) {
-    authMethods.push({ name: 'Bearer', header: `Bearer ${jwt}` });
-  }
+  // ── Parse API key into key:secret components ──
+  const sanitizedKey = apiKey ? apiKey.replace(/[\r\n\s]+/g, '').trim() : '';
+  const keyParts = sanitizedKey.split(':');
+  const hfApiKey = keyParts[0] || '';
+  const hfApiSecret = keyParts[1] || '';
 
-  // ── Attempt definitions: auth × endpoint × model × payload style ──
+  // ── Attempt definitions ──
   interface Attempt {
     name: string;
     authHeader: string;
+    extraHeaders?: Record<string, string>;
     url: string;
     body: string;
-    payloadStyle: 'webui' | 'platform';
+    payloadStyle: 'v2sdk' | 'webui' | 'platform' | 'generations';
   }
+
+  // Payload builder for cached config reuse
+  const buildBody = (style: string): string => {
+    switch (style) {
+      case 'v2sdk': return JSON.stringify({ input: v2Input });
+      case 'webui': return JSON.stringify(webuiPayload);
+      case 'generations': return JSON.stringify(generationsPayload);
+      default: return JSON.stringify({ params: platformParams });
+    }
+  };
 
   const buildAttempts = (): Attempt[] => {
     // If we have a cached winning config, try it first
@@ -4875,44 +4903,109 @@ export async function callHiggsfieldPlatformBearer(
       const cached: Attempt = {
         name: `CACHED(${_platformWinningConfig.payloadBuilder})`,
         authHeader: _platformWinningConfig.authHeader,
+        extraHeaders: _platformWinningConfig.extraHeaders,
         url: _platformWinningConfig.submitUrl.replace('{model}', primaryModel),
-        body: _platformWinningConfig.payloadBuilder === 'webui'
-          ? JSON.stringify(webuiPayload)
-          : JSON.stringify({ params: platformParams }),
+        body: buildBody(_platformWinningConfig.payloadBuilder),
         payloadStyle: _platformWinningConfig.payloadBuilder,
       };
-      return [cached]; // Only try cached config
+      return [cached];
     }
 
     const attempts: Attempt[] = [];
-    for (const auth of authMethods) {
-      for (const model of modelVariants) {
-        // 1. /v1/text2image/{model} — platform API style
+    const BASE = 'https://platform.higgsfield.ai';
+    const API_BASE = 'https://api.higgsfield.ai';
+
+    // ── V2 SDK format (HIGHEST PRIORITY — official SDK pattern) ──
+    // SDK uses: POST /{model-path} with { input: {...} }
+    // Auth: Authorization: Key KEY:SECRET + User-Agent: higgsfield-server-js/2.0
+    const v2Headers = { 'User-Agent': 'higgsfield-server-js/2.0' };
+
+    if (sanitizedKey) {
+      // V2 model paths (based on SDK pattern: provider/model/variant/task)
+      const v2ModelPaths = isPro
+        ? [
+            'higgsfield/nano-banana-2/edit/image-to-image',
+            'nano-banana-2/edit/image-to-image',
+            'nano_banana_2/image-to-image',
+            'nano_banana_2/text-to-image',
+            'nano-banana-pro-edit/image-to-image',
+          ]
+        : [
+            'higgsfield/nano-banana/flash/text-to-image',
+            'nano-banana-flash/text-to-image',
+            'nano_banana_flash/text-to-image',
+            'nano-banana-2-edit/image-to-image',
+            'nano_banana_flash/image-to-image',
+          ];
+
+      for (const modelPath of v2ModelPaths) {
         attempts.push({
-          name: `${auth.name}+/v1/text2image/${model}`,
-          authHeader: auth.header,
-          url: `https://platform.higgsfield.ai/v1/text2image/${model}`,
-          body: JSON.stringify({ params: platformParams }),
-          payloadStyle: 'platform',
-        });
-        // 2. /jobs/v2/{model} — web UI style (fnf path on platform domain)
-        attempts.push({
-          name: `${auth.name}+/jobs/v2/${model}`,
-          authHeader: auth.header,
-          url: `https://platform.higgsfield.ai/jobs/v2/${model}`,
-          body: JSON.stringify(webuiPayload),
-          payloadStyle: 'webui',
+          name: `V2+Key:/${modelPath}`,
+          authHeader: `Key ${sanitizedKey}`,
+          extraHeaders: v2Headers,
+          url: `${BASE}/${modelPath}`,
+          body: JSON.stringify({ input: v2Input }),
+          payloadStyle: 'v2sdk',
         });
       }
-      // 3. /v1/submit — generic submit with model in body
+
+      // ── V1 with separate hf-api-key/hf-secret headers ──
+      if (hfApiSecret) {
+        for (const model of modelVariants) {
+          attempts.push({
+            name: `V1-hf+/v1/text2image/${model}`,
+            authHeader: `Key ${sanitizedKey}`,
+            extraHeaders: { 'hf-api-key': hfApiKey, 'hf-secret': hfApiSecret, ...v2Headers },
+            url: `${BASE}/v1/text2image/${model}`,
+            body: JSON.stringify({ params: platformParams }),
+            payloadStyle: 'platform',
+          });
+        }
+      }
+
+      // ── api.higgsfield.ai /v1/generations (Apidog-documented) ──
       attempts.push({
-        name: `${auth.name}+/v1/submit`,
-        authHeader: auth.header,
-        url: 'https://platform.higgsfield.ai/v1/submit',
-        body: JSON.stringify({ model: primaryModel, params: platformParams }),
-        payloadStyle: 'platform',
+        name: `Bearer+api.hf/v1/generations`,
+        authHeader: `Bearer ${sanitizedKey}`,
+        url: `${API_BASE}/v1/generations`,
+        body: JSON.stringify(generationsPayload),
+        payloadStyle: 'generations',
       });
+      attempts.push({
+        name: `Key+api.hf/v1/generations`,
+        authHeader: `Key ${sanitizedKey}`,
+        url: `${API_BASE}/v1/generations`,
+        body: JSON.stringify(generationsPayload),
+        payloadStyle: 'generations',
+      });
+
+      // ── V1 classic endpoints (already tried, kept for completeness) ──
+      for (const model of modelVariants) {
+        attempts.push({
+          name: `Key+/v1/text2image/${model}`,
+          authHeader: `Key ${sanitizedKey}`,
+          extraHeaders: v2Headers,
+          url: `${BASE}/v1/text2image/${model}`,
+          body: JSON.stringify({ input: v2Input }),
+          payloadStyle: 'v2sdk',
+        });
+      }
     }
+
+    // ── Bearer JWT attempts (lower priority) ──
+    if (jwt) {
+      for (const model of modelVariants.slice(0, 2)) {
+        attempts.push({
+          name: `Bearer+/${model}/text-to-image`,
+          authHeader: `Bearer ${jwt}`,
+          extraHeaders: v2Headers,
+          url: `${BASE}/${model}/text-to-image`,
+          body: JSON.stringify({ input: v2Input }),
+          payloadStyle: 'v2sdk',
+        });
+      }
+    }
+
     return attempts;
   };
 
@@ -4920,16 +5013,44 @@ export async function callHiggsfieldPlatformBearer(
   console.log(`[Platform] 🟣 Starting discovery: ${attempts.length} attempt(s) | Model: ${primaryModel} | AR: ${ar}`);
   console.log(`[Platform]    Prompt: ${prompt.substring(0, 80)}...`);
 
-  // ── Discovery loop: try each attempt until one returns 2xx ──
+  // ── Phase 0: API Probe — discover available models (only on first call) ──
+  if (!_platformWinningConfig && sanitizedKey) {
+    const probeAuth = `Key ${sanitizedKey}`;
+    const probeEndpoints = [
+      'https://platform.higgsfield.ai/v1/models',
+      'https://platform.higgsfield.ai/models',
+      'https://api.higgsfield.ai/v1/models',
+    ];
+    for (const probeUrl of probeEndpoints) {
+      try {
+        const probeResp = await fetch(probeUrl, {
+          method: 'GET',
+          headers: { 'Authorization': probeAuth, 'User-Agent': 'higgsfield-server-js/2.0' },
+          signal: createTimeoutSignal(10000),
+        });
+        console.log(`[Platform] 🔍 Probe ${probeUrl}: ${probeResp.status}`);
+        if (probeResp.ok) {
+          const probeData = await probeResp.text();
+          console.log(`[Platform] 🔍 Probe response: ${probeData.substring(0, 500)}`);
+        }
+      } catch {
+        // Probe is best-effort
+      }
+    }
+  }
+
+  // ── Phase 1: Discovery loop — try each attempt until one returns 2xx ──
   for (const attempt of attempts) {
     try {
       console.log(`[Platform] → Trying ${attempt.name}...`);
+      const headers: Record<string, string> = {
+        'Authorization': attempt.authHeader,
+        'Content-Type': 'application/json',
+        ...(attempt.extraHeaders || {}),
+      };
       const submitResponse = await fetch(attempt.url, {
         method: 'POST',
-        headers: {
-          'Authorization': attempt.authHeader,
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: attempt.body,
         signal: createTimeoutSignal(API_TIMEOUT_MS),
       });
@@ -4956,13 +5077,20 @@ export async function callHiggsfieldPlatformBearer(
       const submitData = await submitResponse.json();
       console.log(`[Platform] ✅ ${attempt.name} ACCEPTED! Response keys: ${Object.keys(submitData).join(', ')}`);
 
-      // Cache the winning config (replace {model} back to template for reuse)
-      const urlTemplate = attempt.url.replace(primaryModel, '{model}');
+      // Cache the winning config (replace model name back to template for reuse)
+      let urlTemplate = attempt.url;
+      for (const mv of modelVariants) {
+        urlTemplate = urlTemplate.replace(mv, '{model}');
+      }
+      const pollP = attempt.url.includes('/jobs/') ? 'jobs'
+        : attempt.url.includes('api.higgsfield.ai') ? 'generations'
+        : 'requests';
       _platformWinningConfig = {
         authHeader: attempt.authHeader,
+        extraHeaders: attempt.extraHeaders,
         submitUrl: urlTemplate,
         payloadBuilder: attempt.payloadStyle,
-        pollPattern: attempt.url.includes('/jobs/') ? 'jobs' : 'requests',
+        pollPattern: pollP as 'jobs' | 'requests' | 'generations',
       };
       console.log(`[Platform] 💾 Cached winning config: ${attempt.name}`);
 
@@ -5004,6 +5132,8 @@ export async function callHiggsfieldPlatformBearer(
         // Try appropriate poll endpoint
         const pollUrl = pollPattern === 'jobs'
           ? `https://platform.higgsfield.ai/jobs/${jobId}`
+          : pollPattern === 'generations'
+          ? `https://api.higgsfield.ai/v1/generations/${jobId}`
           : `https://platform.higgsfield.ai/requests/${jobId}/status`;
 
         const pollResponse = await fetch(pollUrl, {
@@ -5016,6 +5146,8 @@ export async function callHiggsfieldPlatformBearer(
           // If primary poll fails with 404, try the other pattern
           if (pollResponse.status === 404) {
             const altUrl = pollPattern === 'jobs'
+              ? `https://platform.higgsfield.ai/requests/${jobId}/status`
+              : pollPattern === 'generations'
               ? `https://platform.higgsfield.ai/requests/${jobId}/status`
               : `https://platform.higgsfield.ai/jobs/${jobId}`;
             const altResp = await fetch(altUrl, {
