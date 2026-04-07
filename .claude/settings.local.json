@@ -127,7 +127,9 @@
       "Bash(rtk gain:*)",
       "WebFetch(domain:higgsfield.ai)",
       "WebFetch(domain:mintlify.com)",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:cloud.higgsfield.ai)",
+      "WebFetch(domain:apidog.com)"
     ],
     "deny": [],
     "ask": []

@@ -4274,10 +4274,11 @@ export async function callHiggsfieldGeneration(
     return null;
   }
 
-  // Sanitize key & build auth header: format must be "Key ID:SECRET" (NOT Bearer)
+  // Sanitize key & build auth header: "Key {token}" (per official SDK — NOT Bearer)
+  // Accepts both hex token (HF_KEY) and ID:SECRET (HF_API_KEY:HF_API_SECRET) formats
   const sanitizedKey = HIGGSFIELD_API_KEY.replace(/[\r\n\s]+/g, '').trim();
-  if (!sanitizedKey.includes(':') || sanitizedKey.startsWith(':') || sanitizedKey.endsWith(':')) {
-    console.error("[aiClient] HIGGSFIELD_API_KEY invalid format — expected ID:SECRET");
+  if (!sanitizedKey) {
+    console.error("[aiClient] HIGGSFIELD_API_KEY is empty after sanitization");
     return null;
   }
   const higgsfieldAuthHeader = `Key ${sanitizedKey}`;
@@ -4307,21 +4308,20 @@ export async function callHiggsfieldGeneration(
         negativePromptParts.push(...options.technicianNegativePrompts);
       }
 
-      // Build input payload for Higgsfield API
+      // Build input payload for Higgsfield API (per SDK: arguments dict, model is in URL path)
       const input: Record<string, unknown> = {
-        model: higgsfieldModel,
         prompt: prompt,
         negative_prompt: negativePromptParts.join(", "),
-        prompt_strength: options?.strength ?? 0.35,
+        strength: options?.strength ?? 0.35,
         aspect_ratio: options?.aspectRatio || '1:1',
         output_format: "png",
         seed: options?.seed ?? Math.floor(Math.random() * 2147483647)
       };
 
-      // Attach source image if provided
+      // Attach source image if provided (as data URI for image_url field)
       if (imageBase64) {
         const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
-        input.image_input = cleanBase64;
+        input.image_url = `data:image/png;base64,${cleanBase64}`;
       }
 
       // Resolution control
@@ -4338,8 +4338,8 @@ export async function callHiggsfieldGeneration(
         seed: input.seed
       });
 
-      // Submit job to Higgsfield
-      const submitResponse = await fetch("https://platform.higgsfield.ai/v1/submit", {
+      // Submit job to Higgsfield (per SDK: POST /{application})
+      const submitResponse = await fetch(`https://platform.higgsfield.ai/${higgsfieldModel}`, {
         method: "POST",
         headers: {
           "Authorization": higgsfieldAuthHeader,
@@ -4393,14 +4393,14 @@ export async function callHiggsfieldGeneration(
         }
       }
 
-      // If async — poll for result
-      const jobId = responseData.id || responseData.job_id;
-      if (!jobId) {
-        console.error(`[aiClient] Higgsfield returned no job ID:`, JSON.stringify(responseData).substring(0, 500));
+      // If async — poll for result (per SDK: response contains request_id)
+      const requestId = responseData.request_id || responseData.id;
+      if (!requestId) {
+        console.error(`[aiClient] Higgsfield returned no request_id:`, JSON.stringify(responseData).substring(0, 500));
         return null;
       }
 
-      console.log(`[aiClient] 🟢 Higgsfield job submitted: ${jobId} — polling...`);
+      console.log(`[aiClient] 🟢 Higgsfield job submitted: ${requestId} — polling...`);
 
       // Poll for completion (max 60 attempts, 2s intervals = 120s max)
       const MAX_POLL = 60;
@@ -4409,7 +4409,8 @@ export async function callHiggsfieldGeneration(
       for (let poll = 0; poll < MAX_POLL; poll++) {
         await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
 
-        const pollResponse = await fetch(`https://platform.higgsfield.ai/v1/status/${jobId}`, {
+        // Per SDK: GET /requests/{request_id}/status
+        const pollResponse = await fetch(`https://platform.higgsfield.ai/requests/${requestId}/status`, {
           headers: {
             "Authorization": higgsfieldAuthHeader
           },
@@ -4417,7 +4418,7 @@ export async function callHiggsfieldGeneration(
         });
 
         if (!pollResponse.ok) {
-          console.warn(`[aiClient] Higgsfield poll error ${pollResponse.status} for job ${jobId}`);
+          console.warn(`[aiClient] Higgsfield poll error ${pollResponse.status} for request ${requestId}`);
           continue;
         }
 
@@ -4434,9 +4435,9 @@ export async function callHiggsfieldGeneration(
           }
         }
 
-        if (pollStatus === 'failed' || pollStatus === 'error' || pollStatus === 'canceled') {
+        if (pollStatus === 'failed' || pollStatus === 'error' || pollStatus === 'canceled' || pollStatus === 'nsfw') {
           const errorMsg = pollData.error || pollData.message || 'Unknown error';
-          console.error(`[aiClient] Higgsfield job ${jobId} FAILED:`, errorMsg);
+          console.error(`[aiClient] Higgsfield request ${requestId} FAILED:`, errorMsg);
           recordFailureFor(_higgsfieldCircuit, 'Higgsfield');
           captureMessage(`Higgsfield job failed: ${errorMsg}`, 'warning');
           return null;
@@ -4449,9 +4450,9 @@ export async function callHiggsfieldGeneration(
       }
 
       // Timeout after all polls
-      console.error(`[aiClient] Higgsfield job ${jobId} TIMEOUT after ${MAX_POLL * POLL_INTERVAL_MS / 1000}s`);
+      console.error(`[aiClient] Higgsfield request ${requestId} TIMEOUT after ${MAX_POLL * POLL_INTERVAL_MS / 1000}s`);
       recordFailureFor(_higgsfieldCircuit, 'Higgsfield');
-      captureMessage(`Higgsfield timeout for job ${jobId}`, 'warning');
+      captureMessage(`Higgsfield timeout for request ${requestId}`, 'warning');
       return null;
 
     } catch (err) {
