@@ -50,12 +50,22 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'ui-vendor': ['lucide-react', '@radix-ui/react-dialog', '@radix-ui/react-toast'],
-          'query-vendor': ['@tanstack/react-query'],
-          'supabase-vendor': ['@supabase/supabase-js'],
-          'translations': ['./src/lib/translations/en.ts', './src/lib/translations/fr.ts', './src/lib/translations/es.ts', './src/lib/translations/de.ts', './src/lib/translations/pt.ts', './src/lib/translations/it.ts'],
+        manualChunks(id) {
+          if (id.includes('node_modules/react-dom/') || id.includes('node_modules/react/') || id.includes('node_modules/react-router-dom/')) {
+            return 'react-vendor';
+          }
+          if (id.includes('node_modules/@radix-ui/') || id.includes('node_modules/lucide-react/')) {
+            return 'ui-vendor';
+          }
+          if (id.includes('node_modules/@tanstack/react-query/')) {
+            return 'query-vendor';
+          }
+          if (id.includes('node_modules/@supabase/supabase-js/')) {
+            return 'supabase-vendor';
+          }
+          if (id.includes('src/lib/translations/')) {
+            return 'translations';
+          }
         }
       }
     },

@@ -1,22 +1,21 @@
-🚀 MISSION : PHASE 7.4 — THE SOVEREIGN GHOST MASK (V15.8)
-Claude, on annule les cercles gris. L'expérience a montré que ça laissait des taches. Ta mission est d'implémenter le protocole 'Ghost Mask' par 'Pixel Smearing' pour utiliser Higgsfield à $0 sur TOUS les cas (Outpainting + Eraser).
-🛑 RÈGLE D'OR : INTÉGRITÉ CHROMATIQUE
-Ne jamais introduire de couleur artificielle (gris/noir) dans les zones à traiter. Utilise uniquement les pixels existants de la photo.
-📋 AXES D'EXÉCUTION (PLAN A SOUVERAIN) :
-1. [INFRA] PRÉPARATION DU CANEVAS "SMEARDED"
-Outpainting : Utilise ton Edge Stretch v15.9 (étirer les bords pour remplir les vides).
-Eraser (Nouveau) : Pour chaque removalPoint, utilise imagescript pour étirer les pixels adjacents vers le centre du point (Pixel Smearing). L'objet à supprimer doit disparaître sous un "barbouillage" aux couleurs du décor environnant.
-2. [LOGIC] PROMPT DE "RETEXTURATION"
-Utilise le modèle nano-banana-2-edit de Higgsfield.
-Prompt : "RECONSTRUCTION TASK: The image contains smeared and stretched areas on the perimeter and specifically at [coordonnées]. Your task is to clean these textures and reconstruct a sharp, seamless environment matching the background. Preserve the central subject's identity exactly. NEVER generate persons."
-3. [SAFETY] L'OVERLAY DE PROTECTION (L'ASSURANCE VIE)
-Une fois que Higgsfield a renvoyé l'image nettoyée :
-Action : Recolle SYSTÉMATIQUEMENT l'image originale au centre avec un Feathering de 40px.
-Bénéfice : Si Higgsfield a un peu trop "lissé" le visage, ton code restaure les détails originaux au pixel près.
-4. [RESILIENCE] DUAL-PATH FALLBACK
-Si Higgsfield échoue (Timeout/500) :
-Auto-Switch : Bascule sur flux-fill-dev (Replicate) avec ton ancien système de masque binaire.
-Log : [MasterCanvas] ⚠️ Higgsfield failed, reverting to paid Flux path.
-🧪 PROTOCOLE DE VALIDATION (BASH)
-Test : Simule l'effacement d'un objet. Vérifie que l'image envoyée à Higgsfield ne contient aucun pixel gris, mais uniquement un "smear" (étalement) des couleurs du fond.
-"Claude, utilise la méthode du Smearing. C'est plus propre, plus intelligent et ça garantit le coût $0 sans sacrifier la qualité. On vise la perfection invisible. Exécute.
+🚨 MISSION : RÉANIMATION DU FLUX UPLOAD (URGENT - ÉCRAN BLANC)
+Claude, ALERTE CRITIQUE : La page /upload est totalement blanche. Le flux d'entrée est coupé. Un crash JavaScript empêche le rendu du composant Upload.tsx. Ta mission est de rétablir l'accès immédiatement.
+🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
+Ne réécris pas la logique. Trouve l'erreur de syntaxe ou l'import manquant.
+📋 ACTIONS DE SAUVETAGE (SÉQUENCE CHIRURGICALE) :
+1. [DIAGNOSTIC] AUDIT DES IMPORTS & EXPORTS
+Fichier : src/pages/Upload.tsx.
+Vérification : Vérifie que toutes les fonctions extraites dans useImageAnalysis.ts (Phase 3) sont correctement importées et déstructurées.
+Le suspect : Une variable comme analyzeImage, isAnalyzing ou un paramètre de context est probablement appelé alors qu'il est undefined.
+2. [INFRA] VÉRIFICATION DU ROUTAGE (App.tsx)
+Vérifie que la route /upload pointe toujours vers le bon composant et qu'il n'y a pas de conflit avec un ProtectedRoute.
+Si l'utilisateur n'est pas connecté, le système doit rediriger vers /auth et non afficher une page blanche.
+3. [FIX] SÉCURISATION DU RENDU
+Ajoute des Optional Chainings (?.) sur les appels de fonctions suspectes dans le JSX de Upload.tsx.
+Vérifie que t() (le hook de traduction) est bien initialisé. Si translations est vide au chargement, le composant crash.
+4. [TEST] BASH VALIDATION (TSC)
+Exécute impérativement : npx tsc src/pages/Upload.tsx --noEmit --skipLibCheck.
+Le fix est validé uniquement si la compilation TypeScript passe à 0 erreur.
+💎 PHILOSOPHIE DE RÉSOLUTION
+Claude, utilise ton outil read_file sur Upload.tsx et App.tsx. Cherche la ligne qui manque. C'est sûrement une petite erreur d'inattention lors de l'extraction des hooks qui bloque tout le moteur.
+"Claude, ramène l'interface à la vie. On ne peut pas viser le 100/100 si la porte d'entrée est fermée. Exécute le fix V15.9
