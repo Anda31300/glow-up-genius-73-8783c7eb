@@ -1,19 +1,32 @@
-🛠️ MISSION : RÉANIMATION TOTALE — FRONT & BACK (V15.10)
-Claude, ALERTE GÉNÉRALE : Le système est cassé sur les deux fronts. La page /upload reste blanche avec des erreurs de chunks et le backend enhance-image a une SyntaxError. Ta mission est de tout rétablir en une seule itération.
-🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
-Ne touche pas à la logique métier. On répare uniquement l'infrastructure et la syntaxe.
-📋 ÉTAPE 1 : RÉPARATION CHIRURGICALE BACKEND (Fix 403/Syntax)
-Fichier : supabase/functions/enhance-image/index.ts.
-Le Bug : L'identifiant authHeader est déclaré deux fois (Ligne 256).
-L'Action : Supprime la deuxième déclaration. Assure-toi que la fonction compile proprement via npx supabase functions deploy enhance-image --no-verify-jwt.
-📋 ÉTAPE 2 : SÉCURISATION DU CHUNKING (Vite Config)
-Fichier : vite.config.ts.
-Le Bug : La logique manualChunks est trop complexe et crée des dépendances circulaires.
-L'Action : Simplifie radicalement. Supprime la fonction manualChunks personnalisée et laisse Vite/Rollup gérer le découpage par défaut pour l'instant. La stabilité prime sur l'optimisation des chunks aujourd'hui.
-📋 ÉTAPE 3 : KILLER SERVICE WORKER (UX Fix)
-Problème : L'erreur 408 est souvent due au Service Worker qui essaie de charger d'anciennes versions des fichiers JS.
-L'Action : Dans public/sw.js, assure-toi que le script force la mise à jour immédiate (self.skipWaiting()) et qu'il ne bloque pas les requêtes si le cache est vide.
-📋 ÉTAPE 4 : AUDIT DES TYPES DANS UPLOAD.TSX
-Fichier : src/pages/Upload.tsx.
-Action : Vérifie que l'objet result venant de useImageAnalysis est correctement typé. Le crash Se (minifié) dans React vient souvent d'un null passé à un composant Radix qui attend une valeur.
-Sécurité : Ajoute des protections if (!data) return null dans les composants de rendu des scores.
+# 🛡️ MISSION : DÉSACTIVATION DU SERVICE WORKER & FIX RENDER (V15.11)
+
+Claude, les logs confirment que le Service Worker (`sw.js`) bloque la navigation vers `/upload` avec une erreur 'Failed to convert value to Response'. De plus, un crash React subsiste dans le bundle.
+
+TA MISSION : Supprimer le sabotage et réparer le rendu.
+
+🛑 ÉTAPE 1 : NEUTRALISATION DU SERVICE WORKER (URGENT)
+- **Action :** Dans `public/sw.js`, remplace tout le contenu par un script "Pass-Through" vide qui ne fait qu'effacer les anciens caches :
+  ```javascript
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', (event) => {
+    event.waitUntil(caches.keys().then(names => Promise.all(names.map(n => caches.delete(n)))));
+  });
+  self.addEventListener('fetch', (event) => event.respondWith(fetch(event.request)));
+
+Action : Dans src/main.tsx, commente ou supprime temporairement l'enregistrement du Service Worker. On doit d'abord stabiliser l'app sans PWA.
+🛑 ÉTAPE 2 : RÉPARATION DU CRASH REACT (index-xxx.js:9)
+L'erreur Uncaught Error at We... at RR... est typique d'un Context manquant.
+Vérification : Vérifie que Upload.tsx est bien enveloppé par TOUS ses Providers nécessaires (LanguageProvider, ThemeProvider, EnhancementProvider).
+Audit : Si tu as déplacé la logique dans des hooks, assure-toi qu'aucune variable n'est utilisée avant d'être initialisée (Temporal Dead Zone).
+🛑 ÉTAPE 3 : NETTOYAGE DU BUILD (vite.config.ts)
+Supprime toute configuration complexe de manualChunks. Reviens au mode par défaut de Vite 7 pour éviter les dépendances circulaires entre ui-vendor et react-vendor.
+LIVRABLE : Une application accessible sans Service Worker et un flux /upload qui affiche enfin l'interface.
+code
+Code
+---
+
+### 🧪 Pourquoi ça va enfin marcher ?
+
+1.  **On court-circuite le bug :** En vidant le `sw.js`, on empêche le script de "voler" la requête de navigation. Le navigateur ira chercher la page directement sur Vercel sans intermédiaire.
+2.  **On vide les "poubelles" :** Le nouveau script de `sw.js` que je t'ai donné va **forcer** la suppression de tous les anciens caches sur ton téléphone et ton PC.
+3.  **On réaligne React :** Les erreurs minifiées (We, RR) sont souvent dues au fait qu'un composant essaie d'utiliser `t()` (traduction) ou les `credits` alors que le Provider n'est pas encore prêt.

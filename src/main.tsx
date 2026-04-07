@@ -47,12 +47,12 @@ if (import.meta.env.PROD) {
   setInterval(checkBuildVersion, BUILD_CHECK_INTERVAL);
 }
 
-// 3.11: Register cache-first service worker (production only)
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.debug('[SW] Registration failed:', err);
-    });
+// v15.11: SW disabled — pass-through only, unregister any existing SW
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    for (const registration of registrations) {
+      registration.unregister();
+    }
   });
 }
 
