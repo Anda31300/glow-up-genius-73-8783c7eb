@@ -35,6 +35,7 @@ import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioS
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 import { PrestigeLoader } from "@/components/PrestigeLoader";
 import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
+import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -145,6 +146,7 @@ const Upload = () => {
 
   return (
     <div className="min-h-screen pb-28">
+      <LocalErrorBoundary name="Header">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -180,9 +182,11 @@ const Upload = () => {
           </div>
         </div>
       </header>
+      </LocalErrorBoundary>
 
       {step !== 'upload' && <ProgressStepper currentStep={getStepperStep()} />}
-      
+
+      <LocalErrorBoundary name="MainContent">
       <main className="container py-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-heading font-bold tracking-tight mb-2">
@@ -201,12 +205,15 @@ const Upload = () => {
           </p>
         </div>
 
+        <LocalErrorBoundary name="UploadZone">
         {step === 'upload' && (
           <div className="animate-fade-in">
             <UploadZone onUpload={handleImageUpload} />
           </div>
         )}
+        </LocalErrorBoundary>
 
+        <LocalErrorBoundary name="CategoryStep">
         {step === 'category' && imageData && (
           <div className="space-y-6 animate-fade-in">
             {/* Image preview compacte */}
@@ -287,7 +294,9 @@ const Upload = () => {
             </div>
           </div>
         )}
+        </LocalErrorBoundary>
 
+        <LocalErrorBoundary name="ModeStep">
         {step === 'mode' && (
           <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
             {/* v9.6.13: DualModeSelector replaces ModeSelector - Combined Mode + Intensity selection */}
@@ -380,7 +389,9 @@ const Upload = () => {
             </div>
           </div>
         )}
+        </LocalErrorBoundary>
 
+        <LocalErrorBoundary name="AnalyzingStep">
         {step === 'analyzing' && (
           <Card className="max-w-2xl mx-auto p-12 space-y-6 animate-fade-in">
             {/* 3.17: Cinematic AI loading sequence */}
@@ -393,7 +404,9 @@ const Upload = () => {
             />
           </Card>
         )}
+        </LocalErrorBoundary>
 
+        <LocalErrorBoundary name="Results">
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
             <Card className="p-6">
@@ -528,9 +541,13 @@ const Upload = () => {
             </Button>
           </div>
         )}
+        </LocalErrorBoundary>
       </main>
-      
-      <MobileNav />
+      </LocalErrorBoundary>
+
+      <LocalErrorBoundary name="MobileNav">
+        <MobileNav />
+      </LocalErrorBoundary>
     </div>
   );
 };

@@ -1,32 +1,19 @@
-# 🛡️ MISSION : DÉSACTIVATION DU SERVICE WORKER & FIX RENDER (V15.11)
-
-Claude, les logs confirment que le Service Worker (`sw.js`) bloque la navigation vers `/upload` avec une erreur 'Failed to convert value to Response'. De plus, un crash React subsiste dans le bundle.
-
-TA MISSION : Supprimer le sabotage et réparer le rendu.
-
-🛑 ÉTAPE 1 : NEUTRALISATION DU SERVICE WORKER (URGENT)
-- **Action :** Dans `public/sw.js`, remplace tout le contenu par un script "Pass-Through" vide qui ne fait qu'effacer les anciens caches :
-  ```javascript
-  self.addEventListener('install', () => self.skipWaiting());
-  self.addEventListener('activate', (event) => {
-    event.waitUntil(caches.keys().then(names => Promise.all(names.map(n => caches.delete(n)))));
-  });
-  self.addEventListener('fetch', (event) => event.respondWith(fetch(event.request)));
-
-Action : Dans src/main.tsx, commente ou supprime temporairement l'enregistrement du Service Worker. On doit d'abord stabiliser l'app sans PWA.
-🛑 ÉTAPE 2 : RÉPARATION DU CRASH REACT (index-xxx.js:9)
-L'erreur Uncaught Error at We... at RR... est typique d'un Context manquant.
-Vérification : Vérifie que Upload.tsx est bien enveloppé par TOUS ses Providers nécessaires (LanguageProvider, ThemeProvider, EnhancementProvider).
-Audit : Si tu as déplacé la logique dans des hooks, assure-toi qu'aucune variable n'est utilisée avant d'être initialisée (Temporal Dead Zone).
-🛑 ÉTAPE 3 : NETTOYAGE DU BUILD (vite.config.ts)
-Supprime toute configuration complexe de manualChunks. Reviens au mode par défaut de Vite 7 pour éviter les dépendances circulaires entre ui-vendor et react-vendor.
-LIVRABLE : Une application accessible sans Service Worker et un flux /upload qui affiche enfin l'interface.
-code
-Code
----
-
-### 🧪 Pourquoi ça va enfin marcher ?
-
-1.  **On court-circuite le bug :** En vidant le `sw.js`, on empêche le script de "voler" la requête de navigation. Le navigateur ira chercher la page directement sur Vercel sans intermédiaire.
-2.  **On vide les "poubelles" :** Le nouveau script de `sw.js` que je t'ai donné va **forcer** la suppression de tous les anciens caches sur ton téléphone et ton PC.
-3.  **On réaligne React :** Les erreurs minifiées (We, RR) sont souvent dues au fait qu'un composant essaie d'utiliser `t()` (traduction) ou les `credits` alors que le Provider n'est pas encore prêt.
+🚀 MISSION : DIAGNOSTIC CHIRURGICAL DU RENDU (V15.12)
+Claude, ALERTE : Le Service Worker est désactivé, mais la page /upload reste blanche avec un 'Uncaught Error' dans le bundle. Le crash arrive juste après l'initialisation de 'UploadZone'. Ta mission est d'isoler et de réparer le composant qui fait tout exploser.
+🛑 RÈGLE D'OR : ZÉRO "ANY", ZÉRO "UNDEFINED"
+Chaque composant doit être capable de ne pas crasher même si ses données sont vides.
+📋 ÉTAPE 1 : ISOLATION PAR ERROR BOUNDARY
+Action : Crée un composant local src/components/LocalErrorBoundary.tsx.
+Action : Dans src/pages/Upload.tsx, enveloppe chaque grande section (Header, UploadZone, Advice, Results) avec ce LocalErrorBoundary.
+But : Si c'est seulement la zone de "Scores" qui crash, le reste de la page s'affichera et on saura exactement quel fichier corriger.
+📋 ÉTAPE 2 : AUDIT DU HOOK useImageAnalysis
+L'erreur arrive juste après le log Environment check: Object.
+Vérification : Scanne src/hooks/useImageAnalysis.ts.
+Le Suspect : Vérifie le useEffect qui initialise l'analyse. Est-ce qu'il essaie d'accéder à user.id ou à un paramètre d'URL avant que Supabase ne soit prêt ?
+Sécurisation : Ajoute des gardes if (!user) return; ou if (!imageData) return; en haut de chaque fonction.
+📋 ÉTAPE 3 : BLINDAGE DES TRADUCTIONS (t())
+Si l'application essaie d'afficher un texte alors que le fichier fr.ts n'est pas encore chargé en mémoire, elle crash.
+Action : Dans Upload.tsx, vérifie tous les appels à t('...').
+Fix : Remplace-les par une valeur de secours si t n'est pas une fonction ou si la clé manque : typeof t === 'function' ? t('key') : '...'.
+📋 ÉTAPE 4 : DÉBRAYAGE DE LA PWA (Vite Config)
+Dans vite.config.ts, DÉSACTIVE complètement le plugin VitePWA pour le moment. On veut un bundle le plus simple possible.
