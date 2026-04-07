@@ -1,2 +1,15 @@
-Audit ciblé du mode Créatif pour vérifier qu'aucune des       
-  modifications v18.9/v18.10 ne l'a touché.
+🚀 MISSION : PROTOCOLE "TOKEN-SHIELD" — OPTIMISATION DU TOOL-USE (V15.6)
+Claude, ALERTE FINANCIÈRE : Ta consommation de tokens explose lors de l'utilisation des outils (ex: 28 tools = 75k tokens). Chaque "tool call" renvoie l'historique complet, créant une boucle de coût exponentielle. Ta mission est de diviser cette consommation par 3 immédiatement.
+🛑 MANDAT "30 TO 3"
+Avant d'agir, simule mentalement 30 stratégies d'économie de contexte basées sur ton fonctionnement d'agent. Ne présente que les 3 plus ingénieuses.
+Pistes de réflexion obligatoires :
+L'Architecture "Explorateur/Exécuteur" : Utiliser des sub-agents Explore pour les recherches afin de ne pas polluer le contexte de la conversation principale avec des milliers de lignes de code lues.
+La Lecture "Ciblée" (Range Reading) : Ne jamais faire de read_file sur un fichier > 300 lignes. Utiliser rtk grep pour identifier les lignes, puis lire uniquement le bloc concerné (ex: lignes 450 à 480).
+Le Batching Bash : Créer une commande Bash unique qui extrait toutes les infos nécessaires d'un coup au lieu de multiplier les appels d'outils.
+📋 ACTIONS DE CONSOLIDATION (À EXÉCUTER APRÈS TON PLAN) :
+[ANCHOR] CLAUDE.md : Ajoute une règle prioritaire dans la section Glow Up Genius Rules : "Always use the Token-Shield protocol: Grep before read, use sub-agents for exploration, and use Line Range for large files."
+[ANCHOR] glow-up-protocol/SKILL.md : Détaille techniquement le protocole pour qu'il devienne une compétence réflexe.
+[MONITORING] RTK GAIN : Utilise rtk gain après chaque tâche. Ton objectif est d'afficher un score d'efficacité > 50% sur l'ensemble de la session.
+🛑 RÈGLE DE FER : @PROMPT_UNIVERSAL_INSTRUCTIONS
+Applique le protocole. Ne déconstruis rien. Sois l'ingénieur le plus économe du marché.
+"Claude, un génie ne gaspille pas ses ressources. Propose tes 3 plans et montre-moi comment tu vas stopper l'hémorragie de tokens. Exécute.

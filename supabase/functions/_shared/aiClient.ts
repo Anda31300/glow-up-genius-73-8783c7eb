@@ -121,6 +121,7 @@ function recordSuccessFor(cb: CircuitBreakerState): void {
 // Per-service circuit breakers
 const _circuitBreaker = createCircuitBreaker(3, 60000);        // Gemini: 3 failures → 60s cooldown
 const _replicateCircuit = createCircuitBreaker(4, 90000);      // Replicate: 4 failures → 90s cooldown
+const _higgsfieldCircuit = createCircuitBreaker(3, 60000);     // Higgsfield: 3 failures → 60s cooldown
 
 // Legacy API (Gemini-specific) — keeps existing call sites working
 function isCircuitOpen(): boolean { return isCircuitOpenFor(_circuitBreaker); }
@@ -3780,15 +3781,60 @@ export async function prepareMasterCanvas(
     console.log(`[MasterCanvas]    BOTTOM-RIGHT corner: ${gapRight}x${gapBottom}px filled with ${CORNER_SAMPLE}px stretch patch`);
   }
 
-  console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas filled with color hints for FLUX Fill`);
+  console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas filled with color hints`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 3b: BINARY MASK GENERATION v16.3 (FLUX Fill Dev)
+  // STEP 3c: BACKGROUND-INWARD PATCHING v15.8 (Ghost Mask — Eraser Zones)
   // ═══════════════════════════════════════════════════════════════════════════
-  // BLACK (0x000000FF) = preserve original pixels
-  // WHITE (0xFFFFFFFF) = regenerate (outpainting + eraser zones)
+  // For each eraser zone, sample pixels from the OUTER BORDER of the circle
+  // (healthy background) and patch them INWARD to cover the object.
+  // The object is physically destroyed BEFORE Higgsfield sees it.
+  // RULE: ZERO artificial colors — only existing background pixels are used.
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] 🎭 STEP 3b: Generating binary mask for FLUX Fill Dev`);
+  const patchedCanvas = masterCanvas.clone();
+
+  if (hasEraserPoints) {
+    console.log(`[MasterCanvas] 🖌️ STEP 3c: Background-Inward Patching for ${removalPoints.length} eraser zone(s)`);
+
+    for (const point of removalPoints) {
+      const patchCx = Math.round(point.x * scaledWidth + offsetX);
+      const patchCy = Math.round(point.y * scaledHeight + offsetY);
+      const patchR = Math.round((point.radius || 0.05) * Math.max(scaledWidth, scaledHeight));
+      // Sample from 3-10% outside the circle border for clean background pixels
+      const sampleGap = Math.max(3, Math.round(patchR * 0.1));
+
+      for (let pdy = -patchR; pdy <= patchR; pdy++) {
+        for (let pdx = -patchR; pdx <= patchR; pdx++) {
+          if (pdx * pdx + pdy * pdy > patchR * patchR) continue;
+
+          const px = patchCx + pdx;
+          const py = patchCy + pdy;
+          if (px < 0 || px >= targetWidth || py < 0 || py >= targetHeight) continue;
+
+          // Sample from border in the same radial direction (inward patching)
+          const angle = Math.atan2(pdy, pdx);
+          const sampleDist = patchR + sampleGap;
+          const sx = Math.max(0, Math.min(targetWidth - 1, Math.round(patchCx + sampleDist * Math.cos(angle))));
+          const sy = Math.max(0, Math.min(targetHeight - 1, Math.round(patchCy + sampleDist * Math.sin(angle))));
+
+          const borderColor = patchedCanvas.getPixelAt(sx + 1, sy + 1);
+          patchedCanvas.setPixelAt(px + 1, py + 1, borderColor);
+        }
+      }
+
+      console.log(`[MasterCanvas]    Eraser zone (${patchCx},${patchCy}) r=${patchR}px: object destroyed with background pixels`);
+    }
+  } else {
+    console.log(`[MasterCanvas] ⏭️ STEP 3c: No eraser points — patching skipped`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 3b: BINARY MASK GENERATION (FALLBACK-ONLY — for Flux Fill Dev)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Generated but used ONLY if Higgsfield fails and we fall back to Flux.
+  // BLACK (0x000000FF) = preserve, WHITE (0xFFFFFFFF) = regenerate
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[MasterCanvas] 🎭 STEP 3b: Generating binary mask (fallback-only)`);
 
   const maskCanvas = new Image(targetWidth, targetHeight);
 
@@ -3866,12 +3912,14 @@ PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
 ═══ END SURGICAL REMOVAL ═══`;
   }
 
-  // Encode canvas + mask
+  // Encode patched canvas (Higgsfield primary) + original canvas + mask (Flux fallback)
+  const patchedCanvasBytes = await patchedCanvas.encode();
+  const patchedCanvasBase64 = bytesToBase64DataUrl(patchedCanvasBytes, 'image/png');
   const preparedCanvasBytes = await masterCanvas.encode();
   const preparedCanvasBase64 = bytesToBase64DataUrl(preparedCanvasBytes, 'image/png');
   const preparedMaskBytes = await maskCanvas.encode();
   const preparedMaskBase64 = bytesToBase64DataUrl(preparedMaskBytes, 'image/png');
-  console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars, Mask: ${preparedMaskBase64.length} chars`);
+  console.log(`[MasterCanvas] 📦 Patched: ${patchedCanvasBase64.length} chars, Canvas: ${preparedCanvasBase64.length} chars, Mask: ${preparedMaskBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 5: PROMPT v16.3 (FLUX Fill Dev — 3 IRON LAWS + SACRED ANCHORS)
@@ -3995,57 +4043,201 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
 - Match shadow density and highlight rolloff at the transition zone
 - The generated areas must be INDISTINGUISHABLE from the original's photographic properties.${eraserPromptSection}`;
 
-  console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
+  console.log(`[MasterCanvas] 📝 Flux fallback prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 6: CALL FLUX FILL DEV (mask-based outpainting)
+  // STEP 5b: HIGGSFIELD RECONSTRUCTION PROMPT v15.8 (Ghost Mask — Semantic)
   // ═══════════════════════════════════════════════════════════════════════════
-  // v16.3: Replaces Nano Banana img2img. FLUX Fill Dev uses a binary mask to
-  // precisely control which areas are regenerated (white) vs preserved (black).
-  // No prompt_strength parameter — the mask IS the spatial control.
-  // No overlay needed — original pixels are preserved pixel-perfect by the mask.
-  // Cost: 1 FLUX Fill Dev call (replaces 1 Nano + 1 Edge Blend = net savings).
+  // No mask reference. Tells Higgsfield to reconstruct smudge/stretched areas.
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] 🎨 STEP 6: Calling FLUX Fill Dev with canvas + mask`);
-  console.log(`[MasterCanvas]    Model: black-forest-labs/flux-fill-dev`);
-  console.log(`[MasterCanvas]    Mask: BLACK=${scaledWidth}x${scaledHeight} (preserve) / WHITE=edges (regenerate)`);
-  console.log(`[MasterCanvas]    Eraser zones in mask: ${hasEraserPoints ? removalPoints.length : 0}`);
+  const eraserCoords = hasEraserPoints
+    ? `\nSMUDGED ZONES FOR CLEANUP: ${removalPoints.map((pt, idx) => {
+        const nx = ((pt.x * scaledWidth + offsetX) / targetWidth * 100).toFixed(0);
+        const ny = ((pt.y * scaledHeight + offsetY) / targetHeight * 100).toFixed(0);
+        return `Zone ${idx + 1}: ${nx}% from left, ${ny}% from top`;
+      }).join('. ')}.`
+    : '';
 
+  const HIGGSFIELD_PROMPT = `RECONSTRUCTION TASK:
+The image contains blurred 'smudge' areas${hasEraserPoints ? ` at specific interior coordinates` : ''} and stretched pixels on the perimeter. These zones are background extensions.${eraserCoords}
+Your task is to reconstruct them into a SHARP, seamless environment matching the surrounding textures.
+${LAW_1_SCENE_CONTINUITY}
+${LAW_2_ANATOMICAL_CONNECTION}
+${LAW_3_BIOMETRIC_DEBLUR}
+${sacredAnchorsBlock}
+SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} in the center must remain UNTOUCHED.
+ZERO creative freedom on the central subject. NEVER generate persons.
+Match original ISO noise, luminance profile, and color temperature.
+TRANSITION: Ensure seamless ${transitionZonePx}px blending between reconstructed areas and original content.
+ANTI-DARK-FRAME: Do NOT create dark borders, vignettes, or darkening gradients at any edge.
+SCENE CLONING: Sample color temperature and luminance from original pixels. Seamless atmospheric continuity is mandatory.`;
+
+  console.log(`[MasterCanvas] 📝 Higgsfield prompt: ${HIGGSFIELD_PROMPT.length} chars`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 6: DUAL-PATH GENERATION v15.8 (Higgsfield PRIMARY → Flux FALLBACK)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Ghost Mask: Higgsfield reconstructs smudge/stretch areas ($0).
+  // If Higgsfield fails → automatic fallback to Flux Fill Dev (mask-based, paid).
+  // ═══════════════════════════════════════════════════════════════════════════
   let finalImageBase64: string | null = null;
+  let usedHiggsfield = false;
+
+  // --- PRIMARY PATH: Higgsfield ($0) ---
+  console.log(`[MasterCanvas] 🟢 STEP 6a: Trying Higgsfield (Ghost Mask — semantic reconstruction)`);
+  console.log(`[MasterCanvas]    Model: nano-banana-2-edit | Patched canvas: ${patchedCanvasBase64.length} chars`);
+  console.log(`[MasterCanvas]    Eraser zones patched: ${hasEraserPoints ? removalPoints.length : 0}`);
 
   try {
-    finalImageBase64 = await callFluxFillDevOutpainting(
-      preparedCanvasBase64,
-      preparedMaskBase64,
-      MASTER_CANVAS_PROMPT,
-      { steps: 28, guidance: 30 }
-    );
+    const mcAspectRatio = `${targetWidth / gcd(targetWidth, targetHeight)}:${targetHeight / gcd(targetWidth, targetHeight)}`;
 
-    if (!finalImageBase64) {
-      console.error(`[MasterCanvas] ❌ FLUX Fill Dev returned null`);
+    const higgsfieldResult = await callHiggsfieldGeneration(HIGGSFIELD_PROMPT, patchedCanvasBase64, {
+      model: 'nano-banana-2-edit',
+      mode: 'intense',
+      strength: 0.85,
+      category: category,
+      aspectRatio: mcAspectRatio,
+      renderMode: renderMode,
+      detailLevel: 'high',
+    });
+
+    if (higgsfieldResult) {
+      // Convert URL to base64 data URL if needed
+      if (higgsfieldResult.startsWith('data:')) {
+        finalImageBase64 = higgsfieldResult;
+      } else {
+        const hfImgResp = await fetch(higgsfieldResult, { signal: createTimeoutSignal(30000) });
+        if (!hfImgResp.ok) throw new Error(`Failed to fetch Higgsfield result: ${hfImgResp.status}`);
+        const hfImgBlob = await hfImgResp.arrayBuffer();
+        const hfImgBytes = new Uint8Array(hfImgBlob);
+        let hfBinary = '';
+        const hfChunkSize = 8192;
+        for (let i = 0; i < hfImgBytes.length; i += hfChunkSize) {
+          const chunk = hfImgBytes.subarray(i, Math.min(i + hfChunkSize, hfImgBytes.length));
+          hfBinary += String.fromCharCode(...chunk);
+        }
+        finalImageBase64 = `data:image/png;base64,${btoa(hfBinary)}`;
+      }
+      usedHiggsfield = true;
+      console.log(`[MasterCanvas] ✅ STEP 6a: Higgsfield generation SUCCESS ($0)`);
+    } else {
+      console.warn(`[MasterCanvas] ⚠️ Higgsfield returned null — will try Flux fallback`);
+    }
+  } catch (higgsfieldError) {
+    console.error(`[MasterCanvas] ⚠️ Higgsfield failed:`, higgsfieldError instanceof Error ? higgsfieldError.message : 'Unknown');
+    captureMessage(`Master Canvas Higgsfield failed, reverting to paid Flux path`, 'warning');
+  }
+
+  // --- FALLBACK PATH: Flux Fill Dev (paid, mask-based) ---
+  if (!finalImageBase64) {
+    console.log(`[MasterCanvas] 🔄 STEP 6b: Higgsfield failed, activating paid Flux fallback`);
+    try {
+      finalImageBase64 = await callFluxFillDevOutpainting(
+        preparedCanvasBase64,
+        preparedMaskBase64,
+        MASTER_CANVAS_PROMPT,
+        { steps: 28, guidance: 30 }
+      );
+      if (finalImageBase64) {
+        console.log(`[MasterCanvas] ✅ STEP 6b: Flux Fill Dev fallback SUCCESS`);
+      } else {
+        console.error(`[MasterCanvas] ❌ Both Higgsfield AND Flux Fill Dev returned null`);
+        return null;
+      }
+    } catch (fluxError) {
+      console.error(`[MasterCanvas] ❌ Flux Fill Dev fallback FAILED:`, fluxError instanceof Error ? fluxError.message : 'Unknown');
       return null;
     }
-
-    console.log(`[MasterCanvas] ✅ STEP 6 COMPLETE: FLUX Fill Dev outpainting successful`);
-
-  } catch (error) {
-    console.error(`[MasterCanvas] ❌ FLUX Fill Dev FAILED:`, error instanceof Error ? error.message : 'Unknown error');
-    return null;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 7 & 8: REMOVED v16.3
+  // STEP 7: SOVEREIGN OVERLAY v15.8 (Higgsfield path ONLY)
   // ═══════════════════════════════════════════════════════════════════════════
-  // v16.3: Overlay (STEP 7) and Edge Blend (STEP 8) are NO LONGER NEEDED.
-  // FLUX Fill Dev preserves original pixels via the mask — pixel-perfect,
-  // no compositing artifacts, no seam, no feathering hacks.
+  // Higgsfield has no mask → may have altered center pixels.
+  // Paste the CLEAN original (resizedSource) back on center with 40px feathering.
+  // Eraser zones within source area are EXCLUDED from overlay so Higgsfield's
+  // reconstruction shows through (the object was destroyed, we want the new bg).
+  // Flux Fill Dev preserves center via mask — overlay NOT needed.
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ⏭️ STEPS 7-8 REMOVED (v16.3): FLUX Fill mask = native subject preservation`);
+  if (usedHiggsfield) {
+    console.log(`[MasterCanvas] 🛡️ STEP 7: Sovereign Overlay (40px feathering)`);
+    const FEATHER_PX = 40;
+
+    const overlaySourceBytes = base64ToBytes(finalImageBase64);
+    const overlayImage = await decode(overlaySourceBytes) as InstanceType<typeof Image>;
+
+    // Pre-compute eraser exclusion zones (canvas coordinates)
+    const eraserExclusions = (removalPoints || []).map(pt => ({
+      cx: Math.round(pt.x * scaledWidth + offsetX),
+      cy: Math.round(pt.y * scaledHeight + offsetY),
+      r: Math.round((pt.radius || 0.05) * Math.max(scaledWidth, scaledHeight))
+    }));
+
+    for (let oy = 0; oy < scaledHeight; oy++) {
+      for (let ox = 0; ox < scaledWidth; ox++) {
+        const canvasX = offsetX + ox;
+        const canvasY = offsetY + oy;
+
+        // Skip eraser exclusion zones — let Higgsfield's reconstruction show
+        let inExclusion = false;
+        for (const zone of eraserExclusions) {
+          const edx = canvasX - zone.cx;
+          const edy = canvasY - zone.cy;
+          if (edx * edx + edy * edy <= zone.r * zone.r) {
+            inExclusion = true;
+            break;
+          }
+        }
+        if (inExclusion) continue;
+
+        // Feathering alpha based on distance to nearest edge of source area
+        const distToEdge = Math.min(ox, oy, scaledWidth - 1 - ox, scaledHeight - 1 - oy);
+        const alpha = Math.min(1.0, distToEdge / FEATHER_PX);
+
+        const srcPxX = ox + 1; // imagescript 1-indexed
+        const srcPxY = oy + 1;
+        const destPxX = canvasX + 1;
+        const destPxY = canvasY + 1;
+
+        if (destPxX < 1 || destPxX > targetWidth || destPxY < 1 || destPxY > targetHeight) continue;
+
+        if (alpha >= 0.999) {
+          // Full opacity — original pixel replaces Higgsfield pixel
+          const origPixel = resizedSource.getPixelAt(srcPxX, srcPxY);
+          overlayImage.setPixelAt(destPxX, destPxY, origPixel);
+        } else if (alpha > 0.001) {
+          // Blend original with Higgsfield result
+          const origPixel = resizedSource.getPixelAt(srcPxX, srcPxY);
+          const hfPixel = overlayImage.getPixelAt(destPxX, destPxY);
+
+          const oR = (origPixel >>> 24) & 0xFF;
+          const oG = (origPixel >>> 16) & 0xFF;
+          const oB = (origPixel >>> 8) & 0xFF;
+          const hR = (hfPixel >>> 24) & 0xFF;
+          const hG = (hfPixel >>> 16) & 0xFF;
+          const hB = (hfPixel >>> 8) & 0xFF;
+
+          const bR = Math.round(oR * alpha + hR * (1 - alpha));
+          const bG = Math.round(oG * alpha + hG * (1 - alpha));
+          const bB = Math.round(oB * alpha + hB * (1 - alpha));
+
+          overlayImage.setPixelAt(destPxX, destPxY, ((bR << 24) | (bG << 16) | (bB << 8) | 0xFF) >>> 0);
+        }
+        // alpha ~0: Higgsfield pixel stays (outermost edge of source area)
+      }
+    }
+
+    const overlaidBytes = await overlayImage.encode();
+    finalImageBase64 = bytesToBase64DataUrl(overlaidBytes, 'image/png');
+    console.log(`[MasterCanvas] ✅ STEP 7 COMPLETE: Overlay applied (${eraserExclusions.length} eraser exclusions)`);
+  } else {
+    console.log(`[MasterCanvas] ⏭️ STEP 7 SKIPPED: Flux Fill Dev preserves center via mask`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v16.3 COMPLETE (FLUX Fill Dev — mask-based outpainting)`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v15.8 COMPLETE (Ghost Mask — ${usedHiggsfield ? 'Higgsfield $0' : 'Flux Fill Dev fallback'})`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {
@@ -4053,6 +4245,225 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
     width: targetWidth,
     height: targetHeight
   };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🟢 HIGGSFIELD AI — $0 Generation (Unlimited Plan)
+// v20: Routes Nano Banana Standard + PRO to Higgsfield for zero-cost generation
+// FLUX, Master Canvas, Upscaling remain on Replicate (Quality Lock)
+// ═══════════════════════════════════════════════════════════════════════════
+
+export async function callHiggsfieldGeneration(
+  prompt: string,
+  imageBase64?: string,
+  options?: {
+    model?: 'nano-banana-2-edit';
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strength?: number;
+    category?: string;
+    aspectRatio?: string;
+    renderMode?: 'faithful' | 'creative';
+    detailLevel?: 'standard' | 'high' | 'ultra';
+    seed?: number;
+    technicianNegativePrompts?: string[];
+  }
+): Promise<string | null> {
+  const HIGGSFIELD_API_KEY = Deno.env.get("HIGGSFIELD_API_KEY");
+  if (!HIGGSFIELD_API_KEY) {
+    console.error("[aiClient] HIGGSFIELD_API_KEY is missing — cannot route to Higgsfield");
+    return null;
+  }
+
+  // Circuit breaker check
+  if (isCircuitOpenFor(_higgsfieldCircuit)) {
+    console.warn(`[aiClient] Higgsfield circuit OPEN — returning null for fallback`);
+    return null;
+  }
+
+  const higgsfieldModel = options?.model || 'nano-banana-2-edit';
+  const MAX_RETRIES = 2;
+  let retryCount = 0;
+
+  while (retryCount <= MAX_RETRIES) {
+    try {
+      console.log(`[aiClient] 🟢 Calling Higgsfield ${higgsfieldModel} (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
+
+      // Build negative prompt (same logic as Nano Banana)
+      const negativePromptParts = [
+        "dark filter", "darkened image", "muddy shadows", "over-darkened",
+        "lightened skin", "whitewashed", "darkened skin", "changed ethnicity",
+        "blurry", "low quality", "pixelated", "distorted", "artifacts",
+        "CGI render", "plastic skin", "AI filter aesthetic", "over-smoothed skin"
+      ];
+      if (options?.technicianNegativePrompts?.length) {
+        negativePromptParts.push(...options.technicianNegativePrompts);
+      }
+
+      // Build input payload for Higgsfield API
+      const input: Record<string, unknown> = {
+        model: higgsfieldModel,
+        prompt: prompt,
+        negative_prompt: negativePromptParts.join(", "),
+        prompt_strength: options?.strength ?? 0.35,
+        aspect_ratio: options?.aspectRatio || '1:1',
+        output_format: "png",
+        seed: options?.seed ?? Math.floor(Math.random() * 2147483647)
+      };
+
+      // Attach source image if provided
+      if (imageBase64) {
+        const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+        input.image_input = cleanBase64;
+      }
+
+      // Resolution control
+      if (options?.detailLevel === 'high' || options?.detailLevel === 'ultra') {
+        input.resolution = '4K';
+      }
+
+      console.log(`[aiClient] 🟢 Higgsfield payload:`, {
+        model: higgsfieldModel,
+        promptLength: prompt.length,
+        promptStrength: input.prompt_strength,
+        aspectRatio: input.aspect_ratio,
+        hasImage: !!imageBase64,
+        seed: input.seed
+      });
+
+      // Submit job to Higgsfield
+      const submitResponse = await fetch("https://platform.higgsfield.ai/v1/submit", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${HIGGSFIELD_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(input),
+        signal: createTimeoutSignal(API_TIMEOUT_MS)
+      });
+
+      if (!submitResponse.ok) {
+        const status = submitResponse.status;
+        const errorText = await submitResponse.text();
+
+        // Auth errors — fail fast
+        if (status === 401 || status === 403) {
+          console.error(`[aiClient] Higgsfield auth error ${status}:`, errorText);
+          captureException(new Error(`Higgsfield auth error ${status}`));
+          return null;
+        }
+
+        // Server errors — retry with backoff
+        if (status >= 500) {
+          recordFailureFor(_higgsfieldCircuit, 'Higgsfield');
+          const backoffMs = Math.min(Math.pow(2, retryCount) * 1000, 10000);
+          console.warn(`[aiClient] Higgsfield server error ${status}. Backoff ${backoffMs}ms, retry ${retryCount + 1}/${MAX_RETRIES}`);
+          captureMessage(`Higgsfield server error ${status} — retrying`, 'warning');
+          if (retryCount < MAX_RETRIES) {
+            await new Promise(resolve => setTimeout(resolve, backoffMs));
+            retryCount++;
+            continue;
+          }
+          return null;
+        }
+
+        // Other client errors
+        console.error(`[aiClient] Higgsfield client error ${status}:`, errorText);
+        captureMessage(`Higgsfield client error ${status}: ${errorText.substring(0, 200)}`, 'error');
+        return null;
+      }
+
+      const responseData = await submitResponse.json();
+      console.log(`[aiClient] 🟢 Higgsfield response status:`, responseData.status || 'unknown');
+
+      // If response is synchronous (completed immediately)
+      if (responseData.output) {
+        const outputUrl = Array.isArray(responseData.output) ? responseData.output[0] : responseData.output;
+        if (outputUrl && typeof outputUrl === 'string') {
+          recordSuccessFor(_higgsfieldCircuit);
+          console.log(`[aiClient] 🟢 Higgsfield generation SUCCESS (immediate)`);
+          return outputUrl;
+        }
+      }
+
+      // If async — poll for result
+      const jobId = responseData.id || responseData.job_id;
+      if (!jobId) {
+        console.error(`[aiClient] Higgsfield returned no job ID:`, JSON.stringify(responseData).substring(0, 500));
+        return null;
+      }
+
+      console.log(`[aiClient] 🟢 Higgsfield job submitted: ${jobId} — polling...`);
+
+      // Poll for completion (max 60 attempts, 2s intervals = 120s max)
+      const MAX_POLL = 60;
+      const POLL_INTERVAL_MS = 2000;
+
+      for (let poll = 0; poll < MAX_POLL; poll++) {
+        await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+
+        const pollResponse = await fetch(`https://platform.higgsfield.ai/v1/status/${jobId}`, {
+          headers: {
+            "Authorization": `Bearer ${HIGGSFIELD_API_KEY}`
+          },
+          signal: createTimeoutSignal(30000)
+        });
+
+        if (!pollResponse.ok) {
+          console.warn(`[aiClient] Higgsfield poll error ${pollResponse.status} for job ${jobId}`);
+          continue;
+        }
+
+        const pollData = await pollResponse.json();
+        const pollStatus = pollData.status || 'unknown';
+
+        if (pollStatus === 'succeeded' || pollStatus === 'completed') {
+          const output = pollData.output || pollData.result;
+          const outputUrl = Array.isArray(output) ? output[0] : output;
+          if (outputUrl && typeof outputUrl === 'string') {
+            recordSuccessFor(_higgsfieldCircuit);
+            console.log(`[aiClient] 🟢 Higgsfield generation SUCCESS (poll #${poll + 1})`);
+            return outputUrl;
+          }
+        }
+
+        if (pollStatus === 'failed' || pollStatus === 'error' || pollStatus === 'canceled') {
+          const errorMsg = pollData.error || pollData.message || 'Unknown error';
+          console.error(`[aiClient] Higgsfield job ${jobId} FAILED:`, errorMsg);
+          recordFailureFor(_higgsfieldCircuit, 'Higgsfield');
+          captureMessage(`Higgsfield job failed: ${errorMsg}`, 'warning');
+          return null;
+        }
+
+        // Still processing — continue polling
+        if (poll % 10 === 0 && poll > 0) {
+          console.log(`[aiClient] 🟢 Higgsfield still processing... (poll #${poll + 1})`);
+        }
+      }
+
+      // Timeout after all polls
+      console.error(`[aiClient] Higgsfield job ${jobId} TIMEOUT after ${MAX_POLL * POLL_INTERVAL_MS / 1000}s`);
+      recordFailureFor(_higgsfieldCircuit, 'Higgsfield');
+      captureMessage(`Higgsfield timeout for job ${jobId}`, 'warning');
+      return null;
+
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+      console.error(`[aiClient] Higgsfield error (attempt ${retryCount + 1}):`, isTimeout ? 'TIMEOUT' : err);
+      recordFailureFor(_higgsfieldCircuit, 'Higgsfield');
+
+      if (retryCount < MAX_RETRIES) {
+        const backoffMs = Math.min(Math.pow(2, retryCount) * 1000, 10000);
+        await new Promise(resolve => setTimeout(resolve, backoffMs));
+        retryCount++;
+        continue;
+      }
+
+      captureException(err instanceof Error ? err : new Error(String(err)));
+      return null;
+    }
+  }
+
+  return null;
 }
 
 // Helper: Calculate GCD for aspect ratio simplification

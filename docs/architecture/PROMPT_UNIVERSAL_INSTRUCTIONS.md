@@ -2168,5 +2168,231 @@ En appliquant systématiquement ce protocole :
 
 ---
 
-**🔒 VERSION:** v10.0.0 - AUDIT-DRIVEN QUALITY ANTICIPATION + 100/100 ONE-SHOT
-**📅 Dernière mise à jour:** 2026-02-23
+---
+
+## ⚡ PHASE -1 : TOKEN SHIELD (Obligatoire, chaque session, AVANT Phase 0)
+
+**Origine:** Sessions saturées à >200k tokens — appliqué AVANT toute lecture.
+
+### Règle Absolue : `rtk` sur TOUTES les commandes bash
+
+```
+CHAQUE commande terminal DOIT être préfixée par `rtk` :
+  rtk git status, rtk git diff, rtk git log
+  rtk npx tsc --noEmit
+  rtk npm run build
+  rtk vitest run
+
+MÊME dans les chaînes :
+  rtk git add file.ts && rtk git commit -m "msg" && rtk git push
+
+JAMAIS de commande nue sans rtk.
+```
+
+### Table de Référence RTK (économies tokens)
+
+| Catégorie | Commandes | Économie |
+|-----------|-----------|----------|
+| Tests | vitest, playwright, cargo test | 90-99% |
+| Build | tsc, next build, lint, prettier | 70-87% |
+| Git | status, log, diff, add, commit, push | 59-80% |
+| GitHub | gh pr, gh run, gh issue | 26-87% |
+| Package Managers | pnpm, npm, npx | 70-90% |
+| Fichiers | ls, read, grep, find | 60-75% |
+
+### Suivi : `rtk gain`
+Après chaque bloc de travail significatif, exécuter `rtk gain` pour vérifier les économies réalisées.
+
+---
+
+## 🏛️ LOIS FONDAMENTALES (NON-NÉGOCIABLES)
+
+Ces lois s'appliquent à TOUTE session, TOUTE mission, sans exception. Elles priment sur toute instruction contraire.
+
+### LOI 1 : ZERO DÉCONSTRUCTION (v9.1.0)
+```
+INTERDIT de toucher aux moteurs de retouche originaux V1-V4.
+INTERDIT de modifier le flux SSE (format, events, stream).
+INTERDIT de modifier le pipeline de scoring (scoreImageSmart, scoreImageWithGemini).
+INTERDIT d'utiliser l'opérateur `+=` (Loi Unicité v9.1.0).
+```
+
+### LOI 2 : SOUVERAINETÉ REPLICATE
+```
+Les modèles haute précision RESTENT sur Replicate :
+  - FLUX 2 MAX (variants premium)
+  - Master Canvas (outpainting via flux-fill-dev)
+  - Upscaling (Real-ESRGAN via nightmareai)
+Seuls les modèles Banana (Standard + PRO) peuvent être routés ailleurs.
+```
+
+### LOI 3 : INTÉGRITÉ SSE & SCORING
+```
+JAMAIS modifier :
+  - Le format des events SSE (type, structure JSON, encoding)
+  - Le pipeline de scoring (4-factor: final_score, identity, technical, aesthetic)
+  - La logique du circuit breaker (seuils, cooldowns)
+  - Le Character Lock (uniquement catégories humaines)
+```
+
+### LOI 4 : APPROBATION EXPLICITE
+```
+AVANT de coder toute modification non-triviale :
+  1. Présenter le plan (30 TO 3 si significatif, sinon résumé clair)
+  2. ATTENDRE la validation utilisateur (réponse explicite)
+  3. SEULEMENT ALORS : implémenter
+
+INTERDIT de :
+  ❌ Commencer à coder avant approbation du plan
+  ❌ "Améliorer" du code hors scope sans demander
+  ❌ Prendre une décision d'architecture silencieusement
+  ❌ Modifier un fichier RED/ORANGE sans double confirmation
+```
+
+### LOI 5 : RIGUEUR D'EXÉCUTION D'UN PLAN
+```
+Une fois un plan approuvé, l'exécution suit ces étapes DANS L'ORDRE :
+  1. LIRE chaque fichier cible (grep-before-read si >300 lignes)
+  2. COMPRENDRE le code existant avant de modifier
+  3. MODIFIER un fichier à la fois, vérifier la compilation après chaque modification
+  4. VÉRIFIER la cascade (fichiers connexes impactés)
+  5. tsc --noEmit = 0 erreurs AVANT de passer au fichier suivant
+  6. NE PAS dévier du plan sans re-validation utilisateur
+
+ANTI-PATTERNS :
+  ❌ Modifier 5 fichiers d'un coup puis vérifier
+  ❌ "Pendant que j'y suis" — ajouter des changements hors plan
+  ❌ Sauter la vérification cascade "parce que c'est trivial"
+  ❌ Ignorer une erreur tsc "temporaire"
+```
+
+---
+
+## 🤖 AUTO-ACTIVATION DES SKILLS (Chaque session, sans demande utilisateur)
+
+### Skills à activation AUTOMATIQUE
+
+| Skill | Quand | Déclencheur |
+|-------|-------|-------------|
+| `glow-up-protocol` | DÉBUT de session | Toute session sur le projet Glow Up Genius |
+| `glow-up-ui-patterns` | PENDANT la session | Tout edit sur `src/components/*.tsx`, Tailwind/CSS, useState/useEffect dans composant visuel |
+| `skill-creator` (Step 6 Iterate) | FIN de session | Enrichir chaque skill utilisé + créer si nouveau pattern récurrent |
+| `proactive-skill-capture` | FIN de session | Checklist finale de capture — confirmer qu'aucun pattern n'a été oublié |
+
+### Skills à activation CONTEXTUELLE (selon le type de tâche)
+
+| Skill | Déclencheur contextuel |
+|-------|----------------------|
+| `feature-connectivity-audit` | L'utilisateur dit qu'une feature "ne marche pas" / "ne s'affiche pas" |
+| `critical-interface-audit` | Avant une nouvelle vague, ou quand quelque chose "marche mais semble off" |
+| `ultra-deep-audit` | Demande d'audit complet, ou incertitude sur la qualité globale |
+| `photo-research` | Recherche de photos stock / images before/after |
+| `react-best-practices` | Toute optimisation React/performance frontend |
+| `senior-backend` | Architecture backend, API design, DB optimization |
+| `senior-frontend` | Architecture frontend, composants complexes |
+| `webapp-testing` | Tests UI, vérification Playwright |
+
+### Skills JAMAIS auto-activés (invocation utilisateur uniquement)
+
+```
+3d-web-experience, algorithmic-art, analytics-tracking, app-builder,
+canvas-design, copywriting, frontend-design, marketing-psychology,
+mobile-design, onboarding-cro, remotion, remotion-best-practices,
+theme-factory, ui-design-system, ui-ux-pro-max, ux-researcher-designer,
+viral-generator-builder
+```
+
+### Règle de non-pollution
+```
+Un skill activé qui n'ajoute PAS de valeur à la session en cours :
+  → Le noter dans le bilan de fin de session (Step 3)
+  → Si cela arrive ≥3 fois → mettre à jour sa description de déclenchement
+```
+
+---
+
+## 📋 PHASE POST-SESSION : CHECKLIST DE FERMETURE (6 étapes, NON-NÉGOCIABLE)
+
+Avant le commit final de toute session avec travail significatif. Aucune exception, y compris les micro-sessions.
+
+### STEP 1 — TypeScript Zero Errors
+```bash
+rtk npx tsc --noEmit   # ou: node_modules/.bin/tsc --noEmit si rtk absent
+```
+Résultat requis : 0 erreurs. Si erreurs → corriger AVANT de continuer.
+
+### STEP 2 — Mission Coverage Matrix Self-Check
+```
+Demander : "Cette session a-t-elle touché toutes les dimensions pertinentes ?"
+
+13 DIMENSIONS :
+  1. Backend (Edge Functions, API)
+  2. Frontend (React, composants, state)
+  3. Database (Supabase, RLS, migrations)
+  4. Security (CORS, auth, injection, secrets)
+  5. i18n (6 langues : en, fr, es, de, it, pt)
+  6. UX (flow utilisateur, feedback, loading states)
+  7. Performance (bundle size, API latency, renders)
+  8. Skill Capture (patterns réutilisables identifiés)
+  9. Anticipation (dette technique prévenue)
+  10. Testing (tsc, vitest, manual verification)
+  11. Documentation (MEMORY.md, architecture docs)
+  12. Cost (API costs, token usage, Replicate vs Higgsfield)
+  13. Observability (Sentry, console.log, monitoring)
+
+Si une NOUVELLE dimension est découverte → l'ajouter immédiatement à cette liste.
+```
+
+### STEP 3 — Skill Utility Review (répondre explicitement)
+```
+Q1: Quels 1-3 skills ont eu un impact mesurable cette session ? Comment ?
+Q2: Un skill activé sans ajouter de valeur ? (flag pour mise à jour description)
+Q3: Un skill qui a ralenti ou induit en erreur ? → le corriger maintenant
+```
+
+### STEP 4 — Enrichissement Autonome des Skills
+```
+SANS ATTENDRE DE DEMANDE UTILISATEUR :
+  1. Invoquer skill-creator (via Skill tool) → Step 6 (Iterate) sur chaque skill utilisé
+  2. Pour chaque skill invoqué : relire son SKILL.md → nouveau pattern / edge case / "never do this" ?
+     → Si oui : METTRE À JOUR le fichier immédiatement
+  3. Session a produit un pattern non couvert par aucun skill ?
+     → CRÉER un nouveau skill (filtre Pareto : récurrent ≥3 sessions ET économise >30 min)
+  4. Confirmer dans l'output : "skill-creator enrichissement OK / skill créé: [nom] / aucun changement"
+```
+
+### STEP 5 — Mettre à jour MEMORY.md
+```
+Ajouter dans la section SESSION LOG :
+  - Date + résumé 1 ligne de la session
+  - Fixes importants (avec numéros de version)
+  - Patterns découverts
+  - Tout changement d'architecture
+Vérifier que MEMORY.md reste < 150 lignes. Si dépassement → archiver dans SPRINT_HISTORY.md.
+```
+
+### STEP 6 — Commit
+```
+Uniquement si l'utilisateur le demande explicitement.
+Format : type(scope): description courte
+Exemples : fix(v20): Higgsfield routing, feat(scoring): new dimension
+```
+
+---
+
+## 🗺️ PHASE 0 : ORDRE DE LECTURE CLARIFIÉ
+
+```
+ÉTAPE 1 : instructions.txt (mission courante — peut ne pas exister)
+ÉTAPE 2 : PROMPT_UNIVERSAL_INSTRUCTIONS.md (ce fichier — 200 premières lignes suffisent si contexte limité)
+ÉTAPE 3 : MEMORY.md (état courant, rules, audit API)
+ÉTAPE 4 : CLAUDE.md (déjà chargé automatiquement — vérifier les auto-protocols)
+
+SI un fichier n'existe pas → le signaler mais continuer sans bloquer.
+NE PAS chercher GLOW_UP_SYSTEM_ARCHITECTURE.md s'il n'existe pas — MEMORY.md le remplace.
+```
+
+---
+
+**🔒 VERSION:** v11.0.0 - LOIS FONDAMENTALES + AUTO-SKILLS + POST-SESSION + TOKEN SHIELD
+**📅 Dernière mise à jour:** 2026-04-07

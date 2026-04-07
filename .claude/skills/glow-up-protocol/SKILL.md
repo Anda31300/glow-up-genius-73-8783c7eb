@@ -21,13 +21,52 @@ Always — on every session and every task on this project. No explicit invocati
 
 ---
 
+## Phase -1 — TOKEN SHIELD (BEFORE EVERYTHING — NON-NEGOTIABLE)
+
+**Activated automatically at session start. No user request needed. Zero exception.**
+
+### RTK Mandatory
+- **Every bash command** prefixed with `rtk` — including chained commands (`rtk git add . && rtk git commit`)
+- No bare `git`, `ls`, `grep`, `npm`, `npx`, `tsc`, `curl` — always `rtk`
+
+### File Reading Protocol (anti-bloat)
+- **Files >300 lines**: FORBIDDEN to read without a targeted `Grep` first
+- After grep → `Read` with `offset` + `limit` (±30 lines around target)
+- **Never** read 1000+ lines for a 10-line modification
+- Phase 0 mandatory files are the ONLY exception (PROMPT_UNIVERSAL_INSTRUCTIONS.md — read first 200 lines max)
+
+### The 3 Pillars (Token-Shield Core)
+
+| Pillar | Rule | When |
+|--------|------|------|
+| **Grep+Range** | `Grep` target → `Read` with `offset`/`limit` (±30 lines) | Every file >300 lines |
+| **Sub-Agents** | `Task(Explore)` for broad searches | Any search requiring >3 queries |
+| **Bash Batching** | Combine N info commands into 1 `rtk` bash call | When ≥3 independent pieces of info needed |
+
+### Context Economy Enforcement
+- **Grep before Read** — always locate the exact zone first
+- **Range reading** — always use `offset`/`limit` params after targeting
+- **Bash batching** — when needing multiple independent facts (file sizes, line counts, env vars), combine into one `rtk` bash call with `&&` instead of N separate tool calls
+- **5-line research summaries** — external docs summarized in ≤5 lines before applying
+- **Map access** — consult architecture docs to locate modules BEFORE blind directory exploration
+- **Subagents for exploration** — use Task tool (Explore type) for broad searches instead of sequential reads
+- **No duplicate reads** — never re-read a file already in context window
+
+### Verification
+- Run `rtk gain` after every significant block of actions to track savings
+- Target: >50% token reduction vs raw commands
+
+---
+
 ## Phase 0 — Mandatory Reading (BEFORE ANY CODE)
 
 Read these files before starting any modification:
-- `docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md` — anti-regression rules, past errors, checklists
+- `docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md` (first 200 lines) — anti-regression rules, past errors, checklists
+- `instructions.txt` — current mission axes and specific directives
 - Relevant architecture files (GLOW_UP_SYSTEM_ARCHITECTURE if present)
 
 **ABSOLUTE RULE**: Never start coding without reading first.
+**ABSOLUTE RULE**: Apply PROMPT_UNIVERSAL_INSTRUCTIONS.md from A to Z — every phase, every checklist, every rule. Not partially, not "the important parts" — ALL of it.
 
 ---
 

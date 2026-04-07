@@ -1,0 +1,22 @@
+🚀 MISSION : PHASE 7.4 — THE SOVEREIGN GHOST MASK (V15.8)
+Claude, on annule les cercles gris. L'expérience a montré que ça laissait des taches. Ta mission est d'implémenter le protocole 'Ghost Mask' par 'Pixel Smearing' pour utiliser Higgsfield à $0 sur TOUS les cas (Outpainting + Eraser).
+🛑 RÈGLE D'OR : INTÉGRITÉ CHROMATIQUE
+Ne jamais introduire de couleur artificielle (gris/noir) dans les zones à traiter. Utilise uniquement les pixels existants de la photo.
+📋 AXES D'EXÉCUTION (PLAN A SOUVERAIN) :
+1. [INFRA] PRÉPARATION DU CANEVAS "SMEARDED"
+Outpainting : Utilise ton Edge Stretch v15.9 (étirer les bords pour remplir les vides).
+Eraser (Nouveau) : Pour chaque removalPoint, utilise imagescript pour étirer les pixels adjacents vers le centre du point (Pixel Smearing). L'objet à supprimer doit disparaître sous un "barbouillage" aux couleurs du décor environnant.
+2. [LOGIC] PROMPT DE "RETEXTURATION"
+Utilise le modèle nano-banana-2-edit de Higgsfield.
+Prompt : "RECONSTRUCTION TASK: The image contains smeared and stretched areas on the perimeter and specifically at [coordonnées]. Your task is to clean these textures and reconstruct a sharp, seamless environment matching the background. Preserve the central subject's identity exactly. NEVER generate persons."
+3. [SAFETY] L'OVERLAY DE PROTECTION (L'ASSURANCE VIE)
+Une fois que Higgsfield a renvoyé l'image nettoyée :
+Action : Recolle SYSTÉMATIQUEMENT l'image originale au centre avec un Feathering de 40px.
+Bénéfice : Si Higgsfield a un peu trop "lissé" le visage, ton code restaure les détails originaux au pixel près.
+4. [RESILIENCE] DUAL-PATH FALLBACK
+Si Higgsfield échoue (Timeout/500) :
+Auto-Switch : Bascule sur flux-fill-dev (Replicate) avec ton ancien système de masque binaire.
+Log : [MasterCanvas] ⚠️ Higgsfield failed, reverting to paid Flux path.
+🧪 PROTOCOLE DE VALIDATION (BASH)
+Test : Simule l'effacement d'un objet. Vérifie que l'image envoyée à Higgsfield ne contient aucun pixel gris, mais uniquement un "smear" (étalement) des couleurs du fond.
+"Claude, utilise la méthode du Smearing. C'est plus propre, plus intelligent et ça garantit le coût $0 sans sacrifier la qualité. On vise la perfection invisible. Exécute.

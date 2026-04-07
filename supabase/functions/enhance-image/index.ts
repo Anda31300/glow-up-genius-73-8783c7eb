@@ -5,10 +5,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 // 📊 MONITORING: Sentry error tracking
-import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
+import { initSentry, captureException, captureMessage, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 import {
   callNanoBananaImageGeneration,
   callFlux2MaxGeneration,
+  callHiggsfieldGeneration,  // 🟢 v20: Higgsfield $0 routing for Banana models
   scoreImageWithGemini,
   scoreImageSmart,
   callGeminiVisionForAnalysis,
@@ -1968,44 +1969,66 @@ serve(async (req) => {
             const variantSeed = Math.floor(Math.random() * 2147483647);
 
             try {
-              // v9.10.2: Nano Banana (standard) / FLUX 2 MAX (premium)
+              // v20: Routing Matrix — Higgsfield ($0) for Banana, Replicate (Quality Lock) for FLUX
+              // v18.10: Technician negative prompts (Faithful mode only)
+              const technicianNegatives = (renderMode === 'faithful' && signatureBlend?.negativePrompts)
+                ? resolveNegativeConflicts(variantPrompt, signatureBlend.negativePrompts)
+                : [];
+              if (technicianNegatives.length > 0) {
+                const techId = (signatureBlend?.philosophy || '').split(':')[0].trim();
+                console.log(`[Variant ${i}] 🔒 Technician [${techId}] — ${technicianNegatives.length} negative prompts injected`);
+              }
+
               if (bananaModel === 'banana-pro') {
-                // FLUX 2 MAX - Premium model via Replicate
-                console.log(`[Variant ${i}] 🌲🌲 Calling FLUX 2 MAX...`);
-                const fluxResult = await callFlux2MaxGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
+                // ═══════════════════════════════════════════════════════════
+                // 🔵 FLUX 2 MAX — Premium model, STAYS on Replicate (Quality Lock)
+                // NOT routed to Higgsfield — FLUX is a separate model, not Nano Banana
+                // ═══════════════════════════════════════════════════════════
+                console.log(`[Variant ${i}] 🌲🌲 Routing to Replicate (Quality Lock) — FLUX 2 MAX`);
+                const fluxResult = await callFlux2MaxGeneration(variantPrompt, workingImage, {
                   mode: intensityMode,
-                  strength: finalStrength,  // 🎯 v9.10.2: Model-aware strength
+                  strength: finalStrength,
                   aspectRatio: targetAspectRatio,
-                  renderMode,  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
-                  detailLevel,  // 🎯 Phase 3: Resolution control (M7 FLUX 4K)
-                  seed: variantSeed  // 🌱 A2: Reproducible generation
+                  renderMode,
+                  detailLevel,
+                  seed: variantSeed
                 });
-                generatedImageUrl = fluxResult || '';  // Handle null case
+                generatedImageUrl = fluxResult || '';
               } else {
-                // Nano Banana - Standard model via Replicate
-                console.log(`[Variant ${i}] 🍌 Calling NANO BANANA...`);
-
-                // v18.10: Technician negative prompts — conflict-resolved against active derivative mood.
-                // Only injected in Faithful mode (where signatureBlend technicians are active).
-                // Creative mode: no technician, no negatives to inject.
-                const technicianNegatives = (renderMode === 'faithful' && signatureBlend?.negativePrompts)
-                  ? resolveNegativeConflicts(variantPrompt, signatureBlend.negativePrompts)
-                  : [];
-                if (technicianNegatives.length > 0) {
-                  const techId = (signatureBlend?.philosophy || '').split(':')[0].trim();
-                  console.log(`[Variant ${i}] 🔒 Technician [${techId}] — ${technicianNegatives.length} negative prompts injected`);
-                }
-
-                const nanoResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
+                // ═══════════════════════════════════════════════════════════
+                // 🟢 v20: Nano Banana Standard → Higgsfield ($0), fallback Replicate
+                // Only Nano Banana migrates to Higgsfield. FLUX stays on Replicate.
+                // ═══════════════════════════════════════════════════════════
+                console.log(`[Variant ${i}] 🟢 Routing to Higgsfield (nano-banana-2-edit)...`);
+                const higgsfieldResult = await callHiggsfieldGeneration(variantPrompt, workingImage, {
+                  model: 'nano-banana-2-edit',
                   mode: intensityMode,
-                  strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
-                  aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
-                  renderMode,  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
-                  detailLevel,  // 🎯 Phase 3: Resolution control (M8 Pro 4K)
-                  seed: variantSeed,  // 🌱 A2: Reproducible generation
-                  technicianNegativePrompts: technicianNegatives,  // v18.10: Filtered technician exclusions
+                  strength: finalStrength,
+                  aspectRatio: targetAspectRatio,
+                  renderMode,
+                  detailLevel,
+                  seed: variantSeed,
+                  technicianNegativePrompts: technicianNegatives,
                 });
-                generatedImageUrl = nanoResult || '';  // Handle null case
+
+                if (higgsfieldResult) {
+                  generatedImageUrl = higgsfieldResult;
+                  console.log(`[Variant ${i}] 🟢 Higgsfield generation SUCCESS`);
+                } else {
+                  // 🔄 Smart Fallback → Replicate Nano Banana (original path)
+                  console.warn(`[Variant ${i}] 🔄 Higgsfield failed — fallback to Replicate Nano Banana`);
+                  captureMessage(`Higgsfield fallback to Replicate for variant ${i}`, 'warning');
+                  const nanoResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
+                    mode: intensityMode,
+                    strength: finalStrength,
+                    aspectRatio: targetAspectRatio,
+                    renderMode,
+                    detailLevel,
+                    seed: variantSeed,
+                    technicianNegativePrompts: technicianNegatives,
+                  });
+                  generatedImageUrl = nanoResult || '';
+                }
               }
 
               if (!generatedImageUrl) {
