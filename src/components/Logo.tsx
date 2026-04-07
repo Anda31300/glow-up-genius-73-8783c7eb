@@ -1,13 +1,10 @@
 import { Camera } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 const Logo = () => {
-  const navigate = useNavigate();
-  
   return (
-    <button 
-      onClick={() => navigate("/")}
-      className="flex items-center gap-2 transition-smooth hover:scale-105"
+    <a
+      href="/"
+      className="flex items-center gap-2 transition-smooth hover:scale-105 no-underline"
       aria-label="GlowRate Home"
     >
       <div className="relative w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-coral">
@@ -17,7 +14,7 @@ const Logo = () => {
       <span className="text-xl font-bold text-foreground">
         Glow<span className="text-primary">Rate</span>
       </span>
-    </button>
+    </a>
   );
 };
 

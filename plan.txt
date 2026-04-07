@@ -1,36 +1,21 @@
-🚀 MISSION : RÉPARATION "TOP-DOWN" & DÉBOGAGE LISIBLE (V15.13)
-# 🚨 MISSION : OPÉRATION "LUMIÈRE TOTALE" (V15.13 - FIX ÉCRAN BLANC)
+# 🛠️ MISSION : FIX CASCADING CRASH & ROUTER CONTEXT (V15.14)
 
-Claude, les ErrorBoundaries locaux n'affichent rien, ce qui prouve que le crash est GLOBAL ou situé dans le `Layout`. L'erreur 'toFixed' sur 'undefined' est le suspect n°1.
+Claude, le diagnostic est parfait : le composant `Logo` fait crasher le `GlobalErrorBoundary` car il appelle `useNavigate()` en dehors d'un contexte `Router`.
 
-TA MISSION : Rendre l'erreur lisible et sécuriser le Shell de l'application.
+TA MISSION : Sécuriser les composants de base pour le mode "Secours".
 
-🛑 ÉTAPE 1 : DÉSACTIVER LA MINIFICATION (DIAGNOSTIC)
-- **Action :** Dans `vite.config.ts`, ajoute temporairement :
-  ```javascript
-  build: { minify: false, sourcemap: true }
-# 🚨 MISSION : OPÉRATION "LUMIÈRE TOTALE" (V15.13 - FIX ÉCRAN BLANC)
+🛑 ÉTAPE 1 : RENDRE LE 'Logo' INDESTRUCTIBLE
+- **Fichier :** `src/components/Logo.tsx` (ou là où il est défini).
+- **Le Fix :** Ne fais pas de `useNavigate` direct. 
+- **Action :** Enveloppe le clic du logo dans un `try-catch` ou vérifie si le contexte existe. 
+- **Alternative de Génie :** Utilise un simple tag `<a>` avec `href="/"` au lieu de `useNavigate()` pour le logo dans les vues d'erreur, pour ne pas dépendre du JavaScript de React Router.
 
-Claude, les ErrorBoundaries locaux n'affichent rien, ce qui prouve que le crash est GLOBAL ou situé dans le `Layout`. L'erreur 'toFixed' sur 'undefined' est le suspect n°1.
+🛑 ÉTAPE 2 : NETTOYAGE DU 'GlobalErrorBoundary'
+- **Fichier :** `src/components/GlobalErrorBoundary.tsx`.
+- **Action :** Dans l'affichage de secours (fallback), n'utilise QUE des composants HTML simples ou des composants qui n'utilisent aucun Hook complexe (pas de `useAuth`, pas de `useNavigate`, pas de `useCredits`).
+- **But :** Le filet de sécurité doit être le composant le plus "bête" et solide de l'appli.
 
-TA MISSION : Rendre l'erreur lisible et sécuriser le Shell de l'application.
+🛑 ÉTAPE 3 : RÉTABLIR LA CONFIG DE PRODUCTION
+- Une fois ces deux points fixés, remets le `vite.config.ts` dans son état normal (réactive la minification `minify: true`).
 
-🛑 ÉTAPE 1 : DÉSACTIVER LA MINIFICATION (DIAGNOSTIC)
-- **Action :** Dans `vite.config.ts`, ajoute temporairement :
-  ```javascript
-  build: { minify: false, sourcemap: true }
-But : On ne veut plus voir d'erreurs comme 'at We' ou 'at RR'. On veut voir 'at CreditsCounter' ou 'at useAuth'.
-
-🛑 ÉTAPE 2 : SÉCURISATION DU COMPOSANT 'CreditsCounter'
-Fichier : src/components/CreditsCounter.tsx (ou le composant dans le Header).
-Le Fix : Partout où tu vois .toFixed(), ajoute une protection :
-const displayValue = (credits ?? 0).toFixed(0);
-Vérification : Assure-toi que si credits est null ou undefined, le composant affiche "..." ou "0" au lieu de crasher.
-🛑 ÉTAPE 3 : AUDIT DU 'Layout.tsx' & 'App.tsx'
-L'erreur est au-dessus des sections.
-Action : Vérifie le composant Header et MobileNav.
-Action : Enveloppe le Outlet (le contenu des pages) dans App.tsx avec un GlobalErrorBoundary encore plus robuste.
-🛑 ÉTAPE 4 : NETTOYAGE DES RÉGRESSIONS i18n
-Vérifie que le LanguageProvider dans main.tsx ne crash pas si une clé de traduction est manquante. Ajoute un fallback String() sur les retours de t().
-LIVRABLE : Un build non-minifié qui soit affiche l'application, soit affiche une erreur EXPLICITE (nom du composant et ligne).
-code
+LIVRABLE : Une application ui ne crash plus au démarrage et un logo qui fonctionne même en cas d'erreur critique.
