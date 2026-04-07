@@ -4724,11 +4724,19 @@ export async function callGeminiImageGeneration(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 🟣 HIGGSFIELD PLATFORM BEARER — $0 Generation via Clerk JWT on official API
-// v16.6: Uses platform.higgsfield.ai (official API, NO DataDome/Cloudflare)
-// with Bearer JWT from Clerk session (identifies Unlimited plan user).
-// Fallback between WebBridge (fnf., blocked by bots) and Gemini (paid).
+// 🟣 HIGGSFIELD PLATFORM — $0 Generation via auto-discovery on official API
+// v16.6b: Smart discovery — tries Key auth (official) + multiple model names
+// + multiple endpoints. Caches the winning combination for subsequent calls.
+// platform.higgsfield.ai has NO DataDome/Cloudflare → works from Supabase.
 // ═══════════════════════════════════════════════════════════════════════════
+
+/** Cache for the winning platform API configuration (survives across calls within same invocation) */
+let _platformWinningConfig: {
+  authHeader: string;
+  submitUrl: string;
+  payloadBuilder: 'webui' | 'platform';
+  pollPattern: 'jobs' | 'requests';
+} | null = null;
 
 export async function callHiggsfieldPlatformBearer(
   prompt: string,
@@ -4745,29 +4753,23 @@ export async function callHiggsfieldPlatformBearer(
     technicianNegativePrompts?: string[];
   }
 ): Promise<string | null> {
-  // Step 1: Get fresh Clerk JWT (same as WebBridge, identifies Unlimited user)
+  // ── Collect available auth credentials ──
+  const apiKey = Deno.env.get('HIGGSFIELD_API_KEY');
   const jwt = await getFreshClerkToken();
-  if (!jwt) {
-    console.error('[PlatformBearer] Cannot proceed without JWT');
+
+  if (!apiKey && !jwt) {
+    console.error('[Platform] No auth available (need HIGGSFIELD_API_KEY or Clerk session)');
     return null;
   }
 
-  // Minimal headers — no DataDome, no fake browser fingerprint needed
-  const headers: Record<string, string> = {
-    'Authorization': `Bearer ${jwt}`,
-    'Content-Type': 'application/json',
-    'Origin': 'https://higgsfield.ai',
-    'Referer': 'https://higgsfield.ai/',
-  };
+  // ── Model name variants (web UI vs platform API may differ) ──
+  const isPro = options?.model === 'nano-banana-pro';
+  const modelVariants = isPro
+    ? ['nano_banana_2', 'nano-banana-pro-edit', 'nano-banana-pro']
+    : ['nano_banana_flash', 'nano-banana-2-edit', 'nano-banana'];
+  const primaryModel = modelVariants[0];
 
-  // Model mapping (same as WebBridge — web UI model IDs)
-  const modelMap: Record<string, string> = {
-    'nano-banana': 'nano_banana_flash',
-    'nano-banana-pro': 'nano_banana_2',
-  };
-  const targetModel = modelMap[options?.model || 'nano-banana'] || 'nano_banana_flash';
-
-  // Aspect ratio → dimensions
+  // ── Aspect ratio → dimensions ──
   const ar = options?.aspectRatio || '1:1';
   const dimensionMap: Record<string, { w: number; h: number }> = {
     '1:1': { w: 1024, h: 1024 },
@@ -4780,10 +4782,11 @@ export async function callHiggsfieldPlatformBearer(
   };
   const dims = dimensionMap[ar] || { w: 1024, h: 1024 };
 
-  // Build payload (WebBridge format — matches web UI exactly)
-  const payload: Record<string, unknown> = {
+  // ── Build payloads for both API styles ──
+  // Web UI style (used by fnf.higgsfield.ai)
+  const webuiPayload: Record<string, unknown> = {
     params: {
-      prompt: prompt,
+      prompt,
       aspect_ratio: ar,
       batch_size: 1,
       height: dims.h,
@@ -4794,10 +4797,17 @@ export async function callHiggsfieldPlatformBearer(
     use_unlim: true,
   };
 
-  // Image upload for img2img via platform file service
+  // Platform API style (used by platform.higgsfield.ai/v1/)
+  const platformParams: Record<string, unknown> = {
+    prompt,
+    aspect_ratio: ar,
+  };
+
+  // ── Image upload (try both platform styles) ──
   if (imageBase64) {
+    const authForUpload = apiKey ? `Key ${apiKey.replace(/[\r\n\s]+/g, '').trim()}` : `Bearer ${jwt}`;
     try {
-      console.log(`[PlatformBearer] 📤 Uploading source image...`);
+      console.log(`[Platform] 📤 Uploading source image...`);
       const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
       const binaryStr = atob(cleanBase64);
       const bytes = new Uint8Array(binaryStr.length);
@@ -4805,181 +4815,277 @@ export async function callHiggsfieldPlatformBearer(
         bytes[bi] = binaryStr.charCodeAt(bi);
       }
 
-      // Try platform file upload (same as legacy but with Bearer JWT)
-      const uploadUrlResponse = await fetch('https://platform.higgsfield.ai/files/generate-upload-url', {
+      const uploadResp = await fetch('https://platform.higgsfield.ai/files/generate-upload-url', {
         method: 'POST',
-        headers,
+        headers: { 'Authorization': authForUpload, 'Content-Type': 'application/json' },
         body: JSON.stringify({ content_type: 'image/png' }),
         signal: createTimeoutSignal(30000),
       });
 
-      if (uploadUrlResponse.ok) {
-        const uploadData = await uploadUrlResponse.json();
+      if (uploadResp.ok) {
+        const uploadData = await uploadResp.json();
         const publicUrl = uploadData.public_url;
         const presignedUrl = uploadData.upload_url;
-
         if (presignedUrl) {
-          const putResponse = await fetch(presignedUrl, {
+          const putResp = await fetch(presignedUrl, {
             method: 'PUT',
             headers: { 'Content-Type': 'image/png' },
             body: bytes,
             signal: createTimeoutSignal(60000),
           });
-
-          if (putResponse.ok && publicUrl) {
-            // Platform format: input_images in params
-            (payload.params as Record<string, unknown>).input_images = [
-              { type: 'image_url', image_url: publicUrl }
-            ];
-            console.log(`[PlatformBearer] ✅ Image uploaded: ${(publicUrl as string).substring(0, 80)}...`);
+          if (putResp.ok && publicUrl) {
+            // Inject into both payload styles
+            platformParams.input_images = [{ type: 'image_url', image_url: publicUrl }];
+            (webuiPayload.params as Record<string, unknown>).input_images = [{ type: 'image_url', image_url: publicUrl }];
+            console.log(`[Platform] ✅ Image uploaded: ${(publicUrl as string).substring(0, 80)}...`);
           } else {
-            console.warn(`[PlatformBearer] S3 PUT failed: ${putResponse.status} — continuing text-only`);
+            console.warn(`[Platform] S3 PUT failed: ${putResp.status} — text-only`);
           }
         }
       } else {
-        // Try WebBridge-style upload on platform domain as fallback
-        console.warn(`[PlatformBearer] Platform file upload failed: ${uploadUrlResponse.status} — trying without image`);
+        console.warn(`[Platform] File upload ${uploadResp.status} — text-only`);
       }
     } catch (uploadErr) {
-      console.warn('[PlatformBearer] Image upload error (continuing text-only):', uploadErr);
+      console.warn('[Platform] Image upload error (text-only):', uploadErr);
     }
   }
 
-  try {
-    // Try endpoint 1: /jobs/v2/{model} (same path as fnf, on platform domain)
-    console.log(`[PlatformBearer] 🟣 Submitting to platform.higgsfield.ai/jobs/v2/${targetModel}`);
-    console.log(`[PlatformBearer]    Prompt: ${prompt.substring(0, 80)}... | AR: ${ar} | Dims: ${dims.w}x${dims.h}`);
+  // ── Auth methods to try (ordered by likelihood) ──
+  const authMethods: { name: string; header: string }[] = [];
+  if (apiKey) {
+    const sanitizedKey = apiKey.replace(/[\r\n\s]+/g, '').trim();
+    authMethods.push({ name: 'Key', header: `Key ${sanitizedKey}` });
+  }
+  if (jwt) {
+    authMethods.push({ name: 'Bearer', header: `Bearer ${jwt}` });
+  }
 
-    let submitResponse = await fetch(`https://platform.higgsfield.ai/jobs/v2/${targetModel}`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-      signal: createTimeoutSignal(API_TIMEOUT_MS),
-    });
+  // ── Attempt definitions: auth × endpoint × model × payload style ──
+  interface Attempt {
+    name: string;
+    authHeader: string;
+    url: string;
+    body: string;
+    payloadStyle: 'webui' | 'platform';
+  }
 
-    // If /jobs/v2/ returns 404, try /v1/text2image/ endpoint
-    if (submitResponse.status === 404) {
-      console.log(`[PlatformBearer] /jobs/v2/ returned 404 — trying /v1/text2image/${targetModel}...`);
-      submitResponse = await fetch(`https://platform.higgsfield.ai/v1/text2image/${targetModel}`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ params: payload.params }),
-        signal: createTimeoutSignal(API_TIMEOUT_MS),
-      });
-    }
-
-    console.log(`[PlatformBearer] Submit response: ${submitResponse.status}`);
-
-    if (submitResponse.status === 401 || submitResponse.status === 403) {
-      const errText = await submitResponse.text();
-      console.error(`[PlatformBearer] Auth error ${submitResponse.status}: ${errText.substring(0, 200)}`);
-      captureMessage(`PlatformBearer auth error ${submitResponse.status}`, 'error');
-      return null;
-    }
-
-    if (!submitResponse.ok) {
-      const errText = await submitResponse.text();
-      console.error(`[PlatformBearer] Submit failed ${submitResponse.status}: ${errText.substring(0, 300)}`);
-      return null;
-    }
-
-    const submitData = await submitResponse.json();
-    console.log(`[PlatformBearer] Submit response keys: ${Object.keys(submitData).join(', ')}`);
-
-    // Try WebBridge-style response (job_sets.jobs.id)
-    const jobId = submitData.job_sets?.[0]?.jobs?.[0]?.id
-      || submitData.request_id
-      || submitData.id;
-
-    if (!jobId) {
-      // Check for immediate result
-      const immediateUrl = submitData.images?.[0]?.url
-        || (Array.isArray(submitData.output) ? submitData.output[0] : submitData.output);
-      if (immediateUrl && typeof immediateUrl === 'string') {
-        console.log(`[PlatformBearer] 🟣 Immediate result: ${immediateUrl.substring(0, 80)}...`);
-        return immediateUrl;
-      }
-      console.error('[PlatformBearer] No job ID in response:', JSON.stringify(submitData).substring(0, 300));
-      return null;
-    }
-
-    console.log(`[PlatformBearer] ✅ Job submitted: ${jobId} — polling...`);
-
-    // Poll for result — try both endpoint patterns
-    const MAX_POLL = 90;
-    const POLL_INTERVAL_MS = 2000;
-
-    for (let poll = 0; poll < MAX_POLL; poll++) {
-      await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
-
-      // Refresh JWT if needed
-      const pollJwt = await getFreshClerkToken();
-      if (!pollJwt) {
-        console.error('[PlatformBearer] JWT refresh failed during polling');
-        return null;
-      }
-      const pollHeaders: Record<string, string> = {
-        'Authorization': `Bearer ${pollJwt}`,
-        'Origin': 'https://higgsfield.ai',
+  const buildAttempts = (): Attempt[] => {
+    // If we have a cached winning config, try it first
+    if (_platformWinningConfig) {
+      const cached: Attempt = {
+        name: `CACHED(${_platformWinningConfig.payloadBuilder})`,
+        authHeader: _platformWinningConfig.authHeader,
+        url: _platformWinningConfig.submitUrl.replace('{model}', primaryModel),
+        body: _platformWinningConfig.payloadBuilder === 'webui'
+          ? JSON.stringify(webuiPayload)
+          : JSON.stringify({ params: platformParams }),
+        payloadStyle: _platformWinningConfig.payloadBuilder,
       };
+      return [cached]; // Only try cached config
+    }
 
-      // Try fnf-style poll first, then platform-style
-      let pollResponse = await fetch(`https://platform.higgsfield.ai/jobs/${jobId}`, {
-        method: 'GET',
-        headers: pollHeaders,
-        signal: createTimeoutSignal(30000),
-      });
-
-      if (pollResponse.status === 404) {
-        // Try platform-style status URL
-        pollResponse = await fetch(`https://platform.higgsfield.ai/requests/${jobId}/status`, {
-          method: 'GET',
-          headers: pollHeaders,
-          signal: createTimeoutSignal(30000),
+    const attempts: Attempt[] = [];
+    for (const auth of authMethods) {
+      for (const model of modelVariants) {
+        // 1. /v1/text2image/{model} — platform API style
+        attempts.push({
+          name: `${auth.name}+/v1/text2image/${model}`,
+          authHeader: auth.header,
+          url: `https://platform.higgsfield.ai/v1/text2image/${model}`,
+          body: JSON.stringify({ params: platformParams }),
+          payloadStyle: 'platform',
+        });
+        // 2. /jobs/v2/{model} — web UI style (fnf path on platform domain)
+        attempts.push({
+          name: `${auth.name}+/jobs/v2/${model}`,
+          authHeader: auth.header,
+          url: `https://platform.higgsfield.ai/jobs/v2/${model}`,
+          body: JSON.stringify(webuiPayload),
+          payloadStyle: 'webui',
         });
       }
+      // 3. /v1/submit — generic submit with model in body
+      attempts.push({
+        name: `${auth.name}+/v1/submit`,
+        authHeader: auth.header,
+        url: 'https://platform.higgsfield.ai/v1/submit',
+        body: JSON.stringify({ model: primaryModel, params: platformParams }),
+        payloadStyle: 'platform',
+      });
+    }
+    return attempts;
+  };
 
-      if (!pollResponse.ok) {
-        console.warn(`[PlatformBearer] Poll error ${pollResponse.status} for job ${jobId}`);
+  const attempts = buildAttempts();
+  console.log(`[Platform] 🟣 Starting discovery: ${attempts.length} attempt(s) | Model: ${primaryModel} | AR: ${ar}`);
+  console.log(`[Platform]    Prompt: ${prompt.substring(0, 80)}...`);
+
+  // ── Discovery loop: try each attempt until one returns 2xx ──
+  for (const attempt of attempts) {
+    try {
+      console.log(`[Platform] → Trying ${attempt.name}...`);
+      const submitResponse = await fetch(attempt.url, {
+        method: 'POST',
+        headers: {
+          'Authorization': attempt.authHeader,
+          'Content-Type': 'application/json',
+        },
+        body: attempt.body,
+        signal: createTimeoutSignal(API_TIMEOUT_MS),
+      });
+
+      const status = submitResponse.status;
+      console.log(`[Platform]   ← ${attempt.name}: ${status}`);
+
+      // Skip non-successful responses
+      if (status === 404 || status === 405) continue;  // Wrong endpoint/model
+      if (status === 401 || status === 403) continue;   // Wrong auth method
+      if (status === 422) {
+        // Payload validation error — log details, might help find correct format
+        const errText = await submitResponse.text();
+        console.warn(`[Platform]   422 payload error: ${errText.substring(0, 200)}`);
+        continue;
+      }
+      if (!submitResponse.ok) {
+        const errText = await submitResponse.text();
+        console.warn(`[Platform]   ${status}: ${errText.substring(0, 150)}`);
         continue;
       }
 
-      const pollData = await pollResponse.json();
-      const status = pollData.status;
+      // ═══ SUCCESS — we found a working combination! ═══
+      const submitData = await submitResponse.json();
+      console.log(`[Platform] ✅ ${attempt.name} ACCEPTED! Response keys: ${Object.keys(submitData).join(', ')}`);
 
-      if (status === 'completed' || status === 'succeeded') {
-        // Try multiple result formats
-        const imageUrl = pollData.results?.raw?.url
-          || pollData.images?.[0]?.url
-          || (Array.isArray(pollData.output) ? pollData.output[0] : pollData.output)
-          || pollData.result;
-        if (imageUrl && typeof imageUrl === 'string') {
-          console.log(`[PlatformBearer] 🟣 Generation SUCCESS (poll #${poll + 1}): ${imageUrl.substring(0, 80)}...`);
-          return imageUrl;
+      // Cache the winning config (replace {model} back to template for reuse)
+      const urlTemplate = attempt.url.replace(primaryModel, '{model}');
+      _platformWinningConfig = {
+        authHeader: attempt.authHeader,
+        submitUrl: urlTemplate,
+        payloadBuilder: attempt.payloadStyle,
+        pollPattern: attempt.url.includes('/jobs/') ? 'jobs' : 'requests',
+      };
+      console.log(`[Platform] 💾 Cached winning config: ${attempt.name}`);
+
+      // ── Extract job ID (multiple response formats) ──
+      const jobId = submitData.job_sets?.[0]?.jobs?.[0]?.id
+        || submitData.request_id
+        || submitData.id;
+
+      if (!jobId) {
+        // Check for immediate result
+        const immediateUrl = submitData.images?.[0]?.url
+          || (Array.isArray(submitData.output) ? submitData.output[0] : submitData.output);
+        if (immediateUrl && typeof immediateUrl === 'string') {
+          console.log(`[Platform] 🟣 Immediate result: ${immediateUrl.substring(0, 80)}...`);
+          return immediateUrl;
         }
-        console.error('[PlatformBearer] Completed but no image URL:', JSON.stringify(pollData).substring(0, 300));
+        console.error('[Platform] No job ID in response:', JSON.stringify(submitData).substring(0, 300));
         return null;
       }
 
-      if (status === 'failed' || status === 'error' || status === 'nsfw' || status === 'canceled') {
-        console.error(`[PlatformBearer] Job ${jobId} ended with status: ${status}`);
-        captureMessage(`PlatformBearer job ${status}`, 'warning');
-        return null;
+      console.log(`[Platform] ✅ Job ${jobId} — polling...`);
+
+      // ── Poll for result ──
+      const MAX_POLL = 90;
+      const POLL_INTERVAL_MS = 2000;
+      const pollPattern = _platformWinningConfig.pollPattern;
+
+      for (let poll = 0; poll < MAX_POLL; poll++) {
+        await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+
+        // Build poll auth (refresh JWT if Bearer, reuse Key)
+        let pollAuth = attempt.authHeader;
+        if (attempt.authHeader.startsWith('Bearer')) {
+          const freshJwt = await getFreshClerkToken();
+          if (!freshJwt) { console.error('[Platform] JWT refresh failed during poll'); return null; }
+          pollAuth = `Bearer ${freshJwt}`;
+        }
+
+        // Try appropriate poll endpoint
+        const pollUrl = pollPattern === 'jobs'
+          ? `https://platform.higgsfield.ai/jobs/${jobId}`
+          : `https://platform.higgsfield.ai/requests/${jobId}/status`;
+
+        const pollResponse = await fetch(pollUrl, {
+          method: 'GET',
+          headers: { 'Authorization': pollAuth },
+          signal: createTimeoutSignal(30000),
+        });
+
+        if (!pollResponse.ok) {
+          // If primary poll fails with 404, try the other pattern
+          if (pollResponse.status === 404) {
+            const altUrl = pollPattern === 'jobs'
+              ? `https://platform.higgsfield.ai/requests/${jobId}/status`
+              : `https://platform.higgsfield.ai/jobs/${jobId}`;
+            const altResp = await fetch(altUrl, {
+              method: 'GET',
+              headers: { 'Authorization': pollAuth },
+              signal: createTimeoutSignal(30000),
+            });
+            if (altResp.ok) {
+              // Switch poll pattern for next iteration
+              _platformWinningConfig.pollPattern = pollPattern === 'jobs' ? 'requests' : 'jobs';
+              const altData = await altResp.json();
+              const altStatus = altData.status;
+              if (altStatus === 'completed' || altStatus === 'succeeded') {
+                const imgUrl = altData.results?.raw?.url || altData.images?.[0]?.url
+                  || (Array.isArray(altData.output) ? altData.output[0] : altData.output) || altData.result;
+                if (imgUrl && typeof imgUrl === 'string') {
+                  console.log(`[Platform] 🟣 Generation SUCCESS (poll #${poll + 1}): ${imgUrl.substring(0, 80)}...`);
+                  return imgUrl;
+                }
+              }
+              if (altStatus === 'failed' || altStatus === 'error' || altStatus === 'nsfw' || altStatus === 'canceled') {
+                console.error(`[Platform] Job ${jobId} → ${altStatus}`);
+                return null;
+              }
+              continue;
+            }
+          }
+          console.warn(`[Platform] Poll ${pollResponse.status} for job ${jobId}`);
+          continue;
+        }
+
+        const pollData = await pollResponse.json();
+        const pollStatus = pollData.status;
+
+        if (pollStatus === 'completed' || pollStatus === 'succeeded') {
+          const imageUrl = pollData.results?.raw?.url || pollData.images?.[0]?.url
+            || (Array.isArray(pollData.output) ? pollData.output[0] : pollData.output) || pollData.result;
+          if (imageUrl && typeof imageUrl === 'string') {
+            console.log(`[Platform] 🟣 Generation SUCCESS (poll #${poll + 1}): ${imageUrl.substring(0, 80)}...`);
+            return imageUrl;
+          }
+          console.error('[Platform] Completed but no URL:', JSON.stringify(pollData).substring(0, 300));
+          return null;
+        }
+
+        if (pollStatus === 'failed' || pollStatus === 'error' || pollStatus === 'nsfw' || pollStatus === 'canceled') {
+          console.error(`[Platform] Job ${jobId} → ${pollStatus}`);
+          captureMessage(`Platform job ${pollStatus}`, 'warning');
+          return null;
+        }
+
+        if (poll % 15 === 0 && poll > 0) {
+          console.log(`[Platform] Still processing... (poll #${poll + 1})`);
+        }
       }
 
-      if (poll % 15 === 0 && poll > 0) {
-        console.log(`[PlatformBearer] Still processing... (poll #${poll + 1})`);
-      }
+      console.error(`[Platform] Job ${jobId} TIMEOUT after ${MAX_POLL * POLL_INTERVAL_MS / 1000}s`);
+      return null;
+
+    } catch (err) {
+      console.warn(`[Platform] ${attempt.name} error:`, err instanceof Error ? err.message : String(err));
+      continue; // Try next attempt
     }
-
-    console.error(`[PlatformBearer] Job ${jobId} TIMEOUT after ${MAX_POLL * POLL_INTERVAL_MS / 1000}s`);
-    return null;
-
-  } catch (err) {
-    console.error('[PlatformBearer] Error:', err);
-    captureException(err instanceof Error ? err : new Error(String(err)));
-    return null;
   }
+
+  // All attempts exhausted
+  console.error(`[Platform] 🛑 All ${attempts.length} discovery attempts failed`);
+  // Invalidate cache in case it was stale
+  _platformWinningConfig = null;
+  return null;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
