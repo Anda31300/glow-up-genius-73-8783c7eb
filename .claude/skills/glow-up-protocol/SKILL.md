@@ -52,6 +52,17 @@ Always — on every session and every task on this project. No explicit invocati
 - **Subagents for exploration** — use Task tool (Explore type) for broad searches instead of sequential reads
 - **No duplicate reads** — never re-read a file already in context window
 
+### God-Module Registry (NEVER read in full — Grep+Range ONLY)
+
+| File | Lines | Max Read Window |
+|------|-------|-----------------|
+| `_shared/aiClient.ts` | 4481 | ±30 lines around grep match |
+| `enhance-image/index.ts` | 2957 | ±30 lines around grep match |
+| `_shared/goldenMasterPrompt.ts` | 1780 | ±30 lines around grep match |
+| `_shared/universalMatrix.ts` | 752 | ±30 lines around grep match |
+
+**Root cause of 122k token blowout**: 3 Explore agents each read aiClient.ts (4481 lines) + enhance-image/index.ts (2957 lines) in full = ~90k tokens wasted. NEVER AGAIN.
+
 ### Verification
 - Run `rtk gain` after every significant block of actions to track savings
 - Target: >50% token reduction vs raw commands

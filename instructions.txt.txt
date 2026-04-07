@@ -1,15 +1,22 @@
-🚀 MISSION : PROTOCOLE "TOKEN-SHIELD" — OPTIMISATION DU TOOL-USE (V15.6)
-Claude, ALERTE FINANCIÈRE : Ta consommation de tokens explose lors de l'utilisation des outils (ex: 28 tools = 75k tokens). Chaque "tool call" renvoie l'historique complet, créant une boucle de coût exponentielle. Ta mission est de diviser cette consommation par 3 immédiatement.
-🛑 MANDAT "30 TO 3"
-Avant d'agir, simule mentalement 30 stratégies d'économie de contexte basées sur ton fonctionnement d'agent. Ne présente que les 3 plus ingénieuses.
-Pistes de réflexion obligatoires :
-L'Architecture "Explorateur/Exécuteur" : Utiliser des sub-agents Explore pour les recherches afin de ne pas polluer le contexte de la conversation principale avec des milliers de lignes de code lues.
-La Lecture "Ciblée" (Range Reading) : Ne jamais faire de read_file sur un fichier > 300 lignes. Utiliser rtk grep pour identifier les lignes, puis lire uniquement le bloc concerné (ex: lignes 450 à 480).
-Le Batching Bash : Créer une commande Bash unique qui extrait toutes les infos nécessaires d'un coup au lieu de multiplier les appels d'outils.
-📋 ACTIONS DE CONSOLIDATION (À EXÉCUTER APRÈS TON PLAN) :
-[ANCHOR] CLAUDE.md : Ajoute une règle prioritaire dans la section Glow Up Genius Rules : "Always use the Token-Shield protocol: Grep before read, use sub-agents for exploration, and use Line Range for large files."
-[ANCHOR] glow-up-protocol/SKILL.md : Détaille techniquement le protocole pour qu'il devienne une compétence réflexe.
-[MONITORING] RTK GAIN : Utilise rtk gain après chaque tâche. Ton objectif est d'afficher un score d'efficacité > 50% sur l'ensemble de la session.
-🛑 RÈGLE DE FER : @PROMPT_UNIVERSAL_INSTRUCTIONS
-Applique le protocole. Ne déconstruis rien. Sois l'ingénieur le plus économe du marché.
-"Claude, un génie ne gaspille pas ses ressources. Propose tes 3 plans et montre-moi comment tu vas stopper l'hémorragie de tokens. Exécute.
+🚀 MISSION : SOUVERAINETÉ HIGGSFIELD & SÉCURITÉ FLUX (V15.8)
+Claude, ALERTE CRITIQUE : La migration Higgsfield a échoué (401 Auth Error) et a provoqué des crashs de variables. Ta mission est de faire de Higgsfield le moteur EXCLUSIF et SOUVERAIN pour Nano Banana (Standard & Pro) et le Master Canvas. On supprime tout fallback vers Replicate pour ces modèles.
+🛑 RÈGLE D'OR : ZÉRO FALLBACK REPLICATE (BANANA)
+Si Higgsfield échoue pour un modèle Banana, tu ne dois PAS appeler Replicate. Tu dois renvoyer une erreur explicite [Higgsfield API Error]. Replicate est réservé UNIQUEMENT à FLUX et ESRGAN.
+📋 ACTIONS DE RÉPARATION & VERROUILLAGE :
+1. [FIX] AUTHENTIFICATION CHIRURGICALE (aiClient.ts)
+Le Bug : Higgsfield renvoie 401: Invalid credentials.
+L'Action : Dans callHiggsfieldGeneration, assure-toi d'extraire l'ID et le SECRET depuis le secret HIGGSFIELD_API_KEY (format ID:SECRET).
+Header Strict : Le header doit être exactement : Authorization: Key ${KEY_ID}:${KEY_SECRET}.
+Validation : Supprime tout espace invisible ou caractère \n qui pourrait polluer la chaîne.
+2. [FIX] TDZ & INITIALISATION (currentStage)
+Le Bug : ReferenceError: Cannot access 'currentStage' before initialization.
+L'Action : Dans enhance-image/index.ts, déplace la déclaration let currentStage = 'initializing'; au sommet absolu du handler SSE, avant tout appel à heartbeat ou sendEvent.
+3. [LOGIC] SUPPRESSION DES FALLBACKS BANANA
+Action : Dans enhance-image/index.ts, supprime le bloc SHADOW RETRY on Nano Banana.
+Consigne : Si model === 'banana' ou 'banana-pro', le code ne doit avoir qu'un seul chemin : Higgsfield. Si Higgsfield répond mal, le variant doit être marqué en error.
+4. [MASTER CANVAS] ROUTAGE HIGGSFIELD
+Action : Assure-toi que le Master Canvas (lorsqu'il utilise Nano Banana) passe lui aussi par Higgsfield et non Replicate.
+Note : Utilise la technique du "Ghost Mask" (v15.7) pour compenser l'absence de paramètre mask natif chez Higgsfield.
+5. [TEST] BASH VALIDATION (INDISPENSABLE)
+Exécute un test curl simulé vers Higgsfield. Le test est validé si tu obtiens un code autre que 401.
+Ne déploie PAS si la connectivité Higgsfield n'est pas prouvée dans tes logs

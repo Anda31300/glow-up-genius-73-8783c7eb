@@ -1,21 +1,25 @@
-# 🛠️ MISSION : FIX CASCADING CRASH & ROUTER CONTEXT (V15.14)
+🚀 MISSION : SOUVERAINETÉ HIGGSFIELD — SIMPLE & $0 (V15.8)
+Claude, ta mission est simple : Tout ce qui s'appelle 'Banana' (Standard et PRO) doit désormais passer par Higgsfield AI. Le reste (FLUX) ne bouge pas.
+🛑 DISCIPLINE "TOKEN-SHIELD" (POUR ÉCONOMISER)
+Ne lis pas tout le fichier aiClient.ts.
+Utilise rtk grep pour trouver les fonctions Higgsfield.
+Utilise read_file uniquement sur les lignes à modifier.
+Fais un rtk gain à la fin.
+📋 LA MATRICE DE ROUTAGE SIMPLE
+Modèle utilisé	Destination
+Nano Banana (Standard)	🟢 Higgsfield (nano-banana-2-edit)
+Nano Banana PRO (Master Canvas)	🟢 Higgsfield (nano-banana-pro-edit)
+FLUX	🔵 Replicate (Inchangé)
+📋 ACTIONS CHIRURGICALES :
+1. [FIX] LE PROBLÈME DE CLÉ (FIX 401)
+Le Bug : Higgsfield rejette la connexion car on envoie Bearer.
+L'Action : Dans callHiggsfieldGeneration, remplace Bearer par Key.
+Le format : Authorization: Key ID:SECRET (sans espace inutile).
+2. [LOGIC] ROUTAGE BANANA
+Action : Dans enhance-image/index.ts, assure-toi que si le modèle est banana ou banana-pro, on appelle Higgsfield.
+Souveraineté : Supprime toute tentative de secours vers Replicate pour Banana. Si Higgsfield a un problème, on veut une erreur [Higgsfield API Error], pas une facture Replicate.
+3. [TEST] BASH VALIDATION
+Utilise curl pour tester ta nouvelle fonction Higgsfield avec la clé ID:SECRET.
+Le test est réussi si y'a plus l'erreur 401.
 
-Claude, le diagnostic est parfait : le composant `Logo` fait crasher le `GlobalErrorBoundary` car il appelle `useNavigate()` en dehors d'un contexte `Router`.
-
-TA MISSION : Sécuriser les composants de base pour le mode "Secours".
-
-🛑 ÉTAPE 1 : RENDRE LE 'Logo' INDESTRUCTIBLE
-- **Fichier :** `src/components/Logo.tsx` (ou là où il est défini).
-- **Le Fix :** Ne fais pas de `useNavigate` direct. 
-- **Action :** Enveloppe le clic du logo dans un `try-catch` ou vérifie si le contexte existe. 
-- **Alternative de Génie :** Utilise un simple tag `<a>` avec `href="/"` au lieu de `useNavigate()` pour le logo dans les vues d'erreur, pour ne pas dépendre du JavaScript de React Router.
-
-🛑 ÉTAPE 2 : NETTOYAGE DU 'GlobalErrorBoundary'
-- **Fichier :** `src/components/GlobalErrorBoundary.tsx`.
-- **Action :** Dans l'affichage de secours (fallback), n'utilise QUE des composants HTML simples ou des composants qui n'utilisent aucun Hook complexe (pas de `useAuth`, pas de `useNavigate`, pas de `useCredits`).
-- **But :** Le filet de sécurité doit être le composant le plus "bête" et solide de l'appli.
-
-🛑 ÉTAPE 3 : RÉTABLIR LA CONFIG DE PRODUCTION
-- Une fois ces deux points fixés, remets le `vite.config.ts` dans son état normal (réactive la minification `minify: true`).
-
-LIVRABLE : Une application ui ne crash plus au démarrage et un logo qui fonctionne même en cas d'erreur critique.
+"Claude, branche Higgsfield, répare le 401 et protège mon quota. Exécute la V15.8

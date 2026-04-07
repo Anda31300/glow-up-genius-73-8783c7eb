@@ -1996,7 +1996,7 @@ serve(async (req) => {
                 generatedImageUrl = fluxResult || '';
               } else {
                 // ═══════════════════════════════════════════════════════════
-                // 🟢 v20: Nano Banana Standard → Higgsfield ($0), fallback Replicate
+                // 🟢 v20: Nano Banana Standard → Higgsfield ($0), ZERO fallback (sovereignty)
                 // Only Nano Banana migrates to Higgsfield. FLUX stays on Replicate.
                 // ═══════════════════════════════════════════════════════════
                 console.log(`[Variant ${i}] 🟢 Routing to Higgsfield (nano-banana-2-edit)...`);
@@ -2015,19 +2015,10 @@ serve(async (req) => {
                   generatedImageUrl = higgsfieldResult;
                   console.log(`[Variant ${i}] 🟢 Higgsfield generation SUCCESS`);
                 } else {
-                  // 🔄 Smart Fallback → Replicate Nano Banana (original path)
-                  console.warn(`[Variant ${i}] 🔄 Higgsfield failed — fallback to Replicate Nano Banana`);
-                  captureMessage(`Higgsfield fallback to Replicate for variant ${i}`, 'warning');
-                  const nanoResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
-                    mode: intensityMode,
-                    strength: finalStrength,
-                    aspectRatio: targetAspectRatio,
-                    renderMode,
-                    detailLevel,
-                    seed: variantSeed,
-                    technicianNegativePrompts: technicianNegatives,
-                  });
-                  generatedImageUrl = nanoResult || '';
+                  // 🛑 Sovereignty: NO Replicate fallback for Banana — error surfaces to user
+                  console.error(`[Variant ${i}] 🛑 Higgsfield failed — no fallback (sovereignty)`);
+                  captureMessage(`Higgsfield failed for variant ${i} — no Replicate fallback (sovereignty)`, 'error');
+                  generatedImageUrl = '';
                 }
               }
 
@@ -2086,63 +2077,12 @@ serve(async (req) => {
               console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
 
               // =========================================================
-              // 🔄 SHADOW RETRY: Auto-retry on Nano Banana (one attempt)
-              // FLUX fail → fallback to Nano Banana (cheaper).
-              // Nano Banana fail → retry Nano Banana (never escalate to FLUX for cost).
-              // Guarantees 4 images output without visible error to user.
-              // v18.5 Axe X: 2s recovery delay before shadow retry (transient error recovery)
+              // 🛑 SOVEREIGNTY: No Replicate shadow retry for Banana models
+              // Higgsfield is the EXCLUSIVE engine. Error surfaces to user.
               // =========================================================
-              console.log(`[Variant ${i}] 🔄 SHADOW RETRY on Nano Banana (2s recovery delay)...`);
-              await new Promise(r => setTimeout(r, 2000));
-              await sendEvent({
-                type: 'status',
-                message: userLanguage === 'fr'
-                  ? `Tentative 2/2 pour la variante ${i + 1}...`
-                  : `Retry 2/2 for variant ${i + 1}...`
-              });
-
-              try {
-                const shadowResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
-                  mode: intensityMode,
-                  strength: finalStrength,
-                  aspectRatio: targetAspectRatio,
-                  renderMode,
-                  detailLevel,
-                  seed: variantSeed,
-                });
-
-                if (shadowResult) {
-                  generatedImageUrl = shadowResult;
-                  console.log(`[Variant ${i}] 🔄 SHADOW RETRY SUCCESS (Nano Banana)`);
-                } else {
-                  console.error(`[Variant ${i}] 🔄 SHADOW RETRY returned null`);
-                  // A6: Use static fallback recipe with reduced strength as ultra-fallback
-                  const ultraFallbackKey = findFallbackKey(category);
-                  const ultraFallbackRecipe = STATIC_FALLBACK_RECIPES[ultraFallbackKey];
-                  try {
-                    const fallbackResult = await callNanoBananaImageGeneration(
-                      String(ultraFallbackRecipe.coherentPrompt),
-                      workingImage,
-                      { strength: Math.max(0.20, finalStrength - 0.10), renderMode: 'faithful', seed: variantSeed }
-                    );
-                    if (fallbackResult) {
-                      generatedImageUrl = fallbackResult;
-                      console.log(`[Variant ${i}] 🔄 ULTRA-FALLBACK SUCCESS (static recipe "${ultraFallbackKey}", strength -0.10)`);
-                    } else {
-                      await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 2 });
-                      return;
-                    }
-                  } catch {
-                    await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 2 });
-                    return;
-                  }
-                }
-              } catch (shadowErr: unknown) {
-                const shadowMsg = shadowErr instanceof Error ? shadowErr.message : 'Shadow retry failed';
-                console.error(`[Variant ${i}] 🔄 SHADOW RETRY FAILED:`, shadowMsg);
-                await sendEvent({ type: 'variant_error', variantIndex: i, error: `${errMsg} (shadow: ${shadowMsg})`, retryable: false, retryCount: 2 });
-                return;
-              }
+              console.error(`[Variant ${i}] 🛑 [Higgsfield API Error] Generation failed — no Replicate fallback (sovereignty)`);
+              await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 1 });
+              return;
             }
 
             // =========================================================

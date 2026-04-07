@@ -4274,6 +4274,14 @@ export async function callHiggsfieldGeneration(
     return null;
   }
 
+  // Sanitize key & build auth header: format must be "Key ID:SECRET" (NOT Bearer)
+  const sanitizedKey = HIGGSFIELD_API_KEY.replace(/[\r\n\s]+/g, '').trim();
+  if (!sanitizedKey.includes(':') || sanitizedKey.startsWith(':') || sanitizedKey.endsWith(':')) {
+    console.error("[aiClient] HIGGSFIELD_API_KEY invalid format — expected ID:SECRET");
+    return null;
+  }
+  const higgsfieldAuthHeader = `Key ${sanitizedKey}`;
+
   // Circuit breaker check
   if (isCircuitOpenFor(_higgsfieldCircuit)) {
     console.warn(`[aiClient] Higgsfield circuit OPEN — returning null for fallback`);
@@ -4334,7 +4342,7 @@ export async function callHiggsfieldGeneration(
       const submitResponse = await fetch("https://platform.higgsfield.ai/v1/submit", {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${HIGGSFIELD_API_KEY}`,
+          "Authorization": higgsfieldAuthHeader,
           "Content-Type": "application/json"
         },
         body: JSON.stringify(input),
@@ -4403,7 +4411,7 @@ export async function callHiggsfieldGeneration(
 
         const pollResponse = await fetch(`https://platform.higgsfield.ai/v1/status/${jobId}`, {
           headers: {
-            "Authorization": `Bearer ${HIGGSFIELD_API_KEY}`
+            "Authorization": higgsfieldAuthHeader
           },
           signal: createTimeoutSignal(30000)
         });
