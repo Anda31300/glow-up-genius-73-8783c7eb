@@ -4690,12 +4690,15 @@ export async function callGeminiImageGeneration(
     }
 
     const responseParts = candidates[0]?.content?.parts || [];
+    console.log(`[aiClient] Response parts structure: ${responseParts.map((p: Record<string, unknown>) => Object.keys(p).join(',')).join(' | ')}`);
 
-    // Find the image part in response
+    // Find the image part in response (supports both camelCase and snake_case from Gemini API)
     for (const part of responseParts) {
-      if (part.inline_data?.data) {
-        const mimeType = (part.inline_data.mime_type as string) || 'image/png';
-        const base64Data = part.inline_data.data as string;
+      const imgData = (part as Record<string, unknown>).inlineData as Record<string, unknown> | undefined
+                   || (part as Record<string, unknown>).inline_data as Record<string, unknown> | undefined;
+      if (imgData?.data) {
+        const mimeType = ((imgData.mimeType || imgData.mime_type) as string) || 'image/png';
+        const base64Data = imgData.data as string;
         console.log(`[aiClient] 🟢 Gemini image generation SUCCESS (${mimeType}, ${base64Data.length} chars base64)`);
         return `data:${mimeType};base64,${base64Data}`;
       }
