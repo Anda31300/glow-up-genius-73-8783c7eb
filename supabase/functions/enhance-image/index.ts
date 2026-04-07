@@ -9,8 +9,9 @@ import { initSentry, captureException, captureMessage, flush as sentryFlush } fr
 import {
   callNanoBananaImageGeneration,
   callFlux2MaxGeneration,
-  callHiggsfieldWebBridge,    // 🔵 v16.5: Web-Bridge $0 (primary — Higgsfield Unlimited via session clone)
-  callGeminiImageGeneration,  // 🟢 v16.5: Gemini Native $0 (fallback — same model, Google API direct)
+  callHiggsfieldWebBridge,      // 🔵 v16.5: Web-Bridge $0 (primary — fnf.higgsfield.ai, blocked by DataDome)
+  callHiggsfieldPlatformBearer, // 🟣 v16.6: Platform Bearer $0 (fallback — platform.higgsfield.ai, no bot protection)
+  callGeminiImageGeneration,    // 🟢 v16.5: Gemini Native $0 (last resort — Google API, paid)
   scoreImageWithGemini,
   scoreImageSmart,
   callGeminiVisionForAnalysis,
@@ -1997,13 +1998,12 @@ serve(async (req) => {
                 generatedImageUrl = fluxResult || '';
               } else {
                 // ═══════════════════════════════════════════════════════════
-                // 🔵 v16.5: Nano Banana → Web-Bridge ($0) → Gemini ($0) → ZERO Replicate
-                // Hierarchy: 1) Higgsfield Web-Bridge (Unlimited), 2) Gemini Direct
+                // 🔵 v16.6: Nano Banana → WebBridge ($0) → PlatformBearer ($0) → Gemini (paid) → ZERO Replicate
+                // Hierarchy: 1) WebBridge (fnf., fastest), 2) PlatformBearer (platform., no DataDome), 3) Gemini (paid)
                 // FLUX stays on Replicate (Quality Lock). Sovereignty maintained.
                 // ═══════════════════════════════════════════════════════════
-                console.log(`[Variant ${i}] 🔵 Routing to Web-Bridge (nano-banana)...`);
-                let bananaResult = await callHiggsfieldWebBridge(variantPrompt, workingImage, {
-                  model: 'nano-banana',
+                const bananaOptions = {
+                  model: 'nano-banana' as const,
                   mode: intensityMode,
                   strength: finalStrength,
                   aspectRatio: targetAspectRatio,
@@ -2011,33 +2011,36 @@ serve(async (req) => {
                   detailLevel,
                   seed: variantSeed,
                   technicianNegativePrompts: technicianNegatives,
-                });
+                };
+
+                console.log(`[Variant ${i}] 🔵 Routing to Web-Bridge (nano-banana)...`);
+                let bananaResult = await callHiggsfieldWebBridge(variantPrompt, workingImage, bananaOptions);
 
                 if (bananaResult) {
                   generatedImageUrl = bananaResult;
                   console.log(`[Variant ${i}] 🔵 Web-Bridge generation SUCCESS ($0)`);
                 } else {
-                  // Fallback: Gemini Direct (same model, Google API)
-                  console.warn(`[Variant ${i}] ⚠️ Web-Bridge failed — trying Gemini fallback...`);
-                  bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, {
-                    model: 'nano-banana',
-                    mode: intensityMode,
-                    strength: finalStrength,
-                    aspectRatio: targetAspectRatio,
-                    renderMode,
-                    detailLevel,
-                    seed: variantSeed,
-                    technicianNegativePrompts: technicianNegatives,
-                  });
+                  // Fallback 1: Platform Bearer (official API, no DataDome)
+                  console.warn(`[Variant ${i}] ⚠️ Web-Bridge failed — trying Platform Bearer...`);
+                  bananaResult = await callHiggsfieldPlatformBearer(variantPrompt, workingImage, bananaOptions);
 
                   if (bananaResult) {
                     generatedImageUrl = bananaResult;
-                    console.log(`[Variant ${i}] 🟢 Gemini fallback SUCCESS ($0)`);
+                    console.log(`[Variant ${i}] 🟣 Platform Bearer generation SUCCESS ($0)`);
                   } else {
-                    // 🛑 Sovereignty: NO Replicate fallback for Banana
-                    console.error(`[Variant ${i}] 🛑 Both Web-Bridge and Gemini failed — no Replicate fallback`);
-                    captureMessage(`Both Web-Bridge and Gemini failed for variant ${i}`, 'error');
-                    generatedImageUrl = '';
+                    // Fallback 2: Gemini Direct (Google API — paid)
+                    console.warn(`[Variant ${i}] ⚠️ Platform Bearer failed — trying Gemini fallback (paid)...`);
+                    bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
+
+                    if (bananaResult) {
+                      generatedImageUrl = bananaResult;
+                      console.log(`[Variant ${i}] 🟢 Gemini fallback SUCCESS (paid)`);
+                    } else {
+                      // 🛑 Sovereignty: NO Replicate fallback for Banana
+                      console.error(`[Variant ${i}] 🛑 All 3 paths failed (WebBridge + PlatformBearer + Gemini) — no Replicate fallback`);
+                      captureMessage(`All 3 generation paths failed for variant ${i}`, 'error');
+                      generatedImageUrl = '';
+                    }
                   }
                 }
               }
@@ -2098,9 +2101,9 @@ serve(async (req) => {
 
               // =========================================================
               // 🛑 SOVEREIGNTY: No Replicate shadow retry for Banana models
-              // Web-Bridge + Gemini are the EXCLUSIVE engines. Error surfaces to user.
+              // WebBridge + PlatformBearer + Gemini are the EXCLUSIVE engines. Error surfaces to user.
               // =========================================================
-              console.error(`[Variant ${i}] 🛑 [Generation Error] Both Web-Bridge and Gemini failed — no Replicate fallback (sovereignty)`);
+              console.error(`[Variant ${i}] 🛑 [Generation Error] All 3 paths failed (WebBridge + PlatformBearer + Gemini) — no Replicate fallback (sovereignty)`);
               await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 1 });
               return;
             }

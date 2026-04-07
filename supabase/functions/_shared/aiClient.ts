@@ -4083,68 +4083,71 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
   let finalImageBase64: string | null = null;
   let usedHiggsfield = false;
 
-  // --- PRIMARY PATH: Web-Bridge ($0) → Gemini ($0) ---
-  // v16.5: Try Web-Bridge first (Higgsfield Unlimited), then Gemini Direct fallback
+  // --- PRIMARY PATH: Web-Bridge ($0) → PlatformBearer ($0) → Gemini (paid) ---
+  // v16.6: 3-tier fallback for $0 generation priority
   console.log(`[MasterCanvas] 🔵 STEP 6a: Trying Web-Bridge (nano_banana_2 — Ghost Mask)`);
   console.log(`[MasterCanvas]    Patched canvas: ${patchedCanvasBase64.length} chars`);
   console.log(`[MasterCanvas]    Eraser zones patched: ${hasEraserPoints ? removalPoints.length : 0}`);
 
   try {
     const mcAspectRatio = `${targetWidth / gcd(targetWidth, targetHeight)}:${targetHeight / gcd(targetWidth, targetHeight)}`;
-
-    // Try Web-Bridge first
-    let mcResult = await callHiggsfieldWebBridge(HIGGSFIELD_PROMPT, patchedCanvasBase64, {
-      model: 'nano-banana-pro',
-      mode: 'intense',
+    const mcOptions = {
+      model: 'nano-banana-pro' as const,
+      mode: 'intense' as const,
       strength: 0.85,
       category: category,
       aspectRatio: mcAspectRatio,
       renderMode: renderMode,
-      detailLevel: 'high',
-    });
+      detailLevel: 'high' as const,
+    };
+
+    // Helper: convert URL result to base64
+    const fetchResultAsBase64 = async (result: string): Promise<string> => {
+      if (result.startsWith('data:')) return result;
+      const mcImgResp = await fetch(result, { signal: createTimeoutSignal(30000) });
+      if (!mcImgResp.ok) throw new Error(`Failed to fetch result: ${mcImgResp.status}`);
+      const mcImgBlob = await mcImgResp.arrayBuffer();
+      const mcImgBytes = new Uint8Array(mcImgBlob);
+      let mcBinary = '';
+      const mcChunkSize = 8192;
+      for (let ci = 0; ci < mcImgBytes.length; ci += mcChunkSize) {
+        const chunk = mcImgBytes.subarray(ci, Math.min(ci + mcChunkSize, mcImgBytes.length));
+        mcBinary += String.fromCharCode(...chunk);
+      }
+      return `data:image/png;base64,${btoa(mcBinary)}`;
+    };
+
+    // Try Web-Bridge first
+    let mcResult = await callHiggsfieldWebBridge(HIGGSFIELD_PROMPT, patchedCanvasBase64, mcOptions);
 
     if (mcResult) {
-      // Web-Bridge returns a URL — fetch and convert to base64
-      if (mcResult.startsWith('data:')) {
-        finalImageBase64 = mcResult;
-      } else {
-        const mcImgResp = await fetch(mcResult, { signal: createTimeoutSignal(30000) });
-        if (!mcImgResp.ok) throw new Error(`Failed to fetch WebBridge result: ${mcImgResp.status}`);
-        const mcImgBlob = await mcImgResp.arrayBuffer();
-        const mcImgBytes = new Uint8Array(mcImgBlob);
-        let mcBinary = '';
-        const mcChunkSize = 8192;
-        for (let ci = 0; ci < mcImgBytes.length; ci += mcChunkSize) {
-          const chunk = mcImgBytes.subarray(ci, Math.min(ci + mcChunkSize, mcImgBytes.length));
-          mcBinary += String.fromCharCode(...chunk);
-        }
-        finalImageBase64 = `data:image/png;base64,${btoa(mcBinary)}`;
-      }
+      finalImageBase64 = await fetchResultAsBase64(mcResult);
       usedHiggsfield = true;
       console.log(`[MasterCanvas] ✅ STEP 6a: Web-Bridge generation SUCCESS ($0)`);
     } else {
-      // Fallback: Gemini Direct
-      console.warn(`[MasterCanvas] ⚠️ Web-Bridge returned null — trying Gemini fallback...`);
-      mcResult = await callGeminiImageGeneration(HIGGSFIELD_PROMPT, patchedCanvasBase64, {
-        model: 'nano-banana-pro',
-        mode: 'intense',
-        strength: 0.85,
-        category: category,
-        aspectRatio: mcAspectRatio,
-        renderMode: renderMode,
-        detailLevel: 'high',
-      });
+      // Fallback 1: Platform Bearer
+      console.warn(`[MasterCanvas] ⚠️ Web-Bridge failed — trying Platform Bearer...`);
+      mcResult = await callHiggsfieldPlatformBearer(HIGGSFIELD_PROMPT, patchedCanvasBase64, mcOptions);
       if (mcResult) {
-        finalImageBase64 = mcResult;
+        finalImageBase64 = await fetchResultAsBase64(mcResult);
         usedHiggsfield = true;
-        console.log(`[MasterCanvas] ✅ STEP 6a: Gemini fallback SUCCESS ($0)`);
+        console.log(`[MasterCanvas] ✅ STEP 6a: Platform Bearer generation SUCCESS ($0)`);
       } else {
-        console.warn(`[MasterCanvas] ⚠️ Both Web-Bridge and Gemini failed — Flux fallback next`);
+        // Fallback 2: Gemini Direct (paid)
+        console.warn(`[MasterCanvas] ⚠️ Platform Bearer failed — trying Gemini fallback (paid)...`);
+        mcResult = await callGeminiImageGeneration(HIGGSFIELD_PROMPT, patchedCanvasBase64, mcOptions);
+        if (mcResult) {
+          finalImageBase64 = mcResult;
+          usedHiggsfield = true;
+          console.log(`[MasterCanvas] ✅ STEP 6a: Gemini fallback SUCCESS (paid)`);
+        } else {
+          console.warn(`[MasterCanvas] ⚠️ All 3 paths failed (WebBridge + PlatformBearer + Gemini) — Flux fallback next`);
+        }
       }
     }
   } catch (bridgeError) {
-    console.error(`[MasterCanvas] ⚠️ Web-Bridge/Gemini error:`, bridgeError instanceof Error ? bridgeError.message : 'Unknown');
-    captureMessage(`Master Canvas Web-Bridge failed, reverting to paid Flux path`, 'warning');
+    console.error(`[MasterCanvas] ⚠️ WebBridge/PlatformBearer/Gemini error:`, bridgeError instanceof Error ? bridgeError.message : 'Unknown');
+    captureMessage(`Master Canvas all $0 paths failed, reverting to paid Flux path`, 'warning');
   }
 
   // --- FALLBACK PATH: Flux Fill Dev (paid, mask-based) ---
@@ -4715,6 +4718,265 @@ export async function callGeminiImageGeneration(
 
   } catch (err) {
     console.error('[aiClient] Gemini image generation failed:', err);
+    captureException(err instanceof Error ? err : new Error(String(err)));
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🟣 HIGGSFIELD PLATFORM BEARER — $0 Generation via Clerk JWT on official API
+// v16.6: Uses platform.higgsfield.ai (official API, NO DataDome/Cloudflare)
+// with Bearer JWT from Clerk session (identifies Unlimited plan user).
+// Fallback between WebBridge (fnf., blocked by bots) and Gemini (paid).
+// ═══════════════════════════════════════════════════════════════════════════
+
+export async function callHiggsfieldPlatformBearer(
+  prompt: string,
+  imageBase64?: string,
+  options?: {
+    model?: 'nano-banana' | 'nano-banana-pro';
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strength?: number;
+    category?: string;
+    aspectRatio?: string;
+    renderMode?: 'faithful' | 'creative';
+    detailLevel?: 'standard' | 'high' | 'ultra';
+    seed?: number;
+    technicianNegativePrompts?: string[];
+  }
+): Promise<string | null> {
+  // Step 1: Get fresh Clerk JWT (same as WebBridge, identifies Unlimited user)
+  const jwt = await getFreshClerkToken();
+  if (!jwt) {
+    console.error('[PlatformBearer] Cannot proceed without JWT');
+    return null;
+  }
+
+  // Minimal headers — no DataDome, no fake browser fingerprint needed
+  const headers: Record<string, string> = {
+    'Authorization': `Bearer ${jwt}`,
+    'Content-Type': 'application/json',
+    'Origin': 'https://higgsfield.ai',
+    'Referer': 'https://higgsfield.ai/',
+  };
+
+  // Model mapping (same as WebBridge — web UI model IDs)
+  const modelMap: Record<string, string> = {
+    'nano-banana': 'nano_banana_flash',
+    'nano-banana-pro': 'nano_banana_2',
+  };
+  const targetModel = modelMap[options?.model || 'nano-banana'] || 'nano_banana_flash';
+
+  // Aspect ratio → dimensions
+  const ar = options?.aspectRatio || '1:1';
+  const dimensionMap: Record<string, { w: number; h: number }> = {
+    '1:1': { w: 1024, h: 1024 },
+    '3:4': { w: 1792, h: 2400 },
+    '4:3': { w: 2400, h: 1792 },
+    '9:16': { w: 1080, h: 1920 },
+    '16:9': { w: 1920, h: 1080 },
+    '2:3': { w: 1024, h: 1536 },
+    '3:2': { w: 1536, h: 1024 },
+  };
+  const dims = dimensionMap[ar] || { w: 1024, h: 1024 };
+
+  // Build payload (WebBridge format — matches web UI exactly)
+  const payload: Record<string, unknown> = {
+    params: {
+      prompt: prompt,
+      aspect_ratio: ar,
+      batch_size: 1,
+      height: dims.h,
+      width: dims.w,
+      resolution: '1k',
+      medias: [] as unknown[],
+    },
+    use_unlim: true,
+  };
+
+  // Image upload for img2img via platform file service
+  if (imageBase64) {
+    try {
+      console.log(`[PlatformBearer] 📤 Uploading source image...`);
+      const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+      const binaryStr = atob(cleanBase64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let bi = 0; bi < binaryStr.length; bi++) {
+        bytes[bi] = binaryStr.charCodeAt(bi);
+      }
+
+      // Try platform file upload (same as legacy but with Bearer JWT)
+      const uploadUrlResponse = await fetch('https://platform.higgsfield.ai/files/generate-upload-url', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ content_type: 'image/png' }),
+        signal: createTimeoutSignal(30000),
+      });
+
+      if (uploadUrlResponse.ok) {
+        const uploadData = await uploadUrlResponse.json();
+        const publicUrl = uploadData.public_url;
+        const presignedUrl = uploadData.upload_url;
+
+        if (presignedUrl) {
+          const putResponse = await fetch(presignedUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'image/png' },
+            body: bytes,
+            signal: createTimeoutSignal(60000),
+          });
+
+          if (putResponse.ok && publicUrl) {
+            // Platform format: input_images in params
+            (payload.params as Record<string, unknown>).input_images = [
+              { type: 'image_url', image_url: publicUrl }
+            ];
+            console.log(`[PlatformBearer] ✅ Image uploaded: ${(publicUrl as string).substring(0, 80)}...`);
+          } else {
+            console.warn(`[PlatformBearer] S3 PUT failed: ${putResponse.status} — continuing text-only`);
+          }
+        }
+      } else {
+        // Try WebBridge-style upload on platform domain as fallback
+        console.warn(`[PlatformBearer] Platform file upload failed: ${uploadUrlResponse.status} — trying without image`);
+      }
+    } catch (uploadErr) {
+      console.warn('[PlatformBearer] Image upload error (continuing text-only):', uploadErr);
+    }
+  }
+
+  try {
+    // Try endpoint 1: /jobs/v2/{model} (same path as fnf, on platform domain)
+    console.log(`[PlatformBearer] 🟣 Submitting to platform.higgsfield.ai/jobs/v2/${targetModel}`);
+    console.log(`[PlatformBearer]    Prompt: ${prompt.substring(0, 80)}... | AR: ${ar} | Dims: ${dims.w}x${dims.h}`);
+
+    let submitResponse = await fetch(`https://platform.higgsfield.ai/jobs/v2/${targetModel}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: createTimeoutSignal(API_TIMEOUT_MS),
+    });
+
+    // If /jobs/v2/ returns 404, try /v1/text2image/ endpoint
+    if (submitResponse.status === 404) {
+      console.log(`[PlatformBearer] /jobs/v2/ returned 404 — trying /v1/text2image/${targetModel}...`);
+      submitResponse = await fetch(`https://platform.higgsfield.ai/v1/text2image/${targetModel}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ params: payload.params }),
+        signal: createTimeoutSignal(API_TIMEOUT_MS),
+      });
+    }
+
+    console.log(`[PlatformBearer] Submit response: ${submitResponse.status}`);
+
+    if (submitResponse.status === 401 || submitResponse.status === 403) {
+      const errText = await submitResponse.text();
+      console.error(`[PlatformBearer] Auth error ${submitResponse.status}: ${errText.substring(0, 200)}`);
+      captureMessage(`PlatformBearer auth error ${submitResponse.status}`, 'error');
+      return null;
+    }
+
+    if (!submitResponse.ok) {
+      const errText = await submitResponse.text();
+      console.error(`[PlatformBearer] Submit failed ${submitResponse.status}: ${errText.substring(0, 300)}`);
+      return null;
+    }
+
+    const submitData = await submitResponse.json();
+    console.log(`[PlatformBearer] Submit response keys: ${Object.keys(submitData).join(', ')}`);
+
+    // Try WebBridge-style response (job_sets.jobs.id)
+    const jobId = submitData.job_sets?.[0]?.jobs?.[0]?.id
+      || submitData.request_id
+      || submitData.id;
+
+    if (!jobId) {
+      // Check for immediate result
+      const immediateUrl = submitData.images?.[0]?.url
+        || (Array.isArray(submitData.output) ? submitData.output[0] : submitData.output);
+      if (immediateUrl && typeof immediateUrl === 'string') {
+        console.log(`[PlatformBearer] 🟣 Immediate result: ${immediateUrl.substring(0, 80)}...`);
+        return immediateUrl;
+      }
+      console.error('[PlatformBearer] No job ID in response:', JSON.stringify(submitData).substring(0, 300));
+      return null;
+    }
+
+    console.log(`[PlatformBearer] ✅ Job submitted: ${jobId} — polling...`);
+
+    // Poll for result — try both endpoint patterns
+    const MAX_POLL = 90;
+    const POLL_INTERVAL_MS = 2000;
+
+    for (let poll = 0; poll < MAX_POLL; poll++) {
+      await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+
+      // Refresh JWT if needed
+      const pollJwt = await getFreshClerkToken();
+      if (!pollJwt) {
+        console.error('[PlatformBearer] JWT refresh failed during polling');
+        return null;
+      }
+      const pollHeaders: Record<string, string> = {
+        'Authorization': `Bearer ${pollJwt}`,
+        'Origin': 'https://higgsfield.ai',
+      };
+
+      // Try fnf-style poll first, then platform-style
+      let pollResponse = await fetch(`https://platform.higgsfield.ai/jobs/${jobId}`, {
+        method: 'GET',
+        headers: pollHeaders,
+        signal: createTimeoutSignal(30000),
+      });
+
+      if (pollResponse.status === 404) {
+        // Try platform-style status URL
+        pollResponse = await fetch(`https://platform.higgsfield.ai/requests/${jobId}/status`, {
+          method: 'GET',
+          headers: pollHeaders,
+          signal: createTimeoutSignal(30000),
+        });
+      }
+
+      if (!pollResponse.ok) {
+        console.warn(`[PlatformBearer] Poll error ${pollResponse.status} for job ${jobId}`);
+        continue;
+      }
+
+      const pollData = await pollResponse.json();
+      const status = pollData.status;
+
+      if (status === 'completed' || status === 'succeeded') {
+        // Try multiple result formats
+        const imageUrl = pollData.results?.raw?.url
+          || pollData.images?.[0]?.url
+          || (Array.isArray(pollData.output) ? pollData.output[0] : pollData.output)
+          || pollData.result;
+        if (imageUrl && typeof imageUrl === 'string') {
+          console.log(`[PlatformBearer] 🟣 Generation SUCCESS (poll #${poll + 1}): ${imageUrl.substring(0, 80)}...`);
+          return imageUrl;
+        }
+        console.error('[PlatformBearer] Completed but no image URL:', JSON.stringify(pollData).substring(0, 300));
+        return null;
+      }
+
+      if (status === 'failed' || status === 'error' || status === 'nsfw' || status === 'canceled') {
+        console.error(`[PlatformBearer] Job ${jobId} ended with status: ${status}`);
+        captureMessage(`PlatformBearer job ${status}`, 'warning');
+        return null;
+      }
+
+      if (poll % 15 === 0 && poll > 0) {
+        console.log(`[PlatformBearer] Still processing... (poll #${poll + 1})`);
+      }
+    }
+
+    console.error(`[PlatformBearer] Job ${jobId} TIMEOUT after ${MAX_POLL * POLL_INTERVAL_MS / 1000}s`);
+    return null;
+
+  } catch (err) {
+    console.error('[PlatformBearer] Error:', err);
     captureException(err instanceof Error ? err : new Error(String(err)));
     return null;
   }
