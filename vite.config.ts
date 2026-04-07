@@ -48,28 +48,7 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
   ].filter(Boolean),
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/react-dom/') || id.includes('node_modules/react/') || id.includes('node_modules/react-router-dom/')) {
-            return 'react-vendor';
-          }
-          if (id.includes('node_modules/@radix-ui/') || id.includes('node_modules/lucide-react/')) {
-            return 'ui-vendor';
-          }
-          if (id.includes('node_modules/@tanstack/react-query/')) {
-            return 'query-vendor';
-          }
-          if (id.includes('node_modules/@supabase/supabase-js/')) {
-            return 'supabase-vendor';
-          }
-          if (id.includes('src/lib/translations/')) {
-            return 'translations';
-          }
-        }
-      }
-    },
-    chunkSizeWarningLimit: 300
+    chunkSizeWarningLimit: 500
   },
   resolve: {
     alias: {

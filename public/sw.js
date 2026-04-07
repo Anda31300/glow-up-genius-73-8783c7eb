@@ -39,24 +39,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets with content hash → Cache-first (immutable)
-  if (STATIC_ASSETS.test(url.pathname) && url.pathname.includes('/assets/')) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        });
-      })
-    );
-    return;
-  }
-
-  // HTML and other resources → Network-first with cache fallback
+  // All requests → Network-first, cache fallback only for exact match
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -66,6 +49,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || new Response('', { status: 408 })))
+      .catch(() => caches.match(event.request))
   );
 });

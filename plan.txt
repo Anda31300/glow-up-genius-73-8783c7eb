@@ -1,21 +1,19 @@
-🚨 MISSION : RÉANIMATION DU FLUX UPLOAD (URGENT - ÉCRAN BLANC)
-Claude, ALERTE CRITIQUE : La page /upload est totalement blanche. Le flux d'entrée est coupé. Un crash JavaScript empêche le rendu du composant Upload.tsx. Ta mission est de rétablir l'accès immédiatement.
+🛠️ MISSION : RÉANIMATION TOTALE — FRONT & BACK (V15.10)
+Claude, ALERTE GÉNÉRALE : Le système est cassé sur les deux fronts. La page /upload reste blanche avec des erreurs de chunks et le backend enhance-image a une SyntaxError. Ta mission est de tout rétablir en une seule itération.
 🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
-Ne réécris pas la logique. Trouve l'erreur de syntaxe ou l'import manquant.
-📋 ACTIONS DE SAUVETAGE (SÉQUENCE CHIRURGICALE) :
-1. [DIAGNOSTIC] AUDIT DES IMPORTS & EXPORTS
+Ne touche pas à la logique métier. On répare uniquement l'infrastructure et la syntaxe.
+📋 ÉTAPE 1 : RÉPARATION CHIRURGICALE BACKEND (Fix 403/Syntax)
+Fichier : supabase/functions/enhance-image/index.ts.
+Le Bug : L'identifiant authHeader est déclaré deux fois (Ligne 256).
+L'Action : Supprime la deuxième déclaration. Assure-toi que la fonction compile proprement via npx supabase functions deploy enhance-image --no-verify-jwt.
+📋 ÉTAPE 2 : SÉCURISATION DU CHUNKING (Vite Config)
+Fichier : vite.config.ts.
+Le Bug : La logique manualChunks est trop complexe et crée des dépendances circulaires.
+L'Action : Simplifie radicalement. Supprime la fonction manualChunks personnalisée et laisse Vite/Rollup gérer le découpage par défaut pour l'instant. La stabilité prime sur l'optimisation des chunks aujourd'hui.
+📋 ÉTAPE 3 : KILLER SERVICE WORKER (UX Fix)
+Problème : L'erreur 408 est souvent due au Service Worker qui essaie de charger d'anciennes versions des fichiers JS.
+L'Action : Dans public/sw.js, assure-toi que le script force la mise à jour immédiate (self.skipWaiting()) et qu'il ne bloque pas les requêtes si le cache est vide.
+📋 ÉTAPE 4 : AUDIT DES TYPES DANS UPLOAD.TSX
 Fichier : src/pages/Upload.tsx.
-Vérification : Vérifie que toutes les fonctions extraites dans useImageAnalysis.ts (Phase 3) sont correctement importées et déstructurées.
-Le suspect : Une variable comme analyzeImage, isAnalyzing ou un paramètre de context est probablement appelé alors qu'il est undefined.
-2. [INFRA] VÉRIFICATION DU ROUTAGE (App.tsx)
-Vérifie que la route /upload pointe toujours vers le bon composant et qu'il n'y a pas de conflit avec un ProtectedRoute.
-Si l'utilisateur n'est pas connecté, le système doit rediriger vers /auth et non afficher une page blanche.
-3. [FIX] SÉCURISATION DU RENDU
-Ajoute des Optional Chainings (?.) sur les appels de fonctions suspectes dans le JSX de Upload.tsx.
-Vérifie que t() (le hook de traduction) est bien initialisé. Si translations est vide au chargement, le composant crash.
-4. [TEST] BASH VALIDATION (TSC)
-Exécute impérativement : npx tsc src/pages/Upload.tsx --noEmit --skipLibCheck.
-Le fix est validé uniquement si la compilation TypeScript passe à 0 erreur.
-💎 PHILOSOPHIE DE RÉSOLUTION
-Claude, utilise ton outil read_file sur Upload.tsx et App.tsx. Cherche la ligne qui manque. C'est sûrement une petite erreur d'inattention lors de l'extraction des hooks qui bloque tout le moteur.
-"Claude, ramène l'interface à la vie. On ne peut pas viser le 100/100 si la porte d'entrée est fermée. Exécute le fix V15.9
+Action : Vérifie que l'objet result venant de useImageAnalysis est correctement typé. Le crash Se (minifié) dans React vient souvent d'un null passé à un composant Radix qui attend une valeur.
+Sécurité : Ajoute des protections if (!data) return null dans les composants de rendu des scores.
