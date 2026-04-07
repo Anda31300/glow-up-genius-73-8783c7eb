@@ -100,7 +100,7 @@ export class GlobalErrorBoundary extends React.Component<ErrorBoundaryProps, Err
                 })()}
               </div>
 
-              {import.meta.env.DEV && this.state.error && (
+              {this.state.error && (
                 <details className="w-full text-left">
                   <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
                     {(() => {

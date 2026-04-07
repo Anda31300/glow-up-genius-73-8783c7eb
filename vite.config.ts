@@ -48,7 +48,9 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
   ].filter(Boolean),
   build: {
-    chunkSizeWarningLimit: 500
+    minify: false,
+    sourcemap: true,
+    chunkSizeWarningLimit: 1500
   },
   resolve: {
     alias: {

@@ -1,19 +1,36 @@
-🚀 MISSION : DIAGNOSTIC CHIRURGICAL DU RENDU (V15.12)
-Claude, ALERTE : Le Service Worker est désactivé, mais la page /upload reste blanche avec un 'Uncaught Error' dans le bundle. Le crash arrive juste après l'initialisation de 'UploadZone'. Ta mission est d'isoler et de réparer le composant qui fait tout exploser.
-🛑 RÈGLE D'OR : ZÉRO "ANY", ZÉRO "UNDEFINED"
-Chaque composant doit être capable de ne pas crasher même si ses données sont vides.
-📋 ÉTAPE 1 : ISOLATION PAR ERROR BOUNDARY
-Action : Crée un composant local src/components/LocalErrorBoundary.tsx.
-Action : Dans src/pages/Upload.tsx, enveloppe chaque grande section (Header, UploadZone, Advice, Results) avec ce LocalErrorBoundary.
-But : Si c'est seulement la zone de "Scores" qui crash, le reste de la page s'affichera et on saura exactement quel fichier corriger.
-📋 ÉTAPE 2 : AUDIT DU HOOK useImageAnalysis
-L'erreur arrive juste après le log Environment check: Object.
-Vérification : Scanne src/hooks/useImageAnalysis.ts.
-Le Suspect : Vérifie le useEffect qui initialise l'analyse. Est-ce qu'il essaie d'accéder à user.id ou à un paramètre d'URL avant que Supabase ne soit prêt ?
-Sécurisation : Ajoute des gardes if (!user) return; ou if (!imageData) return; en haut de chaque fonction.
-📋 ÉTAPE 3 : BLINDAGE DES TRADUCTIONS (t())
-Si l'application essaie d'afficher un texte alors que le fichier fr.ts n'est pas encore chargé en mémoire, elle crash.
-Action : Dans Upload.tsx, vérifie tous les appels à t('...').
-Fix : Remplace-les par une valeur de secours si t n'est pas une fonction ou si la clé manque : typeof t === 'function' ? t('key') : '...'.
-📋 ÉTAPE 4 : DÉBRAYAGE DE LA PWA (Vite Config)
-Dans vite.config.ts, DÉSACTIVE complètement le plugin VitePWA pour le moment. On veut un bundle le plus simple possible.
+🚀 MISSION : RÉPARATION "TOP-DOWN" & DÉBOGAGE LISIBLE (V15.13)
+# 🚨 MISSION : OPÉRATION "LUMIÈRE TOTALE" (V15.13 - FIX ÉCRAN BLANC)
+
+Claude, les ErrorBoundaries locaux n'affichent rien, ce qui prouve que le crash est GLOBAL ou situé dans le `Layout`. L'erreur 'toFixed' sur 'undefined' est le suspect n°1.
+
+TA MISSION : Rendre l'erreur lisible et sécuriser le Shell de l'application.
+
+🛑 ÉTAPE 1 : DÉSACTIVER LA MINIFICATION (DIAGNOSTIC)
+- **Action :** Dans `vite.config.ts`, ajoute temporairement :
+  ```javascript
+  build: { minify: false, sourcemap: true }
+# 🚨 MISSION : OPÉRATION "LUMIÈRE TOTALE" (V15.13 - FIX ÉCRAN BLANC)
+
+Claude, les ErrorBoundaries locaux n'affichent rien, ce qui prouve que le crash est GLOBAL ou situé dans le `Layout`. L'erreur 'toFixed' sur 'undefined' est le suspect n°1.
+
+TA MISSION : Rendre l'erreur lisible et sécuriser le Shell de l'application.
+
+🛑 ÉTAPE 1 : DÉSACTIVER LA MINIFICATION (DIAGNOSTIC)
+- **Action :** Dans `vite.config.ts`, ajoute temporairement :
+  ```javascript
+  build: { minify: false, sourcemap: true }
+But : On ne veut plus voir d'erreurs comme 'at We' ou 'at RR'. On veut voir 'at CreditsCounter' ou 'at useAuth'.
+
+🛑 ÉTAPE 2 : SÉCURISATION DU COMPOSANT 'CreditsCounter'
+Fichier : src/components/CreditsCounter.tsx (ou le composant dans le Header).
+Le Fix : Partout où tu vois .toFixed(), ajoute une protection :
+const displayValue = (credits ?? 0).toFixed(0);
+Vérification : Assure-toi que si credits est null ou undefined, le composant affiche "..." ou "0" au lieu de crasher.
+🛑 ÉTAPE 3 : AUDIT DU 'Layout.tsx' & 'App.tsx'
+L'erreur est au-dessus des sections.
+Action : Vérifie le composant Header et MobileNav.
+Action : Enveloppe le Outlet (le contenu des pages) dans App.tsx avec un GlobalErrorBoundary encore plus robuste.
+🛑 ÉTAPE 4 : NETTOYAGE DES RÉGRESSIONS i18n
+Vérifie que le LanguageProvider dans main.tsx ne crash pas si une clé de traduction est manquante. Ajoute un fallback String() sur les retours de t().
+LIVRABLE : Un build non-minifié qui soit affiche l'application, soit affiche une erreur EXPLICITE (nom du composant et ligne).
+code

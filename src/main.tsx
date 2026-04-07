@@ -1,8 +1,119 @@
+import React from "react";
 import { createRoot } from "react-dom/client";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { initSentry } from "./lib/sentry";
 import App from "./App.tsx";
 import "./index.css";
+
+// ═══════════════════════════════════════════════════════════════
+// ROOT ERROR BOUNDARY — Pure HTML, zero external dependencies
+// Catches ANY crash including GlobalErrorBoundary fallback failures
+// ═══════════════════════════════════════════════════════════════
+class RootErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; error: Error | null; errorInfo: React.ErrorInfo | null }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, error: null, errorInfo: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    this.setState({ errorInfo });
+    // Log to console — this is the diagnostic output we need
+    console.error('[RootErrorBoundary] FATAL CRASH:', error.message);
+    console.error('[RootErrorBoundary] Stack:', error.stack);
+    console.error('[RootErrorBoundary] Component Stack:', errorInfo.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      const { error, errorInfo } = this.state;
+      // Pure inline styles — no Tailwind, no CSS classes, no external dependencies
+      return React.createElement('div', {
+        style: {
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'linear-gradient(135deg, #eff6ff 0%, #ffffff 50%, #fdf2f8 100%)',
+          padding: '24px',
+          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        }
+      },
+        React.createElement('div', {
+          style: {
+            maxWidth: '640px',
+            width: '100%',
+            background: 'white',
+            borderRadius: '16px',
+            boxShadow: '0 4px 24px rgba(0,0,0,0.1)',
+            padding: '48px 32px',
+            textAlign: 'center' as const,
+          }
+        },
+          React.createElement('div', {
+            style: {
+              width: '64px', height: '64px', margin: '0 auto 24px',
+              background: '#fef2f2', borderRadius: '50%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '32px',
+            }
+          }, '\u26A0\uFE0F'),
+          React.createElement('h1', {
+            style: { fontSize: '24px', fontWeight: 700, color: '#111', margin: '0 0 12px' }
+          }, 'Application Error'),
+          React.createElement('p', {
+            style: { fontSize: '16px', color: '#666', margin: '0 0 24px', lineHeight: '1.5' }
+          }, 'Something went wrong while loading the application. This error has been logged.'),
+          // Always show error details (V15.13 diagnostic mode)
+          error && React.createElement('details', {
+            style: {
+              textAlign: 'left' as const, background: '#f9fafb', borderRadius: '8px',
+              padding: '16px', margin: '0 0 24px', border: '1px solid #e5e7eb',
+            }
+          },
+            React.createElement('summary', {
+              style: { cursor: 'pointer', fontSize: '14px', color: '#374151', fontWeight: 600 }
+            }, 'Error Details (V15.13 Diagnostic)'),
+            React.createElement('pre', {
+              style: {
+                marginTop: '12px', fontSize: '12px', whiteSpace: 'pre-wrap' as const,
+                wordBreak: 'break-word' as const, color: '#dc2626', lineHeight: '1.6',
+              }
+            },
+              `Error: ${error.message}\n\nStack:\n${error.stack || 'N/A'}\n\nComponent Stack:\n${errorInfo?.componentStack || 'N/A'}`
+            ),
+          ),
+          React.createElement('div', {
+            style: { display: 'flex', gap: '12px', justifyContent: 'center' }
+          },
+            React.createElement('button', {
+              onClick: () => window.location.reload(),
+              style: {
+                padding: '10px 24px', borderRadius: '8px', border: '1px solid #d1d5db',
+                background: 'white', cursor: 'pointer', fontSize: '14px', fontWeight: 500,
+              }
+            }, 'Reload Page'),
+            React.createElement('button', {
+              onClick: () => { window.location.href = '/'; },
+              style: {
+                padding: '10px 24px', borderRadius: '8px', border: 'none',
+                background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', color: 'white',
+                cursor: 'pointer', fontSize: '14px', fontWeight: 500,
+              }
+            }, 'Go Home'),
+          ),
+        ),
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // Initialize Sentry before rendering
 initSentry();
@@ -57,7 +168,9 @@ if ('serviceWorker' in navigator) {
 }
 
 createRoot(document.getElementById("root")!).render(
-  <LanguageProvider>
-    <App />
-  </LanguageProvider>
+  <RootErrorBoundary>
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
+  </RootErrorBoundary>
 );
