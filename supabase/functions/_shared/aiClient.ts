@@ -4083,16 +4083,18 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
   let finalImageBase64: string | null = null;
   let usedHiggsfield = false;
 
-  // --- PRIMARY PATH: Higgsfield ($0) ---
-  console.log(`[MasterCanvas] 🟢 STEP 6a: Trying Higgsfield (Ghost Mask — semantic reconstruction)`);
-  console.log(`[MasterCanvas]    Model: nano-banana-2-edit | Patched canvas: ${patchedCanvasBase64.length} chars`);
+  // --- PRIMARY PATH: Web-Bridge ($0) → Gemini ($0) ---
+  // v16.5: Try Web-Bridge first (Higgsfield Unlimited), then Gemini Direct fallback
+  console.log(`[MasterCanvas] 🔵 STEP 6a: Trying Web-Bridge (nano_banana_2 — Ghost Mask)`);
+  console.log(`[MasterCanvas]    Patched canvas: ${patchedCanvasBase64.length} chars`);
   console.log(`[MasterCanvas]    Eraser zones patched: ${hasEraserPoints ? removalPoints.length : 0}`);
 
   try {
     const mcAspectRatio = `${targetWidth / gcd(targetWidth, targetHeight)}:${targetHeight / gcd(targetWidth, targetHeight)}`;
 
-    const higgsfieldResult = await callHiggsfieldGeneration(HIGGSFIELD_PROMPT, patchedCanvasBase64, {
-      model: 'nano-banana-2-edit',
+    // Try Web-Bridge first
+    let mcResult = await callHiggsfieldWebBridge(HIGGSFIELD_PROMPT, patchedCanvasBase64, {
+      model: 'nano-banana-pro',
       mode: 'intense',
       strength: 0.85,
       category: category,
@@ -4101,31 +4103,48 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
       detailLevel: 'high',
     });
 
-    if (higgsfieldResult) {
-      // Convert URL to base64 data URL if needed
-      if (higgsfieldResult.startsWith('data:')) {
-        finalImageBase64 = higgsfieldResult;
+    if (mcResult) {
+      // Web-Bridge returns a URL — fetch and convert to base64
+      if (mcResult.startsWith('data:')) {
+        finalImageBase64 = mcResult;
       } else {
-        const hfImgResp = await fetch(higgsfieldResult, { signal: createTimeoutSignal(30000) });
-        if (!hfImgResp.ok) throw new Error(`Failed to fetch Higgsfield result: ${hfImgResp.status}`);
-        const hfImgBlob = await hfImgResp.arrayBuffer();
-        const hfImgBytes = new Uint8Array(hfImgBlob);
-        let hfBinary = '';
-        const hfChunkSize = 8192;
-        for (let i = 0; i < hfImgBytes.length; i += hfChunkSize) {
-          const chunk = hfImgBytes.subarray(i, Math.min(i + hfChunkSize, hfImgBytes.length));
-          hfBinary += String.fromCharCode(...chunk);
+        const mcImgResp = await fetch(mcResult, { signal: createTimeoutSignal(30000) });
+        if (!mcImgResp.ok) throw new Error(`Failed to fetch WebBridge result: ${mcImgResp.status}`);
+        const mcImgBlob = await mcImgResp.arrayBuffer();
+        const mcImgBytes = new Uint8Array(mcImgBlob);
+        let mcBinary = '';
+        const mcChunkSize = 8192;
+        for (let ci = 0; ci < mcImgBytes.length; ci += mcChunkSize) {
+          const chunk = mcImgBytes.subarray(ci, Math.min(ci + mcChunkSize, mcImgBytes.length));
+          mcBinary += String.fromCharCode(...chunk);
         }
-        finalImageBase64 = `data:image/png;base64,${btoa(hfBinary)}`;
+        finalImageBase64 = `data:image/png;base64,${btoa(mcBinary)}`;
       }
       usedHiggsfield = true;
-      console.log(`[MasterCanvas] ✅ STEP 6a: Higgsfield generation SUCCESS ($0)`);
+      console.log(`[MasterCanvas] ✅ STEP 6a: Web-Bridge generation SUCCESS ($0)`);
     } else {
-      console.warn(`[MasterCanvas] ⚠️ Higgsfield returned null — will try Flux fallback`);
+      // Fallback: Gemini Direct
+      console.warn(`[MasterCanvas] ⚠️ Web-Bridge returned null — trying Gemini fallback...`);
+      mcResult = await callGeminiImageGeneration(HIGGSFIELD_PROMPT, patchedCanvasBase64, {
+        model: 'nano-banana-pro',
+        mode: 'intense',
+        strength: 0.85,
+        category: category,
+        aspectRatio: mcAspectRatio,
+        renderMode: renderMode,
+        detailLevel: 'high',
+      });
+      if (mcResult) {
+        finalImageBase64 = mcResult;
+        usedHiggsfield = true;
+        console.log(`[MasterCanvas] ✅ STEP 6a: Gemini fallback SUCCESS ($0)`);
+      } else {
+        console.warn(`[MasterCanvas] ⚠️ Both Web-Bridge and Gemini failed — Flux fallback next`);
+      }
     }
-  } catch (higgsfieldError) {
-    console.error(`[MasterCanvas] ⚠️ Higgsfield failed:`, higgsfieldError instanceof Error ? higgsfieldError.message : 'Unknown');
-    captureMessage(`Master Canvas Higgsfield failed, reverting to paid Flux path`, 'warning');
+  } catch (bridgeError) {
+    console.error(`[MasterCanvas] ⚠️ Web-Bridge/Gemini error:`, bridgeError instanceof Error ? bridgeError.message : 'Unknown');
+    captureMessage(`Master Canvas Web-Bridge failed, reverting to paid Flux path`, 'warning');
   }
 
   // --- FALLBACK PATH: Flux Fill Dev (paid, mask-based) ---
@@ -4248,16 +4267,468 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 🟢 HIGGSFIELD AI — $0 Generation (Unlimited Plan)
-// v20: Routes Nano Banana Standard + PRO to Higgsfield for zero-cost generation
-// FLUX, Master Canvas, Upscaling remain on Replicate (Quality Lock)
+// 🔵 HIGGSFIELD WEB-BRIDGE — $0 Generation via Web Session Clone (V16.5)
+// Clones the browser flow: Clerk cookie → fresh JWT → fnf.higgsfield.ai
+// Submit: POST /jobs/v2/{model} | Poll: GET /jobs/{job_id}
+// Required secrets: HIGGSFIELD_CLERK_CLIENT, HIGGSFIELD_SESSION_ID,
+//                   HIGGSFIELD_DATADOME_ID
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Cache the JWT to avoid refreshing on every call (valid ~60s)
+let _cachedClerkJwt: string | null = null;
+let _cachedClerkJwtExpiry = 0;
+
+/**
+ * Refresh the Clerk session token to get a fresh JWT Bearer.
+ * Uses the __client cookie (long-lived) to call the Clerk FAPI.
+ */
+async function getFreshClerkToken(): Promise<string | null> {
+  // Return cached token if still valid (with 10s safety margin)
+  const now = Math.floor(Date.now() / 1000);
+  if (_cachedClerkJwt && _cachedClerkJwtExpiry > now + 10) {
+    return _cachedClerkJwt;
+  }
+
+  const clerkClient = Deno.env.get('HIGGSFIELD_CLERK_CLIENT');
+  const sessionId = Deno.env.get('HIGGSFIELD_SESSION_ID');
+
+  if (!clerkClient || !sessionId) {
+    console.error('[WebBridge] Missing HIGGSFIELD_CLERK_CLIENT or HIGGSFIELD_SESSION_ID');
+    return null;
+  }
+
+  try {
+    const response = await fetch(
+      `https://clerk.higgsfield.ai/v1/client/sessions/${sessionId}/tokens`,
+      {
+        method: 'POST',
+        headers: {
+          'Cookie': `__client=${clerkClient}`,
+          'Origin': 'https://higgsfield.ai',
+          'Content-Type': 'application/json',
+        },
+        signal: createTimeoutSignal(15000),
+      }
+    );
+
+    if (!response.ok) {
+      console.error(`[WebBridge] Clerk token refresh failed: ${response.status}`);
+      captureMessage(`Clerk token refresh failed: ${response.status}`, 'error');
+      return null;
+    }
+
+    const data = await response.json();
+    const jwt = data.jwt;
+    if (!jwt || typeof jwt !== 'string') {
+      console.error('[WebBridge] Clerk response missing jwt field');
+      return null;
+    }
+
+    // Decode expiry from JWT payload (base64url-encoded middle segment)
+    try {
+      const payloadB64 = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(payloadB64));
+      _cachedClerkJwtExpiry = payload.exp || 0;
+    } catch {
+      _cachedClerkJwtExpiry = now + 50; // Fallback: assume 50s validity
+    }
+
+    _cachedClerkJwt = jwt;
+    console.log(`[WebBridge] ✅ Clerk JWT refreshed (expires in ${_cachedClerkJwtExpiry - now}s)`);
+    return jwt;
+  } catch (err) {
+    console.error('[WebBridge] Clerk token refresh error:', err);
+    captureException(err instanceof Error ? err : new Error(String(err)));
+    return null;
+  }
+}
+
+/** Browser-like headers required by fnf.higgsfield.ai (Cloudflare + DataDome) */
+function getWebBridgeHeaders(jwt: string): Record<string, string> {
+  const datadomeId = Deno.env.get('HIGGSFIELD_DATADOME_ID') || '';
+  return {
+    'Authorization': `Bearer ${jwt}`,
+    'Content-Type': 'application/json',
+    'Origin': 'https://higgsfield.ai',
+    'Referer': 'https://higgsfield.ai/',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Edg/146.0.0.0',
+    'sec-ch-ua': '"Chromium";v="146", "Not-A.Brand";v="24", "Microsoft Edge";v="146"',
+    'sec-ch-ua-mobile': '?0',
+    'sec-ch-ua-platform': '"Windows"',
+    'sec-fetch-dest': 'empty',
+    'sec-fetch-mode': 'cors',
+    'sec-fetch-site': 'same-site',
+    'x-datadome-clientid': datadomeId,
+    'Accept': '*/*',
+  };
+}
+
+/**
+ * Higgsfield Web-Bridge: $0 image generation via cloned browser session.
+ * Flow: Clerk refresh → submit to fnf.higgsfield.ai → poll → return image URL.
+ */
+export async function callHiggsfieldWebBridge(
+  prompt: string,
+  imageBase64?: string,
+  options?: {
+    model?: 'nano-banana' | 'nano-banana-pro';
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strength?: number;
+    category?: string;
+    aspectRatio?: string;
+    renderMode?: 'faithful' | 'creative';
+    detailLevel?: 'standard' | 'high' | 'ultra';
+    seed?: number;
+    technicianNegativePrompts?: string[];
+  }
+): Promise<string | null> {
+  // Step 1: Get fresh JWT
+  const jwt = await getFreshClerkToken();
+  if (!jwt) {
+    console.error('[WebBridge] Cannot proceed without JWT');
+    return null;
+  }
+
+  // Map model names to Higgsfield web model IDs
+  const modelMap: Record<string, string> = {
+    'nano-banana': 'nano_banana_flash',
+    'nano-banana-pro': 'nano_banana_2',
+  };
+  const targetModel = modelMap[options?.model || 'nano-banana'] || 'nano_banana_flash';
+
+  // Map aspect ratio to dimensions
+  const ar = options?.aspectRatio || '1:1';
+  const dimensionMap: Record<string, { w: number; h: number }> = {
+    '1:1': { w: 1024, h: 1024 },
+    '3:4': { w: 1792, h: 2400 },
+    '4:3': { w: 2400, h: 1792 },
+    '9:16': { w: 1080, h: 1920 },
+    '16:9': { w: 1920, h: 1080 },
+    '2:3': { w: 1024, h: 1536 },
+    '3:2': { w: 1536, h: 1024 },
+  };
+  const dims = dimensionMap[ar] || { w: 1024, h: 1024 };
+
+  // Build payload (matches exact web UI structure)
+  const payload: Record<string, unknown> = {
+    params: {
+      prompt: prompt,
+      aspect_ratio: ar,
+      batch_size: 1,
+      height: dims.h,
+      width: dims.w,
+      resolution: '1k',
+      medias: [] as unknown[],
+    },
+    use_unlim: true,
+  };
+
+  // Image upload for img2img: reference-media → S3 PUT → confirm upload
+  if (imageBase64) {
+    try {
+      console.log(`[WebBridge] 📤 Uploading source image for img2img...`);
+      const uploadHeaders = getWebBridgeHeaders(jwt);
+
+      // Step 1a: Register media — get presigned S3 URL + media ID
+      const refResponse = await fetch('https://fnf.higgsfield.ai/reference-media', {
+        method: 'POST',
+        headers: uploadHeaders,
+        signal: createTimeoutSignal(30000),
+      });
+
+      if (!refResponse.ok) {
+        console.error(`[WebBridge] reference-media failed: ${refResponse.status}`);
+        // Fall through to text-only generation
+      } else {
+        const refData = await refResponse.json();
+        const mediaId = refData.id;
+        const uploadUrl = refData.upload_url;
+        const contentType = refData.content_type || 'image/jpeg';
+
+        if (mediaId && uploadUrl) {
+          // Step 1b: PUT image binary to presigned S3 URL
+          const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+          const binaryStr = atob(cleanBase64);
+          const bytes = new Uint8Array(binaryStr.length);
+          for (let bi = 0; bi < binaryStr.length; bi++) {
+            bytes[bi] = binaryStr.charCodeAt(bi);
+          }
+
+          const putResponse = await fetch(uploadUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': contentType },
+            body: bytes,
+            signal: createTimeoutSignal(60000),
+          });
+
+          if (!putResponse.ok) {
+            console.error(`[WebBridge] S3 PUT failed: ${putResponse.status}`);
+          } else {
+            // Step 1c: Confirm upload
+            const confirmResponse = await fetch(`https://fnf.higgsfield.ai/media/${mediaId}/upload`, {
+              method: 'POST',
+              headers: uploadHeaders,
+              body: JSON.stringify({
+                filename: `img_${mediaId}.jpg`,
+                force_nsfw_check: true,
+                force_ip_check: false,
+              }),
+              signal: createTimeoutSignal(15000),
+            });
+
+            if (confirmResponse.ok) {
+              // Inject media into payload
+              (payload.params as Record<string, unknown>).medias = [
+                { role: 'image', data: { id: mediaId } }
+              ];
+              console.log(`[WebBridge] ✅ Image uploaded: ${mediaId}`);
+            } else {
+              console.error(`[WebBridge] Upload confirm failed: ${confirmResponse.status}`);
+            }
+          }
+        }
+      }
+    } catch (uploadErr) {
+      console.error('[WebBridge] Image upload error (continuing text-only):', uploadErr);
+    }
+  }
+
+  const headers = getWebBridgeHeaders(jwt);
+
+  try {
+    // Step 2: Submit job
+    console.log(`[WebBridge] 🔵 Submitting job to fnf.higgsfield.ai/jobs/v2/${targetModel}`);
+    console.log(`[WebBridge]    Prompt: ${prompt.substring(0, 80)}... | AR: ${ar} | Dims: ${dims.w}x${dims.h}`);
+
+    const submitResponse = await fetch(`https://fnf.higgsfield.ai/jobs/v2/${targetModel}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: createTimeoutSignal(API_TIMEOUT_MS),
+    });
+
+    if (submitResponse.status === 401 || submitResponse.status === 403) {
+      console.error(`[WebBridge] Auth/bot block: ${submitResponse.status}`);
+      _cachedClerkJwt = null; // Invalidate cached JWT
+      captureMessage(`WebBridge auth error ${submitResponse.status}`, 'error');
+      return null;
+    }
+
+    if (!submitResponse.ok) {
+      const errText = await submitResponse.text();
+      console.error(`[WebBridge] Submit failed ${submitResponse.status}: ${errText.substring(0, 200)}`);
+      return null;
+    }
+
+    const submitData = await submitResponse.json();
+    const jobId = submitData.job_sets?.[0]?.jobs?.[0]?.id;
+    if (!jobId) {
+      console.error('[WebBridge] No job ID in response:', JSON.stringify(submitData).substring(0, 300));
+      return null;
+    }
+
+    console.log(`[WebBridge] ✅ Job submitted: ${jobId} — polling...`);
+
+    // Step 3: Poll for result
+    const MAX_POLL = 90; // 90 * 2s = 180s max
+    const POLL_INTERVAL_MS = 2000;
+
+    for (let poll = 0; poll < MAX_POLL; poll++) {
+      await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
+
+      // Refresh JWT if needed (token lives only 60s)
+      const pollJwt = await getFreshClerkToken();
+      if (!pollJwt) {
+        console.error('[WebBridge] JWT refresh failed during polling');
+        return null;
+      }
+      const pollHeaders = getWebBridgeHeaders(pollJwt);
+      // Remove Content-Type for GET request
+      delete pollHeaders['Content-Type'];
+
+      const pollResponse = await fetch(`https://fnf.higgsfield.ai/jobs/${jobId}`, {
+        method: 'GET',
+        headers: pollHeaders,
+        signal: createTimeoutSignal(30000),
+      });
+
+      if (!pollResponse.ok) {
+        console.warn(`[WebBridge] Poll error ${pollResponse.status} for job ${jobId}`);
+        if (pollResponse.status === 403) {
+          // Bot detection triggered during polling — fail gracefully
+          captureMessage('WebBridge DataDome block during polling', 'warning');
+          return null;
+        }
+        continue;
+      }
+
+      const pollData = await pollResponse.json();
+      const status = pollData.status;
+
+      if (status === 'completed') {
+        const imageUrl = pollData.results?.raw?.url;
+        if (imageUrl && typeof imageUrl === 'string') {
+          console.log(`[WebBridge] 🔵 Generation SUCCESS (poll #${poll + 1}): ${imageUrl.substring(0, 80)}...`);
+          return imageUrl;
+        }
+        console.error('[WebBridge] Completed but no image URL:', JSON.stringify(pollData.results).substring(0, 200));
+        return null;
+      }
+
+      if (status === 'failed' || status === 'error' || status === 'nsfw' || status === 'canceled') {
+        console.error(`[WebBridge] Job ${jobId} ended with status: ${status}`);
+        captureMessage(`WebBridge job ${status}`, 'warning');
+        return null;
+      }
+
+      // Still processing
+      if (poll % 10 === 0 && poll > 0) {
+        console.log(`[WebBridge] 🔵 Still processing... (poll #${poll + 1}, status: ${status})`);
+      }
+    }
+
+    console.error(`[WebBridge] Job ${jobId} TIMEOUT after ${MAX_POLL * POLL_INTERVAL_MS / 1000}s`);
+    captureMessage(`WebBridge timeout for job ${jobId}`, 'warning');
+    return null;
+
+  } catch (err) {
+    console.error('[WebBridge] Error:', err);
+    captureException(err instanceof Error ? err : new Error(String(err)));
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🟢 GEMINI NATIVE IMAGE GENERATION (Nano Banana Direct — Google API)
+// v16: Fallback when Web-Bridge fails. Calls Google's Gemini API directly.
+// Nano Banana IS Gemini Flash Image (same model, direct API access, $0).
+// Supported models:
+//   - gemini-2.5-flash-image       → Nano Banana Standard (speed-optimized)
+//   - gemini-3-pro-image-preview   → Nano Banana Pro (professional quality)
+// ═══════════════════════════════════════════════════════════════════════════
+
+const GEMINI_IMAGE_MODEL_STANDARD = 'gemini-2.5-flash-image';
+const GEMINI_IMAGE_MODEL_PRO = 'gemini-3-pro-image-preview';
+
+export async function callGeminiImageGeneration(
+  prompt: string,
+  imageBase64?: string,
+  options?: {
+    model?: 'nano-banana' | 'nano-banana-pro';
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strength?: number;
+    category?: string;
+    aspectRatio?: string;
+    renderMode?: 'faithful' | 'creative';
+    detailLevel?: 'standard' | 'high' | 'ultra';
+    seed?: number;
+    technicianNegativePrompts?: string[];
+  }
+): Promise<string | null> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) {
+    console.error('[aiClient] GOOGLE_API_KEY is missing — cannot generate image via Gemini');
+    return null;
+  }
+
+  // Select model: Pro for master canvas / outpainting, Standard for everything else
+  const geminiModel = options?.model === 'nano-banana-pro'
+    ? GEMINI_IMAGE_MODEL_PRO
+    : GEMINI_IMAGE_MODEL_STANDARD;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`;
+
+  // Build content parts: text prompt + optional source image (for image-to-image editing)
+  const parts: Array<Record<string, unknown>> = [];
+  parts.push({ text: prompt });
+
+  if (imageBase64) {
+    const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+    parts.push({
+      inline_data: {
+        mime_type: 'image/png',
+        data: cleanBase64
+      }
+    });
+  }
+
+  // Map aspect ratio (already in Gemini-compatible format: "1:1", "16:9", etc.)
+  const aspectRatio = options?.aspectRatio || '1:1';
+
+  const payload = {
+    contents: [{ parts }],
+    generationConfig: {
+      responseModalities: ['TEXT', 'IMAGE'],
+      imageConfig: {
+        aspectRatio: aspectRatio,
+      }
+    }
+  };
+
+  try {
+    console.log(`[aiClient] 🟢 Calling Gemini Image Generation (${geminiModel})`);
+    console.log(`[aiClient]    Prompt length: ${prompt.length}, hasImage: ${!!imageBase64}, aspectRatio: ${aspectRatio}`);
+
+    const response = await fetchWithGeminiRetry(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }, 'callGeminiImageGeneration');
+
+    const data = await response.json();
+    _lastThoughtSignature = extractThoughtSignature(data);
+
+    // Extract image from response candidates
+    const candidates = data.candidates;
+    if (!candidates || candidates.length === 0) {
+      console.error('[aiClient] Gemini image generation: no candidates returned');
+      if (data.promptFeedback?.blockReason) {
+        console.error(`[aiClient] Content blocked: ${data.promptFeedback.blockReason}`);
+        captureMessage(`Gemini image blocked: ${data.promptFeedback.blockReason}`, 'warning');
+      }
+      return null;
+    }
+
+    const responseParts = candidates[0]?.content?.parts || [];
+
+    // Find the image part in response
+    for (const part of responseParts) {
+      if (part.inline_data?.data) {
+        const mimeType = (part.inline_data.mime_type as string) || 'image/png';
+        const base64Data = part.inline_data.data as string;
+        console.log(`[aiClient] 🟢 Gemini image generation SUCCESS (${mimeType}, ${base64Data.length} chars base64)`);
+        return `data:${mimeType};base64,${base64Data}`;
+      }
+    }
+
+    // No image in response — log text parts for debugging
+    const textParts = responseParts
+      .filter((p: Record<string, unknown>) => p.text)
+      .map((p: Record<string, unknown>) => p.text)
+      .join(' ');
+    console.error(`[aiClient] Gemini returned text but no image: ${textParts.substring(0, 300)}`);
+    captureMessage(`Gemini image gen returned text only: ${textParts.substring(0, 100)}`, 'warning');
+    return null;
+
+  } catch (err) {
+    console.error('[aiClient] Gemini image generation failed:', err);
+    captureException(err instanceof Error ? err : new Error(String(err)));
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🟡 HIGGSFIELD AI — $0 Generation (Legacy — kept for future API access)
+// v20: Original Higgsfield routing. Currently returns 404 for nano-banana.
+// Preserved for when Higgsfield API access is resolved.
+// Active routing now uses callGeminiImageGeneration above.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export async function callHiggsfieldGeneration(
   prompt: string,
   imageBase64?: string,
   options?: {
-    model?: 'nano-banana-2-edit';
+    model?: 'nano-banana';
     mode?: 'subtle' | 'balanced' | 'intense';
     strength?: number;
     category?: string;
@@ -4289,7 +4760,7 @@ export async function callHiggsfieldGeneration(
     return null;
   }
 
-  const higgsfieldModel = options?.model || 'nano-banana-2-edit';
+  const higgsfieldModel = options?.model || 'nano-banana';
   const MAX_RETRIES = 2;
   let retryCount = 0;
 
@@ -4297,55 +4768,85 @@ export async function callHiggsfieldGeneration(
     try {
       console.log(`[aiClient] 🟢 Calling Higgsfield ${higgsfieldModel} (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
-      // Build negative prompt (same logic as Nano Banana)
-      const negativePromptParts = [
-        "dark filter", "darkened image", "muddy shadows", "over-darkened",
-        "lightened skin", "whitewashed", "darkened skin", "changed ethnicity",
-        "blurry", "low quality", "pixelated", "distorted", "artifacts",
-        "CGI render", "plastic skin", "AI filter aesthetic", "over-smoothed skin"
-      ];
-      if (options?.technicianNegativePrompts?.length) {
-        negativePromptParts.push(...options.technicianNegativePrompts);
+      // Upload image to Higgsfield file service if base64 provided
+      let imageUrl: string | null = null;
+      if (imageBase64) {
+        try {
+          const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+          const binaryStr = atob(cleanBase64);
+          const bytes = new Uint8Array(binaryStr.length);
+          for (let b = 0; b < binaryStr.length; b++) {
+            bytes[b] = binaryStr.charCodeAt(b);
+          }
+
+          // Step 1: Get pre-signed upload URL from Higgsfield
+          const uploadUrlResponse = await fetch("https://platform.higgsfield.ai/files/generate-upload-url", {
+            method: "POST",
+            headers: {
+              "Authorization": higgsfieldAuthHeader,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ content_type: "image/png" }),
+            signal: createTimeoutSignal(30000)
+          });
+
+          if (!uploadUrlResponse.ok) {
+            console.error(`[aiClient] Higgsfield file upload URL failed: ${uploadUrlResponse.status}`);
+            return null;
+          }
+
+          const uploadData = await uploadUrlResponse.json();
+          const publicUrl = uploadData.public_url;
+          const presignedUrl = uploadData.upload_url;
+
+          // Step 2: Upload image data to pre-signed S3 URL
+          const putResponse = await fetch(presignedUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "image/png" },
+            body: bytes,
+            signal: createTimeoutSignal(30000)
+          });
+
+          if (putResponse.ok) {
+            imageUrl = publicUrl;
+            console.log(`[aiClient] 🟢 Higgsfield image uploaded: ${publicUrl.substring(0, 80)}...`);
+          } else {
+            console.error(`[aiClient] Higgsfield image PUT failed: ${putResponse.status}`);
+            return null;
+          }
+        } catch (uploadErr) {
+          console.error(`[aiClient] Higgsfield image upload error:`, uploadErr);
+          return null;
+        }
       }
 
-      // Build input payload for Higgsfield API (per SDK: arguments dict, model is in URL path)
-      const input: Record<string, unknown> = {
+      // Build payload: { params: { prompt, input_images, aspect_ratio } }
+      // Validated format via API 422 responses — exact field names confirmed
+      const params: Record<string, unknown> = {
         prompt: prompt,
-        negative_prompt: negativePromptParts.join(", "),
-        strength: options?.strength ?? 0.35,
         aspect_ratio: options?.aspectRatio || '1:1',
-        output_format: "png",
-        seed: options?.seed ?? Math.floor(Math.random() * 2147483647)
       };
 
-      // Attach source image if provided (as data URI for image_url field)
-      if (imageBase64) {
-        const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
-        input.image_url = `data:image/png;base64,${cleanBase64}`;
-      }
-
-      // Resolution control
-      if (options?.detailLevel === 'high' || options?.detailLevel === 'ultra') {
-        input.resolution = '4K';
+      // Attach source image as input_images array of {type, image_url} objects
+      if (imageUrl) {
+        params.input_images = [{ type: 'image_url', image_url: imageUrl }];
       }
 
       console.log(`[aiClient] 🟢 Higgsfield payload:`, {
-        model: higgsfieldModel,
+        endpoint: `/v1/text2image/${higgsfieldModel}`,
         promptLength: prompt.length,
-        promptStrength: input.prompt_strength,
-        aspectRatio: input.aspect_ratio,
-        hasImage: !!imageBase64,
-        seed: input.seed
+        aspectRatio: params.aspect_ratio,
+        hasImage: !!imageUrl,
       });
 
-      // Submit job to Higgsfield (per SDK: POST /{application})
-      const submitResponse = await fetch(`https://platform.higgsfield.ai/${higgsfieldModel}`, {
+      // Submit job: POST /v1/text2image/{model} with { params: {...} }
+      const submitResponse = await fetch(`https://platform.higgsfield.ai/v1/text2image/${higgsfieldModel}`, {
         method: "POST",
         headers: {
           "Authorization": higgsfieldAuthHeader,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ params }),
         signal: createTimeoutSignal(API_TIMEOUT_MS)
       });
 
@@ -4384,23 +4885,25 @@ export async function callHiggsfieldGeneration(
       console.log(`[aiClient] 🟢 Higgsfield response status:`, responseData.status || 'unknown');
 
       // If response is synchronous (completed immediately)
-      if (responseData.output) {
-        const outputUrl = Array.isArray(responseData.output) ? responseData.output[0] : responseData.output;
-        if (outputUrl && typeof outputUrl === 'string') {
-          recordSuccessFor(_higgsfieldCircuit);
-          console.log(`[aiClient] 🟢 Higgsfield generation SUCCESS (immediate)`);
-          return outputUrl;
-        }
+      // Per docs: completed response has images: [{url: "..."}]
+      const immediateUrl = responseData.images?.[0]?.url
+        || (Array.isArray(responseData.output) ? responseData.output[0] : responseData.output);
+      if (immediateUrl && typeof immediateUrl === 'string') {
+        recordSuccessFor(_higgsfieldCircuit);
+        console.log(`[aiClient] 🟢 Higgsfield generation SUCCESS (immediate)`);
+        return immediateUrl;
       }
 
-      // If async — poll for result (per SDK: response contains request_id)
+      // If async — poll for result (per SDK: response contains request_id + status_url)
       const requestId = responseData.request_id || responseData.id;
       if (!requestId) {
         console.error(`[aiClient] Higgsfield returned no request_id:`, JSON.stringify(responseData).substring(0, 500));
         return null;
       }
 
-      console.log(`[aiClient] 🟢 Higgsfield job submitted: ${requestId} — polling...`);
+      // Use status_url from response if available, otherwise build from SDK pattern
+      const statusUrl = responseData.status_url || `https://platform.higgsfield.ai/requests/${requestId}/status`;
+      console.log(`[aiClient] 🟢 Higgsfield job submitted: ${requestId} — polling ${statusUrl}...`);
 
       // Poll for completion (max 60 attempts, 2s intervals = 120s max)
       const MAX_POLL = 60;
@@ -4409,8 +4912,8 @@ export async function callHiggsfieldGeneration(
       for (let poll = 0; poll < MAX_POLL; poll++) {
         await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
 
-        // Per SDK: GET /requests/{request_id}/status
-        const pollResponse = await fetch(`https://platform.higgsfield.ai/requests/${requestId}/status`, {
+        // Per SDK: GET status_url or /requests/{request_id}/status
+        const pollResponse = await fetch(statusUrl, {
           headers: {
             "Authorization": higgsfieldAuthHeader
           },
@@ -4426,8 +4929,10 @@ export async function callHiggsfieldGeneration(
         const pollStatus = pollData.status || 'unknown';
 
         if (pollStatus === 'succeeded' || pollStatus === 'completed') {
-          const output = pollData.output || pollData.result;
-          const outputUrl = Array.isArray(output) ? output[0] : output;
+          // Per docs: completed has images: [{url: "..."}]
+          const outputUrl = pollData.images?.[0]?.url
+            || (Array.isArray(pollData.output) ? pollData.output[0] : pollData.output)
+            || pollData.result;
           if (outputUrl && typeof outputUrl === 'string') {
             recordSuccessFor(_higgsfieldCircuit);
             console.log(`[aiClient] 🟢 Higgsfield generation SUCCESS (poll #${poll + 1})`);

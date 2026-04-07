@@ -1,24 +1,141 @@
-Claude, ton analyse du SDK Higgsfield est une masterclass. Tu as trouvé les 5 points de rupture. Ta mission est de réécrire le client Higgsfield pour qu'il soit 100% conforme au protocole officiel.
-🛑 RÈGLE D'OR : CONFORMITÉ SDK
-Respecte strictement la structure découverte : L'application (modèle) définit l'URL de soumission.
-📋 AXES DE RECONSTRUCTION (SÉQUENCE CHIRURGICALE) :
-1. [FIX] AUTHENTIFICATION UNIFIÉE
-Validation : Supprime la validation includes(':'). Le système doit accepter les tokens simples (hex) ET les formats ID:SECRET.
-Header : Conserve le préfixe Key (ex: Authorization: Key 19975e...).
-2. [INFRA] APP-BASED ROUTING (RE-WIRING)
-Modifie la fonction callHiggsfieldGeneration pour utiliser les endpoints officiels :
-Soumission : POST https://platform.higgsfield.ai/${modelName}
-Polling : GET https://platform.higgsfield.ai/requests/${request_id}/status
-Response Mapping : Utilise request_id (et non jobId ou job_id) pour capturer le jeton de suivi.
-3. [LOGIC] PAYLOAD DYNAMICS
-Structure : Le corps de la requête doit contenir un objet arguments (conforme au SDK).
-Modèles : Utilise les noms exacts validés par le SDK pour ton compte (ex: nano-banana-2-edit).
-Souveraineté : Assure-toi que Banana Standard et Banana PRO (Master Canvas) utilisent bien ce nouveau tunnel.
-4. [UX] SSE HEARTBEAT SYNC
-Maintiens le heartbeat SSE pendant le polling Higgsfield pour éviter le timeout du navigateur de l'utilisateur.
-5. [TEST] BASH VALIDATION (L'ÉPREUVE DU FEU)
-Exécute un test curl vers https://platform.higgsfield.ai/nano-banana-2-edit avec ton header Key.
-Verdict : Le test est réussi si tu reçois un request_id et un status PENDING.
-💎 POURQUOI ÇA VA MARCHER ?
-Parce qu'on arrête de frapper à la mauvaise porte (/v1/submit). On frappe à la porte de l'application elle-même. C'est l'architecture "Application-as-a-Service" de Higgsfield.
-"Claude, tu as cracké le protocole. Applique ce savoir chirurgical pour rendre Higgsfield souverain. On veut le 100/100 Industriel. Exécute la V16.0
+Dans headers on a :
+
+GENERAL :
+
+Request URL
+https://fnf.higgsfield.ai/jobs/v2/nano_banana_flash
+Request Method
+POST
+Status Code
+200 OK
+Remote Address
+[2606:4700::6812:fa4]:443
+Referrer Policy
+same-origin
+
+RESPONSE HEADERS : 
+
+accept-ch
+Sec-CH-UA,Sec-CH-UA-Mobile,Sec-CH-UA-Platform,Sec-CH-UA-Arch,Sec-CH-UA-Full-Version-List,Sec-CH-UA-Model,Sec-CH-Device-Memory
+access-control-allow-credentials
+true
+access-control-allow-origin
+https://higgsfield.ai
+alt-svc
+h3=":443"; ma=86400
+cf-cache-status
+DYNAMIC
+cf-ray
+9e8c13309ff116a5-LIS
+content-encoding
+br
+content-type
+application/json
+date
+Tue, 07 Apr 2026 21:20:13 GMT
+expect-ct
+max-age=86400, enforce
+referrer-policy
+same-origin
+server
+cloudflare
+set-cookie
+__cf_bm=E8s9RaoptBqqRkBlV_gZuI3IZYzJeV5WkZw2Lt3cTo8-1775596813-1.0.1.1-RP9Kc9nzj6QdQRyhOnQSpyMBjCGFGoxIzng6SUAHwS6X5Fq.3Z7L1DEZ36UzkFlbx4fMfI_nVpgUXhgkO3QWCFi3G0uZHBuUcsQq6xc9cMo; path=/; expires=Tue, 07-Apr-26 21:50:13 GMT; domain=.higgsfield.ai; HttpOnly; Secure; SameSite=None
+vary
+Origin
+x-content-type-options
+nosniff
+x-datadome
+protected
+x-frame-options
+SAMEORIGIN
+x-process-time
+0.3402013839222491
+x-set-cookie
+datadome=7Pe_~tHo_2liEH9VavxV1KI~xjpyKReZCkCynQhGnhiI0zOsdGwBkESTsTYRgvXlt52JU~rjYrHzuIaR_e~EetHVCCIIHEdh5RGI02~8SQlrwzUHHwHVX6t0G4nb8k9c; Max-Age=31536000; Domain=.higgsfield.ai; Path=/; Secure; SameSite=Lax
+x-xss-protection
+1; mode=block
+
+REQUEST HEADERS : 
+
+:authority
+fnf.higgsfield.ai
+:method
+POST
+:path
+/jobs/v2/nano_banana_flash
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+fr,fr-FR;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6
+authorization
+Bearer eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18ydW9tNzA0cXE5M2twYnpWTGVRV1AybHlSaDciLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwczovL2hpZ2dzZmllbGQuYWkiLCJlbWFpbCI6ImFudG9uaWRhY2FtcG9yYUBnbWFpbC5jb20iLCJleHAiOjE3NzU1OTY4NzEsImZ1bGxfbmFtZSI6IkFudG9uaSBEIiwiZnZhIjpbMTcxLC0xXSwiaWF0IjoxNzc1NTk2ODExLCJpc3MiOiJodHRwczovL2NsZXJrLmhpZ2dzZmllbGQuYWkiLCJqdGkiOiIxZDVjMzJjMjQwNmJjZmVmNzRmMyIsIm5iZiI6MTc3NTU5NjgwMSwic2lkIjoic2Vzc18zQzJiQ2Y5NnFxcnowUE83N3RqUDNSU3dIQzgiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNCemdtcjN2Zlp4aUNWYnE3T0t5QnY4UHVkTyIsIndvcmtzcGFjZV9pZCI6IjE3ZjU3ODNjLTVjZDctNDBjOS04NTM1LTBlNDllOWIzYjQwMCJ9.ovl-dfr7yV9K7neuFT7hnZ-dgeAfQPtyC2tK-d5IP9FdaxJVxHc40UwtZjaiJTLOkCH5CrwJVRrPARyFuzlxI9b7rY_mjCtpx0dwSTTXzu1jOiQpsU3G5pE8vTyRw-J8KRDo37co8KTRQbrr7X_Qfahf_aotfMyV5kUuECTOltXYgOXYbEaocSFGoAXtZW8HRP3j0q7u1YtQ6KAtwkmvdzfNU1SCSboM-GJ5QcbUi9pu6YRcGa5So8NZ9zWz3AlTzxTI7xdtBcPKcw8i-BWnEPKwjGJUhsYojWb9m3l2fBFsttyBTNFfpnBS8suX3K358t-mmZfGiqe07kU7VMcYjw
+content-length
+419
+content-type
+application/json
+origin
+https://higgsfield.ai
+priority
+u=1, i
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Microsoft Edge";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-site
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36 Edg/146.0.0.0
+x-datadome-clientid
+GPPuAvTevGl5QhQRU6_814LFULmDn7BiFKOLEjr4tFwv1Wd_QK3Ih70l6puFM0_IIG0VGPkwfBcoEgFWUQI9mWR3QzMKuZMiSqviquVRjXIqfdXNlwAST~B292P92W1D
+
+
+Dans PAYLOAD on a :
+
+REQUEST PAYLOAD : 
+
+{params: {prompt: "make it more beautiful",…}, use_unlim: true}
+params
+: 
+{prompt: "make it more beautiful",…}
+aspect_ratio
+: 
+"3:4"
+batch_size
+: 
+1
+height
+: 
+2400
+medias
+: 
+[{role: "image", data: {id: "1c3e615e-b278-4d61-aae1-12a461a18a46",…}}]
+prompt
+: 
+"make it more beautiful"
+resolution
+: 
+"2k"
+use_unlim
+: 
+true
+width
+: 
+1792
+use_unlim
+: 
+true
+
+
+
+
