@@ -4433,11 +4433,13 @@ export default async function({ page }) {
   }
 
   // --- Step 1: Navigate to actual generator page — triggers DataDome for BOTH higgsfield.ai AND fnf.higgsfield.ai ---
+  // Use the correct model page (nano_banana_flash or nano_banana_2) for accurate DataDome cookies
+  const modelPage = 'https://higgsfield.ai/image/' + MODEL;
   try {
-    await page.goto('https://higgsfield.ai/image/nano_banana_flash', { waitUntil: 'networkidle2', timeout: 30000 });
+    await page.goto(modelPage, { waitUntil: 'networkidle2', timeout: 30000 });
     await new Promise(r => setTimeout(r, 2000)); // Let DataDome JS finish for all domains
   } catch (navErr) {
-    return { error: 'navigation_failed', message: String(navErr) };
+    return { error: 'navigation_failed', message: String(navErr), url: modelPage };
   }
 
   // Diagnostic: log where we landed
@@ -4450,7 +4452,7 @@ export default async function({ page }) {
     try {
       await page.goto('https://fnf.higgsfield.ai', { waitUntil: 'domcontentloaded', timeout: 15000 });
       await new Promise(r => setTimeout(r, 1500));
-      await page.goto('https://higgsfield.ai/image/nano_banana_flash', { waitUntil: 'domcontentloaded', timeout: 15000 });
+      await page.goto(modelPage, { waitUntil: 'domcontentloaded', timeout: 15000 });
     } catch {}
   }
 
