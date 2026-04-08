@@ -4412,12 +4412,13 @@ export default async function({ page }) {
   const SESSION_ID = ${JSON.stringify(sessionId || '')};
   const API = 'https://fnf.higgsfield.ai';
 
-  // --- Helper: standard headers for all API calls (Sec-Fetch-* + credentials) ---
+  // --- Helper: standard headers for all API calls (Sec-Fetch-* + Referer) ---
   function apiHeaders(jwt) {
     return {
       'Authorization': 'Bearer ' + jwt,
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'Referer': 'https://higgsfield.ai/',
       'Sec-Fetch-Site': 'same-site',
       'Sec-Fetch-Mode': 'cors',
       'Sec-Fetch-Dest': 'empty',
@@ -4453,6 +4454,20 @@ export default async function({ page }) {
     } catch { return currentJwt; }
   }
 
+  // --- Step 0: STEALTH — hide Puppeteer fingerprints BEFORE any navigation ---
+  // DataDome checks navigator.webdriver, Chrome runtime, languages, permissions
+  await page.evaluateOnNewDocument(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    window.chrome = { runtime: {}, loadTimes: function(){return {}}, csi: function(){return {}} };
+    Object.defineProperty(navigator, 'languages', { get: () => ['fr-FR', 'fr', 'en-US', 'en'] });
+    Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
+    const origQuery = window.navigator.permissions.query.bind(window.navigator.permissions);
+    window.navigator.permissions.query = (p) =>
+      p.name === 'notifications'
+        ? Promise.resolve({ state: Notification.permission })
+        : origQuery(p);
+  });
+
   // --- Step 1: Navigate to FRONTEND to validate DataDome in real HTML context ---
   // DataDome needs a proper HTML document to inject its JS challenge (ddcheck)
   // Cookie is set on .higgsfield.ai (root domain) → sent to fnf.higgsfield.ai automatically
@@ -4462,6 +4477,8 @@ export default async function({ page }) {
   } catch (navErr) {
     // DataDome challenge page or slow load — cookie still gets set
   }
+  // Let DataDome background scripts finish (CPU fingerprint, canvas, WebGL probes)
+  await new Promise(r => setTimeout(r, 2500));
 
   // Diagnostic: check DataDome cookie status
   const pageUrl = await page.url();
@@ -4475,17 +4492,13 @@ export default async function({ page }) {
       const uploadResult = await page.evaluate(async (jwt, imgB64, api) => {
         try {
           // 2a: Register media (cross-origin same-site: higgsfield.ai → fnf.higgsfield.ai)
+          const hdrs = {
+            'Authorization': 'Bearer ' + jwt, 'Content-Type': 'application/json',
+            'Accept': 'application/json', 'Referer': 'https://higgsfield.ai/',
+            'Sec-Fetch-Site': 'same-site', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
+          };
           const refResp = await fetch(api + '/reference-media', {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-              'Authorization': 'Bearer ' + jwt,
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'Sec-Fetch-Site': 'same-site',
-              'Sec-Fetch-Mode': 'cors',
-              'Sec-Fetch-Dest': 'empty',
-            },
+            method: 'POST', credentials: 'include', headers: hdrs,
           });
           if (!refResp.ok) return { error: 'ref_media_' + refResp.status };
           const refData = await refResp.json();
@@ -4508,16 +4521,7 @@ export default async function({ page }) {
 
           // 2c: Confirm upload (same-site)
           const confirmResp = await fetch(api + '/media/' + mId + '/upload', {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-              'Authorization': 'Bearer ' + jwt,
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'Sec-Fetch-Site': 'same-site',
-              'Sec-Fetch-Mode': 'cors',
-              'Sec-Fetch-Dest': 'empty',
-            },
+            method: 'POST', credentials: 'include', headers: hdrs,
             body: JSON.stringify({ filename: 'img_' + mId + '.jpg', force_nsfw_check: true, force_ip_check: false }),
           });
           if (!confirmResp.ok) return { error: 'confirm_' + confirmResp.status };
@@ -4549,6 +4553,7 @@ export default async function({ page }) {
           'Authorization': 'Bearer ' + jwt,
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          'Referer': 'https://higgsfield.ai/',
           'Sec-Fetch-Site': 'same-site',
           'Sec-Fetch-Mode': 'cors',
           'Sec-Fetch-Dest': 'empty',
@@ -4586,6 +4591,7 @@ export default async function({ page }) {
           headers: {
             'Authorization': 'Bearer ' + jwt,
             'Accept': 'application/json',
+            'Referer': 'https://higgsfield.ai/',
             'Sec-Fetch-Site': 'same-site',
             'Sec-Fetch-Mode': 'cors',
             'Sec-Fetch-Dest': 'empty',
