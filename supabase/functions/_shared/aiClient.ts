@@ -4435,7 +4435,7 @@ export default async function({ page }) {
   // --- Step 1: Navigate to higgsfield.ai — DataDome JS challenge solved by real Chrome ---
   try {
     await page.goto('https://higgsfield.ai', { waitUntil: 'domcontentloaded', timeout: 25000 });
-    await new Promise(r => setTimeout(r, 3000)); // Let DataDome JS finish
+    await new Promise(r => setTimeout(r, 1500)); // Let DataDome JS finish
   } catch (navErr) {
     return { error: 'navigation_failed', message: String(navErr) };
   }
@@ -4527,10 +4527,10 @@ export default async function({ page }) {
 
   const jobId = submitResult.jobId;
 
-  // --- Step 4: Poll for result (max 120s, every 3s) ---
+  // --- Step 4: Poll for result (max ~45s within 60s session, every 2s) ---
   let currentJwt = JWT;
-  for (let i = 0; i < 40; i++) {
-    await new Promise(r => setTimeout(r, 3000));
+  for (let i = 0; i < 22; i++) {
+    await new Promise(r => setTimeout(r, 2000));
 
     // Refresh JWT every ~50s to stay ahead of 60s expiry
     if (i > 0 && i % 16 === 0) {
@@ -4566,13 +4566,13 @@ export default async function({ page }) {
 
   try {
     // POST to Browserless /function endpoint with residential proxy
-    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=180000`;
+    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=60000`;
 
     const response = await fetch(browserlessUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/javascript' },
       body: fnCode,
-      signal: createTimeoutSignal(180000), // 3 min max
+      signal: createTimeoutSignal(65000), // 60s Browserless + 5s network margin
     });
 
     if (!response.ok) {
