@@ -4384,17 +4384,32 @@ export default async function({ page }) {
 
   const diag = { steps: [] };
 
-  // --- Step 0: STEALTH — hide Puppeteer fingerprints ---
+  // --- Step 0: STEALTH v20 — full anti-detection ---
   await page.evaluateOnNewDocument(() => {
+    // Core: hide webdriver flag
     Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    // Chrome runtime (headless lacks it)
     window.chrome = { runtime: {}, loadTimes: function(){return {}}, csi: function(){return {}} };
+    // Language + platform consistency
     Object.defineProperty(navigator, 'languages', { get: () => ['fr-FR', 'fr', 'en-US', 'en'] });
+    Object.defineProperty(navigator, 'platform', { get: () => 'Win32' });
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
+    Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
+    // Fake plugins array (headless returns empty)
     Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
+    // Permissions
     const oq = window.navigator.permissions.query.bind(window.navigator.permissions);
     window.navigator.permissions.query = (p) =>
       p.name === 'notifications' ? Promise.resolve({ state: Notification.permission }) : oq(p);
+    // WebGL renderer (DataDome checks this — headless returns "Google SwiftShader")
+    const gp = WebGLRenderingContext.prototype.getParameter;
+    WebGLRenderingContext.prototype.getParameter = function(p) {
+      if (p === 37445) return 'Intel Inc.';
+      if (p === 37446) return 'Intel Iris OpenGL Engine';
+      return gp.call(this, p);
+    };
   });
-  diag.steps.push('stealth');
+  diag.steps.push('stealth_v20');
 
   // --- Step 0.5: Set Clerk auth cookie ---
   if (CLERK_CLIENT) {
@@ -4416,7 +4431,24 @@ export default async function({ page }) {
   } catch (e) {
     diag.steps.push('nav_err');
   }
-  await new Promise(r => setTimeout(r, 1500)); // DataDome background scripts
+  await new Promise(r => setTimeout(r, 3000)); // DataDome JS needs time to execute + set cookies
+
+  // --- Step 1.5: Extract cookies via Puppeteer (sees HttpOnly!) ---
+  const allCookies = await page.cookies();
+  const ddCookie = allCookies.find(c => c.name === 'datadome');
+  const cookieString = allCookies.map(c => c.name + '=' + c.value).join('; ');
+  diag.cookieCount = allCookies.length;
+  diag.ddCookie = ddCookie
+    ? { val: ddCookie.value.substring(0, 30) + '...', httpOnly: ddCookie.httpOnly, sameSite: ddCookie.sameSite, secure: ddCookie.secure }
+    : 'MISSING';
+  diag.cookieNames = allCookies.map(c => c.name).join(',');
+
+  // --- Step 1.6: Mouse simulation (human behavior) ---
+  await page.mouse.move(400 + Math.random() * 400, 300 + Math.random() * 200);
+  await new Promise(r => setTimeout(r, 200 + Math.random() * 300));
+  await page.mouse.move(200 + Math.random() * 600, 150 + Math.random() * 300);
+  await new Promise(r => setTimeout(r, 150 + Math.random() * 250));
+  diag.steps.push('mouse');
 
   // --- Step 2: Discovery + Clerk token --- [~5s budget]
   const discovery = await page.evaluate(() => {
@@ -4429,7 +4461,8 @@ export default async function({ page }) {
       fileInputs: q('input[type="file"]').length,
       textareas: q('textarea').map(t => t.placeholder).slice(0, 3),
       buttons: q('button').map(b => b.textContent.trim().substring(0, 30)).slice(0, 10),
-      ddCookie: document.cookie.includes('datadome'),
+      ddCookieJS: document.cookie.includes('datadome'),
+      ddLocalStorage: Object.keys(localStorage).filter(k => k.includes('datadome') || k.includes('dd_')).join(',') || 'none',
     };
   });
   diag.discovery = discovery;
@@ -4502,13 +4535,22 @@ export default async function({ page }) {
     diag.steps.push('ui_timeout');
   }
 
-  // --- Step 6: FALLBACK — fetch with Clerk browser token --- [~30s budget]
-  // Only if we have a fresh token from Clerk's browser SDK
+  // --- Step 6: FALLBACK — Ghost Protocol fetch --- [~30s budget]
+  // Force cookies at CDP level (bypasses browser SameSite/HttpOnly restrictions)
   if (freshToken && !resultUrl) {
-    diag.steps.push('fetch_fallback');
+    diag.steps.push('ghost_fetch');
 
-    // Human-like random delay
-    await new Promise(r => setTimeout(r, Math.random() * 1500 + 500));
+    // Force ALL cookies (including HttpOnly datadome) via CDP headers
+    if (cookieString) {
+      await page.setExtraHTTPHeaders({ 'Cookie': cookieString });
+      diag.steps.push('cookies_injected:' + allCookies.length);
+    }
+
+    // Mouse movement before API calls (DataDome behavioral check)
+    await page.mouse.move(350 + Math.random() * 300, 250 + Math.random() * 200);
+    await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
+    await page.mouse.move(500 + Math.random() * 200, 400 + Math.random() * 150);
+    await new Promise(r => setTimeout(r, 500 + Math.random() * 800));
 
     // Image upload via fetch (with Clerk token + DataDome cookies)
     let mediaId = null;
@@ -4556,6 +4598,20 @@ export default async function({ page }) {
       }
     }
 
+    // --- Human pause between upload and submit (critical for DataDome) ---
+    await page.mouse.move(300 + Math.random() * 400, 200 + Math.random() * 300);
+    await new Promise(r => setTimeout(r, 1500 + Math.random() * 2000));
+    await page.mouse.move(450 + Math.random() * 300, 350 + Math.random() * 200);
+    await new Promise(r => setTimeout(r, 500 + Math.random() * 500));
+    diag.steps.push('pre_submit_pause');
+
+    // Re-inject cookies (may have been updated by DataDome JS during upload)
+    const freshCookies = await page.cookies();
+    const freshCookieStr = freshCookies.map(c => c.name + '=' + c.value).join('; ');
+    if (freshCookieStr) {
+      await page.setExtraHTTPHeaders({ 'Cookie': freshCookieStr });
+    }
+
     // Submit job with correct payload
     const submitPayload = JSON.parse(JSON.stringify(PAYLOAD));
     if (mediaId) {
@@ -4563,14 +4619,17 @@ export default async function({ page }) {
     }
 
     const submitResult = await page.evaluate(async (token, model, payload) => {
-      // Small human-like delay
-      await new Promise(r => setTimeout(r, Math.random() * 1000 + 500));
+      // Human-like "thinking" delay before clicking submit
+      await new Promise(r => setTimeout(r, Math.random() * 1500 + 800));
       try {
         const r = await fetch('https://fnf.higgsfield.ai/jobs/v2/' + model, {
           method: 'POST', credentials: 'include',
           headers: {
             'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
-            'Referer': 'https://higgsfield.ai/', 'Sec-Fetch-Site': 'same-site',
+            'Accept': 'application/json, text/plain, */*',
+            'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
+            'Referer': 'https://higgsfield.ai/image/' + model,
+            'Sec-Fetch-Site': 'same-site',
             'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
           },
           body: JSON.stringify(payload),
