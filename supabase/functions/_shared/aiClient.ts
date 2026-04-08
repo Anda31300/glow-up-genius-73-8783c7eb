@@ -4271,7 +4271,12 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 🔵 HIGGSFIELD WEB-BRIDGE — $0 Generation via Web Session Clone (V16.5)
-// Clones the browser flow: Clerk cookie → fresh JWT → fnf.higgsfield.ai
+// Base URL for WebBridge — configurable via HIGGSFIELD_PROXY_URL for CF Worker proxy
+function getWebBridgeBaseUrl(): string {
+  return Deno.env.get('HIGGSFIELD_PROXY_URL') || 'https://fnf.higgsfield.ai';
+}
+
+// Clones the browser flow: Clerk cookie → fresh JWT → fnf.higgsfield.ai (or proxy)
 // Submit: POST /jobs/v2/{model} | Poll: GET /jobs/{job_id}
 // Required secrets: HIGGSFIELD_CLERK_CLIENT, HIGGSFIELD_SESSION_ID,
 //                   HIGGSFIELD_DATADOME_ID
@@ -4366,6 +4371,239 @@ function getWebBridgeHeaders(jwt: string): Record<string, string> {
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 🌐 BROWSERLESS PROXY — DataDome bypass via real Chrome + residential proxy
+// Free tier: 1000 units/month. Each generation ≈ 2-5 units.
+// Flow: Supabase → Browserless /function → Chrome navigates higgsfield.ai
+//       (DataDome solved) → API calls from browser context → result
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Run the full Higgsfield generation flow through Browserless.io
+ * A Puppeteer function runs on Browserless: navigates higgsfield.ai (bypasses
+ * DataDome), then makes API calls from the browser context (same IP, same
+ * cookies, real TLS fingerprint).
+ */
+async function callHiggsfieldViaBrowserless(
+  jwt: string,
+  targetModel: string,
+  payload: Record<string, unknown>,
+  imageBase64?: string,
+  clerkClient?: string,
+  sessionId?: string,
+): Promise<string | null> {
+  const token = Deno.env.get('BROWSERLESS_TOKEN');
+  if (!token) {
+    console.log('[Browserless] No BROWSERLESS_TOKEN — skipping');
+    return null;
+  }
+
+  console.log(`[Browserless] 🌐 Launching Chrome proxy for model=${targetModel}...`);
+
+  // Build the Puppeteer function code — runs entirely on Browserless servers
+  // All dynamic data is embedded as JSON constants in the script
+  const fnCode = `
+export default async function({ page }) {
+  const JWT = ${JSON.stringify(jwt)};
+  const MODEL = ${JSON.stringify(targetModel)};
+  const PAYLOAD = ${JSON.stringify(payload)};
+  const IMAGE_B64 = ${JSON.stringify(imageBase64 || '')};
+  const CLERK_CLIENT = ${JSON.stringify(clerkClient || '')};
+  const SESSION_ID = ${JSON.stringify(sessionId || '')};
+
+  // --- Helper: refresh Clerk JWT (token only lives 60s) ---
+  async function refreshJwt() {
+    if (!CLERK_CLIENT || !SESSION_ID) return JWT;
+    try {
+      const r = await fetch(
+        'https://clerk.higgsfield.ai/v1/client/sessions/' + SESSION_ID + '/tokens',
+        {
+          method: 'POST',
+          headers: {
+            'Cookie': '__client=' + CLERK_CLIENT,
+            'Origin': 'https://higgsfield.ai',
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+      if (!r.ok) return JWT;
+      const d = await r.json();
+      return d.jwt || JWT;
+    } catch { return JWT; }
+  }
+
+  // --- Step 1: Navigate to higgsfield.ai — DataDome JS challenge solved by real Chrome ---
+  try {
+    await page.goto('https://higgsfield.ai', { waitUntil: 'domcontentloaded', timeout: 25000 });
+    await new Promise(r => setTimeout(r, 3000)); // Let DataDome JS finish
+  } catch (navErr) {
+    return { error: 'navigation_failed', message: String(navErr) };
+  }
+
+  // --- Step 2: Image upload if img2img ---
+  let mediaId = null;
+  if (IMAGE_B64 && IMAGE_B64.length > 100) {
+    try {
+      const uploadResult = await page.evaluate(async (jwt, imgB64) => {
+        try {
+          // 2a: Register media
+          const refResp = await fetch('https://fnf.higgsfield.ai/reference-media', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + jwt,
+              'Content-Type': 'application/json',
+              'Origin': 'https://higgsfield.ai',
+            },
+          });
+          if (!refResp.ok) return { error: 'ref_media_' + refResp.status };
+          const refData = await refResp.json();
+          const mId = refData.id;
+          const uploadUrl = refData.upload_url;
+          const contentType = refData.content_type || 'image/jpeg';
+          if (!mId || !uploadUrl) return { error: 'no_upload_url' };
+
+          // 2b: PUT binary to presigned S3 URL
+          const cleanB64 = imgB64.includes(',') ? imgB64.split(',')[1] : imgB64;
+          const binaryStr = atob(cleanB64);
+          const bytes = new Uint8Array(binaryStr.length);
+          for (let i = 0; i < binaryStr.length; i++) bytes[i] = binaryStr.charCodeAt(i);
+          const putResp = await fetch(uploadUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': contentType },
+            body: bytes,
+          });
+          if (!putResp.ok) return { error: 's3_put_' + putResp.status };
+
+          // 2c: Confirm upload
+          const confirmResp = await fetch('https://fnf.higgsfield.ai/media/' + mId + '/upload', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + jwt,
+              'Content-Type': 'application/json',
+              'Origin': 'https://higgsfield.ai',
+            },
+            body: JSON.stringify({ filename: 'img_' + mId + '.jpg', force_nsfw_check: true, force_ip_check: false }),
+          });
+          if (!confirmResp.ok) return { error: 'confirm_' + confirmResp.status };
+          return { mediaId: mId };
+        } catch (e) { return { error: 'upload_err', message: String(e) }; }
+      }, JWT, IMAGE_B64);
+
+      if (uploadResult && uploadResult.mediaId) {
+        mediaId = uploadResult.mediaId;
+        PAYLOAD.params.medias = [{ role: 'image', data: { id: mediaId } }];
+      } else {
+        console.log('[Browserless] Image upload issue:', JSON.stringify(uploadResult));
+      }
+    } catch (upErr) {
+      // Continue with text-only if upload fails
+    }
+  }
+
+  // --- Step 3: Submit job ---
+  const submitResult = await page.evaluate(async (jwt, model, payload) => {
+    try {
+      const resp = await fetch('https://fnf.higgsfield.ai/jobs/v2/' + model, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + jwt,
+          'Content-Type': 'application/json',
+          'Origin': 'https://higgsfield.ai',
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) {
+        const t = await resp.text();
+        return { error: true, status: resp.status, body: t.substring(0, 500) };
+      }
+      const data = await resp.json();
+      return { jobId: data.job_sets?.[0]?.jobs?.[0]?.id, raw: JSON.stringify(data).substring(0, 300) };
+    } catch (e) { return { error: true, message: String(e) }; }
+  }, JWT, MODEL, PAYLOAD);
+
+  if (!submitResult || submitResult.error || !submitResult.jobId) {
+    return { error: 'submit_failed', details: submitResult };
+  }
+
+  const jobId = submitResult.jobId;
+
+  // --- Step 4: Poll for result (max 120s, every 3s) ---
+  let currentJwt = JWT;
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 3000));
+
+    // Refresh JWT every ~50s to stay ahead of 60s expiry
+    if (i > 0 && i % 16 === 0) {
+      currentJwt = await refreshJwt();
+    }
+
+    const pollResult = await page.evaluate(async (jwt, jId) => {
+      try {
+        const resp = await fetch('https://fnf.higgsfield.ai/jobs/' + jId, {
+          headers: { 'Authorization': 'Bearer ' + jwt },
+        });
+        if (!resp.ok) return { pollError: true, status: resp.status };
+        return await resp.json();
+      } catch (e) { return { pollError: true, message: String(e) }; }
+    }, currentJwt, jobId);
+
+    if (!pollResult || pollResult.pollError) continue;
+
+    const st = pollResult.status;
+    if (st === 'completed') {
+      const imageUrl = pollResult.results?.raw?.url;
+      if (imageUrl) return { imageUrl, jobId };
+      return { error: 'completed_no_url', results: JSON.stringify(pollResult.results).substring(0, 300) };
+    }
+    if (st === 'failed' || st === 'error' || st === 'nsfw' || st === 'canceled') {
+      return { error: 'job_' + st, jobId };
+    }
+  }
+
+  return { error: 'poll_timeout', jobId };
+}
+`;
+
+  try {
+    // POST to Browserless /function endpoint with residential proxy
+    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=180000`;
+
+    const response = await fetch(browserlessUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/javascript' },
+      body: fnCode,
+      signal: createTimeoutSignal(180000), // 3 min max
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error(`[Browserless] HTTP ${response.status}: ${errText.substring(0, 300)}`);
+      return null;
+    }
+
+    const result = await response.json();
+    console.log(`[Browserless] Result: ${JSON.stringify(result).substring(0, 300)}`);
+
+    if (result.error) {
+      console.error(`[Browserless] ❌ ${result.error}: ${JSON.stringify(result.details || result.message || '').substring(0, 200)}`);
+      captureMessage(`Browserless error: ${result.error}`, 'warning');
+      return null;
+    }
+
+    if (result.imageUrl) {
+      console.log(`[Browserless] ✅ Generation SUCCESS: ${result.imageUrl.substring(0, 100)}`);
+      return result.imageUrl;
+    }
+
+    console.error(`[Browserless] ❌ No image URL in result`);
+    return null;
+  } catch (err) {
+    console.error(`[Browserless] ❌ Error:`, err);
+    captureException(err instanceof Error ? err : new Error(String(err)));
+    return null;
+  }
+}
+
 /**
  * Higgsfield Web-Bridge: $0 image generation via cloned browser session.
  * Flow: Clerk refresh → submit to fnf.higgsfield.ai → poll → return image URL.
@@ -4426,6 +4664,19 @@ export async function callHiggsfieldWebBridge(
     use_unlim: true,
   };
 
+  // ── Browserless proxy (DataDome bypass via real Chrome) ──
+  // Priority path: if BROWSERLESS_TOKEN is set, route through Browserless
+  if (Deno.env.get('BROWSERLESS_TOKEN')) {
+    console.log('[WebBridge] 🌐 BROWSERLESS_TOKEN detected — routing through Browserless proxy');
+    const clerkClient = Deno.env.get('HIGGSFIELD_CLERK_CLIENT') || '';
+    const clerkSessionId = Deno.env.get('HIGGSFIELD_SESSION_ID') || '';
+    const browserlessResult = await callHiggsfieldViaBrowserless(
+      jwt, targetModel, payload, imageBase64, clerkClient, clerkSessionId
+    );
+    if (browserlessResult) return browserlessResult;
+    console.warn('[WebBridge] ⚠️ Browserless failed — falling back to direct WebBridge...');
+  }
+
   // Image upload for img2img: reference-media → S3 PUT → confirm upload
   if (imageBase64) {
     try {
@@ -4433,7 +4684,7 @@ export async function callHiggsfieldWebBridge(
       const uploadHeaders = getWebBridgeHeaders(jwt);
 
       // Step 1a: Register media — get presigned S3 URL + media ID
-      const refResponse = await fetch('https://fnf.higgsfield.ai/reference-media', {
+      const refResponse = await fetch(`${getWebBridgeBaseUrl()}/reference-media`, {
         method: 'POST',
         headers: uploadHeaders,
         signal: createTimeoutSignal(30000),
@@ -4468,7 +4719,7 @@ export async function callHiggsfieldWebBridge(
             console.error(`[WebBridge] S3 PUT failed: ${putResponse.status}`);
           } else {
             // Step 1c: Confirm upload
-            const confirmResponse = await fetch(`https://fnf.higgsfield.ai/media/${mediaId}/upload`, {
+            const confirmResponse = await fetch(`${getWebBridgeBaseUrl()}/media/${mediaId}/upload`, {
               method: 'POST',
               headers: uploadHeaders,
               body: JSON.stringify({
@@ -4503,7 +4754,7 @@ export async function callHiggsfieldWebBridge(
     console.log(`[WebBridge] 🔵 Submitting job to fnf.higgsfield.ai/jobs/v2/${targetModel}`);
     console.log(`[WebBridge]    Prompt: ${prompt.substring(0, 80)}... | AR: ${ar} | Dims: ${dims.w}x${dims.h}`);
 
-    const submitResponse = await fetch(`https://fnf.higgsfield.ai/jobs/v2/${targetModel}`, {
+    const submitResponse = await fetch(`${getWebBridgeBaseUrl()}/jobs/v2/${targetModel}`, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
@@ -4549,7 +4800,7 @@ export async function callHiggsfieldWebBridge(
       // Remove Content-Type for GET request
       delete pollHeaders['Content-Type'];
 
-      const pollResponse = await fetch(`https://fnf.higgsfield.ai/jobs/${jobId}`, {
+      const pollResponse = await fetch(`${getWebBridgeBaseUrl()}/jobs/${jobId}`, {
         method: 'GET',
         headers: pollHeaders,
         signal: createTimeoutSignal(30000),
