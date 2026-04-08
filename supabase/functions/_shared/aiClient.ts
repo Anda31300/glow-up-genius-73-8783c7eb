@@ -4666,7 +4666,9 @@ export async function callHiggsfieldWebBridge(
 
   // ── Browserless proxy (DataDome bypass via real Chrome) ──
   // Priority path: if BROWSERLESS_TOKEN is set, route through Browserless
-  if (Deno.env.get('BROWSERLESS_TOKEN')) {
+  const _blToken = Deno.env.get('BROWSERLESS_TOKEN') || '';
+  console.log(`[WebBridge] 🔍 BROWSERLESS_TOKEN: present=${!!_blToken}, len=${_blToken.length}`);
+  if (_blToken) {
     console.log('[WebBridge] 🌐 BROWSERLESS_TOKEN detected — routing through Browserless proxy');
     const clerkClient = Deno.env.get('HIGGSFIELD_CLERK_CLIENT') || '';
     const clerkSessionId = Deno.env.get('HIGGSFIELD_SESSION_ID') || '';
