@@ -4432,29 +4432,19 @@ export default async function({ page }) {
     } catch { return JWT; }
   }
 
-  // --- Step 1: Navigate to actual generator page — triggers DataDome for BOTH higgsfield.ai AND fnf.higgsfield.ai ---
-  // Use the correct model page (nano_banana_flash or nano_banana_2) for accurate DataDome cookies
-  const modelPage = 'https://higgsfield.ai/image/' + MODEL;
+  // --- Step 1: Navigate DIRECTLY to fnf.higgsfield.ai to solve DataDome ON that domain ---
+  // This makes all subsequent API calls SAME-ORIGIN (no CORS, no preflight blocked by DataDome)
   try {
-    await page.goto(modelPage, { waitUntil: 'networkidle2', timeout: 30000 });
-    await new Promise(r => setTimeout(r, 2000)); // Let DataDome JS finish for all domains
+    await page.goto('https://fnf.higgsfield.ai/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await new Promise(r => setTimeout(r, 2000)); // Let DataDome JS challenge complete
   } catch (navErr) {
-    return { error: 'navigation_failed', message: String(navErr), url: modelPage };
+    // DataDome might redirect or serve challenge page — that's OK, cookie gets set
   }
 
-  // Diagnostic: log where we landed
+  // Diagnostic: check DataDome cookie status
   const pageUrl = await page.url();
   const pageCookies = await page.cookies();
   const ddCookies = pageCookies.filter(c => c.name.toLowerCase().includes('datadome'));
-
-  // --- Step 1b: Also visit fnf directly to ensure DataDome cookie exists for that subdomain ---
-  if (ddCookies.length === 0) {
-    try {
-      await page.goto('https://fnf.higgsfield.ai', { waitUntil: 'domcontentloaded', timeout: 15000 });
-      await new Promise(r => setTimeout(r, 1500));
-      await page.goto(modelPage, { waitUntil: 'domcontentloaded', timeout: 15000 });
-    } catch {}
-  }
 
   // --- Step 2: Image upload if img2img ---
   let mediaId = null;
@@ -4462,13 +4452,12 @@ export default async function({ page }) {
     try {
       const uploadResult = await page.evaluate(async (jwt, imgB64) => {
         try {
-          // 2a: Register media
-          const refResp = await fetch('https://fnf.higgsfield.ai/reference-media', {
+          // 2a: Register media (same-origin: we're on fnf.higgsfield.ai)
+          const refResp = await fetch('/reference-media', {
             method: 'POST',
             headers: {
               'Authorization': 'Bearer ' + jwt,
               'Content-Type': 'application/json',
-              'Origin': 'https://higgsfield.ai',
             },
           });
           if (!refResp.ok) return { error: 'ref_media_' + refResp.status };
@@ -4490,13 +4479,12 @@ export default async function({ page }) {
           });
           if (!putResp.ok) return { error: 's3_put_' + putResp.status };
 
-          // 2c: Confirm upload
-          const confirmResp = await fetch('https://fnf.higgsfield.ai/media/' + mId + '/upload', {
+          // 2c: Confirm upload (same-origin)
+          const confirmResp = await fetch('/media/' + mId + '/upload', {
             method: 'POST',
             headers: {
               'Authorization': 'Bearer ' + jwt,
               'Content-Type': 'application/json',
-              'Origin': 'https://higgsfield.ai',
             },
             body: JSON.stringify({ filename: 'img_' + mId + '.jpg', force_nsfw_check: true, force_ip_check: false }),
           });
@@ -4519,15 +4507,13 @@ export default async function({ page }) {
   // --- Step 3: Submit job ---
   const submitResult = await page.evaluate(async (jwt, model, payload, diag) => {
     try {
-      // Diagnostic: test connectivity to fnf first
-      try {
-        const probe = await fetch('https://fnf.higgsfield.ai/', { mode: 'no-cors', credentials: 'include' });
-        diag.probe = 'ok:' + probe.status + ':' + probe.type;
-      } catch (pe) { diag.probe = 'fail:' + String(pe); }
+      // Diagnostic: verify we're on fnf.higgsfield.ai (same-origin)
+      diag.origin = window.location.origin;
+      diag.url = window.location.href;
 
-      const resp = await fetch('https://fnf.higgsfield.ai/jobs/v2/' + model, {
+      // Same-origin fetch — no CORS, no preflight, DataDome cookies sent automatically
+      const resp = await fetch('/jobs/v2/' + model, {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Authorization': 'Bearer ' + jwt,
           'Content-Type': 'application/json',
@@ -4561,7 +4547,7 @@ export default async function({ page }) {
 
     const pollResult = await page.evaluate(async (jwt, jId) => {
       try {
-        const resp = await fetch('https://fnf.higgsfield.ai/jobs/' + jId, {
+        const resp = await fetch('/jobs/' + jId, {
           headers: { 'Authorization': 'Bearer ' + jwt },
         });
         if (!resp.ok) return { pollError: true, status: resp.status };
