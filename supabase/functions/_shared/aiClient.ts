@@ -4423,15 +4423,17 @@ export default async function({ page }) {
     diag.steps.push('cookie');
   }
 
-  // --- Step 1: Navigate to frontend (DataDome + Clerk) --- [~15s budget]
+  // --- Step 1: Navigate to frontend --- [~20s budget]
+  // Use 'domcontentloaded' (not networkidle2 which times out on heavy SPAs)
   await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36');
   try {
-    await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'networkidle2', timeout: 20000 });
-    diag.steps.push('nav_ok');
+    await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    diag.steps.push('nav_dom');
   } catch (e) {
-    diag.steps.push('nav_err');
+    diag.steps.push('nav_err:' + String(e).substring(0, 40));
   }
-  await new Promise(r => setTimeout(r, 3000)); // DataDome JS needs time to execute + set cookies
+  // Wait for DataDome JS + React hydration + SPA rendering
+  await new Promise(r => setTimeout(r, 5000));
 
   // --- Step 1.5: Extract cookies via Puppeteer (sees HttpOnly!) ---
   const allCookies = await page.cookies();
@@ -4456,13 +4458,14 @@ export default async function({ page }) {
     return {
       url: window.location.href,
       title: document.title,
-      bodySnippet: (document.body?.innerText || '').substring(0, 200),
+      bodySnippet: (document.body?.innerText || '').substring(0, 300),
       clerkReady: !!(window.Clerk && window.Clerk.session),
       fileInputs: q('input[type="file"]').length,
-      textareas: q('textarea').map(t => t.placeholder).slice(0, 3),
-      buttons: q('button').map(b => b.textContent.trim().substring(0, 30)).slice(0, 10),
+      textareas: q('textarea').map(t => ({ ph: t.placeholder, vis: t.offsetParent !== null })).slice(0, 3),
+      buttons: q('button').map(b => b.textContent.trim().substring(0, 40)).filter(t => t.length > 0).slice(0, 15),
+      forms: q('form').length,
+      isCaptcha: !!document.querySelector('iframe[src*="captcha"]') || document.body?.innerText?.includes('captcha'),
       ddCookieJS: document.cookie.includes('datadome'),
-      ddLocalStorage: Object.keys(localStorage).filter(k => k.includes('datadome') || k.includes('dd_')).join(',') || 'none',
     };
   });
   diag.discovery = discovery;
@@ -4496,30 +4499,70 @@ export default async function({ page }) {
     } catch {}
   });
 
-  // --- Step 4: Try UI automation (click Generate) --- [~5s budget]
+  // --- Step 4: UI AUTOMATION (the ONLY path that beats DataDome) --- [~15s budget]
+  // React app makes the API call itself → organic initiator → no 403
   let uiWorked = false;
-  const textarea = await page.$('textarea');
+  let textarea = null;
+  try {
+    textarea = await page.waitForSelector('textarea', { timeout: 10000 });
+    diag.steps.push('textarea_found');
+  } catch {
+    diag.steps.push('no_textarea');
+  }
   if (textarea && freshToken) {
     try {
+      // Step 4a: Upload reference image via file input (if available)
+      if (IMAGE_B64 && IMAGE_B64.length > 100) {
+        const fileInput = await page.$('input[type="file"]');
+        if (fileInput) {
+          // Convert base64 to temp file path and upload
+          const raw = IMAGE_B64.includes(',') ? IMAGE_B64.split(',')[1] : IMAGE_B64;
+          const tmpPath = '/tmp/glow_ref_' + Date.now() + '.jpg';
+          const fs = require('fs');
+          fs.writeFileSync(tmpPath, Buffer.from(raw, 'base64'));
+          await fileInput.uploadFile(tmpPath);
+          fs.unlinkSync(tmpPath);
+          diag.steps.push('file_uploaded');
+          await new Promise(r => setTimeout(r, 2000 + Math.random() * 1500)); // Wait for upload processing
+        } else {
+          diag.steps.push('no_file_input');
+        }
+      }
+
+      // Step 4b: Type prompt in textarea
       await textarea.click();
+      await new Promise(r => setTimeout(r, 300 + Math.random() * 400));
       await textarea.evaluate(el => { el.value = ''; el.dispatchEvent(new Event('input',{bubbles:true})); });
-      await page.keyboard.type(PROMPT_TEXT.substring(0, 200), { delay: 8 });
+      await page.keyboard.type(PROMPT_TEXT.substring(0, 200), { delay: 15 + Math.random() * 25 });
       diag.steps.push('typed');
 
-      // Find and click Generate button
+      // Step 4c: Mouse to Generate button area + click
+      await new Promise(r => setTimeout(r, 500 + Math.random() * 800));
       const btns = await page.$$('button');
       for (const btn of btns) {
         const t = await page.evaluate(b => b.textContent.trim().toLowerCase(), btn);
         const ok = await page.evaluate(b => !b.disabled && b.offsetParent !== null, btn);
         if (ok && /generat|create|submit|run|start/i.test(t) && !/sign|log|cancel/i.test(t)) {
+          // Move mouse to button first (human behavior)
+          const box = await btn.boundingBox();
+          if (box) {
+            await page.mouse.move(box.x + box.width/2, box.y + box.height/2);
+            await new Promise(r => setTimeout(r, 200 + Math.random() * 300));
+          }
           await btn.click();
           uiWorked = true;
           diag.steps.push('clicked:' + t.substring(0, 20));
           break;
         }
       }
+      if (!uiWorked) {
+        // Log all visible buttons for debugging
+        const btnTexts = await Promise.all(btns.slice(0, 15).map(b => page.evaluate(el => el.textContent.trim().substring(0, 25), b)));
+        diag.allButtons = btnTexts.filter(t => t.length > 0);
+        diag.steps.push('no_gen_btn');
+      }
     } catch (uiErr) {
-      diag.steps.push('ui_err:' + String(uiErr).substring(0, 60));
+      diag.steps.push('ui_err:' + String(uiErr).substring(0, 80));
     }
   }
 
