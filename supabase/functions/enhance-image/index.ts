@@ -10,8 +10,7 @@ import {
   callNanoBananaImageGeneration,
   callFlux2MaxGeneration,
   callHiggsfieldWebBridge,      // 🔵 v16.5: Web-Bridge $0 (primary — fnf.higgsfield.ai, blocked by DataDome)
-  callHiggsfieldPlatformBearer, // 🟣 v16.6: Platform Bearer $0 (fallback — platform.higgsfield.ai, no bot protection)
-  callGeminiImageGeneration,    // 🟢 v16.5: Gemini Native $0 (last resort — Google API, paid)
+  callGeminiImageGeneration,    // 🟢 v16.5: Gemini Native (last resort — Google API, paid)
   scoreImageWithGemini,
   scoreImageSmart,
   callGeminiVisionForAnalysis,
@@ -2018,29 +2017,19 @@ serve(async (req) => {
 
                 if (bananaResult) {
                   generatedImageUrl = bananaResult;
-                  console.log(`[Variant ${i}] 🔵 Web-Bridge generation SUCCESS ($0)`);
+                  console.log(`[Variant ${i}] 🔵 Browserless generation SUCCESS ($0)`);
                 } else {
-                  // Fallback 1: Platform Bearer (official API, no DataDome)
-                  console.warn(`[Variant ${i}] ⚠️ Web-Bridge failed — trying Platform Bearer...`);
-                  bananaResult = await callHiggsfieldPlatformBearer(variantPrompt, workingImage, bananaOptions);
+                  // Fallback: Gemini Direct (Google API — paid)
+                  console.warn(`[Variant ${i}] ⚠️ Browserless failed — trying Gemini fallback (paid)...`);
+                  bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
 
                   if (bananaResult) {
                     generatedImageUrl = bananaResult;
-                    console.log(`[Variant ${i}] 🟣 Platform Bearer generation SUCCESS ($0)`);
+                    console.log(`[Variant ${i}] 🟢 Gemini fallback SUCCESS (paid)`);
                   } else {
-                    // Fallback 2: Gemini Direct (Google API — paid)
-                    console.warn(`[Variant ${i}] ⚠️ Platform Bearer failed — trying Gemini fallback (paid)...`);
-                    bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
-
-                    if (bananaResult) {
-                      generatedImageUrl = bananaResult;
-                      console.log(`[Variant ${i}] 🟢 Gemini fallback SUCCESS (paid)`);
-                    } else {
-                      // 🛑 Sovereignty: NO Replicate fallback for Banana
-                      console.error(`[Variant ${i}] 🛑 All 3 paths failed (WebBridge + PlatformBearer + Gemini) — no Replicate fallback`);
-                      captureMessage(`All 3 generation paths failed for variant ${i}`, 'error');
-                      generatedImageUrl = '';
-                    }
+                    console.error(`[Variant ${i}] 🛑 Both paths failed (Browserless + Gemini)`);
+                    captureMessage(`Both generation paths failed for variant ${i}`, 'error');
+                    generatedImageUrl = '';
                   }
                 }
               }
