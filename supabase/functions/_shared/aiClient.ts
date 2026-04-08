@@ -4432,12 +4432,26 @@ export default async function({ page }) {
     } catch { return JWT; }
   }
 
-  // --- Step 1: Navigate to higgsfield.ai — DataDome JS challenge solved by real Chrome ---
+  // --- Step 1: Navigate to actual generator page — triggers DataDome for BOTH higgsfield.ai AND fnf.higgsfield.ai ---
   try {
-    await page.goto('https://higgsfield.ai', { waitUntil: 'domcontentloaded', timeout: 25000 });
-    await new Promise(r => setTimeout(r, 1500)); // Let DataDome JS finish
+    await page.goto('https://higgsfield.ai/image/nano_banana_flash', { waitUntil: 'networkidle2', timeout: 30000 });
+    await new Promise(r => setTimeout(r, 2000)); // Let DataDome JS finish for all domains
   } catch (navErr) {
     return { error: 'navigation_failed', message: String(navErr) };
+  }
+
+  // Diagnostic: log where we landed
+  const pageUrl = await page.url();
+  const pageCookies = await page.cookies();
+  const ddCookies = pageCookies.filter(c => c.name.toLowerCase().includes('datadome'));
+
+  // --- Step 1b: Also visit fnf directly to ensure DataDome cookie exists for that subdomain ---
+  if (ddCookies.length === 0) {
+    try {
+      await page.goto('https://fnf.higgsfield.ai', { waitUntil: 'domcontentloaded', timeout: 15000 });
+      await new Promise(r => setTimeout(r, 1500));
+      await page.goto('https://higgsfield.ai/image/nano_banana_flash', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    } catch {}
   }
 
   // --- Step 2: Image upload if img2img ---
@@ -4501,14 +4515,20 @@ export default async function({ page }) {
   }
 
   // --- Step 3: Submit job ---
-  const submitResult = await page.evaluate(async (jwt, model, payload) => {
+  const submitResult = await page.evaluate(async (jwt, model, payload, diag) => {
     try {
+      // Diagnostic: test connectivity to fnf first
+      try {
+        const probe = await fetch('https://fnf.higgsfield.ai/', { mode: 'no-cors', credentials: 'include' });
+        diag.probe = 'ok:' + probe.status + ':' + probe.type;
+      } catch (pe) { diag.probe = 'fail:' + String(pe); }
+
       const resp = await fetch('https://fnf.higgsfield.ai/jobs/v2/' + model, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Authorization': 'Bearer ' + jwt,
           'Content-Type': 'application/json',
-          'Origin': 'https://higgsfield.ai',
         },
         body: JSON.stringify(payload),
       });
@@ -4517,9 +4537,9 @@ export default async function({ page }) {
         return { error: true, status: resp.status, body: t.substring(0, 500) };
       }
       const data = await resp.json();
-      return { jobId: data.job_sets?.[0]?.jobs?.[0]?.id, raw: JSON.stringify(data).substring(0, 300) };
-    } catch (e) { return { error: true, message: String(e) }; }
-  }, JWT, MODEL, PAYLOAD);
+      return { jobId: data.job_sets?.[0]?.jobs?.[0]?.id, raw: JSON.stringify(data).substring(0, 300), diag };
+    } catch (e) { return { error: true, message: String(e), diag }; }
+  }, JWT, MODEL, PAYLOAD, { probe: 'pending', pageUrl: pageUrl, ddCookies: ddCookies.length });
 
   if (!submitResult || submitResult.error || !submitResult.jobId) {
     return { error: 'submit_failed', details: submitResult };
