@@ -4373,7 +4373,7 @@ async function callHiggsfieldViaBrowserless(
   // 3. Try UI automation (click Generate) — if page is authenticated
   // 4. Fallback: direct fetch with Clerk browser token + correct payload
   // Total budget: 55s (within 60s Browserless free tier)
-  const promptText = String(payload?.params?.prompt || '');
+  const promptText = String((payload as { params?: { prompt?: string } })?.params?.prompt || '');
   const fnCode = `
 export default async function({ page }) {
   const MODEL = ${JSON.stringify(targetModel)};
