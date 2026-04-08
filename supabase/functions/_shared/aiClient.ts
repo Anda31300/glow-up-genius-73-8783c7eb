@@ -4404,16 +4404,37 @@ async function callHiggsfieldViaBrowserless(
   // All dynamic data is embedded as JSON constants in the script
   const fnCode = `
 export default async function({ page }) {
-  const JWT = ${JSON.stringify(jwt)};
+  let currentJwt = ${JSON.stringify(jwt)};
   const MODEL = ${JSON.stringify(targetModel)};
   const PAYLOAD = ${JSON.stringify(payload)};
   const IMAGE_B64 = ${JSON.stringify(imageBase64 || '')};
   const CLERK_CLIENT = ${JSON.stringify(clerkClient || '')};
   const SESSION_ID = ${JSON.stringify(sessionId || '')};
+  const API = 'https://fnf.higgsfield.ai';
 
-  // --- Helper: refresh Clerk JWT (token only lives 60s) ---
+  // --- Helper: standard headers for all API calls (Sec-Fetch-* + credentials) ---
+  function apiHeaders(jwt) {
+    return {
+      'Authorization': 'Bearer ' + jwt,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Sec-Fetch-Site': 'same-site',
+      'Sec-Fetch-Mode': 'cors',
+      'Sec-Fetch-Dest': 'empty',
+    };
+  }
+
+  // --- Helper: refresh JWT via Clerk in-browser or fallback to server-side ---
   async function refreshJwt() {
-    if (!CLERK_CLIENT || !SESSION_ID) return JWT;
+    // Try Clerk browser-side first (best: auto-manages session)
+    try {
+      if (typeof window !== 'undefined' && window.Clerk && window.Clerk.session) {
+        const t = await window.Clerk.session.getToken();
+        if (t) return t;
+      }
+    } catch {}
+    // Fallback: server-side Clerk refresh
+    if (!CLERK_CLIENT || !SESSION_ID) return currentJwt;
     try {
       const r = await fetch(
         'https://clerk.higgsfield.ai/v1/client/sessions/' + SESSION_ID + '/tokens',
@@ -4426,19 +4447,20 @@ export default async function({ page }) {
           },
         }
       );
-      if (!r.ok) return JWT;
+      if (!r.ok) return currentJwt;
       const d = await r.json();
-      return d.jwt || JWT;
-    } catch { return JWT; }
+      return d.jwt || currentJwt;
+    } catch { return currentJwt; }
   }
 
-  // --- Step 1: Navigate DIRECTLY to fnf.higgsfield.ai to solve DataDome ON that domain ---
-  // This makes all subsequent API calls SAME-ORIGIN (no CORS, no preflight blocked by DataDome)
+  // --- Step 1: Navigate to FRONTEND to validate DataDome in real HTML context ---
+  // DataDome needs a proper HTML document to inject its JS challenge (ddcheck)
+  // Cookie is set on .higgsfield.ai (root domain) → sent to fnf.higgsfield.ai automatically
+  await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36');
   try {
-    await page.goto('https://fnf.higgsfield.ai/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await new Promise(r => setTimeout(r, 2000)); // Let DataDome JS challenge complete
+    await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'networkidle2', timeout: 30000 });
   } catch (navErr) {
-    // DataDome might redirect or serve challenge page — that's OK, cookie gets set
+    // DataDome challenge page or slow load — cookie still gets set
   }
 
   // Diagnostic: check DataDome cookie status
@@ -4450,14 +4472,19 @@ export default async function({ page }) {
   let mediaId = null;
   if (IMAGE_B64 && IMAGE_B64.length > 100) {
     try {
-      const uploadResult = await page.evaluate(async (jwt, imgB64) => {
+      const uploadResult = await page.evaluate(async (jwt, imgB64, api) => {
         try {
-          // 2a: Register media (same-origin: we're on fnf.higgsfield.ai)
-          const refResp = await fetch('/reference-media', {
+          // 2a: Register media (cross-origin same-site: higgsfield.ai → fnf.higgsfield.ai)
+          const refResp = await fetch(api + '/reference-media', {
             method: 'POST',
+            credentials: 'include',
             headers: {
               'Authorization': 'Bearer ' + jwt,
               'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Sec-Fetch-Site': 'same-site',
+              'Sec-Fetch-Mode': 'cors',
+              'Sec-Fetch-Dest': 'empty',
             },
           });
           if (!refResp.ok) return { error: 'ref_media_' + refResp.status };
@@ -4479,19 +4506,24 @@ export default async function({ page }) {
           });
           if (!putResp.ok) return { error: 's3_put_' + putResp.status };
 
-          // 2c: Confirm upload (same-origin)
-          const confirmResp = await fetch('/media/' + mId + '/upload', {
+          // 2c: Confirm upload (same-site)
+          const confirmResp = await fetch(api + '/media/' + mId + '/upload', {
             method: 'POST',
+            credentials: 'include',
             headers: {
               'Authorization': 'Bearer ' + jwt,
               'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Sec-Fetch-Site': 'same-site',
+              'Sec-Fetch-Mode': 'cors',
+              'Sec-Fetch-Dest': 'empty',
             },
             body: JSON.stringify({ filename: 'img_' + mId + '.jpg', force_nsfw_check: true, force_ip_check: false }),
           });
           if (!confirmResp.ok) return { error: 'confirm_' + confirmResp.status };
           return { mediaId: mId };
         } catch (e) { return { error: 'upload_err', message: String(e) }; }
-      }, JWT, IMAGE_B64);
+      }, currentJwt, IMAGE_B64, API);
 
       if (uploadResult && uploadResult.mediaId) {
         mediaId = uploadResult.mediaId;
@@ -4504,30 +4536,33 @@ export default async function({ page }) {
     }
   }
 
-  // --- Step 3: Submit job ---
-  const submitResult = await page.evaluate(async (jwt, model, payload, diag) => {
+  // --- Step 3: Submit job (same-site: higgsfield.ai → fnf.higgsfield.ai) ---
+  const submitResult = await page.evaluate(async (jwt, model, payload, api, diag) => {
     try {
-      // Diagnostic: verify we're on fnf.higgsfield.ai (same-origin)
       diag.origin = window.location.origin;
       diag.url = window.location.href;
 
-      // Same-origin fetch — no CORS, no preflight, DataDome cookies sent automatically
-      const resp = await fetch('/jobs/v2/' + model, {
+      const resp = await fetch(api + '/jobs/v2/' + model, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Authorization': 'Bearer ' + jwt,
           'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Sec-Fetch-Site': 'same-site',
+          'Sec-Fetch-Mode': 'cors',
+          'Sec-Fetch-Dest': 'empty',
         },
         body: JSON.stringify(payload),
       });
       if (!resp.ok) {
         const t = await resp.text();
-        return { error: true, status: resp.status, body: t.substring(0, 500) };
+        return { error: true, status: resp.status, body: t.substring(0, 500), diag };
       }
       const data = await resp.json();
       return { jobId: data.job_sets?.[0]?.jobs?.[0]?.id, raw: JSON.stringify(data).substring(0, 300), diag };
     } catch (e) { return { error: true, message: String(e), diag }; }
-  }, JWT, MODEL, PAYLOAD, { probe: 'pending', pageUrl: pageUrl, ddCookies: ddCookies.length });
+  }, currentJwt, MODEL, PAYLOAD, API, { probe: 'pending', pageUrl: pageUrl, ddCookies: ddCookies.length });
 
   if (!submitResult || submitResult.error || !submitResult.jobId) {
     return { error: 'submit_failed', details: submitResult };
@@ -4535,25 +4570,31 @@ export default async function({ page }) {
 
   const jobId = submitResult.jobId;
 
-  // --- Step 4: Poll for result (max ~45s within 60s session, every 2s) ---
-  let currentJwt = JWT;
-  for (let i = 0; i < 22; i++) {
+  // --- Step 4: Poll for result (max ~40s within 60s session, every 2s) ---
+  for (let i = 0; i < 20; i++) {
     await new Promise(r => setTimeout(r, 2000));
 
-    // Refresh JWT every ~50s to stay ahead of 60s expiry
-    if (i > 0 && i % 16 === 0) {
+    // Refresh JWT every ~30s to stay ahead of 60s expiry
+    if (i > 0 && i % 15 === 0) {
       currentJwt = await refreshJwt();
     }
 
-    const pollResult = await page.evaluate(async (jwt, jId) => {
+    const pollResult = await page.evaluate(async (jwt, jId, api) => {
       try {
-        const resp = await fetch('/jobs/' + jId, {
-          headers: { 'Authorization': 'Bearer ' + jwt },
+        const resp = await fetch(api + '/jobs/' + jId, {
+          credentials: 'include',
+          headers: {
+            'Authorization': 'Bearer ' + jwt,
+            'Accept': 'application/json',
+            'Sec-Fetch-Site': 'same-site',
+            'Sec-Fetch-Mode': 'cors',
+            'Sec-Fetch-Dest': 'empty',
+          },
         });
         if (!resp.ok) return { pollError: true, status: resp.status };
         return await resp.json();
       } catch (e) { return { pollError: true, message: String(e) }; }
-    }, currentJwt, jobId);
+    }, currentJwt, jobId, API);
 
     if (!pollResult || pollResult.pollError) continue;
 
