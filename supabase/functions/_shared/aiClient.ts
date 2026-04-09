@@ -4374,12 +4374,14 @@ async function callHiggsfieldViaBrowserless(
   // 2. Get FRESH token from window.Clerk.session.getToken() (just-in-time)
   // 3. Try UI automation (click Generate) — if page is authenticated
   // 4. Fallback: direct fetch with Clerk browser token + correct payload
-  // Total budget: 55s (within 60s Browserless free tier)
-  const promptText = String((payload as { params?: { prompt?: string } })?.params?.prompt || '');
+  // Total budget: 22s (within 25s Browserless timeout)
+  const promptText = String((payload as { params?: { prompt?: string } })?.params?.prompt || '').substring(0, 2000);
+  // Truncate image to max 200KB base64 to keep fnCode under 300KB
+  const imgB64Truncated = (imageBase64 || '').length > 200000 ? '' : (imageBase64 || '');
   const fnCode = `
 export default async function({ page }) {
   const MODEL = ${JSON.stringify(targetModel)};
-  const IMAGE_B64 = ${JSON.stringify(imageBase64 || '')};
+  const IMAGE_B64 = ${JSON.stringify(imgB64Truncated)};
   const CLERK_CLIENT = ${JSON.stringify(clerkClient || '')};
   const PROMPT_TEXT = ${JSON.stringify(promptText)};
   const PAYLOAD = ${JSON.stringify(payload)};
@@ -4387,6 +4389,10 @@ export default async function({ page }) {
   const HF_PASSWORD = ${JSON.stringify(hfPassword || '')};
 
   const diag = { steps: [], path: null };
+  const _START = Date.now();
+  const _BUDGET = 20000; // 20s hard limit
+  const timeLeft = () => _BUDGET - (Date.now() - _START);
+  const expired = (min = 2000) => timeLeft() < min;
 
   // --- Step 0: STEALTH v20 — full anti-detection ---
   await page.evaluateOnNewDocument(() => {
@@ -4427,17 +4433,17 @@ export default async function({ page }) {
     diag.steps.push('cookie');
   }
 
-  // --- Step 1: Navigate to frontend --- [~20s budget]
-  // Use 'domcontentloaded' (not networkidle2 which times out on heavy SPAs)
+  // --- Step 1: Navigate to frontend --- [~8s budget]
   await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36');
   try {
-    await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'domcontentloaded', timeout: 8000 });
     diag.steps.push('nav_dom');
   } catch (e) {
     diag.steps.push('nav_err:' + String(e).substring(0, 40));
+    if (expired()) { diag.steps.push('EXPIRED_nav'); return { error: 'time_budget', diag }; }
   }
-  // Wait for DataDome JS + React hydration + SPA rendering (optimized from 5s)
-  await new Promise(r => setTimeout(r, 3000));
+  // Wait for DataDome JS + React hydration (reduced)
+  await new Promise(r => setTimeout(r, 1500));
 
   // --- Step 1.5: Extract cookies via Puppeteer (sees HttpOnly!) ---
   const allCookies = await page.cookies();
@@ -4449,11 +4455,9 @@ export default async function({ page }) {
     : 'MISSING';
   diag.cookieNames = allCookies.map(c => c.name).join(',');
 
-  // --- Step 1.6: Mouse simulation (human behavior, optimized) ---
+  // --- Step 1.6: Quick mouse simulation ---
   await page.mouse.move(400 + Math.random() * 400, 300 + Math.random() * 200);
-  await new Promise(r => setTimeout(r, 150 + Math.random() * 200));
-  await page.mouse.move(200 + Math.random() * 600, 150 + Math.random() * 300);
-  await new Promise(r => setTimeout(r, 100 + Math.random() * 150));
+  await new Promise(r => setTimeout(r, 80));
   diag.steps.push('mouse');
 
   // --- Step 2: Discovery + Login check --- [~5s budget]
@@ -4481,55 +4485,58 @@ export default async function({ page }) {
   // === STEP 2.1: AUTO-LOGIN if needed ===
   if (discovery.isSignIn || (!discovery.hasGenerate && !discovery.clerkReady)) {
     diag.steps.push('login_needed');
-    if (HF_EMAIL && HF_PASSWORD) {
+    if (HF_EMAIL && HF_PASSWORD && !expired(8000)) {
       try {
         if (!discovery.isSignIn) {
-          await page.goto('https://higgsfield.ai/sign-in', { waitUntil: 'domcontentloaded', timeout: 10000 });
-          await new Promise(r => setTimeout(r, 2000));
+          await page.goto('https://higgsfield.ai/sign-in', { waitUntil: 'domcontentloaded', timeout: 6000 });
+          await new Promise(r => setTimeout(r, 1000));
         }
-        const emailInput = await page.waitForSelector('input[type="email"], input[name="identifier"], input[autocomplete="email"]', { timeout: 5000 });
+        const emailInput = await page.waitForSelector('input[type="email"], input[name="identifier"], input[autocomplete="email"]', { timeout: 3000 });
         if (emailInput) {
           await emailInput.click();
-          await page.keyboard.type(HF_EMAIL, { delay: 30 + Math.random() * 20 });
+          await page.keyboard.type(HF_EMAIL, { delay: 20 });
           diag.steps.push('email_typed');
-          // Click continue/next
           const continueBtn = await page.$('button[type="submit"]');
           if (continueBtn) await continueBtn.click();
-          await new Promise(r => setTimeout(r, 2000));
-          // Password phase
-          const passInput = await page.waitForSelector('input[type="password"]', { timeout: 5000 });
+          await new Promise(r => setTimeout(r, 1500));
+          const passInput = await page.waitForSelector('input[type="password"]', { timeout: 3000 });
           if (passInput) {
             await passInput.click();
-            await page.keyboard.type(HF_PASSWORD, { delay: 30 + Math.random() * 20 });
+            await page.keyboard.type(HF_PASSWORD, { delay: 20 });
             diag.steps.push('password_typed');
             const submitBtn = await page.$('button[type="submit"]');
             if (submitBtn) await submitBtn.click();
-            await new Promise(r => setTimeout(r, 3000));
+            await new Promise(r => setTimeout(r, 2000));
             diag.steps.push('login_submitted');
-            // Re-navigate to model page
-            await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'domcontentloaded', timeout: 12000 });
-            await new Promise(r => setTimeout(r, 3000));
+            await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'domcontentloaded', timeout: 6000 });
+            await new Promise(r => setTimeout(r, 1500));
           }
         }
       } catch (loginErr) {
         diag.steps.push('login_err:' + String(loginErr).substring(0, 60));
       }
-    } else {
+    } else if (!HF_EMAIL || !HF_PASSWORD) {
       diag.steps.push('no_credentials');
       return { error: 'login_required_no_credentials', diag };
+    } else {
+      diag.steps.push('login_skip_budget');
     }
   }
 
   // === STEP 2.5: Get fresh Clerk token ===
   let freshToken = null;
-  try {
-    await page.waitForFunction(() => window.Clerk && window.Clerk.session, { timeout: 5000 });
-    freshToken = await page.evaluate(async () => {
-      try { return await window.Clerk.session.getToken(); } catch { return null; }
-    });
-    if (freshToken) diag.steps.push('clerk_token_ok');
-  } catch {
-    diag.steps.push('clerk_no_session');
+  if (!expired(5000)) {
+    try {
+      await page.waitForFunction(() => window.Clerk && window.Clerk.session, { timeout: 3000 });
+      freshToken = await page.evaluate(async () => {
+        try { return await window.Clerk.session.getToken(); } catch { return null; }
+      });
+      if (freshToken) diag.steps.push('clerk_token_ok');
+    } catch {
+      diag.steps.push('clerk_no_session');
+    }
+  } else {
+    diag.steps.push('clerk_skip_budget');
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -4546,7 +4553,7 @@ export default async function({ page }) {
 
     // Quick mouse move (DataDome behavioral signal)
     await page.mouse.move(350 + Math.random() * 300, 250 + Math.random() * 200);
-    await new Promise(r => setTimeout(r, 300 + Math.random() * 400));
+    await new Promise(r => setTimeout(r, 200));
 
     // Image upload via fetch (if needed)
     let ghostMediaId = null;
@@ -4630,11 +4637,12 @@ export default async function({ page }) {
       if (submitResult && submitResult.jobId) {
         diag.steps.push('ghost_job:' + submitResult.jobId.substring(0, 8));
 
-        // Poll for result (max ~12s per attempt)
-        for (let i = 0; i < 6; i++) {
-          await new Promise(r => setTimeout(r, 2000));
+        // Poll for result (max ~6s per attempt)
+        for (let i = 0; i < 4; i++) {
+          if (expired(2000)) { diag.steps.push('ghost_poll_budget'); break; }
+          await new Promise(r => setTimeout(r, 1500));
           let pollToken = freshToken;
-          if (i === 4) {
+          if (i === 3) {
             try {
               pollToken = await page.evaluate(async () => await window.Clerk.session.getToken()) || freshToken;
             } catch {}
@@ -4676,9 +4684,13 @@ export default async function({ page }) {
   }
 
   // ═══════════════════════════════════════════════════════════════
-  // 🛡️ UI FALLBACK — Fortified (30-40s budget remaining)
-  // Full browser automation: Unlimited click + DataTransfer + .value
+  // 🛡️ UI FALLBACK — Only if time budget allows
   // ═══════════════════════════════════════════════════════════════
+  if (expired(5000)) {
+    diag.steps.push('ui_skip_budget');
+    diag.elapsed = Date.now() - _START;
+    return { error: 'time_budget_no_ui', diag };
+  }
   diag.steps.push('ui_start');
 
   // Set up response interceptor
@@ -4765,7 +4777,7 @@ export default async function({ page }) {
   // --- Inject full prompt via .value (no truncation) ---
   let textarea = null;
   try {
-    textarea = await page.waitForSelector('textarea', { timeout: 8000 });
+    textarea = await page.waitForSelector('textarea', { timeout: 3000 });
     diag.steps.push('textarea_found');
   } catch {
     diag.steps.push('no_textarea');
@@ -4817,8 +4829,9 @@ export default async function({ page }) {
       break; // No button found, no point retrying
     }
 
-    // Wait for result via interceptor (15s per attempt)
-    for (let i = 0; i < 15; i++) {
+    // Wait for result via interceptor (max 6s, budget-aware)
+    for (let i = 0; i < 6; i++) {
+      if (expired(1000)) { diag.steps.push('ui_wait_budget'); break; }
       await new Promise(r => setTimeout(r, 1000));
       if (resultUrl) {
         diag.steps.push('ui_result');
@@ -4829,20 +4842,22 @@ export default async function({ page }) {
     diag.steps.push('ui_timeout');
   }
 
+  diag.elapsed = Date.now() - _START;
   return { error: resultUrl ? 'partial' : 'no_result', diag };
 }
 `;
 
   try {
     // POST to Browserless /function endpoint with residential proxy
-    // F2: Removed --user-data-dir (directory doesn't exist on cloud Browserless → Chrome crash)
-    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=60000`;
+    // F2: Removed --user-data-dir. Timeout reduced to 25s (was 60s)
+    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=25000`;
 
+    console.log(`[Browserless] 📦 fnCode size: ${fnCode.length} chars, IMAGE_B64 embedded: ${imgB64Truncated.length > 100}`);
     const response = await fetch(browserlessUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/javascript' },
       body: fnCode,
-      signal: createTimeoutSignal(65000), // 60s Browserless + 5s network margin
+      signal: createTimeoutSignal(30000), // 25s Browserless + 5s network margin
     });
 
     if (!response.ok) {
