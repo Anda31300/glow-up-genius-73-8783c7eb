@@ -4352,7 +4352,7 @@ async function getFreshClerkToken(): Promise<string | null> {
  * cookies, real TLS fingerprint).
  */
 async function callHiggsfieldViaBrowserless(
-  jwt: string,
+  jwt: string | null,
   targetModel: string,
   payload: Record<string, unknown>,
   imageBase64?: string,
@@ -4893,11 +4893,10 @@ export async function callHiggsfieldWebBridge(
     technicianNegativePrompts?: string[];
   }
 ): Promise<string | null> {
-  // Step 1: Get fresh JWT
+  // Step 1: Try to get fresh JWT (may fail if session expired — auto-login will handle it)
   const jwt = await getFreshClerkToken();
   if (!jwt) {
-    console.error('[WebBridge] Cannot proceed without JWT');
-    return null;
+    console.warn('[WebBridge] JWT refresh failed — will attempt auto-login via Browserless');
   }
 
   // Map model names to Higgsfield web model IDs
