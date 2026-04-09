@@ -4835,8 +4835,8 @@ export default async function({ page }) {
 
   try {
     // POST to Browserless /function endpoint with residential proxy
-    const launchArgs = encodeURIComponent(JSON.stringify({ args: ['--user-data-dir=/data/higgsfield_session'] }));
-    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=60000&launch=${launchArgs}`;
+    // F2: Removed --user-data-dir (directory doesn't exist on cloud Browserless → Chrome crash)
+    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=60000`;
 
     const response = await fetch(browserlessUrl, {
       method: 'POST',
@@ -4852,7 +4852,10 @@ export default async function({ page }) {
     }
 
     const result = await response.json();
-    console.log(`[Browserless] Result: ${JSON.stringify(result).substring(0, 300)}`);
+    // F3: Diagnostic logging — show full result structure for debugging
+    const resultKeys = Object.keys(result || {});
+    console.log(`[Browserless] 📊 Result keys: [${resultKeys.join(', ')}], path=${result.path || 'none'}, steps=${result.steps || 'none'}`);
+    console.log(`[Browserless] Result: ${JSON.stringify(result).substring(0, 500)}`);
 
     if (result.error) {
       console.error(`[Browserless] ❌ ${result.error}: ${JSON.stringify(result.details || result.message || '').substring(0, 200)}`);
@@ -4943,11 +4946,17 @@ export async function callHiggsfieldWebBridge(
     const clerkSessionId = Deno.env.get('HIGGSFIELD_SESSION_ID') || '';
     const hfEmail = Deno.env.get('HIGGSFIELD_EMAIL') || '';
     const hfPassword = Deno.env.get('HIGGSFIELD_PASSWORD') || '';
-    const browserlessResult = await callHiggsfieldViaBrowserless(
-      jwt, targetModel, payload, imageBase64, clerkClient, clerkSessionId, hfEmail, hfPassword
-    );
-    if (browserlessResult) return browserlessResult;
-    console.warn('[WebBridge] ⚠️ Browserless failed — no fallback (direct fetch blocked by DataDome)');
+
+    // F1: Fast-fail — if no JWT AND no login credentials, Browserless cannot authenticate
+    if (!jwt && !hfEmail) {
+      console.warn('[WebBridge] ⏭️ SKIP Browserless — no JWT and no HIGGSFIELD_EMAIL configured. Set credentials or fix Clerk session.');
+    } else {
+      const browserlessResult = await callHiggsfieldViaBrowserless(
+        jwt, targetModel, payload, imageBase64, clerkClient, clerkSessionId, hfEmail, hfPassword
+      );
+      if (browserlessResult) return browserlessResult;
+      console.warn('[WebBridge] ⚠️ Browserless failed — no fallback (direct fetch blocked by DataDome)');
+    }
   } else {
     console.error('[WebBridge] ❌ BROWSERLESS_TOKEN not set — cannot bypass DataDome');
   }
