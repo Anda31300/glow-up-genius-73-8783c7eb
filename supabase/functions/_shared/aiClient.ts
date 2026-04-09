@@ -4358,6 +4358,8 @@ async function callHiggsfieldViaBrowserless(
   imageBase64?: string,
   clerkClient?: string,
   sessionId?: string,
+  hfEmail?: string,
+  hfPassword?: string,
 ): Promise<string | null> {
   const token = Deno.env.get('BROWSERLESS_TOKEN');
   if (!token) {
@@ -4381,8 +4383,10 @@ export default async function({ page }) {
   const CLERK_CLIENT = ${JSON.stringify(clerkClient || '')};
   const PROMPT_TEXT = ${JSON.stringify(promptText)};
   const PAYLOAD = ${JSON.stringify(payload)};
+  const HF_EMAIL = ${JSON.stringify(hfEmail || '')};
+  const HF_PASSWORD = ${JSON.stringify(hfPassword || '')};
 
-  const diag = { steps: [] };
+  const diag = { steps: [], path: null };
 
   // --- Step 0: STEALTH v20 — full anti-detection ---
   await page.evaluateOnNewDocument(() => {
@@ -4432,8 +4436,8 @@ export default async function({ page }) {
   } catch (e) {
     diag.steps.push('nav_err:' + String(e).substring(0, 40));
   }
-  // Wait for DataDome JS + React hydration + SPA rendering
-  await new Promise(r => setTimeout(r, 5000));
+  // Wait for DataDome JS + React hydration + SPA rendering (optimized from 5s)
+  await new Promise(r => setTimeout(r, 3000));
 
   // --- Step 1.5: Extract cookies via Puppeteer (sees HttpOnly!) ---
   const allCookies = await page.cookies();
@@ -4445,24 +4449,28 @@ export default async function({ page }) {
     : 'MISSING';
   diag.cookieNames = allCookies.map(c => c.name).join(',');
 
-  // --- Step 1.6: Mouse simulation (human behavior) ---
+  // --- Step 1.6: Mouse simulation (human behavior, optimized) ---
   await page.mouse.move(400 + Math.random() * 400, 300 + Math.random() * 200);
-  await new Promise(r => setTimeout(r, 200 + Math.random() * 300));
+  await new Promise(r => setTimeout(r, 150 + Math.random() * 200));
   await page.mouse.move(200 + Math.random() * 600, 150 + Math.random() * 300);
-  await new Promise(r => setTimeout(r, 150 + Math.random() * 250));
+  await new Promise(r => setTimeout(r, 100 + Math.random() * 150));
   diag.steps.push('mouse');
 
-  // --- Step 2: Discovery + Clerk token --- [~5s budget]
+  // --- Step 2: Discovery + Login check --- [~5s budget]
   const discovery = await page.evaluate(() => {
     const q = (s) => [...document.querySelectorAll(s)];
+    const btnTexts = q('button').map(b => b.textContent.trim().substring(0, 40)).filter(t => t.length > 0);
     return {
       url: window.location.href,
       title: document.title,
       bodySnippet: (document.body?.innerText || '').substring(0, 300),
       clerkReady: !!(window.Clerk && window.Clerk.session),
+      isSignIn: window.location.href.includes('sign-in') || !!document.querySelector('[data-clerk-sign-in]'),
       fileInputs: q('input[type="file"]').length,
       textareas: q('textarea').map(t => ({ ph: t.placeholder, vis: t.offsetParent !== null })).slice(0, 3),
-      buttons: q('button').map(b => b.textContent.trim().substring(0, 40)).filter(t => t.length > 0).slice(0, 15),
+      buttons: btnTexts.slice(0, 15),
+      hasUnlimited: btnTexts.some(t => /unlim/i.test(t)),
+      hasGenerate: btnTexts.some(t => /generat|create|submit/i.test(t)),
       forms: q('form').length,
       isCaptcha: !!document.querySelector('iframe[src*="captcha"]') || document.body?.innerText?.includes('captcha'),
       ddCookieJS: document.cookie.includes('datadome'),
@@ -4470,7 +4478,49 @@ export default async function({ page }) {
   });
   diag.discovery = discovery;
 
-  // Get fresh Clerk token from browser (just-in-time, 60s validity)
+  // === STEP 2.1: AUTO-LOGIN if needed ===
+  if (discovery.isSignIn || (!discovery.hasGenerate && !discovery.clerkReady)) {
+    diag.steps.push('login_needed');
+    if (HF_EMAIL && HF_PASSWORD) {
+      try {
+        if (!discovery.isSignIn) {
+          await page.goto('https://higgsfield.ai/sign-in', { waitUntil: 'domcontentloaded', timeout: 10000 });
+          await new Promise(r => setTimeout(r, 2000));
+        }
+        const emailInput = await page.waitForSelector('input[type="email"], input[name="identifier"], input[autocomplete="email"]', { timeout: 5000 });
+        if (emailInput) {
+          await emailInput.click();
+          await page.keyboard.type(HF_EMAIL, { delay: 30 + Math.random() * 20 });
+          diag.steps.push('email_typed');
+          // Click continue/next
+          const continueBtn = await page.$('button[type="submit"]');
+          if (continueBtn) await continueBtn.click();
+          await new Promise(r => setTimeout(r, 2000));
+          // Password phase
+          const passInput = await page.waitForSelector('input[type="password"]', { timeout: 5000 });
+          if (passInput) {
+            await passInput.click();
+            await page.keyboard.type(HF_PASSWORD, { delay: 30 + Math.random() * 20 });
+            diag.steps.push('password_typed');
+            const submitBtn = await page.$('button[type="submit"]');
+            if (submitBtn) await submitBtn.click();
+            await new Promise(r => setTimeout(r, 3000));
+            diag.steps.push('login_submitted');
+            // Re-navigate to model page
+            await page.goto('https://higgsfield.ai/image/' + MODEL, { waitUntil: 'domcontentloaded', timeout: 12000 });
+            await new Promise(r => setTimeout(r, 3000));
+          }
+        }
+      } catch (loginErr) {
+        diag.steps.push('login_err:' + String(loginErr).substring(0, 60));
+      }
+    } else {
+      diag.steps.push('no_credentials');
+      return { error: 'login_required_no_credentials', diag };
+    }
+  }
+
+  // === STEP 2.5: Get fresh Clerk token ===
   let freshToken = null;
   try {
     await page.waitForFunction(() => window.Clerk && window.Clerk.session, { timeout: 5000 });
@@ -4482,7 +4532,156 @@ export default async function({ page }) {
     diag.steps.push('clerk_no_session');
   }
 
-  // --- Step 3: Set up response interceptor ---
+  // ═══════════════════════════════════════════════════════════════
+  // ⚡ GHOST PATH — Priority (15s budget)
+  // Direct API fetch: use_unlim in payload, full prompt, no UI fragility
+  // ═══════════════════════════════════════════════════════════════
+  if (freshToken) {
+    diag.steps.push('ghost_start');
+
+    // Inject ALL cookies via CDP (HttpOnly datadome bypass)
+    if (cookieString) {
+      await page.setExtraHTTPHeaders({ 'Cookie': cookieString });
+    }
+
+    // Quick mouse move (DataDome behavioral signal)
+    await page.mouse.move(350 + Math.random() * 300, 250 + Math.random() * 200);
+    await new Promise(r => setTimeout(r, 300 + Math.random() * 400));
+
+    // Image upload via fetch (if needed)
+    let ghostMediaId = null;
+    if (IMAGE_B64 && IMAGE_B64.length > 100) {
+      const upResult = await page.evaluate(async (token, b64) => {
+        try {
+          const r = await fetch('https://fnf.higgsfield.ai/reference-media', {
+            method: 'POST', credentials: 'include',
+            headers: {
+              'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+              'Referer': 'https://higgsfield.ai/', 'Sec-Fetch-Site': 'same-site',
+              'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
+            },
+          });
+          if (!r.ok) return { err: 'ref_' + r.status };
+          const d = await r.json();
+          if (!d.id || !d.upload_url) return { err: 'no_url' };
+          const raw = b64.includes(',') ? b64.split(',')[1] : b64;
+          const bin = atob(raw);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const p = await fetch(d.upload_url, { method: 'PUT', headers: { 'Content-Type': d.content_type || 'image/jpeg' }, body: bytes });
+          if (!p.ok) return { err: 's3_' + p.status };
+          const c = await fetch('https://fnf.higgsfield.ai/media/' + d.id + '/upload', {
+            method: 'POST', credentials: 'include',
+            headers: {
+              'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+              'Referer': 'https://higgsfield.ai/', 'Sec-Fetch-Site': 'same-site',
+              'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
+            },
+            body: JSON.stringify({ filename: 'img.jpg', force_nsfw_check: true, force_ip_check: false }),
+          });
+          if (!c.ok) return { err: 'confirm_' + c.status };
+          return { id: d.id };
+        } catch (e) { return { err: String(e).substring(0, 60) }; }
+      }, freshToken, IMAGE_B64);
+
+      if (upResult && upResult.id) {
+        ghostMediaId = upResult.id;
+        diag.steps.push('ghost_img_up:' + ghostMediaId.substring(0, 8));
+      } else {
+        diag.steps.push('ghost_img_err:' + JSON.stringify(upResult).substring(0, 40));
+      }
+    }
+
+    // Submit job with use_unlim + full prompt (retry x1)
+    const ghostPayload = JSON.parse(JSON.stringify(PAYLOAD));
+    if (ghostMediaId) {
+      ghostPayload.params.medias = [{ role: 'image', data: { id: ghostMediaId } }];
+    }
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) {
+        diag.steps.push('ghost_retry');
+        const freshCk = await page.cookies();
+        await page.setExtraHTTPHeaders({ 'Cookie': freshCk.map(c => c.name + '=' + c.value).join('; ') });
+        await new Promise(r => setTimeout(r, 1000));
+      }
+
+      const submitResult = await page.evaluate(async (token, model, payload) => {
+        try {
+          const r = await fetch('https://fnf.higgsfield.ai/jobs/v2/' + model, {
+            method: 'POST', credentials: 'include',
+            headers: {
+              'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+              'Accept': 'application/json, text/plain, */*',
+              'Referer': 'https://higgsfield.ai/image/' + model,
+              'Sec-Fetch-Site': 'same-site', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
+            },
+            body: JSON.stringify(payload),
+          });
+          if (!r.ok) {
+            const t = await r.text();
+            return { err: r.status, body: t.substring(0, 200) };
+          }
+          const d = await r.json();
+          return { jobId: d.job_sets?.[0]?.jobs?.[0]?.id, raw: JSON.stringify(d).substring(0, 200) };
+        } catch (e) { return { err: String(e).substring(0, 80) }; }
+      }, freshToken, MODEL, ghostPayload);
+
+      if (submitResult && submitResult.jobId) {
+        diag.steps.push('ghost_job:' + submitResult.jobId.substring(0, 8));
+
+        // Poll for result (max ~12s per attempt)
+        for (let i = 0; i < 6; i++) {
+          await new Promise(r => setTimeout(r, 2000));
+          let pollToken = freshToken;
+          if (i === 4) {
+            try {
+              pollToken = await page.evaluate(async () => await window.Clerk.session.getToken()) || freshToken;
+            } catch {}
+          }
+          const poll = await page.evaluate(async (token, jId) => {
+            try {
+              const r = await fetch('https://fnf.higgsfield.ai/jobs/' + jId, {
+                credentials: 'include',
+                headers: {
+                  'Authorization': 'Bearer ' + token,
+                  'Referer': 'https://higgsfield.ai/', 'Sec-Fetch-Site': 'same-site',
+                  'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
+                },
+              });
+              if (!r.ok) return { err: r.status };
+              return await r.json();
+            } catch (e) { return { err: String(e).substring(0, 60) }; }
+          }, pollToken, submitResult.jobId);
+
+          if (poll && poll.status === 'completed' && poll.results?.raw?.url) {
+            diag.steps.push('ghost_result');
+            diag.path = 'ghost';
+            return { imageUrl: poll.results.raw.url, jobId: submitResult.jobId, diag };
+          }
+          if (poll && (poll.status === 'failed' || poll.status === 'error' || poll.status === 'nsfw')) {
+            diag.steps.push('ghost_job_' + poll.status);
+            break; // Don't retry on content failure
+          }
+        }
+        diag.steps.push('ghost_poll_timeout');
+      } else if (submitResult && submitResult.err === 403) {
+        diag.steps.push('ghost_403');
+        break; // DataDome blocked — skip to UI
+      } else {
+        diag.steps.push('ghost_err:' + JSON.stringify(submitResult).substring(0, 60));
+      }
+    }
+    diag.steps.push('ghost_failed');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // 🛡️ UI FALLBACK — Fortified (30-40s budget remaining)
+  // Full browser automation: Unlimited click + DataTransfer + .value
+  // ═══════════════════════════════════════════════════════════════
+  diag.steps.push('ui_start');
+
+  // Set up response interceptor
   let resultUrl = null;
   let capturedJobId = null;
   page.on('response', async (resp) => {
@@ -4499,234 +4698,135 @@ export default async function({ page }) {
     } catch {}
   });
 
-  // --- Step 4: UI AUTOMATION (the ONLY path that beats DataDome) --- [~15s budget]
-  // React app makes the API call itself → organic initiator → no 403
-  let uiWorked = false;
+  // --- Click UNLIMITED button (MONEY LOCK) ---
+  try {
+    const unlimBtns = await page.$$('button');
+    for (const btn of unlimBtns) {
+      const t = await page.evaluate(b => b.textContent.trim(), btn);
+      if (/unlim/i.test(t)) {
+        const box = await btn.boundingBox();
+        if (box) {
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await new Promise(r => setTimeout(r, 150 + Math.random() * 200));
+        }
+        await btn.click();
+        diag.steps.push('unlimited_clicked');
+        await new Promise(r => setTimeout(r, 500));
+        break;
+      }
+    }
+  } catch (unlimErr) {
+    diag.steps.push('unlim_err:' + String(unlimErr).substring(0, 40));
+  }
+
+  // --- Upload image via DataTransfer API (no require('fs')) ---
+  if (IMAGE_B64 && IMAGE_B64.length > 100) {
+    try {
+      const fileInput = await page.$('input[type="file"]');
+      if (fileInput) {
+        const raw = IMAGE_B64.includes(',') ? IMAGE_B64.split(',')[1] : IMAGE_B64;
+        await page.evaluate((el, b64) => {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const file = new File([bytes], 'input.png', { type: 'image/png' });
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          el.files = dt.files;
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }, fileInput, raw);
+        diag.steps.push('dt_upload');
+        await new Promise(r => setTimeout(r, 2000));
+      } else {
+        // Fallback: try drag-and-drop on upload zone
+        const dropZone = await page.$('[class*="upload"], [class*="drop"], [class*="media"]');
+        if (dropZone) {
+          const raw = IMAGE_B64.includes(',') ? IMAGE_B64.split(',')[1] : IMAGE_B64;
+          await page.evaluate((el, b64) => {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const file = new File([bytes], 'input.png', { type: 'image/png' });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true }));
+          }, dropZone, raw);
+          diag.steps.push('drop_upload');
+          await new Promise(r => setTimeout(r, 2000));
+        } else {
+          diag.steps.push('no_upload_zone');
+        }
+      }
+    } catch (upErr) {
+      diag.steps.push('upload_err:' + String(upErr).substring(0, 40));
+    }
+  }
+
+  // --- Inject full prompt via .value (no truncation) ---
   let textarea = null;
   try {
-    textarea = await page.waitForSelector('textarea', { timeout: 10000 });
+    textarea = await page.waitForSelector('textarea', { timeout: 8000 });
     diag.steps.push('textarea_found');
   } catch {
     diag.steps.push('no_textarea');
   }
-  if (textarea && freshToken) {
-    try {
-      // Step 4a: Upload reference image via file input (if available)
-      if (IMAGE_B64 && IMAGE_B64.length > 100) {
-        const fileInput = await page.$('input[type="file"]');
-        if (fileInput) {
-          // Convert base64 to temp file path and upload
-          const raw = IMAGE_B64.includes(',') ? IMAGE_B64.split(',')[1] : IMAGE_B64;
-          const tmpPath = '/tmp/glow_ref_' + Date.now() + '.jpg';
-          const fs = require('fs');
-          fs.writeFileSync(tmpPath, Buffer.from(raw, 'base64'));
-          await fileInput.uploadFile(tmpPath);
-          fs.unlinkSync(tmpPath);
-          diag.steps.push('file_uploaded');
-          await new Promise(r => setTimeout(r, 2000 + Math.random() * 1500)); // Wait for upload processing
-        } else {
-          diag.steps.push('no_file_input');
-        }
-      }
 
-      // Step 4b: Type prompt in textarea
-      await textarea.click();
-      await new Promise(r => setTimeout(r, 300 + Math.random() * 400));
-      await textarea.evaluate(el => { el.value = ''; el.dispatchEvent(new Event('input',{bubbles:true})); });
-      await page.keyboard.type(PROMPT_TEXT.substring(0, 200), { delay: 15 + Math.random() * 25 });
-      diag.steps.push('typed');
-
-      // Step 4c: Mouse to Generate button area + click
-      await new Promise(r => setTimeout(r, 500 + Math.random() * 800));
-      const btns = await page.$$('button');
-      for (const btn of btns) {
-        const t = await page.evaluate(b => b.textContent.trim().toLowerCase(), btn);
-        const ok = await page.evaluate(b => !b.disabled && b.offsetParent !== null, btn);
-        if (ok && /generat|create|submit|run|start/i.test(t) && !/sign|log|cancel/i.test(t)) {
-          // Move mouse to button first (human behavior)
-          const box = await btn.boundingBox();
-          if (box) {
-            await page.mouse.move(box.x + box.width/2, box.y + box.height/2);
-            await new Promise(r => setTimeout(r, 200 + Math.random() * 300));
-          }
-          await btn.click();
-          uiWorked = true;
-          diag.steps.push('clicked:' + t.substring(0, 20));
-          break;
-        }
-      }
-      if (!uiWorked) {
-        // Log all visible buttons for debugging
-        const btnTexts = await Promise.all(btns.slice(0, 15).map(b => page.evaluate(el => el.textContent.trim().substring(0, 25), b)));
-        diag.allButtons = btnTexts.filter(t => t.length > 0);
-        diag.steps.push('no_gen_btn');
-      }
-    } catch (uiErr) {
-      diag.steps.push('ui_err:' + String(uiErr).substring(0, 80));
-    }
+  if (textarea) {
+    await textarea.click();
+    await new Promise(r => setTimeout(r, 200));
+    // React-compatible value injection (triggers React's synthetic event system)
+    await page.evaluate((el, text) => {
+      const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+      nativeSetter.call(el, text);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, textarea, PROMPT_TEXT);
+    diag.steps.push('prompt_injected');
+    await new Promise(r => setTimeout(r, 300));
   }
 
-  // --- Step 5: If UI worked, wait for result via interceptor --- [~25s budget]
-  if (uiWorked) {
-    for (let i = 0; i < 25; i++) {
+  // --- Click Generate button (with retry x1) ---
+  for (let genAttempt = 0; genAttempt < 2; genAttempt++) {
+    if (genAttempt > 0) {
+      diag.steps.push('gen_retry');
+      await new Promise(r => setTimeout(r, 2000));
+    }
+
+    const genBtns = await page.$$('button');
+    let clicked = false;
+    for (const btn of genBtns) {
+      const t = await page.evaluate(b => b.textContent.trim().toLowerCase(), btn);
+      const ok = await page.evaluate(b => !b.disabled && b.offsetParent !== null, btn);
+      if (ok && /generat|create|submit|run|start/i.test(t) && !/sign|log|cancel|unlim/i.test(t)) {
+        const box = await btn.boundingBox();
+        if (box) {
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await new Promise(r => setTimeout(r, 150 + Math.random() * 200));
+        }
+        await btn.click();
+        clicked = true;
+        diag.steps.push('clicked:' + t.substring(0, 20));
+        break;
+      }
+    }
+
+    if (!clicked) {
+      const btnTexts = await Promise.all(genBtns.slice(0, 15).map(b => page.evaluate(el => el.textContent.trim().substring(0, 25), b)));
+      diag.allButtons = btnTexts.filter(t => t.length > 0);
+      diag.steps.push('no_gen_btn');
+      break; // No button found, no point retrying
+    }
+
+    // Wait for result via interceptor (15s per attempt)
+    for (let i = 0; i < 15; i++) {
       await new Promise(r => setTimeout(r, 1000));
       if (resultUrl) {
         diag.steps.push('ui_result');
+        diag.path = 'ui';
         return { imageUrl: resultUrl, jobId: capturedJobId, diag };
       }
     }
     diag.steps.push('ui_timeout');
-  }
-
-  // --- Step 6: FALLBACK — Ghost Protocol fetch --- [~30s budget]
-  // Force cookies at CDP level (bypasses browser SameSite/HttpOnly restrictions)
-  if (freshToken && !resultUrl) {
-    diag.steps.push('ghost_fetch');
-
-    // Force ALL cookies (including HttpOnly datadome) via CDP headers
-    if (cookieString) {
-      await page.setExtraHTTPHeaders({ 'Cookie': cookieString });
-      diag.steps.push('cookies_injected:' + allCookies.length);
-    }
-
-    // Mouse movement before API calls (DataDome behavioral check)
-    await page.mouse.move(350 + Math.random() * 300, 250 + Math.random() * 200);
-    await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
-    await page.mouse.move(500 + Math.random() * 200, 400 + Math.random() * 150);
-    await new Promise(r => setTimeout(r, 500 + Math.random() * 800));
-
-    // Image upload via fetch (with Clerk token + DataDome cookies)
-    let mediaId = null;
-    if (IMAGE_B64 && IMAGE_B64.length > 100) {
-      const upResult = await page.evaluate(async (token, b64) => {
-        try {
-          const r = await fetch('https://fnf.higgsfield.ai/reference-media', {
-            method: 'POST', credentials: 'include',
-            headers: {
-              'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
-              'Referer': 'https://higgsfield.ai/', 'Sec-Fetch-Site': 'same-site',
-              'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
-            },
-          });
-          if (!r.ok) return { err: 'ref_' + r.status };
-          const d = await r.json();
-          if (!d.id || !d.upload_url) return { err: 'no_url' };
-          // PUT to S3
-          const raw = b64.includes(',') ? b64.split(',')[1] : b64;
-          const bin = atob(raw);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const p = await fetch(d.upload_url, { method: 'PUT', headers: { 'Content-Type': d.content_type || 'image/jpeg' }, body: bytes });
-          if (!p.ok) return { err: 's3_' + p.status };
-          // Confirm
-          const c = await fetch('https://fnf.higgsfield.ai/media/' + d.id + '/upload', {
-            method: 'POST', credentials: 'include',
-            headers: {
-              'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
-              'Referer': 'https://higgsfield.ai/', 'Sec-Fetch-Site': 'same-site',
-              'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
-            },
-            body: JSON.stringify({ filename: 'img.jpg', force_nsfw_check: true, force_ip_check: false }),
-          });
-          if (!c.ok) return { err: 'confirm_' + c.status };
-          return { id: d.id };
-        } catch (e) { return { err: String(e).substring(0, 60) }; }
-      }, freshToken, IMAGE_B64);
-
-      if (upResult && upResult.id) {
-        mediaId = upResult.id;
-        diag.steps.push('img_up:' + mediaId.substring(0, 8));
-      } else {
-        diag.steps.push('img_err:' + JSON.stringify(upResult).substring(0, 40));
-      }
-    }
-
-    // --- Human pause between upload and submit (critical for DataDome) ---
-    await page.mouse.move(300 + Math.random() * 400, 200 + Math.random() * 300);
-    await new Promise(r => setTimeout(r, 1500 + Math.random() * 2000));
-    await page.mouse.move(450 + Math.random() * 300, 350 + Math.random() * 200);
-    await new Promise(r => setTimeout(r, 500 + Math.random() * 500));
-    diag.steps.push('pre_submit_pause');
-
-    // Re-inject cookies (may have been updated by DataDome JS during upload)
-    const freshCookies = await page.cookies();
-    const freshCookieStr = freshCookies.map(c => c.name + '=' + c.value).join('; ');
-    if (freshCookieStr) {
-      await page.setExtraHTTPHeaders({ 'Cookie': freshCookieStr });
-    }
-
-    // Submit job with correct payload
-    const submitPayload = JSON.parse(JSON.stringify(PAYLOAD));
-    if (mediaId) {
-      submitPayload.params.medias = [{ role: 'image', data: { id: mediaId } }];
-    }
-
-    const submitResult = await page.evaluate(async (token, model, payload) => {
-      // Human-like "thinking" delay before clicking submit
-      await new Promise(r => setTimeout(r, Math.random() * 1500 + 800));
-      try {
-        const r = await fetch('https://fnf.higgsfield.ai/jobs/v2/' + model, {
-          method: 'POST', credentials: 'include',
-          headers: {
-            'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
-            'Accept': 'application/json, text/plain, */*',
-            'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
-            'Referer': 'https://higgsfield.ai/image/' + model,
-            'Sec-Fetch-Site': 'same-site',
-            'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
-          },
-          body: JSON.stringify(payload),
-        });
-        if (!r.ok) {
-          const t = await r.text();
-          return { err: r.status, body: t.substring(0, 200) };
-        }
-        const d = await r.json();
-        return { jobId: d.job_sets?.[0]?.jobs?.[0]?.id, raw: JSON.stringify(d).substring(0, 200) };
-      } catch (e) { return { err: String(e).substring(0, 80) }; }
-    }, freshToken, MODEL, submitPayload);
-
-    if (submitResult && submitResult.jobId) {
-      diag.steps.push('job:' + submitResult.jobId.substring(0, 8));
-
-      // Poll for result (max ~20s)
-      for (let i = 0; i < 10; i++) {
-        await new Promise(r => setTimeout(r, 2000));
-        // Refresh token if needed
-        let pollToken = freshToken;
-        if (i === 7) {
-          try {
-            pollToken = await page.evaluate(async () => await window.Clerk.session.getToken()) || freshToken;
-          } catch {}
-        }
-        const poll = await page.evaluate(async (token, jId) => {
-          try {
-            const r = await fetch('https://fnf.higgsfield.ai/jobs/' + jId, {
-              credentials: 'include',
-              headers: {
-                'Authorization': 'Bearer ' + token,
-                'Referer': 'https://higgsfield.ai/', 'Sec-Fetch-Site': 'same-site',
-                'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty',
-              },
-            });
-            if (!r.ok) return { err: r.status };
-            return await r.json();
-          } catch (e) { return { err: String(e).substring(0, 60) }; }
-        }, pollToken, submitResult.jobId);
-
-        if (poll && poll.status === 'completed' && poll.results?.raw?.url) {
-          diag.steps.push('fetch_result');
-          return { imageUrl: poll.results.raw.url, jobId: submitResult.jobId, diag };
-        }
-        if (poll && (poll.status === 'failed' || poll.status === 'error' || poll.status === 'nsfw')) {
-          diag.steps.push('job_' + poll.status);
-          return { error: 'job_' + poll.status, diag };
-        }
-      }
-      diag.steps.push('poll_timeout');
-    } else {
-      diag.steps.push('submit_err:' + JSON.stringify(submitResult).substring(0, 80));
-    }
   }
 
   return { error: resultUrl ? 'partial' : 'no_result', diag };
@@ -4735,7 +4835,8 @@ export default async function({ page }) {
 
   try {
     // POST to Browserless /function endpoint with residential proxy
-    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=60000`;
+    const launchArgs = encodeURIComponent(JSON.stringify({ args: ['--user-data-dir=/data/higgsfield_session'] }));
+    const browserlessUrl = `https://production-sfo.browserless.io/function?token=${encodeURIComponent(token)}&proxy=residential&timeout=60000&launch=${launchArgs}`;
 
     const response = await fetch(browserlessUrl, {
       method: 'POST',
@@ -4841,8 +4942,10 @@ export async function callHiggsfieldWebBridge(
     console.log('[WebBridge] 🌐 BROWSERLESS_TOKEN detected — routing through Browserless proxy');
     const clerkClient = Deno.env.get('HIGGSFIELD_CLERK_CLIENT') || '';
     const clerkSessionId = Deno.env.get('HIGGSFIELD_SESSION_ID') || '';
+    const hfEmail = Deno.env.get('HIGGSFIELD_EMAIL') || '';
+    const hfPassword = Deno.env.get('HIGGSFIELD_PASSWORD') || '';
     const browserlessResult = await callHiggsfieldViaBrowserless(
-      jwt, targetModel, payload, imageBase64, clerkClient, clerkSessionId
+      jwt, targetModel, payload, imageBase64, clerkClient, clerkSessionId, hfEmail, hfPassword
     );
     if (browserlessResult) return browserlessResult;
     console.warn('[WebBridge] ⚠️ Browserless failed — no fallback (direct fetch blocked by DataDome)');
