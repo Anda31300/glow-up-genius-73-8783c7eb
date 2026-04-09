@@ -4339,6 +4339,267 @@ async function getFreshClerkToken(): Promise<string | null> {
 
 
 // ═══════════════════════════════════════════════════════════════════════════
+// 🔐 CLERK API SIGN-IN — Direct authentication without browser
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Sign in to Higgsfield via Clerk's Frontend API (no browser needed).
+ * Returns fresh JWT + session credentials.
+ */
+async function signInViaClerkAPI(email: string, password: string): Promise<{
+  jwt: string;
+  sessionId: string;
+  clientCookie: string;
+} | null> {
+  try {
+    console.log('[ClerkSignIn] 🔐 Attempting Clerk API sign-in...');
+
+    // Step 1: Create sign-in attempt
+    const createResp = await fetch('https://clerk.higgsfield.ai/v1/client/sign_ins', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Origin': 'https://higgsfield.ai',
+        'Referer': 'https://higgsfield.ai/',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+      },
+      body: new URLSearchParams({ identifier: email }),
+      signal: createTimeoutSignal(10000),
+    });
+
+    if (!createResp.ok) {
+      const errText = await createResp.text();
+      console.error(`[ClerkSignIn] Create sign-in failed: ${createResp.status} — ${errText.substring(0, 200)}`);
+      return null;
+    }
+
+    const createData = await createResp.json();
+    const signInId = createData.response?.id;
+    // Extract __client cookie from Set-Cookie header
+    const setCookies = createResp.headers.get('set-cookie') || '';
+    const clientCookie = setCookies.match(/__client=([^;]+)/)?.[1] || '';
+
+    if (!signInId) {
+      console.error(`[ClerkSignIn] No sign-in ID: ${JSON.stringify(createData).substring(0, 300)}`);
+      return null;
+    }
+    console.log(`[ClerkSignIn] Sign-in created: ${signInId.substring(0, 12)}...`);
+
+    // Step 2: Attempt first factor (password verification)
+    const factorResp = await fetch(
+      `https://clerk.higgsfield.ai/v1/client/sign_ins/${signInId}/attempt_first_factor`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Origin': 'https://higgsfield.ai',
+          'Referer': 'https://higgsfield.ai/',
+          'Cookie': clientCookie ? `__client=${clientCookie}` : '',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+        },
+        body: new URLSearchParams({ strategy: 'password', password }),
+        signal: createTimeoutSignal(10000),
+      }
+    );
+
+    if (!factorResp.ok) {
+      const errText = await factorResp.text();
+      console.error(`[ClerkSignIn] Factor verification failed: ${factorResp.status} — ${errText.substring(0, 200)}`);
+      return null;
+    }
+
+    const factorData = await factorResp.json();
+    const newClientCookie = (factorResp.headers.get('set-cookie') || '').match(/__client=([^;]+)/)?.[1] || clientCookie;
+
+    // Extract session + JWT from response
+    const sessions = factorData.client?.sessions || [];
+    const activeSession = sessions.find((s: { status: string }) => s.status === 'active') || sessions[0];
+    const newSessionId = activeSession?.id || factorData.response?.created_session_id || '';
+    const jwt = activeSession?.last_active_token?.jwt || '';
+
+    if (!jwt) {
+      // Try to get JWT via token refresh with new session
+      if (newSessionId && newClientCookie) {
+        console.log(`[ClerkSignIn] No JWT in factor response, refreshing token for session ${newSessionId.substring(0, 12)}...`);
+        const tokenResp = await fetch(
+          `https://clerk.higgsfield.ai/v1/client/sessions/${newSessionId}/tokens`,
+          {
+            method: 'POST',
+            headers: {
+              'Cookie': `__client=${newClientCookie}`,
+              'Origin': 'https://higgsfield.ai',
+              'Content-Type': 'application/json',
+            },
+            signal: createTimeoutSignal(10000),
+          }
+        );
+        if (tokenResp.ok) {
+          const tokenData = await tokenResp.json();
+          if (tokenData.jwt) {
+            console.log('[ClerkSignIn] ✅ JWT obtained via token refresh');
+            return { jwt: tokenData.jwt, sessionId: newSessionId, clientCookie: newClientCookie };
+          }
+        }
+      }
+      console.error(`[ClerkSignIn] No JWT found. Response: ${JSON.stringify(factorData).substring(0, 500)}`);
+      return null;
+    }
+
+    console.log(`[ClerkSignIn] ✅ Signed in! Session: ${newSessionId.substring(0, 12)}...`);
+    return { jwt, sessionId: newSessionId, clientCookie: newClientCookie };
+  } catch (err) {
+    console.error('[ClerkSignIn] Error:', err);
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ⚡ DIRECT GHOST PROTOCOL — API calls from Edge Function (no browser)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Call Higgsfield API directly from Edge Function (no Browserless).
+ * Requires valid JWT. If DataDome blocks, returns null.
+ */
+async function callHiggsfieldDirectGhost(
+  jwt: string,
+  targetModel: string,
+  payload: Record<string, unknown>,
+  imageBase64?: string,
+): Promise<string | null> {
+  const apiHeaders: Record<string, string> = {
+    'Authorization': `Bearer ${jwt}`,
+    'Content-Type': 'application/json',
+    'Accept': 'application/json, text/plain, */*',
+    'Origin': 'https://higgsfield.ai',
+    'Referer': `https://higgsfield.ai/image/${targetModel}`,
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+    'Sec-Fetch-Site': 'same-site',
+    'Sec-Fetch-Mode': 'cors',
+    'Sec-Fetch-Dest': 'empty',
+  };
+
+  try {
+    // Step 1: Upload reference image (if provided)
+    let mediaId: string | null = null;
+    if (imageBase64 && imageBase64.length > 100) {
+      console.log('[DirectGhost] 📤 Uploading reference image...');
+
+      const refResp = await fetch('https://fnf.higgsfield.ai/reference-media', {
+        method: 'POST',
+        headers: apiHeaders,
+        signal: createTimeoutSignal(10000),
+      });
+
+      if (!refResp.ok) {
+        const status = refResp.status;
+        console.warn(`[DirectGhost] ref-media failed: ${status}${status === 403 ? ' (DataDome blocked)' : ''}`);
+        if (status === 403) return null; // DataDome → abort, let Browserless handle it
+      } else {
+        const refData = await refResp.json() as { id?: string; upload_url?: string; content_type?: string };
+        if (refData.id && refData.upload_url) {
+          // Upload binary to S3
+          const raw = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+          const bin = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+          const s3Resp = await fetch(refData.upload_url, {
+            method: 'PUT',
+            headers: { 'Content-Type': refData.content_type || 'image/jpeg' },
+            body: bin,
+            signal: createTimeoutSignal(15000),
+          });
+
+          if (s3Resp.ok) {
+            const confirmResp = await fetch(`https://fnf.higgsfield.ai/media/${refData.id}/upload`, {
+              method: 'POST',
+              headers: apiHeaders,
+              body: JSON.stringify({ filename: 'img.jpg', force_nsfw_check: true, force_ip_check: false }),
+              signal: createTimeoutSignal(10000),
+            });
+            if (confirmResp.ok) {
+              mediaId = refData.id;
+              console.log(`[DirectGhost] ✅ Image uploaded: ${mediaId.substring(0, 12)}...`);
+            } else {
+              console.warn(`[DirectGhost] confirm failed: ${confirmResp.status}`);
+            }
+          } else {
+            console.warn(`[DirectGhost] S3 upload failed: ${s3Resp.status}`);
+          }
+        }
+      }
+    }
+
+    // Step 2: Build payload with media
+    const ghostPayload = JSON.parse(JSON.stringify(payload));
+    if (mediaId) {
+      (ghostPayload as { params: { medias: unknown[] } }).params.medias = [{ role: 'image', data: { id: mediaId } }];
+    }
+
+    // Step 3: Submit job
+    console.log(`[DirectGhost] 🚀 Submitting job to ${targetModel}...`);
+    const jobResp = await fetch(`https://fnf.higgsfield.ai/jobs/v2/${targetModel}`, {
+      method: 'POST',
+      headers: apiHeaders,
+      body: JSON.stringify(ghostPayload),
+      signal: createTimeoutSignal(10000),
+    });
+
+    if (!jobResp.ok) {
+      const errText = await jobResp.text();
+      const status = jobResp.status;
+      console.error(`[DirectGhost] Job submit failed: ${status} — ${errText.substring(0, 200)}`);
+      if (status === 403) return null; // DataDome
+      return null;
+    }
+
+    const jobData = await jobResp.json() as { job_sets?: Array<{ jobs?: Array<{ id?: string }> }> };
+    const jobId = jobData.job_sets?.[0]?.jobs?.[0]?.id;
+    if (!jobId) {
+      console.error(`[DirectGhost] No job ID: ${JSON.stringify(jobData).substring(0, 200)}`);
+      return null;
+    }
+
+    console.log(`[DirectGhost] 📋 Job submitted: ${jobId.substring(0, 12)}...`);
+
+    // Step 4: Poll for result (max 30s)
+    for (let i = 0; i < 15; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      try {
+        const pollResp = await fetch(`https://fnf.higgsfield.ai/jobs/${jobId}`, {
+          headers: {
+            'Authorization': `Bearer ${jwt}`,
+            'Accept': 'application/json',
+            'Origin': 'https://higgsfield.ai',
+            'Referer': 'https://higgsfield.ai/',
+          },
+          signal: createTimeoutSignal(5000),
+        });
+
+        if (!pollResp.ok) continue;
+
+        const pollData = await pollResp.json() as { status?: string; results?: { raw?: { url?: string } } };
+        if (pollData.status === 'completed' && pollData.results?.raw?.url) {
+          console.log(`[DirectGhost] ✅ Generation complete! ${pollData.results.raw.url.substring(0, 80)}`);
+          return pollData.results.raw.url;
+        }
+        if (pollData.status === 'failed' || pollData.status === 'error' || pollData.status === 'nsfw') {
+          console.error(`[DirectGhost] Job ${pollData.status}`);
+          return null;
+        }
+        console.log(`[DirectGhost] Poll ${i + 1}/15: status=${pollData.status || 'unknown'}`);
+      } catch {
+        // Poll error, continue
+      }
+    }
+
+    console.error('[DirectGhost] ⏱️ Poll timeout after 30s');
+    return null;
+  } catch (err) {
+    console.error('[DirectGhost] Error:', err);
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // 🌐 BROWSERLESS PROXY — DataDome bypass via real Chrome + residential proxy
 // Free tier: 1000 units/month. Each generation ≈ 2-5 units.
 // Flow: Supabase → Browserless /function → Chrome navigates higgsfield.ai
@@ -4346,10 +4607,8 @@ async function getFreshClerkToken(): Promise<string | null> {
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
- * Run the full Higgsfield generation flow through Browserless.io
- * A Puppeteer function runs on Browserless: navigates higgsfield.ai (bypasses
- * DataDome), then makes API calls from the browser context (same IP, same
- * cookies, real TLS fingerprint).
+ * Run the full Higgsfield generation flow through Browserless.io (LAST RESORT)
+ * Only used if Direct Ghost Protocol fails (DataDome blocking).
  */
 async function callHiggsfieldViaBrowserless(
   jwt: string | null,
@@ -4911,10 +5170,31 @@ export async function callHiggsfieldWebBridge(
     technicianNegativePrompts?: string[];
   }
 ): Promise<string | null> {
-  // Step 1: Try to get fresh JWT (may fail if session expired — auto-login will handle it)
-  const jwt = await getFreshClerkToken();
+  // ══════ STEP 1: Get JWT (existing session OR fresh sign-in) ══════
+  let jwt = await getFreshClerkToken();
+
   if (!jwt) {
-    console.warn('[WebBridge] JWT refresh failed — will attempt auto-login via Browserless');
+    console.warn('[WebBridge] JWT refresh failed — trying Clerk API sign-in...');
+    const hfEmail = Deno.env.get('HIGGSFIELD_EMAIL') || '';
+    const hfPassword = Deno.env.get('HIGGSFIELD_PASSWORD') || '';
+    if (hfEmail && hfPassword) {
+      const signIn = await signInViaClerkAPI(hfEmail, hfPassword);
+      if (signIn) {
+        jwt = signIn.jwt;
+        _cachedClerkJwt = jwt;
+        // Decode expiry
+        try {
+          const payloadB64 = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const decoded = JSON.parse(atob(payloadB64));
+          _cachedClerkJwtExpiry = decoded.exp || Math.floor(Date.now() / 1000) + 50;
+        } catch {
+          _cachedClerkJwtExpiry = Math.floor(Date.now() / 1000) + 50;
+        }
+        console.log('[WebBridge] ✅ Clerk API sign-in succeeded — JWT cached');
+      }
+    } else {
+      console.warn('[WebBridge] No HIGGSFIELD_EMAIL/PASSWORD — cannot sign in');
+    }
   }
 
   // Map model names to Higgsfield web model IDs
@@ -4951,29 +5231,29 @@ export async function callHiggsfieldWebBridge(
     use_unlim: true,
   };
 
-  // ── Browserless proxy (DataDome bypass via real Chrome) ──
-  // Priority path: if BROWSERLESS_TOKEN is set, route through Browserless
+  // ══════ STEP 2: Try Direct Ghost Protocol (fastest — no browser) ══════
+  if (jwt) {
+    console.log('[WebBridge] ⚡ Trying Direct Ghost Protocol (no Browserless)...');
+    const directResult = await callHiggsfieldDirectGhost(jwt, targetModel, payload, imageBase64);
+    if (directResult) return directResult;
+    console.warn('[WebBridge] ⚠️ Direct Ghost failed — trying Browserless fallback...');
+  }
+
+  // ══════ STEP 3: Browserless fallback (last resort) ══════
   const _blToken = Deno.env.get('BROWSERLESS_TOKEN') || '';
-  console.log(`[WebBridge] 🔍 BROWSERLESS_TOKEN: present=${!!_blToken}, len=${_blToken.length}`);
-  if (_blToken) {
-    console.log('[WebBridge] 🌐 BROWSERLESS_TOKEN detected — routing through Browserless proxy');
+  if (_blToken && (jwt || Deno.env.get('HIGGSFIELD_EMAIL'))) {
+    console.log('[WebBridge] 🌐 Falling back to Browserless proxy...');
     const clerkClient = Deno.env.get('HIGGSFIELD_CLERK_CLIENT') || '';
     const clerkSessionId = Deno.env.get('HIGGSFIELD_SESSION_ID') || '';
     const hfEmail = Deno.env.get('HIGGSFIELD_EMAIL') || '';
     const hfPassword = Deno.env.get('HIGGSFIELD_PASSWORD') || '';
-
-    // F1: Fast-fail — if no JWT AND no login credentials, Browserless cannot authenticate
-    if (!jwt && !hfEmail) {
-      console.warn('[WebBridge] ⏭️ SKIP Browserless — no JWT and no HIGGSFIELD_EMAIL configured. Set credentials or fix Clerk session.');
-    } else {
-      const browserlessResult = await callHiggsfieldViaBrowserless(
-        jwt, targetModel, payload, imageBase64, clerkClient, clerkSessionId, hfEmail, hfPassword
-      );
-      if (browserlessResult) return browserlessResult;
-      console.warn('[WebBridge] ⚠️ Browserless failed — no fallback (direct fetch blocked by DataDome)');
-    }
-  } else {
-    console.error('[WebBridge] ❌ BROWSERLESS_TOKEN not set — cannot bypass DataDome');
+    const browserlessResult = await callHiggsfieldViaBrowserless(
+      jwt, targetModel, payload, imageBase64, clerkClient, clerkSessionId, hfEmail, hfPassword
+    );
+    if (browserlessResult) return browserlessResult;
+    console.warn('[WebBridge] ⚠️ Browserless also failed');
+  } else if (!_blToken) {
+    console.warn('[WebBridge] No BROWSERLESS_TOKEN — Browserless unavailable');
   }
 
   return null;
