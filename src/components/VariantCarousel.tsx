@@ -228,7 +228,8 @@ export const VariantCarousel = memo(({
             return (scoreB as number) - (scoreA as number);
           })
           .map(({ variant, originalIdx: idx }) => {
-          const variantData = variantScores?.get(idx);
+          // v16.2: Fall back to inline SSE scores when Map has no entry (refinements)
+          const variantData = variantScores?.get(idx) || (variant.scores as VariantScoreData | undefined);
           const inlineScore = variant.scores?.final_score ?? variant.scores?.score;
           const score = inlineScore ?? variantData?.final_score ?? variantData?.score ?? currentScore;
           const scoreDisplay = typeof score === 'number' ? score : currentScore;
@@ -377,10 +378,21 @@ export const VariantCarousel = memo(({
                     </div>
                     {/* 4 categories */}
                     {([
-                      { key: 'identity',   label: t('variant.identity'),   icon: '👤', cat: variantData.quantum.identity,   orig: initialQuantumScores?.identity },
-                      { key: 'theme',      label: t('variant.theme'),      icon: '🎨', cat: variantData.quantum.theme,      orig: initialQuantumScores?.theme },
-                      { key: 'aesthetics', label: t('variant.aesthetics'), icon: '✨', cat: variantData.quantum.aesthetics, orig: initialQuantumScores?.aesthetics },
-                      { key: 'technical',  label: t('variant.technical'),  icon: '⚙️', cat: variantData.quantum.technical,  orig: initialQuantumScores?.technical },
+                      // v16.2: For refinements, compare to parent variant instead of original image
+                      ...(() => {
+                        const isRefined = !!(variant as SSEVariantData & { isRefinement?: boolean; refinedFrom?: number }).isRefinement;
+                        const parentIdx = (variant as SSEVariantData & { refinedFrom?: number }).refinedFrom;
+                        const parentQuantum = isRefined && parentIdx !== undefined
+                          ? (variantScores?.get(parentIdx)?.quantum || variants[parentIdx]?.scores?.quantum)
+                          : null;
+                        const baseline = parentQuantum || initialQuantumScores;
+                        return [
+                          { key: 'identity',   label: t('variant.identity'),   icon: '👤', cat: variantData.quantum.identity,   orig: baseline?.identity },
+                          { key: 'theme',      label: t('variant.theme'),      icon: '🎨', cat: variantData.quantum.theme,      orig: baseline?.theme },
+                          { key: 'aesthetics', label: t('variant.aesthetics'), icon: '✨', cat: variantData.quantum.aesthetics, orig: baseline?.aesthetics },
+                          { key: 'technical',  label: t('variant.technical'),  icon: '⚙️', cat: variantData.quantum.technical,  orig: baseline?.technical },
+                        ];
+                      })(),
                     ] as Array<{ key: string; label: string; icon: string; cat: { score: number; subScores: Record<string, number> }; orig?: { score: number; subScores: Record<string, number> } }>).map(({ key, label, icon, cat, orig }) => {
                       const vals = Object.values(cat.subScores).filter(v => typeof v === 'number') as number[];
                       const avgScore = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : cat.score;

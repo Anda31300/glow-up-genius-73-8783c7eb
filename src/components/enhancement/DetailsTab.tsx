@@ -192,6 +192,17 @@ export const DetailsTab = memo(() => {
   // Determine whether to show quantum panel for the variant
   const showVariantQuantum = iterationCount > 0 && !!selectedVariantQuantum;
 
+  // v16.2: For refined variants, use parent variant's quantum as delta baseline
+  const isRefinedVariant = !!selectedVariantData?.isRefinement;
+  const parentIdx = selectedVariantData?.refinedFrom;
+  const parentVariant = isRefinedVariant && parentIdx !== undefined
+    ? enhancedImages[parentIdx] : null;
+  const parentQuantum = parentVariant?.scores?.quantum ?? null;
+  const baselineQuantum = parentQuantum || initialQuantumScores;
+  const baselineFinalScore = parentQuantum
+    ? (parentVariant?.scores?.final_score ?? originalScore)
+    : originalScore;
+
   return (
     <div className="space-y-4">
 
@@ -206,7 +217,7 @@ export const DetailsTab = memo(() => {
               {t('details.variantAnalysis')}
             </h4>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>{t('beforeAfter.before')} {originalScore.toFixed(1)}</span>
+              <span>{t('beforeAfter.before')} {baselineFinalScore.toFixed(1)}</span>
               <span className="text-primary">→</span>
               <span className="font-bold text-primary">{variantFinalScore.toFixed(1)}</span>
             </div>
@@ -214,8 +225,8 @@ export const DetailsTab = memo(() => {
 
           <QuantumPanel
             scores={selectedVariantQuantum!}
-            origScores={initialQuantumScores}
-            origFinalScore={originalScore}
+            origScores={baselineQuantum}
+            origFinalScore={baselineFinalScore}
           />
         </div>
 
