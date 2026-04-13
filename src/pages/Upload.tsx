@@ -449,6 +449,8 @@ const Upload = () => {
                       !Number.isFinite(result.aesthetic_appeal) ||
                       !Number.isFinite(result.identity_preservation)
                     }
+                    quantumScores={result.quantum_scores || null}
+                    contextWeights={result.contextualWeights}
                   />
                 </TabsContent>
 
