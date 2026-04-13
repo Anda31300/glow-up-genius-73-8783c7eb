@@ -4,6 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { translations, t_quantum } from "@/lib/translations";
 import type { EvaluationScores } from "@/types/enhancement";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
+import { DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
 
 /** Animated SVG ring for score display */
 const ScoreRing = ({ score, size = 120 }: { score: number; size?: number }) => {
@@ -82,10 +83,10 @@ export const ScoreBreakdown = ({
     aesthetic: Math.round(contextWeights.aesthetic * 100),
     preservation: Math.round(contextWeights.preservation * 100)
   } : {
-    theme: 15,
-    technical: 20,
-    aesthetic: 25,
-    preservation: 40
+    theme: Math.round(DEFAULT_WEIGHTS.theme * 100),
+    technical: Math.round(DEFAULT_WEIGHTS.technical * 100),
+    aesthetic: Math.round(DEFAULT_WEIGHTS.aesthetic * 100),
+    preservation: Math.round(DEFAULT_WEIGHTS.preservation * 100),
   };
 
   // If 4-factor scores are not available, show ring score + quantum section if available

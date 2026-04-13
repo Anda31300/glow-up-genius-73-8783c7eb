@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -147,7 +148,7 @@ export function generateAnalyticalBlocks(
       subCategory,
       derivative,
       intensityMode,
-      weightDistribution: contextualWeights || { preservation: 0.4, aesthetic: 0.25, technical: 0.2, theme: 0.15 },
+      weightDistribution: contextualWeights || DEFAULT_WEIGHTS,
       // Scores context
       currentScores: currentScores || { theme: 0, technical: 0, aesthetic: 0, preservation: 0 },
       // Refinement rationale

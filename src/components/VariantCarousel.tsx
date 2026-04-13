@@ -329,14 +329,21 @@ export const VariantCarousel = memo(({
                   )}
 
 
-                  {/* 🏆 v14.2: Expert's Choice badge only (reasoning + accept button removed per UX audit) */}
+                  {/* 🏆 v14.2+v16.2: Expert's Choice badge + rationale */}
                   {bestVariantIndex === idx && (
-                    <div className="absolute top-2 left-2 animate-fade-in">
+                    <div className="absolute top-2 left-2 animate-fade-in max-w-[70%]">
                       <div className="bg-warning/95 backdrop-blur-sm px-2 py-0.5 rounded-full border border-warning/50 shadow-md">
                         <span className="text-white text-[10px] font-bold">
                           {t('variant.expertChoice')}
                         </span>
                       </div>
+                      {expertReasoning && (
+                        <div className="mt-1 bg-black/70 backdrop-blur-sm px-2 py-1 rounded-md">
+                          <span className="text-white text-[9px] leading-tight line-clamp-2">
+                            {expertReasoning}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   )}
 

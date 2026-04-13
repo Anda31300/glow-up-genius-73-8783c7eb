@@ -10,6 +10,7 @@ import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import { sanitizeAiText } from "@/lib/utils";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 import type { EvaluationScores } from "@/types/enhancement";
+import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
 
 const isValidScore = (score: number | undefined): score is number =>
   score !== undefined && score >= 0 && score <= 10 && isFinite(score);
@@ -40,13 +41,13 @@ const QUANTUM_CATEGORIES = [
 type CatKey = typeof QUANTUM_CATEGORIES[number]['key'];
 
 function scoreColor(v: number): string {
-  if (v >= 8) return 'text-green-500';
-  if (v >= 6) return 'text-amber-500';
+  if (v >= SCORE_COLOR_THRESHOLDS.green) return 'text-green-500';
+  if (v >= SCORE_COLOR_THRESHOLDS.amber) return 'text-amber-500';
   return 'text-red-500';
 }
 function barColor(v: number): string {
-  if (v >= 8) return 'bg-green-500';
-  if (v >= 6) return 'bg-amber-500';
+  if (v >= SCORE_COLOR_THRESHOLDS.green) return 'bg-green-500';
+  if (v >= SCORE_COLOR_THRESHOLDS.amber) return 'bg-amber-500';
   return 'bg-red-500';
 }
 function deltaColor(d: number): string {

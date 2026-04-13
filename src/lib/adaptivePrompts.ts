@@ -1,3 +1,5 @@
+import { DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
+
 // ============================================
 // SYSTÈME ADAPTATIF INTELLIGENT DE PROMPTS
 // Avec zones colorées + ajustements scientifiques
@@ -62,7 +64,7 @@ export interface WeakestScoreTarget {
  * Priority logic:
  * 1. Identify lowest score
  * 2. If multiple scores are close (<0.5 diff), prioritize by weight
- * 3. Weight priority: preservation (40%) > aesthetic (25%) > technical (20%) > theme (15%)
+ * 3. Weight priority: aesthetic (35%) > preservation (30%) > technical (20%) > theme (15%) — v16.2 SSOT aligned
  *
  * @param scores Initial 4-factor scores from image analysis
  * @param contextWeights Optional contextual weights from 2D matrix
@@ -72,13 +74,8 @@ export function identifyWeakestScore(
   scores: { theme: number; technical: number; aesthetic: number; preservation: number },
   contextWeights?: { theme: number; technical: number; aesthetic: number; preservation: number }
 ): WeakestScoreTarget {
-  // Default weights as per user requirements (preservation highest priority)
-  const weights = contextWeights || {
-    theme: 0.15,
-    technical: 0.20,
-    aesthetic: 0.25,
-    preservation: 0.40
-  };
+  // v16.2: SSOT default weights from scoringConstants.ts
+  const weights = contextWeights || DEFAULT_WEIGHTS;
 
   // Base priority multipliers for tie-breaking (preservation > aesthetic > technical > theme)
   const basePriority: Record<string, number> = {

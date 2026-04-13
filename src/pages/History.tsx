@@ -16,6 +16,17 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { sanitizeAiText } from "@/lib/utils";
+import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
+
+interface QuantumVariant {
+  index: number;
+  final_score: number;
+  identity: { score: number; subScores: Record<string, number> };
+  theme: { score: number; subScores: Record<string, number> };
+  aesthetics: { score: number; subScores: Record<string, number> };
+  technical: { score: number; subScores: Record<string, number> };
+  isQuantum?: boolean;
+}
 
 interface HistoryItem {
   id: string;
@@ -30,6 +41,7 @@ interface HistoryItem {
   chosen_improved_url: string | null;
   all_generated_images?: { url: string; variant_index?: number }[];
   improved_images?: string[];
+  quantum_scores?: { variants: QuantumVariant[] } | null;
 }
 
 const History = () => {
@@ -50,7 +62,7 @@ const History = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("history")
-        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url")
+        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(50);
@@ -335,6 +347,40 @@ const History = () => {
                           </div>
                         )}
                       </div>
+
+                      {/* 🔬 v16.2: Quantum scores display from DB */}
+                      {item.quantum_scores?.variants && item.quantum_scores.variants.length > 0 && (() => {
+                        const best = item.quantum_scores!.variants.reduce((a, b) => a.final_score > b.final_score ? a : b);
+                        const cats = [
+                          { key: 'identity', label: '👤 Identity', data: best.identity },
+                          { key: 'theme', label: '🎨 Theme', data: best.theme },
+                          { key: 'aesthetics', label: '✨ Aesthetics', data: best.aesthetics },
+                          { key: 'technical', label: '⚙️ Technical', data: best.technical },
+                        ];
+                        return (
+                          <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-muted/30">
+                            <div className="col-span-2 text-xs font-semibold text-primary mb-1">
+                              ✦ Quantum Analysis — {best.final_score.toFixed(1)}/10
+                            </div>
+                            {cats.map(({ key, label, data }) => (
+                              <div key={key} className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[10px] font-medium">{label}</span>
+                                  <span className={`text-[10px] font-bold ${data.score >= SCORE_COLOR_THRESHOLDS.green ? 'text-green-500' : data.score >= SCORE_COLOR_THRESHOLDS.amber ? 'text-amber-500' : 'text-red-500'}`}>
+                                    {data.score.toFixed(1)}
+                                  </span>
+                                </div>
+                                <div className="h-1 bg-muted/40 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${data.score >= SCORE_COLOR_THRESHOLDS.green ? 'bg-green-500' : data.score >= SCORE_COLOR_THRESHOLDS.amber ? 'bg-amber-500' : 'bg-red-500'}`}
+                                    style={{ width: `${(data.score / 10) * 100}%` }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })()}
 
                       {hasVariants && (
                         <Collapsible 

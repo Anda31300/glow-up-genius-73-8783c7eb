@@ -27,7 +27,8 @@ import {
   sanitizePromptForGeneration,
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
-import { getModelStrength } from "../_shared/universalMatrix.ts";
+import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK } from "../_shared/universalMatrix.ts";
+import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER } from "../_shared/scoringConstants.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
@@ -1828,7 +1829,7 @@ serve(async (req) => {
                              sharpnessValue === 'motion_blur' ||
                              sharpnessValue === 'out_of_focus';
 
-            let finalStrength = modelAwareStrength ?? 0.35; // v15.2: guard against undefined
+            let finalStrength = modelAwareStrength ?? STRENGTH_FALLBACK; // v15.2→v16.1: SSOT guard against undefined
             if (isBlurry && requiresMasterCanvas) {
               // 🛡️ v14 MC DEBLUR BYPASS: Master Canvas already applied SMART_RESTORATION_LOCK
               // Don't double-deblur — keep standard strength to avoid over-processing
@@ -2059,7 +2060,7 @@ serve(async (req) => {
                     console.log(`[Variant ${i}] 🔬 ESRGAN ${esrganScale}x SUCCESS`);
 
                     // 🔬 MICRO-TEXTURE PASS (Kajiya-Kay): High-frequency detail re-injection
-                    // Post-ESRGAN pass at strength 0.12 for pore/follicle restoration.
+                    // Post-ESRGAN pass at MICROPOLISH_STRENGTH for pore/follicle restoration.
                     // Applied for both 'high' and 'ultra' detail levels.
                     const microTexturePrompt = [
                       "High-frequency micro-texture restoration only.",
@@ -2070,12 +2071,12 @@ serve(async (req) => {
                       "No color shift, no contrast change, no compositional modification.",
                     ].join(' ');
                     const polished = await callNanoBananaImageGeneration(microTexturePrompt, upscaledUrl, {
-                      strength: 0.12,
+                      strength: MICROPOLISH_STRENGTH,
                       renderMode: 'faithful'
                     });
                     if (polished) {
                       generatedImageUrl = polished;
-                      console.log(`[Variant ${i}] 🔬 Micro-Texture Pass SUCCESS (Kajiya-Kay, strength=0.12)`);
+                      console.log(`[Variant ${i}] 🔬 Micro-Texture Pass SUCCESS (Kajiya-Kay, strength=${MICROPOLISH_STRENGTH})`);
                     }
                   }
                 } catch (upscaleErr) {
@@ -2510,7 +2511,7 @@ serve(async (req) => {
                 );
 
                 // Compute user-specific anomaly threshold from last 20 scores
-                let anomalyThreshold = 4.0; // Fallback if no history
+                let anomalyThreshold = ANOMALY_FALLBACK_THRESHOLD; // v16.2: SSOT fallback if no history
                 let computedMean: number | null = null;
                 let computedSigma: number | null = null;
 
@@ -2527,8 +2528,8 @@ serve(async (req) => {
                   computedMean = vals.reduce((a: number, b: number) => a + b, 0) / vals.length;
                   const variance = vals.reduce((sum: number, v: number) => sum + (v - computedMean!) ** 2, 0) / vals.length;
                   computedSigma = Math.sqrt(variance);
-                  // Threshold = mean - 1.5σ, but never below 2.0 (absolute floor)
-                  anomalyThreshold = Math.max(2.0, computedMean - 1.5 * computedSigma);
+                  // v16.2: SSOT constants from scoringConstants.ts
+                  anomalyThreshold = Math.max(ANOMALY_FLOOR, computedMean - ANOMALY_SIGMA_MULTIPLIER * computedSigma);
                   console.log(`[Variant ${i}] 📊 M16 sigma: mean=${(computedMean ?? 0).toFixed(2)}, σ=${(computedSigma ?? 0).toFixed(2)}, threshold=${(anomalyThreshold ?? 4).toFixed(2)}`);
                 } else {
                   console.log(`[Variant ${i}] 📊 M16: <5 historical scores, using fallback threshold (4.0)`);
@@ -2586,7 +2587,7 @@ serve(async (req) => {
           let autoPilotTriggerScore = 0;
           let generatedCount = 0;
           let creditsRefunded = 0;
-          const AUTOPILOT_THRESHOLD = 8.5;
+          // v16.2: AUTOPILOT_THRESHOLD imported from scoringConstants.ts (SSOT)
           const COST_PER_VARIANT = 5;
 
           // 🤖 v14.7: Continuation mode — skip analysis, generate remaining only
@@ -2776,14 +2777,14 @@ serve(async (req) => {
             { key: 'theme', score: theme, en: 'Ideal thematic match', fr: 'Correspondance thématique idéale' },
           ].sort((a, b) => b.score - a.score);
 
-          if (dims[0].score >= 7) expertSummaryParts.push(dims[0].key);
-          if (dims[1].score >= 7) expertSummaryParts.push(dims[1].key);
+          if (dims[0].score >= EXPERT_SUMMARY_THRESHOLD) expertSummaryParts.push(dims[0].key);
+          if (dims[1].score >= EXPERT_SUMMARY_THRESHOLD) expertSummaryParts.push(dims[1].key);
 
           const expertSummary = {
             topDimensions: expertSummaryParts,
             labels: {
-              en: dims.filter(d => d.score >= 7).slice(0, 2).map(d => d.en),
-              fr: dims.filter(d => d.score >= 7).slice(0, 2).map(d => d.fr),
+              en: dims.filter(d => d.score >= EXPERT_SUMMARY_THRESHOLD).slice(0, 2).map(d => d.en),
+              fr: dims.filter(d => d.score >= EXPERT_SUMMARY_THRESHOLD).slice(0, 2).map(d => d.fr),
             },
             detailedScores: { identity, aesthetic, technical, theme },
           };

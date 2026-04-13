@@ -1,6 +1,7 @@
 /** Extracted from promptGenerator.ts - Signature Blend Engine */
 
 import { type GeminiLightingCondition } from './creativeZoneSystem.ts';
+import { SIGNATURE_BLEND_INTENSITY_MULTIPLIERS } from './universalMatrix.ts';
 
 // ============================================================================
 // 🎨 SIGNATURE BLENDS v1.0 - PRO RETOUCHER ENGINE
@@ -1103,7 +1104,7 @@ function buildPuristBlend(
   renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
-  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+  const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
 
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = String(analysisData?.lighting_conditions || '');
@@ -1255,7 +1256,7 @@ function buildSculptorBlend(
   renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
-  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+  const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
 
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = String(analysisData?.lighting_conditions || '');
@@ -1448,7 +1449,7 @@ function buildEditorialBlend(
   renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
-  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+  const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
 
   // 🎯 v9.6: MAGIC ERASER EXCEPTION for V3 (Optical Clarity)
   // V3 normally has "PRESERVE ALL DETAILS" but Magic Eraser needs surgical removal
@@ -1670,7 +1671,7 @@ function buildCorrectorBlend(
   renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
-  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+  const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
   const diagnosis = (analysisData?.technical_diagnosis || {}) as { exposure?: string; white_balance?: string; noise_level?: string; sharpness?: string };
 
   // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS

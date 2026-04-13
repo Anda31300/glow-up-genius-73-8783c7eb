@@ -35,6 +35,7 @@ import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioS
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 import { PrestigeLoader } from "@/components/PrestigeLoader";
 import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
+import { DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 
 const Upload = () => {
@@ -456,12 +457,7 @@ const Upload = () => {
                     <AnalyticalBlocksDisplay
                       blocks={generateAnalyticalBlocks(
                         dynamicStrategies,
-                        result?.contextualWeights || {
-                          preservation: 0.4,
-                          aesthetic: 0.25,
-                          technical: 0.2,
-                          theme: 0.15
-                        },
+                        result?.contextualWeights || DEFAULT_WEIGHTS,
                         category,
                         subCategory,
                         derivatives[0],

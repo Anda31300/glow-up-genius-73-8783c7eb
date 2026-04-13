@@ -608,12 +608,35 @@ export function getPhysicsBoosters(detected_framing: string | undefined): Physic
   };
 }
 
-// ========================================
-// 🎯 v9.10.2: MODEL-SPECIFIC STRENGTH MATRICES
-// ========================================
-// Nano Banana is "softer" - needs MORE strength to achieve visible results
-// FLUX 2 MAX is "powerful" - needs LESS strength to avoid over-transformation
-// ========================================
+// ════════════════════════════════════════════════════════════════
+// 🎯 STRENGTH ARCHITECTURE (SSOT) — v16.1
+// ════════════════════════════════════════════════════════════════
+// TWO MATRICES exist BY DESIGN — they serve different consumers:
+//
+// 1. getModeIntensityConfig().strength (lines 219-403)
+//    → Model-AGNOSTIC reference values
+//    → Used by analyze-image to calibrate Gemini recipe strategies
+//    → Values: Faithful 0.38/0.48/0.58, Creative 0.40/0.60/0.72
+//
+// 2. getModelStrength() → NANO_MATRIX / FLUX_MATRIX (below)
+//    → Model-SPECIFIC API call values
+//    → Used by enhance-image → aiClient for actual Replicate calls
+//    → Nano Banana values are HIGHER (softer model needs more push)
+//    → FLUX values are LOWER (powerful model, deforms faces easily)
+//
+// BOOST CHAIN (enhance-image/index.ts):
+//    getModelStrength(model, mode, intensity)
+//    → ×blurBoost (if isBlurry, +0.15, cap 0.65)
+//    → ×groupBoost (if couple/group faithful, min 0.42)
+//    → ×outpaintingBoost (if MC, min 0.80)
+//    → ×subtleCap (if subtle, max 0.42)
+//    → finalStrength → Replicate API
+//
+// SATELLITE CONSTANTS (exported below):
+//    SIGNATURE_BLEND_INTENSITY_MULTIPLIERS → signatureBlend.ts
+//    MICROPOLISH_STRENGTH → enhance-image (ESRGAN pass)
+//    STRENGTH_FALLBACK → enhance-image (NaN guard)
+// ════════════════════════════════════════════════════════════════
 
 /**
  * NANO BANANA STRENGTH MATRIX
@@ -696,6 +719,17 @@ export function getModelStrength(
 
   return strength;
 }
+
+// 🎯 v16.1 SSOT: Satellite constants — centralized, no more hardcoding
+export const SIGNATURE_BLEND_INTENSITY_MULTIPLIERS = {
+  subtle: 0.5,
+  balanced: 1.0,
+  intense: 1.5,
+} as const;
+
+export const MICROPOLISH_STRENGTH = 0.12;
+
+export const STRENGTH_FALLBACK = 0.35; // Guard NaN — should never trigger if getModelStrength works
 
 // ========================================
 // 🎯 v14.6 CM1: EDGE BLEND STRENGTH MAP (centralized, no hardcoded values)

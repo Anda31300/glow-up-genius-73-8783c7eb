@@ -16,6 +16,7 @@ import {
   imageSourceToBase64,
 } from "@/lib/enhancementUtils";
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
+import { REFINEMENT_CEILING, DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import type {
   EvaluationScores,
@@ -296,11 +297,12 @@ export async function executeGeneration(
         return weakest.length > 0 ? weakest.map(s => `${s.name} (${s.score.toFixed(1)})`).join(', ') : undefined;
       })(),
       // 🎯 v18.1: Pass contextual weights for quantum judge alignment
+      // v16.2: SSOT fallback weights from scoringConstants.ts
       contextualWeights: ctx.contextWeights ? {
-        identity:   ctx.contextWeights.preservation ?? ctx.contextWeights.identity ?? 0.40,
-        theme:      ctx.contextWeights.theme      ?? 0.15,
-        aesthetics: ctx.contextWeights.aesthetic  ?? ctx.contextWeights.aesthetics ?? 0.25,
-        technical:  ctx.contextWeights.technical  ?? 0.20,
+        identity:   ctx.contextWeights.preservation ?? ctx.contextWeights.identity ?? DEFAULT_WEIGHTS.preservation,
+        theme:      ctx.contextWeights.theme      ?? DEFAULT_WEIGHTS.theme,
+        aesthetics: ctx.contextWeights.aesthetic  ?? ctx.contextWeights.aesthetics ?? DEFAULT_WEIGHTS.aesthetic,
+        technical:  ctx.contextWeights.technical  ?? DEFAULT_WEIGHTS.technical,
       } : undefined,
       bananaModel: ctx.bananaModel || 'banana',
       removalPoints: ctx.removalPoints || [],
@@ -878,7 +880,7 @@ export async function executeRefinement(
   variantIndex: number
 ): Promise<void> {
   // v18.12 P1-1: Multi-cycle refinement — hard cap raised to 10. Intelligent stop is
-  // goal === 'no_refinement_needed' OR score >= 9.6 (physics ceiling for enhancement).
+  // goal === 'no_refinement_needed' OR score >= REFINEMENT_CEILING (physics ceiling for enhancement).
   if ((ctx.refinedVariants[variantIndex] ?? 0) >= 10) {
     toast.info(ctx.t('enhancement.toasts.refinementLimitReached'));
     return;
@@ -913,7 +915,8 @@ export async function executeRefinement(
   const refinementResult = calculateRefinementGoal(beforeScores, afterScores);
 
   // v18.12 P1-1: Intelligent stop — convergence or physics ceiling
-  if (refinementResult.goal === 'no_refinement_needed' || afterScores.final_score >= 9.6) {
+  // v16.2: REFINEMENT_CEILING from SSOT (scoringConstants.ts)
+  if (refinementResult.goal === 'no_refinement_needed' || afterScores.final_score >= REFINEMENT_CEILING) {
     toast.success(ctx.language === 'fr'
       ? `Score excellent (${afterScores.final_score}/10). Pas d'affinage nécessaire.`
       : `Excellent score (${afterScores.final_score}/10). No refinement needed.`);

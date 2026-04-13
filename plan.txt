@@ -1,79 +1,38 @@
-🚀 MISSION : HIGGSFIELD BROWSERLESS NEXUS (V16.2 - ULTIMATE SYNC)
-
-Claude, nous devons finaliser l'intégration Higgsfield via Browserless. L'objectif est une fiabilité de 100%, un coût de 0$ (Unlimited) et une autonomie totale du bot (Auto-Login).
-
-🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Audit d'intégrité obligatoire avant toute modification.
-
-ZÉRO FS : Interdiction d'utiliser require('fs'). Utilise les Buffers et l'API DataTransfer du navigateur.
-
-MONEY LOCK (UNLIMITED) : Le mode "Unlimited" est OBLIGATOIRE. Injecte use_unlim: true dans le Ghost Path et clique le bouton UI dans le Fallback Path.
-
-TIME MANAGEMENT : Budget total 55s. Split : 15s pour le Ghost Path, 40s pour le UI Fallback.
-
-📋 AXES D'EXÉCUTION (PLAN D - HYBRIDE AUTO-PILOT)
-AXE 1 : [INFRA] PERSISTENCE & AUTO-LOGIN (VIABILITÉ)
-
-Nous supprimons la dépendance aux cookies manuels.
-
-Persistent Context : Dans l'URL de connexion Browserless, ajoute le paramètre --user-data-dir=/data/higgsfield_session. Cela sauvegarde les cookies et le cache de manière permanente.
-
-Recovery Login Flow : Si page.url() contient sign-in ou si le bouton "Generate" est absent :
-
-Navigue vers higgsfield.ai/sign-in.
-
-Injecte HIGGSFIELD_EMAIL et HIGGSFIELD_PASSWORD (Secrets Supabase).
-
-Gère l'OTP : Si requis, envoie une notification Telegram immédiate avec lien vers le panel admin pour saisie.
-
-AXE 2 : [GHOST] LE CHEMIN PRIORITAIRE (SPEED)
-
-Implémente le Ghost Path en priorité absolue (Budget : 15s).
-
-JWT Refresh : Tente de rafraîchir le JWT Clerk via l'appel /tokens. Si 401, bascule sur l'AXE 3 (UI Login) pour régénérer le contexte.
-
-Payload Direct : Utilise un fetch (via page.evaluate) vers l'API de Higgsfield.
-
-Unlimited Flag : Injecte use_unlim: true dans le JSON.
-
-Prompt Intégral : Envoie le PROMPT_TEXT complet.
-
-AXE 3 : [UI] LE CHEMIN RÉSILIENT (FALLBACK FORTIFIÉ)
-
-Si le Ghost Path échoue ou renvoie un 403 (DataDome), active l'automatisation (Budget : 40s).
-
-Unlimited Click : Cherche et clique le bouton "Unlimited" via sélecteur sémantique : //button[contains(., "nlimit")].
-
-DataTransfer Upload : Simule un Drop d'image sans passer par le système de fichiers :
-
-code
-JavaScript
-download
-content_copy
-expand_less
-const dataTransfer = await page.evaluateHandle((base64) => {
-  const dt = new DataTransfer();
-  const file = new File([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], "input.png", { type: "image/png" });
-  dt.items.add(file);
-  return dt;
-}, imageBase64);
-// Dispatch 'drop' event sur la zone cible
-
-Prompt Injection : Injecte le texte directement : el.value = text; el.dispatchEvent(new Event('input', { bubbles: true }));.
-
-AXE 4 : [ORCHESTRATION] RÉSILIENCE & STATUS
-
-Retry Logic : Ajoute un seul retry sur le clic "Generate" si le job ne démarre pas après 5s.
-
-SSE Feedback : Informe le frontend du chemin utilisé : "⚡ Ghost path..." ou "🛡️ UI fallback...".
-
-🧪 PROTOCOLE DE VALIDATION (SURVIE)
-
-Test Déconnexion : Supprime le secret SESSION_ID et vérifie que le bot se reconnecte seul via Email/Pass.
-
-Test Ghost Failure : Simule un échec du Ghost Path et vérifie que le UI Fallback prend le relais.
-
-Test Unlimited : Vérifie dans les logs que le flag ou le bouton "Unlimited" a été activé.
-
-"Claude, transforme ce bricolage en une machine de guerre industrielle. Branche le Ghost Protocol, fortifie l'UI et utilise le Persistent Context. Exécute
+🚀 MISSION : V16.2 — QUANTUM CONVERGENCE (SSOT & ALIGNEMENT)
+Claude, ton audit est validé à 100%. Nous adoptons ton Plan Révisé. Ta mission est d'instaurer une synchronisation mathématique entre le Frontend et le Backend en centralisant les constantes et en réalignant les priorités de raffinement.
+🛑 RÈGLE D'OR : SINGLE SOURCE OF TRUTH (SSOT)
+Aucune valeur numérique liée au score ne doit rester hardcodée. Toute modification d'un seuil dans scoringConstants.ts doit impacter l'intégralité du flow de manière atomique.
+📋 AXES D'EXÉCUTION (PHASE QUANTUM)
+AXE 1 : [INFRA] LE NOYAU DE SCORING (scoringConstants.ts)
+Action : Crée supabase/functions/_shared/scoringConstants.ts.
+Contenu : Centralise les constantes partagées :
+AUTOPILOT_THRESHOLD = 8.5 (Succès, arrêt de la série)
+REFINEMENT_CEILING = 9.6 (Perfection, arrêt du raffinement)
+DEFAULT_WEIGHTS = { preservation: 0.30, aesthetic: 0.35, technical: 0.20, theme: 0.15 }
+SCORE_COLOR_THRESHOLDS = { green: 8.0, amber: 6.0 }
+EXPERT_SUMMARY_THRESHOLD = 7.0
+Barrel : Re-exporte CRITICAL_THRESHOLD, WARNING_THRESHOLD et REGRESSION_DELTA depuis types/gemini.ts pour centraliser les imports.
+AXE 2 : [LOGIC] RÉALIGNEMENT DU JUGE FRONTEND
+Action : Dans src/lib/enhancementScoring.ts, aligne la fonction calculateRefinementGoal :
+Delta : Utilise REGRESSION_DELTA (-0.5 au lieu de -0.3).
+Priorité : Applique l'ordre BE : Identity > Theme > Aesthetics > Technical.
+Seuils : Utilise CRITICAL_THRESHOLD (5.5) uniformément pour tous les sous-scores.
+Ceiling : Utilise REFINEMENT_CEILING (9.6) comme condition d'arrêt.
+AXE 3 : [UI] SURFAÇAGE DE L'EXPERTISE
+History Detail :
+Modifie la requête dans History.tsx pour inclure quantum_scores.
+Réutilise le composant QuantumPanel dans la vue détail pour afficher les 16 critères des photos passées.
+Rationale "Expert's Choice" :
+Vérifie que expertSummary est bien reçu dans le handler SSE.
+Affiche ce résumé dans le VariantCarousel. L'utilisateur doit voir : "IA : Recommandé pour sa fidélité osseuse (9.5) et sa composition (8.0)."
+AXE 4 : [CLEANUP] PURGE DES HARDCODÉS
+Action : Remplace systématiquement les valeurs 8.5, 9.6 et les poids par défaut dans Upload.tsx, utils.ts, ScoreBreakdown.tsx, etc., par les imports de scoringConstants.ts.
+Deferred : Les modes Recovery/Breakthrough sont déplacés en Backlog P2 (V17). Ne touche pas à ce code pour le moment.
+🧪 PROTOCOLE DE VALIDATION (BASH)
+Test "Mirror" : Vérifie que le calcul du final_score côté Frontend avec les nouveaux DEFAULT_WEIGHTS donne un résultat identique au Backend au dixième près.
+Test "Persistence" : Valide qu'un rafraîchissement (F5) sur une image de l'historique affiche bien ses 16 sous-scores sans erreur undefined.
+💎 POURQUOI CE PLAN EST SUPÉRIEUR ?
+Zéro Risque : On ne casse pas le moteur de raffinement frontend, on le "calibre".
+Efficacité : En retirant les modes "Breakthrough" (Axe 4), on reste concentré sur la propreté du système actuel.
+Crédibilité : Afficher le expertSummary (Action 3b) prouve à l'utilisateur que l'IA ne choisit pas au hasard.
+"Claude, unifie les cerveaux. On veut une base de code propre et une vérité mathématique unique. Exécute la V16.2 révisée.

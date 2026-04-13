@@ -147,7 +147,7 @@ export type RefinementGoal =
   // 🔄 META Goals
   // ═══════════════════════════════════════════════════════════════════════════
   | 'general_polish'        // All acceptable, minor multi-axis refinements
-  | 'no_refinement_needed'; // Score already optimal (≥8.5)
+  | 'no_refinement_needed'; // Score already optimal (≥AUTOPILOT_THRESHOLD)
 
 /**
  * 🧪 Validates and normalizes an EvaluationScores object
@@ -293,9 +293,11 @@ export function convertLegacyToEvaluationScores(legacy: {
  */
 
 // Refinement thresholds — exported for reuse across modules
+// Re-exported via scoringConstants.ts for centralized imports
 export const CRITICAL_THRESHOLD = 5.5;   // Score below this = critical issue
 export const WARNING_THRESHOLD = 6.5;    // Score below this = needs attention
 export const REGRESSION_DELTA = -0.5;    // Delta below this = regression detected
+export const AUTOPILOT_THRESHOLD = 8.5;  // v16.2: Score >= this = no refinement needed / auto-stop
 
 export function calculateRefinementGoal(
   before: EvaluationScores,
@@ -479,7 +481,7 @@ export function calculateRefinementGoal(
   // ═══════════════════════════════════════════════════════════════════════════
 
   // PRIORITY 18: Already excellent - no refinement needed
-  if (after.final_score >= 8.5) {
+  if (after.final_score >= AUTOPILOT_THRESHOLD) {
     return {
       goal: 'no_refinement_needed',
       diagnosis: `Excellent score (${after.final_score.toFixed(1)}/10). No refinement necessary.`,
