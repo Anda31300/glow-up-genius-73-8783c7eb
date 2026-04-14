@@ -65,7 +65,7 @@ function getCorsOrigin(req?: Request): string {
 }
 
 // ── Shared constants ────────────────────────────────────────────────────────
-const ALLOWED_HEADERS = 'authorization, x-client-info, apikey, content-type';
+const ALLOWED_HEADERS = 'authorization, x-client-info, apikey, content-type, x-device-fp';
 const ALLOWED_METHODS = 'POST, GET, OPTIONS, PUT, DELETE';
 
 const CSP_HEADER =
