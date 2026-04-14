@@ -2882,13 +2882,13 @@ serve(async (req) => {
           });
 
           console.log('[enhance-image] ✅ All variants complete, closing stream');
-          controller.close();
+          try { controller.close(); } catch { /* stream already closed */ }
 
         } catch (err: unknown) {
           console.error("[enhance-image] Stream Error:", err);
           captureException(err);
           const errMsg = err instanceof Error ? err.message : 'Stream error';
-          await sendEvent({ type: 'error', error: errMsg });
+          try { await sendEvent({ type: 'error', error: errMsg }); } catch { /* stream closed */ }
           // 💳 v17.0 FINANCIAL ATOMICITY: Full refund if stream crashed before any variant
           if (generatedCount === 0 && authenticatedUserId && operationId && !isRefinement) {
             try {
@@ -2908,7 +2908,7 @@ serve(async (req) => {
               console.error('[Credits] ❌ Stream error refund exception:', refundErr);
             }
           }
-          controller.close();
+          try { controller.close(); } catch { /* stream already closed */ }
         }
       }
     });
