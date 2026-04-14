@@ -161,6 +161,7 @@ const Upload = () => {
                   // v16.3: Inverted flow — mode comes before category
                   if (step === 'mode') setStep('upload');
                   else if (step === 'category') setStep('mode');
+                  else if (step === 'result') setStep('category');
                   else setStep('mode');
                 }}
                 disabled={analyzing}

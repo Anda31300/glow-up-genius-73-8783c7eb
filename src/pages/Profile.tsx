@@ -4,7 +4,7 @@ import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield } from "lucide-react";
+import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,7 +72,10 @@ const Profile = () => {
   return (
     <div className="min-h-screen pb-20">
       <header className="sticky top-0 z-40 depth-top-bar">
-        <div className="container py-4">
+        <div className="container py-4 flex items-center gap-4">
+          <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => navigate(-1)}>
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
           <Logo />
         </div>
       </header>

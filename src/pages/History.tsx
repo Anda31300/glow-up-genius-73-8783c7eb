@@ -6,7 +6,7 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
+import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -181,7 +181,12 @@ const History = () => {
     <div className="min-h-screen pb-20 animate-fade-in">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
-          <Logo />
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => navigate(-1)}>
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <Logo />
+          </div>
           <CreditsCounter />
         </div>
       </header>
