@@ -3688,7 +3688,8 @@ export async function prepareMasterCanvas(
   const sharpnessLower = (technicalDiagnosis?.sharpness || '').toLowerCase();
   const SHARP_KEYWORDS = ['sharp', 'crisp', 'clear', 'high_sharpness', 'tack_sharp', 'in_focus'];
   const isExplicitlySharp = SHARP_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
-  const isBlurrySource = !isExplicitlySharp;
+  const BLURRY_KEYWORDS = ['soft', 'motion_blur', 'out_of_focus', 'blurry', 'unfocused', 'fuzzy'];
+  const isBlurrySource = BLURRY_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
 
   console.log(`[MasterCanvas] 🔍 v13.3 Sharpness detection: "${sharpnessLower}" → ExplicitlySharp: ${isExplicitlySharp}, isBlurrySource: ${isBlurrySource}`);
   console.log(`[MasterCanvas] 🎭 v16.3: Using FLUX Fill Dev (mask-based) — no overlay needed`);

@@ -316,8 +316,8 @@ export const VariantCarousel = memo(({
 
                   {/* v16.5: Badge "Qualité source : Basse" si image input floue */}
                   {variant.isBlurrySource && (
-                    <div className="absolute bottom-2 right-14 bg-amber-600/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-500/50 z-10" title={t('variant.blurryTooltip')}>
-                      <span className="text-white text-[10px] font-semibold">
+                    <div className="absolute top-2 left-2 bg-amber-600/40 backdrop-blur-sm px-1.5 py-0.5 rounded-full border border-amber-500/30 z-10" title={t('variant.blurryTooltip')}>
+                      <span className="text-white/80 text-[8px] font-medium">
                         {t('variant.blurrySource')}
                       </span>
                     </div>

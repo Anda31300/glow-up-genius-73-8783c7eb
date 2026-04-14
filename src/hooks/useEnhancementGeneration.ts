@@ -777,7 +777,7 @@ export async function executeGeneration(
               });
               const bestScore = Math.max(...allScores);
 
-              if (bestScore < ctx.currentScore + 0.10) {
+              if (bestScore <= ctx.currentScore) {
                 ctx.setPendingRegressionData({
                   type: 'no_improvement_initial',
                   bestScore,

@@ -1,201 +1,46 @@
-| event_message                                                                                      | event_type | execution_id                         | function_id                          | id                                   | level   | timestamp        |
-| -------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------ | ------------------------------------ | ------------------------------------ | ------- | ---------------- |
-| [CORS] Preflight request handled
-                                                                  | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 896bee97-aad5-4bb1-9b10-f5ea52742f7f | info    | 1776183995540000 |
-| Listening on http://localhost:9999/
-                                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 5178f3a7-d016-4265-960e-805f948b5948 | info    | 1776183995537000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 3c4c6de0-e8cd-4b80-ab61-69e145a07c83 | info    | 1776183995536000 |
-| [renderIntensityMatrix] ✅ Lazy matrix initialized (JIT mode - 0 entries pre-generated)
-            | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 2976f90c-582c-4588-8596-8cf3d0407eb2 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | e438388a-8b0b-4481-9bef-3b49b97368db | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | c8bd7789-edaa-4e26-9540-4b23fe6710ec | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | dab24f04-5659-44bd-bf27-56492fe54049 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 2a7de098-203c-447a-a84a-2c69b237b138 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | ec000f41-dfef-416b-93ed-f6f6af9165c8 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 260b4b2e-4af4-4a54-9b91-3b649466e72b | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | fffef8c9-afef-420b-91f9-a2a9ab36e853 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | d98e79c3-49f8-4392-89fb-324655e3bb8d | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 75fc56ce-bb6d-49f3-ac04-ffc91837155e | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 88fc9be6-d769-46a4-9f5f-a43c5bbe1d7f | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | ffa7c9ff-c8ce-4ab5-a77b-e1a1beb2db29 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 1764b0c4-f852-41fd-a147-c133a4360887 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | ba33fd0b-1571-4402-bdfa-bffd99ceb633 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 44ddfc10-e1ea-4e71-a4b7-6a5ed4dd974f | info    | 1776183995536000 |
-| [Sentry] No SENTRY_DSN found — monitoring disabled
-                                                | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | ff0cd430-a669-4a88-92aa-85ebde45bd6a | warning | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 3ff1fe0d-9324-4bb5-a9a0-b16744b4d595 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 66f3c38c-3c6c-4305-bb17-00174b11e80b | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 92c13db9-7a55-41f5-a4d0-039fa9bcde61 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 6372be8e-3464-4040-b408-31d4bd08433e | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 796af9bd-6472-4b96-8371-da68dacf5189 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 1a062e95-056c-41c5-b84c-59b0ba6be6ad | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | e0074fa7-3a58-4fb3-be8c-f966fd1e8106 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | e58844c2-c2d2-41c8-8296-d8678bdb04d9 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | dea34e67-c3e8-4a6a-aed5-4815c8e71fcc | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 0fc631f5-ba9c-42a0-899d-3c35dd8855a8 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 670cd68c-122d-451e-923b-8e850d302c58 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 677d57e8-cb87-4f50-a55e-581f37f0aca4 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | b0181cf1-2aec-49bc-9f2b-77d067e94830 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | a7670b68-7639-4ff7-b584-524dcdaaf5ae | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 544e87e1-3b8d-41f2-8344-f0480e151c17 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 651af2ef-f681-4bdc-a2a2-39fb49caf0a0 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 5ec2ad3d-57c2-496a-9b44-5bc54bf73f34 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | f00f1bde-2bd1-48f9-8bab-43cf13787c5d | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | ccb0255c-e15e-435d-9881-c7508ed1d062 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 77285871-6ed1-4da6-810d-7ef0ae7df752 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | e21eb132-7fab-4ae1-8f04-75fd7ecd7286 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 9d6cc6cf-44cb-4b77-936d-72e20b4b7eb5 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 11e89a2f-29d2-4de2-bd0a-a0f2fa86032f | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 8ad58ed7-d5d8-4ac1-a138-9c415797c8d8 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 004cf286-1bd9-4606-b8cc-b3a181f9f190 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 5d9d8dff-5eec-48e3-afb1-c8d274d285ea | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 7044e678-c339-48a7-902f-d41162894cf1 | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 6ea22257-aa9e-47b4-9e0a-7555bdcf431c | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 335e8121-b64f-48c7-918b-f1e62ccae021 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 09f59db1-95a6-4cf7-aa63-a38dcaec338b | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | deea7b80-3e11-46d5-8dac-41cc81ea1ce9 | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | a35eaf5e-6f58-4745-8a22-7b2e810613fd | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 5ff6a5d6-7920-4bc9-98ec-c99aaed0a833 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 613484c3-16b4-4126-828d-45451464560b | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | f6c9056b-2500-480b-8e91-33de44f3e90b | info    | 1776183995536000 |
-| [renderIntensityMatrix] ⚠️ Matrix validation skipped (lazy mode - validating per-entry on demand)
- | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 811c16a1-db87-41b3-920b-d531aa762811 | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | d1a4e869-8e29-43fe-9a29-176836ead71f | info    | 1776183995536000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | b87d608e-aad2-4484-9a85-27f784a75c4d | info    | 1776183995536000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | aa18d888-425b-4642-b843-f2679f20e96b | info    | 1776183995536000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | f7cec97f-5069-494e-99a9-a0392339eeac | info    | 1776183995535000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 9ef3d47e-b321-471c-9b5f-43015f38a091 | info    | 1776183995535000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 5a30d14d-2418-4049-835e-0f31f9d7e53b | info    | 1776183995535000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 1f30d092-bb6b-495e-bb96-9a79c6196e80 | info    | 1776183995535000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 9fa6984e-9a57-448b-b843-b872aef63a52 | info    | 1776183995535000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | c79ec6c2-535f-4c34-9b99-15a88236f917 | info    | 1776183995535000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 39958302-0d08-46a5-a153-45a8a935ec2c | info    | 1776183995535000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 270777ed-4de6-4aba-b13f-63978eb9dc6a | info    | 1776183995535000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | fecc91fa-19d2-4b6d-9f41-d25263785a1b | info    | 1776183995535000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 65ba78a6-0063-4670-b4b5-fd0d107ccd6b | info    | 1776183995535000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 5821d16a-7260-4438-9dfa-f98df7e9cc6a | info    | 1776183995535000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | df2533a5-f124-47be-be62-bb92794e3248 | info    | 1776183995535000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | a23b4044-0583-4ba9-9dbc-80d61ca7cf5b | info    | 1776183995535000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 8b85df14-5608-4606-adb4-ffa694d841bf | info    | 1776183995535000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | f22a3397-006c-40c6-a4d4-4f5e74ebbb28 | info    | 1776183995535000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 7fcebeb8-67e4-429d-b1ae-3127827a2db5 | info    | 1776183995535000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 5f660bf2-c121-4184-b66b-ebd5ee3d926e | info    | 1776183995535000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | a5c3807a-43e3-419b-b77c-618cefe5c491 | info    | 1776183995535000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 985245ae-16a0-45c7-910a-a8720d589c26 | info    | 1776183995535000 |
-| booted (time: 35ms)                                                                                | Boot       | 9321b5d2-433c-4424-bd88-b490c530bf73 | b66426b3-f796-4dd3-b85b-96bf2604738c | 89e5d70f-2965-400d-b1a0-9a45f8ccb18a | log     | 1776183995533000 |
-| [CORS] Preflight request handled
-                                                                  | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 49a1adec-8180-46a2-9c1c-5141cac6ab9d | info    | 1776183993200000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 40cc0582-974b-4ebf-8975-fc9003aba5c8 | info    | 1776183993197000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | ee2a9145-8760-44c7-aafd-8507354f5710 | info    | 1776183993197000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | c0f6984e-832a-462c-ae9c-f4982a19cf71 | info    | 1776183993197000 |
-| [renderIntensityMatrix] ⚠️ Matrix validation skipped (lazy mode - validating per-entry on demand)
- | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | d31ce396-bd3a-4505-af05-b196b6de015e | info    | 1776183993197000 |
-| [Sentry] No SENTRY_DSN found — monitoring disabled
-                                                | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 868aae25-f747-4da8-9247-8a5592655dcd | warning | 1776183993197000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 1cbb2723-b4e8-4541-8f76-e7df3a74eb6b | info    | 1776183993197000 |
-| Listening on http://localhost:9999/
-                                                               | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 0f2bf632-0501-4d74-b59b-43a20cfd50f0 | info    | 1776183993197000 |
-| [renderIntensityMatrix] ✅ Lazy matrix initialized (JIT mode - 0 entries pre-generated)
-            | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | c9406ca5-972a-4964-a0a8-36b51b8f2af8 | info    | 1776183993197000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | f64f7d3f-a745-457e-90d7-78294ba22a94 | info    | 1776183993197000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 7095187a-eeb6-49e6-9dbf-5e0369283680 | info    | 1776183993197000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | d1ae85b0-d292-4a90-966b-c8ffc94b4de2 | info    | 1776183993197000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | b0c023c1-70d7-4aa8-b550-e1360e16353a | info    | 1776183993197000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 5b1b4cda-4c00-4d28-9d0e-b307ea08cb6a | info    | 1776183993197000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 7aecf2ce-f149-41dc-a4a0-f9f597d772ff | info    | 1776183993197000 |
-| [Stevens] intense: physical=100% → perceptual=100.0%
-                                              | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | cca419d4-8ca4-4f51-b4ef-d1f227f35b90 | info    | 1776183993196000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 9c4bb535-a375-4e68-b9be-a2c47b149265 | info    | 1776183993196000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | a7d8993d-82d7-4266-b5ad-acec2767a87d | info    | 1776183993196000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 1878b767-e718-4026-b7b1-67c5a72c7ffd | info    | 1776183993196000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | e4805bde-9484-47ff-8b0d-d099c0ae0498 | info    | 1776183993196000 |
-| [Stevens] balanced: physical=65% → perceptual=86.7%
-                                               | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 4b0718e5-972d-4e94-9d08-bf3e8c712380 | info    | 1776183993196000 |
-| [Stevens] subtle: physical=30% → perceptual=67.2%
-                                                 | Log        | f4462976-d282-4568-9086-09545fd6313a | b66426b3-f796-4dd3-b85b-96bf2604738c | 7d994e2e-2b96-4a61-84ad-98ee4155c0d7 | info    | 1776183993196000 |
+Claude, ton audit forensique a mis le doigt sur la déconnexion analyze↔enhance. Nous validons le PLAN A (Injection Compacte). Ta mission est de synchroniser le cerveau d'analyse avec les muscles de génération pour une fusion parfaite.
+🛑 RÈGLE D'OR : @PROMPT_UNIVERSAL_INSTRUCTIONS
+Ne déconstruis rien. Branche les données orphelines. Utilise la notation compacte pour préserver le budget de tokens.
+📋 ACTIONS CHIRURGICALES (PHASE 2)
+1. [BACKEND] PARSING DES POIDS (analyze-image/index.ts)
+Modifie le point d'entrée pour capturer l'intégralité de l'objet derivativeWeights envoyé par le frontend.
+Ne te contente plus du premier élément de l'array derivatives.
+2. [BRAIN] INJECTION DANS LE GOLDEN MASTER (goldenMasterPrompt.ts)
+Dans la construction du prompt envoyé à Gemini, remplace le label simple par la notation compacte : "Context: 
+d
+e
+r
+i
+v
+a
+t
+i
+v
+e
+1
+(
+derivative1(
+{weight1}%), 
+d
+e
+r
+i
+v
+a
+t
+i
+v
+e
+2
+(
+derivative2(
+{weight2}%)..."
+Ordonne explicitement à Gemini de générer des "Hybrid Recipes" qui respectent cette pondération dans leur coherentPrompt.
+3. [FALLBACK] SÉCURISATION AI-CLIENT (aiClient.ts)
+Applique la même notation compacte dans les prompts de secours (Fallback) pour que le niveau de qualité soit maintenu même si le chemin principal tousse.
+4. [TEST] BASH VALIDATION
+Exécute un test deno test simulant un mix 50/50.
+Vérifie dans les logs que le prompt envoyé à Gemini contient bien les deux intentions pondérées.
+💎 Pourquoi c'est là que tu gagnes les 1000$ ?
+Parce qu'avec ce fix, tu vas avoir des noms de recettes géniaux. Au lieu de "Portrait Professionnel", tu vas voir apparaître des choses comme "Vacances Pro : Équilibre Détente & Autorité". C'est ce genre de détail qui prouve à l'utilisateur que l'IA a vraiment compris son slider.
+"Claude, branche le cerveau d'analyse sur les sliders. On veut de la fusion intelligente. Exécute le Plan A
