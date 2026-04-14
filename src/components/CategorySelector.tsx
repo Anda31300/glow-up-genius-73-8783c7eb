@@ -4,9 +4,17 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { normalizeFullContext } from "@/lib/categoryMappings";
+import { isFocusValidForFaithful, getAllowedFocusLabels } from "@/lib/faithfulFocusRules";
+import { Shield, Info } from "lucide-react";
 import {
   Camera, Users, Package, Mountain, Dog,
 } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface CategoryData {
   key: string;
@@ -50,6 +58,7 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("");
   const [selectedDerivatives, setSelectedDerivatives] = useState<string[]>([]);
   const [hoveredDerivative, setHoveredDerivative] = useState<string | null>(null);
+  const [hoveredFocus, setHoveredFocus] = useState<string | null>(null);
   const subCategoryRef = useRef<HTMLDivElement>(null);
   const derivativesRef = useRef<HTMLDivElement>(null);
 
@@ -82,8 +91,8 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
   };
 
   const toggleDerivative = (derivative: string) => {
-    setSelectedDerivatives(prev => 
-      prev.includes(derivative) 
+    setSelectedDerivatives(prev =>
+      prev.includes(derivative)
         ? prev.filter(d => d !== derivative)
         : [...prev, derivative]
     );
@@ -93,7 +102,6 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
     if (selectedCategory && selectedSubCategory) {
       const categoryKey = categoryKeysMap[selectedCategory]; // "Selfie/Portrait"
 
-      // 🎯 PLAN A FIX: Normalize all selections to French backend keys
       const normalized = normalizeFullContext(
         categoryKey,
         selectedSubCategory,
@@ -105,7 +113,6 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
       console.log(`  SubCategory: "${selectedSubCategory}" → "${normalized.subCategory}"`);
       console.log(`  Derivatives: [${selectedDerivatives.join(', ')}] → [${normalized.derivatives.join(', ')}]`);
 
-      // Send normalized keys to backend
       onSelect(
         normalized.category,
         normalized.subCategory,
@@ -114,9 +121,16 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
     }
   };
 
+  // v16.3: Check if a focus badge should be disabled in Faithful mode
+  const isFocusDisabled = (focusLabel: string): boolean => {
+    if (renderMode !== 'faithful' || !selectedCategory) return false;
+    return !isFocusValidForFaithful(selectedCategory, focusLabel, t);
+  };
+
   const isComplete = selectedCategory && selectedSubCategory;
 
   return (
+    <TooltipProvider delayDuration={200}>
     <div className="space-y-6">
       {/* Category Selection */}
       <div className="space-y-3">
@@ -126,7 +140,7 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
           {categoryKeys.map((key) => {
             const Icon = categoryIcons[key];
             const isSelected = selectedCategory === key;
-            
+
             return (
               <Button
                 key={key}
@@ -144,38 +158,97 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
         </div>
       </div>
 
-      {/* Subcategory Selection */}
+      {/* Subcategory / Zone Selection */}
       {selectedCategory && (
         <div ref={subCategoryRef} className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-          <Label className="text-base font-semibold">2. {t('category.chooseFocus')}</Label>
-          <p className="text-xs text-destructive">{t('category.chooseFocus')} — {t('category.focusOnly')}</p>
+          <Label className="text-base font-semibold">2. {t('category.chooseZone')}</Label>
+
+          {/* v16.3: Dynamic inline warning for Faithful mode */}
+          {renderMode === 'faithful' && (
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-orange-500/10 border border-orange-500/30">
+              <Shield className="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0" />
+              <p className="text-xs text-orange-300">
+                {t('category.faithfulWarning')} {getAllowedFocusLabels(selectedCategory, t).join(', ')}.
+              </p>
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-2">
             {(() => {
               const list = (t(`category.subCategories.${selectedCategory}`) as unknown as string[]) || [];
               const backgroundLabel = t('manual.areas.background');
               const merged = list.includes(backgroundLabel) ? list : [...list, backgroundLabel];
-              return merged.map((sub: string, idx: number) => (
-                <Badge
-                  key={idx}
-                  role="button"
-                  tabIndex={0}
-                  variant={selectedSubCategory === sub ? "default" : "outline"}
-                  className={`cursor-pointer transition-smooth hover:scale-105 ${
-                    selectedSubCategory === sub ? "bg-primary" : ""
-                  }`}
-                  onClick={() => handleSubCategorySelect(sub)}
-                  onKeyDown={(e: React.KeyboardEvent) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSubCategorySelect(sub);
-                    }
-                  }}
-                >
-                  {sub}
-                </Badge>
-              ));
+              return merged.map((sub: string, idx: number) => {
+                const disabled = isFocusDisabled(sub);
+
+                // v16.3: Focus hint on hover
+                const focusHintKey = `category.focusHint.${selectedCategory}.${idx}`;
+                const focusHint = t(focusHintKey);
+                const hasFocusHint = focusHint !== focusHintKey; // i18n returns key if not found
+
+                const badge = (
+                  <Badge
+                    key={idx}
+                    role="button"
+                    tabIndex={disabled ? -1 : 0}
+                    variant={selectedSubCategory === sub ? "default" : "outline"}
+                    className={`transition-smooth ${
+                      disabled
+                        ? "opacity-40 cursor-not-allowed"
+                        : "cursor-pointer hover:scale-105"
+                    } ${selectedSubCategory === sub ? "bg-primary" : ""}`}
+                    onClick={() => {
+                      if (!disabled) handleSubCategorySelect(sub);
+                    }}
+                    onMouseEnter={() => setHoveredFocus(sub)}
+                    onMouseLeave={() => setHoveredFocus(null)}
+                    onKeyDown={(e: React.KeyboardEvent) => {
+                      if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        handleSubCategorySelect(sub);
+                      }
+                    }}
+                  >
+                    {sub}
+                  </Badge>
+                );
+
+                // Wrap disabled badges with tooltip explaining why
+                if (disabled) {
+                  return (
+                    <Tooltip key={idx}>
+                      <TooltipTrigger asChild>
+                        <span>{badge}</span>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[250px] text-xs">
+                        {t('category.faithfulDisabledTooltip')}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                }
+
+                return badge;
+              });
             })()}
           </div>
+
+          {/* v16.3: Dynamic focus hint (like derivative hints) */}
+          {hoveredFocus && !isFocusDisabled(hoveredFocus) && (() => {
+            const list = (t(`category.subCategories.${selectedCategory}`) as unknown as string[]) || [];
+            const backgroundLabel = t('manual.areas.background');
+            const merged = list.includes(backgroundLabel) ? list : [...list, backgroundLabel];
+            const focusIdx = merged.indexOf(hoveredFocus);
+            if (focusIdx === -1) return null;
+            const hintKey = `category.focusHint.${selectedCategory}.${focusIdx}`;
+            const hint = t(hintKey);
+            if (hint === hintKey) return null; // No translation found
+            return (
+              <p className="text-xs text-muted-foreground italic animate-in fade-in duration-200 flex items-center gap-1">
+                <Info className="w-3 h-3" />
+                {hint}
+              </p>
+            );
+          })()}
         </div>
       )}
 
@@ -235,6 +308,7 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
         </Button>
       )}
     </div>
+    </TooltipProvider>
   );
 };
 

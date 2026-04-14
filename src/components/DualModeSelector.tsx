@@ -13,8 +13,16 @@ interface DualModeSelectorProps {
   isCreativeLocked?: boolean;
 }
 
+/** Intensity → visual charge percentage */
+const INTENSITY_CHARGE: Record<IntensityMode, number> = {
+  subtle: 20,
+  balanced: 50,
+  intense: 85,
+};
+
 /**
- * DualModeSelector - v16.3 Theme-Aware
+ * DualModeSelector - v16.3 Premium Inversion
+ * Now includes micro-descriptions + intensity charge bar.
  * All colors use CSS vars — no hardcoded hex/Tailwind colors.
  */
 export function DualModeSelector({
@@ -39,6 +47,8 @@ export function DualModeSelector({
       : "bg-secondary text-accent border border-accent/30 shadow-lg shadow-accent/10";
 
   const inactiveClasses = "bg-transparent text-muted-foreground hover:bg-muted/30 hover:text-foreground border border-transparent";
+
+  const chargePercent = INTENSITY_CHARGE[currentIntensity];
 
   return (
     <div className="w-full relative overflow-hidden rounded-2xl bg-card border border-border p-1.5 shadow-2xl">
@@ -72,21 +82,24 @@ export function DualModeSelector({
           </span>
           <div className="grid grid-cols-3 gap-1">
             {([
-              { intensity: 'subtle' as IntensityMode, icon: Wrench, label: t('dualMode.subtle') },
-              { intensity: 'balanced' as IntensityMode, icon: Activity, label: t('dualMode.medium') },
-              { intensity: 'intense' as IntensityMode, icon: Zap, label: t('dualMode.intense') },
-            ]).map(({ intensity, icon: Icon, label }) => (
+              { intensity: 'subtle' as IntensityMode, icon: Wrench, label: t('dualMode.subtle'), descKey: 'dualMode.desc.faithful.subtle' },
+              { intensity: 'balanced' as IntensityMode, icon: Activity, label: t('dualMode.medium'), descKey: 'dualMode.desc.faithful.balanced' },
+              { intensity: 'intense' as IntensityMode, icon: Zap, label: t('dualMode.intense'), descKey: 'dualMode.desc.faithful.intense' },
+            ]).map(({ intensity, icon: Icon, label, descKey }) => (
               <button
                 key={`faithful-${intensity}`}
                 type="button"
                 onClick={() => handleSelect('faithful', intensity)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-instant min-h-[44px]",
+                  "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-all duration-instant min-h-[60px]",
                   isActive('faithful', intensity) ? activeClasses('faithful') : inactiveClasses
                 )}
               >
                 <Icon className="w-4 h-4" />
                 <span className="text-[11px] font-medium">{label}</span>
+                <span className="text-[9px] text-muted-foreground leading-tight text-center">
+                  {t(descKey)}
+                </span>
               </button>
             ))}
           </div>
@@ -102,26 +115,48 @@ export function DualModeSelector({
           </div>
           <div className="grid grid-cols-3 gap-1">
             {([
-              { intensity: 'subtle' as IntensityMode, icon: Sparkles, label: t('dualMode.subtle') },
-              { intensity: 'balanced' as IntensityMode, icon: Wand2, label: t('dualMode.medium') },
-              { intensity: 'intense' as IntensityMode, icon: Flame, label: t('dualMode.intense') },
-            ]).map(({ intensity, icon: Icon, label }) => (
+              { intensity: 'subtle' as IntensityMode, icon: Sparkles, label: t('dualMode.subtle'), descKey: 'dualMode.desc.creative.subtle' },
+              { intensity: 'balanced' as IntensityMode, icon: Wand2, label: t('dualMode.medium'), descKey: 'dualMode.desc.creative.balanced' },
+              { intensity: 'intense' as IntensityMode, icon: Flame, label: t('dualMode.intense'), descKey: 'dualMode.desc.creative.intense' },
+            ]).map(({ intensity, icon: Icon, label, descKey }) => (
               <button
                 key={`creative-${intensity}`}
                 type="button"
                 onClick={() => handleSelect('creative', intensity)}
                 disabled={isCreativeLocked}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-instant min-h-[44px]",
+                  "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-all duration-instant min-h-[60px]",
                   isCreativeLocked && "cursor-not-allowed",
                   isActive('creative', intensity) ? activeClasses('creative') : inactiveClasses
                 )}
               >
                 <Icon className="w-4 h-4" />
                 <span className="text-[11px] font-medium">{label}</span>
+                <span className="text-[9px] text-muted-foreground leading-tight text-center">
+                  {t(descKey)}
+                </span>
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* v16.3: Intensity Charge Bar — visual indicator of modification level */}
+      <div className="relative z-10 px-3 pb-2 pt-1">
+        <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
+          <span>{t('dualMode.chargeLabel')}</span>
+          <span className="font-mono font-semibold">{chargePercent}%</span>
+        </div>
+        <div className="h-1.5 w-full rounded-full bg-muted/40 overflow-hidden">
+          <div
+            className={cn(
+              "h-full rounded-full transition-all duration-500 ease-out",
+              currentMode === 'faithful'
+                ? "bg-primary"
+                : "bg-accent"
+            )}
+            style={{ width: `${chargePercent}%` }}
+          />
         </div>
       </div>
     </div>

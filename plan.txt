@@ -1,38 +1,27 @@
-🚀 MISSION : V16.2 — QUANTUM CONVERGENCE (SSOT & ALIGNEMENT)
-Claude, ton audit est validé à 100%. Nous adoptons ton Plan Révisé. Ta mission est d'instaurer une synchronisation mathématique entre le Frontend et le Backend en centralisant les constantes et en réalignant les priorités de raffinement.
-🛑 RÈGLE D'OR : SINGLE SOURCE OF TRUTH (SSOT)
-Aucune valeur numérique liée au score ne doit rester hardcodée. Toute modification d'un seuil dans scoringConstants.ts doit impacter l'intégralité du flow de manière atomique.
-📋 AXES D'EXÉCUTION (PHASE QUANTUM)
-AXE 1 : [INFRA] LE NOYAU DE SCORING (scoringConstants.ts)
-Action : Crée supabase/functions/_shared/scoringConstants.ts.
-Contenu : Centralise les constantes partagées :
-AUTOPILOT_THRESHOLD = 8.5 (Succès, arrêt de la série)
-REFINEMENT_CEILING = 9.6 (Perfection, arrêt du raffinement)
-DEFAULT_WEIGHTS = { preservation: 0.30, aesthetic: 0.35, technical: 0.20, theme: 0.15 }
-SCORE_COLOR_THRESHOLDS = { green: 8.0, amber: 6.0 }
-EXPERT_SUMMARY_THRESHOLD = 7.0
-Barrel : Re-exporte CRITICAL_THRESHOLD, WARNING_THRESHOLD et REGRESSION_DELTA depuis types/gemini.ts pour centraliser les imports.
-AXE 2 : [LOGIC] RÉALIGNEMENT DU JUGE FRONTEND
-Action : Dans src/lib/enhancementScoring.ts, aligne la fonction calculateRefinementGoal :
-Delta : Utilise REGRESSION_DELTA (-0.5 au lieu de -0.3).
-Priorité : Applique l'ordre BE : Identity > Theme > Aesthetics > Technical.
-Seuils : Utilise CRITICAL_THRESHOLD (5.5) uniformément pour tous les sous-scores.
-Ceiling : Utilise REFINEMENT_CEILING (9.6) comme condition d'arrêt.
-AXE 3 : [UI] SURFAÇAGE DE L'EXPERTISE
-History Detail :
-Modifie la requête dans History.tsx pour inclure quantum_scores.
-Réutilise le composant QuantumPanel dans la vue détail pour afficher les 16 critères des photos passées.
-Rationale "Expert's Choice" :
-Vérifie que expertSummary est bien reçu dans le handler SSE.
-Affiche ce résumé dans le VariantCarousel. L'utilisateur doit voir : "IA : Recommandé pour sa fidélité osseuse (9.5) et sa composition (8.0)."
-AXE 4 : [CLEANUP] PURGE DES HARDCODÉS
-Action : Remplace systématiquement les valeurs 8.5, 9.6 et les poids par défaut dans Upload.tsx, utils.ts, ScoreBreakdown.tsx, etc., par les imports de scoringConstants.ts.
-Deferred : Les modes Recovery/Breakthrough sont déplacés en Backlog P2 (V17). Ne touche pas à ce code pour le moment.
+🚀 MISSION : V16.3 — PREMIUM INVERSION & UX D'EXPERTISE (RÉVISÉ)
+Claude, ton audit est validé. Nous adoptons tes ajustements : dynamisme du message, approche "Grisé + Tooltip" et mise à jour du Stepper. Ta mission est de reconstruire le flow pour une clarté absolue sans toucher au cœur nucléaire du prompt generator pour le moment.
+🛑 RÈGLES DE MÉTHODOLOGIE
+ZÉRO POPUP : Suppression définitive de FaithfulModePopup.tsx.
+COHÉRENCE DU STEPPER : Mise à jour du ProgressStepper pour refléter l'ordre : Upload (1) → Style (2) → Zone (3) → Analyse (4).
+LOGIQUE DYNAMIQUE : Utilise la map FAITHFUL_ALLOWED_FOCUS pour piloter l'affichage.
+📋 AXES D'EXÉCUTION (SÉQUENCE STRICTE)
+1. [FLOW] L'INVERSION DES ÉTAPES (Upload.tsx)
+Action : Inverse l'ordre des steps. Le DualModeSelector (Style) passe en Step 2, le CategorySelector (Zone/Dérivé) passe en Step 3.
+Titres : Mets à jour les labels :
+Step Style : "Choisissez votre intention" (Subtitre : "Restauration ou Transformation")
+Step Zone : "Définissez la zone d'amélioration" (Subtitre : "Ciblez l'intelligence de l'IA")
+2. [UX] PRÉVENTION CONTEXTUELLE (CategorySelector.tsx)
+Grisage Intelligent : Si renderMode === 'faithful', les focus non-autorisés doivent être grisés (opacity-40, pointer-events-none).
+Tooltip Éducatif : Au survol d'un focus grisé, affiche : "Cette zone nécessite le mode Magic Transform pour être modifiée sans altérer votre identité."
+Message Inline Dynamique : Affiche sous le sélecteur une alerte (orange/bleu) dont le texte change selon la catégorie (ex: pour Couple → "Mode Studio : Focus limité à l'image complète, la composition et le décor.").
+3. [UX] LE SPECTRE D'INTENSITÉ (DualModeSelector.tsx)
+Ancrage Psychologique : Injecte les micro-descriptions (v9.1.1) sous chaque bouton d'intensité (ex: "Balanced : Le standard des studios pro").
+Indicateur de Charge : Ajoute une Progress bar miniature sous la grille pour illustrer visuellement le "Niveau de modification" (Subtil: 20%, Balanced: 50%, Intense: 85%).
+4. [i18n] NOMENCLATURE PRESTIGE
+Action : Remplace le mot "Focus" par "Zone d'amélioration" (et ses équivalents) dans les 6 langues.
+Focus Hints : Implémente le système de tooltips dynamiques pour chaque badge de Focus (similaire aux dérivés).
 🧪 PROTOCOLE DE VALIDATION (BASH)
-Test "Mirror" : Vérifie que le calcul du final_score côté Frontend avec les nouveaux DEFAULT_WEIGHTS donne un résultat identique au Backend au dixième près.
-Test "Persistence" : Valide qu'un rafraîchissement (F5) sur une image de l'historique affiche bien ses 16 sous-scores sans erreur undefined.
-💎 POURQUOI CE PLAN EST SUPÉRIEUR ?
-Zéro Risque : On ne casse pas le moteur de raffinement frontend, on le "calibre".
-Efficacité : En retirant les modes "Breakthrough" (Axe 4), on reste concentré sur la propreté du système actuel.
-Crédibilité : Afficher le expertSummary (Action 3b) prouve à l'utilisateur que l'IA ne choisit pas au hasard.
-"Claude, unifie les cerveaux. On veut une base de code propre et une vérité mathématique unique. Exécute la V16.2 révisée.
+Test 1 : Vérifie que le ProgressStepper affiche bien l'étape "Style" en deuxième position.
+Test 2 : Simule un choix "Fidèle" et vérifie qu'il est impossible de cliquer sur "Portrait" (Selfie) ou "Faces Only" (Couple).
+Test 3 : Vérifie que les 15+ chaînes hardcodées identifiées sont bien dans translations.ts.
+"Claude, la précision est l'âme du luxe. Transforme ce flow pour qu'il soit impitoyable de clarté. Exécute la V16.3 révisée

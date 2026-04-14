@@ -83,12 +83,16 @@ export const en = {
         mode: 'Enhancement Mode',
         analyzing: 'Analyzing...',
         result: 'Your Results',
+        style: 'Choose Your Style',
+        zone: 'Define Enhancement Zone',
       },
       subtitle: {
         upload: 'Get instant AI-powered analysis',
         category: 'Help us understand your image',
         mode: 'Choose intensity for the 4 variants',
         analyzing: 'AI is reviewing your image',
+        style: 'Restoration or Transformation',
+        zone: 'Target the AI intelligence',
       },
       before: 'Before',
       proTools: 'Pro Tools',
@@ -393,6 +397,9 @@ export const en = {
       purpose: 'Purpose (Optional)',
       derivativeHintFaithful: 'Optimises lighting & skin for a {derivative} look.',
       derivativeHintCreative: 'Transports you into a {derivative} setting with matching style.',
+      chooseZone: 'Enhancement Zone',
+      faithfulWarning: 'Studio mode: only the following zones are available to guarantee 100% fidelity:',
+      faithfulDisabledTooltip: 'This zone is only available in Magic Transform mode.',
       continueAnalysis: 'Continue to Analysis',
       categories: {
         selfie: 'Selfie/Portrait',
@@ -436,6 +443,22 @@ export const en = {
         pets: ['Social Media', 'Adoption', 'Pet Ads', 'Family', 'Party', 'Breeder', 'Memorial', 'Calendar', 'Pet Fashion'],
         ads: ['Facebook Ads', 'Instagram Ads', 'TikTok Ads', 'Branding'],
       },
+      focusHint: {
+        selfie: {
+          0: 'Enhances everything: lighting, colors, skin, background — full optimization.',
+          1: 'Focuses on body posture, proportions and overall framing.',
+          2: 'Enhances bust framing, neckline, and upper body composition.',
+          3: 'Optimizes face framing, jawline, and close-up composition.',
+          4: 'Enhances eye area: eye color, lashes, brow definition.',
+          5: 'Optimizes skin texture, lip color, eye makeup and complexion glow.',
+        },
+        couple: {
+          0: 'Enhances the full group scene: lighting, balance, and expressions.',
+          1: 'Focuses on individual face improvements within the group.',
+          2: 'Enhances interaction zones: hand placement, body language, proximity.',
+          3: 'Optimizes group arrangement, spacing, and visual hierarchy.',
+        },
+      },
     },
     uploadZone: {
       drop: 'Drop your image here',
@@ -476,6 +499,8 @@ export const en = {
     },
     stepper: {
       upload: "Upload",
+      style: "Style",
+      zone: "Zone",
       category: "Category",
       analysis: "Analysis",
       enhance: "Enhance",
@@ -744,6 +769,19 @@ export const en = {
       subtle: 'Subtle',
       medium: 'Medium',
       intense: 'Intense',
+      chargeLabel: 'Modification level',
+      desc: {
+        faithful: {
+          subtle: 'Invisible fix',
+          balanced: 'Pro standard',
+          intense: 'Magazine quality',
+        },
+        creative: {
+          subtle: 'Soft glow',
+          balanced: 'Full upgrade',
+          intense: 'Metamorphosis',
+        },
+      },
     },
     modeSelector: {
       mode: 'Mode',

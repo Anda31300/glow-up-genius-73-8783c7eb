@@ -11,12 +11,13 @@ interface ProgressStepperProps {
 const ProgressStepper = React.memo(({ currentStep, onStepClick }: ProgressStepperProps) => {
   const { t } = useLanguage();
 
+  // v16.3: Inverted flow — Style before Zone
   const steps = [
     { number: 1, label: t('stepper.upload') },
-    { number: 2, label: t('stepper.category') },
-    { number: 3, label: t('stepper.analysis') },
-    { number: 4, label: t('stepper.enhance') },
-    { number: 5, label: t('stepper.compare') },
+    { number: 2, label: t('stepper.style') },
+    { number: 3, label: t('stepper.zone') },
+    { number: 4, label: t('stepper.analysis') },
+    { number: 5, label: t('stepper.enhance') },
   ];
 
   return (

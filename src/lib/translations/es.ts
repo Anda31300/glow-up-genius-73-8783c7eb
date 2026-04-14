@@ -74,12 +74,16 @@ export const es = {
         mode: 'Modo de mejora',
         analyzing: 'Analizando...',
         result: 'Tus Resultados',
+        style: 'Elige tu estilo',
+        zone: 'Define la zona de mejora',
       },
       subtitle: {
         upload: 'Análisis instantáneo impulsado por IA',
         category: 'Ayúdanos a entender tu imagen',
         mode: 'Elige la intensidad para las 4 variantes',
         analyzing: 'La IA está revisando tu imagen',
+        style: 'Restauración o Transformación',
+        zone: 'Dirige la inteligencia de la IA',
       },
       before: 'Antes',
       proTools: 'Herramientas Pro',
@@ -401,6 +405,9 @@ export const es = {
       purpose: 'Propósito (Opcional)',
       derivativeHintFaithful: 'Optimiza la iluminación y el tono de piel para un resultado {derivative}.',
       derivativeHintCreative: 'Te transporta a un decorado {derivative} con una vestimenta adaptada.',
+      chooseZone: 'Zona de mejora',
+      faithfulWarning: 'Modo Studio: solo las siguientes zonas están disponibles para garantizar 100% de fidelidad:',
+      faithfulDisabledTooltip: 'Esta zona solo está disponible en modo Magic Transform.',
       continueAnalysis: 'Continuar al Análisis',
       categories: {
         selfie: 'Selfie/Retrato',
@@ -443,6 +450,22 @@ export const es = {
         sports: ['Redes sociales', 'Coaching', 'Anuncios deportivos'],
         pets: ['Redes sociales', 'Adopción', 'Anuncios de mascotas', 'Familia', 'Fiesta', 'Criador', 'Memorial', 'Calendario', 'Moda Mascota'],
         ads: ['Anuncios Facebook', 'Anuncios Instagram', 'Anuncios TikTok', 'Branding'],
+      },
+      focusHint: {
+        selfie: {
+          0: 'Mejora todo: luz, colores, piel, fondo — optimización completa.',
+          1: 'Optimiza la postura, proporciones y encuadre general.',
+          2: 'Mejora el encuadre del busto y composición superior.',
+          3: 'Optimiza el encuadre facial y composición en primer plano.',
+          4: 'Mejora la zona de los ojos: color, pestañas, definición de cejas.',
+          5: 'Optimiza textura de piel, labios, maquillaje y resplandor.',
+        },
+        couple: {
+          0: 'Mejora toda la escena grupal: luz, equilibrio y expresiones.',
+          1: 'Optimiza las mejoras faciales individuales del grupo.',
+          2: 'Mejora las zonas de interacción: manos, lenguaje corporal, proximidad.',
+          3: 'Optimiza la disposición del grupo y jerarquía visual.',
+        },
       },
     },
     uploadZone: {
@@ -530,6 +553,8 @@ export const es = {
     },
     stepper: {
       upload: "Subir",
+      style: "Estilo",
+      zone: "Zona",
       category: "Categoría",
       analysis: "Análisis",
       enhance: "Mejorar",
@@ -678,6 +703,19 @@ export const es = {
       subtle: 'Sutil',
       medium: 'Medio',
       intense: 'Intenso',
+      chargeLabel: 'Nivel de modificación',
+      desc: {
+        faithful: {
+          subtle: 'Retoque invisible',
+          balanced: 'Estándar pro',
+          intense: 'Calidad revista',
+        },
+        creative: {
+          subtle: 'Brillo suave',
+          balanced: 'Mejora total',
+          intense: 'Metamorfosis',
+        },
+      },
     },
     modeSelector: {
       mode: 'Modo',

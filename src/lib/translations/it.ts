@@ -74,12 +74,16 @@ export const it = {
         mode: 'Modalit\u00e0 di miglioramento',
         analyzing: 'Analizzando...',
         result: 'I Tuoi Risultati',
+        style: 'Scegli il tuo stile',
+        zone: 'Definisci la zona di miglioramento',
       },
       subtitle: {
         upload: 'Analisi istantanea basata su IA',
         category: 'Aiutaci a capire la tua immagine',
         mode: 'Scegli l\'intensit\u00e0 per le 4 varianti',
         analyzing: "L'IA sta esaminando la tua immagine",
+        style: 'Restauro o Trasformazione',
+        zone: 'Indirizza l\'intelligenza dell\'IA',
       },
       before: 'Prima',
       proTools: 'Strumenti Pro',
@@ -401,6 +405,9 @@ export const it = {
       purpose: 'Scopo (Opzionale)',
       derivativeHintFaithful: 'Ottimizza luce e carnagione per un look {derivative}.',
       derivativeHintCreative: 'Ti trasporta in un ambiente {derivative} con uno stile adatto.',
+      chooseZone: 'Zona di miglioramento',
+      faithfulWarning: 'Modo Studio: solo le seguenti zone sono disponibili per garantire il 100% di fedeltà:',
+      faithfulDisabledTooltip: 'Questa zona è disponibile solo in modalità Magic Transform.',
       continueAnalysis: "Continua all'Analisi",
       categories: {
         selfie: 'Selfie/Ritratto',
@@ -443,6 +450,22 @@ export const it = {
         sports: ['Social Media', 'Coaching', 'Annunci sportivi'],
         pets: ['Social Media', 'Adozione', 'Annunci animali', 'Famiglia', 'Festa', 'Allevatore', 'Memoriale', 'Calendario', 'Moda Animale'],
         ads: ['Annunci Facebook', 'Annunci Instagram', 'Annunci TikTok', 'Branding'],
+      },
+      focusHint: {
+        selfie: {
+          0: 'Migliora tutto: luce, colori, pelle, sfondo — ottimizzazione completa.',
+          1: 'Ottimizza postura, proporzioni e inquadratura generale.',
+          2: 'Migliora l\'inquadratura del busto e composizione superiore.',
+          3: 'Ottimizza l\'inquadratura del viso e composizione in primo piano.',
+          4: 'Migliora la zona degli occhi: colore, ciglia, definizione sopracciglia.',
+          5: 'Ottimizza la texture della pelle, labbra, trucco e luminosità.',
+        },
+        couple: {
+          0: 'Migliora l\'intera scena del gruppo: luce, equilibrio ed espressioni.',
+          1: 'Ottimizza i miglioramenti facciali individuali nel gruppo.',
+          2: 'Migliora le zone di interazione: mani, linguaggio del corpo, vicinanza.',
+          3: 'Ottimizza la disposizione del gruppo e la gerarchia visiva.',
+        },
       },
     },
     uploadZone: {
@@ -530,6 +553,8 @@ export const it = {
     },
     stepper: {
       upload: "Carica",
+      style: "Stile",
+      zone: "Zona",
       category: "Categoria",
       analysis: "Analisi",
       enhance: "Migliora",
@@ -678,6 +703,19 @@ export const it = {
       subtle: 'Sottile',
       medium: 'Medio',
       intense: 'Intenso',
+      chargeLabel: 'Livello di modifica',
+      desc: {
+        faithful: {
+          subtle: 'Ritocco invisibile',
+          balanced: 'Standard pro',
+          intense: 'Qualità rivista',
+        },
+        creative: {
+          subtle: 'Bagliore delicato',
+          balanced: 'Upgrade completo',
+          intense: 'Metamorfosi',
+        },
+      },
     },
     modeSelector: {
       mode: 'Modalità',

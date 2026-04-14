@@ -74,12 +74,16 @@ export const de = {
         mode: 'Verbesserungsmodus',
         analyzing: 'Analysiere...',
         result: 'Ihre Ergebnisse',
+        style: 'Wählen Sie Ihren Stil',
+        zone: 'Verbesserungszone definieren',
       },
       subtitle: {
         upload: 'Sofortige KI-gestützte Analyse',
         category: 'Helfen Sie uns, Ihr Bild zu verstehen',
         mode: 'Wähle die Intensität für die 4 Varianten',
         analyzing: 'KI überprüft Ihr Bild',
+        style: 'Restaurierung oder Transformation',
+        zone: 'KI-Intelligenz gezielt einsetzen',
       },
       before: 'Vorher',
       proTools: 'Pro-Werkzeuge',
@@ -401,6 +405,9 @@ export const de = {
       purpose: 'Zweck (Optional)',
       derivativeHintFaithful: 'Optimiert Licht und Teint für einen {derivative}-Look.',
       derivativeHintCreative: 'Versetzt dich in eine {derivative}-Umgebung mit passendem Stil.',
+      chooseZone: 'Verbesserungszone',
+      faithfulWarning: 'Studio-Modus: Nur die folgenden Zonen sind verfügbar, um 100% Treue zu garantieren:',
+      faithfulDisabledTooltip: 'Diese Zone ist nur im Magic Transform-Modus verfügbar.',
       continueAnalysis: 'Zur Analyse Fortfahren',
       categories: {
         selfie: 'Selfie/Porträt',
@@ -443,6 +450,22 @@ export const de = {
         sports: ['Social Media', 'Coaching', 'Sportanzeigen'],
         pets: ['Social Media', 'Adoption', 'Haustieranzeigen', 'Familie', 'Party', 'Züchter', 'Gedenkbild', 'Kalender', 'Haustiermode'],
         ads: ['Facebook Ads', 'Instagram Ads', 'TikTok Ads', 'Branding'],
+      },
+      focusHint: {
+        selfie: {
+          0: 'Verbessert alles: Licht, Farben, Haut, Hintergrund — komplette Optimierung.',
+          1: 'Optimiert Haltung, Proportionen und allgemeine Rahmung.',
+          2: 'Verbessert Büste-Rahmung und Oberkörper-Komposition.',
+          3: 'Optimiert Gesichtsrahmung und Nahaufnahme-Komposition.',
+          4: 'Verbessert den Augenbereich: Farbe, Wimpern, Augenbrauen.',
+          5: 'Optimiert Hautstruktur, Lippen, Augen-Make-up und Teint.',
+        },
+        couple: {
+          0: 'Verbessert die gesamte Gruppenszene: Licht, Balance und Ausdrücke.',
+          1: 'Optimiert individuelle Gesichtsverbesserungen in der Gruppe.',
+          2: 'Verbessert Interaktionszonen: Hände, Körpersprache, Nähe.',
+          3: 'Optimiert Gruppenanordnung und visuelle Hierarchie.',
+        },
       },
     },
     uploadZone: {
@@ -530,6 +553,8 @@ export const de = {
     },
     stepper: {
       upload: "Hochladen",
+      style: "Stil",
+      zone: "Zone",
       category: "Kategorie",
       analysis: "Analyse",
       enhance: "Verbesserung",
@@ -678,6 +703,19 @@ export const de = {
       subtle: 'Subtil',
       medium: 'Mittel',
       intense: 'Intensiv',
+      chargeLabel: 'Änderungsstufe',
+      desc: {
+        faithful: {
+          subtle: 'Unsichtbare Korrektur',
+          balanced: 'Profi-Standard',
+          intense: 'Magazin-Qualität',
+        },
+        creative: {
+          subtle: 'Sanftes Leuchten',
+          balanced: 'Komplett-Upgrade',
+          intense: 'Metamorphose',
+        },
+      },
     },
     modeSelector: {
       mode: 'Modus',

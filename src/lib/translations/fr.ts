@@ -83,12 +83,16 @@ export const fr = {
         mode: 'Mode d\'amélioration',
         analyzing: 'Analyse en cours...',
         result: 'Vos Résultats',
+        style: 'Choisissez votre intention',
+        zone: 'Définissez la zone d\'amélioration',
       },
       subtitle: {
         upload: 'Analyse instantanée par IA',
         category: 'Aidez-nous à comprendre votre image',
         mode: 'Choisissez l\'intensité pour les 4 variantes',
         analyzing: 'L\'IA examine votre image',
+        style: 'Restauration ou Transformation',
+        zone: 'Ciblez l\'intelligence de l\'IA',
       },
       before: 'Avant',
       proTools: 'Outils Pro',
@@ -390,6 +394,9 @@ export const fr = {
       purpose: 'Objectif (Optionnel)',
       derivativeHintFaithful: 'Optimise l\'éclairage et le teint pour un rendu {derivative} pro.',
       derivativeHintCreative: 'Te transporte dans un décor {derivative} avec une tenue adaptée.',
+      chooseZone: 'Zone d\'amélioration',
+      faithfulWarning: 'Mode Studio : seules les zones suivantes sont disponibles pour garantir 100% de fidélité :',
+      faithfulDisabledTooltip: 'Cette zone n\'est disponible qu\'en mode Magic Transform.',
       continueAnalysis: 'Continuer vers l\'Analyse',
       categories: {
         selfie: 'Selfie/Portrait',
@@ -433,6 +440,22 @@ export const fr = {
         pets: ['Réseaux sociaux', 'Adoption', 'Publicités pour animaux', 'Famille', 'Fête', 'Éleveur', 'Mémorial', 'Calendrier', 'Mode Animale'],
         ads: ['Publicités Facebook', 'Publicités Instagram', 'Publicités TikTok', 'Branding'],
       },
+      focusHint: {
+        selfie: {
+          0: 'Améliore tout : lumière, couleurs, peau, fond — optimisation complète.',
+          1: 'Optimise la posture, les proportions et le cadrage général.',
+          2: 'Améliore le cadrage buste, le décolleté et la composition haut du corps.',
+          3: 'Optimise le cadrage visage, la mâchoire et la composition en gros plan.',
+          4: 'Améliore la zone des yeux : couleur, cils, définition des sourcils.',
+          5: 'Optimise le grain de peau, les lèvres, le maquillage des yeux et l\'éclat du teint.',
+        },
+        couple: {
+          0: 'Améliore la scène complète : lumière, équilibre et expressions.',
+          1: 'Optimise les visages individuels dans le groupe.',
+          2: 'Améliore les zones d\'interaction : mains, langage corporel, proximité.',
+          3: 'Optimise l\'arrangement du groupe, l\'espacement et la hiérarchie visuelle.',
+        },
+      },
     },
     uploadZone: {
       drop: 'Déposez votre image ici',
@@ -471,6 +494,8 @@ export const fr = {
     },
     stepper: {
       upload: "Upload",
+      style: "Style",
+      zone: "Zone",
       category: "Catégorie",
       analysis: "Analyse",
       enhance: "Amélioration",
@@ -739,6 +764,19 @@ export const fr = {
       subtle: 'Subtil',
       medium: 'Moyen',
       intense: 'Intense',
+      chargeLabel: 'Niveau de modification',
+      desc: {
+        faithful: {
+          subtle: 'Retouche invisible',
+          balanced: 'Standard pro',
+          intense: 'Qualité magazine',
+        },
+        creative: {
+          subtle: 'Éclat naturel',
+          balanced: 'Upgrade complet',
+          intense: 'Métamorphose',
+        },
+      },
     },
     modeSelector: {
       mode: 'Mode',

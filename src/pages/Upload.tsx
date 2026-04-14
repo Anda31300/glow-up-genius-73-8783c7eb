@@ -30,7 +30,7 @@ import { ImageViewer } from "@/components/ImageViewer";
 import { CompactScoreCard } from "@/components/CompactScoreCard";
 import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
 import { generateAnalyticalBlocks } from "@/lib/utils";
-import { FaithfulModePopup, isFocusValidForFaithful } from "@/components/FaithfulModePopup";
+// v16.3: FaithfulModePopup removed — focus filtering now inline in CategorySelector
 import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioSelector";
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 import { PrestigeLoader } from "@/components/PrestigeLoader";
@@ -54,7 +54,6 @@ const Upload = () => {
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
-  const [showFaithfulPopup, setShowFaithfulPopup] = useState(false);
   // Pro Tools: Aspect Ratio & Magic Eraser
   const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
@@ -103,15 +102,18 @@ const Upload = () => {
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
-    setStep('category');
+    setStep('mode'); // v16.3: Mode/Style first, then Category/Zone
   };
 
-  const handleCategorySelect = (cat: string, subCat: string, derivs: string[]) => {
+  // v16.3: Category is now the LAST step before analysis (after mode selection)
+  const handleCategorySelect = async (cat: string, subCat: string, derivs: string[]) => {
     setCategory(cat);
     setSubCategory(subCat);
     setDerivatives(derivs);
     setDrawerOpen(false);
-    setStep('mode'); // Go to mode selection first
+    console.log('[Upload] Category confirmed, starting analysis:', enhancementMode);
+    setStep('analyzing');
+    await analyzeImage({ cat, subCat, derivs, mode: enhancementMode });
   };
 
   // Met à jour le mode sélectionné (sans changer le step)
@@ -120,12 +122,10 @@ const Upload = () => {
     setEnhancementMode(mode);
   };
 
-  // Confirme le mode et passe à l'analyse
-  const handleModeSelect = async (mode: 'auto' | 'subtle' | 'balanced' | 'intense') => {
-    console.log('[Upload] Mode confirmed, starting analysis:', mode);
-    setEnhancementMode(mode);
-    setStep('analyzing');
-    await analyzeImage({ cat: category, subCat: subCategory, derivs: derivatives, mode });
+  // v16.3: Mode confirmed → proceed to category/zone selection
+  const handleModeConfirm = () => {
+    console.log('[Upload] Mode confirmed:', renderMode, enhancementMode, '→ proceeding to category');
+    setStep('category');
   };
 
   const handleReset = () => {
@@ -137,10 +137,11 @@ const Upload = () => {
     resetAnalysis();
   };
 
+  // v16.3: Inverted — Style (mode) is step 2, Zone (category) is step 3
   const getStepperStep = (): 1 | 2 | 3 | 4 | 5 => {
     if (step === 'upload') return 1;
-    if (step === 'category') return 2;
-    if (step === 'mode') return 3;
+    if (step === 'mode') return 2;
+    if (step === 'category') return 3;
     if (step === 'analyzing') return 4;
     return 4;
   };
@@ -157,9 +158,10 @@ const Upload = () => {
                 size="icon"
                 aria-label="Go back"
                 onClick={() => {
-                  if (step === 'category') setStep('upload');
-                  else if (step === 'mode') setStep('category');
-                  else setStep('category');
+                  // v16.3: Inverted flow — mode comes before category
+                  if (step === 'mode') setStep('upload');
+                  else if (step === 'category') setStep('mode');
+                  else setStep('mode');
                 }}
                 disabled={analyzing}
               >
@@ -192,15 +194,15 @@ const Upload = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-heading font-bold tracking-tight mb-2">
             {step === 'upload' && t('upload.title.upload')}
-            {step === 'category' && t('upload.title.category')}
-            {step === 'mode' && t('upload.title.mode')}
+            {step === 'mode' && t('upload.title.style')}
+            {step === 'category' && t('upload.title.zone')}
             {step === 'analyzing' && t('upload.title.analyzing')}
             {step === 'result' && t('upload.title.result')}
           </h1>
           <p className="text-muted-foreground">
             {step === 'upload' && t('upload.subtitle.upload')}
-            {step === 'category' && t('upload.subtitle.category')}
-            {step === 'mode' && t('upload.subtitle.mode')}
+            {step === 'mode' && t('upload.subtitle.style')}
+            {step === 'category' && t('upload.subtitle.zone')}
             {step === 'analyzing' && <span role="status" aria-live="polite">{t('upload.subtitle.analyzing')}</span>}
             {step === 'result' && `${t('upload.result.score') || 'Score'}: ${((result?.final_score ?? result?.score) ?? 0).toFixed(1)}/10`}
           </p>
@@ -214,9 +216,10 @@ const Upload = () => {
         )}
         </LocalErrorBoundary>
 
-        <LocalErrorBoundary name="CategoryStep">
-        {step === 'category' && imageData && (
-          <div className="space-y-6 animate-fade-in">
+        {/* v16.3: Mode/Style step (step 2) — BEFORE Category/Zone */}
+        <LocalErrorBoundary name="ModeStep">
+        {step === 'mode' && imageData && (
+          <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
             {/* Image preview compacte */}
             <div className="max-w-xs mx-auto relative">
               <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
@@ -224,9 +227,9 @@ const Upload = () => {
                   {t('upload.before')}
                 </span>
               </div>
-              <img 
-                src={imageData} 
-                alt="Preview" 
+              <img
+                src={imageData}
+                alt="Preview"
                 className="w-full rounded-2xl shadow-elegant max-h-[40vh] object-cover"
               />
               <ImageViewer src={imageData} alt="Preview" />
@@ -237,23 +240,16 @@ const Upload = () => {
               <h3 className="text-sm font-semibold text-center mb-3">
                 {t('upload.proTools')}
               </h3>
-
-              {/* Aspect Ratio Selector */}
               <AspectRatioSelector
                 value={targetAspectRatio}
                 onChange={setTargetAspectRatio}
               />
-
-              {/* Divider */}
               <div className="border-t border-border/50" />
-
-              {/* Magic Eraser / Removal Tool */}
               <RemovalTool
                 imageUrl={imageData}
                 removalPoints={removalPoints}
                 onPointsChange={(points) => {
                   setRemovalPoints(points);
-                  // v9.9: Force Faithful mode when Magic Eraser is active
                   if (points.length > 0) {
                     setRenderMode('faithful');
                   }
@@ -261,12 +257,48 @@ const Upload = () => {
               />
             </div>
 
+            {/* DualModeSelector — Mode + Intensity selection */}
+            <div>
+              <DualModeSelector
+                currentMode={renderMode}
+                currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
+                isCreativeLocked={removalPoints.length > 0 || targetAspectRatio !== 'original'}
+                onModeSelect={(mode, intensity) => {
+                  setRenderMode(mode);
+                  setEnhancementMode(intensity);
+                }}
+              />
+              <BananaModelSelector
+                model={bananaModel}
+                onSelect={(model) => setBananaModel(model)}
+                subscriptionStatus={subscriptionStatus}
+              />
+            </div>
+
+            {/* Continue → Category/Zone step */}
+            <div className="flex justify-center">
+              <Button
+                onClick={handleModeConfirm}
+                size="lg"
+                className="gradient-hero text-white font-semibold min-w-[200px]"
+              >
+                {t('upload.continue')}
+              </Button>
+            </div>
+          </div>
+        )}
+        </LocalErrorBoundary>
+
+        {/* v16.3: Category/Zone step (step 3) — AFTER Mode selection */}
+        <LocalErrorBoundary name="CategoryStep">
+        {step === 'category' && imageData && (
+          <div className="space-y-6 animate-fade-in">
             {/* Drawer pour CategorySelector sur mobile */}
             <div className="block">
               <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <DrawerTrigger asChild>
-                  <Button 
-                    className="w-full gradient-hero text-white" 
+                  <Button
+                    className="w-full gradient-hero text-white"
                     size="lg"
                     onClick={() => setDrawerOpen(true)}
                     disabled={creditsLoading}
@@ -292,101 +324,6 @@ const Upload = () => {
             {/* CategorySelector normal sur desktop */}
             <div className="hidden">
               <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} />
-            </div>
-          </div>
-        )}
-        </LocalErrorBoundary>
-
-        <LocalErrorBoundary name="ModeStep">
-        {step === 'mode' && (
-          <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
-            {/* v9.6.13: DualModeSelector replaces ModeSelector - Combined Mode + Intensity selection */}
-            <div>
-              <DualModeSelector
-                currentMode={renderMode}
-                currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
-                isCreativeLocked={removalPoints.length > 0 || targetAspectRatio !== 'original'}
-                onModeSelect={(mode, intensity) => {
-                  setRenderMode(mode);
-                  setEnhancementMode(intensity);
-                  // If switching to faithful, check if current focus is valid
-                  if (mode === 'faithful' && subCategory) {
-                    // Get category key (e.g., 'selfie' from 'Selfie/Portrait')
-                    const categoryKey = Object.entries({
-                      selfie: "Selfie/Portrait",
-                      couple: "Couple/Group",
-                      fashion: "Fashion/Outfit",
-                      food: "Food/Beverage",
-                      products: "Products",
-                      pets: "Pets/Animals",
-                    }).find(([_, v]) => v === category)?.[0] || 'selfie';
-
-                    if (!isFocusValidForFaithful(categoryKey, subCategory, t)) {
-                      setShowFaithfulPopup(true);
-                    }
-                  }
-                }}
-              />
-
-              {/* 🍌 Banana Model Selector */}
-              <BananaModelSelector
-                model={bananaModel}
-                onSelect={(model) => setBananaModel(model)}
-                subscriptionStatus={subscriptionStatus}
-              />
-            </div>
-
-            {/* Faithful Mode Popup */}
-            <FaithfulModePopup
-              open={showFaithfulPopup}
-              category={Object.entries({
-                selfie: "Selfie/Portrait",
-                couple: "Couple/Group",
-                fashion: "Fashion/Outfit",
-                food: "Food/Beverage",
-                products: "Products",
-                pets: "Pets/Animals",
-              }).find(([_, v]) => v === category)?.[0] || 'selfie'}
-              currentFocus={subCategory}
-              onSelectFocus={(focus) => {
-                setSubCategory(focus);
-                setShowFaithfulPopup(false);
-              }}
-            />
-            
-            {/* Bouton Continuer pour mode pré-sélectionné */}
-            <div className="flex justify-center">
-              <Button
-                onClick={() => {
-                  // 🛡️ v6.2.1 FIX: Check Faithful mode focus validity BEFORE proceeding
-                  if (renderMode === 'faithful' && subCategory) {
-                    const categoryKey = Object.entries({
-                      selfie: "Selfie/Portrait",
-                      couple: "Couple/Group",
-                      fashion: "Fashion/Outfit",
-                      food: "Food/Beverage",
-                      products: "Products",
-                      pets: "Pets/Animals",
-                      creative: "Creative/Artistic",
-                      nature: "Nature/Landscape",
-                      architecture: "Architecture/Real Estate",
-                      events: "Events/Celebrations",
-                      sports: "Sports/Action",
-                      ads: "Ads/Marketing",
-                    }).find(([_, v]) => v === category)?.[0] || 'selfie';
-
-                    if (!isFocusValidForFaithful(categoryKey, subCategory, t)) {
-                      setShowFaithfulPopup(true);
-                      return; // Block progression until valid focus selected
-                    }
-                  }
-                  handleModeSelect(enhancementMode);
-                }}
-                size="lg"
-                className="gradient-hero text-white font-semibold min-w-[200px]"
-              >
-                {t('upload.continue')}
-              </Button>
             </div>
           </div>
         )}
