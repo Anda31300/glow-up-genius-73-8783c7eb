@@ -2820,32 +2820,32 @@ Respond EXACTLY in this JSON format (no additional text):
 }`;
 
     // Call Gemini Vision with analysis prompt
-    const result = await scoreImageWithGemini(imageBase64, category, analysisPrompt);
+    const rawResult: unknown = await scoreImageWithGemini(imageBase64, category, analysisPrompt);
 
     // Gemini returns result with potential analysis field
-    let contextData: Record<string, string>;
+    let contextData: Record<string, unknown>;
 
     // Try to parse JSON from result
-    if (typeof result === 'string') {
+    if (typeof rawResult === 'string') {
       // Extract JSON from string (Gemini might add extra text)
-      const jsonMatch = result.match(/\{[\s\S]*\}/);
+      const jsonMatch = rawResult.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         contextData = JSON.parse(jsonMatch[0]);
       } else {
         throw new Error('No JSON found in Gemini response');
       }
-    } else if (result && typeof result === 'object') {
-      contextData = result;
+    } else if (rawResult && typeof rawResult === 'object') {
+      contextData = rawResult as Record<string, unknown>;
     } else {
       throw new Error('Invalid Gemini response format');
     }
 
     // Validate and return context
     const context: ImageContext = {
-      background: contextData.background || 'neutral',
-      environment: contextData.environment || 'casual',
-      lighting: contextData.lighting || 'natural',
-      setting: contextData.setting || 'unknown'
+      background: (contextData.background as string) || 'neutral',
+      environment: (contextData.environment as string) || 'casual',
+      lighting: (contextData.lighting as string) || 'natural',
+      setting: (contextData.setting as string) || 'unknown'
     };
 
     console.log('[ContextualDerivatives] ✅ Gemini Vision context extracted:', context);

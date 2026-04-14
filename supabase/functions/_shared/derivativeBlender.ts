@@ -706,6 +706,7 @@ export function suggestDerivativeWeights(
 
   // Normalize to 100%
   const total = Object.values(scores).reduce((s, v) => s + v, 0);
+  const MIN_WEIGHT = 10;
   const result: Record<string, number> = {};
   let assigned = 0;
   derivatives.forEach((d, i) => {
