@@ -1214,7 +1214,9 @@ serve(async (req) => {
       renderMode: bodyRenderMode, // v15.2: User's EXPLICIT render mode choice
       // Pro Tools v9.6
       targetAspectRatio,
-      removalPoints
+      removalPoints,
+      // v19.1: Multi-derivative blend weights from frontend sliders
+      derivativeWeights: rawDerivativeWeights
     } = await req.json();
 
     // Assign to outer-scope variables for catch block access
@@ -1481,6 +1483,7 @@ serve(async (req) => {
       mode,
       subCategory,
       derivatives,
+      derivativeWeights: rawDerivativeWeights,
       userLanguage,
       weights,
       category,
@@ -1516,7 +1519,8 @@ serve(async (req) => {
       userLanguage,
       derivatives, // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
       finalPrompt, // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws + overrides
-      removalPoints // 🎯 v9.6 MAGIC ERASER: Pass removal points for spatial translation
+      removalPoints, // 🎯 v9.6 MAGIC ERASER: Pass removal points for spatial translation
+      rawDerivativeWeights // 🔀 v19.1: Multi-derivative blend weights
     );
 
     console.log('[AI] Gemini response received in <2s, parsing JSON...');

@@ -33,6 +33,7 @@ export interface GoldenMasterPromptParams {
   mode: string; // subtle, balanced, intense
   subCategory: string;
   derivatives?: string[];
+  derivativeWeights?: Record<string, number>; // v19.1: blend weights from sliders
   userLanguage: string;
   weights: {
     theme: number;
@@ -61,6 +62,7 @@ export function buildGoldenMasterPrompt(params: GoldenMasterPromptParams): strin
     mode,
     subCategory,
     derivatives,
+    derivativeWeights,
     userLanguage,
     weights,
     category
@@ -363,7 +365,7 @@ ${buildCategorySpecificLaws(category, renderMode, mode)}
 🧠 3. ABSTRACT SEMANTIC INTELLIGENCE (Universal - Category-Agnostic)
 ══════════════════════════════════════════════════════════════════════════════
 
-Analyze what elements are TYPICALLY PRESENT in "${category}/${subCategory}" context${derivatives && derivatives.length > 0 ? ` for "${derivatives[0]}"` : ''} but MISSING in this specific image.
+Analyze what elements are TYPICALLY PRESENT in "${category}/${subCategory}" context${derivatives && derivatives.length > 0 ? ` for ${derivatives.length >= 2 && derivativeWeights ? derivatives.slice(0, 3).map(d => `"${d}" (${derivativeWeights[d] || Math.round(100 / derivatives.length)}%)`).join(' + ') : `"${derivatives[0]}"`}` : ''} but MISSING in this specific image.
 
 **INSTRUCTIONS:**
 - Think ABSTRACTLY about semantic category (NOT hardcoded rules)
@@ -581,7 +583,7 @@ ${buildTechnicalDiagnostic()}
 
 ${buildRecipeGenerationGuidelines(renderMode, mode)}
 
-${buildFocusZoneSection(subCategory, derivatives, userLanguage)}
+${buildFocusZoneSection(subCategory, derivatives, userLanguage, derivativeWeights)}
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**
 
@@ -1636,7 +1638,7 @@ function buildRecipeGenerationGuidelines(renderMode: string, mode: string): stri
 /**
  * Build focus zone section (subcategory-specific rules)
  */
-function buildFocusZoneSection(subCategory: string, derivatives: string[] | undefined, userLanguage: string): string {
+function buildFocusZoneSection(subCategory: string, derivatives: string[] | undefined, userLanguage: string, derivativeWeights?: Record<string, number>): string {
   const sub = subCategory.toLowerCase();
 
   let focusExamples = '';
@@ -1674,17 +1676,30 @@ ${focusExamples}
 
 ⚠️ IMPORTANT : Si "${subCategory}" concerne un aspect spécifique (cheveux, visage, makeup, outfit, background), au moins 3 des 4 recettes DOIVENT avoir ce focus en technical_focus[0] (PRIMARY).`;
 
-  if (derivatives && derivatives.length > 0) {
+  if (derivatives && derivatives.length >= 2 && derivativeWeights) {
+    // v19.1: Multi-derivative compact notation — Hybrid Recipes
+    const blend = derivatives.slice(0, 3).map(d =>
+      `${d} (${derivativeWeights[d] || Math.round(100 / derivatives.length)}%)`
+    ).join(' + ');
+    const primary = derivatives.reduce((a, b) => (derivativeWeights[a] || 0) >= (derivativeWeights[b] || 0) ? a : b);
+    const secondary = derivatives.filter(d => d !== primary);
+
+    section += `
+
+🔀 **CONTEXTE D'UTILISATION HYBRIDE : ${blend}**
+L'utilisateur veut un MIX de ces intentions. Tes 4 recettes DOIVENT être des HYBRID RECIPES :
+- Chaque recette fusionne les codes de ${derivatives.slice(0, 3).map(d => `"${d}"`).join(', ')} selon leurs poids.
+- L'intention dominante "${primary}" guide l'ambiance principale.
+- ${secondary.length === 1 ? `L'intention secondaire "${secondary[0]}" apporte ses codes visuels en complément.` : `Les intentions secondaires (${secondary.map(d => `"${d}"`).join(', ')}) apportent leurs codes visuels en complément.`}
+- Les noms de recettes DOIVENT refléter cette fusion (ex: "Détente Professionnelle", "Charme Voyageur").
+- Le coherentPrompt de chaque recette DOIT intégrer les deux univers visuels proportionnellement.`;
+  } else if (derivatives && derivatives.length > 0) {
+    // Single derivative — backward compatible
     section += `
 
 🎯 **CONTEXTE D'UTILISATION : ${derivatives[0]}**
 L'utilisateur veut optimiser cette image pour "${derivatives[0]}".
 Tes recettes DOIVENT être adaptées à ce contexte spécifique.
-Exemples d'adaptation :
-- "Réseaux Sociaux" → Esthétique tendance, impact visuel, engagement
-- "Dating Apps" → Attractivité, chaleur, accessibilité
-- "LinkedIn" → Crédibilité, sérieux, compétence
-- "Vacation/Travel" → Ambiance décontractée, souvenirs chaleureux
 Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[0]}".`;
   }
 

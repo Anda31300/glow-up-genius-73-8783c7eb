@@ -838,7 +838,8 @@ export async function callGeminiVisionForAnalysis(
   userLanguage: string = 'fr',
   derivatives?: string[], // 🎯 BUG FIX #4: Add derivatives for contextual strategies
   customSystemPrompt?: string, // 🧠 GOLDEN MASTER: Custom system prompt with 5 Universal Laws
-  removalPoints?: Array<{ x: number; y: number; id: string }> // 🎯 v9.6 MAGIC ERASER: Points marked for surgical removal
+  removalPoints?: Array<{ x: number; y: number; id: string }>, // 🎯 v9.6 MAGIC ERASER: Points marked for surgical removal
+  derivativeWeights?: Record<string, number> // 🔀 v19.1: Multi-derivative blend weights
 ): Promise<string> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
   if (!apiKey) {
@@ -994,7 +995,8 @@ CRITICAL: ALL text fields MUST be in ${isFrench ? 'FRENCH' : 'ENGLISH'}.
 
 Return ONLY valid JSON matching the example structure. NO markdown, NO explanations.`;
 
-  // 🎯 BUG FIX #4: Build contextual examples based on subCategory and derivatives
+  // 🎯 BUG FIX #4 + v19.1: Build contextual examples based on subCategory and derivatives
+  const isMultiDerivative = derivatives && derivatives.length >= 2 && derivativeWeights;
   const derivativeContext = derivatives && derivatives.length > 0 ? derivatives[0] : null;
 
   const subCategoryFocus = (() => {
@@ -1016,10 +1018,24 @@ Return ONLY valid JSON matching the example structure. NO markdown, NO explanati
     }
   })();
 
-  const derivativeGuidance = derivativeContext ? (isFrench
-    ? `\n🎯 **CONTEXTE D'UTILISATION : ${derivativeContext}**\nL'utilisateur veut optimiser cette image pour "${derivativeContext}".\nTes 4 recettes DOIVENT être adaptées à ce contexte spécifique.\nExemples d'adaptation :\n- "LinkedIn/Professional" → Mise en valeur professionnelle, crédibilité, sérieux\n- "Dating Apps" → Attractivité, chaleur, accessibilité\n- "Instagram/Social" → Esthétique tendance, impact visuel\n- "Vacation/Travel" → Ambiance décontractée, souvenirs chaleureux\nAjuste tes recettes en conséquence pour maximiser l'impact pour "${derivativeContext}".`
-    : `\n🎯 **USE CONTEXT: ${derivativeContext}**\nUser wants to optimize this image for "${derivativeContext}".\nYour 4 recipes MUST be adapted to this specific context.\nAdaptation examples:\n- "LinkedIn/Professional" → Professional value, credibility, seriousness\n- "Dating Apps" → Attractiveness, warmth, accessibility\n- "Instagram/Social" → Trendy aesthetics, visual impact\n- "Vacation/Travel" → Relaxed ambiance, warm memories\nAdjust your recipes accordingly to maximize impact for "${derivativeContext}".`
-  ) : '';
+  // v19.1: Multi-derivative compact notation for Hybrid Recipes
+  const derivativeGuidance = (() => {
+    if (isMultiDerivative) {
+      const blend = derivatives!.slice(0, 3).map(d =>
+        `${d} (${derivativeWeights![d] || Math.round(100 / derivatives!.length)}%)`
+      ).join(' + ');
+      const primary = derivatives!.reduce((a, b) => (derivativeWeights![a] || 0) >= (derivativeWeights![b] || 0) ? a : b);
+      return isFrench
+        ? `\n🔀 **CONTEXTE HYBRIDE : ${blend}**\nL'utilisateur veut un MIX de ces intentions. Crée des HYBRID RECIPES fusionnant les codes visuels.\nIntention dominante : "${primary}". Les noms de recettes doivent refléter la fusion.`
+        : `\n🔀 **HYBRID CONTEXT: ${blend}**\nUser wants a MIX of these intents. Create HYBRID RECIPES fusing their visual codes.\nDominant intent: "${primary}". Recipe names must reflect the fusion.`;
+    }
+    if (derivativeContext) {
+      return isFrench
+        ? `\n🎯 **CONTEXTE D'UTILISATION : ${derivativeContext}**\nL'utilisateur veut optimiser cette image pour "${derivativeContext}".\nTes 4 recettes DOIVENT être adaptées à ce contexte spécifique.\nAjuste tes recettes en conséquence pour maximiser l'impact pour "${derivativeContext}".`
+        : `\n🎯 **USE CONTEXT: ${derivativeContext}**\nUser wants to optimize this image for "${derivativeContext}".\nYour 4 recipes MUST be adapted to this specific context.\nAdjust your recipes accordingly to maximize impact for "${derivativeContext}".`;
+    }
+    return '';
+  })();
 
   // 🧠 v10.6 MIRROR SYNC: Force Gemini to analyze using EXACT 16-POINT GRID that matches Quantum Scoring
   // This creates "MIROIR" synchronization: Analysis = Scoring criteria
