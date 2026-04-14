@@ -173,6 +173,74 @@ Un rapport formel est OBLIGATOIRE quand :
 
 ---
 
+📋 PROTOCOLE POST-RESOLUTION (OBLIGATOIRE — apres chaque batch de corrections)
+
+Ce protocole s'applique AUTOMATIQUEMENT apres chaque sprint de corrections issu d'un rapport d'audit.
+Claude n'a PAS besoin d'une demande utilisateur pour l'appliquer — c'est un reflexe systematique.
+
+### ETAPE 1 — Verification croisee (4 agents paralleles)
+
+Lancer 4 agents specialises en parallele :
+1. **Agent Audit-Source** : Pour chaque rapport d'audit concerne, verifier item par item si la resolution est EFFECTIVE (grep dans le code, pas juste "on l'a fait")
+2. **Agent Regression** : Verifier que chaque changement n'a PAS casse de fonctionnalite existante (cascade check)
+3. **Agent Type-Safety** : `tsc --noEmit` + verifier que les nouvelles interfaces/types sont coherents avec les existants
+4. **Agent Cross-Module** : Verifier les connexions inter-modules (SSE events, props, state, DB queries)
+
+### ETAPE 2 — Scoring before/after
+
+Pour chaque axe modifie :
+- Documenter le score AVANT (tel que dans le rapport d'audit original)
+- Evaluer le score APRES avec les memes criteres
+- Justifier le delta avec des preuves (lignes de code, grep results)
+- Si le delta est < +0.5, questionner si la resolution etait suffisante
+
+### ETAPE 3 — Detection de conflits generes
+
+Checklist obligatoire :
+- [ ] Nouveau champ SSE → est-il optionnel (`field?: type`) avec fallback frontend ?
+- [ ] Mutation d'etat existant → a-t-on modifie ou seulement ajoute ?
+- [ ] Changement de scoring → `calculateRefinementGoal()` est-il impacte ?
+- [ ] Changement UI → les 3 vues (carousel, DetailsTab, ScoreBreakdown) sont-elles coherentes ?
+- [ ] Changement i18n → les 6 langues sont-elles a jour ?
+- [ ] Changement backend → le SSE handler frontend recoit-il le nouveau champ ?
+- [ ] Suppression de code → aucun consommateur n'en dependait ?
+
+### ETAPE 4 — Recherche experte post-resolution (si applicable)
+
+Quand une resolution touche un domaine specialise, effectuer une recherche AVANT implementation :
+
+| Domaine | Source experte | Quoi chercher |
+|---------|---------------|---------------|
+| Scoring/ML | Papers (arXiv), MDN, Gemini docs | Best practices pour multi-criteria scoring, mode-aware evaluation |
+| Image Processing | Replicate docs, FLUX/Nano docs | Parametres optimaux, limites connues, edge cases |
+| SSE/Streaming | MDN EventSource, Supabase docs | Reconnexion, timeout, format de donnees |
+| Security/DB | OWASP, Supabase RLS docs | Race conditions, atomic operations, RLS patterns |
+| SEO | Google Search Central, web.dev | Core Web Vitals impact, canonical/hreflang specs |
+| UX | Nielsen Norman Group, Baymard Institute | Patterns de scoring UI, information disclosure, cognitive load |
+| i18n | MDN Intl, CLDR | Pluralization, RTL, format standards |
+
+**Regle :** Toute recherche externe doit etre resumee en ≤5 lignes AVANT application au code.
+
+### ETAPE 5 — Rapport de verification
+
+Produire un rapport `VERIFICATION_[SCOPE].md` dans `docs/audits/` contenant :
+- Scorecard before→after par axe
+- Liste des items resolus avec preuve
+- Liste des items NON resolus avec plan exact
+- Anticipation des conflits pour les prochaines resolutions
+- Matrice Pareto (P0/P1/P2)
+
+### ANTI-PATTERNS POST-RESOLUTION
+
+- ❌ "On a commit, c'est bon" → Verifier que le changement est EFFECTIF dans le code
+- ❌ Resoudre un probleme et en creer un autre → Checklist conflits OBLIGATOIRE
+- ❌ Oublier les 6 langues i18n → Toute modif i18n = 6 fichiers simultanement
+- ❌ Champs SSE non-optionnels → TOUJOURS `field?: type` pour backward compat
+- ❌ Modifier le scoring sans verifier `calculateRefinementGoal()` → Cascade check
+- ❌ "Probablement resolu" sans grep de confirmation → Preuve ou rien
+
+---
+
 🎯 MISSION ACTUELLE : [NOM_DE_TA_MISSION]
 
 DESCRIPTION DU PROBLÈME :
