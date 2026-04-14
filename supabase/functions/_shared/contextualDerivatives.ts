@@ -3433,12 +3433,8 @@ export function buildContextPreamble(
   const parts: string[] = [];
 
   // ── 1. MODE BOUCLAGE (injected first — highest priority) ──────────────────
-  if (renderMode === 'faithful') {
-    // v18.8 FIX: Framed as ADDITIVE layer — the Sculpteur system (BIOMETRIC_LOCK, ZONE_SYSTEM,
-    // SKIN_PROTECTION, Sculpteur V1-V4) defined above takes full priority.
-    // Removed "ONLY" / "IGNORE" keywords that caused the model to override the main engine.
-    parts.push(`🎯 DERIVATIVE ATMOSPHERE LAYER [FAITHFUL] — The main retouching system above (BIOMETRIC_LOCK, ZONE_SYSTEM, SKIN_PROTECTION, all Sculpteur methods) remains fully active and takes priority. On top of those constraints, add "${derivativeLower}" mood through color temperature shifts and light physics — no background, decor, or setting change.`);
-  } else if (renderMode === 'creative') {
+  // v16.4: Dead code removed — faithful branch was unreachable after v18.11 quarantine (line 3431).
+  if (renderMode === 'creative') {
     parts.push(`🎨 RENDERING MODE: CREATIVE — Fully transport the subject into a "${derivativeLower}" context. Background transformation is AUTHORIZED and expected. Match attire, setting, and atmosphere to the derivative world.`);
   }
 

@@ -20,7 +20,7 @@ serve(async (req) => {
     const body = await req.json();
     
     // ✅ SECURITY: Validate input with proper constraints
-    const amount = body.amount ?? 10;
+    const amount = body.amount;
     
     // Validate amount is a positive integer within reasonable bounds
     if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 || amount > 1000 || !Number.isInteger(amount)) {
@@ -71,36 +71,32 @@ serve(async (req) => {
 
     console.log(`[refund-credits] Admin ${user.id} refunding ${amount} credits`);
 
-    // Get current credits first
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('credits')
-      .eq('id', user.id)
-      .single();
+    // v16.4: Atomic refund via RPC — eliminates race condition (SELECT FOR UPDATE inside SQL)
+    const { data: refundResult, error: rpcError } = await supabase.rpc('refund_credits_atomic', {
+      p_user_id: user.id,
+      p_amount: amount,
+      p_reason: body.reason || 'admin_manual_refund',
+      p_operation_id: `refund-admin-${Date.now()}`,
+    });
 
-    if (profileError) {
-      console.error('[refund-credits] Failed to fetch profile:', profileError);
-      throw profileError;
+    if (rpcError) {
+      console.error('[refund-credits] RPC error:', rpcError);
+      throw rpcError;
     }
 
-    // Increment credits
-    const newCredits = profile.credits + amount;
-    const { data, error } = await supabase
-      .from('profiles')
-      .update({ credits: newCredits })
-      .eq('id', user.id)
-      .select('credits')
-      .single();
-
-    if (error) {
-      console.error('[refund-credits] Error:', error);
-      throw error;
+    const row = Array.isArray(refundResult) ? refundResult[0] : refundResult;
+    if (row && !row.success) {
+      console.error('[refund-credits] Refund rejected:', row.error_code);
+      return new Response(
+        JSON.stringify({ error: row.error_code || 'Refund failed' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    console.log(`[refund-credits] Refund successful. New balance: ${data.credits}`);
+    console.log(`[refund-credits] Refund successful. New balance: ${row?.balance_after ?? 'unknown'}`);
 
     return new Response(
-      JSON.stringify({ success: true, newBalance: data.credits }),
+      JSON.stringify({ success: true, newBalance: row?.balance_after }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {

@@ -36,59 +36,27 @@ export const RedeemCodeCard = () => {
 
     setLoadingGift(true);
     try {
-      // Find the gift card
-      const { data: giftCard, error: findError } = await supabase
-        .from('gift_cards')
-        .select('*')
-        .eq('code', trimmedCode)
-        .single();
+      // v16.4: Atomic gift card redemption — single RPC call with row-level locking
+      const { data: result, error: rpcError } = await supabase.rpc('redeem_gift_card_v2', {
+        p_user_id: user!.id,
+        p_code: trimmedCode,
+      });
 
-      if (findError || !giftCard) {
-        toast.error(t('redeemCode.errors.invalidGift'));
+      if (rpcError) throw rpcError;
+
+      const row = Array.isArray(result) ? result[0] : result;
+      if (!row?.success) {
+        const errorMap: Record<string, string> = {
+          'CARD_NOT_FOUND': t('redeemCode.errors.invalidGift'),
+          'ALREADY_USED': t('redeemCode.errors.alreadyUsed'),
+          'EXPIRED': t('redeemCode.errors.expired'),
+          'USER_NOT_FOUND': t('redeemCode.errors.validationError'),
+        };
+        toast.error(errorMap[row?.error_code] || t('redeemCode.errors.validationError'));
         return;
       }
 
-      // Check if already used
-      if (giftCard.used_by) {
-        toast.error(t('redeemCode.errors.alreadyUsed'));
-        return;
-      }
-
-      // Check if expired
-      if (giftCard.expires_at && new Date(giftCard.expires_at) < new Date()) {
-        toast.error(t('redeemCode.errors.expired'));
-        return;
-      }
-
-      // Mark as used and get current credits
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('credits')
-        .eq('id', user!.id)
-        .single();
-
-      // Update gift card
-      const { error: updateGiftError } = await supabase
-        .from('gift_cards')
-        .update({
-          used_by: user!.id,
-          used_at: new Date().toISOString()
-        })
-        .eq('id', giftCard.id);
-
-      if (updateGiftError) throw updateGiftError;
-
-      // Add credits to user
-      const { error: updateProfileError } = await supabase
-        .from('profiles')
-        .update({
-          credits: (profile?.credits || 0) + giftCard.credits
-        })
-        .eq('id', user!.id);
-
-      if (updateProfileError) throw updateProfileError;
-
-      toast.success(t('redeemCode.success.creditsAdded').replace('{credits}', String(giftCard.credits)));
+      toast.success(t('redeemCode.success.creditsAdded').replace('{credits}', String(row.credits_added)));
       setGiftCode("");
     } catch (error: unknown) {
       console.error('Error redeeming gift card:', error);
