@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v18.13+v17.0)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v20.0+v18.13+v17.0)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-04-14 (v17.0 — Expert Mirror: Transparency, GA4, Stop Condition)
+**Derniere mise a jour** : 2026-04-14 (v20.0 — Quantum Synergy Pipeline)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -413,6 +413,44 @@ TECHNICAL:
 ```
 
 Ce bloc dit a l'IA : "Tu es CE technicien. Tu utilises CETTE methode. Rien d'autre."
+
+### V20.0 — Quantum Synergy Pipeline (Intelligence de 1ere Generation)
+
+Avant V20, la 1ere generation etait "aveugle" — les 4 Techniciens ne savaient pas quelles faiblesses corriger en priorite. Seule la phase de refinement (2e generation+) recevait un diagnostic scoring.
+
+**V20 resout ce probleme en 5 couches :**
+
+1. **Pont Quantum** (`useEnhancementGeneration.ts:286` → `enhance-image/index.ts:819`) : Les 16 quantum scores de l'analyse initiale sont transportes du frontend vers le backend dans `analysisData.quantum_scores`. Si Gemini re-analyse, les scores originaux sont preserves.
+
+2. **Extracteur de Faiblesses** (`extractWeaknessProfile()` dans `signatureBlend.ts`) : Lit les quantum scores (numeriques, 16 criteres) OU le diagnostic Gemini (texte) en fallback. Classe chaque faiblesse par severite :
+   - REPAIR (<=6.0) — correction urgente
+   - PRIORITIZE (6.1-7.5) — amelioration ciblee
+   - REFINE (7.6-8.5) — polish subtil
+   - MAINTAIN (>8.5) — pas de directive
+
+3. **Matrice d'Affinite** (`TECHNICIAN_WEAKNESS_AFFINITY`) : 16 criteres x 4 techniciens. Chaque technicien a des affinites naturelles :
+   - Sculpteur : PRIMARY sur lumiere, profondeur, exposition
+   - Coloriste : PRIMARY sur couleur, mood, skin tone, pop visuel
+   - Opticien : PRIMARY sur nettete, resolution, composition
+   - Restaurateur : PRIMARY sur bruit, texture peau, fidelite
+
+4. **Mandat Specialise** (`buildQuantumDirective()` + `WEAKNESS_VOCABULARY`) : Chaque technicien recoit TOUTES les faiblesses mais avec une hierarchie PROPRE. Le vocabulaire est 100% physique optique — zero adjectif marketing :
+   - Sculpteur corrige la nettete via "high-frequency dodge on facial planes"
+   - Opticien corrige la nettete via "f/5.6 optical deconvolution in 2-8px band"
+
+5. **Mode Excellence** : Quand tous les scores > 8.5, chaque technicien pousse sa signature au maximum au lieu de "pas de directive".
+
+**Format du bloc injecte (PREPEND a philosophy):**
+```
+QUANTUM MISSION [SCULPTOR]:
+PRIMARY: Fix lighting_match (4.2/10) — Rebuild 3D volume via directional dodge & burn.
+SECONDARY: Improve exposure (5.8/10) — Extend dynamic range via luminosity masking.
+All 4 variants target every weakness. YOUR technique is the differentiator.
+
+SCULPTOR: Light and shadow dimension...  [← philosophy V19 existante, inchangee]
+```
+
+**Backward compatible** : Sans quantum_scores ni diagnostic Gemini problematique → aucune directive injectee → comportement V19 identique.
 
 ### La Fusion Technicien × Derive (v18.11 — Quarantaine Fidele)
 

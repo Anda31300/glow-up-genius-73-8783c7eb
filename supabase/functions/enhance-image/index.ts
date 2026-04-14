@@ -816,6 +816,10 @@ serve(async (req) => {
               ) as { recipes?: Record<string, unknown>[]; analysisData?: Record<string, unknown>; coherentPrompt?: string };  // Type assertion for Gemini response
               recipes = geminiResult.recipes || [];
               geminiAnalysisData = geminiResult.analysisData;
+              // v20.0: Preserve quantum_scores from frontend when Gemini re-analysis replaces analysisData
+              if (geminiAnalysisData && analysisData?.quantum_scores) {
+                (geminiAnalysisData as Record<string, unknown>).quantum_scores = analysisData.quantum_scores;
+              }
               coherentPrompt = geminiResult.coherentPrompt || '';
               console.log('[enhance-image] ✅ Gemini analysis complete, recipes:', recipes.length);
 

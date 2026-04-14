@@ -283,7 +283,7 @@ export async function executeGeneration(
       isBreakthroughMode: ctx.isBreakthroughMode || false,
       precomputedStrategies: ctx.currentStrategies.length > 0 ? ctx.currentStrategies : undefined,
       selectedRecipe: selectedRecipeForAdaptive || null,
-      analysisData: ctx.analysisData || null,
+      analysisData: ctx.analysisData ? { ...ctx.analysisData, quantum_scores: ctx.initialQuantumScores || undefined } : null,
       // v16.5: initialWeaknesses REMOVED — 1st gen lets prompting system express freely.
       // Quantum scoring guides REFINEMENT only (via calculateRefinementGoal).
       // 🎯 v18.1: Pass contextual weights for quantum judge alignment

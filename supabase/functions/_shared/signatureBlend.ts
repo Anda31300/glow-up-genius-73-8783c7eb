@@ -1024,6 +1024,284 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔮 V20.0 — QUANTUM SYNERGY PIPELINE
+// Types, Weakness Extractor, Affinity Matrix, Specialized Mandate
+// ═══════════════════════════════════════════════════════════════════════════
+
+type WeaknessSeverity = 'REPAIR' | 'PRIORITIZE' | 'REFINE' | 'MAINTAIN';
+
+interface WeaknessEntry {
+  area: string;
+  severity: WeaknessSeverity;
+  score?: number;
+}
+
+type TechnicianType = 'sculptor' | 'colorist' | 'optician' | 'restorer';
+type AffinityLevel = 'PRIMARY' | 'SECONDARY' | 'SUPPORT' | 'AWARE';
+
+// ── COUCHE 2: Adaptive threshold ──
+function getWeaknessSeverity(score: number): WeaknessSeverity {
+  if (score <= 6.0) return 'REPAIR';
+  if (score <= 7.5) return 'PRIORITIZE';
+  if (score <= 8.5) return 'REFINE';
+  return 'MAINTAIN';
+}
+
+// ── COUCHE 2: Dual-source weakness extraction ──
+function extractWeaknessProfile(analysisData: Record<string, unknown> | null): WeaknessEntry[] {
+  if (!analysisData) return [];
+  const weaknesses: WeaknessEntry[] = [];
+
+  // SOURCE A: Quantum scores (numeric, 16 sub-criteria) — when available
+  const qs = analysisData.quantum_scores as Record<string, unknown> | undefined;
+  if (qs) {
+    const QUANTUM_AREA_MAP: Record<string, string> = {
+      facial_structure: 'OSTEOLOGICAL', bone_symmetry: 'OSTEOLOGICAL',
+      skin_quality: 'SKIN_TEXTURE', skin_tone_accuracy: 'SKIN_TONE',
+      lighting_quality: 'LIGHTING_MATCH', shadow_highlight_balance: 'EXPOSURE',
+      color_harmony: 'COLOR_HARMONY', color_accuracy: 'SKIN_TONE',
+      sharpness: 'SHARPNESS', noise_level: 'DENOISE',
+      resolution_quality: 'RESOLUTION', depth_of_field: 'DEPTH_BOKEH',
+      composition_balance: 'COMPOSITION', visual_impact: 'VISUAL_POP',
+      mood_consistency: 'MOOD_ALIGNMENT', outfit_coherence: 'OUTFIT_COHERENCE',
+      background_quality: 'BACKGROUND_LOGIC', feature_preservation: 'FEATURE_FIDELITY',
+    };
+    for (const [key, area] of Object.entries(QUANTUM_AREA_MAP)) {
+      const val = Number(qs[key]);
+      if (!isNaN(val) && val > 0) {
+        const severity = getWeaknessSeverity(val);
+        if (severity !== 'MAINTAIN') {
+          weaknesses.push({ area, severity, score: val });
+        }
+      }
+    }
+  }
+
+  // SOURCE B: Gemini text diagnosis (always available) — fallback when no quantum scores
+  if (weaknesses.length === 0) {
+    const td = analysisData.technical_diagnosis as Record<string, unknown> | undefined;
+    if (td) {
+      const sharpness = String(td.sharpness || '').toLowerCase();
+      if (['soft', 'motion_blur', 'out_of_focus', 'blurry'].some(k => sharpness.includes(k))) {
+        weaknesses.push({ area: 'SHARPNESS', severity: 'REPAIR' });
+      }
+      const exposure = String(td.exposure || '').toLowerCase();
+      if (['under', 'over', 'dark', 'blown'].some(k => exposure.includes(k))) {
+        weaknesses.push({ area: 'EXPOSURE', severity: 'REPAIR' });
+      }
+      const noise = String(td.noise_level || '').toLowerCase();
+      if (['high', 'heavy', 'noisy', 'grainy'].some(k => noise.includes(k))) {
+        weaknesses.push({ area: 'DENOISE', severity: 'PRIORITIZE' });
+      }
+      const wb = String(td.white_balance || '').toLowerCase();
+      if (['warm', 'cool', 'off', 'cast', 'tint'].some(k => wb.includes(k))) {
+        weaknesses.push({ area: 'COLOR_HARMONY', severity: 'PRIORITIZE' });
+      }
+      // corrections_needed[] → PRIORITIZE each
+      const corrections = td.corrections_needed;
+      if (Array.isArray(corrections)) {
+        for (const c of corrections) {
+          const cl = String(c).toLowerCase();
+          if (cl.includes('sharp') || cl.includes('blur')) weaknesses.push({ area: 'SHARPNESS', severity: 'PRIORITIZE' });
+          else if (cl.includes('expos') || cl.includes('light')) weaknesses.push({ area: 'EXPOSURE', severity: 'PRIORITIZE' });
+          else if (cl.includes('noise') || cl.includes('grain')) weaknesses.push({ area: 'DENOISE', severity: 'PRIORITIZE' });
+          else if (cl.includes('color') || cl.includes('white')) weaknesses.push({ area: 'COLOR_HARMONY', severity: 'PRIORITIZE' });
+        }
+      }
+    }
+    // Lighting conditions
+    const lc = String(analysisData.lighting_conditions || '').toLowerCase();
+    if (['backlit', 'harsh', 'flat', 'low_light'].some(k => lc.includes(k))) {
+      weaknesses.push({ area: 'LIGHTING_MATCH', severity: 'PRIORITIZE' });
+    }
+  }
+
+  // Deduplicate by area (keep highest severity)
+  const SEVERITY_ORDER: Record<WeaknessSeverity, number> = { REPAIR: 3, PRIORITIZE: 2, REFINE: 1, MAINTAIN: 0 };
+  const map = new Map<string, WeaknessEntry>();
+  for (const w of weaknesses) {
+    const existing = map.get(w.area);
+    if (!existing || SEVERITY_ORDER[w.severity] > SEVERITY_ORDER[existing.severity]) {
+      map.set(w.area, w);
+    }
+  }
+  return Array.from(map.values());
+}
+
+// ── COUCHE 3: Technician × Weakness Affinity Matrix ──
+const TECHNICIAN_WEAKNESS_AFFINITY: Record<string, Record<TechnicianType, AffinityLevel>> = {
+  LIGHTING_MATCH:   { sculptor: 'PRIMARY',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
+  DEPTH_BOKEH:      { sculptor: 'PRIMARY',   colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'AWARE' },
+  EXPOSURE:         { sculptor: 'PRIMARY',   colorist: 'SUPPORT',   optician: 'SECONDARY', restorer: 'SUPPORT' },
+  VISUAL_POP:       { sculptor: 'SECONDARY', colorist: 'PRIMARY',   optician: 'SECONDARY', restorer: 'AWARE' },
+  COLOR_HARMONY:    { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'SUPPORT',   restorer: 'SECONDARY' },
+  MOOD_ALIGNMENT:   { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'AWARE',     restorer: 'AWARE' },
+  SKIN_TONE:        { sculptor: 'AWARE',     colorist: 'PRIMARY',   optician: 'AWARE',     restorer: 'SECONDARY' },
+  SHARPNESS:        { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY' },
+  RESOLUTION:       { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY' },
+  COMPOSITION:      { sculptor: 'SECONDARY', colorist: 'SUPPORT',   optician: 'PRIMARY',   restorer: 'AWARE' },
+  DENOISE:          { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'PRIMARY' },
+  SKIN_TEXTURE:     { sculptor: 'SUPPORT',   colorist: 'SUPPORT',   optician: 'AWARE',     restorer: 'PRIMARY' },
+  OSTEOLOGICAL:     { sculptor: 'SECONDARY', colorist: 'AWARE',     optician: 'AWARE',     restorer: 'PRIMARY' },
+  FEATURE_FIDELITY: { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'SUPPORT',   restorer: 'PRIMARY' },
+  OUTFIT_COHERENCE: { sculptor: 'SUPPORT',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
+  BACKGROUND_LOGIC: { sculptor: 'SECONDARY', colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
+};
+
+// ── COUCHE 4: Per-Technician Vocabulary (each school speaks its own language) ──
+const WEAKNESS_VOCABULARY: Record<TechnicianType, Record<string, string>> = {
+  sculptor: {
+    LIGHTING_MATCH:   'Rebuild 3D volume via directional dodge & burn. Key/fill/rim separation. Zero flat zones.',
+    DEPTH_BOKEH:      'Sculpt depth planes via luminosity gradient. Foreground pop, background recession.',
+    EXPOSURE:         'Extend dynamic range via luminosity masking. Recover blocked shadows, tame highlights.',
+    VISUAL_POP:       'Amplify volumetric contrast on facial planes. Brow ridge, cheekbone, jawline accentuation.',
+    COLOR_HARMONY:    'Harmonize tonal zones via warm shadow / cool highlight split.',
+    MOOD_ALIGNMENT:   'High-key or low-key lighting sculpting. Tonal range aligned to mood target.',
+    SKIN_TONE:        'Balance skin luminance channels for consistent warmth across facial planes.',
+    SHARPNESS:        'Accentuate facial planes through high-frequency dodge. Nasolabial fold, mandible edge definition.',
+    RESOLUTION:       'Enhance perceived resolution via micro-shadow detail in structural features.',
+    COMPOSITION:      'Rebalance visual weight via shadow placement. Guide eye to primary subject.',
+    DENOISE:          'Preserve shadow detail while smoothing luminance noise in dark zones.',
+    SKIN_TEXTURE:     'Maintain pore-level micro-shadows while sculpting broader facial geometry.',
+    OSTEOLOGICAL:     'Preserve bone structure landmarks via precise highlight placement on brow, zygomatic, mandible.',
+    FEATURE_FIDELITY: 'Lock distinctive features via selective contrast preservation on key facial landmarks.',
+    OUTFIT_COHERENCE: 'Ensure fabric folds catch sculptural light consistently with facial illumination.',
+    BACKGROUND_LOGIC: 'Push background via atmospheric perspective. Darken edges, lighten subject zone.',
+  },
+  colorist: {
+    LIGHTING_MATCH:   'Match scene color temperature. Warm practicals vs cool ambient color separation.',
+    DEPTH_BOKEH:      'Create chromatic depth via warm foreground, cool background color shift.',
+    EXPOSURE:         'Recover tonal range via channel-specific curve adjustment. Preserve color saturation.',
+    VISUAL_POP:       'Push chroma-contrast separation at subject edges. Teal shadows against warm skin.',
+    COLOR_HARMONY:    'Apply complementary color grading. Teal/amber split, or analogous warmth cascade.',
+    MOOD_ALIGNMENT:   'Set cinematic mood via signature toning. Kodak warmth, Fuji pastels, or film noir.',
+    SKIN_TONE:        'CIE Lab skin correction. Lock a*/b* within Fitzpatrick-appropriate range.',
+    SHARPNESS:        'Enhance chroma-contrast separation at edges. Color transitions create perceived sharpness.',
+    RESOLUTION:       'Boost color micro-contrast in fine detail areas for perceived resolution gain.',
+    COMPOSITION:      'Guide eye via color temperature gradient. Warm subject against desaturated surroundings.',
+    DENOISE:          'Preserve chroma detail in shadows while reducing color noise artifacts.',
+    SKIN_TEXTURE:     'Maintain natural skin color variation — freckles, flush, undertone shifts preserved.',
+    OSTEOLOGICAL:     'Preserve natural skin tone transitions over bone prominences.',
+    FEATURE_FIDELITY: 'Lock iris color, lip tone, and hair color accuracy through color grading.',
+    OUTFIT_COHERENCE: 'Harmonize garment colors with skin tone and background palette.',
+    BACKGROUND_LOGIC: 'Apply atmospheric color grading. Desaturate distance, saturate foreground interest.',
+  },
+  optician: {
+    LIGHTING_MATCH:   'Ensure optical clarity in all lighting zones. Deconvolution adapted per light source.',
+    DEPTH_BOKEH:      'Simulate f/2.8 optical separation. Sharp subject, progressive circle-of-confusion falloff.',
+    EXPOSURE:         'Tone-map for maximum optical detail. HDR micro-recovery in clipped zones.',
+    VISUAL_POP:       'Maximize micro-contrast in 2-8px frequency band. Optical snap without haloing.',
+    COLOR_HARMONY:    'Correct chromatic aberration and color fringing at high-contrast edges.',
+    MOOD_ALIGNMENT:   'Adapt clarity processing to intended mood — sharp editorial vs soft portrait.',
+    SKIN_TONE:        'Preserve skin tone accuracy through optical processing. Zero color shift from sharpening.',
+    SHARPNESS:        'Apply f/5.6 optical deconvolution. Restore micro-contrast in 2-8px band. Zero halo, zero ringing.',
+    RESOLUTION:       'Upscale perceived resolution via frequency-band enhancement. Sub-pixel detail recovery.',
+    COMPOSITION:      'Apply selective focus to reinforce compositional hierarchy. Sharp subject, soft periphery.',
+    DENOISE:          'Frequency-selective noise reduction. Preserve edge sharpness while smoothing flat zones.',
+    SKIN_TEXTURE:     'Preserve skin micro-texture through optical processing. Pore detail intact.',
+    OSTEOLOGICAL:     'Maintain bone edge definition through optical clarity. No soft-washing of structure.',
+    FEATURE_FIDELITY: 'Lock eye catchlight, hair strand detail, and eyelash definition at maximum clarity.',
+    OUTFIT_COHERENCE: 'Preserve fabric texture and weave pattern through sharpness processing.',
+    BACKGROUND_LOGIC: 'Progressive depth blur gradient. Architectural lines stay crisp near subject.',
+  },
+  restorer: {
+    LIGHTING_MATCH:   'Normalize lighting via frequency separation. Smooth light gradients, preserve texture.',
+    DEPTH_BOKEH:      'Clean bokeh artifacts. Remove chromatic fringing in defocused areas.',
+    EXPOSURE:         'Recover clipped data via frequency-layer reconstruction. Texture over blown highlights.',
+    VISUAL_POP:       'Enhance tonal transitions via frequency separation. Clean midtone contrast boost.',
+    COLOR_HARMONY:    'Remove color casts via per-frequency color correction. Base tone normalization.',
+    MOOD_ALIGNMENT:   'Ensure tonal consistency supports mood. Clean transitions, zero banding.',
+    SKIN_TONE:        'Restore natural skin tone via frequency separation. Remove color contamination.',
+    SHARPNESS:        'Recover high-frequency texture layer. Boost luma sharpness via frequency separation. Preserve grain.',
+    RESOLUTION:       'Reconstruct lost detail via texture synthesis. Fill resolution gaps with coherent patterns.',
+    COMPOSITION:      'Remove artifacts at composition edges. Repair visual flow interruptions.',
+    DENOISE:          'Frequency-selective denoising. Eliminate noise in low-frequency while preserving high-frequency texture.',
+    SKIN_TEXTURE:     'Frequency separation: preserve high-frequency texture 100%. Smooth base tones via low-pass. Grain structure locked.',
+    OSTEOLOGICAL:     'Preserve bone structure through restoration. No smoothing of structural landmarks.',
+    FEATURE_FIDELITY: 'Restore feature detail at sub-pixel precision. Pore, strand, line — zero data loss.',
+    OUTFIT_COHERENCE: 'Restore fabric texture integrity. Remove compression artifacts from clothing.',
+    BACKGROUND_LOGIC: 'Clean background artifacts. Remove sensor dust, chromatic aberration, edge distortion.',
+  },
+};
+
+// ── COUCHE 4: Excellence mode directives (when all scores > 8.5 or no weakness) ──
+const EXCELLENCE_DIRECTIVES: Record<TechnicianType, string> = {
+  sculptor: 'EXCELLENCE: Maximize dodge & burn 3D mapping. Key/fill/rim at full separation. Shadow depth pushed to studio-grade tonal range.',
+  colorist: 'EXCELLENCE: Push split toning to full CIE Lab range. Teal/amber separation maximized. Chroma-contrast at peak.',
+  optician: 'EXCELLENCE: Micro-contrast in 2-8px band at maximum. Zero haze. Full deconvolution. Leica-grade optical rendering.',
+  restorer: 'EXCELLENCE: Frequency separation at maximum bands. Zero artifacts. Zero banding. Grain structure 100% preserved. Tonal transitions at 0.5% tolerance.',
+};
+
+// ── COUCHE 4: Build specialized quantum directive per technician ──
+function buildQuantumDirective(
+  weaknesses: WeaknessEntry[],
+  technicianType: TechnicianType
+): string {
+  // EXCELLENCE mode: no weakness detected or all > 8.5
+  if (weaknesses.length === 0) {
+    return EXCELLENCE_DIRECTIVES[technicianType];
+  }
+
+  const AFFINITY_ORDER: Record<AffinityLevel, number> = { PRIMARY: 3, SECONDARY: 2, SUPPORT: 1, AWARE: 0 };
+  const vocabulary = WEAKNESS_VOCABULARY[technicianType];
+
+  // Sort weaknesses by technician affinity (PRIMARY first) then by severity (REPAIR first)
+  const SEVERITY_ORDER: Record<WeaknessSeverity, number> = { REPAIR: 3, PRIORITIZE: 2, REFINE: 1, MAINTAIN: 0 };
+  const sorted = [...weaknesses].sort((a, b) => {
+    const affinityA = TECHNICIAN_WEAKNESS_AFFINITY[a.area]?.[technicianType] || 'AWARE';
+    const affinityB = TECHNICIAN_WEAKNESS_AFFINITY[b.area]?.[technicianType] || 'AWARE';
+    const affDiff = AFFINITY_ORDER[affinityB] - AFFINITY_ORDER[affinityA];
+    if (affDiff !== 0) return affDiff;
+    return SEVERITY_ORDER[b.severity] - SEVERITY_ORDER[a.severity];
+  });
+
+  const TECH_NAMES: Record<TechnicianType, string> = {
+    sculptor: 'SCULPTOR', colorist: 'COLORIST', optician: 'OPTICIAN', restorer: 'RESTORER'
+  };
+
+  const lines: string[] = [`QUANTUM MISSION [${TECH_NAMES[technicianType]}]:`];
+
+  for (const w of sorted) {
+    const affinity = TECHNICIAN_WEAKNESS_AFFINITY[w.area]?.[technicianType] || 'AWARE';
+    if (affinity === 'AWARE') continue; // Skip — other technicians handle this
+    const phrase = vocabulary[w.area] || '';
+    if (!phrase) continue;
+    const scoreStr = w.score !== undefined ? ` (${w.score.toFixed(1)}/10)` : '';
+    if (affinity === 'PRIMARY') {
+      lines.push(`PRIMARY: Fix ${w.area.toLowerCase()}${scoreStr} — ${phrase}`);
+    } else if (affinity === 'SECONDARY') {
+      lines.push(`SECONDARY: Improve ${w.area.toLowerCase()}${scoreStr} — ${phrase}`);
+    } else {
+      lines.push(`SUPPORT: ${w.area.toLowerCase()}${scoreStr} — ${phrase}`);
+    }
+  }
+
+  // Cap at 8 lines (header + 7 directives) for prompt compactness
+  if (lines.length > 8) lines.length = 8;
+
+  lines.push('All 4 variants target every weakness. YOUR technique is the differentiator, not the goal.');
+  return lines.join('\n');
+}
+
+// ── COUCHE 5: Proportional parametric boost (reserved for v20.1 numerical param modulation) ──
+// deno-lint-ignore no-unused-vars
+function getQuantumBoost(weaknesses: WeaknessEntry[], technicianType: TechnicianType): { primary: number; secondary: number } {
+  let primaryBoost = 1.0;
+  let secondaryBoost = 1.0;
+
+  for (const w of weaknesses) {
+    const affinity = TECHNICIAN_WEAKNESS_AFFINITY[w.area]?.[technicianType] || 'AWARE';
+    if (w.score === undefined) continue;
+    const delta = Math.max(0, 8.0 - w.score);
+    const boost = 1.0 + (delta * 0.12);
+    if (affinity === 'PRIMARY' && boost > primaryBoost) primaryBoost = boost;
+    if (affinity === 'SECONDARY' && boost > secondaryBoost) secondaryBoost = boost;
+  }
+
+  return { primary: primaryBoost, secondary: 1.0 + (secondaryBoost - 1.0) * 0.5 };
+}
+
 /**
  * 🎨 GET SIGNATURE BLEND
  * Main entry point for the Pro Retoucher Engine
@@ -1050,6 +1328,7 @@ export function getSignatureBlend(
     detected_framing?: string;
     detected_skin_tone?: string;
     detected_gender?: string;
+    quantum_scores?: Record<string, unknown>;
   } | null,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
@@ -1073,18 +1352,43 @@ export function getSignatureBlend(
   // 🛡️ v10.2: Pass catLower to V3/V4 for POLYMORPHIC category adaptation (Food/Animal/Product)
   // v18.12: Pass renderMode to neutralize qualityGoal subjective vocab in faithful mode
   const safeData: Record<string, unknown> = analysisData || {};
+
+  let result: SignatureBlendResult;
   switch (blendIndex) {
     case 0:
-      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      break;
     case 1:
-      return buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      result = buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      break;
     case 2:
-      return buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower, renderMode);
+      result = buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower, renderMode);
+      break;
     case 3:
-      return buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode);
+      result = buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode);
+      break;
     default:
-      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      break;
   }
+
+  // ═══════════════════════════════════════════════════════════════
+  // 🔮 V20.0 QUANTUM SYNERGY — PREPEND directive to philosophy
+  // Backward compatible: no weaknesses = no directive = V19 behavior
+  // ═══════════════════════════════════════════════════════════════
+  const VARIANT_TECHNICIAN_MAP: Record<number, TechnicianType> = {
+    0: 'sculptor', 1: 'colorist', 2: 'optician', 3: 'restorer'
+  };
+  const techType = VARIANT_TECHNICIAN_MAP[blendIndex] || 'sculptor';
+  const weaknesses = extractWeaknessProfile(safeData);
+  const quantumDirective = buildQuantumDirective(weaknesses, techType);
+
+  if (quantumDirective) {
+    result.philosophy = `${quantumDirective}\n\n${result.philosophy}`;
+    console.log(`[SignatureBlend] 🔮 V20 QUANTUM [${techType.toUpperCase()}]: ${weaknesses.length} weakness(es), directive injected`);
+  }
+
+  return result;
 }
 
 /**

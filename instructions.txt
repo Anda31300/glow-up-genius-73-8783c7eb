@@ -1,25 +1,86 @@
-🚀 MISSION : V19.1 — THE HYBRID BRAIN (ONE-SHOT 100/100)
-Claude, ton audit technique et ton plan de propagation des signatures sont validés. Ta mission est de synchroniser le cerveau d'analyse avec la nouvelle interface de sliders en injectant la pondération multi-dérivés.
-🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Audit d'intégrité strict.
-ZERO DÉCONSTRUCTION : Ne touche pas aux appels derivatives[0] dans le scoring ou les overrides. On ne change que le PROMPT.
-BACKWARD COMPATIBILITY : Si l'utilisateur n'a qu'un seul dérivé, le prompt doit rester strictement identique à l'existant.
-📋 AXES D'EXÉCUTION (LE PLAN AJUSTÉ)
-1. [BACKEND] PROPAGATION DES POIDS (analyze-image/index.ts)
-Action : Destructure derivativeWeights du body de la requête.
-Chaînage : Modifie les appels à buildGoldenMasterPrompt et callGeminiVisionForAnalysis pour leur transmettre cet objet.
-2. [BRAIN] INJECTION COMPACTE (goldenMasterPrompt.ts)
-Interface : Étends l'interface GoldenMasterPromptParams pour inclure les derivativeWeights.
-Logic : Si derivatives.length >= 2, génère la notation compacte : "Context: LinkedIn (70%), Dating (30%)".
-Directive : Ordonne à Gemini de créer des "Hybrid Recipes" basées sur ce mix.
-3. [FALLBACK] SÉCURISATION (aiClient.ts)
-Interface : Modifie la signature de callGeminiVisionForAnalysis.
-Sync : Applique exactement la même logique de notation compacte dans les prompts de secours (Fallback) pour une cohérence totale.
-4. [INTEGRITY] BASH VALIDATION
-Action 1 : tsc --noEmit pour valider l'intégrité des signatures de fonctions.
-Action 2 : Déploie et vérifie dans les logs Supabase que pour un mix, le prompt envoyé contient bien les pourcentages.
-💎 POURQUOI CE PLAN EST LE "ONE-SHOT" ?
-Il est robuste : On ne change pas le moteur de scoring, donc aucun risque de faire varier les notes.
-Il est intelligent : On donne à Gemini la capacité de créer des styles hybrides (ex: "Sourire LinkedIn sérieux mais chaleureux pour Dating").
-Il est propre : On utilise le dictionnaire existant, on vient juste y ajouter des précisions chiffrées.
-"Claude, la route est libre. Branche les sliders sur le Golden Master. Exécute le Plan Ajusté
+🚀 MISSION : V20.0 — QUANTUM SYNERGY PIPELINE
+Implémente les 5 couches du plan.txt dans l'ordre exact. Zéro improvisation.
+
+🛑 RÈGLES DE FER (NON-NÉGOCIABLES)
+1. ZERO DÉCONSTRUCTION : Tu AJOUTES du code, tu ne supprimes/modifies RIEN d'existant
+2. QUARANTAINE v18.11 : NE PAS TOUCHER faithfulEngine.ts — les directives passent via philosophy (déjà injecté à l'étage 3 ZONE_SYSTEM)
+3. BACKWARD COMPATIBLE : Si quantum_scores absent ET Gemini ne détecte rien → comportement 100% identique à V19
+4. ÉTANCHÉITÉ : Le bloc Quantum Mission est PREPENDÉ à philosophy, jamais ajouté après buildFaithfulPrompt()
+5. PROMPT COMPACT : Directives quantum = 3-8 lignes MAX par technicien. Pas de bloat.
+
+📁 FICHIERS AUTORISÉS (et RIEN d'autre)
+  ✅ signatureBlend.ts — 95% des changements (ajouts purs)
+  ✅ useEnhancementGeneration.ts — 1 ligne (enrichir analysisData avec quantum_scores)
+  ✅ enhance-image/index.ts — 1-2 lignes (préserver quantum_scores si Gemini ré-analyse remplace analysisData ligne ~818)
+  ❌ faithfulEngine.ts — INTERDIT
+  ❌ UI/Frontend components — INTERDIT
+  ❌ Scoring pipeline — INTERDIT
+  ❌ enhance-image variant loop — INTERDIT (pas de changement structurel)
+
+📋 ORDRE D'EXÉCUTION (CHRONOLOGIE STRICTE)
+
+ÉTAPE 1 — LE PONT QUANTUM (Couche 1)
+  □ useEnhancementGeneration.ts ligne ~286 : enrichir analysisData avec ctx.initialQuantumScores
+  □ enhance-image/index.ts ligne ~818 : si Gemini ré-analyse, préserver quantum_scores originaux
+  □ signatureBlend.ts ligne ~1047 : ajouter quantum_scores? au type analysisData de getSignatureBlend()
+  □ tsc --noEmit → zero erreurs
+
+ÉTAPE 2 — L'EXTRACTEUR DE FAIBLESSES (Couche 2)
+  □ signatureBlend.ts : types WeaknessEntry, WeaknessProfile
+  □ signatureBlend.ts : fonction extractWeaknessProfile(analysisData)
+    - SOURCE A : quantum_scores (16 sous-scores numériques) si disponibles
+    - SOURCE B : technical_diagnosis (sharpness, exposure, noise, WB, corrections_needed[]) toujours
+    - Seuil ADAPTATIF :
+      ≤ 6.0 → REPAIR (correction urgente)
+      6.1-7.5 → PRIORITIZE (amélioration ciblée)
+      7.6-8.5 → REFINE (polish subtil)
+      > 8.5 → MAINTAIN (pas de directive)
+    - Fallback si pas de quantum : Gemini text → REPAIR/PRIORITIZE
+    - Si rien détecté → retourne mode 'excellence'
+  □ tsc --noEmit → zero erreurs
+
+ÉTAPE 3 — LA MATRICE D'AFFINITÉ (Couche 3)
+  □ signatureBlend.ts : constante TECHNICIAN_WEAKNESS_AFFINITY
+    - 16 critères × 4 techniciens
+    - Chaque critère a un PRIMARY (★★★), SECONDARY (★★), SUPPORT (★), AWARE (·)
+    - Chaque technicien a ~4 PRIMARY (ses forces naturelles)
+  □ tsc --noEmit → zero erreurs
+
+ÉTAPE 4 — LE MANDAT SPÉCIALISÉ (Couche 4)
+  □ signatureBlend.ts : constante WEAKNESS_VOCABULARY
+    - 4 techniciens × 16 faiblesses = 64 phrases techniques
+    - Chaque phrase utilise le VOCABULAIRE PROPRE du technicien
+    - Ex: Sculpteur corrige sharpness via "facial plane accentuation"
+    - Ex: Opticien corrige sharpness via "f/5.6 optical deconvolution"
+  □ signatureBlend.ts : fonction buildQuantumDirective(weaknesses, technicianType)
+    - Trie les faiblesses par affinité du technicien (PRIMARY d'abord)
+    - Génère 3-8 lignes de directive structurée
+    - Format: "QUANTUM MISSION [TECH]: PRIMARY: Fix X via Y. SECONDARY: Improve Z via W."
+    - Mode EXCELLENCE si aucune faiblesse : pousse la signature au maximum
+  □ tsc --noEmit → zero erreurs
+
+ÉTAPE 5 — INJECTION DANS LES 4 BUILDERS (Couche 4+5)
+  □ Modifier buildPuristBlend() : appeler buildQuantumDirective(), PREPEND à philosophy
+  □ Modifier buildSculptorBlend() : idem
+  □ Modifier buildEditorialBlend() : idem
+  □ Modifier buildCorrectorBlend() : idem
+  □ Boost paramétrique proportionnel : param × (1 + delta × 0.12)
+    - PRIMARY → boost complet
+    - SECONDARY → boost × 0.5
+    - SUPPORT/AWARE → pas de boost
+  □ tsc --noEmit → zero erreurs FINAL
+
+🧪 PROTOCOLE DE VALIDATION (5 TESTS)
+  1. tsc --noEmit → zero erreurs
+  2. COUVERTURE : grep "buildQuantumDirective" dans les 4 builders → 4 résultats
+  3. DIFFÉRENCIATION : log d'une photo avec sharpness faible → 4 philosophies DIFFÉRENTES mentionnant toutes "sharpness" mais avec vocabulaires distincts
+  4. BACKWARD : sans quantum_scores ni problème Gemini → philosophies identiques à V19
+  5. EXCELLENCE : tous scores > 8.5 → chaque technicien a sa directive EXCELLENCE
+
+IMPORTANT — CHAQUE VARIANTE ADRESSE TOUTES LES FAIBLESSES
+La différence n'est pas "V1 = netteté, V2 = couleur". C'est :
+  V1 = TOUTES les faiblesses, mais en PRIORISANT la lumière (sa force)
+  V2 = TOUTES les faiblesses, mais en PRIORISANT la couleur (sa force)
+  V3 = TOUTES les faiblesses, mais en PRIORISANT la clarté optique (sa force)
+  V4 = TOUTES les faiblesses, mais en PRIORISANT la texture (sa force)
+Résultat : 4 images TOUTES améliorées, mais avec 4 "looks" pro distincts.

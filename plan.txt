@@ -1,46 +1,10 @@
-Claude, ton audit forensique a mis le doigt sur la déconnexion analyze↔enhance. Nous validons le PLAN A (Injection Compacte). Ta mission est de synchroniser le cerveau d'analyse avec les muscles de génération pour une fusion parfaite.
-🛑 RÈGLE D'OR : @PROMPT_UNIVERSAL_INSTRUCTIONS
-Ne déconstruis rien. Branche les données orphelines. Utilise la notation compacte pour préserver le budget de tokens.
-📋 ACTIONS CHIRURGICALES (PHASE 2)
-1. [BACKEND] PARSING DES POIDS (analyze-image/index.ts)
-Modifie le point d'entrée pour capturer l'intégralité de l'objet derivativeWeights envoyé par le frontend.
-Ne te contente plus du premier élément de l'array derivatives.
-2. [BRAIN] INJECTION DANS LE GOLDEN MASTER (goldenMasterPrompt.ts)
-Dans la construction du prompt envoyé à Gemini, remplace le label simple par la notation compacte : "Context: 
-d
-e
-r
-i
-v
-a
-t
-i
-v
-e
-1
-(
-derivative1(
-{weight1}%), 
-d
-e
-r
-i
-v
-a
-t
-i
-v
-e
-2
-(
-derivative2(
-{weight2}%)..."
-Ordonne explicitement à Gemini de générer des "Hybrid Recipes" qui respectent cette pondération dans leur coherentPrompt.
-3. [FALLBACK] SÉCURISATION AI-CLIENT (aiClient.ts)
-Applique la même notation compacte dans les prompts de secours (Fallback) pour que le niveau de qualité soit maintenu même si le chemin principal tousse.
-4. [TEST] BASH VALIDATION
-Exécute un test deno test simulant un mix 50/50.
-Vérifie dans les logs que le prompt envoyé à Gemini contient bien les deux intentions pondérées.
-💎 Pourquoi c'est là que tu gagnes les 1000$ ?
-Parce qu'avec ce fix, tu vas avoir des noms de recettes géniaux. Au lieu de "Portrait Professionnel", tu vas voir apparaître des choses comme "Vacances Pro : Équilibre Détente & Autorité". C'est ce genre de détail qui prouve à l'utilisateur que l'IA a vraiment compris son slider.
-"Claude, branche le cerveau d'analyse sur les sliders. On veut de la fusion intelligente. Exécute le Plan A
+Le "Poids des Mots" (Layer 4) :
+Assure-toi que Claude n'utilise pas d'adjectifs dans les directives Quantum. On veut de la densité technique.
+Exemple à surveiller : Si Claude écrit "Apply a beautiful deconvolution", c'est une erreur. Il doit écrire "Apply f/5.6 optical deconvolution". Le vocabulaire doit rester 100% physique.
+Le Cas V4 (Le Restaurateur) :
+V4 est ton "Ancre de Vérité". Son boost de force (Layer 5) ne doit pas se transformer en "lissage peau de bébé".
+Vérification : Son boost de force doit s'appliquer prioritairement au débruitage (denoise) et à la séparation de fréquences, tout en gardant son verrou de "Grain Preservation" à 100%.
+L'Intégrité du Re-Analyse (Layer 1) :
+L'instruction de la ligne ~818 dans enhance-image/index.ts est vitale. Si Gemini décide de refaire une analyse rapide parce qu'il a un doute, il ne doit JAMAIS écraser les 16 scores précis que tu as envoyés depuis le frontend. L'audit initial est la "Bible" de la session.
+
+Claude, la vision est scellée. On passe de V19 à V20.0. Tu es l'architecte de cette synergie. Sois impitoyable sur la densité technique du vocabulaire : chaque mot doit parler de physique optique. Exécute l'Étape 1 et l'Étape 2

@@ -51,6 +51,23 @@ Inférence Biologique : Si extension, les membres sont-ils déduits logiquement 
 
 Livrable : Un rapport d'audit confirmant ta vue à 360° sur chaque ligne impactée.
 
+🛑 PHASE 1.5 : RAPPORT D'AUDIT FORMEL (OBLIGATOIRE AVANT TOUTE PROPOSITION)
+
+**RÈGLE ABSOLUE** : AUCUN plan 30 TO 3, AUCUNE proposition de code, AUCUNE question à l'utilisateur ne peut être émise AVANT d'avoir produit et livré un rapport d'audit formel complet dans `docs/audits/`.
+
+Le rapport DOIT respecter le format défini dans la section "PROTOCOLE DE RAPPORT D'AUDIT" ci-dessous :
+- En-tête + méthodologie
+- Table des matières avec ancres
+- Axes d'analyse avec score /10, tableaux, file:line, verdicts, cross-checks
+- Synthèse Globale — Scorecard
+- Plan 30 TO 3 (intégré AU rapport, pas séparé)
+- Matrice Pareto P0/P1/P2
+- Pied de page
+
+**Anti-pattern à bannir** : Résumer l'audit en 20 lignes dans le chat puis poser des questions → INTERDIT. Le rapport complet est le SEUL livrable acceptable de Phase 1.
+
+**Références de format** : `RapportUIUX.md`, `AUDIT_FINAL_100_PERCENT.md`, `RAPPORT_QUANTUM_SCORING_AUDIT.md`, `AUDIT_MASTER_2026-03-15.md`
+
 PHASE 2 : SIMULATION & TRIPLE PLAN
 
 Simule mentalement 30 plans d'exécution. Ne présente que les 3 meilleurs :
