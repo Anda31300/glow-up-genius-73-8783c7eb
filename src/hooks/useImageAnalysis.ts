@@ -77,6 +77,7 @@ interface AnalyzeImageParams {
   subCat: string;
   derivs: string[];
   mode: 'auto' | 'subtle' | 'balanced' | 'intense';
+  derivativeWeights?: Record<string, number>;
 }
 
 interface RemovalPoint {
@@ -129,7 +130,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [loadingStrategies, setLoadingStrategies] = useState(false);
 
-  const analyzeImage = async ({ cat, subCat, derivs, mode }: AnalyzeImageParams) => {
+  const analyzeImage = async ({ cat, subCat, derivs, mode, derivativeWeights }: AnalyzeImageParams) => {
     const { user, imageData, renderMode, targetAspectRatio, removalPoints, language,
             backendUp, credits, creditsLoading, isAdmin, compressImage, navigate, t,
             setStep, setOriginalImageUrl, setEnhancementMode, setImageData } = deps;
@@ -230,6 +231,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             iterationCount: 0,
             targetAspectRatio: targetAspectRatio,
             removalPoints: removalPoints,
+            derivativeWeights: derivativeWeights,
           },
         });
 

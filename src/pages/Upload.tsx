@@ -115,7 +115,7 @@ const Upload = () => {
     setDrawerOpen(false);
     console.log('[Upload] Category confirmed, starting analysis:', enhancementMode);
     setStep('analyzing');
-    await analyzeImage({ cat, subCat, derivs, mode: enhancementMode });
+    await analyzeImage({ cat, subCat, derivs, mode: enhancementMode, derivativeWeights: weights });
   };
 
   // Met à jour le mode sélectionné (sans changer le step)
