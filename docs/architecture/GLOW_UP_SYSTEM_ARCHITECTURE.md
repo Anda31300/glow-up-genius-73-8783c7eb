@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v18.13)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v18.13+v16.4)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-03-15 (v18.11 — Faithful Quarantine)
+**Derniere mise a jour** : 2026-04-14 (v16.4 — Blindage Credits + SEO + Premium Inversion)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -890,3 +890,98 @@ De plus, les titres des variantes affichaient le nom Gemini creatif ("golden hou
 - **Supprime du moteur** : `recipeDescription` Gemini (creative, contextuelle, non-deterministe)
 - **Titres affich es** : "Le Sculpteur — Volume & Relief", "Le Coloriste — Cinema", etc.
 - **Mode Creatif** : inchange — `recipeDescription` toujours utilisee comme `recipeContext`
+
+---
+
+## Changelog v16.1+v16.2 — SSOT Strength + Quantum Convergence (2026-04-13)
+
+### Problemes resolus
+1. **Double source de verite pour le strength** : `universalMatrix.ts` et `enhance-image/index.ts` calculaient des strengths differents — le backend overridait parfois la matrice. Unified en une seule source (SSOT).
+2. **Quantum scoring invisible a l'analyse initiale** : Le panneau 16 criteres ne s'affichait pas lors de la premiere analyse (avant generation). Seuls les scores legacy (4 axes) etaient visibles.
+3. **Refinement deltas incorrects** : Les deltas de raffinement comparaient le score de la variante raffinee a l'image ORIGINALE au lieu du parent direct. Un raffinement +0.5 sur une variante a 8.2 affichait +1.7 (vs original 7.0) au lieu de +0.5.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| QUALITY | `_shared/universalMatrix.ts` | SSOT Strength — toute la logique de calcul centralisee, plus de duplication |
+| QUALITY | `enhance-image/index.ts` | Consomme `universalMatrix.getStrength()` directement, sans recalcul local |
+| UX | `src/components/enhancement/DetailsTab.tsx` | Quantum panel affiche des l'analyse initiale (pas seulement apres generation) |
+| UX | `src/components/EnhancementFlow.tsx` | Refinement deltas: compare au score du PARENT variant, pas a l'original |
+
+### Impact
+- Score de force (strength) identique entre matrice et backend — zero divergence
+- Panneau 16 criteres visible des la premiere analyse — utilisateur comprend le scoring immediatement
+- Deltas de raffinement precis — l'utilisateur voit la vraie progression par iteration
+
+---
+
+## Changelog v16.3 — Premium Inversion (2026-04-14)
+
+### Probleme resolu
+Le flux utilisateur etait : Upload → Categorie → Mode → Analyse. L'utilisateur choisissait sa categorie/focus AVANT de savoir quel mode (Faithful/Creative) il utiliserait. Consequence : les focus invalides en mode Faithful (ex: "Maquillage" pour un paysage) etaient decouverts APRES selection, via un popup de correction — anti-pattern UX (laisser l'erreur se produire puis corriger).
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| UX | `src/pages/Upload.tsx` | Inversion : Upload → Mode (step 2) → Categorie (step 3) → Analyse |
+| UX | `src/components/DualModeSelector.tsx` | Micro-descriptions sous chaque bouton d'intensite + barre de charge visuelle (20%/50%/85%) |
+| UX | `src/components/CategorySelector.tsx` | Badges focus grises + tooltip pour les zones invalides en Faithful. Warning inline orange |
+| CLEANUP | `src/components/FaithfulModePopup.tsx` | **SUPPRIME** — remplace par prevention inline (badges grises) |
+| NEW | `src/lib/faithfulFocusRules.ts` | Logique de validation focus extraite : `FAITHFUL_ALLOWED_FOCUS`, `isFocusValidForFaithful()` |
+| UX | `src/components/ProgressStepper.tsx` | Steps renommes : Style (2), Zone (3), Analyse (4), Amelioration (5) |
+| i18n | `src/lib/translations/*.ts` (6 fichiers) | +30 cles : descriptions intensite, labels zone, tooltips, warnings |
+
+### Architecture post-fix
+- **Flux** : upload → mode → category → analyzing → result (mode AVANT categorie)
+- **Prevention > Correction** : les focus invalides sont GRISEES, pas selectionnables — plus de popup d'erreur
+- **Micro-descriptions** : chaque intensite explique son effet ("Retouche invisible, peau perfectionnee" vs "Transformation creative moderee")
+- **Charge bar** : indicateur visuel 20/50/85% pour ancrer la perception de l'intensite
+
+---
+
+## Changelog v16.3.1 — Back Buttons (2026-04-14)
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| UX | `src/pages/History.tsx` | Back button ArrowLeft ajoute dans le header |
+| UX | `src/pages/Profile.tsx` | Back button ArrowLeft ajoute dans le header |
+| UX | `src/pages/Upload.tsx` | Result step back → category (au lieu de mode qui sautait une etape) |
+
+---
+
+## Changelog v16.4 — Blindage Credits + SEO + DB (2026-04-14)
+
+### Problemes resolus
+1. **Race condition Gift Cards** : La redemption etait multi-step (SELECT → check → UPDATE gift → UPDATE profile). 2 requetes simultanees pouvaient doubler les credits.
+2. **Refund endpoint non-atomique** : `refund-credits/index.ts` faisait SELECT + calcul JS + UPDATE — vulnerable aux lost updates.
+3. **Gift Card RLS trop permissive** : `USING (auth.uid() IS NOT NULL)` permettait a tout user authentifie de cibler n'importe quelle gift card.
+4. **SEO absences** : Pas de favicon link, pas de canonical URL, pas de og:image dimensions, /admin indexable par Google.
+5. **Dead code** : Block inatteignable dans `buildContextPreamble()` apres la quarantaine v18.11.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| SECURITY | `supabase/migrations/20260414_v16_4_blindage_credits.sql` | `redeem_gift_card_v2()` — RPC atomique avec `SELECT FOR UPDATE` sur gift card ET profil |
+| SECURITY | `src/components/RedeemCodeCard.tsx` | Frontend bascule sur `supabase.rpc('redeem_gift_card_v2')` — 1 appel au lieu de 5 |
+| SECURITY | `supabase/functions/refund-credits/index.ts` | Bascule sur `refund_credits_atomic` RPC + suppression default amount=10 |
+| SECURITY | Migration SQL | RLS gift_cards: `USING (used_by IS NULL OR used_by = auth.uid())` |
+| PERF | Migration SQL | `CREATE INDEX idx_history_user_id` + `idx_history_created_at` |
+| PERF | Migration SQL | FK `ON DELETE SET NULL` sur promo_codes/gift_cards |
+| SEO | `index.html` | `<link rel="icon">`, `<link rel="canonical">`, `og:image:width/height` (1200x630) |
+| SEO | `public/robots.txt` | `Disallow: /admin` |
+| CLEANUP | `_shared/contextualDerivatives.ts` | Suppression block faithful orphelin (lignes 3436-3440) — quarantaine v18.11 preservee |
+
+### Architecture post-fix
+- **Credits** : Toute operation de credit passe par une fonction SQL avec `SELECT FOR UPDATE` — zero race condition possible
+- **Audit trail** : `redeem_gift_card_v2` log dans `credit_transactions` avec metadata gift_card_id
+- **RLS** : Gift cards accessibles uniquement si non-utilisees OU si deja attribuees a l'utilisateur courant
+- **SEO** : favicon + canonical + og:image dimensions + admin bloque — pret pour l'indexation
+- **DB** : Index sur `history(user_id)` et `history(created_at DESC)` — requetes historique instantanees meme avec 500+ photos
+
+### Rapport d'audit associe
+`docs/audits/AUDIT_FINAL_100_PERCENT.md` — Audit complet des 3 derniers axes (Derives, Credits/DB, SEO) + cross-checks inter-modules (naming, technicians, weights). 23 actions priorisees P0/P1/P2.
