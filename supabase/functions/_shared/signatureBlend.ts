@@ -1053,22 +1053,40 @@ function extractWeaknessProfile(analysisData: Record<string, unknown> | null): W
   if (!analysisData) return [];
   const weaknesses: WeaknessEntry[] = [];
 
-  // SOURCE A: Quantum scores (numeric, 16 sub-criteria) — when available
+  // SOURCE A: Quantum scores (EvaluationScores nested structure) — when available
   const qs = analysisData.quantum_scores as Record<string, unknown> | undefined;
   if (qs) {
-    const QUANTUM_AREA_MAP: Record<string, string> = {
-      facial_structure: 'OSTEOLOGICAL', bone_symmetry: 'OSTEOLOGICAL',
-      skin_quality: 'SKIN_TEXTURE', skin_tone_accuracy: 'SKIN_TONE',
-      lighting_quality: 'LIGHTING_MATCH', shadow_highlight_balance: 'EXPOSURE',
-      color_harmony: 'COLOR_HARMONY', color_accuracy: 'SKIN_TONE',
-      sharpness: 'SHARPNESS', noise_level: 'DENOISE',
-      resolution_quality: 'RESOLUTION', depth_of_field: 'DEPTH_BOKEH',
-      composition_balance: 'COMPOSITION', visual_impact: 'VISUAL_POP',
-      mood_consistency: 'MOOD_ALIGNMENT', outfit_coherence: 'OUTFIT_COHERENCE',
-      background_quality: 'BACKGROUND_LOGIC', feature_preservation: 'FEATURE_FIDELITY',
-    };
-    for (const [key, area] of Object.entries(QUANTUM_AREA_MAP)) {
-      const val = Number(qs[key]);
+    // Map: EvaluationScores nested path → weakness area
+    // Structure: { identity: { sub_scores: { osteological, skin_texture, skin_tone, feature_fidelity } },
+    //              theme: { sub_scores: { lighting_match, background_logic, outfit_coherence, mood_alignment } },
+    //              aesthetics: { sub_scores: { color_harmony, depth_bokeh, composition, visual_pop } },
+    //              technical: { sub_scores: { sharpness, denoise_quality, exposure, resolution } } }
+    const QUANTUM_NESTED_MAP: Array<{ category: string; sub: string; area: string }> = [
+      // Identity (4)
+      { category: 'identity', sub: 'osteological', area: 'OSTEOLOGICAL' },
+      { category: 'identity', sub: 'skin_texture', area: 'SKIN_TEXTURE' },
+      { category: 'identity', sub: 'skin_tone', area: 'SKIN_TONE' },
+      { category: 'identity', sub: 'feature_fidelity', area: 'FEATURE_FIDELITY' },
+      // Theme (4)
+      { category: 'theme', sub: 'lighting_match', area: 'LIGHTING_MATCH' },
+      { category: 'theme', sub: 'background_logic', area: 'BACKGROUND_LOGIC' },
+      { category: 'theme', sub: 'outfit_coherence', area: 'OUTFIT_COHERENCE' },
+      { category: 'theme', sub: 'mood_alignment', area: 'MOOD_ALIGNMENT' },
+      // Aesthetics (4)
+      { category: 'aesthetics', sub: 'color_harmony', area: 'COLOR_HARMONY' },
+      { category: 'aesthetics', sub: 'depth_bokeh', area: 'DEPTH_BOKEH' },
+      { category: 'aesthetics', sub: 'composition', area: 'COMPOSITION' },
+      { category: 'aesthetics', sub: 'visual_pop', area: 'VISUAL_POP' },
+      // Technical (4)
+      { category: 'technical', sub: 'sharpness', area: 'SHARPNESS' },
+      { category: 'technical', sub: 'denoise_quality', area: 'DENOISE' },
+      { category: 'technical', sub: 'exposure', area: 'EXPOSURE' },
+      { category: 'technical', sub: 'resolution', area: 'RESOLUTION' },
+    ];
+    for (const { category, sub, area } of QUANTUM_NESTED_MAP) {
+      const cat = qs[category] as Record<string, unknown> | undefined;
+      const subScores = cat?.sub_scores as Record<string, unknown> | undefined;
+      const val = Number(subScores?.[sub]);
       if (!isNaN(val) && val > 0) {
         const severity = getWeaknessSeverity(val);
         if (severity !== 'MAINTAIN') {
