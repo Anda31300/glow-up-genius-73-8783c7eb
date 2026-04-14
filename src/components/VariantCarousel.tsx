@@ -278,16 +278,31 @@ export const VariantCarousel = memo(({
 
                   {/* Badge score — P2 structure-aware */}
                   <div
-                    className="absolute bottom-2 left-2 bg-primary/90 glass-effect px-3 py-1.5 border border-primary-foreground/20 z-10"
-                    style={{
-                      borderRadius: 'var(--struct-radius, 10px)',
-                      letterSpacing: 'var(--layout-label-tracking, 0)',
-                      fontWeight: 'var(--layout-label-weight, 700)',
-                    }}
+                    className="absolute bottom-2 left-2 flex items-center gap-1.5 z-10"
                   >
-                    <span className="text-white text-sm">
-                      {scoreDisplay.toFixed(1)}/10
-                    </span>
+                    <div
+                      className="bg-primary/90 glass-effect px-3 py-1.5 border border-primary-foreground/20"
+                      style={{
+                        borderRadius: 'var(--struct-radius, 10px)',
+                        letterSpacing: 'var(--layout-label-tracking, 0)',
+                        fontWeight: 'var(--layout-label-weight, 700)',
+                      }}
+                    >
+                      <span className="text-white text-sm">
+                        {scoreDisplay.toFixed(1)}/10
+                      </span>
+                    </div>
+                    {/* v18: Mini-delta badge — visible improvement at a glance */}
+                    {improvement > 0 && (
+                      <div className="bg-emerald-500/90 glass-effect px-2 py-1 border border-emerald-300/30" style={{ borderRadius: 'var(--struct-radius, 8px)' }}>
+                        <span className="text-white text-xs font-bold">+{improvement.toFixed(1)}</span>
+                      </div>
+                    )}
+                    {improvement < -0.3 && (
+                      <div className="bg-red-500/90 glass-effect px-2 py-1 border border-red-300/30" style={{ borderRadius: 'var(--struct-radius, 8px)' }}>
+                        <span className="text-white text-xs font-bold">{improvement.toFixed(1)}</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Badge "Score estimé" si fallback */}

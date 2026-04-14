@@ -672,7 +672,11 @@ serve(async (req) => {
           const earlyFramingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
           const framingType = earlyFramingConstraint?.type || 'full-body';
           console.log(`[Framing Fix v10.15] subCategory: "${subCategory}" → translated framingType: "${framingType}"`);
-          const derivative = derivatives && derivatives.length > 0 ? derivatives[0] : '';
+          // v18: Multi-Derivative Blending — merge all selected derivatives into a combined context
+          // instead of silently ignoring derivatives[1..n]. Downstream functions receive the full intent.
+          const derivative = derivatives && derivatives.length > 0
+            ? (derivatives.length === 1 ? derivatives[0] : derivatives.slice(0, 3).join(' + '))
+            : '';
 
           // ========================================
           // B. ANALYSE GEMINI (si pas de precomputed)

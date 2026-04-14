@@ -953,6 +953,53 @@ Le flux utilisateur etait : Upload → Categorie → Mode → Analyse. L'utilisa
 
 ---
 
+## Changelog v18.0 — The Architect's Seal: Ultimate Convergence Sprint (2026-04-14)
+
+### Philosophy
+V18 = "The Architect's Seal" — Resolve ALL 12 remaining audit items from VERIFICATION_ULTIME.md in a single sprint. 4-phase cascade: Intelligence → UX → Infrastructure → Certification.
+
+### Phase 1 — Intelligence & DNA (P1 Backend)
+
+| # | Type | Files | Description |
+|---|------|-------|-------------|
+| 13 | SCORING | `enhancementScoring.ts`, `types/gemini.ts`, `useEnhancementGeneration.ts`, `EnhancementFlow.tsx` | Creative Refinement Fix — skip skin_tone/skin_texture as refinement targets in Creative mode (unless catastrophic < 4.0). renderMode param added to calculateRefinementGoal. |
+| 14 | WEIGHTS | `contextualWeights.ts` | Derivative-specific weights — Architecture category (6 entries), E-commerce products (technical 0.35), Editorial fashion (aesthetic 0.45). |
+| 23 | SCORING | `scoringConstants.ts` (FE+BE) | Dynamic Thresholds — `getDynamicThresholds(isBlurrySource)` relaxes critical/warning for blurry sources (4.5/5.5 vs 5.5/6.5). |
+| 16 | BACKEND | `enhance-image/index.ts` | Multi-Derivative Blending — join up to 3 derivatives with " + " instead of silently dropping [1..n]. |
+
+### Phase 2 — Le Miroir de Luxe (P2 Frontend)
+
+| # | Type | Files | Description |
+|---|------|-------|-------------|
+| 15 | UI | `VariantCarousel.tsx` | Mini-Delta Badges — green (+X.X) / red (-X.X) badges on carousel thumbnails. |
+| 24 | UI | `DetailsTab.tsx` | Simple/Expert Toggle — default shows 4 category bars only; "Expert Details" reveals 16 sub-criteria. |
+| 17 | CLEANUP | `ModeSelector.tsx` (DELETED) | Orphaned component (0 imports) removed from codebase. |
+
+### Phase 3 — Infrastructure & SEO
+
+| # | Type | Files | Description |
+|---|------|-------|-------------|
+| 20 | SECURITY | `deviceFingerprint.ts` (NEW), `apiClient.ts`, `useEnhancementGeneration.ts`, `useImageAnalysis.ts` | Browser Fingerprinting — canvas+user-agent+screen djb2 hash sent as X-Device-FP header on all API calls. |
+| 21 | SECURITY | `RedeemCodeCard.tsx` | Promo Code Rate Limiting — max 5 attempts per 5 minutes (localStorage-based throttle). |
+| 18 | SEO | `App.tsx` | hreflang tags for 6 languages (fr, en, de, es, it, pt) + x-default + canonical URL. |
+| 19 | SEO | `App.tsx` | JSON-LD structured data (SoftwareApplication / PhotoEditingApplication schema). |
+
+### Phase 4 — Certification
+
+| # | Type | Files | Description |
+|---|------|-------|-------------|
+| 22 | TESTS | `edgeCases.test.ts` (NEW) | 12 edge case tests: dynamic thresholds, creative refinement skip, stylistic tolerance, weakest scores, refinement constants. |
+
+### Architecture Post-V18
+- **Fingerprint pipeline**: Client → X-Device-FP header → Edge Functions (ready for server-side enforcement)
+- **Creative DNA Intelligence**: calculateRefinementGoal is now renderMode-aware — Creative respects artistic intent
+- **Dynamic Scoring**: Blurry sources get relaxed thresholds — no unfair penalties
+- **Simple/Expert UX**: Non-experts see clean 4-category view; power users toggle 16-criteria detail
+- **SEO Foundation**: hreflang + JSON-LD + canonical URLs for international reach
+- **Test coverage**: 162 tests across 14 files (all pass)
+
+---
+
 ## Changelog v17.0 — Expert Mirror: Transparency + GA4 + Stop Condition (2026-04-14)
 
 ### Philosophy

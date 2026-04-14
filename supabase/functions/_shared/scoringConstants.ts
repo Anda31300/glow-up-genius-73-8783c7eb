@@ -36,3 +36,11 @@ export const SCORE_COLOR_THRESHOLDS = {
 export const ANOMALY_FALLBACK_THRESHOLD = 4.0;  // Used when < 5 historical scores
 export const ANOMALY_FLOOR = 2.0;               // Absolute minimum anomaly threshold
 export const ANOMALY_SIGMA_MULTIPLIER = 1.5;    // threshold = mean - N*σ
+
+// v18: Dynamic Thresholds — blurry sources get more tolerant scoring
+export function getDynamicThresholds(isBlurrySource?: boolean): { critical: number; warning: number; regressionDelta: number } {
+  if (isBlurrySource) {
+    return { critical: 4.5, warning: 5.5, regressionDelta: -1.0 };
+  }
+  return { critical: 5.5, warning: 6.5, regressionDelta: -0.5 };
+}

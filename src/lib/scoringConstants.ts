@@ -35,6 +35,34 @@ export const SCORE_COLOR_THRESHOLDS = {
 export const REFINEMENT_MIN_DELTA = 0.3;
 
 // ════════════════════════════════════════════════════════════════
+// v18: Dynamic Thresholds — adaptive tolerance based on source quality
+// Blurry/low-quality sources cannot achieve the same precision as sharp originals.
+// Instead of penalizing harshly, we relax thresholds proportionally.
+// ════════════════════════════════════════════════════════════════
+
+export interface DynamicThresholds {
+  critical: number;
+  warning: number;
+  regressionDelta: number;
+}
+
+/** Get adjusted thresholds based on source quality. isBlurrySource = true → more tolerant. */
+export function getDynamicThresholds(isBlurrySource?: boolean): DynamicThresholds {
+  if (isBlurrySource) {
+    return {
+      critical: 4.5,       // Lower bar (was 5.5) — blurry source can't achieve same precision
+      warning: 5.5,        // Lower bar (was 6.5)
+      regressionDelta: -1.0, // Wider tolerance (was -0.5) — reconstructed identity has more variance
+    };
+  }
+  return {
+    critical: CRITICAL_THRESHOLD,
+    warning: WARNING_THRESHOLD,
+    regressionDelta: REGRESSION_DELTA,
+  };
+}
+
+// ════════════════════════════════════════════════════════════════
 // v17: DNA Sovereignty — Stylistic Tolerance
 // All 16 criteria are ALWAYS included in scoring (ZERO EXCLUSION).
 // In Creative Intense/Balanced, skin_tone & skin_texture get a

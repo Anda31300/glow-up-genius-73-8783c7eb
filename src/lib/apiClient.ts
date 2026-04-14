@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from './logger';
 import { withRetry } from './retry';
+import { getDeviceFingerprint } from './deviceFingerprint';
 
 export interface ApiClientOptions {
   retry?: boolean;
@@ -40,13 +41,16 @@ class ApiClient {
             setTimeout(() => reject(new Error('REQUEST_TIMEOUT')), timeout)
           );
 
+          const headers = { 'X-Device-FP': getDeviceFingerprint() };
+
           // Race between function call and timeout
           result = await Promise.race([
-            supabase.functions.invoke(functionName, { body }),
+            supabase.functions.invoke(functionName, { body, headers }),
             timeoutPromise
           ]);
         } else {
-          result = await supabase.functions.invoke(functionName, { body });
+          const headers = { 'X-Device-FP': getDeviceFingerprint() };
+          result = await supabase.functions.invoke(functionName, { body, headers });
         }
 
         const duration = Date.now() - startTime;

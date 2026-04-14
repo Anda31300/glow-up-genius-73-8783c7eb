@@ -9,6 +9,25 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 
+// v18: Rate limiting — max 5 attempts per 5 minutes
+const PROMO_RATE_LIMIT = { maxAttempts: 5, windowMs: 5 * 60 * 1000 };
+
+function checkPromoRateLimit(): boolean {
+  const key = 'promo_attempts';
+  const now = Date.now();
+  try {
+    const raw = localStorage.getItem(key);
+    const attempts: number[] = raw ? JSON.parse(raw) : [];
+    const recent = attempts.filter((ts) => now - ts < PROMO_RATE_LIMIT.windowMs);
+    if (recent.length >= PROMO_RATE_LIMIT.maxAttempts) return false;
+    recent.push(now);
+    localStorage.setItem(key, JSON.stringify(recent));
+    return true;
+  } catch {
+    return true; // fail-open
+  }
+}
+
 export const RedeemCodeCard = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -68,7 +87,7 @@ export const RedeemCodeCard = () => {
 
   const handleRedeemPromo = async () => {
     const trimmedCode = promoCode.trim().toUpperCase();
-    
+
     if (!trimmedCode) {
       toast.error(t('redeemCode.errors.emptyPromo'));
       return;
@@ -76,6 +95,12 @@ export const RedeemCodeCard = () => {
 
     if (!PROMO_CODE_PATTERN.test(trimmedCode)) {
       toast.error(t('redeemCode.errors.invalidPromoFormat'));
+      return;
+    }
+
+    // v18: Rate limiting — prevent brute-force promo code attempts
+    if (!checkPromoRateLimit()) {
+      toast.error(t('errors.rateLimitExceeded'));
       return;
     }
 

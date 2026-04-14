@@ -18,6 +18,7 @@ import {
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
 import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
+import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
 import type {
   EvaluationScores,
   RefinementGoal,
@@ -321,6 +322,7 @@ export async function executeGeneration(
             headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${freshSession?.access_token}`,
+              'X-Device-FP': getDeviceFingerprint(),
             },
             body: JSON.stringify(requestBodyObj)
           }
@@ -417,6 +419,7 @@ export async function executeGeneration(
                   headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${resumeSession?.access_token}`,
+                    'X-Device-FP': getDeviceFingerprint(),
                   },
                   body: JSON.stringify(resumeBody)
                 }
@@ -852,6 +855,7 @@ export interface RefinementContext {
   currentExplanation: string;
   historyId: string;
   bananaModel: 'banana' | 'banana-pro';
+  renderMode?: 'faithful' | 'creative';
 
   t: (key: string) => string;
   setIsRefining: (v: boolean) => void;
@@ -902,7 +906,7 @@ export async function executeRefinement(
   // calculateRefinementGoal targets the weakest sub-score of the CURRENT variant, not the original.
   const beforeScores: EvaluationScores = afterScores;
 
-  const refinementResult = calculateRefinementGoal(beforeScores, afterScores);
+  const refinementResult = calculateRefinementGoal(beforeScores, afterScores, ctx.renderMode);
 
   // v18.12 P1-1: Intelligent stop — convergence or physics ceiling
   // v16.2: REFINEMENT_CEILING from SSOT (scoringConstants.ts)
@@ -936,7 +940,7 @@ export async function executeRefinement(
       `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}`, 'X-Device-FP': getDeviceFingerprint() },
         body: JSON.stringify({
           imageBase64: variantBase64,
           category: ctx.category,

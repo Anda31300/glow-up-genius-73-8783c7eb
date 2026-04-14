@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { addPendingHistory } from "@/lib/pendingQueue";
 import { useAutoReport } from "@/hooks/useAutoReport";
+import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
 
 // ========================================
 // TYPES
@@ -216,6 +217,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'analyzing' }));
 
         const invokePromise = supabase.functions.invoke('analyze-image', {
+          headers: { 'X-Device-FP': getDeviceFingerprint() },
           body: {
             imageBase64: compressedBase64,
             category: cat,

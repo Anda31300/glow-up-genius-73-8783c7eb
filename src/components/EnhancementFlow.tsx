@@ -265,6 +265,7 @@ export const EnhancementFlow = ({
       initialQuantumScores, originalTheme, originalTechnical, originalAesthetic,
       originalPreservation, originalScore, originalImageUrl, category, subCategory,
       derivatives, currentAdvice, currentExplanation, historyId, bananaModel,
+      renderMode: renderMode as 'faithful' | 'creative' | undefined,
       t, setIsRefining, setLastRefinementResult, setEnhancedImages, setRefinedVariants,
     }, variantIndex);
   };

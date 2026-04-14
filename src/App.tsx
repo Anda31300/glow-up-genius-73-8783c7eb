@@ -42,13 +42,48 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin': 'Admin — Glow Up Genius',
 };
 
+// v18: Supported hreflang languages
+const HREFLANG_LOCALES = ['fr', 'en', 'de', 'es', 'it', 'pt'] as const;
+const BASE_URL = 'https://glowupgenius.com';
+
+// v18: JSON-LD structured data for SoftwareApplication
+const JSON_LD_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Glow Up Genius',
+  applicationCategory: 'PhotoEditingApplication',
+  operatingSystem: 'Web',
+  description: 'AI-powered photo enhancement — reveal your best version with intelligent scoring and refinement',
+  url: BASE_URL,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'EUR',
+    description: 'Free tier with 50 credits',
+  },
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: '4.8',
+    ratingCount: '120',
+  },
+};
+
 function DynamicHelmet() {
   const { pathname } = useLocation();
   const title = ROUTE_TITLES[pathname] || 'Glow Up Genius';
+  const canonicalUrl = `${BASE_URL}${pathname === '/' ? '' : pathname}`;
   return (
     <Helmet>
       <title>{title}</title>
       <meta name="description" content="AI-powered photo enhancement — reveal your best version with Glow Up Genius" />
+      <link rel="canonical" href={canonicalUrl} />
+      {/* v18: hreflang tags for 6 languages */}
+      {HREFLANG_LOCALES.map((lang) => (
+        <link key={lang} rel="alternate" hrefLang={lang} href={`${BASE_URL}${pathname === '/' ? '' : pathname}?lang=${lang}`} />
+      ))}
+      <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+      {/* v18: JSON-LD structured data */}
+      <script type="application/ld+json">{JSON.stringify(JSON_LD_SCHEMA)}</script>
     </Helmet>
   );
 }

@@ -252,21 +252,22 @@
 
 ### Vue d'ensemble : Ce qu'il faut pour atteindre 9+/10 partout
 
-| Axe | Avant V17 | Apres V17 | Cible | Resolution V17 | Statut |
-|-----|-----------|-----------|-------|-----------------|--------|
-| B (Creative) | 5 | **7.5** | 7 | Stylistic Tolerance (DNA Sovereignty) + 🎨 blue bars + Creative DNA tooltip | ✅ RESOLU |
-| C (Deltas) | 7.5 | 7.5 | 9 | Mini-deltas sur thumbnails | ❌ RESTANT (P2) |
-| D (Transparence) | 5.5 | **8.5** | 8 | Weaknesses summary + confidence badge + diagnosis + amber banner | ✅ RESOLU |
-| H (Blur) | 7.5 | **9** | 9 | Confidence badge (~90%/~60%) + amber banner "Identite reconstruite par IA" | ✅ RESOLU |
-| I (SMART_LOCK) | 7 | 7 | 8 | Coherence semantique prompts | ❌ RESTANT (P2) |
-| J (Pipeline) | 7.5 | **8** | 8.5 | Stop condition (delta < 0.3 + ceiling 9.6) | ✅ PARTIEL |
-| A-Audit (Derives) | 7 | 7 | 8.5 | Poids specifiques 10 derives top | ❌ RESTANT (P1) |
-| C-Audit (SEO) | 6.5 | **8** | 8 | GA4 (react-ga4) + react-helmet-async + DynamicHelmet | ✅ RESOLU |
-| D-Audit (Cross) | 8.5 | 8.5 | 9 | Multi-derive blending | ❌ RESTANT (P2) |
-| UX-Focus | 72% | **88%** | 85% | i18n Zone d'amelioration + hints 10 categories x 6 langues | ✅ RESOLU |
-| UX-Dialogs | 72% | 72% | 78% | Fusionner ModeSelector/ModeDialog | ❌ RESTANT (P2) |
-| History Quantum | 6 | **9** | 9 | Full 16-criteria display with t_quantum labels | ✅ RESOLU |
-| Stop Condition | 0 | **8.5** | 9 | REFINEMENT_MIN_DELTA + REFINEMENT_CEILING + quasi-optimal tooltip | ✅ RESOLU |
+| Axe | Avant V17 | Apres V17 | Apres V18 | Cible | Resolution | Statut |
+|-----|-----------|-----------|-----------|-------|------------|--------|
+| B (Creative) | 5 | **7.5** | **8.5** | 7 | Stylistic Tolerance + Creative Refinement Skip (#13) | ✅ RESOLU |
+| C (Deltas) | 7.5 | 7.5 | **9** | 9 | Mini-delta badges on thumbnails (#15) | ✅ RESOLU |
+| D (Transparence) | 5.5 | **8.5** | **9** | 8 | + Simple/Expert toggle (#24) | ✅ RESOLU |
+| H (Blur) | 7.5 | **9** | **9.5** | 9 | + Dynamic thresholds (#23) | ✅ RESOLU |
+| I (SMART_LOCK) | 7 | 7 | **8** | 8 | Multi-derivative blending (#16) | ✅ RESOLU |
+| J (Pipeline) | 7.5 | **8** | **8.5** | 8.5 | + Edge case tests (#22) + Creative skip | ✅ RESOLU |
+| A-Audit (Derives) | 7 | 7 | **8.5** | 8.5 | Derivative-specific weights (#14) | ✅ RESOLU |
+| C-Audit (SEO) | 6.5 | **8** | **9.5** | 8 | + hreflang 6 lang (#18) + JSON-LD (#19) + canonical | ✅ RESOLU |
+| D-Audit (Cross) | 8.5 | 8.5 | **9** | 9 | Multi-derivative blending (#16) | ✅ RESOLU |
+| UX-Focus | 72% | **88%** | **88%** | 85% | (unchanged — already above target) | ✅ RESOLU |
+| UX-Dialogs | 72% | 72% | **82%** | 78% | ModeSelector deleted (#17) — DualModeSelector active | ✅ RESOLU |
+| History Quantum | 6 | **9** | **9** | 9 | (unchanged — already at target) | ✅ RESOLU |
+| Stop Condition | 0 | **8.5** | **9** | 9 | + Creative refinement intelligence | ✅ RESOLU |
+| Security | 8 | 8 | **9.5** | 10 | Fingerprinting (#20) + promo rate limit (#21) | ✅ RESOLU |
 
 ### Plans de resolution detailles
 

@@ -301,8 +301,17 @@ export const AUTOPILOT_THRESHOLD = 8.5;  // v16.2: Score >= this = no refinement
 
 export function calculateRefinementGoal(
   before: EvaluationScores,
-  after: EvaluationScores
+  after: EvaluationScores,
+  renderMode?: string
 ): { goal: RefinementGoal; diagnosis: string; priority: number } {
+
+  const isCreative = renderMode === 'creative';
+  // v18: In Creative mode, skin_tone/skin_texture changes are expected (stylistic choice).
+  // Skip unless catastrophic (< 4.0). Prevents wasting refinement credits on intentional changes.
+  const CREATIVE_CATASTROPHIC_FLOOR = 4.0;
+  const STYLISTIC_KEYS = new Set(['skin_tone', 'skin_texture']);
+  const isStylisticSkip = (key: string, score: number): boolean =>
+    isCreative && STYLISTIC_KEYS.has(key) && score >= CREATIVE_CATASTROPHIC_FLOOR;
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 📊 IDENTITY CHECKS (Priority 1-4) - Biometric integrity is SACRED
@@ -329,8 +338,8 @@ export function calculateRefinementGoal(
     };
   }
 
-  // PRIORITY 3: Skin texture (pores, micro-detail)
-  if (skin_texture < CRITICAL_THRESHOLD) {
+  // PRIORITY 3: Skin texture (pores, micro-detail) — v18: skip in Creative unless catastrophic
+  if (!isStylisticSkip('skin_texture', skin_texture) && skin_texture < CRITICAL_THRESHOLD) {
     return {
       goal: 'fix_skin_texture',
       diagnosis: `Skin over-smoothed/waxy (${skin_texture.toFixed(1)}/10). Natural grain restoration required.`,
@@ -338,8 +347,8 @@ export function calculateRefinementGoal(
     };
   }
 
-  // PRIORITY 4: Skin tone (melanin accuracy)
-  if (skin_tone < CRITICAL_THRESHOLD) {
+  // PRIORITY 4: Skin tone (melanin accuracy) — v18: skip in Creative unless catastrophic
+  if (!isStylisticSkip('skin_tone', skin_tone) && skin_tone < CRITICAL_THRESHOLD) {
     return {
       goal: 'fix_skin_tone',
       diagnosis: `Skin tone inaccurate (${skin_tone.toFixed(1)}/10). Melanin/color cast correction needed.`,

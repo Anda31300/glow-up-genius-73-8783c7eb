@@ -1,5 +1,9 @@
 import type { EvaluationScores, RefinementResult } from "@/types/enhancement";
-import { CRITICAL_THRESHOLD, REGRESSION_DELTA, REFINEMENT_CEILING } from "@/lib/scoringConstants";
+import { CRITICAL_THRESHOLD, REGRESSION_DELTA, REFINEMENT_CEILING, STYLISTIC_TOLERANCE_KEYS } from "@/lib/scoringConstants";
+
+/** v18: In Creative mode, skin_tone/skin_texture regressions are expected (stylistic choice).
+ *  Skip them UNLESS catastrophic (< 4.0). This prevents wasting refinement credits on intentional changes. */
+const CREATIVE_CATASTROPHIC_FLOOR = 4.0;
 
 /**
  * Convert legacy 4-score format to EvaluationScores
@@ -54,8 +58,15 @@ export function convertLegacyToEvaluationScores(legacy: {
  */
 export function calculateRefinementGoal(
   before: EvaluationScores,
-  after: EvaluationScores
+  after: EvaluationScores,
+  renderMode?: string
 ): RefinementResult {
+  const isCreative = renderMode === 'creative';
+
+  // v18: Helper — in Creative mode, skip stylistic keys unless catastrophic (< 4.0)
+  const isStylisticSkip = (key: string, score: number): boolean =>
+    isCreative && STYLISTIC_TOLERANCE_KEYS.has(key) && score >= CREATIVE_CATASTROPHIC_FLOOR;
+
   // v16.2: All checks use SSOT constants from scoringConstants.ts
   const checks: Array<{ condition: boolean; result: RefinementResult }> = [
     // ═══ IDENTITY (Priority 1-4) — Biometric integrity is SACRED ═══
@@ -63,9 +74,11 @@ export function calculateRefinementGoal(
       result: { goal: 'fix_osteological', diagnosis: `Bone structure distortion (${(after.identity.subScores.osteological ?? 7).toFixed(1)}/10). Skull geometry needs restoration.`, priority: 1, needsOriginalReference: true } },
     { condition: (after.identity.subScores.feature_fidelity ?? 7) - (before.identity.subScores.feature_fidelity ?? 7) < REGRESSION_DELTA || (after.identity.subScores.feature_fidelity ?? 7) < CRITICAL_THRESHOLD,
       result: { goal: 'fix_feature_fidelity', diagnosis: `Facial features morphed (${(after.identity.subScores.feature_fidelity ?? 7).toFixed(1)}/10). Proportions need restoration.`, priority: 2, needsOriginalReference: true } },
-    { condition: (after.identity.subScores.skin_texture ?? 7) - (before.identity.subScores.skin_texture ?? 7) < REGRESSION_DELTA || (after.identity.subScores.skin_texture ?? 7) < CRITICAL_THRESHOLD,
+    // v18: skin_texture — skip in Creative mode unless catastrophic (< 4.0)
+    { condition: !isStylisticSkip('skin_texture', after.identity.subScores.skin_texture ?? 7) && ((after.identity.subScores.skin_texture ?? 7) - (before.identity.subScores.skin_texture ?? 7) < REGRESSION_DELTA || (after.identity.subScores.skin_texture ?? 7) < CRITICAL_THRESHOLD),
       result: { goal: 'fix_skin_texture', diagnosis: `Skin over-smoothed (${(after.identity.subScores.skin_texture ?? 7).toFixed(1)}/10). Plasticity detected.`, priority: 3, needsOriginalReference: true } },
-    { condition: (after.identity.subScores.skin_tone ?? 7) - (before.identity.subScores.skin_tone ?? 7) < REGRESSION_DELTA || (after.identity.subScores.skin_tone ?? 7) < CRITICAL_THRESHOLD,
+    // v18: skin_tone — skip in Creative mode unless catastrophic (< 4.0)
+    { condition: !isStylisticSkip('skin_tone', after.identity.subScores.skin_tone ?? 7) && ((after.identity.subScores.skin_tone ?? 7) - (before.identity.subScores.skin_tone ?? 7) < REGRESSION_DELTA || (after.identity.subScores.skin_tone ?? 7) < CRITICAL_THRESHOLD),
       result: { goal: 'fix_skin_tone', diagnosis: `Skin tone shifted (${(after.identity.subScores.skin_tone ?? 7).toFixed(1)}/10). Color cast detected.`, priority: 4, needsOriginalReference: true } },
     // ═══ THEME (Priority 5-8) — Contextual coherence ═══
     { condition: (after.theme.subScores.lighting_match ?? 7) - (before.theme.subScores.lighting_match ?? 7) < REGRESSION_DELTA || (after.theme.subScores.lighting_match ?? 7) < CRITICAL_THRESHOLD,
@@ -107,28 +120,38 @@ export function calculateRefinementGoal(
 
   // Intelligent fallback: always target the weakest sub-score — never fall back to generic polish
   // v16.2: Priority order aligned with backend (Identity > Theme > Aesthetics > Technical)
-  const subScoreCandidates: Array<{ score: number; result: RefinementResult }> = [
+  // v18: Filter out stylistic keys in Creative mode (unless catastrophic)
+  const allCandidates: Array<{ score: number; key: string; result: RefinementResult }> = [
     // Identity (1-4)
-    { score: after.identity.subScores.osteological ?? 7,     result: { goal: 'fix_osteological',     diagnosis: `Targeting weakest: bone structure (${(after.identity.subScores.osteological ?? 7).toFixed(1)}/10).`,   priority: 1, needsOriginalReference: true } },
-    { score: after.identity.subScores.feature_fidelity ?? 7, result: { goal: 'fix_feature_fidelity', diagnosis: `Targeting weakest: facial features (${(after.identity.subScores.feature_fidelity ?? 7).toFixed(1)}/10).`, priority: 2, needsOriginalReference: true } },
-    { score: after.identity.subScores.skin_texture ?? 7,     result: { goal: 'fix_skin_texture',     diagnosis: `Targeting weakest: skin texture (${(after.identity.subScores.skin_texture ?? 7).toFixed(1)}/10).`,    priority: 3, needsOriginalReference: true } },
-    { score: after.identity.subScores.skin_tone ?? 7,        result: { goal: 'fix_skin_tone',        diagnosis: `Targeting weakest: skin tone (${(after.identity.subScores.skin_tone ?? 7).toFixed(1)}/10).`,          priority: 4, needsOriginalReference: true } },
+    { score: after.identity.subScores.osteological ?? 7,     key: 'osteological',     result: { goal: 'fix_osteological',     diagnosis: `Targeting weakest: bone structure (${(after.identity.subScores.osteological ?? 7).toFixed(1)}/10).`,   priority: 1, needsOriginalReference: true } },
+    { score: after.identity.subScores.feature_fidelity ?? 7, key: 'feature_fidelity', result: { goal: 'fix_feature_fidelity', diagnosis: `Targeting weakest: facial features (${(after.identity.subScores.feature_fidelity ?? 7).toFixed(1)}/10).`, priority: 2, needsOriginalReference: true } },
+    { score: after.identity.subScores.skin_texture ?? 7,     key: 'skin_texture',     result: { goal: 'fix_skin_texture',     diagnosis: `Targeting weakest: skin texture (${(after.identity.subScores.skin_texture ?? 7).toFixed(1)}/10).`,    priority: 3, needsOriginalReference: true } },
+    { score: after.identity.subScores.skin_tone ?? 7,        key: 'skin_tone',        result: { goal: 'fix_skin_tone',        diagnosis: `Targeting weakest: skin tone (${(after.identity.subScores.skin_tone ?? 7).toFixed(1)}/10).`,          priority: 4, needsOriginalReference: true } },
     // Theme (5-8)
-    { score: after.theme.subScores.lighting_match ?? 7,      result: { goal: 'fix_lighting_match',   diagnosis: `Targeting weakest: lighting (${(after.theme.subScores.lighting_match ?? 7).toFixed(1)}/10).`,         priority: 5 } },
-    { score: after.theme.subScores.background_logic ?? 7,    result: { goal: 'fix_background_logic', diagnosis: `Targeting weakest: background (${(after.theme.subScores.background_logic ?? 7).toFixed(1)}/10).`,     priority: 6 } },
-    { score: after.theme.subScores.outfit_coherence ?? 7,    result: { goal: 'fix_outfit_coherence', diagnosis: `Targeting weakest: outfit (${(after.theme.subScores.outfit_coherence ?? 7).toFixed(1)}/10).`,         priority: 7 } },
-    { score: after.theme.subScores.mood_alignment ?? 7,      result: { goal: 'fix_mood_alignment',   diagnosis: `Targeting weakest: mood (${(after.theme.subScores.mood_alignment ?? 7).toFixed(1)}/10).`,             priority: 8 } },
+    { score: after.theme.subScores.lighting_match ?? 7,      key: 'lighting_match',   result: { goal: 'fix_lighting_match',   diagnosis: `Targeting weakest: lighting (${(after.theme.subScores.lighting_match ?? 7).toFixed(1)}/10).`,         priority: 5 } },
+    { score: after.theme.subScores.background_logic ?? 7,    key: 'background_logic', result: { goal: 'fix_background_logic', diagnosis: `Targeting weakest: background (${(after.theme.subScores.background_logic ?? 7).toFixed(1)}/10).`,     priority: 6 } },
+    { score: after.theme.subScores.outfit_coherence ?? 7,    key: 'outfit_coherence', result: { goal: 'fix_outfit_coherence', diagnosis: `Targeting weakest: outfit (${(after.theme.subScores.outfit_coherence ?? 7).toFixed(1)}/10).`,         priority: 7 } },
+    { score: after.theme.subScores.mood_alignment ?? 7,      key: 'mood_alignment',   result: { goal: 'fix_mood_alignment',   diagnosis: `Targeting weakest: mood (${(after.theme.subScores.mood_alignment ?? 7).toFixed(1)}/10).`,             priority: 8 } },
     // Aesthetics (9-12)
-    { score: after.aesthetics.subScores.color_harmony ?? 7,  result: { goal: 'fix_color_harmony',    diagnosis: `Targeting weakest: color harmony (${(after.aesthetics.subScores.color_harmony ?? 7).toFixed(1)}/10).`, priority: 9 } },
-    { score: after.aesthetics.subScores.depth_bokeh ?? 7,    result: { goal: 'fix_depth_bokeh',      diagnosis: `Targeting weakest: depth/bokeh (${(after.aesthetics.subScores.depth_bokeh ?? 7).toFixed(1)}/10).`,   priority: 10 } },
-    { score: after.aesthetics.subScores.composition ?? 7,    result: { goal: 'fix_composition',      diagnosis: `Targeting weakest: composition (${(after.aesthetics.subScores.composition ?? 7).toFixed(1)}/10).`,   priority: 11 } },
-    { score: after.aesthetics.subScores.visual_pop ?? 7,     result: { goal: 'fix_visual_pop',       diagnosis: `Targeting weakest: visual impact (${(after.aesthetics.subScores.visual_pop ?? 7).toFixed(1)}/10).`,  priority: 12 } },
+    { score: after.aesthetics.subScores.color_harmony ?? 7,  key: 'color_harmony',    result: { goal: 'fix_color_harmony',    diagnosis: `Targeting weakest: color harmony (${(after.aesthetics.subScores.color_harmony ?? 7).toFixed(1)}/10).`, priority: 9 } },
+    { score: after.aesthetics.subScores.depth_bokeh ?? 7,    key: 'depth_bokeh',      result: { goal: 'fix_depth_bokeh',      diagnosis: `Targeting weakest: depth/bokeh (${(after.aesthetics.subScores.depth_bokeh ?? 7).toFixed(1)}/10).`,   priority: 10 } },
+    { score: after.aesthetics.subScores.composition ?? 7,    key: 'composition',      result: { goal: 'fix_composition',      diagnosis: `Targeting weakest: composition (${(after.aesthetics.subScores.composition ?? 7).toFixed(1)}/10).`,   priority: 11 } },
+    { score: after.aesthetics.subScores.visual_pop ?? 7,     key: 'visual_pop',       result: { goal: 'fix_visual_pop',       diagnosis: `Targeting weakest: visual impact (${(after.aesthetics.subScores.visual_pop ?? 7).toFixed(1)}/10).`,  priority: 12 } },
     // Technical (13-16)
-    { score: after.technical.subScores.sharpness ?? 7,       result: { goal: 'fix_sharpness',        diagnosis: `Targeting weakest: sharpness (${(after.technical.subScores.sharpness ?? 7).toFixed(1)}/10).`,         priority: 13 } },
-    { score: after.technical.subScores.denoise_quality ?? 7, result: { goal: 'fix_denoise',          diagnosis: `Targeting weakest: denoise (${(after.technical.subScores.denoise_quality ?? 7).toFixed(1)}/10).`,     priority: 14 } },
-    { score: after.technical.subScores.exposure ?? 7,        result: { goal: 'fix_exposure',         diagnosis: `Targeting weakest: exposure (${(after.technical.subScores.exposure ?? 7).toFixed(1)}/10).`,           priority: 15 } },
-    { score: after.technical.subScores.resolution ?? 7,      result: { goal: 'fix_resolution',       diagnosis: `Targeting weakest: resolution (${(after.technical.subScores.resolution ?? 7).toFixed(1)}/10).`,       priority: 16 } },
+    { score: after.technical.subScores.sharpness ?? 7,       key: 'sharpness',        result: { goal: 'fix_sharpness',        diagnosis: `Targeting weakest: sharpness (${(after.technical.subScores.sharpness ?? 7).toFixed(1)}/10).`,         priority: 13 } },
+    { score: after.technical.subScores.denoise_quality ?? 7, key: 'denoise_quality',  result: { goal: 'fix_denoise',          diagnosis: `Targeting weakest: denoise (${(after.technical.subScores.denoise_quality ?? 7).toFixed(1)}/10).`,     priority: 14 } },
+    { score: after.technical.subScores.exposure ?? 7,        key: 'exposure',         result: { goal: 'fix_exposure',         diagnosis: `Targeting weakest: exposure (${(after.technical.subScores.exposure ?? 7).toFixed(1)}/10).`,           priority: 15 } },
+    { score: after.technical.subScores.resolution ?? 7,      key: 'resolution',       result: { goal: 'fix_resolution',       diagnosis: `Targeting weakest: resolution (${(after.technical.subScores.resolution ?? 7).toFixed(1)}/10).`,       priority: 16 } },
   ];
+
+  // v18: In Creative mode, filter out stylistic keys from fallback candidates (unless catastrophic)
+  const subScoreCandidates = isCreative
+    ? allCandidates.filter(c => !isStylisticSkip(c.key, c.score))
+    : allCandidates;
+
+  if (subScoreCandidates.length === 0) {
+    return { goal: 'no_refinement_needed', diagnosis: 'All criteria within tolerance for Creative mode.', priority: 100 };
+  }
 
   const weakest = subScoreCandidates.reduce((min, curr) => curr.score < min.score ? curr : min);
   return weakest.result;

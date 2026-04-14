@@ -618,6 +618,61 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     theme: 0.04
   },
   
+  // ===== ARCHITECTURE CONTEXTS =====
+  // v18: Architecture — technical quality and aesthetic appeal dominate
+  "Architecture": {
+    preservation: 0.15,  // Buildings don't need "identity" preservation like faces
+    aesthetic: 0.40,     // Composition and visual appeal are key
+    technical: 0.35,     // Sharpness, resolution, exposure critical for architecture
+    theme: 0.10
+  },
+  "Architecture|Intérieur|": {
+    preservation: 0.12,
+    aesthetic: 0.45,     // Interior design is about mood and beauty
+    technical: 0.33,
+    theme: 0.10
+  },
+  "Architecture|Extérieur|": {
+    preservation: 0.15,
+    aesthetic: 0.38,
+    technical: 0.37,     // Exterior: sharpness and detail matter more
+    theme: 0.10
+  },
+  "Architecture|Extérieur|Immobilier": {
+    preservation: 0.18,  // Real estate: accuracy matters for trust
+    aesthetic: 0.35,
+    technical: 0.40,     // Maximum technical quality for real estate listings
+    theme: 0.07
+  },
+  "Architecture|Intérieur|Airbnb": {
+    preservation: 0.15,
+    aesthetic: 0.48,     // Airbnb: warmth and appeal drive bookings
+    technical: 0.30,
+    theme: 0.07
+  },
+  "Architecture|Extérieur|Luxe": {
+    preservation: 0.12,
+    aesthetic: 0.50,     // Luxury: visual prestige is everything
+    technical: 0.30,
+    theme: 0.08
+  },
+
+  // ===== DERIVATIVE-SPECIFIC OVERRIDES (v18 — exit fallback) =====
+
+  // E-commerce: technical quality paramount (product clarity)
+  "Products|Produit complet|E-commerce": {
+    preservation: 0.40,
+    aesthetic: 0.20,
+    technical: 0.35,     // Sharp, well-lit, accurate colors
+    theme: 0.05
+  },
+  // Editorial Fashion: aesthetic freedom maximized
+  "Fashion/Outfit|Tenue complète|Editorial": {
+    preservation: 0.30,
+    aesthetic: 0.45,     // Creative freedom for editorial
+    technical: 0.15,
+    theme: 0.10
+  },
   // Ultimate fallback (normal mode baseline)
   "default": {
     preservation: 0.30,

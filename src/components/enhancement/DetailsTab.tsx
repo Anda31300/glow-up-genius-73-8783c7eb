@@ -2,7 +2,7 @@
  * v18.2: DetailsTab — Quantum-first layout
  * 16-criteria panel always visible when variant selected, no double-click required.
  */
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
@@ -77,6 +77,7 @@ interface QuantumPanelProps {
 
 const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = false, isBlurrySource = false, refinementGoal, renderMode, enhancementMode }: QuantumPanelProps) => {
   const { t, language } = useLanguage();
+  const [showExpert, setShowExpert] = useState(false);
   const finalDelta = origFinalScore !== undefined ? scores.final_score - origFinalScore : null;
 
   // v17: Weaknesses summary (3 weakest sub-scores)
@@ -148,6 +149,19 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
         </div>
       )}
 
+      {/* v18: Simple/Expert toggle */}
+      <button
+        onClick={() => setShowExpert(!showExpert)}
+        className="flex items-center gap-1.5 px-2 py-1 text-[10px] text-primary/70 hover:text-primary transition-colors rounded-lg hover:bg-primary/5"
+      >
+        <span>{showExpert ? '▴' : '▾'}</span>
+        <span>{showExpert
+          ? (language === 'fr' ? 'Vue simple' : 'Simple view')
+          : (language === 'fr' ? 'Détails experts' : 'Expert details')
+        }</span>
+        <span className="text-muted-foreground">({showExpert ? '4' : '16'})</span>
+      </button>
+
       {/* 4 categories */}
       {QUANTUM_CATEGORIES.map(({ key, label, icon }) => {
         const cat = scores[key as CatKey];
@@ -190,7 +204,8 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
               />
             </div>
 
-            {/* 4 sub-criteria */}
+            {/* 4 sub-criteria — visible only in Expert mode */}
+            {showExpert && (
             <div className="space-y-1.5 pt-1">
               {Object.entries(cat.subScores as Record<string, number>).map(([subKey, subVal]) => {
                 const v = typeof subVal === 'number' ? subVal : 0;
@@ -227,6 +242,7 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
                 );
               })}
             </div>
+            )}
           </div>
         );
       })}
