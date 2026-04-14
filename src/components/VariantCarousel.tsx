@@ -6,7 +6,7 @@ import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
-import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy } from "lucide-react";
+import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy, Crown } from "lucide-react";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
@@ -292,17 +292,7 @@ export const VariantCarousel = memo(({
                         {scoreDisplay.toFixed(1)}/10
                       </span>
                     </div>
-                    {/* v18: Mini-delta badge — visible improvement at a glance */}
-                    {improvement > 0 && (
-                      <div className="bg-emerald-500/90 glass-effect px-2 py-1 border border-emerald-300/30" style={{ borderRadius: 'var(--struct-radius, 8px)' }}>
-                        <span className="text-white text-xs font-bold">+{improvement.toFixed(1)}</span>
-                      </div>
-                    )}
-                    {improvement < -0.3 && (
-                      <div className="bg-red-500/90 glass-effect px-2 py-1 border border-red-300/30" style={{ borderRadius: 'var(--struct-radius, 8px)' }}>
-                        <span className="text-white text-xs font-bold">{improvement.toFixed(1)}</span>
-                      </div>
-                    )}
+                    {/* v19.2: Mini-delta removed — redundant with top-right improvement badge */}
                   </div>
 
                   {/* Badge "Score estimé" si fallback */}
@@ -363,21 +353,12 @@ export const VariantCarousel = memo(({
                   )}
 
 
-                  {/* 🏆 v14.2+v16.2: Expert's Choice badge + rationale */}
+                  {/* 🏆 v19.2: Expert's Choice — minimalist crown icon (top-right) */}
                   {bestVariantIndex === idx && (
-                    <div className="absolute top-2 left-2 animate-fade-in max-w-[70%]">
-                      <div className="bg-warning/95 backdrop-blur-sm px-2 py-0.5 rounded-full border border-warning/50 shadow-md">
-                        <span className="text-white text-[10px] font-bold">
-                          {t('variant.expertChoice')}
-                        </span>
+                    <div className="absolute top-2 right-10 animate-fade-in z-10" title={expertReasoning || t('variant.expertChoice')}>
+                      <div className="bg-warning/60 backdrop-blur-sm p-1 rounded-full border border-warning/30 shadow-sm">
+                        <Crown className="w-3 h-3 text-white/90" />
                       </div>
-                      {expertReasoning && (
-                        <div className="mt-1 bg-black/70 backdrop-blur-sm px-2 py-1 rounded-md">
-                          <span className="text-white text-[9px] leading-tight line-clamp-2">
-                            {expertReasoning}
-                          </span>
-                        </div>
-                      )}
                     </div>
                   )}
 
