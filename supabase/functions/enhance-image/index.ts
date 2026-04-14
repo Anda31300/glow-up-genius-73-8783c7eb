@@ -273,8 +273,8 @@ serve(async (req) => {
     const refinementDiagnosis = body.refinementDiagnosis || '';
     const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
-    // 🔌 v19.0: Quantum weakness targets from initial analysis (2-3 lowest sub-scores)
-    const initialWeaknesses: string = body.initialWeaknesses || '';
+    // v16.5: initialWeaknesses REMOVED — 1st generation lets prompting system express freely.
+    // Quantum scoring guides REFINEMENT only, not initial generation.
 
     // 🤖 v14.7 AUTO-PILOT v2: Continuation mode parameters
     const autoPilotContinue = body.autoPilotContinue || false;
@@ -1686,13 +1686,10 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🛡️ v18.13 Anti-person guard injected (${removalPoints.length} eraser points)`);
             }
 
-            // =========================================================
-            // 🔌 v19.0: QUANTUM WEAKNESS TARGETING — inject detected weak areas for initial generation
-            // =========================================================
-            if (!isRefinement && initialWeaknesses) {
-              variantPrompt = `${variantPrompt}\n\n🎯 QUANTUM WEAKNESS TARGETS (detected in original image): ${initialWeaknesses}.\nPrioritize measurable improvement on these specific dimensions while preserving all other qualities.`;
-              console.log(`[Variant ${i}] 🎯 v19.0 Quantum weakness targets injected: ${initialWeaknesses}`);
-            }
+            // v16.5: QUANTUM WEAKNESS TARGETING REMOVED from 1st generation.
+            // The prompting system (Gemini recipes → Character Lock → Technicians → Derivatives)
+            // is a complete organism that already knows what to improve.
+            // Quantum scoring now guides REFINEMENT only (via calculateRefinementGoal).
 
             // =========================================================
             // SSE: VARIANT_START EVENT (Pre-announce to Frontend)
@@ -2230,9 +2227,17 @@ serve(async (req) => {
             // 🔐 v12.9.4: Identity Pass triggered by:
             // 1. Original singleShotMode with URL reference
             // 2. NEW: Refinement mode with base64 reference for identity restoration
+            // 3. v16.5: IDENTITY DRIFT GUARD — force Identity Pass if identity < 7.0 during ANY refinement
+            const WARNING_IDENTITY = 7.0;
             const hasOriginalReference = originalImageUrl || originalImageBase64;
+            const identityDriftDetected = isRefinement && hasOriginalReference &&
+              scores.identity_preservation !== undefined && scores.identity_preservation < WARNING_IDENTITY;
+            if (identityDriftDetected) {
+              console.log(`[Variant ${i}] 🛡️ v16.5 IDENTITY DRIFT GUARD: identity=${(scores.identity_preservation ?? 0).toFixed(1)} < ${WARNING_IDENTITY} → forcing Identity Pass`);
+            }
             const shouldRunIdentityPass = (singleShotMode && shouldReinforceIdentity && hasOriginalReference) ||
-                                          (isRefinement && shouldReinforceIdentity && hasOriginalReference);
+                                          (isRefinement && shouldReinforceIdentity && hasOriginalReference) ||
+                                          identityDriftDetected;
 
             if (shouldRunIdentityPass) {
               currentStage = 'identity_pass';
@@ -2249,11 +2254,16 @@ serve(async (req) => {
                 let identityPrompt: string;
 
                 if (isRefinement && refinementGoal) {
+                  // v16.5: Adaptive precision — "EXACT" when sharp, "PLAUSIBLE" when blurry
+                  const precisionWord = isBlurry ? 'RECONSTRUCT PLAUSIBLE' : 'Restore EXACT';
+                  const surgeryType = isBlurry ? 'APPROXIMATIVE' : 'SURGICAL';
+                  const blurNote = isBlurry ? '\n                        SOURCE IS BLURRY: Prioritize plausible human features over exact pixel match. Lock geometric structure, regenerate texture.' : '';
+
                   // Prompt spécifique selon le sous-critère d'identité détecté
                   switch (refinementGoal) {
                     case 'fix_osteological':
                       identityPrompt = `OSTEOLOGICAL RESTORATION from reference image.
-                        HIGHEST PRIORITY: Restore EXACT skull geometry from reference.
+                        HIGHEST PRIORITY: ${precisionWord} skull geometry from reference.${blurNote}
                         - JAW: Match original mandible angle and width precisely
                         - CHEEKBONES: Preserve zygomatic arch position exactly
                         - FOREHEAD: Maintain frontal bone contour
@@ -2261,12 +2271,12 @@ serve(async (req) => {
                         - Do NOT baby-face. Do NOT round. Do NOT soften bone structure.
                         PHYSICS: Bone does NOT morph. Bone is RIGID.
                         Keep all technical improvements (lighting, color) from enhanced image.
-                        This is SURGICAL BONE RESTORATION.`;
+                        This is ${surgeryType} BONE RESTORATION.`;
                       break;
 
                     case 'fix_feature_fidelity':
                       identityPrompt = `FACIAL FEATURE RESTORATION from reference image.
-                        HIGHEST PRIORITY: Restore EXACT facial proportions from reference.
+                        HIGHEST PRIORITY: ${precisionWord} facial proportions from reference.${blurNote}
                         - EYES: Match exact interpupillary distance, eye shape, lid position
                         - STRICT IRIS PROTECTION: Use original pixel colors for the eyes. Any color shift is a failure.
                         - NOSE: Match original bridge width, nostril shape, tip angle
@@ -2274,25 +2284,25 @@ serve(async (req) => {
                         - EARS: If visible, match ear shape and position exactly
                         GOLDEN RATIO CHECK: All facial ratios must match source exactly.
                         Keep all technical improvements (lighting, color) from enhanced image.
-                        This is SURGICAL PROPORTION RESTORATION.`;
+                        This is ${surgeryType} PROPORTION RESTORATION.`;
                       break;
 
                     case 'fix_skin_texture':
                       identityPrompt = `SKIN TEXTURE RESTORATION from reference image.
-                        HIGHEST PRIORITY: Restore NATURAL skin texture from reference.
-                        - RESTORE natural pore structure visible at normal viewing distance
+                        HIGHEST PRIORITY: ${isBlurry ? 'RECONSTRUCT PLAUSIBLE' : 'Restore NATURAL'} skin texture from reference.${blurNote}
+                        - ${isBlurry ? 'REGENERATE' : 'RESTORE'} natural pore structure visible at normal viewing distance
                         - RE-INJECT micro-texture: fine lines, natural imperfections
                         - ANTI-SMOOTHING: Zero blur on skin areas
                         - Preserve freckles, moles, beauty marks from reference
                         - Maintain ethnic skin characteristics exactly
                         NO PLASTIC SKIN. Real skin has pores, fine hairs, natural sebum.
                         Keep all technical improvements (lighting, color) from enhanced image.
-                        This is SURGICAL TEXTURE RESTORATION.`;
+                        This is ${surgeryType} TEXTURE RESTORATION.`;
                       break;
 
                     case 'fix_skin_tone':
                       identityPrompt = `SKIN TONE RESTORATION from reference image.
-                        HIGHEST PRIORITY: Restore EXACT melanin and undertone from reference.
+                        HIGHEST PRIORITY: ${precisionWord} melanin and undertone from reference.${blurNote}
                         - MATCH original skin undertone precisely (warm/cool/neutral)
                         - REMOVE any unnatural color cast (green, magenta, orange)
                         - PRESERVE ethnic skin characteristics exactly
@@ -2300,19 +2310,19 @@ serve(async (req) => {
                         - WHITE BALANCE: Ensure accurate flesh tones
                         No artificial uniformity - skin has natural color zones.
                         Keep all technical improvements (lighting, sharpness) from enhanced image.
-                        This is SURGICAL MELANIN RESTORATION.`;
+                        This is ${surgeryType} MELANIN RESTORATION.`;
                       break;
 
                     default:
                       // Fallback générique pour autres goals d'identité
-                      identityPrompt = `BIOMETRIC RESTORATION from reference image.
-                        CRITICAL PRIORITY: EXACT match of bone structure - zygomatic arch, mandible angle, frontal bone.
-                        EXACT match of feature proportions - interpupillary distance, nose bridge width, lip shape.
-                        EXACT match of skin characteristics - texture, tone, melanin.
+                      identityPrompt = `BIOMETRIC RESTORATION from reference image.${blurNote}
+                        CRITICAL PRIORITY: ${precisionWord.toUpperCase()} match of bone structure - zygomatic arch, mandible angle, frontal bone.
+                        ${precisionWord.toUpperCase()} match of feature proportions - interpupillary distance, nose bridge width, lip shape.
+                        ${precisionWord.toUpperCase()} match of skin characteristics - texture, tone, melanin.
                         STRICT IRIS PROTECTION: Use original pixel colors for the eyes. Any color shift is a failure.
                         Keep all technical improvements (lighting, color, sharpness) from enhanced image.
                         LOCK: Eye color, skin tone, facial bone structure, hair color, ear shape.
-                        This is SURGICAL RESTORATION - recover the EXACT identity.`;
+                        This is ${surgeryType} RESTORATION - recover the identity.`;
                   }
                 } else {
                   // Mode non-refinement (singleShotMode)
@@ -2495,6 +2505,8 @@ serve(async (req) => {
                   ? (signatureBlend.technicalDirectives || '').substring(0, 300)
                   : undefined
               },
+              // 🛡️ v16.5: Blur source flag for frontend badge "Qualité source : Basse"
+              isBlurrySource: isBlurry,
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)
               ...(safetyWarning ? { safetyWarning } : {})
             });

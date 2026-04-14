@@ -270,6 +270,8 @@ export interface SSEVariantData {
     technical_focus?: string[];
     technicalDirectives?: string; // v18.12: Expertise Appliquée — Technician method description
   };
+  // v16.5: Blur source flag — frontend badge "Qualité source : Basse"
+  isBlurrySource?: boolean;
   // v18 Refinement tracking (client-side)
   isRefinement?: boolean;
   refinedFrom?: number;

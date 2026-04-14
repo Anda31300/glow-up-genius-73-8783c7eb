@@ -60,9 +60,13 @@ interface QuantumPanelProps {
   scores: EvaluationScores;
   origScores?: EvaluationScores | null;
   origFinalScore?: number;
+  /** v16.5: Gray out identity criteria when Creative Intense */
+  isCreativeIntense?: boolean;
 }
 
-const QuantumPanel = ({ scores, origScores, origFinalScore }: QuantumPanelProps) => {
+const CREATIVE_OBSOLETE_KEYS = new Set(['osteological', 'skin_texture', 'skin_tone', 'feature_fidelity']);
+
+const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = false }: QuantumPanelProps) => {
   const finalDelta = origFinalScore !== undefined ? scores.final_score - origFinalScore : null;
 
   return (
@@ -93,10 +97,13 @@ const QuantumPanel = ({ scores, origScores, origFinalScore }: QuantumPanelProps)
         const origCat = origScores?.[key as CatKey];
         const catDelta = origCat ? cat.score - origCat.score : null;
 
+        // v16.5: Gray out identity category in Creative Intense
+        const isCatObsolete = isCreativeIntense && key === 'identity';
         return (
           <div
             key={key}
             className="rounded-xl border border-primary/15 bg-card/60 backdrop-blur-sm p-3 sm:p-4 space-y-2"
+            style={isCatObsolete ? { opacity: 0.35 } : undefined}
           >
             {/* Category header */}
             <div className="flex items-center justify-between">
@@ -180,6 +187,7 @@ export const DetailsTab = memo(() => {
     previousTheme, previousTechnical, previousAesthetic, previousPreservation,
     contextWeights, initialExplanation, advice, currentAdvice,
     initialQuantumScores, enhancedImages, selectedImage, currentScore,
+    renderMode, enhancementMode,
   } = useEnhancement();
 
   const selectedVariantData = enhancedImages.find(img => img.url === selectedImage);
@@ -227,6 +235,7 @@ export const DetailsTab = memo(() => {
             scores={selectedVariantQuantum!}
             origScores={baselineQuantum}
             origFinalScore={baselineFinalScore}
+            isCreativeIntense={renderMode === 'creative' && enhancementMode === 'intense'}
           />
         </div>
 

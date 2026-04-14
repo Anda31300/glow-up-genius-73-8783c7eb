@@ -845,6 +845,8 @@ export const fr = {
       },
       seed: 'Seed',
       characterLock: 'Verrou identite',
+      blurrySource: 'Source floue',
+      blurryTooltip: 'Identite estimee par IA — approximation haute-fidelite.',
       copiedSeed: 'Seed copie !',
     },
     autopilot: {

@@ -1,27 +1,28 @@
-🚀 MISSION : V16.3 — PREMIUM INVERSION & UX D'EXPERTISE (RÉVISÉ)
-Claude, ton audit est validé. Nous adoptons tes ajustements : dynamisme du message, approche "Grisé + Tooltip" et mise à jour du Stepper. Ta mission est de reconstruire le flow pour une clarté absolue sans toucher au cœur nucléaire du prompt generator pour le moment.
-🛑 RÈGLES DE MÉTHODOLOGIE
-ZÉRO POPUP : Suppression définitive de FaithfulModePopup.tsx.
-COHÉRENCE DU STEPPER : Mise à jour du ProgressStepper pour refléter l'ordre : Upload (1) → Style (2) → Zone (3) → Analyse (4).
-LOGIQUE DYNAMIQUE : Utilise la map FAITHFUL_ALLOWED_FOCUS pour piloter l'affichage.
-📋 AXES D'EXÉCUTION (SÉQUENCE STRICTE)
-1. [FLOW] L'INVERSION DES ÉTAPES (Upload.tsx)
-Action : Inverse l'ordre des steps. Le DualModeSelector (Style) passe en Step 2, le CategorySelector (Zone/Dérivé) passe en Step 3.
-Titres : Mets à jour les labels :
-Step Style : "Choisissez votre intention" (Subtitre : "Restauration ou Transformation")
-Step Zone : "Définissez la zone d'amélioration" (Subtitre : "Ciblez l'intelligence de l'IA")
-2. [UX] PRÉVENTION CONTEXTUELLE (CategorySelector.tsx)
-Grisage Intelligent : Si renderMode === 'faithful', les focus non-autorisés doivent être grisés (opacity-40, pointer-events-none).
-Tooltip Éducatif : Au survol d'un focus grisé, affiche : "Cette zone nécessite le mode Magic Transform pour être modifiée sans altérer votre identité."
-Message Inline Dynamique : Affiche sous le sélecteur une alerte (orange/bleu) dont le texte change selon la catégorie (ex: pour Couple → "Mode Studio : Focus limité à l'image complète, la composition et le décor.").
-3. [UX] LE SPECTRE D'INTENSITÉ (DualModeSelector.tsx)
-Ancrage Psychologique : Injecte les micro-descriptions (v9.1.1) sous chaque bouton d'intensité (ex: "Balanced : Le standard des studios pro").
-Indicateur de Charge : Ajoute une Progress bar miniature sous la grille pour illustrer visuellement le "Niveau de modification" (Subtil: 20%, Balanced: 50%, Intense: 85%).
-4. [i18n] NOMENCLATURE PRESTIGE
-Action : Remplace le mot "Focus" par "Zone d'amélioration" (et ses équivalents) dans les 6 langues.
-Focus Hints : Implémente le système de tooltips dynamiques pour chaque badge de Focus (similaire aux dérivés).
-🧪 PROTOCOLE DE VALIDATION (BASH)
-Test 1 : Vérifie que le ProgressStepper affiche bien l'étape "Style" en deuxième position.
-Test 2 : Simule un choix "Fidèle" et vérifie qu'il est impossible de cliquer sur "Portrait" (Selfie) ou "Faces Only" (Couple).
-Test 3 : Vérifie que les 15+ chaînes hardcodées identifiées sont bien dans translations.ts.
-"Claude, la précision est l'âme du luxe. Transforme ce flow pour qu'il soit impitoyable de clarté. Exécute la V16.3 révisée
+🚀 MISSION : V16.5 — QUANTUM TRANSPARENCY & DNA AUTHORITY (FINAL)
+Claude, ton diagnostic sur le v19.0 est magistral. Nous adoptons tes correctifs : la 1ère génération doit être libre, le raffinement doit être incrémental, et l'identité doit être sanctuarisée à 7.0. Ta mission est de souder ces derniers maillons.
+🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
+HIÉRARCHIE PURIFIÉE : Supprime l'injection initialWeaknesses de la 1ère génération (lignes 1689-1695 de enhance-image).
+REFINEMENT INCRÉMENTAL : La comparaison (beforeScores) doit se faire par rapport à la variante parente, et non plus l'original, pour mesurer le progrès réel de chaque passage.
+LIMITES SÉCURISÉES : Verrouille à 2 refinements max par variante pour garantir une convergence rapide.
+📋 AXES D'EXÉCUTION (SÉQUENCE DE CONVERGENCE)
+1. [INFRA] IDENTITY DRIFT GUARD (Axe 1)
+Seuil d'Alerte : Ajoute WARNING_IDENTITY = 7.0 dans scoringConstants.ts.
+Force Pass : Dans enhance-image/index.ts, si l'identité tombe sous 7.0 pendant un raffinement, force l'activation du shouldReinforceIdentity (Identity Pass) au prochain tour.
+2. [UX] LE BADGE DE VÉRITÉ (Axe 2)
+Détection : Utilise le flag isBlurrySource.
+UI : Affiche le badge "Qualité source : Basse" avec son tooltip : "Identité estimée par IA — approximation haute-fidélité."
+3. [UX] QUANTUM & EXPERT TRANSPARENCY (Axe 3)
+Deltas Carousel : Affiche le gain de score (ex: +0.8) directement sur les miniatures du carousel.
+Expert Labels (Génie UX) :
+1ère Génération : Affiche le technicien actif (ex: "Expertise : V1 Sculpteur × Dating").
+Raffinement : Affiche la cible (ex: "Réparation : Texture de peau" + refinementGoal.diagnosis).
+Creative Filter : Grise les critères obsolètes en mode Créatif dans le QuantumPanel.
+4. [PROMPT] ADAPTIVE IDENTITY PASS (Axe 4)
+Action : Dans le prompt de l'Identity Pass, si isBlurrySource est true, remplace "RESTORE EXACT" par "RECONSTRUCT PLAUSIBLE". On arrête de demander l'impossible à l'IA.
+5. [LOGIC] REBASING DES SCORES (Fix Point 6)
+Action : Dans useEnhancementGeneration.ts, modifie beforeScores pour qu'il utilise les scores de la variante parente (parentVariantScores) lors d'un raffinement.
+🧪 PROTOCOLE DE VALIDATION FINAL
+Test 1 : Vérifie qu'un prompt de 1ère génération ne contient PLUS la section 🎯 QUANTUM WEAKNESS TARGETS.
+Test 2 : Vérifie que l'UI de chargement affiche bien le nom du Technicien/Dérivé pendant la génération.
+Test 3 : Confirme que le bouton "Affiner" se bloque après 2 utilisations sur la même branche.
+"Claude, la vision est limpide. Supprime les bruits du prompt, ajuste les baselines de score, et installe la transparence utilisateur. Exécute la V16.5

@@ -814,6 +814,8 @@ export const pt = {
       },
       seed: 'Seed',
       characterLock: 'Bloqueio de identidade',
+      blurrySource: 'Fonte desfocada',
+      blurryTooltip: 'Identidade estimada por IA — aproximacao de alta fidelidade.',
       copiedSeed: 'Seed copiada!',
     },
     autopilot: {

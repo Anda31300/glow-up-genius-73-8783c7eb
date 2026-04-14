@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ImageViewer } from "@/components/ImageViewer";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useEnhancement } from "@/contexts/EnhancementContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
 import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy } from "lucide-react";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
@@ -110,6 +111,12 @@ export const VariantCarousel = memo(({
   initialQuantumScores,
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
+  const { renderMode, enhancementMode } = useEnhancement();
+
+  // v16.5: Creative mode — identity criteria are less relevant, gray them out
+  const isCreativeIntense = renderMode === 'creative' && enhancementMode === 'intense';
+  // Sub-criteria that are irrelevant in Creative Intense mode (identity category)
+  const CREATIVE_OBSOLETE_SUBS = new Set(['osteological', 'skin_texture', 'skin_tone', 'feature_fidelity']);
 
   // 🔬 v18.5: Quantum panel — auto-opens for best variant ("effet labo"), click-toggleable
   const [openQuantumPanel, setOpenQuantumPanel] = useState<number | null>(null);
@@ -290,6 +297,15 @@ export const VariantCarousel = memo(({
                     </div>
                   )}
 
+                  {/* v16.5: Badge "Qualité source : Basse" si image input floue */}
+                  {variant.isBlurrySource && (
+                    <div className="absolute bottom-2 right-14 bg-amber-600/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-500/50 z-10" title={t('variant.blurryTooltip')}>
+                      <span className="text-white text-[10px] font-semibold">
+                        {t('variant.blurrySource')}
+                      </span>
+                    </div>
+                  )}
+
                   {/* Badge amélioration - positionné sous le bouton zoom */}
                   {improvement > 0 && (
                     <div className="absolute top-12 right-2 bg-success/90 backdrop-blur-sm px-2 py-1 rounded-full">
@@ -400,8 +416,10 @@ export const VariantCarousel = memo(({
                       const origAvg = origVals.length > 0 ? origVals.reduce((a, b) => a + b, 0) / origVals.length : orig?.score;
                       const catDelta = origAvg !== undefined ? avgScore - origAvg : null;
                       const catColor = avgScore >= 8 ? 'text-green-500' : avgScore >= 6 ? 'text-amber-500' : 'text-red-500';
+                      // v16.5: Gray out identity category in Creative Intense
+                      const isCatObsolete = isCreativeIntense && key === 'identity';
                       return (
-                        <div key={key} className="space-y-1.5">
+                        <div key={key} className="space-y-1.5" style={isCatObsolete ? { opacity: 0.35 } : undefined}>
                           {/* Category header with bar */}
                           <div className="space-y-0.5">
                             <div className="flex items-center justify-between">
@@ -450,9 +468,11 @@ export const VariantCarousel = memo(({
                               const basePct = hasOrig ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : Math.min(100, (v / 10) * 100);
                               const deltaPct = hasOrig && delta !== null ? Math.min(100, Math.abs(delta) / 10 * 100) : 0;
                               const deltaStartPct = hasOrig && delta !== null ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : 0;
+                              // v16.5: Creative filter — gray out identity criteria in Creative Intense
+                              const isObsolete = isCreativeIntense && CREATIVE_OBSOLETE_SUBS.has(subKey);
                               return (
                                 // v18.13 E8: label above bar on mobile, inline on sm+
-                                <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-1.5">
+                                <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-1.5" style={isObsolete ? { opacity: 0.35 } : undefined}>
                                   <span className="text-[9px] text-muted-foreground sm:w-24 sm:shrink-0">
                                     {t_quantum(subKey, language)}
                                   </span>
@@ -524,20 +544,20 @@ export const VariantCarousel = memo(({
                         <TooltipTrigger asChild>
                           <Button
                             onClick={() => onRefine(idx)}
-                            variant={(refinedVariants[idx] ?? 0) >= 10 ? "secondary" : "outline"}
+                            variant={(refinedVariants[idx] ?? 0) >= 2 ? "secondary" : "outline"}
                             size="icon"
-                            disabled={isAnalyzing || isRefining || (refinedVariants[idx] ?? 0) >= 10}
-                            className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${(refinedVariants[idx] ?? 0) >= 10 ? "opacity-50" : ""}`}
+                            disabled={isAnalyzing || isRefining || (refinedVariants[idx] ?? 0) >= 2}
+                            className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${(refinedVariants[idx] ?? 0) >= 2 ? "opacity-50" : ""}`}
                             aria-label={t('variant.refineVariant').replace('{index}', String(idx + 1))}
                           >
                             <Wand2 className="w-4 h-4" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">
-                          {(refinedVariants[idx] ?? 0) >= 10
+                          {(refinedVariants[idx] ?? 0) >= 2
                             ? t('variant.alreadyRefined')
                             : (refinedVariants[idx] ?? 0) > 0
-                              ? `${t('variant.refineThis')} (${refinedVariants[idx]}/10)`
+                              ? `${t('variant.refineThis')} (${refinedVariants[idx]}/2)`
                               : t('variant.refineThis')
                           }
                         </TooltipContent>

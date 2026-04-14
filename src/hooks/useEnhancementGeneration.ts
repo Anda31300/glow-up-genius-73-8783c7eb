@@ -281,21 +281,8 @@ export async function executeGeneration(
       precomputedStrategies: ctx.currentStrategies.length > 0 ? ctx.currentStrategies : undefined,
       selectedRecipe: selectedRecipeForAdaptive || null,
       analysisData: ctx.analysisData || null,
-      // 🔌 v19.0: Pass quantum weakness targets — 2-3 lowest sub-scores to focus enhancement
-      initialWeaknesses: (() => {
-        const qs = ctx.initialQuantumScores;
-        if (!qs) return undefined;
-        const subs: Array<{ name: string; score: number }> = [];
-        for (const [cat, catData] of Object.entries(qs)) {
-          if (cat === 'final_score') continue;
-          const cd = catData as { subScores?: Record<string, number> };
-          for (const [sub, val] of Object.entries(cd.subScores || {})) {
-            if (typeof val === 'number') subs.push({ name: sub.replace(/_/g, ' '), score: val });
-          }
-        }
-        const weakest = subs.sort((a, b) => a.score - b.score).slice(0, 3).filter(s => s.score < 7.5);
-        return weakest.length > 0 ? weakest.map(s => `${s.name} (${s.score.toFixed(1)})`).join(', ') : undefined;
-      })(),
+      // v16.5: initialWeaknesses REMOVED — 1st gen lets prompting system express freely.
+      // Quantum scoring guides REFINEMENT only (via calculateRefinementGoal).
       // 🎯 v18.1: Pass contextual weights for quantum judge alignment
       // v16.2: SSOT fallback weights from scoringConstants.ts
       contextualWeights: ctx.contextWeights ? {
@@ -567,6 +554,8 @@ export async function executeGeneration(
                   technical_focus: data.strategy.technical_focus,
                   technicalDirectives: data.strategy.technicalDirectives,
                 } : undefined,
+                // v16.5: Blur source flag from backend for badge display
+                isBlurrySource: data.isBlurrySource === true,
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);
@@ -881,7 +870,8 @@ export async function executeRefinement(
 ): Promise<void> {
   // v18.12 P1-1: Multi-cycle refinement — hard cap raised to 10. Intelligent stop is
   // goal === 'no_refinement_needed' OR score >= REFINEMENT_CEILING (physics ceiling for enhancement).
-  if ((ctx.refinedVariants[variantIndex] ?? 0) >= 10) {
+  // v16.5: Max 2 refinements per variant (was 10) — ensures rapid convergence
+  if ((ctx.refinedVariants[variantIndex] ?? 0) >= 2) {
     toast.info(ctx.t('enhancement.toasts.refinementLimitReached'));
     return;
   }
@@ -907,10 +897,10 @@ export async function executeRefinement(
         final_score: variantScoreData.final_score ?? variantScoreData.score
       });
 
-  // v18.12 P1-2: If no initialQuantumScores, use variant's own scores as baseline.
-  // calculateRefinementGoal will have delta=0 everywhere → targets weakest absolute sub-score.
-  // Far more accurate than convertLegacy which returns same value x16.
-  const beforeScores: EvaluationScores = ctx.initialQuantumScores ?? afterScores;
+  // v16.5: INCREMENTAL REBASING — beforeScores = the variant being refined (parent).
+  // Variant→Refined1: compare to variant's scores. Refined1→Refined2: compare to Refined1's scores.
+  // calculateRefinementGoal targets the weakest sub-score of the CURRENT variant, not the original.
+  const beforeScores: EvaluationScores = afterScores;
 
   const refinementResult = calculateRefinementGoal(beforeScores, afterScores);
 

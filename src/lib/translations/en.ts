@@ -850,6 +850,8 @@ export const en = {
       },
       seed: 'Seed',
       characterLock: 'Identity Lock',
+      blurrySource: 'Low source quality',
+      blurryTooltip: 'Identity estimated by AI — high-fidelity approximation.',
       copiedSeed: 'Seed copied!',
     },
     autopilot: {

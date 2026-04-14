@@ -13,6 +13,9 @@ export const AUTOPILOT_THRESHOLD = 8.5;  // Auto-stop variant generation
 export const REFINEMENT_CEILING = 9.6;   // Stop refinement loop entirely (physics ceiling)
 export const EXPERT_SUMMARY_THRESHOLD = 7.0; // Min score for expert summary dimension
 
+// v16.5: Identity Drift Guard — force Identity Pass if identity drops below this during ANY refinement
+export const WARNING_IDENTITY = 7.0;
+
 // Default contextual weights (ultimate fallback)
 // Aligned with backend: contextualWeights.ts key "default" (line 622)
 export const DEFAULT_WEIGHTS = {

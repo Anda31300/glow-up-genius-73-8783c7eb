@@ -814,6 +814,8 @@ export const de = {
       },
       seed: 'Seed',
       characterLock: 'Identitaetssperre',
+      blurrySource: 'Unscharfe Quelle',
+      blurryTooltip: 'Identitaet von KI geschaetzt — hochpraezise Naeherung.',
       copiedSeed: 'Seed kopiert!',
     },
     autopilot: {
