@@ -3,7 +3,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { HelmetProvider, Helmet } from "react-helmet-async";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -29,11 +30,35 @@ const Enhance = lazy(() => import("./pages/Enhance"));
 
 const queryClient = new QueryClient();
 
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Glow Up Genius — AI Photo Enhancement',
+  '/auth': 'Sign In — Glow Up Genius',
+  '/plans': 'Plans — Glow Up Genius',
+  '/upload': 'Upload — Glow Up Genius',
+  '/history': 'History — Glow Up Genius',
+  '/profile': 'Profile — Glow Up Genius',
+  '/settings': 'Settings — Glow Up Genius',
+  '/before-after': 'Before & After — Glow Up Genius',
+  '/admin': 'Admin — Glow Up Genius',
+};
+
+function DynamicHelmet() {
+  const { pathname } = useLocation();
+  const title = ROUTE_TITLES[pathname] || 'Glow Up Genius';
+  return (
+    <Helmet>
+      <title>{title}</title>
+      <meta name="description" content="AI-powered photo enhancement — reveal your best version with Glow Up Genius" />
+    </Helmet>
+  );
+}
+
 const App = () => {
   const { backendUp } = useBackendStatus();
 
   return (
   <GlobalErrorBoundary>
+    <HelmetProvider>
     <ThemeProvider defaultTheme="coral-light">
       {/* L-01: Skip link for keyboard/screen reader users */}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[999] focus:bg-primary focus:text-primary-foreground focus:p-4 focus:rounded-br-lg focus:text-sm focus:font-medium">
@@ -49,6 +74,7 @@ const App = () => {
               <Toaster />
               <Sonner />
               <BrowserRouter>
+                <DynamicHelmet />
                 <MaintenanceBanner show={!backendUp} />
                 <Suspense fallback={<div className="flex items-center justify-center min-h-screen" role="status" aria-label="Loading"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
                   <Routes>
@@ -78,6 +104,7 @@ const App = () => {
         </main>
       </div>
     </ThemeProvider>
+    </HelmetProvider>
   </GlobalErrorBoundary>
   );
 };

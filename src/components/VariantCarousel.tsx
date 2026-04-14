@@ -14,6 +14,7 @@ import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPil
 import type { EvaluationScores } from "@/types/enhancement";
 import { t_quantum, t_refinementGoal } from "@/lib/translations";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
+import { isStylisticTolerance, REFINEMENT_CEILING } from "@/lib/scoringConstants";
 
 interface VariantScoreData {
   final_score?: number;
@@ -35,6 +36,7 @@ interface VariantData {
   scores?: VariantScoreData;
   upscaled?: boolean;
   characterLockActive?: boolean;
+  isBlurrySource?: boolean;
   seed?: number;
   coherentPromptPreview?: string;
   strategy?: {
@@ -116,7 +118,7 @@ export const VariantCarousel = memo(({
   // v16.5: Creative mode — identity criteria are less relevant, gray them out
   const isCreativeIntense = renderMode === 'creative' && enhancementMode === 'intense';
   // Sub-criteria that are irrelevant in Creative Intense mode (identity category)
-  const CREATIVE_OBSOLETE_SUBS = new Set(['osteological', 'skin_texture', 'skin_tone', 'feature_fidelity']);
+  // v17: Stylistic tolerance — replaced CREATIVE_OBSOLETE_SUBS with isStylisticTolerance()
 
   // 🔬 v18.5: Quantum panel — auto-opens for best variant ("effet labo"), click-toggleable
   const [openQuantumPanel, setOpenQuantumPanel] = useState<number | null>(null);
@@ -416,10 +418,8 @@ export const VariantCarousel = memo(({
                       const origAvg = origVals.length > 0 ? origVals.reduce((a, b) => a + b, 0) / origVals.length : orig?.score;
                       const catDelta = origAvg !== undefined ? avgScore - origAvg : null;
                       const catColor = avgScore >= 8 ? 'text-green-500' : avgScore >= 6 ? 'text-amber-500' : 'text-red-500';
-                      // v16.5: Gray out identity category in Creative Intense
-                      const isCatObsolete = isCreativeIntense && key === 'identity';
                       return (
-                        <div key={key} className="space-y-1.5" style={isCatObsolete ? { opacity: 0.35 } : undefined}>
+                        <div key={key} className="space-y-1.5">
                           {/* Category header with bar */}
                           <div className="space-y-0.5">
                             <div className="flex items-center justify-between">
@@ -468,13 +468,13 @@ export const VariantCarousel = memo(({
                               const basePct = hasOrig ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : Math.min(100, (v / 10) * 100);
                               const deltaPct = hasOrig && delta !== null ? Math.min(100, Math.abs(delta) / 10 * 100) : 0;
                               const deltaStartPct = hasOrig && delta !== null ? Math.min(100, (Math.min(v, origV!) / 10) * 100) : 0;
-                              // v16.5: Creative filter — gray out identity criteria in Creative Intense
-                              const isObsolete = isCreativeIntense && CREATIVE_OBSOLETE_SUBS.has(subKey);
+                              // v17: Stylistic tolerance — show "🎨" for skin_tone/skin_texture in Creative when 6-7.5
+                              const isTolerant = isStylisticTolerance(subKey, v, renderMode, enhancementMode);
                               return (
                                 // v18.13 E8: label above bar on mobile, inline on sm+
-                                <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-1.5" style={isObsolete ? { opacity: 0.35 } : undefined}>
+                                <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-1.5">
                                   <span className="text-[9px] text-muted-foreground sm:w-24 sm:shrink-0">
-                                    {t_quantum(subKey, language)}
+                                    {isTolerant ? '🎨 ' : ''}{t_quantum(subKey, language)}
                                   </span>
                                   <div className="flex items-center gap-1.5 flex-1">
                                     {/* Layered bar — inline styles prevent Tailwind JIT purge */}
@@ -554,11 +554,13 @@ export const VariantCarousel = memo(({
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent side="top">
-                          {(refinedVariants[idx] ?? 0) >= 2
-                            ? t('variant.alreadyRefined')
-                            : (refinedVariants[idx] ?? 0) > 0
-                              ? `${t('variant.refineThis')} (${refinedVariants[idx]}/2)`
-                              : t('variant.refineThis')
+                          {scoreDisplay >= REFINEMENT_CEILING
+                            ? (language === 'fr' ? 'Score quasi-optimal' : 'Near-optimal score')
+                            : (refinedVariants[idx] ?? 0) >= 2
+                              ? t('variant.alreadyRefined')
+                              : (refinedVariants[idx] ?? 0) > 0
+                                ? `${t('variant.refineThis')} (${refinedVariants[idx]}/2)`
+                                : t('variant.refineThis')
                           }
                         </TooltipContent>
                       </Tooltip>

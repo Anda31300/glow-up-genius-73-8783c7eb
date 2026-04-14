@@ -10,7 +10,9 @@ import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import { sanitizeAiText } from "@/lib/utils";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 import type { EvaluationScores } from "@/types/enhancement";
-import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
+import { SCORE_COLOR_THRESHOLDS, isStylisticTolerance, getWeakestScores, generateDiagnosis } from "@/lib/scoringConstants";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { t_quantum } from "@/lib/translations";
 
 const isValidScore = (score: number | undefined): score is number =>
   score !== undefined && score >= 0 && score <= 10 && isFinite(score);
@@ -60,21 +62,50 @@ interface QuantumPanelProps {
   scores: EvaluationScores;
   origScores?: EvaluationScores | null;
   origFinalScore?: number;
-  /** v16.5: Gray out identity criteria when Creative Intense */
+  /** v16.5: Creative mode flag */
   isCreativeIntense?: boolean;
+  /** v17: Source blur flag for confidence badge + amber banner */
+  isBlurrySource?: boolean;
+  /** v17: Refinement goal for client-side diagnosis display */
+  refinementGoal?: string;
+  /** v17: Render mode + intensity for stylistic tolerance */
+  renderMode?: string;
+  enhancementMode?: string;
 }
 
-const CREATIVE_OBSOLETE_KEYS = new Set(['osteological', 'skin_texture', 'skin_tone', 'feature_fidelity']);
+// v17: Stylistic tolerance replaces the old CREATIVE_OBSOLETE_KEYS approach
 
-const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = false }: QuantumPanelProps) => {
+const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = false, isBlurrySource = false, refinementGoal, renderMode, enhancementMode }: QuantumPanelProps) => {
+  const { t, language } = useLanguage();
   const finalDelta = origFinalScore !== undefined ? scores.final_score - origFinalScore : null;
+
+  // v17: Weaknesses summary (3 weakest sub-scores)
+  const weakest = getWeakestScores(scores, 3);
+
+  // v17: Identity confidence based on blur
+  const identityConfidence = isBlurrySource ? 60 : 90;
+
+  // v17: Client-side diagnosis
+  const diagnosisText = refinementGoal ? generateDiagnosis(scores, refinementGoal) : '';
 
   return (
     <div className="space-y-4">
-      {/* Header row: overall final score */}
+      {/* v17: Amber banner for blurry source */}
+      {isBlurrySource && (
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30">
+          <span className="text-amber-500 text-xs">⚠</span>
+          <span className="text-xs text-amber-400/90">{t('variant.blurryBanner')}</span>
+        </div>
+      )}
+
+      {/* Header row: overall final score — always 16/16 (DNA Sovereignty) */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <QuantumScoringBadge isQuantum={true} />
+          {/* v17: Confidence badge */}
+          <span className="text-[10px] text-muted-foreground" title={t('variant.confidenceTooltip')}>
+            🛡 ~{identityConfidence}%
+          </span>
         </div>
         <div className="flex items-center gap-2">
           {origFinalScore !== undefined && (
@@ -91,19 +122,42 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
         </div>
       </div>
 
+      {/* v17: Creative DNA tooltip */}
+      {isCreativeIntense && (
+        <div className="flex items-center gap-1.5 px-1">
+          <span className="text-[10px] text-muted-foreground italic">{t('variant.creativeDnaTooltip')}</span>
+        </div>
+      )}
+
+      {/* v17: Weaknesses summary */}
+      {weakest.length > 0 && (
+        <div className="flex items-center gap-1.5 px-1 flex-wrap">
+          <span className="text-[10px] text-muted-foreground">{t('variant.weaknessesLabel')}</span>
+          {weakest.map((w) => (
+            <span key={w.key} className="text-[10px] px-1.5 py-0.5 rounded bg-muted/50 text-muted-foreground">
+              {t_quantum(w.key, language)} <span className="font-mono font-bold">{w.value.toFixed(1)}</span>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* v17: Refinement diagnosis */}
+      {diagnosisText && (
+        <div className="flex items-center gap-1.5 px-1">
+          <span className="text-[10px] text-primary/80">🔧 {diagnosisText}</span>
+        </div>
+      )}
+
       {/* 4 categories */}
       {QUANTUM_CATEGORIES.map(({ key, label, icon }) => {
         const cat = scores[key as CatKey];
         const origCat = origScores?.[key as CatKey];
         const catDelta = origCat ? cat.score - origCat.score : null;
 
-        // v16.5: Gray out identity category in Creative Intense
-        const isCatObsolete = isCreativeIntense && key === 'identity';
         return (
           <div
             key={key}
             className="rounded-xl border border-primary/15 bg-card/60 backdrop-blur-sm p-3 sm:p-4 space-y-2"
-            style={isCatObsolete ? { opacity: 0.35 } : undefined}
           >
             {/* Category header */}
             <div className="flex items-center justify-between">
@@ -142,21 +196,23 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
                 const v = typeof subVal === 'number' ? subVal : 0;
                 const origV = origCat ? (origCat.subScores as Record<string, number>)[subKey] : undefined;
                 const delta = origV !== undefined ? v - origV : null;
+                // v17: Stylistic tolerance for skin_tone/skin_texture in Creative
+                const isTolerant = isStylisticTolerance(subKey, v, renderMode, enhancementMode);
 
                 return (
                   // v18.13 E8: mobile-first — label above bar on narrow screens
                   <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
                     <span className="text-[10px] text-muted-foreground capitalize sm:w-24 sm:shrink-0">
-                      {subKey.replace(/_/g, ' ')}
+                      {isTolerant ? '🎨 ' : ''}{subKey.replace(/_/g, ' ')}
                     </span>
                     <div className="flex items-center gap-2 flex-1">
                       <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${barColor(v)}`}
+                          className={`h-full rounded-full transition-all duration-500 ${isTolerant ? 'bg-blue-400' : barColor(v)}`}
                           style={{ width: `${Math.min(100, (v / 10) * 100)}%` }}
                         />
                       </div>
-                      <span className={`text-[10px] font-bold w-7 text-right shrink-0 ${scoreColor(v)}`}>
+                      <span className={`text-[10px] font-bold w-7 text-right shrink-0 ${isTolerant ? 'text-blue-400' : scoreColor(v)}`}>
                         {v.toFixed(1)}
                       </span>
                       {delta !== null ? (
@@ -187,7 +243,7 @@ export const DetailsTab = memo(() => {
     previousTheme, previousTechnical, previousAesthetic, previousPreservation,
     contextWeights, initialExplanation, advice, currentAdvice,
     initialQuantumScores, enhancedImages, selectedImage, currentScore,
-    renderMode, enhancementMode,
+    renderMode, enhancementMode, lastRefinementResult,
   } = useEnhancement();
 
   const selectedVariantData = enhancedImages.find(img => img.url === selectedImage);
@@ -236,6 +292,10 @@ export const DetailsTab = memo(() => {
             origScores={baselineQuantum}
             origFinalScore={baselineFinalScore}
             isCreativeIntense={renderMode === 'creative' && enhancementMode === 'intense'}
+            isBlurrySource={selectedVariantData?.isBlurrySource}
+            refinementGoal={lastRefinementResult?.goal}
+            renderMode={renderMode}
+            enhancementMode={enhancementMode}
           />
         </div>
 

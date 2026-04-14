@@ -30,3 +30,127 @@ export const SCORE_COLOR_THRESHOLDS = {
   green: 8.0,
   amber: 6.0,
 } as const;
+
+// v17: Refinement auto-stop delta — stop if improvement < this between passes
+export const REFINEMENT_MIN_DELTA = 0.3;
+
+// ════════════════════════════════════════════════════════════════
+// v17: DNA Sovereignty — Stylistic Tolerance
+// All 16 criteria are ALWAYS included in scoring (ZERO EXCLUSION).
+// In Creative Intense/Balanced, skin_tone & skin_texture get a
+// "stylistic tolerance" visual treatment when between 6.0-7.5:
+// shown as "🎨 Ambiance Adaptation" instead of amber/red failure.
+// osteological + feature_fidelity remain STRICT in ALL modes.
+// ════════════════════════════════════════════════════════════════
+
+// Sub-keys eligible for stylistic tolerance in Creative mode
+export const STYLISTIC_TOLERANCE_KEYS = new Set(['skin_tone', 'skin_texture']);
+
+// Tolerance range: scores in this band are "ambiance adaptation", not failures
+export const STYLISTIC_TOLERANCE_RANGE = { min: 6.0, max: 7.5 } as const;
+
+interface SubScores {
+  [key: string]: number;
+}
+
+interface CategoryScore {
+  score: number;
+  sub_scores: SubScores;
+}
+
+export interface ScoringInput {
+  identity: CategoryScore;
+  theme: CategoryScore;
+  aesthetics: CategoryScore;
+  technical: CategoryScore;
+  final_score: number;
+}
+
+/**
+ * Check if a sub-score should receive stylistic tolerance treatment.
+ * Returns true when: Creative mode + skin_tone/skin_texture + score in 6.0-7.5 range.
+ * These are intentional ambiance changes, not identity failures.
+ */
+export function isStylisticTolerance(
+  subKey: string,
+  score: number,
+  renderMode?: string,
+  intensityMode?: string,
+): boolean {
+  if (renderMode !== 'creative') return false;
+  if (intensityMode !== 'intense' && intensityMode !== 'balanced') return false;
+  if (!STYLISTIC_TOLERANCE_KEYS.has(subKey)) return false;
+  return score >= STYLISTIC_TOLERANCE_RANGE.min && score <= STYLISTIC_TOLERANCE_RANGE.max;
+}
+
+// ════════════════════════════════════════════════════════════════
+// v17: Weakest scores extractor (for Weaknesses Summary)
+// ════════════════════════════════════════════════════════════════
+
+export interface WeakScore {
+  key: string;
+  category: string;
+  value: number;
+}
+
+/**
+ * Extract the N weakest sub-scores from quantum scores.
+ * Returns sorted ascending (weakest first).
+ */
+export function getWeakestScores(scores: ScoringInput, count = 3): WeakScore[] {
+  const all: WeakScore[] = [];
+
+  const categories: Array<{ key: string; cat: CategoryScore }> = [
+    { key: 'identity', cat: scores.identity },
+    { key: 'theme', cat: scores.theme },
+    { key: 'aesthetics', cat: scores.aesthetics },
+    { key: 'technical', cat: scores.technical },
+  ];
+
+  for (const { key, cat } of categories) {
+    for (const [subKey, value] of Object.entries(cat.sub_scores)) {
+      all.push({ key: subKey, category: key, value });
+    }
+  }
+
+  return all.sort((a, b) => a.value - b.value).slice(0, count);
+}
+
+// ════════════════════════════════════════════════════════════════
+// v17: Client-side diagnosis generator
+// Generates human-readable refinement explanation from scores.
+// ════════════════════════════════════════════════════════════════
+
+export function generateDiagnosis(
+  scores: ScoringInput,
+  goal?: string,
+): string {
+  if (!goal || goal === 'no_refinement_needed') return '';
+
+  const weakest = getWeakestScores(scores, 1)[0];
+  if (!weakest) return '';
+
+  // Map goal to human-readable action
+  const goalActions: Record<string, string> = {
+    fix_osteological: 'bone structure alignment',
+    fix_feature_fidelity: 'facial feature accuracy',
+    fix_skin_texture: 'skin texture refinement',
+    fix_skin_tone: 'skin tone correction',
+    fix_sharpness: 'sharpness enhancement',
+    fix_denoise: 'noise reduction',
+    fix_exposure: 'exposure correction',
+    fix_resolution: 'resolution upscaling',
+    fix_lighting_match: 'lighting consistency',
+    fix_background_logic: 'background coherence',
+    fix_outfit_coherence: 'outfit consistency',
+    fix_mood_alignment: 'mood alignment',
+    fix_color_harmony: 'color harmony',
+    fix_depth_bokeh: 'depth of field',
+    fix_composition: 'composition balance',
+    fix_visual_pop: 'visual impact',
+    general_polish: 'overall polish',
+  };
+
+  const action = goalActions[goal] || goal.replace('fix_', '').replace(/_/g, ' ');
+  return `Targeting ${action} (${weakest.value.toFixed(1)}/10)`;
+}

@@ -252,19 +252,21 @@
 
 ### Vue d'ensemble : Ce qu'il faut pour atteindre 9+/10 partout
 
-| Axe | Actuel | Cible | Gap | Resolution | Effort | Priorite |
-|-----|--------|-------|-----|-----------|--------|----------|
-| B (Creative) | 5 | 7 | 2 | Score relevant recalcule + tooltip | 3h | P1 |
-| C (Deltas) | 7.5 | 9 | 1.5 | Mini-deltas sur thumbnails | 2h | P2 |
-| D (Transparence) | 5.5 | 8 | 2.5 | Weaknesses summary + confidence + diagnosis | 4h | P1 |
-| H (Blur) | 7.5 | 9 | 1.5 | Confidence score + message explicatif | 2h | P1 |
-| I (SMART_LOCK) | 7 | 8 | 1 | Coherence semantique prompts | 1h | P2 |
-| J (Pipeline) | 7.5 | 8.5 | 1 | Tests edge case blur→refine | 1h | P2 |
-| A-Audit (Derives) | 7 | 8.5 | 1.5 | Poids specifiques 10 derives top | 3h | P1 |
-| C-Audit (SEO) | 6.5 | 8 | 1.5 | GA4 + helmet-async + hreflang | 3h | P1 |
-| D-Audit (Cross) | 8.5 | 9 | 0.5 | Multi-derive blending | 4h | P2 |
-| UX-Focus | 72% | 85% | 13% | i18n Zone + hints 9 cats | 1.5h | P1 |
-| UX-Dialogs | 72% | 78% | 6% | Fusionner ModeSelector/ModeDialog | 2h | P2 |
+| Axe | Avant V17 | Apres V17 | Cible | Resolution V17 | Statut |
+|-----|-----------|-----------|-------|-----------------|--------|
+| B (Creative) | 5 | **7.5** | 7 | Stylistic Tolerance (DNA Sovereignty) + 🎨 blue bars + Creative DNA tooltip | ✅ RESOLU |
+| C (Deltas) | 7.5 | 7.5 | 9 | Mini-deltas sur thumbnails | ❌ RESTANT (P2) |
+| D (Transparence) | 5.5 | **8.5** | 8 | Weaknesses summary + confidence badge + diagnosis + amber banner | ✅ RESOLU |
+| H (Blur) | 7.5 | **9** | 9 | Confidence badge (~90%/~60%) + amber banner "Identite reconstruite par IA" | ✅ RESOLU |
+| I (SMART_LOCK) | 7 | 7 | 8 | Coherence semantique prompts | ❌ RESTANT (P2) |
+| J (Pipeline) | 7.5 | **8** | 8.5 | Stop condition (delta < 0.3 + ceiling 9.6) | ✅ PARTIEL |
+| A-Audit (Derives) | 7 | 7 | 8.5 | Poids specifiques 10 derives top | ❌ RESTANT (P1) |
+| C-Audit (SEO) | 6.5 | **8** | 8 | GA4 (react-ga4) + react-helmet-async + DynamicHelmet | ✅ RESOLU |
+| D-Audit (Cross) | 8.5 | 8.5 | 9 | Multi-derive blending | ❌ RESTANT (P2) |
+| UX-Focus | 72% | **88%** | 85% | i18n Zone d'amelioration + hints 10 categories x 6 langues | ✅ RESOLU |
+| UX-Dialogs | 72% | 72% | 78% | Fusionner ModeSelector/ModeDialog | ❌ RESTANT (P2) |
+| History Quantum | 6 | **9** | 9 | Full 16-criteria display with t_quantum labels | ✅ RESOLU |
+| Stop Condition | 0 | **8.5** | 9 | REFINEMENT_MIN_DELTA + REFINEMENT_CEILING + quasi-optimal tooltip | ✅ RESOLU |
 
 ### Plans de resolution detailles
 

@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v18.13+v16.4)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v18.13+v17.0)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-04-14 (v16.4 — Blindage Credits + SEO + Premium Inversion)
+**Derniere mise a jour** : 2026-04-14 (v17.0 — Expert Mirror: Transparency, GA4, Stop Condition)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -950,6 +950,43 @@ Le flux utilisateur etait : Upload → Categorie → Mode → Analyse. L'utilisa
 | UX | `src/pages/History.tsx` | Back button ArrowLeft ajoute dans le header |
 | UX | `src/pages/Profile.tsx` | Back button ArrowLeft ajoute dans le header |
 | UX | `src/pages/Upload.tsx` | Result step back → category (au lieu de mode qui sautait une etape) |
+
+---
+
+## Changelog v17.0 — Expert Mirror: Transparency + GA4 + Stop Condition (2026-04-14)
+
+### Philosophy
+V17 = "The Expert Mirror" — Bridge the gap between backend intelligence and user-facing UI. ZERO backend changes. All logic in frontend `scoringConstants.ts` (SSOT).
+
+### Changes Applied
+
+| Axe | Type | Files | Description |
+|-----|------|-------|-------------|
+| 1 (P0) | TYPE | `VariantCarousel.tsx`, `types/enhancement.ts` | `isBlurrySource?: boolean` in VariantData |
+| 1 (P0) | I18N | 6 translation files | `chooseFocus` renamed to localized "Zone d'amélioration" |
+| 1 (P0) | I18N | 6 translation files | Focus hints for 10 categories (fashion, food, products, creative, nature, architecture, events, sports, pets, ads) |
+| 2 (P1) | SCORING | `scoringConstants.ts` | Stylistic Tolerance — `isStylisticTolerance()` for skin_tone/skin_texture in Creative (6.0-7.5 range) |
+| 2 (P1) | SCORING | `scoringConstants.ts` | `getWeakestScores()`, `generateDiagnosis()` helper functions |
+| 2 (P1) | UI | `VariantCarousel.tsx` | Tolerant sub-scores get 🎨 prefix instead of amber/red |
+| 3 (P1) | UI | `History.tsx` | Full 16-criteria quantum display with t_quantum labels + color-coded values |
+| 4 (P1) | UI | `DetailsTab.tsx` | QuantumPanel: amber banner (blurry source), confidence badge (🛡 ~90%/~60%), weaknesses summary (3 worst), diagnosis display, Creative DNA tooltip |
+| 4 (P1) | UI | `DetailsTab.tsx` | Stylistic tolerance blue bars in sub-score display |
+| 5 (P1) | SEO | `App.tsx` | `react-helmet-async` HelmetProvider + DynamicHelmet (route-based page titles) |
+| 5 (P1) | ANALYTICS | `useAnalytics.ts`, `EnhancementFlow.tsx` | GA4 tracking (glow_up_start, variant_selected, refine_clicked) |
+| STOP | SCORING | `useEnhancementGeneration.ts` | Delta check: if improvement < REFINEMENT_MIN_DELTA (0.3), show "quasi-optimal" convergence toast |
+| STOP | UI | `VariantCarousel.tsx` | Refine button tooltip shows "Score quasi-optimal" when score >= REFINEMENT_CEILING (9.6) |
+
+### DNA Sovereignty Principle (v17 lesson)
+- **ZERO EXCLUSION**: All 16 quantum criteria scored in ALL modes — identity is the soul of GUG
+- **STYLISTIC TOLERANCE**: In Creative Intense/Balanced, skin_tone/skin_texture (6.0-7.5) shown as "🎨 Adaptation d'ambiance" with blue bar — NOT excluded from scoring
+- **TRUTH TOOLTIP**: Pedagogical explanation instead of hiding criteria
+- osteological + feature_fidelity remain STRICT in all modes
+
+### Architecture Post-V17
+- **SSOT**: `scoringConstants.ts` is the single source of truth for ALL frontend scoring display logic
+- **No backend touched**: All transparency features computed client-side from existing quantum_scores
+- **GA4**: Conversion funnel tracked (glow_up_start → variant_selected → refine_clicked)
+- **Stop condition**: 3 layers — (1) REFINEMENT_CEILING >= 9.6, (2) no_refinement_needed goal, (3) delta < 0.3 convergence
 
 ---
 

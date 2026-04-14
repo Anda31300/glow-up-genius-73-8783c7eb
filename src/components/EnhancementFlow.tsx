@@ -15,6 +15,7 @@ import { ModeBanner } from "@/components/enhancement/ModeBanner";
 import { IterationGoalsCard } from "@/components/enhancement/IterationGoalsCard";
 import { GenerationProgressView } from "@/components/enhancement/GenerationProgressView";
 import { AdaptiveGoal, IterationLog, ScoreHistory } from "@/lib/adaptivePrompts";
+import { useAnalytics } from "@/hooks/useAnalytics";
 import { useEnhancementUI } from "@/hooks/useEnhancementUI";
 import { useEnhancementScoring } from "@/hooks/useEnhancementScoring";
 import { useEnhancementIteration } from "@/hooks/useEnhancementIteration";
@@ -72,6 +73,7 @@ export const EnhancementFlow = ({
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const { trackGlowUpStart, trackVariantSelected, trackRefineClicked } = useAnalytics();
   const selectedImageRef = useRef<HTMLDivElement>(null);
   const variantsRef = useRef<HTMLDivElement>(null);
   // Phase 7: Nexus Oracle — capture SSE request body for feedback replay
@@ -257,6 +259,7 @@ export const EnhancementFlow = ({
   };
 
   const handleRefine = (variantIndex: number) => {
+    trackRefineClicked(variantIndex);
     executeRefinement({
       language, enhancedImages, variantScores, refinedVariants,
       initialQuantumScores, originalTheme, originalTechnical, originalAesthetic,
@@ -281,6 +284,7 @@ export const EnhancementFlow = ({
     setRenderMode(scoring);
     if (selectedBananaModel) setBananaModel(selectedBananaModel);
     setShowModeDialog(false);
+    trackGlowUpStart(category || 'unknown', mode);
     setTimeout(() => generateEnhancements(mode === 'auto' ? undefined : mode), 100);
   };
 
@@ -317,6 +321,8 @@ export const EnhancementFlow = ({
   };
 
   const selectImage = (image: SSEVariantData, variantIndex: number) => {
+    const score = image.quantum_scores?.final_score ?? image.score ?? 0;
+    trackVariantSelected(variantIndex, score);
     executeSelectImage({
       t, language, historyId, originalImageUrl, category, subCategory, derivatives,
       originalScore, originalTheme, originalTechnical, originalAesthetic, originalPreservation,

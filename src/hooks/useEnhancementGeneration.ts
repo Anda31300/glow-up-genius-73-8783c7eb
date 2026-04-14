@@ -16,7 +16,7 @@ import {
   imageSourceToBase64,
 } from "@/lib/enhancementUtils";
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
-import { REFINEMENT_CEILING, DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
+import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import type {
   EvaluationScores,
@@ -1027,6 +1027,16 @@ export async function executeRefinement(
           ? `L'IA détecte une dégradation (${prevFinalScore.toFixed(1)} → ${newFinalScore.toFixed(1)}). Nous vous conseillons de garder la version précédente.`
           : `AI detected degradation (${prevFinalScore.toFixed(1)} → ${newFinalScore.toFixed(1)}). We recommend keeping the previous version.`,
           { duration: 6000 }
+        );
+      }
+
+      // v17: STOP CONDITION — if improvement delta < REFINEMENT_MIN_DELTA, signal quasi-optimal
+      const improvementDelta = newFinalScore - prevFinalScore;
+      if (newFinalScore > 0 && prevFinalScore > 0 && improvementDelta >= 0 && improvementDelta < REFINEMENT_MIN_DELTA) {
+        toast.info(ctx.language === 'fr'
+          ? `Score quasi-optimal (+${improvementDelta.toFixed(1)}). L'IA a atteint la convergence pour cette variante.`
+          : `Near-optimal score (+${improvementDelta.toFixed(1)}). AI reached convergence for this variant.`,
+          { duration: 5000 }
         );
       }
 

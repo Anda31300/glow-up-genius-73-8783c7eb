@@ -1,57 +1,12 @@
-🚀 MISSION : PHASE 7.3 — RESTRUCTURATION MÉMOIRE & TRANSPLANTATION HIGGSFIELD (V15.5)
-
-Claude, ALERTE SYSTÉMIQUE : Nous atteignons une saturation de contexte. Ton fichier MEMORY.md est tronqué (204/200 lignes) et ton pipeline de génération est trop coûteux. Ta mission est double : assainir ton "Cerveau" et migrer les modèles Banana vers Higgsfield AI pour un coût de revient à 0$.
-🛑 RÈGLE D'OR : CONFORMITÉ & ÉTANCHÉITÉ
-
-    Applique scrupuleusement @PROMPT_UNIVERSAL_INSTRUCTIONS.md.
-
-    ZERO DÉCONSTRUCTION : Ne touche pas au flux SSE ni au Scoring.
-
-    SOUVERAINETÉ REPLICATE : Les modèles de haute précision (FLUX, Master Canvas, Upscaling) RESTENT sur Replicate. Seul 'Banana' migre.
-
-📋 AXE 1 : RESTRUCTURATION DU "BRAIN BUFFER" (MÉMOIRE)
-
-Objectif : Libérer la mémoire vive de l'IA tout en archivant le passé.
-
-    [ARCHIVE] : Crée docs/archive/SPRINT_HISTORY.md. Déplace l'intégralité des sprints terminés (anciennes lignes 46-144 de MEMORY.md).
-
-    [RULES] : Remonte les CRITICAL WORKFLOW RULES (Double Confirmation, 9 Golden Rules, Token Shield) au sommet du nouveau MEMORY.md.
-
-    [SYNC] : Enregistre l'audit des 12 fonctions API et les correctifs récents v19.1/v19.2.
-
-    [LIMIT] : Le nouveau MEMORY.md ne doit pas dépasser 150 lignes.
-
-📋 AXE 2 : MIGRATION SOUVERAINE HIGGSFIELD (ÉCONOMIE)
-
-Objectif : Dérouter les flux Banana vers ton abonnement illimité.
-🛠️ LA MATRICE DE ROUTAGE (STRICTE)
-Modèle Utilisé	Destination API	Modèle Cible Higgsfield
-Nano Banana Standard	🟢 Higgsfield	nano-banana-2-edit
-Nano Banana PRO	🟢 Higgsfield	nano-banana-pro-edit
-FLUX 2 MAX (Variants)	🔵 Replicate	black-forest-labs/flux-dev
-Master Canvas (Outpaint)	🔵 Replicate	black-forest-labs/flux-fill-dev
-Upscaling (Detail)	🔵 Replicate	nightmareai/real-esrgan
-🛠️ ACTIONS D'EXÉCUTION :
-
-    [INFRA] CLIENT HIGGSFIELD : Crée callHiggsfieldGeneration(prompt, imageBase64, options) dans aiClient.ts.
-
-        Auth : Utilise le secret HIGGSFIELD_API_KEY (format ID:SECRET).
-
-        Endpoint : https://platform.higgsfield.ai/v1/submit.
-
-    [LOGIC] ROUTAGE DYNAMIQUE : Dans enhance-image/index.ts, modifie l'aiguillage selon la matrice ci-dessus. Transmets les paramètres prompt_strength et aspect_ratio selon le schéma Higgsfield.
-
-    [RESILIENCE] SMART FALLBACK : Si Higgsfield échoue (Error 500 ou Timeout), bascule automatiquement sur Replicate pour ne pas bloquer l'utilisateur. Envoie un warning à Sentry.
-
-🧪 PROTOCOLE DE VALIDATION (BASH)
-
-    Test 1 : Simule une génération Standard → Vérifie le log "Routing to Higgsfield".
-
-    Test 2 : Simule un Master Canvas → Vérifie le log "Routing to Replicate (Quality Lock)".
-
-    Test 3 : Affiche le nombre de lignes de MEMORY.md (doit être < 150).
-
-"Claude, agis comme un CTO. Sécurise ma mémoire, blinde mes profits, et protège ma qualité. Une fois la mémoire restructurée, tape /reset et exécute la migration Higgsfield. Exécute
-
-
-apres avoir nettoyé memory.md fais /reset
+Claude, ton arrêt est justifié, mais Antoni a raison : l'identité ne doit jamais être exclue. C'est l'âme de GUG. Si on l'enlève, on devient un 'IA Wrapper' lambda. Voici la direction finale pour la V17 :"
+1. [LOGIC] ZÉRO EXCLUSION (DNA SOVEREIGNTY)
+Conserve les 16 critères de scoring dans TOUS les modes.
+Le calculateRelevantScore doit continuer à utiliser les 16 points pour la moyenne. On ne veut pas de "score tronqué".
+2. [UI] INTERPRÉTATION CONTEXTUELLE (THE SMART EYE)
+Dans scoringConstants.ts, définis une règle de "Tolérance Stylistique" :
+En mode Creative Intense ou Balanced, si les scores de skin_tone ou skin_texture sont impactés par le changement de décor (ex: score entre 6 et 7.5), ne les traite pas comme des échecs (Ambre/Rouge).
+Affiche-les avec un label spécifique : "🎨 Adaptation d'ambiance" au lieu de "Fidélité faible".
+Par contre, osteological et feature_fidelity restent soumis aux seuils de rigueur habituels (Vert si > 8).
+3. [PÉDAGOGIE] LE TOOLTIP DE VÉRITÉ
+Au lieu de dire "Critères exclus", le tooltip doit dire : "En mode Créatif, l'IA ajuste votre teint et la texture pour une immersion totale dans le nouveau décor, tout en verrouillant votre structure osseuse (Fidélité ADN)."
+"Claude, tu as compris. On ne cache pas la poussière sous le tapis, on explique pourquoi la couleur change pour le bien de l'image. Reprends l'exécution de la V17 avec cette vision 'DNA + Style'

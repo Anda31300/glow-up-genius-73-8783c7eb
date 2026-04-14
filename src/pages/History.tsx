@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { sanitizeAiText } from "@/lib/utils";
 import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
+import { t_quantum } from "@/lib/translations";
 
 interface QuantumVariant {
   index: number;
@@ -48,7 +49,7 @@ const History = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { backendUp } = useBackendStatus();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const queryClient = useQueryClient();
   const [pendingHistory, setPendingHistory] = useState<Record<string, unknown>[]>([]);
   const [syncing, setSyncing] = useState(false);
@@ -353,34 +354,53 @@ const History = () => {
                         )}
                       </div>
 
-                      {/* 🔬 v16.2: Quantum scores display from DB */}
+                      {/* 🔬 v17: Full 16-criteria quantum display from DB */}
                       {item.quantum_scores?.variants && item.quantum_scores.variants.length > 0 && (() => {
                         const best = item.quantum_scores!.variants.reduce((a, b) => a.final_score > b.final_score ? a : b);
                         const cats = [
-                          { key: 'identity', label: '👤 Identity', data: best.identity },
-                          { key: 'theme', label: '🎨 Theme', data: best.theme },
-                          { key: 'aesthetics', label: '✨ Aesthetics', data: best.aesthetics },
-                          { key: 'technical', label: '⚙️ Technical', data: best.technical },
+                          { key: 'identity', label: '👤 ' + t('variant.identity'), data: best.identity },
+                          { key: 'theme', label: '🎨 ' + t('variant.theme'), data: best.theme },
+                          { key: 'aesthetics', label: '✨ ' + t('variant.aesthetics'), data: best.aesthetics },
+                          { key: 'technical', label: '⚙️ ' + t('variant.technical'), data: best.technical },
                         ];
+                        const scoreColorClass = (s: number) =>
+                          s >= SCORE_COLOR_THRESHOLDS.green ? 'text-green-500' : s >= SCORE_COLOR_THRESHOLDS.amber ? 'text-amber-500' : 'text-red-500';
+                        const barColorClass = (s: number) =>
+                          s >= SCORE_COLOR_THRESHOLDS.green ? 'bg-green-500' : s >= SCORE_COLOR_THRESHOLDS.amber ? 'bg-amber-500' : 'bg-red-500';
                         return (
-                          <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-muted/30">
-                            <div className="col-span-2 text-xs font-semibold text-primary mb-1">
+                          <div className="space-y-3 p-3 rounded-lg bg-muted/30">
+                            <div className="text-xs font-semibold text-primary">
                               ✦ Quantum Analysis — {best.final_score.toFixed(1)}/10
                             </div>
                             {cats.map(({ key, label, data }) => (
-                              <div key={key} className="space-y-1">
+                              <div key={key} className="space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[10px] font-medium">{label}</span>
-                                  <span className={`text-[10px] font-bold ${data.score >= SCORE_COLOR_THRESHOLDS.green ? 'text-green-500' : data.score >= SCORE_COLOR_THRESHOLDS.amber ? 'text-amber-500' : 'text-red-500'}`}>
+                                  <span className="text-[11px] font-medium">{label}</span>
+                                  <span className={`text-[11px] font-bold ${scoreColorClass(data.score)}`}>
                                     {data.score.toFixed(1)}
                                   </span>
                                 </div>
-                                <div className="h-1 bg-muted/40 rounded-full overflow-hidden">
+                                <div className="h-1.5 bg-muted/40 rounded-full overflow-hidden">
                                   <div
-                                    className={`h-full rounded-full ${data.score >= SCORE_COLOR_THRESHOLDS.green ? 'bg-green-500' : data.score >= SCORE_COLOR_THRESHOLDS.amber ? 'bg-amber-500' : 'bg-red-500'}`}
+                                    className={`h-full rounded-full ${barColorClass(data.score)}`}
                                     style={{ width: `${(data.score / 10) * 100}%` }}
                                   />
                                 </div>
+                                {/* v17: Sub-scores per category */}
+                                {data.subScores && (
+                                  <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 pl-2">
+                                    {Object.entries(data.subScores).map(([subKey, subVal]) => (
+                                      <div key={subKey} className="flex items-center justify-between gap-1">
+                                        <span className="text-[9px] text-muted-foreground truncate">
+                                          {t_quantum(subKey, language)}
+                                        </span>
+                                        <span className={`text-[9px] font-mono font-bold ${scoreColorClass(subVal as number)}`}>
+                                          {(subVal as number).toFixed(1)}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             ))}
                           </div>

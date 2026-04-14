@@ -1,28 +1,15 @@
-🚀 MISSION : V16.5 — QUANTUM TRANSPARENCY & DNA AUTHORITY (FINAL)
-Claude, ton diagnostic sur le v19.0 est magistral. Nous adoptons tes correctifs : la 1ère génération doit être libre, le raffinement doit être incrémental, et l'identité doit être sanctuarisée à 7.0. Ta mission est de souder ces derniers maillons.
-🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-HIÉRARCHIE PURIFIÉE : Supprime l'injection initialWeaknesses de la 1ère génération (lignes 1689-1695 de enhance-image).
-REFINEMENT INCRÉMENTAL : La comparaison (beforeScores) doit se faire par rapport à la variante parente, et non plus l'original, pour mesurer le progrès réel de chaque passage.
-LIMITES SÉCURISÉES : Verrouille à 2 refinements max par variante pour garantir une convergence rapide.
-📋 AXES D'EXÉCUTION (SÉQUENCE DE CONVERGENCE)
-1. [INFRA] IDENTITY DRIFT GUARD (Axe 1)
-Seuil d'Alerte : Ajoute WARNING_IDENTITY = 7.0 dans scoringConstants.ts.
-Force Pass : Dans enhance-image/index.ts, si l'identité tombe sous 7.0 pendant un raffinement, force l'activation du shouldReinforceIdentity (Identity Pass) au prochain tour.
-2. [UX] LE BADGE DE VÉRITÉ (Axe 2)
-Détection : Utilise le flag isBlurrySource.
-UI : Affiche le badge "Qualité source : Basse" avec son tooltip : "Identité estimée par IA — approximation haute-fidélité."
-3. [UX] QUANTUM & EXPERT TRANSPARENCY (Axe 3)
-Deltas Carousel : Affiche le gain de score (ex: +0.8) directement sur les miniatures du carousel.
-Expert Labels (Génie UX) :
-1ère Génération : Affiche le technicien actif (ex: "Expertise : V1 Sculpteur × Dating").
-Raffinement : Affiche la cible (ex: "Réparation : Texture de peau" + refinementGoal.diagnosis).
-Creative Filter : Grise les critères obsolètes en mode Créatif dans le QuantumPanel.
-4. [PROMPT] ADAPTIVE IDENTITY PASS (Axe 4)
-Action : Dans le prompt de l'Identity Pass, si isBlurrySource est true, remplace "RESTORE EXACT" par "RECONSTRUCT PLAUSIBLE". On arrête de demander l'impossible à l'IA.
-5. [LOGIC] REBASING DES SCORES (Fix Point 6)
-Action : Dans useEnhancementGeneration.ts, modifie beforeScores pour qu'il utilise les scores de la variante parente (parentVariantScores) lors d'un raffinement.
-🧪 PROTOCOLE DE VALIDATION FINAL
-Test 1 : Vérifie qu'un prompt de 1ère génération ne contient PLUS la section 🎯 QUANTUM WEAKNESS TARGETS.
-Test 2 : Vérifie que l'UI de chargement affiche bien le nom du Technicien/Dérivé pendant la génération.
-Test 3 : Confirme que le bouton "Affiner" se bloque après 2 utilisations sur la même branche.
-"Claude, la vision est limpide. Supprime les bruits du prompt, ajuste les baselines de score, et installe la transparence utilisateur. Exécute la V16.5
+
+  #: P1 #13
+  Item VERIFICATION_ULTIME: Backend Creative awareness (calculateRefinementGoal filter)
+  V17: ❌ ZERO BACKEND                                                                                             ─  Reste: V18
+  ────────────────────────────────────────
+  #: P1 #14
+  Item VERIFICATION_ULTIME: Poids specifiques 10 derives top
+  V17: ❌ Backend
+  Reste: V18
+  ────────────────────────────────────────
+  #: P2 #15-24
+  Item VERIFICATION_ULTIME: Mini-deltas, multi-derive, ModeSelector fusion, hreflang, Schema.org, fingerprinting,   
+    rate limiting, edge tests, seuil dynamique, score simplifie
+  V17: ❌
+  Reste: V18-V19
