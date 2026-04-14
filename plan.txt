@@ -1,15 +1,20 @@
+fais moi, en anglais, une liste de CHACUNE DES MODIFICATIONS APPORTEES depuis qu'on a fait les audit : @rapportUIUX.md ; AUDIT_FINAL_100_PERCENT.md ; RAPPORT_QUANTUM_SCORING_AUDIT.MD et VERIFICATION_ULTIME.md
 
-  #: P1 #13
-  Item VERIFICATION_ULTIME: Backend Creative awareness (calculateRefinementGoal filter)
-  V17: ❌ ZERO BACKEND                                                                                             ─  Reste: V18
-  ────────────────────────────────────────
-  #: P1 #14
-  Item VERIFICATION_ULTIME: Poids specifiques 10 derives top
-  V17: ❌ Backend
-  Reste: V18
-  ────────────────────────────────────────
-  #: P2 #15-24
-  Item VERIFICATION_ULTIME: Mini-deltas, multi-derive, ModeSelector fusion, hreflang, Schema.org, fingerprinting,   
-    rate limiting, edge tests, seuil dynamique, score simplifie
-  V17: ❌
-  Reste: V18-V19
+chaque element doit avoir la même structure que l'exemple ci-dessous qui est en francais
+
+1. calculateRefinementGoal modifié (#13) ?
+Le problème avant : En mode Créatif, tu demandes à l'IA de changer le décor et la lumière. Mais le "Juge" (le scoring) voyait ça comme une erreur car ton visage ne ressemblait plus à l'original (teint plus orangé cause coucher de soleil, etc.). Si tu cliquais sur "Affiner", le système essayait de "réparer" ton Glow Up pour te faire redevenir comme la photo originale, ce qui annulait l'effet artistique.
+Le génie après : Le système devient "intelligent". Il va se dire : "Tiens, le teint a changé, mais c'est normal, on est en mode Créatif. Je ne vais pas gaspiller un crédit d'affinage là-dessus. Par contre, je vois que la composition a baissé, je vais plutôt affiner ça."
+Résultat : Le bouton "Affiner" ne se trompe plus de cible. Tu arrêtes de gaspiller de l'argent et du temps sur des faux problèmes.
+
+
+sauf que lieu d'ecrire des fonctions genre "calculerefinementgoal" decris plutot c'que c'est car c'est la liste pour que mon associé qui s'occupe du marketing vois exactement chacun des changements que j'ai fais et c'que ca a apporté. Sinon il va pas comprendre, il est pas dans le codage du tout lui.
+
+
+il faut savoir qu'avant de faire tout ces audits, il m'a fait un rapport de l'application en mentionnant tout c'qu'il pensait qu'il fallait que j'ameliore. 
+
+j'aimerais donc que tu me creer un document .pdf ou .docx super bien structuré et présenté, qui reprennent tout les titres et les sous-etapes qu'il a mentionné, et tu vas pour chaque titre mettre une evolution du % entre le moment ou il m'a envoyé ce document et apres les audits et leurs resolutions. tu vas aussi mettre une petite coche validé a coté de chaque titres/ sous-etapes qu'il a mentionné lorsque c'est complété a fond (pour les titres c'est que si on a atteint 100% / 100% mais faut vraiment être sur qu'on peut plus rien faire pour ameliorer ces axes avant de prétendre que c'est 100%.
+
+si jamais on a fait des choses qui ne sont pas précisés dans son plan (tu rajoutes les lignes adéquates en rouge sous les titres appropriés) et si ca ne rentre dans aucun titre, il faut rajouter un espace ou il y'a toutes les taches supplémentaires qu'on a fait, avec un titre qui rentrerait + que dans ceux qu'il a cité.
+
+enfin, tout en bas, lister ce qu'il nous reste à faire de ce qu'il m'a suggéré dans son plan qu'on aurait pas fait.
