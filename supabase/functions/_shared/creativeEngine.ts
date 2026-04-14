@@ -6,6 +6,7 @@ import { buildPortraitFramingLogic, buildCoupleGroupFramingLogic, buildFashionFr
 import { getCreativeZoneDirective, getCreativeLightingDirective, type ScopeLocks, type GeminiLightingCondition } from './creativeZoneSystem.ts';
 import { buildColorPaletteDirective, getDerivativeColorPalette, normalizeSkinToneBucket } from './derivativeColorPalettes.ts';
 import { STEAM_ENGINE_FOOD } from './universalMatrix.ts';
+import type { BlendedProfile } from './derivativeBlender.ts';
 // ═══════════════════════════════════════════════════════════════════════════
 // 🎨 CREATIVE ENGINE v2.0 - 3-MOTOR ARCHITECTURE
 // ═══════════════════════════════════════════════════════════════════════════
@@ -63,7 +64,14 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
-  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
+  // 🔀 v19.0: Use blended palette if multi-derivative blend active
+  const bp = params.blendedProfile;
+  const colorPalette = (bp && !bp.isPassthrough) ? {
+    name: 'Blended', primary: bp.blendedPalette.primary, secondary: bp.blendedPalette.secondary,
+    accent: bp.blendedPalette.accent, shadows: bp.blendedPalette.shadows, highlights: bp.blendedPalette.highlights,
+    theory: 'analogous' as const, bias: 'neutral' as const,
+    saturationMultiplier: bp.blendedPalette.saturationMultiplier, contrastMultiplier: bp.blendedPalette.contrastMultiplier,
+  } : getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
@@ -190,7 +198,14 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
-  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
+  // 🔀 v19.0: Use blended palette if multi-derivative blend active
+  const bpBal = params.blendedProfile;
+  const colorPalette = (bpBal && !bpBal.isPassthrough) ? {
+    name: 'Blended', primary: bpBal.blendedPalette.primary, secondary: bpBal.blendedPalette.secondary,
+    accent: bpBal.blendedPalette.accent, shadows: bpBal.blendedPalette.shadows, highlights: bpBal.blendedPalette.highlights,
+    theory: 'analogous' as const, bias: 'neutral' as const,
+    saturationMultiplier: bpBal.blendedPalette.saturationMultiplier, contrastMultiplier: bpBal.blendedPalette.contrastMultiplier,
+  } : getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
@@ -318,7 +333,14 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
-  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
+  // 🔀 v19.0: Use blended palette if multi-derivative blend active
+  const bpInt = params.blendedProfile;
+  const colorPalette = (bpInt && !bpInt.isPassthrough) ? {
+    name: 'Blended', primary: bpInt.blendedPalette.primary, secondary: bpInt.blendedPalette.secondary,
+    accent: bpInt.blendedPalette.accent, shadows: bpInt.blendedPalette.shadows, highlights: bpInt.blendedPalette.highlights,
+    theory: 'analogous' as const, bias: 'neutral' as const,
+    saturationMultiplier: bpInt.blendedPalette.saturationMultiplier, contrastMultiplier: bpInt.blendedPalette.contrastMultiplier,
+  } : getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
@@ -450,6 +472,8 @@ export interface CreativeEngineParams {
   coherentPrompt?: string;  // v8.0 GREENFIELD: Gemini global analysis context
   // v9.6.14: CREATIVE ERASER - Generative fill for object removal
   removalPoints?: { x: number; y: number; id: string }[];
+  // 🔀 v19.0: Blended derivative profile — if present, use blended palette/config
+  blendedProfile?: BlendedProfile | null;
 }
 
 

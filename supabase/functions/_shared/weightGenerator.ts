@@ -112,8 +112,6 @@ export function getContextualThemeWeight(
   // Take MAXIMUM (most demanding context dictates)
   const maxTheme = Math.max(categoryTheme, derivativeTheme);
 
-  console.log(`[ThemeWeight] 📊 Category "${category}": ${(categoryTheme*100).toFixed(0)}%, Derivative "${derivative || 'none'}": ${(derivativeTheme*100).toFixed(0)}% → Using MAX: ${(maxTheme*100).toFixed(0)}%`);
-
   return maxTheme;
 }
 
@@ -150,8 +148,6 @@ function getPerceptualIntensityFactor(intensityMode: IntensityMode): number {
   // balanced: 0.65^0.33 ≈ 0.867 (87%)
   // intense:  1.00^0.33 = 1.000 (100%)
   // Progression: +20pp then +13pp (non-linear, decreasing delta)
-
-  console.log(`[Stevens] ${intensityMode}: physical=${(physicalLevels[intensityMode]*100).toFixed(0)}% → perceptual=${(perceptual*100).toFixed(1)}%`);
 
   return perceptual;
 }
@@ -625,7 +621,6 @@ function applyModulations(
   // This allows theme to be boosted from base 5% to up to 18% if context demands
   const contextualTheme = getContextualThemeWeight(category, derivative);
   if (contextualTheme > modulated.theme) {
-    console.log(`[ThemeModulation] 📈 Boosting theme: ${(modulated.theme*100).toFixed(0)}% → ${(contextualTheme*100).toFixed(0)}%`);
     modulated.theme = contextualTheme;
   }
 
@@ -680,8 +675,6 @@ export function generateMatrix(): Record<string, ContextualWeights> {
   const matrix: Record<string, ContextualWeights> = {};
   const allProfiles = [...CREATIVE_BASE_PROFILES, ...FAITHFUL_BASE_PROFILES];
   
-  console.log('[weightGenerator] 🏗️ Generating 2D matrix...');
-  
   // Generate base profiles without modulations (category-level keys)
   for (const profile of allProfiles) {
     const key = `${profile.category}|||${profile.renderMode}|${profile.intensityMode}`;
@@ -691,8 +684,6 @@ export function generateMatrix(): Record<string, ContextualWeights> {
       console.error(`[weightGenerator] ❌ Base profile validation failed: ${key}`);
     }
   }
-  
-  console.log(`[weightGenerator] ✅ Generated ${allProfiles.length} base profiles`);
   
   // Generate profiles with subcategory modulations
   const subcategories = Object.keys(SUBCATEGORY_MODULATIONS);
@@ -709,8 +700,6 @@ export function generateMatrix(): Record<string, ContextualWeights> {
     }
   }
 
-  console.log(`[weightGenerator] ✅ Generated ${allProfiles.length * subcategories.length} subcategory profiles`);
-
   // Generate profiles with derivative modulations (most specific)
   const derivatives = Object.keys(DERIVATIVE_MODULATIONS);
   for (const profile of allProfiles) {
@@ -725,8 +714,6 @@ export function generateMatrix(): Record<string, ContextualWeights> {
       }
     }
   }
-
-  console.log(`[weightGenerator] ✅ Generated ${allProfiles.length * derivatives.length} derivative profiles`);
 
   // Generate combined subcategory + derivative profiles (most specific)
   let combinedCount = 0;
@@ -745,9 +732,6 @@ export function generateMatrix(): Record<string, ContextualWeights> {
       }
     }
   }
-  
-  console.log(`[weightGenerator] ✅ Generated ${combinedCount} combined profiles`);
-  console.log(`[weightGenerator] 🎯 Total matrix entries: ${Object.keys(matrix).length}`);
   
   return matrix;
 }

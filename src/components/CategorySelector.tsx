@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { normalizeFullContext } from "@/lib/categoryMappings";
 import { isFocusValidForFaithful, getAllowedFocusLabels } from "@/lib/faithfulFocusRules";
 import { Shield, Info } from "lucide-react";
+import DerivativeBlendSlider from "./DerivativeBlendSlider";
 import {
   Camera, Users, Package, Mountain, Dog,
 } from "lucide-react";
@@ -47,8 +48,10 @@ const categoryKeysMap: Record<string, string> = {
   pets: "Pets/Animals",
 };
 
+const MAX_DERIVATIVES = 3;
+
 interface CategorySelectorProps {
-  onSelect: (category: string, subCategory: string, derivatives: string[]) => void;
+  onSelect: (category: string, subCategory: string, derivatives: string[], derivativeWeights?: Record<string, number>) => void;
   renderMode?: 'faithful' | 'creative';
 }
 
@@ -57,6 +60,7 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("");
   const [selectedDerivatives, setSelectedDerivatives] = useState<string[]>([]);
+  const [derivativeWeights, setDerivativeWeights] = useState<Record<string, number>>({});
   const [hoveredDerivative, setHoveredDerivative] = useState<string | null>(null);
   const [hoveredFocus, setHoveredFocus] = useState<string | null>(null);
   const subCategoryRef = useRef<HTMLDivElement>(null);
@@ -84,19 +88,34 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
     setSelectedCategory(categoryKey);
     setSelectedSubCategory("");
     setSelectedDerivatives([]);
+    setDerivativeWeights({});
   };
 
   const handleSubCategorySelect = (subCategory: string) => {
     setSelectedSubCategory(subCategory);
   };
 
-  const toggleDerivative = (derivative: string) => {
-    setSelectedDerivatives(prev =>
-      prev.includes(derivative)
-        ? prev.filter(d => d !== derivative)
-        : [...prev, derivative]
-    );
-  };
+  const toggleDerivative = useCallback((derivative: string) => {
+    setSelectedDerivatives(prev => {
+      if (prev.includes(derivative)) {
+        const next = prev.filter(d => d !== derivative);
+        // Recalculate equal weights for remaining
+        const eq = next.length > 0 ? Math.floor(100 / next.length) : 0;
+        const newW: Record<string, number> = {};
+        next.forEach((d, i) => { newW[d] = eq + (i === 0 ? 100 - eq * next.length : 0); });
+        setDerivativeWeights(newW);
+        return next;
+      }
+      if (prev.length >= MAX_DERIVATIVES) return prev; // Cap at 3
+      const next = [...prev, derivative];
+      // Equal weights for all
+      const eq = Math.floor(100 / next.length);
+      const newW: Record<string, number> = {};
+      next.forEach((d, i) => { newW[d] = eq + (i === 0 ? 100 - eq * next.length : 0); });
+      setDerivativeWeights(newW);
+      return next;
+    });
+  }, []);
 
   const handleConfirm = () => {
     if (selectedCategory && selectedSubCategory) {
@@ -116,7 +135,8 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
       onSelect(
         normalized.category,
         normalized.subCategory,
-        normalized.derivatives
+        normalized.derivatives,
+        selectedDerivatives.length >= 2 ? derivativeWeights : undefined
       );
     }
   };
@@ -258,31 +278,48 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
           <Label className="text-base font-semibold">3. {t('category.purpose')}</Label>
           <p className="text-xs text-destructive">{t('category.derivativesHelp')}</p>
           <div className="flex flex-wrap gap-2">
-            {(t(`category.derivatives.${selectedCategory}`) as unknown as string[]).map((deriv: string, idx: number) => (
-              <Badge
-                key={idx}
-                role="button"
-                tabIndex={0}
-                variant={selectedDerivatives.includes(deriv) ? "default" : "outline"}
-                className={`cursor-pointer transition-smooth hover:scale-105 ${
-                  selectedDerivatives.includes(deriv) ? "bg-secondary" : ""
-                }`}
-                onClick={() => toggleDerivative(deriv)}
-                onMouseEnter={() => setHoveredDerivative(deriv)}
-                onMouseLeave={() => setHoveredDerivative(null)}
-                onFocus={() => setHoveredDerivative(deriv)}
-                onBlur={() => setHoveredDerivative(null)}
-                onKeyDown={(e: React.KeyboardEvent) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleDerivative(deriv);
-                  }
-                }}
-              >
-                {deriv}
-              </Badge>
-            ))}
+            {(t(`category.derivatives.${selectedCategory}`) as unknown as string[]).map((deriv: string, idx: number) => {
+              const isSelected = selectedDerivatives.includes(deriv);
+              const isMaxReached = !isSelected && selectedDerivatives.length >= MAX_DERIVATIVES;
+              return (
+                <Badge
+                  key={idx}
+                  role="button"
+                  tabIndex={isMaxReached ? -1 : 0}
+                  variant={isSelected ? "default" : "outline"}
+                  className={`transition-smooth ${
+                    isMaxReached
+                      ? "opacity-40 cursor-not-allowed"
+                      : "cursor-pointer hover:scale-105"
+                  }`}
+                  onClick={() => { if (!isMaxReached) toggleDerivative(deriv); }}
+                  onMouseEnter={() => setHoveredDerivative(deriv)}
+                  onMouseLeave={() => setHoveredDerivative(null)}
+                  onFocus={() => setHoveredDerivative(deriv)}
+                  onBlur={() => setHoveredDerivative(null)}
+                  onKeyDown={(e: React.KeyboardEvent) => {
+                    if (!isMaxReached && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      toggleDerivative(deriv);
+                    }
+                  }}
+                >
+                  {deriv}
+                </Badge>
+              );
+            })}
           </div>
+          {selectedDerivatives.length >= MAX_DERIVATIVES && (
+            <p className="text-[10px] text-muted-foreground">{t('category.blendMax3')}</p>
+          )}
+          {/* v19: Blend slider for multi-derivative weighting */}
+          {selectedDerivatives.length >= 2 && (
+            <DerivativeBlendSlider
+              derivatives={selectedDerivatives}
+              weights={derivativeWeights}
+              onWeightsChange={setDerivativeWeights}
+            />
+          )}
           {/* Dynamic hint — changes per renderMode */}
           {(() => {
             const activeDerivative = hoveredDerivative ?? (selectedDerivatives.length > 0 ? selectedDerivatives[selectedDerivatives.length - 1] : null);

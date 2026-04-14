@@ -38,6 +38,8 @@ import { generateContextualDerivativePrompt, buildContextPreamble, type ImageCon
 import { validateEnhanceRequest } from "../_shared/apiSchemas.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
+// 🔀 v19.0: Smart Derivative Blending — fuses multiple derivatives intelligently
+import { blendDerivatives, normalizeWeights, type BlendedProfile } from "../_shared/derivativeBlender.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 
 // ========================================
@@ -239,6 +241,11 @@ serve(async (req) => {
     }
     const userLanguage = sanitizeUserInput(body.userLanguage || body.language || 'fr', 10);
     const derivatives = Array.isArray(body.derivatives) ? body.derivatives.map((d: unknown) => typeof d === 'string' ? sanitizeUserInput(d, 200) : d) : [];
+    // 🔀 v19.0: Parse derivative blend weights (optional — defaults to equal)
+    const rawDerivativeWeights: Record<string, number> | undefined =
+      body.derivativeWeights && typeof body.derivativeWeights === 'object' && !Array.isArray(body.derivativeWeights)
+        ? body.derivativeWeights as Record<string, number>
+        : undefined;
     bananaModel = body.bananaModel || 'banana';
     // 🔒 v14.8 RENDER MODE LOCK: The user's choice is FINAL — no auto-override allowed
     renderMode = body.renderMode || 'faithful';
@@ -672,11 +679,17 @@ serve(async (req) => {
           const earlyFramingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
           const framingType = earlyFramingConstraint?.type || 'full-body';
           console.log(`[Framing Fix v10.15] subCategory: "${subCategory}" → translated framingType: "${framingType}"`);
-          // v18: Multi-Derivative Blending — merge all selected derivatives into a combined context
-          // instead of silently ignoring derivatives[1..n]. Downstream functions receive the full intent.
+          // 🔀 v19.0: Smart Derivative Blending — replaces naive join
+          // Uses signature-aware dimension assignment + HSL color interpolation + semantic collision arbitrage
+          const derivativeWeightsNormalized = normalizeWeights(
+            (derivatives as string[]).slice(0, 3),
+            rawDerivativeWeights
+          );
           const derivative = derivatives && derivatives.length > 0
-            ? (derivatives.length === 1 ? derivatives[0] : derivatives.slice(0, 3).join(' + '))
+            ? (derivatives.length === 1 ? derivatives[0] : derivatives.slice(0, 3).map(d => String(d)).join(' + '))
             : '';
+          // blendedProfile is computed lazily after Gemini analysis (needs imageContext)
+          let blendedProfile: BlendedProfile | null = null;
 
           // ========================================
           // B. ANALYSE GEMINI (si pas de precomputed)
@@ -1588,7 +1601,9 @@ serve(async (req) => {
                 recipeContext: recipeDescription,
                 coherentPrompt: recipeCoherentPrompt,
                 // v9.6.14: CREATIVE ERASER - Pass removal points for generative fill
-                removalPoints: removalPoints
+                removalPoints: removalPoints,
+                // 🔀 v19.0: Pass blended profile for multi-derivative palette fusion
+                blendedProfile: blendedProfile,
               });
 
               variantPrompt = engine.fullDirective;
@@ -1643,7 +1658,10 @@ serve(async (req) => {
                   // v18.11 FAITHFUL QUARANTINE: engine is self-sufficient — inject ONLY the Fusion Bridge.
                   // Short, technical, derivative-aware. No mood descriptions. No DA vocab.
                   const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
-                  const der = derivative;
+                  // 🔀 v19.0: Faithful uses primary derivative (highest weight) — not the blended string
+                  const der = derivativeWeightsNormalized.length >= 2
+                    ? derivativeWeightsNormalized.reduce((a, b) => a.weight > b.weight ? a : b).derivative
+                    : derivative;
                   const fusionByTech: Record<string, string> = {
                     SCULPTOR: `Execute ${der} mood through Dodge & Burn light modeling. Sculpt volume and emotional light — no color grading.`,
                     COLORIST: `Execute ${der} mood through Split Toning and tonal mapping. Color conveys the atmosphere — no geometric changes.`,
@@ -1661,18 +1679,36 @@ serve(async (req) => {
                     variantPrompt = `${variantPrompt}\n\n${contextPreamble}`;
                   }
 
-                  const contextualStr = generateContextualDerivativePrompt({
-                    derivative,
-                    intensityMode,
-                    renderMode: renderMode as 'faithful' | 'creative',
-                    category,
-                    imageContext: imageCtx,
-                    framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
-                    focus: subCategory,
-                  });
-                  if (contextualStr) {
-                    variantPrompt = `${variantPrompt}\n\n🧠 CONTEXTUAL ADAPTATION (${derivative.toUpperCase()}):\n${contextualStr}`;
-                    console.log(`[Variant ${i}] 🧠 Creative contextual injected: "${derivative}" (env: ${envType || 'unknown'})`);
+                  // 🔀 v19.0: Use blender for multi-derivative, passthrough for single
+                  if (derivativeWeightsNormalized.length >= 2) {
+                    blendedProfile = blendDerivatives({
+                      weights: derivativeWeightsNormalized,
+                      intensityMode,
+                      renderMode: renderMode as 'faithful' | 'creative',
+                      category,
+                      imageContext: imageCtx,
+                      framingType: framingType as string,
+                      focus: subCategory,
+                      skinTone: isHumanCategoryScope ? geminiAnalysisData?.detected_skin_tone : undefined,
+                    });
+                    if (blendedProfile.contextualPrompt) {
+                      variantPrompt = `${variantPrompt}\n\n🧠 BLENDED ADAPTATION (${blendedProfile.summary}):\n${blendedProfile.contextualPrompt}`;
+                      console.log(`[Variant ${i}] 🔀 Blended contextual injected: ${blendedProfile.summary}`);
+                    }
+                  } else {
+                    const contextualStr = generateContextualDerivativePrompt({
+                      derivative,
+                      intensityMode,
+                      renderMode: renderMode as 'faithful' | 'creative',
+                      category,
+                      imageContext: imageCtx,
+                      framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
+                      focus: subCategory,
+                    });
+                    if (contextualStr) {
+                      variantPrompt = `${variantPrompt}\n\n🧠 CONTEXTUAL ADAPTATION (${derivative.toUpperCase()}):\n${contextualStr}`;
+                      console.log(`[Variant ${i}] 🧠 Creative contextual injected: "${derivative}" (env: ${envType || 'unknown'})`);
+                    }
                   }
                 }
               } catch (ctxErr) {

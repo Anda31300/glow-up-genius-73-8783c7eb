@@ -965,7 +965,7 @@ V18 = "The Architect's Seal" — Resolve ALL 12 remaining audit items from VERIF
 | 13 | SCORING | `enhancementScoring.ts`, `types/gemini.ts`, `useEnhancementGeneration.ts`, `EnhancementFlow.tsx` | Creative Refinement Fix — skip skin_tone/skin_texture as refinement targets in Creative mode (unless catastrophic < 4.0). renderMode param added to calculateRefinementGoal. |
 | 14 | WEIGHTS | `contextualWeights.ts` | Derivative-specific weights — Architecture category (6 entries), E-commerce products (technical 0.35), Editorial fashion (aesthetic 0.45). |
 | 23 | SCORING | `scoringConstants.ts` (FE+BE) | Dynamic Thresholds — `getDynamicThresholds(isBlurrySource)` relaxes critical/warning for blurry sources (4.5/5.5 vs 5.5/6.5). |
-| 16 | BACKEND | `enhance-image/index.ts` | Multi-Derivative Blending — join up to 3 derivatives with " + " instead of silently dropping [1..n]. |
+| 16 | BACKEND+FE | `derivativeBlender.ts`, `enhance-image/index.ts`, `creativeEngine.ts`, `DerivativeBlendSlider.tsx`, `CategorySelector.tsx` | v19.0 Smart Derivative Blending Engine — signature-aware dimension assignment (5 dims: atmosphere/colors/outfit/lighting/framing), HSL color interpolation (saturation-preserving), semantic collision arbitrage (warm vs cold atmosphere dominance), Gemini auto-pilot weight suggestions, proportional slider redistribution, 3-derivative cap. |
 
 ### Phase 2 — Le Miroir de Luxe (P2 Frontend)
 

@@ -208,6 +208,7 @@ export interface EnhancementFlowProps {
   category: string;
   subCategory?: string;
   derivatives?: string[];
+  derivativeWeights?: Record<string, number>;
   advice: string;
   dynamicStrategies?: EnhancementStrategy[];
   originalScore: number;

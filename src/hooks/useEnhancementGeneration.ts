@@ -39,6 +39,7 @@ export interface GenerationContext {
   category: string;
   subCategory?: string;
   derivatives: string[];
+  derivativeWeights?: Record<string, number>;
   originalScore: number;
   originalTheme?: number;
   originalTechnical?: number;
@@ -259,6 +260,7 @@ export async function executeGeneration(
       category: ctx.category,
       subCategory: ctx.subCategory,
       derivatives: ctx.derivatives || [],
+      derivativeWeights: ctx.derivativeWeights || undefined,
       advice: ctx.currentAdvice,
       explanation: ctx.currentExplanation,
       lastScores: {
@@ -851,6 +853,7 @@ export interface RefinementContext {
   category: string;
   subCategory?: string;
   derivatives: string[];
+  derivativeWeights?: Record<string, number>;
   currentAdvice: string;
   currentExplanation: string;
   historyId: string;
@@ -946,6 +949,7 @@ export async function executeRefinement(
           category: ctx.category,
           subCategory: ctx.subCategory,
           derivatives: ctx.derivatives || [],
+          derivativeWeights: ctx.derivativeWeights || undefined,
           advice: ctx.currentAdvice,
           explanation: ctx.currentExplanation,
           lastScores: {

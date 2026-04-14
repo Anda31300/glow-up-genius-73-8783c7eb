@@ -51,6 +51,7 @@ const Upload = () => {
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
+  const [derivativeWeights, setDerivativeWeights] = useState<Record<string, number> | undefined>(undefined);
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
@@ -106,10 +107,11 @@ const Upload = () => {
   };
 
   // v16.3: Category is now the LAST step before analysis (after mode selection)
-  const handleCategorySelect = async (cat: string, subCat: string, derivs: string[]) => {
+  const handleCategorySelect = async (cat: string, subCat: string, derivs: string[], weights?: Record<string, number>) => {
     setCategory(cat);
     setSubCategory(subCat);
     setDerivatives(derivs);
+    setDerivativeWeights(weights);
     setDrawerOpen(false);
     console.log('[Upload] Category confirmed, starting analysis:', enhancementMode);
     setStep('analyzing');
@@ -134,6 +136,7 @@ const Upload = () => {
     setCategory("");
     setSubCategory("");
     setDerivatives([]);
+    setDerivativeWeights(undefined);
     resetAnalysis();
   };
 
@@ -426,6 +429,7 @@ const Upload = () => {
                       category: category,
                       subCategory: subCategory,
                       derivatives: derivatives,
+                      derivativeWeights: derivativeWeights,
                       advice: result.advice,
                       dynamicStrategies: dynamicStrategies,
                       precomputedStrategies: dynamicStrategies,

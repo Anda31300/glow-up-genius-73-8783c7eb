@@ -38,8 +38,6 @@ export type IntensityMode = IntensityModeType;
  */
 const LAZY_MATRIX_CACHE: Record<string, ContextualWeights> = {};
 
-console.log(`[renderIntensityMatrix] ✅ Lazy matrix initialized (JIT mode - 0 entries pre-generated)`);
-
 // ============= LOOKUP FUNCTIONS =============
 
 export interface WeightLookupContext {
@@ -98,7 +96,6 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   // 1. Try exact key first (most specific)
   const exactKey = formatWeightsKey(context);
   if (LAZY_MATRIX_CACHE[exactKey]) {
-    console.log(`[renderIntensityMatrix] ✅ Cache hit: ${exactKey}`);
     return LAZY_MATRIX_CACHE[exactKey];
   }
 
@@ -106,7 +103,6 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   const generated = generateWeightsForContext(context);
   if (generated) {
     LAZY_MATRIX_CACHE[exactKey] = validateWeights(generated);
-    console.log(`[renderIntensityMatrix] 🎯 JIT generated: ${exactKey}`);
     return LAZY_MATRIX_CACHE[exactKey];
   }
 
@@ -114,7 +110,6 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   if (subCategory) {
     const subCategoryKey = `${category}|${subCategory}||${renderMode}|${intensityMode}`;
     if (LAZY_MATRIX_CACHE[subCategoryKey]) {
-      console.log(`[renderIntensityMatrix] ⚡ Cache hit (subCategory): ${subCategoryKey}`);
       return LAZY_MATRIX_CACHE[subCategoryKey];
     }
 
@@ -122,7 +117,6 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
     const subGenerated = generateWeightsForContext({ ...context, derivative: undefined });
     if (subGenerated) {
       LAZY_MATRIX_CACHE[subCategoryKey] = validateWeights(subGenerated);
-      console.log(`[renderIntensityMatrix] 🎯 JIT generated (subCategory): ${subCategoryKey}`);
       return LAZY_MATRIX_CACHE[subCategoryKey];
     }
   }
@@ -131,7 +125,6 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   if (derivative) {
     const derivativeKey = `${category}||${derivative}|${renderMode}|${intensityMode}`;
     if (LAZY_MATRIX_CACHE[derivativeKey]) {
-      console.log(`[renderIntensityMatrix] 🎯 Cache hit (derivative): ${derivativeKey}`);
       return LAZY_MATRIX_CACHE[derivativeKey];
     }
 
@@ -139,7 +132,6 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
     const derivGenerated = generateWeightsForContext({ ...context, subCategory: undefined });
     if (derivGenerated) {
       LAZY_MATRIX_CACHE[derivativeKey] = validateWeights(derivGenerated);
-      console.log(`[renderIntensityMatrix] 🎯 JIT generated (derivative): ${derivativeKey}`);
       return LAZY_MATRIX_CACHE[derivativeKey];
     }
   }
@@ -147,7 +139,6 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   // 4. Try category only (base profile)
   const baseKey = `${category}|||${renderMode}|${intensityMode}`;
   if (LAZY_MATRIX_CACHE[baseKey]) {
-    console.log(`[renderIntensityMatrix] 🔵 Cache hit (base): ${baseKey}`);
     return LAZY_MATRIX_CACHE[baseKey];
   }
 
@@ -155,12 +146,10 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   const baseGenerated = generateWeightsForContext({ category, renderMode, intensityMode });
   if (baseGenerated) {
     LAZY_MATRIX_CACHE[baseKey] = validateWeights(baseGenerated);
-    console.log(`[renderIntensityMatrix] 🎯 JIT generated (base): ${baseKey}`);
     return LAZY_MATRIX_CACHE[baseKey];
   }
 
   // 5. Ultimate fallback: Interpolation between faithful and creative
-  console.log(`[renderIntensityMatrix] ⚠️ No base profile found, using interpolation for: ${exactKey}`);
   return interpolateWeights(context);
 }
 
@@ -204,8 +193,6 @@ function validateWeights(weights: ContextualWeights): ContextualWeights {
 function interpolateWeights(context: WeightLookupContext): ContextualWeights {
   const { category, subCategory, derivative, renderMode, intensityMode } = context;
 
-  console.log(`[renderIntensityMatrix] 🧠 PLAN C: Dynamic fallback for: ${category}|${subCategory}|${derivative}|${renderMode}|${intensityMode}`);
-
   // Step 1: Get base profile for this category + renderMode + intensityMode
   const baseProfile = getBaseProfile(category, renderMode, intensityMode);
 
@@ -221,15 +208,11 @@ function interpolateWeights(context: WeightLookupContext): ContextualWeights {
   }
 
   // Step 2: Apply semantic analysis + dynamic generation
-  console.log(`[renderIntensityMatrix] 📊 Base profile: P:${(baseProfile.weights.preservation * 100).toFixed(0)}% A:${(baseProfile.weights.aesthetic * 100).toFixed(0)}% T:${(baseProfile.weights.technical * 100).toFixed(0)}%`);
-
   const dynamicWeights = generateDynamicWeights(
     baseProfile.weights,
     subCategory,
     derivative
   );
-
-  console.log(`[renderIntensityMatrix] ✅ Dynamic weights generated:`, formatWeights(dynamicWeights));
 
   return dynamicWeights;
 }
@@ -300,8 +283,6 @@ export function validateMatrixIntegrity(): { valid: boolean; errors: string[] } 
   if (errors.length > 0) {
     console.error(`[renderIntensityMatrix] ❌ Lazy cache validation failed with ${errors.length} errors`);
     errors.forEach(err => console.error(`  - ${err}`));
-  } else {
-    console.log(`[renderIntensityMatrix] ✅ Lazy cache validation passed (${Object.keys(LAZY_MATRIX_CACHE).length} entries generated)`);
   }
 
   return {
@@ -312,4 +293,3 @@ export function validateMatrixIntegrity(): { valid: boolean; errors: string[] } 
 
 // 🎯 FIX CPU TIMEOUT: Skip validation on module load (lazy mode)
 // Validation will happen per-entry when weights are generated JIT
-console.log('[renderIntensityMatrix] ⚠️ Matrix validation skipped (lazy mode - validating per-entry on demand)');

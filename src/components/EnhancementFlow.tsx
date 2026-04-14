@@ -53,6 +53,7 @@ export const EnhancementFlow = ({
   category,
   subCategory,
   derivatives = [],
+  derivativeWeights,
   advice,
   dynamicStrategies,
   originalScore,
@@ -233,7 +234,7 @@ export const EnhancementFlow = ({
 
   const generateEnhancements = (modeOverride?: 'intense' | 'balanced' | 'subtle') => {
     executeGeneration({
-      historyId, originalImageUrl, category, subCategory, derivatives, originalScore,
+      historyId, originalImageUrl, category, subCategory, derivatives, derivativeWeights, originalScore,
       originalTheme, originalTechnical, originalAesthetic, originalPreservation,
       analysisData, initialQuantumScores, removalPoints, targetAspectRatio, detailLevel,
       enhancementMode, autoModeSelected, renderMode, bananaModel,
@@ -264,7 +265,7 @@ export const EnhancementFlow = ({
       language, enhancedImages, variantScores, refinedVariants,
       initialQuantumScores, originalTheme, originalTechnical, originalAesthetic,
       originalPreservation, originalScore, originalImageUrl, category, subCategory,
-      derivatives, currentAdvice, currentExplanation, historyId, bananaModel,
+      derivatives, derivativeWeights, currentAdvice, currentExplanation, historyId, bananaModel,
       renderMode: renderMode as 'faithful' | 'creative' | undefined,
       t, setIsRefining, setLastRefinementResult, setEnhancedImages, setRefinedVariants,
     }, variantIndex);
@@ -295,7 +296,7 @@ export const EnhancementFlow = ({
     setIsGeneratingRemaining(true);
     // Pass continuation params with startFromIndex to executeGeneration
     executeGeneration({
-      historyId, originalImageUrl, category, subCategory, derivatives, originalScore,
+      historyId, originalImageUrl, category, subCategory, derivatives, derivativeWeights, originalScore,
       originalTheme, originalTechnical, originalAesthetic, originalPreservation,
       analysisData, initialQuantumScores, removalPoints, targetAspectRatio, detailLevel,
       enhancementMode, autoModeSelected, renderMode, bananaModel,

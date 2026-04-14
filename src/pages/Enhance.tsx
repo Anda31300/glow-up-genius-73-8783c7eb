@@ -198,6 +198,7 @@ export default function Enhance() {
               category={historyData.category}
               subCategory={historyData.sub_category || historyData.subCategory}
               derivatives={historyData.derivatives || []}
+              derivativeWeights={historyData.derivativeWeights as Record<string, number> | undefined}
               advice={historyData.advice}
               dynamicStrategies={historyData.dynamicStrategies || historyData.dynamic_strategies || historyData.advice_combinations || location.state?.dynamicStrategies || location.state?.precomputedStrategies}
               originalScore={historyData.score_original || historyData.originalScore}
