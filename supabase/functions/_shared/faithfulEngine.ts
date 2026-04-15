@@ -1191,13 +1191,18 @@ ${signatureBlend.technicalDirectives}`.trim();
   // 5b. v18.1 — FAITHFUL DERIVATIVE CONTEXT (ÉTAGE 2.5)
   // COLOR PHYSICS + RETOUCHING INTENT — injected between Physics Engine and ZONE_SYSTEM
   // Uses technical vocabulary ONLY — no DA Mood Targets, no atmosphere, no vibe
+  // 🎯 v25.0: QUANTUM DIRECTIVE now injected HERE (physics layer) instead of philosophy (style layer)
   // ═══════════════════════════════════════════════════════════════════════════
-  const DERIVATIVE_CONTEXT = derivative
+  const derivativeContext = derivative
     ? buildFaithfulDerivativeContext(derivative, intensity, derivativeWeights)
     : '';
 
+  // 🎯 v25.0: Concatenate derivative color physics + quantum weakness directive in étage 2.5
+  const quantumDirective = signatureBlend.quantumDirective || '';
+  const DERIVATIVE_CONTEXT = [derivativeContext, quantumDirective].filter(Boolean).join('\n\n');
+
   if (DERIVATIVE_CONTEXT) {
-    console.log(`[FaithfulEngine] 🔬 v18.1 ÉTAGE 2.5: Derivative context injected for "${derivative}" (${intensity})`);
+    console.log(`[FaithfulEngine] 🔬 v25.0 ÉTAGE 2.5: ${derivativeContext ? 'Derivative context' : ''}${derivativeContext && quantumDirective ? ' + ' : ''}${quantumDirective ? 'Quantum directive' : ''} injected for "${derivative || 'no-derivative'}" (${intensity})`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

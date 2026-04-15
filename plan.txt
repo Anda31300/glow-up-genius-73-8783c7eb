@@ -1,32 +1,32 @@
-Claude, ton audit est validé à 100%. La "Dette de Signification" est le dernier obstacle avant le 100/100. Ta mission est d'injecter une "Intelligence Perceptive" à chaque technicien tout en blindant la structure avec les correctifs CI.
+🚀 MISSION : V25.0 — OMNISCIENT CONVERGENCE (L'INTÉGRALE 100/100)
+Claude, le diagnostic est sans appel : le système était aveugle à cause d'une erreur de casse (camelCase vs snake_case). Ta mission est de restaurer la Vision Quantique et de fusionner les 12 dérivés avec l'ADN des 4 techniciens. On ne répare plus, on harmonise les mondes.
 🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict.
-ÉTAPE 0 (CI-GATING) : Corrige impérativement les 4 erreurs TS (match, Record, MIN_WEIGHT) avant toute modification métier. Sans "Build Vert", pas d'exécution.
-DNA OVER MOOD : Remplace les "Mood Targets" subjectives par des "Perceptual Quality Goals" techniques.
-DOUBLE-STITCHING (SOUDURE) : L'intention est déclarée en Étage 2.5 (Tête) et rappelée en Fusion Bridge (Queue).
-📋 AXES D'EXÉCUTION (LA MÉTHODE CHIRURGICALE)
-1. [INFRA] CORRECTION DU CI (AXE 0)
-Fix : Scopes de MIN_WEIGHT (l.713/715), Typage de match et Record dans contextualDerivatives.ts et derivativeBlender.ts. On veut un déploiement sans accroc.
-2. [BRAIN] LE "FAITHFUL GOAL" ENGINE (L'INTELLIGENCE DU POURQUOI)
-Action : Complète chaque dérivé dans getDerivativeZonePriority() en ajoutant un champ faithfulGoal.
-Mapping (Traduction sémantique) :
-Dating → "subtle facial radiance, flattering subcutaneous depth"
-LinkedIn → "sharp executive focus, professional skin integrity, neutral authority"
-Wedding → "timeless highlights, luminous ethereal balance"
-Injection : Réactive ce texte dans les 4 techniciens (ZONE_SYSTEM) UNIQUEMENT via ces termes techniques.
-3. [LOGIC] BUILDER "MODE-AWARE" (AXE 2)
-Interface : Ajoute derivative et derivativeWeights à l'interface FaithfulEngineParams.
-Action : Crée buildFaithfulDerivativeContext() (L'étage 2.5).
-Règle Hybride : Utilise ton vocabulaire de "Physique + Intention" (ex: "3200K warmth for radiant midtone volume"). Le modèle doit comprendre le but par la physique.
-4. [MATH] FUSION PROPORTIONNELLE (BOUCLAGE V23.0)
-Action : Injecte le blend (70%/30%) en Faithful avec le Sanitizer Local.
-Bénéfice : Si l'user demande "LinkedIn + Vacation", le mode Fidèle comprendra : "Professional balance (70%) with a slight golden sun-kissed offset (30%)".
-5. [ANCHOR] FUSION BRIDGE "RAPPEL" (AXE 6)
-Refactoring : Enrichis le Fusion Bridge final pour qu'il soit un écho technique de l'étage 2.5.
-Exemple : "Execute [Derivative] retouching: [CCT Value] K, [Specific Focus], via [Technician Name] — ZERO geometry modification authorized."
-📋 RÉANIMATION BIOMÉTRIQUE (REFINE PASS)
-Axe P1-2 : Backporte les face_descriptions et le somatotype (musculature/cou/épaules) dans le Refinement Identity Pass. Si l'user affine le résultat, l'IA doit enfin avoir "l'anatomie totale" sous les yeux.
-🧪 PROTOCOLE DE VALIDATION (FINAL 100/100)
-Test "Dualité" : Vérifie que V1 (Sculpteur) sur un LinkedIn est radicalement différent d'un V3 (Opticien) sur un LinkedIn : le premier sculpte le visage avec la lumière neutre, le second cisèle chaque fibre textile.
-Test "i18n Zone" : Vérifie que "Enhancement Zone" et ses "Hints" sont 100% fonctionnels et traduits.
-"Claude, tu as le One-Shot de génie. Donne aux techniciens la raison de leur art. Plus de filtres Instagram, que de la perfection optique contextuelle. Exécute.
+CONFORMITÉ @MASTER_MISSION_PROTOCOL.md : Stricte.
+ZERO DÉCONSTRUCTION : On branche les flux orphelins (V20/V18/V19).
+LOGIC MIRROR FIRST : La priorité est de faire en sorte que extractWeaknessProfile lise les VRAIS scores via subScores.
+📋 AXES D'EXÉCUTION (LA SÉQUENCE TOTALE)
+ÉTAPE 0 : [INFRA] GREEN BUILD (INDISPENSABLE)
+Fix : Scopes de MIN_WEIGHT et typage match/Record. Le déploiement ne doit plus jamais échouer pour des broutilles TS.
+ÉTAPE 1 : [BRAIN] RÉANIMATION DE LA VISION (LOGIC MIRROR)
+Action : Modifie extractWeaknessProfile() dans signatureBlend.ts pour lire cat.subScores (camelCase).
+Conséquence : L'extracteur voit enfin les 16 critères réels. Le moteur peut désormais identifier avec précision ce qui est < 6.0 pour chaque image au cas par cas.
+Hiérarchie : Déplace l'appel à la mission Quantum de l'étage 3 (Style) vers l'Étage 2.5 (La Physique) dans faithfulEngine.ts. La mission doit devenir une règle physique de base.
+ÉTAPE 2 : [DICTIONARY] LES 48 MANDATS CHIRURGICAUX
+Action : Implémente faithfulGoals comme une Map : { v1, v2, v3, v4 } par dérivé (12 dérivés x 4 techniciens = 48 expertises).
+Règle : Chaque expert doit avoir son mandat dans son propre lexique (V1 : Os, V2 : CCT, V3 : Optique, V4 : Texture).
+Fusion Bridge Fix : Modifie le Fusion Bridge pour qu'il puise son goalTag directement dans la nouvelle map selon le technicien actif (faithfulGoals[index]).
+ÉTAPE 3 : [LOGIC] LA FUSION MULTI-DÉRIVÉS (DC-F3)
+Le Manquant : Injecte enfin le blendedProfile.contextualPrompt (le mélange des sliders 70/30) dans le flow Faithful (pas seulement créatif).
+Action : Si un mix LinkedIn/Vacation est demandé, les 4 techniciens doivent recevoir le "climat" thermique des deux styles combinés en étage 2.5.
+ÉTAPE 4 : [BODY] L'INFÉRENCE BIOLOGIQUE GLOBALE (V15.8)
+Inférence : Déduis le somatotype (muscles du cou/épaules) et la pilosité du corps généré à partir de la densité des follicules du visage. Le corps inventé doit être l'ombre du visage original.
+📋 AXE UX : LA TRANSPARENCE DU GÉNIE
+SSE Bridge : Transmets le brief spécialisé (faithfulGoals) et le diagnostic de l'expert dans le payload SSE.
+L'Affichage : L'utilisateur doit pouvoir déplier le panneau pour lire le mandat réel de son expert (ex: "V3 OPTICIAN: Ciblagedes aberrations d'arête détectées à 4.2/10").
+🧪 PROTOCOLE DE VALIDATION (LE ONE-SHOT)
+Test "Intelligence Mirror" : Pour une photo floue, vérifie que l'extracteur sort un WeaknessEntry sur la netteté et qu'il assigne un boost x1.5 au technicien le plus apte (Opticien).
+Test "Hybride" : Mixe LinkedIn et Dating à 50/50. Vérifie que le prompt fusionne le vocabulaire pro (bigoniale) et romantique (CCT 3200K) proportionnellement.
+Test "No Ghost" : Vérifie que l'utilisation de la gomme bloque bien l'injection du Fusion Bridge pour éviter toute hallucination humaine mal placée.
+💎 POURQUOI TU AS RÉUSSI ?
+Chaque variante devient une interprétation intelligente unique. Sur une même photo, un technicien pourra sauver la peau, un autre restaurer l'ossature, un troisième corriger les couleurs, et tous parleront une langue médico-légale de 2026.
+"Claude, la tour de Babel est tombée, et tes yeux sont ouverts. Connecte tout l'existant vers la V25.0. On ne deconstruit rien, on déploie le système Omniscient. Exécute.

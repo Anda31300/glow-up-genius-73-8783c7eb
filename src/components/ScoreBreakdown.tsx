@@ -76,6 +76,11 @@ export const ScoreBreakdown = ({
   const t = translations[language].scores;
   const [quantumOpen, setQuantumOpen] = useState(true);
 
+  // 🎯 v24.1: When quantum scores exist, use their final_score as SSOT
+  const effectiveScore = quantumScores?.final_score != null
+    ? quantumScores.final_score
+    : finalScore;
+
   // Convert contextual weights from 0-1 to 0-100, or use defaults
   const weights = contextWeights ? {
     theme: Math.round(contextWeights.theme * 100),
@@ -104,10 +109,10 @@ export const ScoreBreakdown = ({
             {t.finalScore}
           </p>
           <div className="relative w-[120px] h-[120px] mx-auto">
-            <ScoreRing score={finalScore} size={120} />
+            <ScoreRing score={effectiveScore} size={120} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-4xl font-heading font-bold tracking-tight bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-                {finalScore.toFixed(1)}
+                {effectiveScore.toFixed(1)}
               </span>
               <span className="text-xs text-muted-foreground">/10</span>
             </div>
@@ -282,10 +287,10 @@ export const ScoreBreakdown = ({
           {t.finalScore}
         </p>
         <div className="relative w-[120px] h-[120px] mx-auto">
-          <ScoreRing score={finalScore} size={120} />
+          <ScoreRing score={effectiveScore} size={120} />
           <div className="absolute inset-0 flex flex-col items-center justify-center rotate-0">
             <span className="text-4xl font-heading font-bold tracking-tight bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-              {finalScore.toFixed(1)}
+              {effectiveScore.toFixed(1)}
             </span>
             <span className="text-xs text-muted-foreground">/10</span>
           </div>

@@ -113,7 +113,14 @@ export interface DerivativeZonePriority {
   // Semantic descriptors for prompt injection
   mood: string;
   qualityGoal: string;
-  faithfulGoal?: string;  // v18.1: Technical perceptual goal for faithful mode (replaces silenced qualityGoal)
+  faithfulGoal?: string;  // v18.1: Legacy single goal (kept for backward compat)
+  // 🎯 v25.0: Per-technician mandates — each school gets its own faithful directive
+  faithfulGoals?: {
+    v1: string;  // Sculptor (geometry, bone structure, spatial frequency)
+    v2: string;  // Colorist (CCT, spectral balance, split toning)
+    v3: string;  // Optician (diffraction, deconvolution, edge acuity)
+    v4: string;  // Restorer (dermal texture, surface micro-detail, grain)
+  };
 }
 
 /**
@@ -791,7 +798,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // Emphasis on clean highlights
       mood: 'authoritative confident professional trustworthy',
       qualityGoal: 'recruiter-ready executive presence',
-      faithfulGoal: 'sharp executive focus, professional skin integrity, neutral authority'
+      faithfulGoal: 'sharp executive focus, professional skin integrity, neutral authority',
+      faithfulGoals: {
+        v1: 'Reinforce mandibular definition and bigonial symmetry. Sharpen jawline spatial frequency without adding volume. Corporate bone authority.',
+        v2: 'Lock CCT 5200K neutral daylight. Split tone: cool shadows (240°), warm highlights (45°). Zero color cast on shirt/suit.',
+        v3: 'Maximize iris-to-cornea edge acuity. Deconvolution sharpening on eyebrow fiber and eyelash tips. Zero chromatic aberration on face contour.',
+        v4: 'Preserve pore microstructure at T-zone while smoothing forehead dermal irregularities. Kajiya-Kay on individual hair strands. Matte finish.'
+      }
     };
   }
 
@@ -813,7 +826,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'midtones',   // Skin lives in midtones
       mood: 'approachable warm inviting genuine healthy',
       qualityGoal: 'attractive genuine connection-worthy',
-      faithfulGoal: 'subtle facial radiance, flattering subcutaneous depth, warm midtone volume'
+      faithfulGoal: 'subtle facial radiance, flattering subcutaneous depth, warm midtone volume',
+      faithfulGoals: {
+        v1: 'Soften zygomatic prominence for approachability. Gentle mandibular contour — no sharp angles. Preserve natural facial volume distribution.',
+        v2: 'Warm CCT 3800K golden hour. Subsurface scattering simulation on cheeks and lips. Split tone: peach midtones (25°), rose shadows (340°).',
+        v3: 'Soft diffusion on skin — Gaussian 0.5px on pores, preserve iris sharpness. Bokeh-quality background separation. No harsh edge ringing.',
+        v4: 'Enhance subcutaneous glow without porcelain effect. Preserve lip texture micro-detail. Subtle luminance lift on orbital highlight zones.'
+      }
     };
   }
 
@@ -835,7 +854,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'balanced',   // Full dynamic range
       mood: 'adventurous joyful carefree vibrant',
       qualityGoal: 'instagram-worthy travel memory',
-      faithfulGoal: 'natural sun-kissed luminance, vivid environmental color separation, outdoor clarity'
+      faithfulGoal: 'natural sun-kissed luminance, vivid environmental color separation, outdoor clarity',
+      faithfulGoals: {
+        v1: 'Preserve natural posture geometry. Maintain shoulder-to-hip ratio. No artificial straightening — vacation authenticity in skeletal alignment.',
+        v2: 'Boost sky-to-skin color separation. Vivid saturation on environment (ocean, foliage) while preserving natural skin warmth. CCT 5800K outdoor daylight.',
+        v3: 'Maximum depth of field clarity — foreground subject AND background landmarks sharp. Anti-haze deconvolution on distant elements.',
+        v4: 'Sun-kissed skin texture with preserved freckle patterns. No porcelain smoothing. Enhance sweat/moisture micro-sheen for outdoor realism.'
+      }
     };
   }
 
@@ -857,7 +882,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'midtones',   // Skin perfection
       mood: 'romantic elegant timeless graceful',
       qualityGoal: 'heirloom-quality wedding portrait',
-      faithfulGoal: 'timeless highlights, luminous ethereal balance, soft diffused skin rendering'
+      faithfulGoal: 'timeless highlights, luminous ethereal balance, soft diffused skin rendering',
+      faithfulGoals: {
+        v1: 'Symmetry enhancement on facial thirds. Subtle chin-to-forehead alignment. Preserve natural bone elegance — no surgical precision.',
+        v2: 'Luminous CCT 4200K soft gold. Ethereal highlight bloom on veil/fabric. Split tone: ivory highlights (55°), lavender shadows (270°).',
+        v3: 'Dreamy soft focus with preserved eye sharpness. Pro-mist simulation: 1/8 strength diffusion on skin, zero on eyes and jewelry.',
+        v4: 'Flawless décolleté texture continuity. Poreless finish on forehead/cheeks but preserved lip texture. Satin skin luminosity.'
+      }
     };
   }
 
@@ -879,7 +910,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'shadows',    // Deep shadows = definition
       mood: 'powerful dynamic strong athletic',
       qualityGoal: 'fitness influencer quality',
-      faithfulGoal: 'high-definition muscle topography, dramatic shadow separation, athletic skin texture'
+      faithfulGoal: 'high-definition muscle topography, dramatic shadow separation, athletic skin texture',
+      faithfulGoals: {
+        v1: 'Maximize muscle insertion visibility — deltoid/trapezius definition through shadow geometry. Enhance clavicle-to-shoulder spatial frequency.',
+        v2: 'High-contrast CCT 5600K. Deep shadow crush for muscle definition. Split tone: bronze midtones (30°), steel-blue shadows (215°).',
+        v3: 'Maximum micro-contrast on muscle fibers. Edge sharpening on body contour against background. Zero motion blur on limbs.',
+        v4: 'Preserve sweat sheen and vascular visibility. No skin smoothing on torso — every muscle striation visible. Athletic pore texture preserved.'
+      }
     };
   }
 
@@ -901,7 +938,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'balanced',
       mood: 'trendy polished aspirational authentic',
       qualityGoal: 'viral-worthy scroll-stopping',
-      faithfulGoal: 'even skin luminance, balanced tonal punch, clean highlight-to-shadow transition'
+      faithfulGoal: 'even skin luminance, balanced tonal punch, clean highlight-to-shadow transition',
+      faithfulGoals: {
+        v1: 'Balanced facial geometry preservation — no aggressive sculpting. Maintain natural proportions across all facial thirds.',
+        v2: 'Neutral CCT 5000K. Even tonal distribution — no crushed blacks, no blown highlights. Clean midtone skin rendering with minimal color bias.',
+        v3: 'Edge-to-edge sharpness uniformity. Correct lens distortion at frame edges. Balanced micro-contrast across entire image.',
+        v4: 'Natural skin texture at all distances. Even pore definition without over-processing. Clean, balanced surface quality throughout.'
+      }
     };
   }
 
@@ -924,7 +967,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // Neon pops in highlights
       mood: 'futuristic edgy bold dramatic hyper-real',
       qualityGoal: 'cinematic cyberpunk aesthetic with hyper-real skin texture',
-      faithfulGoal: 'hyper-real pore definition, neon-edge chromatic separation, crushed black cinema grade'
+      faithfulGoal: 'hyper-real pore definition, neon-edge chromatic separation, crushed black cinema grade',
+      faithfulGoals: {
+        v1: 'Accentuate angular facial geometry — jawline, cheekbone ridges. Dramatic light-sculpted bone structure. Cyberpunk skeletal sharpness.',
+        v2: 'Neon-influenced CCT variable 3000-7000K. Chromatic edge separation on skin contour. Split tone: cyan highlights (185°), magenta shadows (310°).',
+        v3: 'Hyper-sharpening on metallic/reflective surfaces. Chromatic aberration preservation on neon edges — artistic, not corrective. Deep black crush.',
+        v4: 'Hyper-real pore definition under harsh lighting. Visible skin micro-texture at 100% crop. Sweat/moisture glint on forehead and upper lip.'
+      }
     };
   }
 
@@ -946,7 +995,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights',
       mood: 'high-fashion editorial polished sophisticated',
       qualityGoal: 'magazine-cover ready',
-      faithfulGoal: 'precise textile fiber resolution, fashion-grade matte skin, controlled specular falloff'
+      faithfulGoal: 'precise textile fiber resolution, fashion-grade matte skin, controlled specular falloff',
+      faithfulGoals: {
+        v1: 'Elongate neck-to-shoulder line geometry. Fashion-proportion enhancement on torso silhouette. Clean vertical posture alignment.',
+        v2: 'Fashion-grade CCT 5400K with controlled specular falloff. Matte skin with zero shine. Fabric color fidelity — no white balance drift on garments.',
+        v3: 'Textile fiber resolution maximization — individual threads visible on close inspection. Razor-sharp garment edge against background. Zero fabric blur.',
+        v4: 'Editorial-grade matte skin finish. Zero shine on T-zone. Preserved lip gloss texture. Fashion retouching standard: flawless but not plastic.'
+      }
     };
   }
 
@@ -968,7 +1023,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'midtones',
       mood: 'warm loving authentic genuine joyful',
       qualityGoal: 'cherished family memory',
-      faithfulGoal: 'warm tonal cohesion across multiple skin tones, soft inter-subject light bridging'
+      faithfulGoal: 'warm tonal cohesion across multiple skin tones, soft inter-subject light bridging',
+      faithfulGoals: {
+        v1: 'Harmonize inter-subject spatial relationships — head size proportions, shoulder overlap geometry. No individual face distortion in group.',
+        v2: 'Unified CCT 4500K warm neutral across all subjects. Multi-skin-tone cohesion — no individual color cast per face. Soft inter-subject light bridging.',
+        v3: 'Equal sharpness distribution across all faces — no depth-of-field favoritism. Compensate rear-subject softness with subtle deconvolution.',
+        v4: 'Consistent skin texture quality across all subjects regardless of distance from camera. No smoothing gradient from near to far faces.'
+      }
     };
   }
 
@@ -991,7 +1052,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // Metallic reflections
       mood: 'luxurious powerful prestigious exclusive razor-sharp',
       qualityGoal: 'automotive magazine quality with premium sharpness',
-      faithfulGoal: 'razor metallic edge definition, premium surface reflection control, cool gradient precision'
+      faithfulGoal: 'razor metallic edge definition, premium surface reflection control, cool gradient precision',
+      faithfulGoals: {
+        v1: 'Maximize product edge geometry — razor-sharp contour lines. Preserve dimensional accuracy on reflective surfaces. Zero perspective distortion.',
+        v2: 'Neutral CCT 6500K product photography standard. Zero color contamination from environment. Pure white background calibration if applicable.',
+        v3: 'Extreme edge acuity on product surfaces. Specular highlight control — no blown reflections. Material texture differentiation (matte vs glossy vs brushed).',
+        v4: 'Surface micro-texture fidelity — leather grain, metal brushing, fabric weave all individually resolved. Zero texture smearing on product surfaces.'
+      }
     };
   }
 
@@ -1014,7 +1081,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // 🔧 User spec: Preserve sparkle in highlights
       mood: 'festive joyful energetic celebratory flash-friendly',
       qualityGoal: 'party-ready memorable with preserved highlight sparkle',
-      faithfulGoal: 'flash recovery skin normalization, highlight sparkle preservation, mixed-light color stability'
+      faithfulGoal: 'flash recovery skin normalization, highlight sparkle preservation, mixed-light color stability',
+      faithfulGoals: {
+        v1: 'Preserve dynamic pose geometry — arm/hand positions, group spacing. No artificial pose correction on candid party shots.',
+        v2: 'Mixed-light color stability — neutralize green fluorescent cast while preserving warm ambient. Flash recovery on skin without killing ambient color.',
+        v3: 'Compensate handheld motion blur with selective deconvolution. Preserve disco/neon bokeh quality in background. Flash specular recovery on faces.',
+        v4: 'Flash-burned skin normalization — recover texture under direct flash. Preserve sparkle/glitter on clothing/accessories. Sweat sheen management.'
+      }
     };
   }
 
@@ -1035,7 +1108,13 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
     zonePriority: 'balanced',
     mood: 'polished professional natural',
     qualityGoal: 'high-quality enhanced portrait',
-    faithfulGoal: 'clean balanced retouching, neutral skin rendering, natural tonal range'
+    faithfulGoal: 'clean balanced retouching, neutral skin rendering, natural tonal range',
+    faithfulGoals: {
+      v1: 'Preserve natural facial geometry proportions. Balanced spatial frequency across all facial zones. No aggressive sculpting.',
+      v2: 'Neutral CCT 5000K daylight standard. Clean tonal range with natural skin rendering. No color bias in any direction.',
+      v3: 'Uniform sharpness across frame. Balanced micro-contrast. No edge artifacts. Clean optical rendering throughout.',
+      v4: 'Natural skin texture preservation. Even pore definition. Clean surface quality without over-processing or under-processing.'
+    }
   };
 }
 
@@ -1100,7 +1179,8 @@ function extractWeaknessProfile(analysisData: Record<string, unknown> | null): W
     ];
     for (const { category, sub, area } of QUANTUM_NESTED_MAP) {
       const cat = qs[category] as Record<string, unknown> | undefined;
-      const subScores = cat?.sub_scores as Record<string, unknown> | undefined;
+      // 🎯 v25.0 LOGIC MIRROR: was sub_scores (snake_case) — NEVER matched real EvaluationScores (camelCase)
+      const subScores = (cat?.subScores ?? cat?.sub_scores) as Record<string, unknown> | undefined;
       const val = Number(subScores?.[sub]);
       if (!isNaN(val) && val > 0) {
         const severity = getWeaknessSeverity(val);
@@ -1417,9 +1497,14 @@ export function getSignatureBlend(
   const quantumDirective = buildQuantumDirective(weaknesses, techType);
 
   if (quantumDirective) {
-    result.philosophy = `${quantumDirective}\n\n${result.philosophy}`;
+    // 🎯 v25.0: In faithful mode, quantum directive goes to étage 2.5 (physics layer) NOT philosophy (style layer)
+    // The model prioritizes physics in faithful mode — placing directive there gives it maximum weight
+    // Creative mode: still prepend to philosophy (étage 3) as before — proven effective
+    if (renderMode !== 'faithful') {
+      result.philosophy = `${quantumDirective}\n\n${result.philosophy}`;
+    }
     result.quantumDirective = quantumDirective;
-    console.log(`[SignatureBlend] 🔮 V20 QUANTUM [${techType.toUpperCase()}]: ${weaknesses.length} weakness(es), directive injected`);
+    console.log(`[SignatureBlend] 🔮 V25 QUANTUM [${techType.toUpperCase()}]: ${weaknesses.length} weakness(es), directive ${renderMode === 'faithful' ? 'stored for étage 2.5' : 'prepended to philosophy'}`);
   }
 
   return result;
@@ -1562,7 +1647,7 @@ ${sculptTag}
 ${skinTag} ${depthTag}`,
     technicalDirectives: `V1: Dodge and burn mastery.
 ${dzp.blackPointMod > 0 ? 'Crushed blacks, cinematic.' : dzp.blackPointMod < 0 ? 'Lifted shadows, airy.' : 'Balanced depth.'}
-Full dynamic range. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Studio quality.') : (dzp.faithfulGoal || '')}`,
+Full dynamic range. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Studio quality.') : (dzp.faithfulGoals?.v1 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1752,7 +1837,7 @@ ${depthTag} ${contrastTag}`,
     technicalDirectives: `V2: Split toning mastery.
 ${dzp.warmthShift >= 200 ? 'Warm palette, golden.' : dzp.warmthShift <= -100 ? 'Cool palette, teal.' : 'Balanced tones.'}
 ${dzp.saturationMod > 0 ? 'Vibrant colors.' : dzp.saturationMod < 0 ? 'Refined desaturation.' : 'True colors.'}
-${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Cinematic quality.') : (dzp.faithfulGoal || '')}`,
+${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Cinematic quality.') : (dzp.faithfulGoals?.v2 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1971,7 +2056,7 @@ Dehaze applied. High definition. Vibrant colors.
 ${rolloffTag} Leica quality.`,
     technicalDirectives: `V3: Optical precision mastery.
 ${wbTag} Chromatic aberration removed. Lens distortion corrected.
-85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Optical excellence.') : (dzp.faithfulGoal || '')}`,
+85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Optical excellence.') : (dzp.faithfulGoals?.v3 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -2137,7 +2222,7 @@ Tone transitions smoothed. ${skinTag} ${blackTag}
 ${corrTag} Same photo, better quality.`,
     technicalDirectives: `V4: Frequency separation mastery.
 Pores and grain untouched. Noise reduced. White balance neutral.
-No color grading. No artistic effects. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Technical excellence.') : (dzp.faithfulGoal || '')}`,
+No color grading. No artistic effects. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Technical excellence.') : (dzp.faithfulGoals?.v4 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,

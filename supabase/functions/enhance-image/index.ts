@@ -1488,6 +1488,7 @@ serve(async (req) => {
             // =========================================================
             let variantPrompt = "";
             let signatureBlend: SignatureBlendResult | null = null; // v8.0.7: Declared outside for SSE access
+            let faithfulDescription = ''; // v24.1: Derivative-aware description for SSE events
 
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
@@ -1651,7 +1652,14 @@ serve(async (req) => {
                   // v18.1: Enriched Fusion Bridge — technical echo of étage 2.5
                   const dzpFusion = getDerivativeZonePriority(der);
                   const cctValue = 5500 + (dzpFusion.warmthShift || 0); // Base CCT + derivative offset
-                  const goalTag = dzpFusion.faithfulGoal ? ` Target: ${dzpFusion.faithfulGoal}.` : '';
+                  // 🎯 v25.0: Per-technician faithfulGoals — each technician gets its own mandate
+                  const techGoals: Record<string, string> = {
+                    SCULPTOR: dzpFusion.faithfulGoals?.v1 || dzpFusion.faithfulGoal || '',
+                    COLORIST: dzpFusion.faithfulGoals?.v2 || dzpFusion.faithfulGoal || '',
+                    OPTICIAN: dzpFusion.faithfulGoals?.v3 || dzpFusion.faithfulGoal || '',
+                    RESTORER: dzpFusion.faithfulGoals?.v4 || dzpFusion.faithfulGoal || '',
+                  };
+                  const goalTag = techGoals[techId] ? ` Target: ${techGoals[techId]}.` : '';
                   const fusionByTech: Record<string, string> = {
                     SCULPTOR: `Execute ${der} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag} ZERO color grading.`,
                     COLORIST: `Execute ${der} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
@@ -1712,10 +1720,25 @@ serve(async (req) => {
             // =========================================================
             // v8.0.7: Send metadata BEFORE generation so UI can show loading state
             // v8.0.16: Use actual strategy name from Gemini instead of hardcoded motor names
+            // 🎯 v24.1: Derivative-aware variant description for faithful mode
+            // Before: generic "Correction Pure" / "Volume & Relief" for ALL contexts
+            // After: "LinkedIn — Correction Pure" with derivative goal echo
+            faithfulDescription = (() => {
+              if (!signatureBlend) return '';
+              const der = derivatives?.[0] || '';
+              const dzpMeta = der ? getDerivativeZonePriority(der) : null;
+              // 🎯 v25.0: Per-technician goal for SSE card description
+              const techKey = (['v1', 'v2', 'v3', 'v4'] as const)[i] || 'v1';
+              const goal = dzpMeta?.faithfulGoals?.[techKey] || dzpMeta?.faithfulGoal;
+              if (der && goal) return `${der} — ${goal}`;
+              if (der) return `${der} — ${signatureBlend.subtitle}`;
+              return signatureBlend.subtitle;
+            })();
+
             const variantMeta = (renderMode === 'faithful' && signatureBlend)
               ? {
                   name: signatureBlend.title,
-                  description: signatureBlend.subtitle,
+                  description: faithfulDescription,
                   philosophy: (signatureBlend.philosophy || '').split('\n')[0] // First line only
                 }
               : {
@@ -2641,8 +2664,9 @@ serve(async (req) => {
                 name: (renderMode === 'faithful' && signatureBlend)
                   ? `${signatureBlend.title} — ${signatureBlend.subtitle}`
                   : currentRecipe.name || `Variante ${i + 1}`,
+                // 🎯 v24.1: Derivative-aware description (reuse faithfulDescription from variant_start)
                 description: (renderMode === 'faithful' && signatureBlend)
-                  ? signatureBlend.subtitle
+                  ? faithfulDescription
                   : recipeDescription,
                 coherentPrompt: recipeCoherentPrompt.substring(0, 300), // Limit for SSE
                 technical_focus: currentRecipe.technical_focus || [],

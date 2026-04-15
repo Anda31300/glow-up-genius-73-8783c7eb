@@ -1710,6 +1710,18 @@ serve(async (req) => {
       // Quantum scoring is optional - continue with legacy scores
     }
 
+    // 🎯 v24.1: Align legacy final_score with quantum scoring when available
+    // Without this, the global score ring shows legacy weighted average while
+    // the quantum panel shows different (correct) category scores — user sees inconsistency
+    if (quantumScores && typeof quantumScores.final_score === 'number') {
+      result.final_score = quantumScores.final_score;
+      result.theme_relevance = quantumScores.theme.score;
+      result.technical_quality = quantumScores.technical.score;
+      result.aesthetic_appeal = quantumScores.aesthetics.score;
+      result.identity_preservation = quantumScores.identity.score;
+      console.log('[ScoreAlign] ✅ Legacy scores aligned with quantum:', result.final_score);
+    }
+
     // v15.2: renderMode = user's explicit choice. Only derive intensityMode from enhancementMode.
     let calculatedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
     const calculatedRenderMode: 'creative' | 'faithful' = userRenderMode;
