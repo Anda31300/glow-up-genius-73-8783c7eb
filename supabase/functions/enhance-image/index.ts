@@ -1596,6 +1596,19 @@ serve(async (req) => {
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
             } else {
+              // 🔀 v23.0: Compute blend BEFORE creative engine so palette is available
+              if (derivativeWeightsNormalized.length >= 2 && !blendedProfile) {
+                blendedProfile = blendDerivatives({
+                  weights: derivativeWeightsNormalized,
+                  intensityMode,
+                  renderMode: renderMode as 'faithful' | 'creative',
+                  category,
+                  framingType: framingType as string,
+                  focus: subCategory,
+                  skinTone: isHumanCategoryScope ? geminiAnalysisData?.detected_skin_tone : undefined,
+                });
+              }
+
               const engine = buildCreativeEngine({
                 variantIndex: i,
                 intensity: intensityMode,
@@ -1613,6 +1626,13 @@ serve(async (req) => {
               });
 
               variantPrompt = engine.fullDirective;
+
+              // 🔀 v23.0: PREPEND proportional blend (high-attention position) — Creative only
+              if (blendedProfile?.contextualPrompt && renderMode === 'creative') {
+                variantPrompt = `🧠 PROPORTIONAL BLEND (${blendedProfile.summary}):\n${blendedProfile.contextualPrompt}\n\n${variantPrompt}`;
+                console.log(`[Variant ${i}] 🔀 v23.0 Proportional blend PREPENDED: ${blendedProfile.summary}`);
+              }
+
               console.log(`[Variant ${i}] 🎨 CREATIVE prompt built (${variantPrompt.length} chars)`);
             }
 
@@ -1685,23 +1705,9 @@ serve(async (req) => {
                     variantPrompt = `${variantPrompt}\n\n${contextPreamble}`;
                   }
 
-                  // 🔀 v19.0: Use blender for multi-derivative, passthrough for single
-                  if (derivativeWeightsNormalized.length >= 2) {
-                    blendedProfile = blendDerivatives({
-                      weights: derivativeWeightsNormalized,
-                      intensityMode,
-                      renderMode: renderMode as 'faithful' | 'creative',
-                      category,
-                      imageContext: imageCtx,
-                      framingType: framingType as string,
-                      focus: subCategory,
-                      skinTone: isHumanCategoryScope ? geminiAnalysisData?.detected_skin_tone : undefined,
-                    });
-                    if (blendedProfile.contextualPrompt) {
-                      variantPrompt = `${variantPrompt}\n\n🧠 BLENDED ADAPTATION (${blendedProfile.summary}):\n${blendedProfile.contextualPrompt}`;
-                      console.log(`[Variant ${i}] 🔀 Blended contextual injected: ${blendedProfile.summary}`);
-                    }
-                  } else {
+                  // 🔀 v23.0: Multi-derivative blend is now PREPENDED before creativeEngine (see above).
+                  // Single-derivative: still append contextual adaptation.
+                  if (derivativeWeightsNormalized.length < 2) {
                     const contextualStr = generateContextualDerivativePrompt({
                       derivative,
                       intensityMode,

@@ -1,11 +1,9 @@
 /**
- * 🔀 DERIVATIVE BLENDER v19.0
+ * 🔀 DERIVATIVE BLENDER v23.0 — PROPORTIONAL SYNERGY ENGINE
  *
  * Smart fusion engine for multi-derivative blending.
- * Instead of naive "Dating + Vacation + Supercar" string concat,
- * this engine assigns each blendable dimension to the derivative
- * with the highest affinity, blends numeric values proportionally,
- * and produces ONE coherent fused prompt.
+ * Each user-set percentage translates to proportional text intensity
+ * across 5 blendable dimensions — NO winner-takes-all.
  *
  * 5 Blendable Dimensions:
  * - atmosphere: Scene environment, location, setting
@@ -14,12 +12,12 @@
  * - lighting: Light quality, direction, mood
  * - framing: Composition, camera angle, cropping
  *
- * @version 19.0.0
+ * @version 23.0.0
  */
 
 import { generateContextualDerivativePrompt, type DerivativeTransformationParams } from './contextualDerivatives.ts';
 import { getDerivativeColorPalette, normalizeSkinToneBucket, type ColorPalette, type SkinToneBucket } from './derivativeColorPalettes.ts';
-import { type RGBShift } from './creativeZoneSystem.ts';
+
 
 // ============================================================================
 // 🎯 TYPES
@@ -65,8 +63,8 @@ export interface BlendedProfile {
   contextualPrompt: string;
   /** Blended color palette (weighted average of individual palettes) */
   blendedPalette: BlendedColorPalette;
-  /** Blended zone RGB shifts (weighted average across 4 zones) */
-  blendedZones: {
+  /** @deprecated v23.0 — blendedZones were never consumed. Kept optional for backward compat. */
+  blendedZones?: {
     SOURCE: BlendedZoneRGB;
     RECEIVER: BlendedZoneRGB;
     REFLECTIVE: BlendedZoneRGB;
@@ -192,6 +190,200 @@ function detectSemanticCollision(weights: DerivativeWeight[]): string | null {
 }
 
 // ============================================================================
+// 🗺️ FR → EN NORMALIZATION (for vocabulary lookup)
+// ============================================================================
+
+const FR_TO_EN: Record<string, string> = {
+  'applications de rencontre': 'dating', 'rencontre': 'dating',
+  'réseaux sociaux': 'social media', 'médias sociaux': 'social media',
+  'vacances': 'vacation', 'mariage': 'wedding', 'sport': 'fitness',
+  'fête': 'party', 'famille': 'family', 'éditorial': 'editorial',
+  'photo cv': 'cv photo', 'événements': 'events', 'publicité': 'ads', 'luxe': 'luxury',
+};
+
+function normalizeDerivativeName(name: string): string {
+  const lower = name.toLowerCase();
+  return FR_TO_EN[lower] || lower;
+}
+
+// ============================================================================
+// 📖 DIMENSION VOCABULARY — textual descriptions per derivative × dimension
+// ============================================================================
+
+const DIMENSION_VOCAB: Record<string, Record<BlendDimension, string>> = {
+  'dating': {
+    atmosphere: 'romantic intimate ambiance',
+    colors: 'warm golden tones with soft rose accents',
+    outfit: 'elegant evening attire',
+    lighting: 'soft warm candlelit glow',
+    framing: 'close-up intimate portrait',
+  },
+  'dating apps': {
+    atmosphere: 'romantic intimate ambiance',
+    colors: 'warm golden tones with soft rose accents',
+    outfit: 'elegant evening attire',
+    lighting: 'soft warm candlelit glow',
+    framing: 'close-up intimate portrait',
+  },
+  'vacation': {
+    atmosphere: 'relaxed sun-drenched paradise',
+    colors: 'ocean blues and sunset oranges',
+    outfit: 'casual resort wear',
+    lighting: 'natural golden hour sunlight',
+    framing: 'wide scenic composition',
+  },
+  'linkedin': {
+    atmosphere: 'professional corporate setting',
+    colors: 'muted navy and charcoal palette',
+    outfit: 'sharp business professional attire',
+    lighting: 'clean even studio lighting',
+    framing: 'head-and-shoulders business portrait',
+  },
+  'social media': {
+    atmosphere: 'vibrant trendy lifestyle',
+    colors: 'bright saturated pop colors',
+    outfit: 'trendy streetwear fashion',
+    lighting: 'bright natural flattering light',
+    framing: 'dynamic eye-catching composition',
+  },
+  'wedding': {
+    atmosphere: 'elegant ceremonial romance',
+    colors: 'soft ivory and blush pastels',
+    outfit: 'formal ceremonial attire',
+    lighting: 'dreamy soft diffused glow',
+    framing: 'graceful full-length composition',
+  },
+  'fitness': {
+    atmosphere: 'energetic athletic environment',
+    colors: 'bold high-contrast dynamic tones',
+    outfit: 'performance athletic wear',
+    lighting: 'dramatic directional sports lighting',
+    framing: 'dynamic action-oriented angle',
+  },
+  'editorial': {
+    atmosphere: 'high-fashion editorial set',
+    colors: 'desaturated moody tones with bold accent',
+    outfit: 'avant-garde fashion statement',
+    lighting: 'dramatic chiaroscuro contrast',
+    framing: 'artistic asymmetric composition',
+  },
+  'cyberpunk': {
+    atmosphere: 'neon-lit futuristic cityscape',
+    colors: 'electric neon cyan and magenta',
+    outfit: 'tech-wear futuristic gear',
+    lighting: 'harsh neon and LED glow',
+    framing: 'dramatic low-angle urban shot',
+  },
+  'party': {
+    atmosphere: 'vibrant nightlife energy',
+    colors: 'deep jewel tones with flash highlights',
+    outfit: 'glamorous nightlife attire',
+    lighting: 'mixed ambient and flash burst',
+    framing: 'candid social moment capture',
+  },
+  'family': {
+    atmosphere: 'warm welcoming home environment',
+    colors: 'soft earth tones and pastels',
+    outfit: 'casual comfortable family wear',
+    lighting: 'gentle natural window light',
+    framing: 'warm group-inclusive composition',
+  },
+  'supercars': {
+    atmosphere: 'luxury automotive showroom',
+    colors: 'deep metallic and chrome reflections',
+    outfit: 'luxury casual or driving attire',
+    lighting: 'polished reflective automotive lighting',
+    framing: 'wide power-stance composition',
+  },
+  'portfolio': {
+    atmosphere: 'clean minimal showcase',
+    colors: 'balanced neutral professional palette',
+    outfit: 'context-appropriate professional wear',
+    lighting: 'even controlled studio setup',
+    framing: 'rule-of-thirds balanced composition',
+  },
+  'events': {
+    atmosphere: 'lively social gathering',
+    colors: 'festive rich jewel tones',
+    outfit: 'smart event-appropriate attire',
+    lighting: 'mixed venue ambient light',
+    framing: 'environmental portrait in context',
+  },
+  'lookbook': {
+    atmosphere: 'curated fashion catalog setting',
+    colors: 'cohesive seasonal palette',
+    outfit: 'styled fashion-forward ensemble',
+    lighting: 'flat even fashion lighting',
+    framing: 'full-body catalog composition',
+  },
+  'e-commerce': {
+    atmosphere: 'clean product-focused backdrop',
+    colors: 'crisp white with product-accent colors',
+    outfit: 'clean styled product presentation',
+    lighting: 'bright shadowless commercial lighting',
+    framing: 'centered product-hero composition',
+  },
+  'ads': {
+    atmosphere: 'attention-grabbing commercial scene',
+    colors: 'bold brand-aligned saturated palette',
+    outfit: 'aspirational lifestyle attire',
+    lighting: 'high-key commercial brightness',
+    framing: 'hero-shot centered composition',
+  },
+  'luxury': {
+    atmosphere: 'opulent refined environment',
+    colors: 'rich gold black and deep burgundy',
+    outfit: 'haute couture luxury fashion',
+    lighting: 'warm opulent ambient glow',
+    framing: 'elegant editorial composition',
+  },
+  'cv photo': {
+    atmosphere: 'professional corporate setting',
+    colors: 'neutral conservative palette',
+    outfit: 'formal business professional attire',
+    lighting: 'clean even soft lighting',
+    framing: 'head-and-shoulders ID composition',
+  },
+};
+
+function getDimensionVocab(derivative: string, dim: BlendDimension): string {
+  const normalized = normalizeDerivativeName(derivative);
+  const vocab = DIMENSION_VOCAB[normalized];
+  if (vocab?.[dim]) return vocab[dim];
+  // Fallback for unknown derivatives
+  return `${derivative} ${dim} aesthetic`;
+}
+
+/**
+ * 🔀 v23.0 PROPORTIONAL PROMPT GENERATOR
+ *
+ * Generates a compact textual blend where each derivative's weight
+ * is explicitly represented per dimension. Max 2 lines per dimension.
+ *
+ * Example output for Dating 70% + Vacation 30%:
+ *   📍 ATMOSPHERE BLEND: 70% romantic intimate ambiance + 30% relaxed sun-drenched paradise
+ *   🎨 COLORS BLEND: 70% warm golden tones with soft rose accents + 30% ocean blues and sunset oranges
+ *   👔 OUTFIT BLEND: 70% elegant evening attire + 30% casual resort wear
+ *   💡 LIGHTING BLEND: 70% soft warm candlelit glow + 30% natural golden hour sunlight
+ *   📐 FRAMING BLEND: 70% close-up intimate portrait + 30% wide scenic composition
+ */
+export function generateProportionalPrompt(weights: DerivativeWeight[]): string {
+  if (weights.length < 2) return '';
+
+  const sorted = [...weights].sort((a, b) => b.weight - a.weight);
+  const lines: string[] = [];
+
+  for (const dim of ALL_DIMENSIONS) {
+    const parts = sorted
+      .map(w => `${w.weight}% ${getDimensionVocab(w.derivative, dim)}`)
+      .join(' + ');
+    lines.push(`${dimIcon(dim)} ${dim.toUpperCase()} BLEND: ${parts}`);
+  }
+
+  return lines.join('\n');
+}
+
+// ============================================================================
 // 🔧 HELPER FUNCTIONS
 // ============================================================================
 
@@ -289,26 +481,6 @@ function blendHexColors(colors: { hex: string; weight: number }[]): string {
 
   const { r, g, b } = hslToRgb(avgH, avgS, avgL);
   return rgbToHex(r, g, b);
-}
-
-/**
- * Weighted average of RGB shift objects
- */
-function blendRGBShifts(shifts: { shift: { r: number; g: number; b: number }; weight: number }[]): { r: number; g: number; b: number } {
-  let r = 0, g = 0, b = 0;
-  let totalWeight = 0;
-  for (const { shift, weight } of shifts) {
-    r += shift.r * weight;
-    g += shift.g * weight;
-    b += shift.b * weight;
-    totalWeight += weight;
-  }
-  if (totalWeight === 0) return { r: 0, g: 0, b: 0 };
-  return {
-    r: Math.round(r / totalWeight),
-    g: Math.round(g / totalWeight),
-    b: Math.round(b / totalWeight),
-  };
 }
 
 /**
@@ -417,16 +589,6 @@ function blendColorPalettes(
   };
 }
 
-function blendZoneRGBs(
-  zones: { zone: BlendedZoneRGB; weight: number }[]
-): BlendedZoneRGB {
-  return {
-    shadows: blendRGBShifts(zones.map(z => ({ shift: z.zone.shadows, weight: z.weight }))),
-    midtones: blendRGBShifts(zones.map(z => ({ shift: z.zone.midtones, weight: z.weight }))),
-    highlights: blendRGBShifts(zones.map(z => ({ shift: z.zone.highlights, weight: z.weight }))),
-  };
-}
-
 // ============================================================================
 // 🔀 MAIN BLENDER
 // ============================================================================
@@ -440,8 +602,8 @@ export interface BlendDerivativesInput {
   renderMode: 'faithful' | 'creative';
   /** Category */
   category: string;
-  /** Image context for contextual prompt generation */
-  imageContext: {
+  /** Image context for contextual prompt generation (optional since v23.0 — proportional prompt uses vocabulary) */
+  imageContext?: {
     background: string;
     environment: string;
     lighting: string;
@@ -484,55 +646,23 @@ export function blendDerivatives(input: BlendDerivativesInput): BlendedProfile {
   console.log(`[DerivativeBlender] 🔀 Blending ${weights.length} derivatives: ${weights.map(w => `${w.derivative}(${w.weight}%)`).join(', ')}`);
 
   // 1. Assign dimensions
+  // 1. Assign dimensions (kept for metadata/logging/UI dots — NOT for prompt generation)
   const assignments = assignDimensions(weights);
-  console.log(`[DerivativeBlender] 📐 Dimension assignments: ${assignments.map(a => `${dimIcon(a.dimension)} ${a.dimension}→${a.assignedTo}`).join(', ')}`);
+  console.log(`[DerivativeBlender] 📐 Dimension assignments (metadata): ${assignments.map(a => `${dimIcon(a.dimension)} ${a.dimension}→${a.assignedTo}`).join(', ')}`);
 
-  // 2. Find atmosphere winner (drives the contextual prompt)
-  const atmosphereWinner = assignments.find(a => a.dimension === 'atmosphere')!;
-  const colorsWinner = assignments.find(a => a.dimension === 'colors')!;
-  const outfitWinner = assignments.find(a => a.dimension === 'outfit')!;
-  const lightingWinner = assignments.find(a => a.dimension === 'lighting')!;
-  const framingWinnerAssignment = assignments.find(a => a.dimension === 'framing')!;
+  // 2. v23.0 PROPORTIONAL PROMPT — every derivative gets its exact % per dimension
+  const proportionalPrompt = generateProportionalPrompt(weights);
 
-  // 3. Generate contextual prompt from atmosphere winner
-  const contextualPrompt = generateContextualDerivativePrompt({
-    derivative: atmosphereWinner.assignedTo,
-    intensityMode,
-    renderMode: renderMode as 'faithful' | 'creative',
-    category,
-    imageContext,
-    framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
-    focus,
-  });
-
-  // 4. Build cross-injection lines for non-atmosphere winners
-  const injections: string[] = [];
-  if (colorsWinner.assignedTo !== atmosphereWinner.assignedTo) {
-    injections.push(`Color palette: apply ${colorsWinner.assignedTo} color mood.`);
-  }
-  if (outfitWinner.assignedTo !== atmosphereWinner.assignedTo) {
-    injections.push(`Outfit/styling: use ${outfitWinner.assignedTo} attire aesthetic.`);
-  }
-  if (lightingWinner.assignedTo !== atmosphereWinner.assignedTo) {
-    injections.push(`Lighting: apply ${lightingWinner.assignedTo} lighting mood.`);
-  }
-  if (framingWinnerAssignment.assignedTo !== atmosphereWinner.assignedTo) {
-    injections.push(`Framing: use ${framingWinnerAssignment.assignedTo} composition style.`);
-  }
-
-  // 5. Detect semantic collisions (warm vs cold mood clash)
+  // 3. Detect semantic collisions (warm vs cold mood clash)
   const collisionRule = detectSemanticCollision(weights);
 
-  // 6. Fuse prompt: atmosphere base + 1-line injections + collision arbitrage
-  let fusedPrompt = contextualPrompt || '';
-  if (injections.length > 0) {
-    fusedPrompt += `\n🔀 BLEND FUSION: ${injections.join(' ')}`;
-  }
+  // 4. Fuse: proportional prompt + collision arbitrage
+  let fusedPrompt = proportionalPrompt;
   if (collisionRule) {
     fusedPrompt += `\n⚡ ${collisionRule}`;
   }
 
-  // 6. Blend color palettes (weighted average)
+  // 5. Blend color palettes (weighted average — already proportional via HSL)
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
   const paletteInputs = weights.map(w => ({
     palette: getDerivativeColorPalette(w.derivative, category, skinToneBucket, intensityMode),
@@ -540,22 +670,9 @@ export function blendDerivatives(input: BlendDerivativesInput): BlendedProfile {
   }));
   const blendedPalette = blendColorPalettes(paletteInputs);
 
-  // 7. Blend zone RGB shifts (use default neutral zones — actual zone config comes from creativeEngine)
-  const defaultZone: BlendedZoneRGB = {
-    shadows: { r: 0, g: 0, b: 0 },
-    midtones: { r: 0, g: 0, b: 0 },
-    highlights: { r: 0, g: 0, b: 0 },
-  };
-  const blendedZones = {
-    SOURCE: defaultZone,
-    RECEIVER: defaultZone,
-    REFLECTIVE: defaultZone,
-    TRANSMISSIVE: defaultZone,
-  };
-
-  // 8. Build summary
+  // 6. Build summary
   const primaryDerivative = weights.reduce((a, b) => a.weight > b.weight ? a : b).derivative;
-  const summary = `Blend: ${weights.map(w => `${w.derivative}(${w.weight}%)`).join(' + ')} → atmosphere:${atmosphereWinner.assignedTo}, colors:${colorsWinner.assignedTo}, outfit:${outfitWinner.assignedTo}, lighting:${lightingWinner.assignedTo}, framing:${framingWinnerAssignment.assignedTo}`;
+  const summary = `Proportional blend: ${weights.map(w => `${w.derivative}(${w.weight}%)`).join(' + ')}`;
   console.log(`[DerivativeBlender] ✅ ${summary}`);
 
   return {
@@ -564,7 +681,6 @@ export function blendDerivatives(input: BlendDerivativesInput): BlendedProfile {
     dimensionAssignments: assignments,
     contextualPrompt: fusedPrompt,
     blendedPalette,
-    blendedZones,
     summary,
     isPassthrough: false,
   };
@@ -584,12 +700,6 @@ function createEmptyProfile(): BlendedProfile {
       primary: '#808080', secondary: '#808080', accent: '#808080',
       shadows: '#404040', highlights: '#c0c0c0',
       saturationMultiplier: 1.0, contrastMultiplier: 1.0,
-    },
-    blendedZones: {
-      SOURCE: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
-      RECEIVER: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
-      REFLECTIVE: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
-      TRANSMISSIVE: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
     },
     summary: 'No derivative selected',
     isPassthrough: true,
@@ -632,12 +742,6 @@ function createPassthroughProfile(
       highlights: palette.highlights,
       saturationMultiplier: palette.saturationMultiplier,
       contrastMultiplier: palette.contrastMultiplier,
-    },
-    blendedZones: {
-      SOURCE: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
-      RECEIVER: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
-      REFLECTIVE: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
-      TRANSMISSIVE: { shadows: { r: 0, g: 0, b: 0 }, midtones: { r: 0, g: 0, b: 0 }, highlights: { r: 0, g: 0, b: 0 } },
     },
     summary: `Passthrough: ${dw.derivative} (100%)`,
     isPassthrough: true,
