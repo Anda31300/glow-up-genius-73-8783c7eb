@@ -853,8 +853,15 @@ export function normalizeWeights(
     weight: Math.max(MIN_WEIGHT, rawWeights[d] || MIN_WEIGHT),
   }));
   const sum = clamped.reduce((s, w) => s + w.weight, 0);
-  return clamped.map(w => ({
+  const result = clamped.map(w => ({
     derivative: w.derivative,
-    weight: Math.round((w.weight / sum) * 100),
+    weight: Math.max(MIN_WEIGHT, Math.round((w.weight / sum) * 100)),
   }));
+  // v24.0: Fix rounding drift — adjust largest weight so total = 100
+  const roundedSum = result.reduce((s, w) => s + w.weight, 0);
+  if (roundedSum !== 100) {
+    const largest = result.reduce((a, b) => a.weight > b.weight ? a : b);
+    largest.weight += (100 - roundedSum);
+  }
+  return result;
 }

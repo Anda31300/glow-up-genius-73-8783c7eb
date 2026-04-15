@@ -111,12 +111,12 @@ Deno.test("getModelStrength - banana/faithful/subtle → 0.38", () => {
   assertEquals(getModelStrength('banana', 'faithful', 'subtle'), 0.38);
 });
 
-Deno.test("getModelStrength - banana/creative/intense → 0.85", () => {
-  assertEquals(getModelStrength('banana', 'creative', 'intense'), 0.85);
+Deno.test("getModelStrength - banana/creative/intense → 0.68 (v23.1 biometric reduction)", () => {
+  assertEquals(getModelStrength('banana', 'creative', 'intense'), 0.68);
 });
 
-Deno.test("getModelStrength - banana/creative/balanced → 0.70", () => {
-  assertEquals(getModelStrength('banana', 'creative', 'balanced'), 0.70);
+Deno.test("getModelStrength - banana/creative/balanced → 0.62 (v23.1 biometric reduction)", () => {
+  assertEquals(getModelStrength('banana', 'creative', 'balanced'), 0.62);
 });
 
 Deno.test("getModelStrength - banana-pro/faithful/subtle → 0.30", () => {
@@ -127,6 +127,6 @@ Deno.test("getModelStrength - banana-pro/faithful/intense → 0.50", () => {
   assertEquals(getModelStrength('banana-pro', 'faithful', 'intense'), 0.50);
 });
 
-Deno.test("getModelStrength - banana-pro/creative/intense → 0.62 (v22.0 biometric sovereignty)", () => {
-  assertEquals(getModelStrength('banana-pro', 'creative', 'intense'), 0.62);
+Deno.test("getModelStrength - banana-pro/creative/intense → 0.63 (v23.1 recalibration)", () => {
+  assertEquals(getModelStrength('banana-pro', 'creative', 'intense'), 0.63);
 });

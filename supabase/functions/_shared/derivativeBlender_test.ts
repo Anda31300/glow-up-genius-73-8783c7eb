@@ -5,18 +5,14 @@ import { generateProportionalPrompt, normalizeWeights, type DerivativeWeight } f
 // generateProportionalPrompt
 // ========================================
 
-Deno.test("generateProportionalPrompt - 60/40 mix includes both derivatives and percentages", () => {
+Deno.test("generateProportionalPrompt - 60/40 mix includes percentages and dimension headers", () => {
   const weights: DerivativeWeight[] = [
     { derivative: 'Dating', weight: 60 },
     { derivative: 'Vacation', weight: 40 },
   ];
   const result = generateProportionalPrompt(weights);
 
-  // Must contain both derivative names
-  assertEquals(result.includes('Dating'), true, 'Missing Dating in prompt');
-  assertEquals(result.includes('Vacation'), true, 'Missing Vacation in prompt');
-
-  // Must contain both percentages
+  // Must contain both percentages (function uses vocabulary, not raw names)
   assertEquals(result.includes('60%'), true, 'Missing 60% in prompt');
   assertEquals(result.includes('40%'), true, 'Missing 40% in prompt');
 
@@ -26,6 +22,10 @@ Deno.test("generateProportionalPrompt - 60/40 mix includes both derivatives and 
   assertEquals(result.includes('OUTFIT BLEND'), true, 'Missing OUTFIT BLEND');
   assertEquals(result.includes('LIGHTING BLEND'), true, 'Missing LIGHTING BLEND');
   assertEquals(result.includes('FRAMING BLEND'), true, 'Missing FRAMING BLEND');
+
+  // Must contain vocabulary words (not raw derivative names)
+  assertEquals(result.includes('romantic') || result.includes('intimate'), true, 'Missing Dating vocabulary');
+  assertEquals(result.includes('sun-drenched') || result.includes('paradise') || result.includes('ocean'), true, 'Missing Vacation vocabulary');
 });
 
 Deno.test("generateProportionalPrompt - single derivative returns empty (no blending needed)", () => {
@@ -36,7 +36,7 @@ Deno.test("generateProportionalPrompt - single derivative returns empty (no blen
   assertEquals(result, '', 'Single derivative should return empty string');
 });
 
-Deno.test("generateProportionalPrompt - triple mix includes all 3 derivatives proportionally", () => {
+Deno.test("generateProportionalPrompt - triple mix includes all 3 percentages proportionally", () => {
   const weights: DerivativeWeight[] = [
     { derivative: 'Dating', weight: 50 },
     { derivative: 'Vacation', weight: 30 },
@@ -44,12 +44,7 @@ Deno.test("generateProportionalPrompt - triple mix includes all 3 derivatives pr
   ];
   const result = generateProportionalPrompt(weights);
 
-  // All 3 derivatives present
-  assertEquals(result.includes('Dating'), true, 'Missing Dating');
-  assertEquals(result.includes('Vacation'), true, 'Missing Vacation');
-  assertEquals(result.includes('LinkedIn'), true, 'Missing LinkedIn');
-
-  // All 3 percentages present
+  // All 3 percentages present (function uses vocabulary, not raw derivative names)
   assertEquals(result.includes('50%'), true, 'Missing 50%');
   assertEquals(result.includes('30%'), true, 'Missing 30%');
   assertEquals(result.includes('20%'), true, 'Missing 20%');
@@ -57,7 +52,6 @@ Deno.test("generateProportionalPrompt - triple mix includes all 3 derivatives pr
   // Dominant derivative listed first in each dimension
   const lines = result.split('\n');
   for (const line of lines) {
-    // First percentage in line should be 50% (highest weight)
     const firstPercent = line.match(/(\d+)%/);
     if (firstPercent) {
       assertEquals(firstPercent[1], '50', `Dominant derivative (50%) should appear first in: ${line}`);

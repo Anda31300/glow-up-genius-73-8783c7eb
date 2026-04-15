@@ -130,15 +130,19 @@ RÈGLES CRITIQUES DE CODE:
 
 export const OVERRIDABLE_CONSTANTS = `
 CONSTANTES OVERRIDABLES (via system_overrides table):
-- BLUR_BOOST_AMOUNT = 0.20 (cap: 0.70)
-- GROUP_MIN_STRENGTH = 0.42
-- OUTPAINTING_MIN_STRENGTH = 0.80
-- MASTER_CANVAS_MAX_STRENGTH = 0.42
+- BLUR_BOOST_AMOUNT = 0.15
+- BLUR_BOOST_MAX_CAP = NANO:0.75 / FLUX:0.65 (v24.0 model-aware)
+- GROUP_MIN_STRENGTH = NANO:0.48 / FLUX:0.42 (v24.0 model-aware)
+- OUTPAINTING_MIN_STRENGTH = NANO:0.80 / FLUX:0.70 (v24.0 model-aware)
+- MASTER_CANVAS_MAX_STRENGTH = NANO:0.42 / FLUX:0.35 (v24.0 model-aware)
+- SUBTLE_MAX_STRENGTH = NANO:0.45 / FLUX:0.35 (v24.0 model-aware)
+- COMPOUND_MAX_STRENGTH = NANO:0.85 / FLUX:0.72 (v24.0 model-aware)
+- CREATIVE_INTENSE_MAX_STRENGTH = NANO:0.70 / FLUX:0.65 (v24.0 model-aware)
 - WATERMARK_CONFIG.opacity = 0.20
 - NANO_MATRIX strength (faithful): subtle=0.38, balanced=0.48, intense=0.58
-- NANO_MATRIX strength (creative): subtle=0.55, balanced=0.70, intense=0.85
+- NANO_MATRIX strength (creative): subtle=0.50, balanced=0.62, intense=0.68
 - FLUX_MATRIX strength (faithful): subtle=0.30, balanced=0.40, intense=0.50
-- FLUX_MATRIX strength (creative): subtle=0.40, balanced=0.55, intense=0.68
+- FLUX_MATRIX strength (creative): subtle=0.48, balanced=0.58, intense=0.63
 
 Scope cascade (du plus spécifique au plus général):
 1. scope_derivative (ex: "Vacances") → priorité max

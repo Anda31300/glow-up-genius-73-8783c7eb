@@ -188,7 +188,6 @@ function resolveNegativeConflicts(positivePrompt: string, technicianNegatives: s
 await initSentry();
 
 serve(async (req) => {
-  console.log("[enhance-image] 🚀 v8.0.6 SSE FIX - Request received:", new Date().toISOString());
 
   // 1. CORS Headers (from helper)
   const corsHeaders = getCorsHeaders(req);
@@ -300,8 +299,6 @@ serve(async (req) => {
     const detectedOriginalRatio = image ? detectAspectRatio(image) : '1:1';
     // v15.4 2.6: Save user intent BEFORE harmonisation (outpainting paradox fix)
     const userRequestedOriginal = targetAspectRatio === 'original';
-    console.log('[enhance-image] 📐 User requested Ratio:', targetAspectRatio, userRequestedOriginal ? '(ORIGINAL intent saved)' : '');
-    console.log('[enhance-image] 📐 Original detected Ratio:', detectedOriginalRatio);
 
     // ═══════════════════════════════════════════════════════════════════════════
     // v13.7 HARMONISATION DU RATIO: Transformer "original" en valeur réelle
@@ -313,7 +310,6 @@ serve(async (req) => {
     // ═══════════════════════════════════════════════════════════════════════════
     if (targetAspectRatio === 'original') {
       targetAspectRatio = detectedOriginalRatio;
-      console.log('[enhance-image] 📐 v13.7 HARMONISATION: "original" → ', targetAspectRatio);
     }
 
     // 🎨 v12.1 MASTER CANVAS: Modifiable working variables
@@ -339,17 +335,6 @@ serve(async (req) => {
     } catch (overrideErr) {
       console.warn('[enhance-image] Override loading failed (using defaults):', overrideErr);
     }
-
-    console.log('[enhance-image] 🔍 Parameters:', {
-      category, renderMode, intensityMode, bananaModel,
-      hasImage: !!image,
-      hasHistoryId: !!historyId,
-      hasPrecomputed: !!precomputedStrategies,
-      removalPointsCount: removalPoints.length,
-      targetAspectRatio,
-      sandboxMode,
-      overridesCount: activeOverrides.size,
-    });
 
     // Validation
     if (!image) {
@@ -668,7 +653,6 @@ serve(async (req) => {
 
         try {
           // 🚨 DEBUG TRACE v12.7.2 - INSIDE STREAM
-          console.log(`[enhance-image] SSE stream started`);
 
           // ========================================
           // A. PREPARATION DONNEES
@@ -678,7 +662,7 @@ serve(async (req) => {
           // AFTER (fixed): framingType = getFramingConstraint(subCategory).type → "full-body" ✅
           const earlyFramingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
           const framingType = earlyFramingConstraint?.type || 'full-body';
-          console.log(`[Framing Fix v10.15] subCategory: "${subCategory}" → translated framingType: "${framingType}"`);
+
           // 🔀 v19.0: Smart Derivative Blending — replaces naive join
           // Uses signature-aware dimension assignment + HSL color interpolation + semantic collision arbitrage
           const derivativeWeightsNormalized = normalizeWeights(
@@ -803,12 +787,10 @@ serve(async (req) => {
             // Use precomputed strategies
             recipes = precomputedStrategies;
             coherentPrompt = precomputedStrategies[0]?.coherentPrompt || '';
-            console.log('[enhance-image] 📋 Using precomputed strategies:', recipes.length);
           } else {
             // Call Gemini for analysis
             currentStage = 'analyzing';
             await sendEvent({ type: 'status', message: 'Analysing image...' });
-            console.log('[enhance-image] 🔬 Calling Gemini for analysis...');
 
             try {
               const geminiResult = await callGeminiVisionForAnalysis(
@@ -839,7 +821,6 @@ serve(async (req) => {
                     lighting_type: geminiAnalysisData.lighting_type || null
                   }
                 });
-                console.log('[enhance-image] 📊 Biometric data streamed to frontend');
               }
             } catch (geminiErr: unknown) {
               const errMsg = geminiErr instanceof Error ? geminiErr.message : 'Unknown error';
@@ -869,7 +850,6 @@ serve(async (req) => {
           // In Single Shot mode, we generate only 1 variant targeted at the weakest score factor
           const singleShotMode = targetFactor !== null;
           const iterations = singleShotMode ? 1 : Math.min(recipes.length || 4, 4);
-          console.log(`[enhance-image] 🔄 Starting ${iterations} variant generations${singleShotMode ? ` (SINGLE SHOT targeting: ${targetFactor})` : ''}`);
 
           // =========================================================
           // 👥 CROWD CONTROL v9.6.9: SAFETY FALLBACK for GROUP photos
@@ -886,7 +866,6 @@ serve(async (req) => {
           // =========================================================
           // 🎨 v12.2 MASTER CANVAS: Conditional Outpainting + Magic Eraser
           // =========================================================
-          console.log(`[MasterCanvas] ratio="${targetAspectRatio}", renderMode="${renderMode}", original="${effectiveOriginalRatio}"`);
 
           // Helper: Parse ratio string to numeric value (e.g., "16:9" → 1.778)
           const parseRatioToNumeric = (ratioStr: string): number => {
@@ -902,7 +881,6 @@ serve(async (req) => {
           const sourceDimensions = detectImageDimensions(workingImage);
           const sourceWidth = sourceDimensions?.width || 1024;
           const sourceHeight = sourceDimensions?.height || 1024;
-          console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
 
           // Calculate target dimensions using OPTION B (max dimension as base)
           const maxSourceDimension = Math.max(sourceWidth, sourceHeight);
@@ -920,7 +898,6 @@ serve(async (req) => {
               targetHeight = maxSourceDimension;
               targetWidth = Math.round(maxSourceDimension * targetRatioNumeric);
             }
-            console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight} (ratio: ${targetAspectRatio})`);
           }
 
           // ═══════════════════════════════════════════════════════════════════════
@@ -941,29 +918,7 @@ serve(async (req) => {
           // v12.9.10: LOGIQUE CORRIGÉE - Activation si dimensions différentes
           const requiresMasterCanvas = needsAspectRatioChange;
 
-          // 🔍 LOGS DE DÉBUGAGE HURLEURS
-          console.log(`🔍 ═══════════════════════════════════════════════════════════`);
-          console.log(`🔍 MASTER CANVAS CHECK v12.9.10 (DIMENSION-BASED):`);
-          console.log(`🔍   - isFaithfulMode: ${isFaithfulMode}`);
-          console.log(`🔍   - isCreativeMode: ${isCreativeMode}`);
-          console.log(`🔍   - targetAspectRatio: ${targetAspectRatio}`);
-          console.log(`🔍   - effectiveOriginalRatio: ${effectiveOriginalRatio}`);
-          console.log(`🔍   - userRequestedRatioChange: ${userRequestedRatioChange}`);
-          console.log(`🔍   - sourceSize: ${sourceWidth}x${sourceHeight}`);
-          console.log(`🔍   - targetSize: ${targetWidth}x${targetHeight}`);
-          console.log(`🔍   - dimensionsDiffer: ${dimensionsDiffer}`);
-          console.log(`🔍   - needsAspectRatioChange: ${needsAspectRatioChange}`);
-          console.log(`🔍   👉 DECISION: ${requiresMasterCanvas ? '✅ MASTER CANVAS ACTIVATED' : '❌ MASTER CANVAS SKIPPED'}`);
-          console.log(`🔍 ═══════════════════════════════════════════════════════════`);
-
           if (requiresMasterCanvas) {
-            console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
-            console.log(`[MasterCanvas] 🔄 MASTER CANVAS ACTIVÉ: Outpainting ${renderMode.toUpperCase()} détecté`);
-            console.log(`[MasterCanvas] 📐 Extension: ${sourceWidth}x${sourceHeight} → ${targetWidth}x${targetHeight}`);
-            console.log(`[MasterCanvas] 🧹 Magic Eraser points: ${removalPoints.length}`);
-            console.log(`[MasterCanvas] 💰 Coût: 1 unité Nano (géométrie + eraser si présent)`);
-            console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
-
             currentStage = 'master_canvas';
             await sendEvent({ type: 'status', message: 'Preparing Master Canvas (outpainting + eraser)...' });
 
@@ -1082,7 +1037,6 @@ serve(async (req) => {
                 totalExpected: iterations,
               },
             });
-            console.log(`[Heartbeat] 💓 #${heartbeatCount} - stage:${currentStage} elapsed:${elapsedMs}ms completed:${variantScoresCollector.length}/${iterations}`);
           }, 5000); // Every 5 seconds
 
           // 🚀 PARALLEL GENERATION: Create all variant promises
@@ -1871,7 +1825,7 @@ serve(async (req) => {
               return clamped;
             };
             const BLUR_BOOST_AMOUNT = clampOverride('BLUR_BOOST_AMOUNT', 0.15, 0.10, 0.95); // v16.0: capped from 0.20 → 0.15 for naturalism
-            const BLUR_BOOST_MAX_CAP = clampOverride('BLUR_BOOST_MAX_CAP', 0.65, 0.10, 0.95); // v16.0: capped from 0.70 → 0.65
+            const BLUR_BOOST_MAX_CAP = clampOverride('BLUR_BOOST_MAX_CAP', bananaModel === 'banana-pro' ? 0.65 : 0.75, 0.10, 0.95); // v24.0: model-aware (NANO=0.75, FLUX=0.65)
 
             const sharpnessValue = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
             const isBlurry = sharpnessValue === 'soft' ||
@@ -1901,7 +1855,7 @@ serve(async (req) => {
             // SOLUTION v9.6.8: AGGRESSIVE strength for groups
             // - 0.75 gives AI enough freedom to RECONSTRUCT detail for tiny faces
             // - Combined with INVERSE_PRIORITY (smallest first) and ANTI-BLUR negative prompts
-            const GROUP_MIN_STRENGTH = clampOverride('GROUP_MIN_STRENGTH', 0.42, 0.10, 0.95);
+            const GROUP_MIN_STRENGTH = clampOverride('GROUP_MIN_STRENGTH', bananaModel === 'banana-pro' ? 0.42 : 0.48, 0.10, 0.95); // v24.0: model-aware (NANO=0.48, FLUX=0.42)
             // v16.0: Was 0.65 — aligned with Portrait balanced (0.48) minus safety margin for multi-face
             const isGroupCategory = category.toLowerCase().includes('couple') || category.toLowerCase().includes('group');
 
@@ -1918,7 +1872,7 @@ serve(async (req) => {
             // If strength is too low, AI creates blurred/mirrored borders instead of real content.
             // Solution: Boost to minimum 0.80 when outpainting is active.
             // Subject protection is handled by CENTER_LOCK in the prompt.
-            const OUTPAINTING_MIN_STRENGTH = clampOverride('OUTPAINTING_MIN_STRENGTH', 0.80, 0.10, 0.95);
+            const OUTPAINTING_MIN_STRENGTH = clampOverride('OUTPAINTING_MIN_STRENGTH', bananaModel === 'banana-pro' ? 0.70 : 0.80, 0.10, 0.95); // v24.0: model-aware (NANO=0.80, FLUX=0.70)
             const needsOutpainting = !userRequestedOriginal && targetAspectRatio !== effectiveOriginalRatio;  // v15.4 2.6: Use saved intent + v12.1 effective ratio
 
             if (needsOutpainting && finalStrength < OUTPAINTING_MIN_STRENGTH) {
@@ -1955,7 +1909,7 @@ serve(async (req) => {
             // Solution: Reduce strength to 0.42 when Master Canvas was used.
             // EXCEPTION: Do NOT cap if DEBLUR or GROUP mode needs higher strength!
             // =========================================================
-            const MASTER_CANVAS_MAX_STRENGTH = clampOverride('MASTER_CANVAS_MAX_STRENGTH', 0.42, 0.10, 0.95);
+            const MASTER_CANVAS_MAX_STRENGTH = clampOverride('MASTER_CANVAS_MAX_STRENGTH', bananaModel === 'banana-pro' ? 0.35 : 0.42, 0.10, 0.95); // v24.0: model-aware (NANO=0.42, FLUX=0.35)
             const deblurNeedsHigherStrength = isBlurry; // DEBLUR needs strength > 0.42
             const groupNeedsHigherStrength = isGroupCategory && renderMode === 'faithful';
 
@@ -1981,7 +1935,7 @@ serve(async (req) => {
             // regardless of any boosts (blur, group, outpainting, MC).
             // The original image is the source of truth in subtle mode.
             // =========================================================
-            const SUBTLE_MAX_STRENGTH = 0.42;
+            const SUBTLE_MAX_STRENGTH = bananaModel === 'banana-pro' ? 0.35 : 0.45; // v24.0: model-aware (NANO=0.45, FLUX=0.35)
             if (intensityMode === 'subtle' && finalStrength > SUBTLE_MAX_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = SUBTLE_MAX_STRENGTH;
@@ -1993,8 +1947,8 @@ serve(async (req) => {
             // Prevents "too AI" look from stacking multiple boosts (blur + group + outpaint)
             // v22.0: Creative intense NO LONGER exempt — biometric sovereignty overrides
             // =========================================================
-            const COMPOUND_MAX_STRENGTH = 0.75;
-            const CREATIVE_INTENSE_MAX_STRENGTH = 0.65; // v22.0: Absolute cap for creative intense — DNA > STYLE
+            const COMPOUND_MAX_STRENGTH = bananaModel === 'banana-pro' ? 0.72 : 0.85; // v24.0: model-aware (NANO=0.85, FLUX=0.72)
+            const CREATIVE_INTENSE_MAX_STRENGTH = bananaModel === 'banana-pro' ? 0.65 : 0.70; // v24.0: model-aware (NANO=0.70, FLUX=0.65)
             if (renderMode === 'creative' && intensityMode === 'intense' && finalStrength > CREATIVE_INTENSE_MAX_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = CREATIVE_INTENSE_MAX_STRENGTH;
@@ -2007,6 +1961,9 @@ serve(async (req) => {
 
             // v14.5 CM4: Full strength trace log
             console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → eraser=${hasVariantEraserActive?'+ERASER':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → bioCAP=${renderMode==='creative'&&intensityMode==='intense'?'+BIO':''}  → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
+
+            // v24.0: Symmetrical Routing — corrective passes use the same model family as primary generation
+            const correctiveGenerator = bananaModel === 'banana-pro' ? callFlux2MaxGeneration : callNanoBananaImageGeneration;
 
             // =========================================================
             // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)
@@ -2124,7 +2081,7 @@ serve(async (req) => {
                       "Preserve identity EXACTLY — zero facial geometry change.",
                       "No color shift, no contrast change, no compositional modification.",
                     ].join(' ');
-                    const polished = await callNanoBananaImageGeneration(microTexturePrompt, upscaledUrl, {
+                    const polished = await correctiveGenerator(microTexturePrompt, upscaledUrl, {
                       strength: MICROPOLISH_STRENGTH,
                       renderMode: 'faithful'
                     });
@@ -2404,7 +2361,7 @@ serve(async (req) => {
                 // Call img2img with LOW strength to only affect facial features
                 // 🔐 v12.9.4: Lower strength for refinement (more surgical)
                 const identityStrength = isRefinement ? 0.22 : 0.28;
-                const identityResultUrl = await callNanoBananaImageGeneration(
+                const identityResultUrl = await correctiveGenerator(
                   identityPrompt,
                   generatedImageUrl, // Input: the enhanced variant
                   {
@@ -2515,7 +2472,7 @@ serve(async (req) => {
                     : (image ? `data:image/jpeg;base64,${image}` : null));
 
                 if (referenceImage) {
-                  const bioResult = await callNanoBananaImageGeneration(
+                  const bioResult = await correctiveGenerator(
                     bioPrompt,
                     generatedImageUrl, // Enhanced variant as input — corrective pass refines this
                     {
@@ -2602,7 +2559,7 @@ serve(async (req) => {
                 const rescueStrength = Math.max(0.20, finalStrength * 0.85);
                 console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE: Retrying with strength ${(rescueStrength ?? 0).toFixed(2)} (was ${(finalStrength ?? 0).toFixed(2)})`);
                 try {
-                  const rescueResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
+                  const rescueResult = await correctiveGenerator(variantPrompt, workingImage, {
                     mode: intensityMode,
                     strength: rescueStrength,
                     aspectRatio: targetAspectRatio,
@@ -2871,7 +2828,6 @@ serve(async (req) => {
 
           // 💓 Stop heartbeat
           if (heartbeatIntervalRef) clearInterval(heartbeatIntervalRef);
-          console.log(`[enhance-image] 💓 Heartbeat stopped after ${heartbeatCount} pulses`);
 
           // Log results summary
           const fulfilled = generatedCount;
