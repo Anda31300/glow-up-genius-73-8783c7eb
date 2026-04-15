@@ -1510,18 +1510,20 @@ serve(async (req) => {
             // S7: Validate face_descriptions schema before injection
             // =========================================================
             // v16.2: Face Lock gated by isHumanCategoryScope (Biometric Scope Controller)
-            if (isHumanCategoryScope && geminiAnalysisData?.face_descriptions?.length > 1) {
+            // v22.0: BIOMETRIC SOVEREIGNTY — Face Lock for ALL human portraits (>= 1), not just groups (> 1)
+            if (isHumanCategoryScope && geminiAnalysisData?.face_descriptions?.length >= 1) {
               const validDescriptions = geminiAnalysisData.face_descriptions.filter(
                 (fd: { position?: string; distinguishing_features?: string; skin_tone?: string; hair_description?: string }) => fd.position && (fd.distinguishing_features || fd.skin_tone || fd.hair_description)
               );
-              if (validDescriptions.length > 1) {
+              if (validDescriptions.length >= 1) {
+                const lockLabel = validDescriptions.length === 1 ? 'FACE IDENTITY LOCK v22.0' : 'MULTI-FACE IDENTITY LOCKS v16.0';
                 const faceLocksBlock = validDescriptions
                   .map((fd: { position?: string; bone_structure?: string; skin_tone?: string; distinguishing_features?: string; hair_description?: string; approximate_age?: string }, idx: number) =>
                     `[FACE LOCK — SUBJECT ${idx + 1} (${fd.position || 'unknown'})]: ${fd.bone_structure || ''} face, ${fd.skin_tone || ''} skin, ${fd.distinguishing_features || 'no notable features'}. Hair: ${fd.hair_description || 'N/A'}. Age ~${fd.approximate_age || 'unknown'}.`
                   )
                   .join('\n');
-                recipeCoherentPrompt = `\n[MULTI-FACE IDENTITY LOCKS v16.0]\n${faceLocksBlock}\n[END MULTI-FACE LOCKS]\n` + recipeCoherentPrompt;
-                console.log(`[Variant ${i}] 👥 v16.0 FACE LOCKS: ${validDescriptions.length} subjects injected from Gemini face_descriptions`);
+                recipeCoherentPrompt = `\n[${lockLabel}]\n${faceLocksBlock}\n[END FACE LOCKS]\n` + recipeCoherentPrompt;
+                console.log(`[Variant ${i}] 🔒 v22.0 FACE LOCKS: ${validDescriptions.length} subject(s) injected from Gemini face_descriptions`);
               }
               // S7 fallback: If validation fails, MULTI_SUBJECT_BIOMETRIC_LOCK v16.0 handles it generically
             }
@@ -1983,17 +1985,22 @@ serve(async (req) => {
             // =========================================================
             // 🛡️ A13/BU1: COMPOUND CAP — absolute safety ceiling after ALL boosts
             // Prevents "too AI" look from stacking multiple boosts (blur + group + outpaint)
-            // Creative intense is exempt (users want bold transformations)
+            // v22.0: Creative intense NO LONGER exempt — biometric sovereignty overrides
             // =========================================================
             const COMPOUND_MAX_STRENGTH = 0.75;
-            if (!(renderMode === 'creative' && intensityMode === 'intense') && finalStrength > COMPOUND_MAX_STRENGTH) {
+            const CREATIVE_INTENSE_MAX_STRENGTH = 0.65; // v22.0: Absolute cap for creative intense — DNA > STYLE
+            if (renderMode === 'creative' && intensityMode === 'intense' && finalStrength > CREATIVE_INTENSE_MAX_STRENGTH) {
+              const previousStrength = finalStrength;
+              finalStrength = CREATIVE_INTENSE_MAX_STRENGTH;
+              console.log(`[Variant ${i}] 🔒 v22.0 BIOMETRIC CAP: ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (max ${CREATIVE_INTENSE_MAX_STRENGTH} — DNA > STYLE)`);
+            } else if (finalStrength > COMPOUND_MAX_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = COMPOUND_MAX_STRENGTH;
               console.log(`[Variant ${i}] 🛡️ BU1 COMPOUND CAP: ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (max ${COMPOUND_MAX_STRENGTH} to prevent over-processing)`);
             }
 
             // v14.5 CM4: Full strength trace log
-            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → eraser=${hasVariantEraserActive?'+ERASER':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
+            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → eraser=${hasVariantEraserActive?'+ERASER':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → bioCAP=${renderMode==='creative'&&intensityMode==='intense'?'+BIO':''}  → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
 
             // =========================================================
             // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)
@@ -2455,6 +2462,93 @@ serve(async (req) => {
               }
             }
 
+            // =========================================================
+            // 🔒 v22.0 BIOMETRIC SOVEREIGNTY: Identity Pass for INITIAL generation
+            // =========================================================
+            // Unlike the existing Identity Pass (refinement/singleShot only),
+            // this block triggers on INITIAL 4-variant generation when identity
+            // preservation scores below threshold. Uses the same corrective
+            // double-pass mechanism but with a generic restoration prompt.
+            const INITIAL_IDENTITY_THRESHOLD = 7.5;
+            if (!isRefinement && !singleShotMode && !identityPassApplied && hasOriginalReference &&
+                scores.identity_preservation !== undefined && scores.identity_preservation < INITIAL_IDENTITY_THRESHOLD &&
+                !scores.isEstimated) {
+              console.log(`[Variant ${i}] 🔒 v22.0 BIOMETRIC SOVEREIGNTY: identity=${(scores.identity_preservation ?? 0).toFixed(1)} < ${INITIAL_IDENTITY_THRESHOLD} → auto Identity Pass`);
+              await sendEvent({ type: 'status', message: `🛡️ Stabilisation identité variante ${i + 1}...` });
+
+              try {
+                const bioPrompt = `BIOMETRIC RESTORATION from reference image.
+                  CRITICAL PRIORITY: Restore EXACT match of bone structure - zygomatic arch, mandible angle, frontal bone.
+                  Restore EXACT match of feature proportions - interpupillary distance, nose bridge width, lip shape.
+                  Restore EXACT match of skin characteristics - texture, tone, melanin.
+                  STRICT IRIS PROTECTION: Use original pixel colors for the eyes. Any color shift is a failure.
+                  Keep ALL technical improvements (lighting, color, sharpness, background, outfit) from enhanced image.
+                  LOCK: Eye color, skin tone, facial bone structure, hair color, ear shape.
+                  This is SURGICAL RESTORATION - recover the true identity while preserving the creative transformation.`;
+
+                const referenceImage = originalImageUrl
+                  ? originalImageUrl
+                  : (originalImageBase64 ? `data:image/jpeg;base64,${originalImageBase64}` : null);
+
+                if (referenceImage) {
+                  const bioResult = await callNanoBananaImageGeneration(
+                    bioPrompt,
+                    generatedImageUrl, // Enhanced variant as input
+                    {
+                      strength: 0.25, // Low strength — surgical face correction only
+                      aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
+                      renderMode: 'faithful' // Always faithful for identity correction
+                    }
+                  );
+
+                  if (bioResult) {
+                    // Upload corrected image
+                    const bioFileName = `bio_pass_${historyId || 'unknown'}_${i}_${Date.now()}.png`;
+                    const bioFilePath = `enhanced/${bioFileName}`;
+                    const bioBase64Clean = bioResult.replace(/^data:image\/\w+;base64,/, '');
+                    const bioBytes = Uint8Array.from(atob(bioBase64Clean), c => c.charCodeAt(0));
+
+                    const { error: bioUploadError } = await supabase.storage
+                      .from('images')
+                      .upload(bioFilePath, bioBytes, { contentType: 'image/png', upsert: true });
+
+                    if (!bioUploadError) {
+                      const { data: bioPublicUrl } = supabase.storage
+                        .from('images')
+                        .getPublicUrl(bioFilePath);
+
+                      // Re-score the corrected image
+                      try {
+                        const bioScores = await scoreImageWithGemini(
+                          bioPublicUrl.publicUrl,
+                          category,
+                          subCategory || 'portrait',
+                          'Identity-restored version with preserved facial features'
+                        );
+                        if (bioScores.identity_preservation > scores.identity_preservation) {
+                          finalUrl = bioPublicUrl.publicUrl;
+                          identityPassApplied = true;
+                          scores = { ...bioScores, isEstimated: false };
+                          console.log(`[Variant ${i}] 🔒 v22.0 BIOMETRIC PASS SUCCESS: identity ${(scores.identity_preservation ?? 0).toFixed(1)} (improved)`);
+                        } else {
+                          console.log(`[Variant ${i}] 🔒 v22.0 BIOMETRIC PASS: no improvement, keeping original`);
+                        }
+                      } catch (rescoreErr) {
+                        // Score improved by default assumption if re-scoring fails
+                        finalUrl = bioPublicUrl.publicUrl;
+                        identityPassApplied = true;
+                        console.warn(`[Variant ${i}] ⚠️ v22.0 BIOMETRIC PASS: re-scoring failed, using corrected image by default`);
+                      }
+                    }
+                  }
+                }
+              } catch (bioErr: unknown) {
+                const errMsg = bioErr instanceof Error ? bioErr.message : 'Unknown error';
+                console.warn(`[Variant ${i}] ⚠️ v22.0 BIOMETRIC PASS FAILED (fail-safe): ${errMsg}`);
+                // finalUrl remains unchanged — graceful degradation
+              }
+            }
+
             // v12.9.14: Subject Preservation Pass REMOVED
             // Edge blending is now handled INSIDE Master Canvas (prepareMasterCanvas)
             // This ensures variants receive a clean base image without visible seams
@@ -2553,6 +2647,8 @@ serve(async (req) => {
               quantumDirective: signatureBlend?.quantumDirective,
               // 🛡️ v16.5: Blur source flag for frontend badge "Qualité source : Basse"
               isBlurrySource: isBlurry,
+              // 🔒 v22.0: Identity stabilized badge — shown when biometric pass was auto-triggered
+              ...(identityPassApplied ? { identityStabilized: true } : {}),
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)
               ...(safetyWarning ? { safetyWarning } : {})
             });

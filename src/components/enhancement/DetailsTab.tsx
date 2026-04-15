@@ -314,6 +314,14 @@ export const DetailsTab = memo(() => {
             enhancementMode={enhancementMode}
           />
 
+          {/* v22.0: Identity stabilized badge */}
+          {selectedVariantData?.identityStabilized && (
+            <div className="flex items-center gap-2 px-3 py-2 mt-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30">
+              <span className="text-emerald-500 text-xs">🛡️</span>
+              <span className="text-xs text-emerald-400/90">{t('variant.identityStabilized')}</span>
+            </div>
+          )}
+
           {/* v21: Quantum Directive — show AI targeting rationale under Expert toggle */}
           {selectedVariantData?.quantumDirective && (
             <details className="mt-3 text-xs">

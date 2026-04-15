@@ -561,6 +561,8 @@ export async function executeGeneration(
                 } : undefined,
                 // v20.1: Quantum directive from signatureBlend (weakness-targeted technician mission)
                 quantumDirective: typeof data.quantumDirective === 'string' ? data.quantumDirective : undefined,
+                // v22.0: Identity stabilized by biometric auto-pass
+                identityStabilized: data.identityStabilized === true,
                 // v16.5: Blur source flag from backend for badge display
                 isBlurrySource: data.isBlurrySource === true,
               }];

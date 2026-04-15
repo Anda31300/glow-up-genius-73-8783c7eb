@@ -904,6 +904,7 @@ export const it = {
       blurryTooltip: 'Identita stimata dall\'IA — approssimazione ad alta fedelta.',
       creativeDnaTooltip: 'In modalita Creativa, l\'IA regola tono e texture della pelle per un\'immersione totale nella nuova scena, bloccando la struttura ossea (Fedelta DNA).',
       blurryBanner: 'Identita ricostruita dall\'IA — approssimazione ad alta fedelta',
+      identityStabilized: 'Identita stabilizzata dall\'IA — struttura facciale verificata e corretta',
       confidenceTooltip: 'Fiducia identita basata sulla nitidezza della fonte',
       weaknessesLabel: 'Obiettivi IA:',
       copiedSeed: 'Seed copiato!',

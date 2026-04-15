@@ -926,6 +926,7 @@ export const fr = {
       blurryTooltip: 'Identite estimee par IA — approximation haute-fidelite.',
       creativeDnaTooltip: 'En mode Creatif, l\'IA ajuste le teint et la texture pour une immersion totale dans le nouveau decor, tout en verrouillant votre structure osseuse (Fidelite ADN).',
       blurryBanner: 'Identite reconstruite par IA — approximation haute-fidelite',
+      identityStabilized: 'Identite stabilisee par IA — structure faciale verifiee et corrigee',
       confidenceTooltip: 'Confiance identite basee sur la nettete de la source',
       weaknessesLabel: 'Cibles IA :',
       copiedSeed: 'Seed copie !',

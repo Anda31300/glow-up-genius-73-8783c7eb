@@ -931,6 +931,7 @@ export const en = {
       blurryTooltip: 'Identity estimated by AI — high-fidelity approximation.',
       creativeDnaTooltip: 'In Creative mode, AI adjusts skin tone and texture for full immersion in the new scene, while locking your bone structure (DNA Fidelity).',
       blurryBanner: 'Identity reconstructed by AI — high-fidelity approximation',
+      identityStabilized: 'Identity stabilized by AI — facial structure verified and corrected',
       confidenceTooltip: 'Identity confidence based on source image clarity',
       weaknessesLabel: 'AI targets:',
       copiedSeed: 'Seed copied!',

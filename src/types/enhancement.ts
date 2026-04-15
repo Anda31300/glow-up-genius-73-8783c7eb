@@ -125,6 +125,8 @@ export interface VariantSSEEvent {
   error?: string;
   /** v20.1: Quantum directive injected by signatureBlend (weakness-targeted technician mission) */
   quantumDirective?: string;
+  /** v22.0: Identity was auto-stabilized by biometric pass */
+  identityStabilized?: boolean;
 }
 
 // ========================================
@@ -275,6 +277,8 @@ export interface SSEVariantData {
   };
   // v20.1: Quantum directive from signatureBlend (weakness-targeted technician mission)
   quantumDirective?: string;
+  // v22.0: Identity was auto-stabilized by biometric pass
+  identityStabilized?: boolean;
   // v16.5: Blur source flag — frontend badge "Qualité source : Basse"
   isBlurrySource?: boolean;
   // v18 Refinement tracking (client-side)

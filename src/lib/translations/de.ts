@@ -904,6 +904,7 @@ export const de = {
       blurryTooltip: 'Identitaet von KI geschaetzt — hochpraezise Naeherung.',
       creativeDnaTooltip: 'Im Kreativmodus passt die KI Hautton und Textur fuer vollstaendige Immersion in die neue Szene an, waehrend Ihre Knochenstruktur (DNA-Treue) gesperrt bleibt.',
       blurryBanner: 'Identitaet von KI rekonstruiert — hochpraezise Naeherung',
+      identityStabilized: 'Identitaet von KI stabilisiert — Gesichtsstruktur ueberprueft und korrigiert',
       confidenceTooltip: 'Identitaetsvertrauen basierend auf Quellbildschaerfe',
       weaknessesLabel: 'KI-Ziele:',
       copiedSeed: 'Seed kopiert!',

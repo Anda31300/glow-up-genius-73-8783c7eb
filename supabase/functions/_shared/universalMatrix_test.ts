@@ -127,6 +127,6 @@ Deno.test("getModelStrength - banana-pro/faithful/intense → 0.50", () => {
   assertEquals(getModelStrength('banana-pro', 'faithful', 'intense'), 0.50);
 });
 
-Deno.test("getModelStrength - banana-pro/creative/intense → 0.68 (glass ceiling)", () => {
-  assertEquals(getModelStrength('banana-pro', 'creative', 'intense'), 0.68);
+Deno.test("getModelStrength - banana-pro/creative/intense → 0.62 (v22.0 biometric sovereignty)", () => {
+  assertEquals(getModelStrength('banana-pro', 'creative', 'intense'), 0.62);
 });
