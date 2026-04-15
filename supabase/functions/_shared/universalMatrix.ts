@@ -644,7 +644,7 @@ export function getPhysicsBoosters(detected_framing: string | undefined): Physic
  */
 const NANO_MATRIX = {
   faithful: { subtle: 0.38, balanced: 0.48, intense: 0.58 },
-  creative: { subtle: 0.55, balanced: 0.70, intense: 0.85 }
+  creative: { subtle: 0.50, balanced: 0.62, intense: 0.68 }  // v23.1: balanced 0.70→0.62, intense 0.85→0.68 (Identity Pass is safety net — Nano is softer than FLUX so slightly higher)
 } as const;
 
 /**
