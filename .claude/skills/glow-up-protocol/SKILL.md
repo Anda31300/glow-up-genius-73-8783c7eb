@@ -220,6 +220,7 @@ Before validating any modification, confirm YES to each item:
 - Gender check applied where applicable?
 - Null-safety implemented?
 - TypeScript compiles: npx tsc --noEmit (or deno check for Supabase functions)
+- Deno tests pass: `deno test` in supabase/functions/ — failing tests block ALL backend deployment (v24.0 lesson: 3 test failures silently blocked deployment for entire sprint)
 - No unused variables/imports?
 - Test manual if applicable?
 - Final grep to verify no file was forgotten?
