@@ -1,4 +1,4 @@
-# MEMORY.md — Glow Up Genius (v19.2)
+# MEMORY.md — Glow Up Genius (v24.0)
 
 > Lean brain buffer. Sprint history archived in `docs/archive/SPRINT_HISTORY.md`.
 
@@ -67,7 +67,7 @@
 | # | Function | Location | Status |
 |---|----------|----------|--------|
 | 1 | `callNanoBananaImageGeneration` | aiClient.ts:1522 | OK — Replicate, circuit breaker, 3 retries |
-| 2 | `callNanoBananaProGeneration` | aiClient.ts:2555 | OK — Replicate PRO, 4K support |
+| 2 | ~~`callNanoBananaProGeneration`~~ | ~~aiClient.ts~~ | DELETED v24.0 — dead code (260 lines removed) |
 | 3 | `callFlux2MaxGeneration` | aiClient.ts:2831 | OK — FLUX 2 MAX via Replicate |
 | 4 | `callRealEsrganUpscale` | aiClient.ts:2441 | OK — Real-ESRGAN 2x/4x |
 | 5 | `callGeminiVisionForAnalysis` | aiClient.ts | OK — Gemini 3 Flash |
@@ -81,7 +81,18 @@
 
 ---
 
-## RECENT FIXES (v19.1 → v19.2)
+## RECENT FIXES (v23.1 → v24.0)
+
+### v24.0 — Harmonic Synergy
+- **Root cause**: 7 security caps were model-agnostic — FLUX deformed faces, NANO was too conservative
+- **Fix**: All caps now model-aware via `bananaModel === 'banana-pro' ? FLUX_VALUE : NANO_VALUE`
+- **Cleanup**: `callNanoBananaProGeneration` deleted (260 lines dead code), 28 console.log removed, 3 CI tests fixed
+
+### v23.1 — Biometric Fortress
+- **Root cause**: NANO/FLUX creative matrices too aggressive, Identity Pass dead code on initial gen, threshold too strict
+- **Fix**: NANO creative recalibrated (balanced 0.70→0.62, intense 0.85→0.68), FLUX balanced 0.55→0.58, intense 0.62→0.63
+- **Fix**: Identity Pass threshold 7.5→7.2, dead code fixed (`image` variable), isEstimated guard removed
+- **Fix**: bioPrompt enriched with CEPHALOMETRIC ANCHORS + face_descriptions
 
 ### v19.2 — isEnhanced Mode Fix
 - **Root cause**: isEnhanced flag penalized intentional retouching in scoring
@@ -112,6 +123,7 @@
 
 ## SESSION LOG
 
+- **2026-04-15**: V23.1 Biometric Fortress + V24.0 Harmonic Synergy — matrix recalibration, model-aware security caps, Identity Pass fix, dead code cleanup, CI unblocked
 - **2026-04-07**: Phase 7.3 AXE 1 — SPRINT_HISTORY.md archived, MEMORY.md restructured (114 lines)
 - **2026-04-07**: Phase 7.3 AXE 2 — Higgsfield migration: callHiggsfieldGeneration() in aiClient.ts, routing matrix in enhance-image, smart fallback Higgsfield->Replicate + Sentry
 - **2026-04-07**: PROMPT_UNIVERSAL_INSTRUCTIONS.md v11.0.0 — added Phase -1 (Token Shield), Lois Fondamentales (5 laws), Auto-Activation Skills table, Phase POST-SESSION (6 steps), Phase 0 load order clarification

@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v20.0+v18.13+v17.0)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v24.0+v23.1+v20.0)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-04-14 (v20.0 — Quantum Synergy Pipeline)
+**Derniere mise a jour** : 2026-04-15 (v24.0 — Harmonic Synergy)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -793,6 +793,60 @@ Tu uploades ta photo + choisis tes options
     - Meilleure version = "Expert's Choice"
     - Score >= 7.5 = selection automatique
 ```
+
+---
+
+## Changelog v24.0 — Harmonic Synergy (2026-04-15)
+
+### Probleme resolu
+NANO Banana et FLUX 2 MAX ont des puissances radicalement differentes, mais les 7 security caps etaient identiques pour les deux modeles — FLUX deformait les visages la ou NANO etait trop conservateur.
+
+### Corrections appliquees
+
+| Type | Fichier:Ligne | Changement |
+|------|---------------|------------|
+| SECURITY | `enhance-image/index.ts:1951` | CREATIVE_INTENSE_MAX: NANO=0.70, FLUX=0.65 (model-aware ternary) |
+| SECURITY | `enhance-image/index.ts:1828` | BLUR_BOOST_MAX: NANO=0.75, FLUX=0.65 |
+| SECURITY | `enhance-image/index.ts:1950` | COMPOUND_MAX: NANO=0.85, FLUX=0.72 |
+| SECURITY | `enhance-image/index.ts:1858` | GROUP_MIN: NANO=0.48, FLUX=0.42 |
+| SECURITY | `enhance-image/index.ts:1875` | OUTPAINTING_MIN: NANO=0.80, FLUX=0.70 |
+| SECURITY | `enhance-image/index.ts:1912` | MASTER_CANVAS_MAX: NANO=0.42, FLUX=0.35 |
+| SECURITY | `enhance-image/index.ts:1938` | SUBTLE_MAX: NANO=0.45, FLUX=0.35 |
+| ENGINE | `enhance-image/index.ts:1966` | `correctiveGenerator` alias — routes Identity Pass, Micro-polish, Rescue to matching model |
+| CLEANUP | `_shared/aiClient.ts` | `callNanoBananaProGeneration` deleted (260 lines dead code) |
+| CLEANUP | Multiple files | 28 `console.log` spam removed |
+| FIX | `_shared/derivativeBlender_test.ts` | Aligned with vocabulary output (CI green) |
+| FIX | `_shared/derivativeBlender.ts` | `normalizeWeights` rounding below MIN_WEIGHT fixed |
+| FIX | `_shared/universalMatrix_test.ts` | Expected values updated to V23.1 matrix values |
+| DOCS | `_shared/oracleKnowledge.ts:140-145` | V23.1/V24.0 values documented |
+
+### Principe architectural
+- Pattern: `bananaModel === 'banana-pro' ? FLUX_VALUE : NANO_VALUE` — chaque cap est un ternary model-aware
+- `correctiveGenerator` unifie l'acheminement: FLUX model → `callFlux2MaxGeneration`, NANO model → `callNanoBananaImageGeneration`
+- 3 tests CI bloques depuis V23.0 resolus — deploiement debloque
+
+---
+
+## Changelog v23.1 — Biometric Fortress (2026-04-15)
+
+### Probleme resolu
+Les valeurs Creative de NANO_MATRIX et FLUX_MATRIX etaient trop agressives, deformant les visages. L'Identity Pass pour la generation initiale etait du dead code (fallback `hasOriginalReference` ne lisait jamais la variable `image`), et le seuil d'activation (7.5) etait trop strict.
+
+### Corrections appliquees
+
+| Type | Fichier:Ligne | Changement |
+|------|---------------|------------|
+| MATRIX | `_shared/universalMatrix.ts:647` | NANO_MATRIX creative: subtle 0.55→0.50, balanced 0.70→0.62, intense 0.85→0.68 |
+| MATRIX | `_shared/universalMatrix.ts:663` | FLUX_MATRIX creative: balanced 0.55→0.58, intense 0.62→0.63 (subtle 0.48 inchange) |
+| ENGINE | `enhance-image/index.ts:2437` | Identity Pass threshold: 7.5→7.2 (expert tolerance) |
+| ENGINE | `enhance-image/index.ts:2430-2476` | Fixed dead code: `hasOriginalReference` fallback now reads `image` variable |
+| ENGINE | `enhance-image/index.ts:2436` | Removed `!scores.isEstimated` guard — Identity Pass now fires even on estimated scores |
+| PROMPT | `enhance-image/index.ts:2453-2454` | bioPrompt enrichi: CEPHALOMETRIC ANCHORS + `face_descriptions` from Gemini analysis |
+
+### Principe architectural
+- **Biometric Fortress** = Identity Pass + CEPHALOMETRIC ANCHORS + abaissement seuil → triple filet de securite identitaire
+- Les matrices Creative sont calibrees en tandem avec l'Identity Pass: valeurs plus hautes tolerees car le correctif auto-corrige les deformations
+- FLUX creative intense plafonne a 0.63 (glass ceiling) — au-dela, deformation irrecuperable meme avec Identity Pass
 
 ---
 
