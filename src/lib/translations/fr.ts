@@ -143,7 +143,7 @@ export const fr = {
       },
       creditsAvailable: 'Crédits Disponibles',
       unlimitedCredits: 'Crédits illimités (Admin)',
-      costPerEnhancement: '10 crédits par amélioration',
+      costPerEnhancement: '20 crédits par amélioration',
     },
     settings: {
       title: 'Paramètres',
@@ -297,7 +297,7 @@ export const fr = {
         saveFailed: 'Échec de la sauvegarde de l\'image finale',
       },
       noImprovementRefund: 'Aucune amélioration possible',
-      noImprovementRefundDesc: 'Les 4 variantes avaient un score inférieur. 10 crédits remboursés automatiquement.',
+      noImprovementRefundDesc: 'Les 4 variantes avaient un score inférieur. 20 crédits remboursés automatiquement.',
       noImprovementDialog: {
         title: 'Aucune amélioration détectée',
         currentScore: 'Score actuel',
@@ -311,7 +311,7 @@ export const fr = {
             button: '🖼️ Choisir une variante',
           },
           retry: {
-            description: 'Rejeter toutes les variantes, être remboursé de 10 crédits, et réessayer',
+            description: 'Rejeter toutes les variantes, être remboursé de 20 crédits, et réessayer',
             button: '🔄 Réessayer (remboursé)',
           },
         },
@@ -326,7 +326,7 @@ export const fr = {
         optionsTitle: 'Vous avez trois options :',
         options: {
           continue: {
-            description: 'Accepter cette image et conserver les 10 crédits déduits',
+            description: 'Accepter cette image et conserver les 20 crédits déduits',
             button: '✅ Continuer quand même',
           },
           chooseVariant: {
@@ -335,9 +335,9 @@ export const fr = {
             toast: 'Veuillez sélectionner une autre variante parmi celles générées.',
           },
           retry: {
-            description: 'Rejeter toutes les variantes, être remboursé de 10 crédits, et générer de nouvelles images',
+            description: 'Rejeter toutes les variantes, être remboursé de 20 crédits, et générer de nouvelles images',
             button: '🔄 Réessayer (remboursé)',
-            toastSuccess: '💰 Vos 10 crédits ont été remboursés automatiquement.',
+            toastSuccess: '💰 Vos 20 crédits ont été remboursés automatiquement.',
             toastDescription: 'Vous pouvez maintenant réessayer de générer de nouvelles améliorations.',
             toastError: 'Erreur lors du remboursement. Contactez le support.',
           },
@@ -983,7 +983,7 @@ export const fr = {
       paymentComingSoon: 'Fonctionnalité de paiement bientôt disponible',
       creditsTitle: 'Comment fonctionnent les crédits ?',
       creditsAnalysis: 'Analyses : Toujours gratuites (sauf freemium limité à 5/mois)',
-      creditsEnhancement: 'Améliorations d\'image : Coûtent 10 crédits par amélioration',
+      creditsEnhancement: 'Améliorations d\'image : Coûtent 20 crédits par amélioration',
       creditsNoRollover: 'Les crédits non utilisés ne sont pas reportés au mois suivant',
       creditsAdminUnlimited: 'Les admins ont des crédits illimités',
       freemiumFeature1: '5 analyses par mois',

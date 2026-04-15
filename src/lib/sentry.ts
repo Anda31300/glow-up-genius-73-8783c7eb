@@ -23,5 +23,5 @@ export function initSentry(): void {
     environment: import.meta.env.MODE,
   });
 
-  console.log('[Sentry] Frontend monitoring initialized');
+  if (import.meta.env.DEV) console.log('[Sentry] Frontend monitoring initialized');
 }

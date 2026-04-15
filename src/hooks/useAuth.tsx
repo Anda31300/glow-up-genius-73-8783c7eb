@@ -22,7 +22,7 @@ export const useAuth = () => {
           setUser(session?.user ?? null);
           setLoading(false);
           setInitialized(true);
-          console.log('[useAuth] Initial session loaded. hasSession:', !!session);
+          if (import.meta.env.DEV) console.log('[useAuth] Initial session loaded. hasSession:', !!session);
         }
       } catch (e) {
         console.error('[useAuth] getSession error:', e);
@@ -39,7 +39,7 @@ export const useAuth = () => {
         if (isMounted) {
           setSession(session);
           setUser(session?.user ?? null);
-          console.log('[useAuth] onAuthStateChange:', event, 'hasSession:', !!session);
+          if (import.meta.env.DEV) console.log('[useAuth] onAuthStateChange:', event, 'hasSession:', !!session);
         }
       }
     );
@@ -64,7 +64,7 @@ export const useAuth = () => {
 
     if (refreshAt > 0) {
       const refreshTimer = setTimeout(async () => {
-        console.log('[useAuth] Refreshing session preemptively...');
+        if (import.meta.env.DEV) console.log('[useAuth] Refreshing session preemptively...');
         try {
           await supabase.auth.refreshSession();
         } catch (err) {

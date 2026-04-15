@@ -16,7 +16,7 @@ import {
   imageSourceToBase64,
 } from "@/lib/enhancementUtils";
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
-import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
+import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
 import type {
@@ -167,11 +167,11 @@ export async function executeGeneration(
     });
 
     const userCreditsAvailable = profile?.credits || 0;
-    if (!isUserAdmin && userCreditsAvailable < 20) {
+    if (!isUserAdmin && userCreditsAvailable < ENHANCEMENT_CREDIT_COST) {
       toast.error(ctx.t('enhancement.toasts.insufficientCredits'), {
         description: ctx.language === 'fr'
-          ? `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}`
-          : `You have ${userCreditsAvailable} credit${userCreditsAvailable !== 1 ? 's' : ''}`,
+          ? `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}. ${ENHANCEMENT_CREDIT_COST} requis.`
+          : `You have ${userCreditsAvailable} credit${userCreditsAvailable !== 1 ? 's' : ''}. ${ENHANCEMENT_CREDIT_COST} required.`,
         action: { label: ctx.t('enhancement.toasts.insufficientCreditsAction'), onClick: () => window.location.href = '/plans' }
       });
       return;
@@ -474,7 +474,7 @@ export async function executeGeneration(
                 }
 
                 if (receivedComplete) {
-                  console.log(`[SSE] 🔄 Reconnection successful — all ${deliveredVariantCount} variants delivered`);
+                  if (import.meta.env.DEV) console.log(`[SSE] Reconnection successful — all ${deliveredVariantCount} variants delivered`);
                   toast.success(ctx.language === 'fr'
                     ? `✅ Reconnexion réussie — ${deliveredVariantCount} variantes générées`
                     : `✅ Reconnection successful — ${deliveredVariantCount} variants generated`);
@@ -559,6 +559,8 @@ export async function executeGeneration(
                   technical_focus: data.strategy.technical_focus,
                   technicalDirectives: data.strategy.technicalDirectives,
                 } : undefined,
+                // v20.1: Quantum directive from signatureBlend (weakness-targeted technician mission)
+                quantumDirective: typeof data.quantumDirective === 'string' ? data.quantumDirective : undefined,
                 // v16.5: Blur source flag from backend for badge display
                 isBlurrySource: data.isBlurrySource === true,
               }];
@@ -570,9 +572,12 @@ export async function executeGeneration(
           }
           deliveredVariantCount = variantIndex + 1; // 🔄 v16.1: Track for SSE resume
           ctx.setGenerationProgress({ current: variantIndex + 1, total: variantTotal });
+          // v21: Show score inline in progress message for premium transparency
+          const variantScore = data.scores?.final_score ?? data.scores?.score;
+          const scoreStr = typeof variantScore === 'number' ? ` (${variantScore.toFixed(1)}/10)` : '';
           ctx.setGenerationMessage(ctx.language === 'fr'
-            ? `✅ Variante ${variantIndex + 1}/${variantTotal} générée`
-            : `✅ Variant ${variantIndex + 1}/${variantTotal} generated`);
+            ? `✅ Variante ${variantIndex + 1}/${variantTotal} scorée${scoreStr}`
+            : `✅ Variant ${variantIndex + 1}/${variantTotal} scored${scoreStr}`);
         } else if (data.type === 'variant_error') {
           const retryInfo = typeof data.retryCount === 'number' ? ` (${data.retryCount} retries)` : '';
           toast.warning(`Variant ${(data.variantIndex ?? data.index ?? 0) + 1} failed: ${data.error}${retryInfo}`);
@@ -748,7 +753,7 @@ export async function executeGeneration(
             if (quantumVariants.length > 0) updatePayload.quantum_scores = { variants: quantumVariants };
             if (Object.keys(updatePayload).length > 1) { // always has combination_signature
               supabase.from('history').update(updatePayload).eq('id', ctx.historyId).then(() => {
-                console.log('[A4/A5/v18] Seeds + coherentPrompts + quantum_scores stored in history');
+                if (import.meta.env.DEV) console.log('[A4/A5/v18] Seeds + coherentPrompts + quantum_scores stored in history');
               });
             }
           }
@@ -885,6 +890,30 @@ export async function executeRefinement(
 
   const variant = ctx.enhancedImages[variantIndex];
   if (!variant) return;
+
+  // v21: Pre-flight credit check for refinement (SSOT from scoringConstants)
+  const { data: { session: refSession } } = await supabase.auth.getSession();
+  if (refSession?.user) {
+    const { data: refProfile } = await supabase
+      .from('profiles')
+      .select('credits')
+      .eq('id', refSession.user.id)
+      .single();
+    const { data: isRefAdmin } = await supabase.rpc('has_role', {
+      _user_id: refSession.user.id,
+      _role: 'admin'
+    });
+    const refCredits = refProfile?.credits || 0;
+    if (!isRefAdmin && refCredits < REFINEMENT_CREDIT_COST) {
+      toast.error(ctx.t('enhancement.toasts.insufficientCredits'), {
+        description: ctx.language === 'fr'
+          ? `Vous avez ${refCredits} crédit${refCredits !== 1 ? 's' : ''}. ${REFINEMENT_CREDIT_COST} requis pour affiner.`
+          : `You have ${refCredits} credit${refCredits !== 1 ? 's' : ''}. ${REFINEMENT_CREDIT_COST} required to refine.`,
+        action: { label: ctx.t('enhancement.toasts.insufficientCreditsAction'), onClick: () => window.location.href = '/plans' }
+      });
+      return;
+    }
+  }
 
   const variantScoreData = ctx.variantScores.get(variantIndex);
   if (!variantScoreData) {

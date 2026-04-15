@@ -113,20 +113,20 @@ const Upload = () => {
     setDerivatives(derivs);
     setDerivativeWeights(weights);
     setDrawerOpen(false);
-    console.log('[Upload] Category confirmed, starting analysis:', enhancementMode);
+    if (import.meta.env.DEV) console.log('[Upload] Category confirmed, starting analysis:', enhancementMode);
     setStep('analyzing');
     await analyzeImage({ cat, subCat, derivs, mode: enhancementMode, derivativeWeights: weights });
   };
 
   // Met à jour le mode sélectionné (sans changer le step)
   const handleModeChange = (mode: 'auto' | 'subtle' | 'balanced' | 'intense') => {
-    console.log('[Upload] Mode changed:', mode);
+    if (import.meta.env.DEV) console.log('[Upload] Mode changed:', mode);
     setEnhancementMode(mode);
   };
 
   // v16.3: Mode confirmed → proceed to category/zone selection
   const handleModeConfirm = () => {
-    console.log('[Upload] Mode confirmed:', renderMode, enhancementMode, '→ proceeding to category');
+    if (import.meta.env.DEV) console.log('[Upload] Mode confirmed:', renderMode, enhancementMode, '→ proceeding to category');
     setStep('category');
   };
 

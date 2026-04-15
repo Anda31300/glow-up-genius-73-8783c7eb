@@ -182,19 +182,19 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
     while (attempt < MAX_RETRIES) {
       try {
-        console.log(`🚀 [Upload] Starting analysis attempt ${attempt + 1}/${MAX_RETRIES}`);
+        if (import.meta.env.DEV) console.log(`[Upload] Starting analysis attempt ${attempt + 1}/${MAX_RETRIES}`);
 
         const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
         blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
 
-        console.log('[Upload] Original blob size:', blob.size);
+        if (import.meta.env.DEV) console.log('[Upload] Original blob size:', blob.size);
         setAnalysisProgress(prev => ({ ...prev, status: 'compressing' }));
 
         compressedFile = await compressImage(
           new File([blob], 'image.jpg', { type: 'image/jpeg' }),
           { maxSizeMB: 0.5, maxWidthOrHeight: 1536, initialQuality: 0.8 }
         );
-        console.log('[Upload] 🎯 Compressed to:', compressedFile.size, 'bytes (~', (compressedFile.size / 1024).toFixed(0), 'KB)');
+        if (import.meta.env.DEV) console.log('[Upload] Compressed to:', compressedFile.size, 'bytes (~', (compressedFile.size / 1024).toFixed(0), 'KB)');
 
         const compressedBase64 = await new Promise<string>((resolve) => {
           const reader = new FileReader();
@@ -205,7 +205,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
           reader.readAsDataURL(compressedFile);
         });
 
-        console.log('🎯 [DIAGNOSTIC] About to invoke analyze-image', {
+        if (import.meta.env.DEV) console.log('[DIAGNOSTIC] About to invoke analyze-image', {
           timestamp: new Date().toISOString(),
           payloadSize: `~${(compressedBase64.length / 1024).toFixed(0)}KB`,
           category: cat,
@@ -241,7 +241,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
         const response = await Promise.race([invokePromise, invokeTimeout]) as InvokeResponse;
 
-        console.log('✅ [DIAGNOSTIC] analyze-image response received', {
+        if (import.meta.env.DEV) console.log('[DIAGNOSTIC] analyze-image response received', {
           timestamp: new Date().toISOString(),
           hasData: !!response.data,
           hasError: !!response.error,
@@ -303,17 +303,18 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
     }
 
     try {
-      console.log('[Upload] ✅ Analysis response received:', data);
-
-      console.log('[Upload] 🔍 DIAGNOSTIC - Backend data structure:', {
-        hasStrategies: !!data.strategies,
-        strategiesCount: data.strategies?.length || 0,
-        hasSuggestedMode: !!data.suggested_mode,
-        allKeys: Object.keys(data)
-      });
+      if (import.meta.env.DEV) {
+        console.log('[Upload] Analysis response received:', data);
+        console.log('[Upload] DIAGNOSTIC - Backend data structure:', {
+          hasStrategies: !!data.strategies,
+          strategiesCount: data.strategies?.length || 0,
+          hasSuggestedMode: !!data.suggested_mode,
+          allKeys: Object.keys(data)
+        });
+      }
 
       if (blob && compressedFile) {
-        console.log('[Upload] 📊 Telemetry', {
+        if (import.meta.env.DEV) console.log('[Upload] Telemetry', {
           attempt: analysisProgress.attempt,
           elapsedMs: Date.now() - analysisStartTime,
           originalSizeMB: (blob.size / (1024 * 1024)).toFixed(2),
@@ -339,7 +340,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
           technical_focus: s.technical_focus || [],
           parameters: s.parameters || {},
         }));
-        console.log('[Upload] ✅ Using strategies from backend:', extractedCombinations.length);
+        if (import.meta.env.DEV) console.log('[Upload] Using strategies from backend:', extractedCombinations.length);
       } else {
         console.warn('[Upload] ⚠️ No strategies from backend — analysis may have failed');
         isGenericFallback = true;
@@ -359,7 +360,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         parameters: s.parameters || {},
       }));
 
-      console.log('[Upload] ✅ Strategies:', normalizedCombinations.map((s) => s.name));
+      if (import.meta.env.DEV) console.log('[Upload] Strategies:', normalizedCombinations.map((s) => s.name));
 
       if (normalizedCombinations.length > 0 && !isGenericFallback) {
         const firstLabel = normalizedCombinations[0]?.label || '';
@@ -397,7 +398,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
       if (data.determined_mode) {
         const determinedMode = data.determined_mode;
         if (mode === 'auto') {
-          console.log('[Upload] 🤖 AUTO mode - Using determined mode:', determinedMode);
+          if (import.meta.env.DEV) console.log('[Upload] AUTO mode - Using determined mode:', determinedMode);
           setEnhancementMode(determinedMode);
           if (data.auto_mode_reasoning) {
             toast.success(`Mode automatique : ${determinedMode.toUpperCase()}`, {
@@ -443,7 +444,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
               .getPublicUrl(filename);
             imageUrl = publicUrl;
             setOriginalImageUrl(publicUrl);
-            console.log('[Upload] Image uploaded to Storage:', imageUrl);
+            if (import.meta.env.DEV) console.log('[Upload] Image uploaded to Storage:', imageUrl);
           }
         } catch (uploadErr) {
           console.warn('[Upload] Failed to upload image to Storage:', uploadErr);
@@ -482,7 +483,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
           if (!error && insertData) {
             historyId = insertData.id;
-            console.log('[Upload] Saved to history DB:', historyId);
+            if (import.meta.env.DEV) console.log('[Upload] Saved to history DB:', historyId);
           } else {
             throw error;
           }
@@ -541,7 +542,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
       setLoadingStrategies(true);
       try {
-        console.log('[Upload] ✅ Using Gemini strategies from analyze-image:', extractedCombinations?.length || 0);
+        if (import.meta.env.DEV) console.log('[Upload] Using Gemini strategies from analyze-image:', extractedCombinations?.length || 0);
       } catch (stratErr: unknown) {
         console.warn('[Upload] Strategy setup:', stratErr instanceof Error ? stratErr.message : String(stratErr));
       } finally {
@@ -556,7 +557,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
       const status = errObj?.status;
       const msg = errObj?.message || '';
 
-      console.log('[Upload] 📊 Telemetry (FAILED)', {
+      if (import.meta.env.DEV) console.log('[Upload] Telemetry (FAILED)', {
         attempt: analysisProgress.attempt,
         elapsedMs: Date.now() - analysisStartTime,
         errorCode: msg,

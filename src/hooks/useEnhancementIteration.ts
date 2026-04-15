@@ -23,7 +23,7 @@ export function useEnhancementIteration(originalScore: number) {
     const differences = last3.slice(1).map((score, i) => Math.abs(score - last3[i]));
     const allStagnant = differences.every(diff => diff < 0.15);
     if (allStagnant) {
-      console.log(`[detectPlateau] ⚠️ Plateau détecté - derniers scores:`, last3);
+      if (import.meta.env.DEV) console.log(`[detectPlateau] Plateau detected - last scores:`, last3);
     }
     return allStagnant;
   };

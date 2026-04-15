@@ -26,10 +26,12 @@ export const useBackendStatus = () => {
       setBackendUp(isUp);
       setLastCheck(new Date());
       
-      if (!isUp) {
-        console.log('[Backend] Status check failed, error:', error);
-      } else {
-        console.log('[Backend] Status OK');
+      if (import.meta.env.DEV) {
+        if (!isUp) {
+          console.log('[Backend] Status check failed, error:', error);
+        } else {
+          console.log('[Backend] Status OK');
+        }
       }
       
       return isUp;

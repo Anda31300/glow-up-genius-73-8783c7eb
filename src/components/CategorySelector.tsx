@@ -127,10 +127,12 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
         selectedDerivatives
       );
 
-      console.log('[CategorySelector] 🔄 Normalization applied:');
-      console.log(`  Category: ${categoryKey}`);
-      console.log(`  SubCategory: "${selectedSubCategory}" → "${normalized.subCategory}"`);
-      console.log(`  Derivatives: [${selectedDerivatives.join(', ')}] → [${normalized.derivatives.join(', ')}]`);
+      if (import.meta.env.DEV) {
+        console.log('[CategorySelector] Normalization applied:');
+        console.log(`  Category: ${categoryKey}`);
+        console.log(`  SubCategory: "${selectedSubCategory}" → "${normalized.subCategory}"`);
+        console.log(`  Derivatives: [${selectedDerivatives.join(', ')}] → [${normalized.derivatives.join(', ')}]`);
+      }
 
       onSelect(
         normalized.category,

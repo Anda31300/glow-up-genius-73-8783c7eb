@@ -72,7 +72,7 @@ export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCr
           setRecommendedIntensity(data.preferred_intensity || null);
           setConfidence(Math.min(data.total_enhancements / 10, 1.0));
           
-          console.log('[EnhancementModeDialog] ✅ Loaded preferences:', {
+          if (import.meta.env.DEV) console.log('[EnhancementModeDialog] Loaded preferences:', {
             mode: data.preferred_render_mode,
             intensity: data.preferred_intensity,
             enhancements: data.total_enhancements

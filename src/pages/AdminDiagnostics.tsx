@@ -1058,7 +1058,7 @@ const AdminDiagnostics = () => {
           relaunchAttempts: 0
         }));
         
-        console.log('[runDiagnostic] ✅ Job started:', data.jobId);
+        if (import.meta.env.DEV) console.log('[runDiagnostic] ✅ Job started:', data.jobId);
         
         // ✅ Ajouter le job à la liste active
         setActiveJobIds(prev => new Set(prev).add(data.jobId));

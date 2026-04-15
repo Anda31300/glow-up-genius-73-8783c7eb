@@ -142,7 +142,7 @@ async function checkBuildVersion() {
 
     // Check if local build has changed
     if (currentBuildId && localData.buildId !== currentBuildId) {
-      console.log(`[Build Sync] New build detected: ${localData.buildId} (current: ${currentBuildId})`);
+      if (import.meta.env.DEV) console.log(`[Build Sync] New build detected: ${localData.buildId} (current: ${currentBuildId})`);
       window.location.replace(window.location.href.split("#")[0] + "?v=" + localData.buildId);
     }
   } catch (error) {

@@ -19,7 +19,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
 
   // Environment debugging log
   useEffect(() => {
-    console.log('[UploadZone] Environment check:', {
+    if (import.meta.env.DEV) console.log('[UploadZone] Environment check:', {
       isPWA: window.matchMedia('(display-mode: standalone)').matches,
       isSecureContext: window.isSecureContext,
       hasServiceWorker: 'serviceWorker' in navigator,
@@ -29,7 +29,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
   }, [isCameraSupported]);
   
   const handleFile = useCallback(async (file: File) => {
-    console.log('[UploadZone] File selected:', {
+    if (import.meta.env.DEV) console.log('[UploadZone] File selected:', {
       name: file.name,
       size: file.size,
       type: file.type,
@@ -55,7 +55,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
         maxWidthOrHeight: 1920,
       });
       if (reduction > 10) {
-        console.log(`Image compressed by ${reduction}%`);
+        if (import.meta.env.DEV) console.log(`Image compressed by ${reduction}%`);
       }
     }
     

@@ -297,7 +297,7 @@ export function logStabilityEvent(entry: StabilityLogEntry) {
     }
 
     localStorage.setItem('stability_logs', JSON.stringify(existingLogs));
-    console.log('[Stability Log]', entry);
+    if (import.meta.env.DEV) console.log('[Stability Log]', entry);
   } catch (error: unknown) {
     if (error instanceof DOMException && error.name === 'QuotaExceededError') {
       console.warn('[Stability Log] LocalStorage quota exceeded, clearing old entries');

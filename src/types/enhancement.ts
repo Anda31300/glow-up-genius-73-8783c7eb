@@ -123,6 +123,8 @@ export interface VariantSSEEvent {
   scores?: VariantScores;
   strategy?: VariantStrategy;
   error?: string;
+  /** v20.1: Quantum directive injected by signatureBlend (weakness-targeted technician mission) */
+  quantumDirective?: string;
 }
 
 // ========================================
@@ -271,6 +273,8 @@ export interface SSEVariantData {
     technical_focus?: string[];
     technicalDirectives?: string; // v18.12: Expertise Appliquée — Technician method description
   };
+  // v20.1: Quantum directive from signatureBlend (weakness-targeted technician mission)
+  quantumDirective?: string;
   // v16.5: Blur source flag — frontend badge "Qualité source : Basse"
   isBlurrySource?: boolean;
   // v18 Refinement tracking (client-side)

@@ -28,7 +28,7 @@ import {
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK } from "../_shared/universalMatrix.ts";
-import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER } from "../_shared/scoringConstants.ts";
+import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER, ENHANCEMENT_CREDIT_COST } from "../_shared/scoringConstants.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
@@ -288,7 +288,7 @@ serve(async (req) => {
     const continuationRecipes = body.continuationRecipes || null;
     const continuationStartFrom = body.continuationStartFrom || 0;
     const continuationVariantsCount = body.continuationVariantsCount || 0;
-    const creditCost = body.creditCost || 20; // Default: 20 credits for 4 variants
+    const creditCost = body.creditCost || ENHANCEMENT_CREDIT_COST; // Default: 20 credits for 4 variants (SSOT from scoringConstants)
 
     // 🔄 v16.1 SSE RESILIENCE: Resume after mid-stream disconnection
     const resumeFromVariant = typeof body.resumeFromVariant === 'number' ? body.resumeFromVariant : 0;
@@ -2549,6 +2549,8 @@ serve(async (req) => {
                   ? (signatureBlend.technicalDirectives || '').substring(0, 300)
                   : undefined
               },
+              // 🔮 v20.1: Quantum directive for frontend display
+              quantumDirective: signatureBlend?.quantumDirective,
               // 🛡️ v16.5: Blur source flag for frontend badge "Qualité source : Basse"
               isBlurrySource: isBlurry,
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)

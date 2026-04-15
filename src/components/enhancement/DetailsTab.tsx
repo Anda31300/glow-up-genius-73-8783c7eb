@@ -313,6 +313,18 @@ export const DetailsTab = memo(() => {
             renderMode={renderMode}
             enhancementMode={enhancementMode}
           />
+
+          {/* v21: Quantum Directive — show AI targeting rationale under Expert toggle */}
+          {selectedVariantData?.quantumDirective && (
+            <details className="mt-3 text-xs">
+              <summary className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors font-medium">
+                🧠 {language === 'fr' ? 'Directive IA appliquée' : 'AI Directive Applied'}
+              </summary>
+              <p className="mt-2 p-3 bg-muted/30 rounded-lg text-muted-foreground leading-relaxed whitespace-pre-line">
+                {selectedVariantData.quantumDirective}
+              </p>
+            </details>
+          )}
         </div>
 
       ) : iterationCount === 0 ? (

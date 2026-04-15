@@ -28,8 +28,7 @@ export default function Enhance() {
 
   useEffect(() => {
     const loadHistoryData = async () => {
-      // 🔍 DIAGNOSTIC: Log ALL incoming data
-      console.log('[Enhance] 🔍 DIAGNOSTIC - Page loaded with:', {
+      if (import.meta.env.DEV) console.log('[Enhance] DIAGNOSTIC - Page loaded with:', {
         urlId: id,
         hasLocationState: !!location.state,
         locationStateHistoryId: location.state?.historyId,
@@ -46,14 +45,16 @@ export default function Enhance() {
 
       // Try to use state data first (faster)
       if (location.state?.historyId === id) {
-        console.log('[Enhance] ✅ Using navigation state data (IDs match)');
+        if (import.meta.env.DEV) console.log('[Enhance] Using navigation state data (IDs match)');
         // 🎯 CRITICAL FIX: Upload.tsx passes "enhancementMode" (camelCase), not "enhancement_mode"
         const passedMode = location.state.enhancementMode || location.state.enhancement_mode || 'auto';
         const passedRenderMode = location.state.renderMode || 'faithful';
         const passedBananaModel = location.state.bananaModel || 'banana'; // 🍌 Get banana model
-        console.log('[Enhance] 🔍 Received enhancementMode from navigation:', passedMode);
-        console.log('[Enhance] 🔍 Received renderMode from navigation:', passedRenderMode);
-        console.log('[Enhance] 🍌 Received bananaModel from navigation:', passedBananaModel);
+        if (import.meta.env.DEV) {
+          console.log('[Enhance] Received enhancementMode from navigation:', passedMode);
+          console.log('[Enhance] Received renderMode from navigation:', passedRenderMode);
+          console.log('[Enhance] Received bananaModel from navigation:', passedBananaModel);
+        }
         setHistoryData({
           ...location.state,
           enhancement_mode: passedMode,
@@ -70,7 +71,7 @@ export default function Enhance() {
           const pending = getPendingHistory();
           const item = pending.find(p => p.id === id);
           if (item) {
-            console.log('[Enhance] Loaded from pending queue:', id);
+            if (import.meta.env.DEV) console.log('[Enhance] Loaded from pending queue:', id);
             const mapped = {
               id,
               historyId: id,
@@ -93,7 +94,7 @@ export default function Enhance() {
 
       // Otherwise fetch from database
       try {
-        console.log('[Enhance] Loading history for id:', id);
+        if (import.meta.env.DEV) console.log('[Enhance] Loading history for id:', id);
         const { data, error: fetchError } = await supabase
           .from("history")
           .select("*")
@@ -111,7 +112,7 @@ export default function Enhance() {
           throw new Error(t('enhance.historyNotFound'));
         }
 
-        console.log('[Enhance] Data loaded successfully:', data);
+        if (import.meta.env.DEV) console.log('[Enhance] Data loaded successfully:', data);
         setHistoryData(data);
       } catch (err: unknown) {
         console.error("[Enhance] Error loading history:", err);

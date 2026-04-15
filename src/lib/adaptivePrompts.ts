@@ -136,7 +136,7 @@ export function identifyWeakestScore(
     preservation: `Préservation identité critique (${target.score.toFixed(1)}/10) - ACTIVATION IDENTITY PASS`
   };
 
-  console.log('[SINGLE SHOT] 🎯 Target Analysis:', {
+  if (import.meta.env.DEV) console.log('[SINGLE SHOT] Target Analysis:', {
     inputScores: scores,
     weights,
     sortedFactors: factors.map(f => `${f.factor}: ${f.score.toFixed(1)} × ${f.weight} = priority ${f.priority.toFixed(2)}`),
@@ -283,14 +283,14 @@ export function calculateAdaptiveGoal(
     : { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
 
   if (providedContextWeights) {
-    console.log('[AdaptiveGoal] 🎯 Using contextual weights from 2D matrix:', {
+    if (import.meta.env.DEV) console.log('[AdaptiveGoal] Using contextual weights from 2D matrix:', {
       theme: `${(contextWeights.theme * 100).toFixed(0)}%`,
       technical: `${(contextWeights.technical * 100).toFixed(0)}%`,
       aesthetic: `${(contextWeights.aesthetic * 100).toFixed(0)}%`,
       preservation: `${(contextWeights.preservation * 100).toFixed(0)}%`
     });
   } else {
-    console.log('[AdaptiveGoal] ⚠️ Using default balanced weights (25% each)');
+    if (import.meta.env.DEV) console.log('[AdaptiveGoal] Using default balanced weights (25% each)');
   }
   
   // 🎯 P1-5: Si recette sélectionnée, ajuster les poids selon le PRIMARY AXIS
@@ -306,7 +306,7 @@ export function calculateAdaptiveGoal(
     const factorAdjustment = adjustments[factor] || 1.0;
     
     if (factorAdjustment !== 1.0) {
-      console.log(`[AdaptiveGoal] 🔄 Adjusted ${factor} weight: ×${factorAdjustment.toFixed(2)} (PRIMARY AXIS: ${selectedRecipe.primaryAxis})`);
+      if (import.meta.env.DEV) console.log(`[AdaptiveGoal] Adjusted ${factor} weight: x${factorAdjustment.toFixed(2)} (PRIMARY AXIS: ${selectedRecipe.primaryAxis})`);
     }
     
     // Ajuster le poids contextuel
@@ -319,13 +319,13 @@ export function calculateAdaptiveGoal(
       contextWeights[key] /= totalWeight;
     });
     
-    console.log(`[AdaptiveGoal] ${factor}: ${(originalWeight * 100).toFixed(0)}% → ${(contextWeights[factor] * 100).toFixed(0)}%`);
+    if (import.meta.env.DEV) console.log(`[AdaptiveGoal] ${factor}: ${(originalWeight * 100).toFixed(0)}% -> ${(contextWeights[factor] * 100).toFixed(0)}%`);
   }
   
   if (context) {
     const factorWeight = contextWeights[factor];
     
-    console.log(`[AdaptiveGoal] 📊 ${factor} weight in context ${context.category}/${context.subCategory}: ${(factorWeight * 100).toFixed(0)}%`);
+    if (import.meta.env.DEV) console.log(`[AdaptiveGoal] ${factor} weight in context ${context.category}/${context.subCategory}: ${(factorWeight * 100).toFixed(0)}%`);
     
     // 📊 Si ce facteur a un poids élevé dans ce contexte, augmenter sa priorité
     if (factorWeight >= 0.50 && zone === 'red') {
@@ -464,7 +464,7 @@ export function calculateAdaptiveGoal(
       // On réduit l'objectif pour éviter de dépasser le plafond de zone
       const prudentTarget = current + (distanceToNextZone * 0.7); // 70% de la distance restante
       finalGoal = Math.min(breakthroughTarget, prudentTarget);
-      console.log(`[AdaptiveGoal] 🛡️ Prudent Ceiling activé: ${breakthroughTarget.toFixed(2)} → ${finalGoal.toFixed(2)}`);
+      if (import.meta.env.DEV) console.log(`[AdaptiveGoal] Prudent Ceiling activated: ${breakthroughTarget.toFixed(2)} -> ${finalGoal.toFixed(2)}`);
     }
     
     const emojiMap = {

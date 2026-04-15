@@ -321,13 +321,13 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   const applyJsonTheme = useCallback((config: ThemeJsonConfig) => {
     compileJsonThemeToCSS(config);
     localStorage.setItem('gug-json-theme', JSON.stringify(config));
-    console.log('[ThemeCompiler] JSON theme applied:', config);
+    if (import.meta.env.DEV) console.log('[ThemeCompiler] JSON theme applied:', config);
   }, []);
 
   const clearJsonTheme = useCallback(() => {
     clearJsonThemeCSS();
     localStorage.removeItem('gug-json-theme');
-    console.log('[ThemeCompiler] JSON theme cleared');
+    if (import.meta.env.DEV) console.log('[ThemeCompiler] JSON theme cleared');
   }, []);
 
   // v15.4: Re-apply persisted JSON theme on mount

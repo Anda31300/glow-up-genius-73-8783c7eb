@@ -22,7 +22,7 @@ export const addPendingHistory = (item: Omit<PendingHistoryItem, 'id' | 'timesta
     };
     pending.push(newItem);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pending));
-    console.log('[PendingQueue] Item added:', newItem.id);
+    if (import.meta.env.DEV) console.log('[PendingQueue] Item added:', newItem.id);
     return newItem;
   } catch (e: unknown) {
     if (e instanceof DOMException && e.name === 'QuotaExceededError') {
@@ -38,7 +38,7 @@ export const addPendingHistory = (item: Omit<PendingHistoryItem, 'id' | 'timesta
         };
         pending.push(newItem);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(pending));
-        console.log('[PendingQueue] Item added after cleanup:', newItem.id);
+        if (import.meta.env.DEV) console.log('[PendingQueue] Item added after cleanup:', newItem.id);
         return newItem;
       } catch {
         console.error('[PendingQueue] Failed to add item even after cleanup');
@@ -65,7 +65,7 @@ export const clearPendingByIds = (ids: string[]) => {
     const pending = getPendingHistory();
     const filtered = pending.filter(item => !ids.includes(item.id));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
-    console.log('[PendingQueue] Cleared items:', ids);
+    if (import.meta.env.DEV) console.log('[PendingQueue] Cleared items:', ids);
   } catch (e) {
     console.error('[PendingQueue] Failed to clear items:', e);
   }
@@ -74,7 +74,7 @@ export const clearPendingByIds = (ids: string[]) => {
 export const clearAllPending = () => {
   try {
     localStorage.removeItem(STORAGE_KEY);
-    console.log('[PendingQueue] All pending cleared');
+    if (import.meta.env.DEV) console.log('[PendingQueue] All pending cleared');
   } catch (e) {
     console.error('[PendingQueue] Failed to clear all:', e);
   }
@@ -94,7 +94,7 @@ export const cleanupOldPending = (daysOld: number = 7) => {
     const removed = pending.length - filtered.length;
     if (removed > 0) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
-      console.log(`[PendingQueue] Cleaned up ${removed} old items`);
+      if (import.meta.env.DEV) console.log(`[PendingQueue] Cleaned up ${removed} old items`);
     }
   } catch (e) {
     console.error('[PendingQueue] Failed to cleanup:', e);
@@ -109,7 +109,7 @@ export const removeDuplicates = (dbImageUrls: string[]) => {
     const removed = pending.length - filtered.length;
     if (removed > 0) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
-      console.log(`[PendingQueue] Removed ${removed} duplicates`);
+      if (import.meta.env.DEV) console.log(`[PendingQueue] Removed ${removed} duplicates`);
     }
   } catch (e) {
     console.error('[PendingQueue] Failed to remove duplicates:', e);

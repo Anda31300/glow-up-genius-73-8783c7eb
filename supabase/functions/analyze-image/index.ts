@@ -12,6 +12,8 @@ import { initSentry, captureException, flush as sentryFlush } from "../_shared/s
 import { getOverrides } from "../_shared/overrideReader.ts";
 // 🔐 VF.1: Dynamic CORS — no wildcard
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+// 🔀 v19.2: Auto-suggest derivative weights from analysis context
+import { suggestDerivativeWeights } from "../_shared/derivativeBlender.ts";
 
 // ========================================
 // 🌐 DEPRECATED: Old INTENSITY_STRENGTH_MAP replaced by Universal Matrix
@@ -1393,12 +1395,21 @@ serve(async (req) => {
           cachedRenderMode
         );
 
+        // 🔀 v19.2: Auto-suggest derivative weights for cached responses too
+        const cachedSuggestedWeights = derivatives && derivatives.length >= 2
+          ? suggestDerivativeWeights(derivatives, {
+              environment_type: normalized.environment_type,
+              lighting_type: normalized.lighting_conditions ?? undefined,
+            })
+          : undefined;
+
         return new Response(
           JSON.stringify({
             ...normalized,
             strategies: cachedStrategies,
             contextualWeights: weights,
-            cached: true
+            cached: true,
+            suggestedWeights: cachedSuggestedWeights
           }),
           { headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
         );
@@ -1889,6 +1900,14 @@ serve(async (req) => {
     // 🎯 CRITICAL FIX: Construct normalized response payload
     // 🎯 BUG FIX: Only return determined_mode if user selected 'auto', otherwise respect user choice
     const shouldReturnDeterminedMode = enhancementMode === 'auto';
+    // 🔀 v19.2: Auto-suggest derivative weights based on analysis context
+    const suggestedWeights = derivatives && derivatives.length >= 2
+      ? suggestDerivativeWeights(derivatives, {
+          environment_type: result.environment_type,
+          lighting_type: result.lighting_conditions ?? undefined,
+        })
+      : undefined;
+
     const responsePayload = {
       ...result,
       // Single standardized strategies field (Phase 2)
@@ -1900,7 +1919,9 @@ serve(async (req) => {
       execution_time_ms: executionTime,
       // 🔬 v12.9.4: Include Quantum Scores for 16 atomic sub-criteria
       // This enables accurate BEFORE/AFTER comparison in refinement loop
-      quantum_scores: quantumScores
+      quantum_scores: quantumScores,
+      // 🔀 v19.2: Auto-suggested derivative weights for slider pre-fill
+      suggestedWeights
     };
 
     console.log('[Response] 🎯 Mode handling:', {

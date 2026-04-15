@@ -35,6 +35,14 @@ export const SCORE_COLOR_THRESHOLDS = {
 export const REFINEMENT_MIN_DELTA = 0.3;
 
 // ════════════════════════════════════════════════════════════════
+// v21: Credit cost constants (SSOT — single source of truth)
+// ⚠️ MIRROR — keep in sync with supabase/functions/_shared/scoringConstants.ts
+// ════════════════════════════════════════════════════════════════
+export const ENHANCEMENT_CREDIT_COST = 20; // 4 variants × 5 credits each
+export const REFINEMENT_CREDIT_COST = 5;   // 1 variant refinement
+export const ANALYSIS_CREDIT_COST = 1;     // Gemini analysis
+
+// ════════════════════════════════════════════════════════════════
 // v18: Dynamic Thresholds — adaptive tolerance based on source quality
 // Blurry/low-quality sources cannot achieve the same precision as sharp originals.
 // Instead of penalizing harshly, we relax thresholds proportionally.

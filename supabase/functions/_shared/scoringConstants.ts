@@ -37,6 +37,14 @@ export const ANOMALY_FALLBACK_THRESHOLD = 4.0;  // Used when < 5 historical scor
 export const ANOMALY_FLOOR = 2.0;               // Absolute minimum anomaly threshold
 export const ANOMALY_SIGMA_MULTIPLIER = 1.5;    // threshold = mean - N*σ
 
+// ════════════════════════════════════════════════════════════════
+// v21: Credit cost constants (SSOT — single source of truth)
+// Frontend mirror: src/lib/scoringConstants.ts (keep in sync)
+// ════════════════════════════════════════════════════════════════
+export const ENHANCEMENT_CREDIT_COST = 20; // 4 variants × 5 credits each
+export const REFINEMENT_CREDIT_COST = 5;   // 1 variant refinement
+export const ANALYSIS_CREDIT_COST = 1;     // Gemini analysis
+
 // v18: Dynamic Thresholds — blurry sources get more tolerant scoring
 export function getDynamicThresholds(isBlurrySource?: boolean): { critical: number; warning: number; regressionDelta: number } {
   if (isBlurrySource) {

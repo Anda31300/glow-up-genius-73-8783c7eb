@@ -64,7 +64,7 @@ export function useFeedback() {
       }
 
       const realFeedbackId = insertedRow?.id;
-      console.log('[useFeedback] Inserted feedback row ID:', realFeedbackId);
+      if (import.meta.env.DEV) console.log('[useFeedback] Inserted feedback row ID:', realFeedbackId);
 
       // Notify webhooks after successful insert (non-blocking)
       const notifyBody = {

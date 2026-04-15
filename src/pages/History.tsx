@@ -237,9 +237,11 @@ const History = () => {
                 <div className="flex flex-col md:flex-row gap-6">
                   <div className="md:w-1/3">
                     <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
-                    <img 
-                      src={item.imageUrl} 
-                      alt="Original" 
+                    <img
+                      src={item.imageUrl}
+                      alt="Original"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full rounded-lg border-2 border-border"
                     />
                   </div>
@@ -292,9 +294,11 @@ const History = () => {
                       <div className="space-y-2">
                         <p className="text-sm text-muted-foreground">{t('beforeAfter.before')}</p>
                         <div className="relative">
-                          <img 
-                            src={item.image_url} 
-                            alt="Original" 
+                          <img
+                            src={item.image_url}
+                            alt="Original"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full rounded-lg border-2 border-border"
                           />
                           <div className="absolute top-4 left-4 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
@@ -307,9 +311,11 @@ const History = () => {
                         <div className="space-y-2">
                           <p className="text-sm text-primary font-medium">{t('beforeAfter.after')}</p>
                           <div className="relative">
-                            <img 
-                              src={item.chosen_improved_url} 
-                              alt="Enhanced" 
+                            <img
+                              src={item.chosen_improved_url}
+                              alt="Enhanced"
+                              loading="lazy"
+                              decoding="async"
                               className="w-full rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
                               onClick={() => navigate(`/before-after?id=${item.id}`)}
                             />
@@ -391,10 +397,10 @@ const History = () => {
                                   <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 pl-2">
                                     {Object.entries(data.subScores).map(([subKey, subVal]) => (
                                       <div key={subKey} className="flex items-center justify-between gap-1">
-                                        <span className="text-[9px] text-muted-foreground truncate">
+                                        <span className="text-xs text-muted-foreground truncate">
                                           {t_quantum(subKey, language)}
                                         </span>
-                                        <span className={`text-[9px] font-mono font-bold ${scoreColorClass(subVal as number)}`}>
+                                        <span className={`text-xs font-mono font-bold ${scoreColorClass(subVal as number)}`}>
                                           {(subVal as number).toFixed(1)}
                                         </span>
                                       </div>
@@ -433,9 +439,11 @@ const History = () => {
                                     className="relative aspect-square cursor-pointer group"
                                     onClick={() => selectVariant(item.id, variantUrl)}
                                   >
-                                    <img 
+                                    <img
                                       src={variantUrl}
                                       alt={`${t('history.select')} ${idx + 1}`}
+                                      loading="lazy"
+                                      decoding="async"
                                       className="w-full h-full object-cover rounded-lg border-2 border-border group-hover:border-primary transition-all"
                                     />
                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">

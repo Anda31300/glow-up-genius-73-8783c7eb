@@ -25,6 +25,8 @@ export interface SignatureBlendResult {
   technicalDirectives: string;
   /** Blend-specific negative prompts to avoid */
   negativePrompts: string[];
+  /** V20.1: Quantum directive text (if any weakness was targeted) */
+  quantumDirective?: string;
 }
 
 /**
@@ -1403,6 +1405,7 @@ export function getSignatureBlend(
 
   if (quantumDirective) {
     result.philosophy = `${quantumDirective}\n\n${result.philosophy}`;
+    result.quantumDirective = quantumDirective;
     console.log(`[SignatureBlend] 🔮 V20 QUANTUM [${techType.toUpperCase()}]: ${weaknesses.length} weakness(es), directive injected`);
   }
 
