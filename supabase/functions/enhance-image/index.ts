@@ -24,6 +24,7 @@ import {
   buildFaithfulPrompt,
   buildCreativeEngine,
   getSignatureBlend,
+  getDerivativeZonePriority,
   sanitizePromptForGeneration,
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
@@ -1545,7 +1546,12 @@ serve(async (req) => {
                                 geminiAnalysisData?.technical_diagnosis?.sharpness === 'motion_blur' ||
                                 geminiAnalysisData?.technical_diagnosis?.sharpness === 'out_of_focus',
                 // 🎨 v12.9.15: Master Canvas flag for anti-frame instructions
-                masterCanvasUsed: requiresMasterCanvas
+                masterCanvasUsed: requiresMasterCanvas,
+                // 🔬 v18.1: Faithful Derivative Context Engine (étage 2.5)
+                derivative: derivatives && derivatives.length > 0 ? derivatives[0] : undefined,
+                derivativeWeights: derivativeWeightsNormalized.length >= 2
+                  ? Object.fromEntries(derivativeWeightsNormalized.map(dw => [dw.derivative, dw.weight]))
+                  : undefined,
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
@@ -1642,15 +1648,19 @@ serve(async (req) => {
                   const der = derivativeWeightsNormalized.length >= 2
                     ? derivativeWeightsNormalized.reduce((a, b) => a.weight > b.weight ? a : b).derivative
                     : derivative;
+                  // v18.1: Enriched Fusion Bridge — technical echo of étage 2.5
+                  const dzpFusion = getDerivativeZonePriority(der);
+                  const cctValue = 5500 + (dzpFusion.warmthShift || 0); // Base CCT + derivative offset
+                  const goalTag = dzpFusion.faithfulGoal ? ` Target: ${dzpFusion.faithfulGoal}.` : '';
                   const fusionByTech: Record<string, string> = {
-                    SCULPTOR: `Execute ${der} mood through Dodge & Burn light modeling. Sculpt volume and emotional light — no color grading.`,
-                    COLORIST: `Execute ${der} mood through Split Toning and tonal mapping. Color conveys the atmosphere — no geometric changes.`,
-                    OPTICIAN: `Execute ${der} mood through micro-contrast and optical precision. Clarity projects the emotion — no warmth drift.`,
-                    RESTORER: `Execute ${der} mood through frequency separation. Tonal precision only — zero stylization.`,
+                    SCULPTOR: `Execute ${der} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag} ZERO color grading.`,
+                    COLORIST: `Execute ${der} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
+                    OPTICIAN: `Execute ${der} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag} ZERO warmth drift.`,
+                    RESTORER: `Execute ${der} retouching: ${cctValue}K, frequency separation correction.${goalTag} ZERO stylization.`,
                   };
-                  const fusionInstruction = fusionByTech[techId] ?? `Execute ${der} mood through ${techId.toLowerCase()} technique only.`;
+                  const fusionInstruction = fusionByTech[techId] ?? `Execute ${der} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
                   variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
-                  console.log(`[Variant ${i}] 🔗 v18.11 Faithful Quarantine — Fusion only: ${techId} × ${der}`);
+                  console.log(`[Variant ${i}] 🔗 v18.1 Faithful Fusion Bridge — ${techId} × ${der} @ ${cctValue}K`);
                 } else {
                   // v18.11 CREATIVE: Full contextual deployment (preamble + DA mood targets)
                   const detectedGender = String(geminiAnalysisData.detected_gender || 'unknown');
@@ -2268,6 +2278,17 @@ serve(async (req) => {
                 // 🔐 v12.9.4: Build identity restoration prompt - SPECIFIC to refinementGoal
                 let identityPrompt: string;
 
+                // v18.1: Backport face_descriptions to refinement Identity Pass
+                // Previously only available in v23.1 Biometric Fortress (initial generation).
+                // Refinement Identity Pass was operating blind without biometric anchors.
+                const refinementFaceAnchors = geminiAnalysisData?.face_descriptions?.length
+                  ? '\nBIOMETRIC REFERENCE:\n' + geminiAnalysisData.face_descriptions
+                      .map((fd: { position?: string; bone_structure?: string; skin_tone?: string; distinguishing_features?: string; hair_description?: string }, idx: number) =>
+                        `SUBJECT ${idx + 1}: ${fd.bone_structure || 'standard'} structure, ${fd.skin_tone || ''} skin, ${fd.distinguishing_features || ''}. Hair: ${fd.hair_description || 'N/A'}.`
+                      )
+                      .join('\n')
+                  : '';
+
                 if (isRefinement && refinementGoal) {
                   // v16.5: Adaptive precision — "EXACT" when sharp, "PLAUSIBLE" when blurry
                   const precisionWord = isBlurry ? 'RECONSTRUCT PLAUSIBLE' : 'Restore EXACT';
@@ -2346,6 +2367,12 @@ serve(async (req) => {
                     Keep the improved lighting, color grading, and technical quality from the enhanced image.
                     LOCK: Eye color, skin tone, facial bone structure, hair color.
                     This is RESTORATION, not generation - reveal the true identity.`;
+                }
+
+                // v18.1: Append biometric anchors to all Identity Pass prompts
+                if (refinementFaceAnchors) {
+                  identityPrompt = `${identityPrompt}${refinementFaceAnchors}`;
+                  console.log(`[Variant ${i}] 🔬 v18.1: face_descriptions backported to refinement Identity Pass`);
                 }
 
                 // 🔐 v12.9.4: Determine reference image source

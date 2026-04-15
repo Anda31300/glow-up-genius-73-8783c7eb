@@ -3295,6 +3295,93 @@ Usage story visible. Authentic lifestyle. Brand identity preserved.`;
 // Inject BEFORE derivative-specific instructions (per ÉTANCHÉITÉ rule).
 // ============================================================================
 
+// ============================================================================
+// v18.1 — FAITHFUL DERIVATIVE CONTEXT ENGINE (ÉTAGE 2.5)
+// Provides COLOR PHYSICS + RETOUCHING INTENT to the faithful pipeline.
+// Uses technical vocabulary ONLY (Kelvin, %, optical terms) — no DA Mood Targets.
+// This is the bridge between the physics engine (étage 2) and ZONE_SYSTEM (étage 3).
+// Respects v18.11 quarantine: zero mood/atmosphere/vibe vocabulary.
+// ============================================================================
+
+/**
+ * Build a physics-based derivative context for faithful mode.
+ * Unlike generateFaithfulModePrompt() which uses DA Mood vocabulary (quarantined),
+ * this function speaks the language of ZONE_SYSTEM: Kelvin, contrast ratios,
+ * skin rendering, optical precision.
+ *
+ * @param derivative - Primary derivative name (e.g. "LinkedIn", "Dating")
+ * @param intensity - "subtle" | "balanced" | "intense"
+ * @param derivativeWeights - Optional multi-derivative weights (e.g. {LinkedIn: 70, Dating: 30})
+ * @returns Technical context string for étage 2.5 injection
+ */
+export function buildFaithfulDerivativeContext(
+  derivative: string,
+  intensity: string,
+  derivativeWeights?: Record<string, number>
+): string {
+  const d = (derivative || '').toLowerCase();
+
+  // ── PHYSICS VOCABULARY MAP ──────────────────────────────────────────────
+  // Each derivative maps to COLOR TEMPERATURE + RETOUCHING INTENT + OPTICAL FOCUS
+  // Format: "[CCT]K [retouching directive], [optical focus], [skin rendering]"
+  const physicsMap: Record<string, string> = {
+    linkedin:     '5600K neutral-cool white balance, micro-contrast +20% for executive sharpness, matte skin finish with pore-level integrity',
+    professional: '5600K neutral-cool white balance, micro-contrast +20% for executive sharpness, matte skin finish with pore-level integrity',
+    dating:       '3200K warm golden bias, micro-contrast -10% for flattering softness, radiant subcutaneous glow with midtone volume',
+    rencontre:    '3200K warm golden bias, micro-contrast -10% for flattering softness, radiant subcutaneous glow with midtone volume',
+    vacation:     '5000K daylight with +300K sun offset, vibrance +20% for environmental color pop, natural sun-kissed skin with outdoor clarity',
+    vacances:     '5000K daylight with +300K sun offset, vibrance +20% for environmental color pop, natural sun-kissed skin with outdoor clarity',
+    wedding:      '4800K soft diffused warmth, glow factor 0.7 for ethereal luminance, radiant bridal skin with highlight preservation',
+    mariage:      '4800K soft diffused warmth, glow factor 0.7 for ethereal luminance, radiant bridal skin with highlight preservation',
+    fitness:      '5500K neutral hard light, micro-contrast +25% for muscle topography, natural athletic sheen with shadow definition',
+    sport:        '5500K neutral hard light, micro-contrast +25% for muscle topography, natural athletic sheen with shadow definition',
+    social:       '5200K balanced bright, vibrance +15% for scroll-stopping punch, even skin luminance with clean tonal transitions',
+    instagram:    '5200K balanced bright, vibrance +15% for scroll-stopping punch, even skin luminance with clean tonal transitions',
+    cyberpunk:    '7500K hyper-cool with neon edge separation, micro-contrast +25% for hyper-real pore definition, crushed blacks at +5% for cinema grade',
+    editorial:    '5800K fashion-grade cool, micro-contrast +15% for textile fiber resolution, matte skin with controlled specular falloff',
+    fashion:      '5800K fashion-grade cool, micro-contrast +15% for textile fiber resolution, matte skin with controlled specular falloff',
+    family:       '3500K warm bonding light, micro-contrast -5% for multi-age softness, warm tonal cohesion across multiple skin tones',
+    famille:      '3500K warm bonding light, micro-contrast -5% for multi-age softness, warm tonal cohesion across multiple skin tones',
+    supercar:     '6200K cool premium with metallic reflection control, clarity +20% for razor edge definition, cool gradient precision on surfaces',
+    luxury:       '6200K cool premium with metallic reflection control, clarity +20% for razor edge definition, cool gradient precision on surfaces',
+    party:        '4500K mixed-light stabilization, highlight sparkle preservation at +18% vibrance, flash-recovery skin normalization',
+  };
+
+  // ── INTENSITY MODULATION ────────────────────────────────────────────────
+  const intensityPrefix: Record<string, string> = {
+    subtle:   'APPLY AT 30% INTENSITY — whisper-level physics offset.',
+    balanced: 'APPLY AT 65% INTENSITY — clear technical direction.',
+    intense:  'APPLY AT 100% INTENSITY — full physics parameter application.',
+  };
+
+  // ── MULTI-DERIVATIVE BLEND ──────────────────────────────────────────────
+  if (derivativeWeights && Object.keys(derivativeWeights).length >= 2) {
+    const sorted = Object.entries(derivativeWeights)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 3);
+
+    const blendParts = sorted.map(([name, weight]) => {
+      const key = name.toLowerCase();
+      const physics = physicsMap[key] || physicsMap['linkedin'] || 'balanced neutral retouching';
+      return `${name} (${weight}%): ${physics}`;
+    });
+
+    return `🔬 FAITHFUL DERIVATIVE CONTEXT [ÉTAGE 2.5] — COLOR PHYSICS + RETOUCHING INTENT
+${intensityPrefix[intensity] || intensityPrefix['balanced']}
+PROPORTIONAL BLEND:
+${blendParts.join('\n')}
+BLEND RULE: Primary derivative (${sorted[0][0]}, ${sorted[0][1]}%) dominates CCT and skin rendering. Secondary derivatives modulate contrast and vibrance only. ZERO mood injection — physics parameters only.`;
+  }
+
+  // ── SINGLE DERIVATIVE ───────────────────────────────────────────────────
+  const physics = physicsMap[d] || Object.entries(physicsMap).find(([k]) => d.includes(k))?.[1] || 'balanced neutral retouching, natural skin rendering, standard optical correction';
+
+  return `🔬 FAITHFUL DERIVATIVE CONTEXT [ÉTAGE 2.5] — COLOR PHYSICS + RETOUCHING INTENT
+${intensityPrefix[intensity] || intensityPrefix['balanced']}
+TARGET: ${derivative} — ${physics}.
+CONSTRAINT: These are physics parameters for ZONE_SYSTEM technicians. ZERO mood vocabulary — color temperature, contrast ratios, skin rendering specs only.`;
+}
+
 /**
  * Build a context preamble from inferred image metadata, rendering mode and gender.
  * v18.7: Physical directives (not labels), Thermal Check, Gender Intelligence.

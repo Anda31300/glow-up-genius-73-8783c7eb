@@ -2,6 +2,7 @@
 
 import type { SignatureBlendResult } from './signatureBlend.ts';
 import { ANTI_MOIRE_GUARD } from './universalMatrix.ts';
+import { buildFaithfulDerivativeContext } from './contextualDerivatives.ts';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // 🛡️ FAITHFUL ENGINE v8.0 - GREENFIELD ARCHITECTURE
@@ -38,6 +39,9 @@ export interface FaithfulEngineParams {
   refinementDiagnosis?: string;  // Human-readable diagnosis explaining the issue
   // 🎨 v12.9.15: Master Canvas flag for anti-frame instructions
   masterCanvasUsed?: boolean;  // True if image was pre-processed by Master Canvas
+  // 🔬 v18.1: Faithful Derivative Context Engine (étage 2.5)
+  derivative?: string;                       // Primary derivative name (e.g. "LinkedIn")
+  derivativeWeights?: Record<string, number>; // Multi-derivative weights (e.g. {LinkedIn: 70, Dating: 30})
 }
 
 /**
@@ -58,7 +62,7 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis, masterCanvasUsed } = params;
+  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis, masterCanvasUsed, derivative, derivativeWeights } = params;
 
   // 📸 v10.15 FIX: Log detected_framing for debugging outpainting scaling
   if (detected_framing) {
@@ -1184,6 +1188,19 @@ TECHNICAL:
 ${signatureBlend.technicalDirectives}`.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 5b. v18.1 — FAITHFUL DERIVATIVE CONTEXT (ÉTAGE 2.5)
+  // COLOR PHYSICS + RETOUCHING INTENT — injected between Physics Engine and ZONE_SYSTEM
+  // Uses technical vocabulary ONLY — no DA Mood Targets, no atmosphere, no vibe
+  // ═══════════════════════════════════════════════════════════════════════════
+  const DERIVATIVE_CONTEXT = derivative
+    ? buildFaithfulDerivativeContext(derivative, intensity, derivativeWeights)
+    : '';
+
+  if (DERIVATIVE_CONTEXT) {
+    console.log(`[FaithfulEngine] 🔬 v18.1 ÉTAGE 2.5: Derivative context injected for "${derivative}" (${intensity})`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 6. CONTEXT - coherentPrompt from Gemini
   // ═══════════════════════════════════════════════════════════════════════════
   // Validate coherentPrompt is a string
@@ -1411,6 +1428,12 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     EXPOSURE_EQUALIZER,       // 2b. PHYSICS - v10.6 Backlight fix (brighten foreground)
     MOIRE_GUARD,              // 2c. PHYSICS - Anti-moiré for fashion
     SMART_RESTORATION_LOCK,   // 2d. PHYSICS - Deblur strategy (DEBLUR_MODE or PRESERVE)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔬 ÉTAGE 2.5: FAITHFUL DERIVATIVE CONTEXT (v18.1)
+    // COLOR PHYSICS + RETOUCHING INTENT — bridges Physics Engine → ZONE_SYSTEM
+    // ─────────────────────────────────────────────────────────────────────────
+    DERIVATIVE_CONTEXT,       // 2.5. PHYSICS+INTENT - Derivative-specific CCT, contrast, skin specs
 
     // ─────────────────────────────────────────────────────────────────────────
     // 🎬 ÉTAGE 3: BLEND (Digital Darkroom Style Application)

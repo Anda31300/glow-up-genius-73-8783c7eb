@@ -113,6 +113,7 @@ export interface DerivativeZonePriority {
   // Semantic descriptors for prompt injection
   mood: string;
   qualityGoal: string;
+  faithfulGoal?: string;  // v18.1: Technical perceptual goal for faithful mode (replaces silenced qualityGoal)
 }
 
 /**
@@ -789,7 +790,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['butterfly', 'rembrandt', 'clamshell', 'corporate softbox'],
       zonePriority: 'highlights', // Emphasis on clean highlights
       mood: 'authoritative confident professional trustworthy',
-      qualityGoal: 'recruiter-ready executive presence'
+      qualityGoal: 'recruiter-ready executive presence',
+      faithfulGoal: 'sharp executive focus, professional skin integrity, neutral authority'
     };
   }
 
@@ -810,7 +812,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['golden hour', 'candlelight', 'window light warm', 'sunset glow'],
       zonePriority: 'midtones',   // Skin lives in midtones
       mood: 'approachable warm inviting genuine healthy',
-      qualityGoal: 'attractive genuine connection-worthy'
+      qualityGoal: 'attractive genuine connection-worthy',
+      faithfulGoal: 'subtle facial radiance, flattering subcutaneous depth, warm midtone volume'
     };
   }
 
@@ -831,7 +834,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['high sun', 'golden hour', 'beach light', 'tropical bright'],
       zonePriority: 'balanced',   // Full dynamic range
       mood: 'adventurous joyful carefree vibrant',
-      qualityGoal: 'instagram-worthy travel memory'
+      qualityGoal: 'instagram-worthy travel memory',
+      faithfulGoal: 'natural sun-kissed luminance, vivid environmental color separation, outdoor clarity'
     };
   }
 
@@ -852,7 +856,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['soft window', 'cathedral light', 'romantic backlight', 'dreamy diffused'],
       zonePriority: 'midtones',   // Skin perfection
       mood: 'romantic elegant timeless graceful',
-      qualityGoal: 'heirloom-quality wedding portrait'
+      qualityGoal: 'heirloom-quality wedding portrait',
+      faithfulGoal: 'timeless highlights, luminous ethereal balance, soft diffused skin rendering'
     };
   }
 
@@ -873,7 +878,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['side light', 'rim light', 'dramatic split', 'gym harsh'],
       zonePriority: 'shadows',    // Deep shadows = definition
       mood: 'powerful dynamic strong athletic',
-      qualityGoal: 'fitness influencer quality'
+      qualityGoal: 'fitness influencer quality',
+      faithfulGoal: 'high-definition muscle topography, dramatic shadow separation, athletic skin texture'
     };
   }
 
@@ -894,7 +900,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['ring light', 'beauty dish', 'soft front', 'influencer lighting'],
       zonePriority: 'balanced',
       mood: 'trendy polished aspirational authentic',
-      qualityGoal: 'viral-worthy scroll-stopping'
+      qualityGoal: 'viral-worthy scroll-stopping',
+      faithfulGoal: 'even skin luminance, balanced tonal punch, clean highlight-to-shadow transition'
     };
   }
 
@@ -916,7 +923,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['neon rim', 'colored gel', 'hard edge', 'cyberpunk split', 'blade runner'],
       zonePriority: 'highlights', // Neon pops in highlights
       mood: 'futuristic edgy bold dramatic hyper-real',
-      qualityGoal: 'cinematic cyberpunk aesthetic with hyper-real skin texture'
+      qualityGoal: 'cinematic cyberpunk aesthetic with hyper-real skin texture',
+      faithfulGoal: 'hyper-real pore definition, neon-edge chromatic separation, crushed black cinema grade'
     };
   }
 
@@ -937,7 +945,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['beauty dish', 'fashion strobe', 'clamshell pro', 'editorial hard'],
       zonePriority: 'highlights',
       mood: 'high-fashion editorial polished sophisticated',
-      qualityGoal: 'magazine-cover ready'
+      qualityGoal: 'magazine-cover ready',
+      faithfulGoal: 'precise textile fiber resolution, fashion-grade matte skin, controlled specular falloff'
     };
   }
 
@@ -958,7 +967,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['window light', 'open shade', 'warm ambient', 'natural indoor'],
       zonePriority: 'midtones',
       mood: 'warm loving authentic genuine joyful',
-      qualityGoal: 'cherished family memory'
+      qualityGoal: 'cherished family memory',
+      faithfulGoal: 'warm tonal cohesion across multiple skin tones, soft inter-subject light bridging'
     };
   }
 
@@ -980,7 +990,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['automotive studio', 'gradient sweep', 'metallic highlight', 'showroom', 'carbon fiber detail'],
       zonePriority: 'highlights', // Metallic reflections
       mood: 'luxurious powerful prestigious exclusive razor-sharp',
-      qualityGoal: 'automotive magazine quality with premium sharpness'
+      qualityGoal: 'automotive magazine quality with premium sharpness',
+      faithfulGoal: 'razor metallic edge definition, premium surface reflection control, cool gradient precision'
     };
   }
 
@@ -1002,7 +1013,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       lightingPatterns: ['party lights', 'mixed color', 'flash fill', 'sparkle preservation'],
       zonePriority: 'highlights', // 🔧 User spec: Preserve sparkle in highlights
       mood: 'festive joyful energetic celebratory flash-friendly',
-      qualityGoal: 'party-ready memorable with preserved highlight sparkle'
+      qualityGoal: 'party-ready memorable with preserved highlight sparkle',
+      faithfulGoal: 'flash recovery skin normalization, highlight sparkle preservation, mixed-light color stability'
     };
   }
 
@@ -1022,7 +1034,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
     lightingPatterns: ['soft key', 'natural fill', 'balanced studio'],
     zonePriority: 'balanced',
     mood: 'polished professional natural',
-    qualityGoal: 'high-quality enhanced portrait'
+    qualityGoal: 'high-quality enhanced portrait',
+    faithfulGoal: 'clean balanced retouching, neutral skin rendering, natural tonal range'
   };
 }
 
@@ -1549,7 +1562,7 @@ ${sculptTag}
 ${skinTag} ${depthTag}`,
     technicalDirectives: `V1: Dodge and burn mastery.
 ${dzp.blackPointMod > 0 ? 'Crushed blacks, cinematic.' : dzp.blackPointMod < 0 ? 'Lifted shadows, airy.' : 'Balanced depth.'}
-Full dynamic range. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Studio quality.') : ''}`,
+Full dynamic range. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Studio quality.') : (dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1739,7 +1752,7 @@ ${depthTag} ${contrastTag}`,
     technicalDirectives: `V2: Split toning mastery.
 ${dzp.warmthShift >= 200 ? 'Warm palette, golden.' : dzp.warmthShift <= -100 ? 'Cool palette, teal.' : 'Balanced tones.'}
 ${dzp.saturationMod > 0 ? 'Vibrant colors.' : dzp.saturationMod < 0 ? 'Refined desaturation.' : 'True colors.'}
-${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Cinematic quality.') : ''}`,
+${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Cinematic quality.') : (dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1958,7 +1971,7 @@ Dehaze applied. High definition. Vibrant colors.
 ${rolloffTag} Leica quality.`,
     technicalDirectives: `V3: Optical precision mastery.
 ${wbTag} Chromatic aberration removed. Lens distortion corrected.
-85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Optical excellence.') : ''}`,
+85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Optical excellence.') : (dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -2124,7 +2137,7 @@ Tone transitions smoothed. ${skinTag} ${blackTag}
 ${corrTag} Same photo, better quality.`,
     technicalDirectives: `V4: Frequency separation mastery.
 Pores and grain untouched. Noise reduced. White balance neutral.
-No color grading. No artistic effects. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Technical excellence.') : ''}`,
+No color grading. No artistic effects. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Technical excellence.') : (dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
