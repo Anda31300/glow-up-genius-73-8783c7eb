@@ -18,6 +18,8 @@ AUDITS RÉCENTS : (UI/UX, Flux Techniques, Global). Tu dois évaluer avec recul 
 
 Claude.md : Concerne tous les automatismes/skills que tu dois automatiquement adopter pour toute missions
 
+Run tous les plugins et MCP installés et pense à utiliser ceux qu'il faut utiliser quand c'est necessaire.
+
 🛑 RÈGLES DE FER DE L'ADN (GUG DNA)
 
 ZERO DÉCONSTRUCTION : On branche, on optimise, on sature. Toute suppression doit être justifiée par une alternative strictement supérieure.
@@ -202,6 +204,10 @@ Lancer 4 agents specialises en parallele :
 2. **Agent Regression** : Verifier que chaque changement n'a PAS casse de fonctionnalite existante (cascade check)
 3. **Agent Type-Safety** : `tsc --noEmit` + verifier que les nouvelles interfaces/types sont coherents avec les existants
 4. **Agent Cross-Module** : Verifier les connexions inter-modules (SSE events, props, state, DB queries)
+
++ 3 agents specialisés : features. 3 agents specialises
+travaillent en sequence : code-explorer (analyse codebase), code-architect (design
+architecture), code-reviewer (validation qualite).
 
 ### ETAPE 2 — Scoring before/after
 

@@ -1,86 +1,131 @@
-🚀 MISSION : V20.0 — QUANTUM SYNERGY PIPELINE
-Implémente les 5 couches du plan.txt dans l'ordre exact. Zéro improvisation.
+ca a marché pour le push & commit que tu viens de faire mais toujours pas pour le plus anciens (et ceux apres) : 
 
-🛑 RÈGLES DE FER (NON-NÉGOCIABLES)
-1. ZERO DÉCONSTRUCTION : Tu AJOUTES du code, tu ne supprimes/modifies RIEN d'existant
-2. QUARANTAINE v18.11 : NE PAS TOUCHER faithfulEngine.ts — les directives passent via philosophy (déjà injecté à l'étage 3 ZONE_SYSTEM)
-3. BACKWARD COMPATIBLE : Si quantum_scores absent ET Gemini ne détecte rien → comportement 100% identique à V19
-4. ÉTANCHÉITÉ : Le bloc Quantum Mission est PREPENDÉ à philosophy, jamais ajouté après buildFaithfulPrompt()
-5. PROMPT COMPACT : Directives quantum = 3-8 lignes MAX par technicien. Pas de bloat.
+feat(v19.0): Smart Derivative Blending Engine + fix Stevens log spam
 
-📁 FICHIERS AUTORISÉS (et RIEN d'autre)
-  ✅ signatureBlend.ts — 95% des changements (ajouts purs)
-  ✅ useEnhancementGeneration.ts — 1 ligne (enrichir analysisData avec quantum_scores)
-  ✅ enhance-image/index.ts — 1-2 lignes (préserver quantum_scores si Gemini ré-analyse remplace analysisData ligne ~818)
-  ❌ faithfulEngine.ts — INTERDIT
-  ❌ UI/Frontend components — INTERDIT
-  ❌ Scoring pipeline — INTERDIT
-  ❌ enhance-image variant loop — INTERDIT (pas de changement structurel)
+je viens d'essayer lui par exemple, voici les logs:
 
-📋 ORDRE D'EXÉCUTION (CHRONOLOGIE STRICTE)
+5s
+Run deno test _shared/ --allow-env --allow-read --allow-net=none
+Download https://deno.land/std@0.168.0/testing/asserts.ts
+Download https://deno.land/std@0.168.0/fmt/colors.ts
+Download https://deno.land/std@0.168.0/testing/_diff.ts
+Download https://deno.land/std@0.168.0/testing/_format.ts
+Download https://esm.sh/@supabase/supabase-js@2
+Download https://esm.sh/@supabase/supabase-js@2.103.0
+Download https://esm.sh/@supabase/auth-js@2.103.0/denonext/auth-js.mjs
+Download https://esm.sh/@supabase/functions-js@2.103.0/denonext/functions-js.mjs
+Download https://esm.sh/@supabase/postgrest-js@2.103.0/denonext/postgrest-js.mjs
+Download https://esm.sh/@supabase/realtime-js@2.103.0/denonext/realtime-js.mjs
+Download https://esm.sh/@supabase/storage-js@2.103.0/denonext/storage-js.mjs
+Download https://esm.sh/@supabase/supabase-js@2.103.0/denonext/supabase-js.mjs
+Download https://esm.sh/@supabase/supabase-js@2.103.0/dist/index.d.mts
+Download https://esm.sh/tslib@2.8.1/denonext/tslib.mjs
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/index.d.ts
+Download https://esm.sh/@supabase/postgrest-js@2.103.0/dist/index.d.mts
+Download https://esm.sh/@supabase/phoenix@^0.4.0?target=denonext
+Download https://esm.sh/iceberg-js@^0.8.1?target=denonext
+Download https://esm.sh/@supabase/functions-js@2.103.0/dist/module/index.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/index.d.ts
+Download https://esm.sh/@supabase/storage-js@2.103.0/dist/index.d.mts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/GoTrueAdminApi.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/GoTrueClient.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/AuthAdminApi.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/AuthClient.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/types.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/errors.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/locks.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0?target=denonext
+Download https://esm.sh/iceberg-js@0.8.1?target=denonext
+Download https://esm.sh/@supabase/functions-js@2.103.0/dist/module/FunctionsClient.d.ts
+Download https://esm.sh/@supabase/functions-js@2.103.0/dist/module/types.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/RealtimeClient.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/RealtimeChannel.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/RealtimePresence.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/lib/websocket-factory.d.ts
+Download https://esm.sh/iceberg-js@0.8.1/dist/index.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/fetch.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/helpers.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/web3/ethereum.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/web3/solana.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/webauthn.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/webauthn.dom.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/error-codes.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/denonext/phoenix.mjs
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/index.d.ts
+Download https://esm.sh/iceberg-js@0.8.1/denonext/iceberg-js.mjs
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/lib/serializer.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/phoenix/types.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/timer.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/types.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.0/dist/module/lib/constants.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.0/dist/module/lib/webauthn.errors.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/channel.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/longpoll.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/presence.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/push.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/serializer.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/socket.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/constants.d.ts
+Download https://deno.land/x/imagescript@1.2.15/mod.ts
+Download https://deno.land/x/sentry@7.109.0/index.mjs
+Download https://deno.land/x/imagescript@1.2.15/ImageScript.js
+Download https://deno.land/x/sentry@7.109.0/index.d.ts
+Download https://deno.land/x/imagescript@1.2.15/v2/framebuffer.mjs
+Download https://deno.land/x/imagescript@1.2.15/utils/png.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/svg.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/gif.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/png.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/font.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/jpeg.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/tiff.js
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/color.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/util/mem.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/index.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/png.mjs
+Download https://deno.land/x/imagescript@1.2.15/utils/crc32.js
+Download https://deno.land/x/imagescript@1.2.15/utils/buffer.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/zlib.js
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/flip.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/fill.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/blur.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/crop.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/resize.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/rotate.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/overlay.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/iterator.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/crc.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/mem.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/zlib.mjs
+Check _shared/aiClient_test.ts
+Check _shared/promptGenerator_sanitize_test.ts
+Check _shared/types/gemini_test.ts
+Check _shared/universalMatrix_test.ts
+TS2339 [ERROR]: Property 'match' does not exist on type 'never'.
+      const jsonMatch = result.match(/\{[\s\S]*\}/);
+                               ~~~~~
+    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/contextualDerivatives.ts:2831:32
 
-ÉTAPE 1 — LE PONT QUANTUM (Couche 1)
-  □ useEnhancementGeneration.ts ligne ~286 : enrichir analysisData avec ctx.initialQuantumScores
-  □ enhance-image/index.ts ligne ~818 : si Gemini ré-analyse, préserver quantum_scores originaux
-  □ signatureBlend.ts ligne ~1047 : ajouter quantum_scores? au type analysisData de getSignatureBlend()
-  □ tsc --noEmit → zero erreurs
+TS2322 [ERROR]: Type '{ theme_relevance: number; technical_quality: number; aesthetic_appeal: number; identity_preservation: number; final_score: number; isEstimated: false; }' is not assignable to type 'Record<string, string>'.
+  Property 'theme_relevance' is incompatible with index signature.
+    Type 'number' is not assignable to type 'string'.
+      contextData = result;
+      ~~~~~~~~~~~
+    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/contextualDerivatives.ts:2838:7
 
-ÉTAPE 2 — L'EXTRACTEUR DE FAIBLESSES (Couche 2)
-  □ signatureBlend.ts : types WeaknessEntry, WeaknessProfile
-  □ signatureBlend.ts : fonction extractWeaknessProfile(analysisData)
-    - SOURCE A : quantum_scores (16 sous-scores numériques) si disponibles
-    - SOURCE B : technical_diagnosis (sharpness, exposure, noise, WB, corrections_needed[]) toujours
-    - Seuil ADAPTATIF :
-      ≤ 6.0 → REPAIR (correction urgente)
-      6.1-7.5 → PRIORITIZE (amélioration ciblée)
-      7.6-8.5 → REFINE (polish subtil)
-      > 8.5 → MAINTAIN (pas de directive)
-    - Fallback si pas de quantum : Gemini text → REPAIR/PRIORITIZE
-    - Si rien détecté → retourne mode 'excellence'
-  □ tsc --noEmit → zero erreurs
+TS2304 [ERROR]: Cannot find name 'MIN_WEIGHT'.
+      result[d] = Math.max(MIN_WEIGHT, 100 - assigned);
+                           ~~~~~~~~~~
+    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/derivativeBlender.ts:713:28
 
-ÉTAPE 3 — LA MATRICE D'AFFINITÉ (Couche 3)
-  □ signatureBlend.ts : constante TECHNICIAN_WEAKNESS_AFFINITY
-    - 16 critères × 4 techniciens
-    - Chaque critère a un PRIMARY (★★★), SECONDARY (★★), SUPPORT (★), AWARE (·)
-    - Chaque technicien a ~4 PRIMARY (ses forces naturelles)
-  □ tsc --noEmit → zero erreurs
+TS2304 [ERROR]: Cannot find name 'MIN_WEIGHT'.
+      const raw = Math.max(MIN_WEIGHT, Math.round(scores[d] / total * 100));
+                           ~~~~~~~~~~
+    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/derivativeBlender.ts:715:28
 
-ÉTAPE 4 — LE MANDAT SPÉCIALISÉ (Couche 4)
-  □ signatureBlend.ts : constante WEAKNESS_VOCABULARY
-    - 4 techniciens × 16 faiblesses = 64 phrases techniques
-    - Chaque phrase utilise le VOCABULAIRE PROPRE du technicien
-    - Ex: Sculpteur corrige sharpness via "facial plane accentuation"
-    - Ex: Opticien corrige sharpness via "f/5.6 optical deconvolution"
-  □ signatureBlend.ts : fonction buildQuantumDirective(weaknesses, technicianType)
-    - Trie les faiblesses par affinité du technicien (PRIMARY d'abord)
-    - Génère 3-8 lignes de directive structurée
-    - Format: "QUANTUM MISSION [TECH]: PRIMARY: Fix X via Y. SECONDARY: Improve Z via W."
-    - Mode EXCELLENCE si aucune faiblesse : pousse la signature au maximum
-  □ tsc --noEmit → zero erreurs
+Found 4 errors.
 
-ÉTAPE 5 — INJECTION DANS LES 4 BUILDERS (Couche 4+5)
-  □ Modifier buildPuristBlend() : appeler buildQuantumDirective(), PREPEND à philosophy
-  □ Modifier buildSculptorBlend() : idem
-  □ Modifier buildEditorialBlend() : idem
-  □ Modifier buildCorrectorBlend() : idem
-  □ Boost paramétrique proportionnel : param × (1 + delta × 0.12)
-    - PRIMARY → boost complet
-    - SECONDARY → boost × 0.5
-    - SUPPORT/AWARE → pas de boost
-  □ tsc --noEmit → zero erreurs FINAL
+error: Type checking failed.
 
-🧪 PROTOCOLE DE VALIDATION (5 TESTS)
-  1. tsc --noEmit → zero erreurs
-  2. COUVERTURE : grep "buildQuantumDirective" dans les 4 builders → 4 résultats
-  3. DIFFÉRENCIATION : log d'une photo avec sharpness faible → 4 philosophies DIFFÉRENTES mentionnant toutes "sharpness" mais avec vocabulaires distincts
-  4. BACKWARD : sans quantum_scores ni problème Gemini → philosophies identiques à V19
-  5. EXCELLENCE : tous scores > 8.5 → chaque technicien a sa directive EXCELLENCE
-
-IMPORTANT — CHAQUE VARIANTE ADRESSE TOUTES LES FAIBLESSES
-La différence n'est pas "V1 = netteté, V2 = couleur". C'est :
-  V1 = TOUTES les faiblesses, mais en PRIORISANT la lumière (sa force)
-  V2 = TOUTES les faiblesses, mais en PRIORISANT la couleur (sa force)
-  V3 = TOUTES les faiblesses, mais en PRIORISANT la clarté optique (sa force)
-  V4 = TOUTES les faiblesses, mais en PRIORISANT la texture (sa force)
-Résultat : 4 images TOUTES améliorées, mais avec 4 "looks" pro distincts.
+  info: The program failed type-checking, but it still might work correctly.
+  hint: Re-run with --no-check to skip type-checking.
+Error: Process completed with exit code 1.

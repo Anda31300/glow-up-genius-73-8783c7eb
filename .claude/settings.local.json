@@ -129,7 +129,11 @@
       "WebFetch(domain:mintlify.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:cloud.higgsfield.ai)",
-      "WebFetch(domain:apidog.com)"
+      "WebFetch(domain:apidog.com)",
+      "Bash(rtk wc:*)",
+      "Bash(rtk ls:*)",
+      "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && rtk npm install react-ga4 react-helmet-async 2>&1)",
+      "Bash(mv:*)"
     ],
     "deny": [],
     "ask": []

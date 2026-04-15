@@ -1,0 +1,55 @@
+wing: glow_up_genius_73_8783c7eb
+rooms:
+- name: awesome_claude_skills
+  description: Files from awesome-claude-skills/
+  keywords:
+  - awesome_claude_skills
+  - awesome-claude-skills
+- name: documentation
+  description: Files from docs/
+  keywords:
+  - documentation
+  - docs
+- name: gets
+  description: Files from GETs/
+  keywords:
+  - gets
+  - gets
+- name: public
+  description: Files from public/
+  keywords:
+  - public
+  - public
+- name: scripts
+  description: Files from scripts/
+  keywords:
+  - scripts
+  - scripts
+- name: src
+  description: Files from src/
+  keywords:
+  - src
+  - src
+- name: supabase
+  description: Files from supabase/
+  keywords:
+  - supabase
+  - supabase
+- name: design
+  description: Files from assets/
+  keywords:
+  - design
+  - assets
+- name: frontend
+  description: Files from components/
+  keywords:
+  - frontend
+  - components
+- name: testing
+  description: Files from test/
+  keywords:
+  - testing
+  - test
+- name: general
+  description: Files that don't fit other rooms
+  keywords: []
