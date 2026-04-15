@@ -192,9 +192,19 @@ Anti-patterns to avoid:
 
 **If modifying `contextualDerivatives.ts` derivatives:**
 - `getBackgroundInstruction()` — derivative-specific location pools (8 categories). Adding a new derivative → add a new `if` branch with 5-10 specific locations.
-- `generateFaithfulModePrompt()` — per-derivative atmosphere signature. New derivative → add atmosphere guide string (1 sentence describing the lighting/color mood).
-- `buildContextPreamble()` — exported function called from enhance-image. Reads weather/time_of_day/scene_type from ImageContext. Beach attire hint only for vacation+outdoor at intense/balanced.
+- `generateFaithfulModePrompt()` — per-derivative atmosphere signature (DA Mood Targets — Creative only, quarantined from faithful).
+- `buildFaithfulDerivativeContext()` — v18.1 étage 2.5: physics-based CCT + contrast + skin specs. New derivative → add entry to `physicsMap` Record. Uses TECHNICAL vocabulary only (Kelvin, %, optical terms).
+- `buildContextPreamble()` — exported function called from enhance-image. Returns '' for faithful (v18.11 QUARANTINE — SACRED). Creative-only: weather/time_of_day/scene_type.
 - `generateFaithfulBackgroundFocusPrompt()` — special case: Faithful + "Arrière-plan" focus. New derivative → add `backgroundSuggestion` branch.
+
+**If modifying `faithfulEngine.ts`:**
+- `FaithfulEngineParams` interface — includes `derivative` + `derivativeWeights` (v18.1)
+- `buildFaithfulPrompt()` — 7+ étages prompt assembly. Étage 2.5 (DERIVATIVE_CONTEXT) between SMART_RESTORATION_LOCK and ZONE_SYSTEM.
+- **NEVER append mood vocabulary after ZONE_SYSTEM** — only Fusion Bridge is safe to append
+
+**If modifying `signatureBlend.ts` derivatives:**
+- `getDerivativeZonePriority()` — 12 derivative entries with numerical params + `faithfulGoal`. New derivative → add full entry including faithfulGoal.
+- `faithfulGoal` is injected in technicalDirectives (4 locations) via `dzp.faithfulGoal` — update ALL 4 if pattern changes.
 
 ---
 

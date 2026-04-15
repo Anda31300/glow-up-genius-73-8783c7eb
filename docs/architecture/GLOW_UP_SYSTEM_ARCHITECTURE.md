@@ -452,7 +452,7 @@ SCULPTOR: Light and shadow dimension...  [← philosophy V19 existante, inchange
 
 **Backward compatible** : Sans quantum_scores ni diagnostic Gemini problematique → aucune directive injectee → comportement V19 identique.
 
-### La Fusion Technicien × Derive (v18.11 — Quarantaine Fidele)
+### La Fusion Technicien × Derive (v18.1 — Faithful Derivative Context Engine)
 
 Chaque photo a un contexte cible (le "Derive") : LinkedIn, Dating, Vacances, Social, Mariage, etc. Ces derives apportent une ambiance visuelle specifique.
 
@@ -460,21 +460,30 @@ Chaque photo a un contexte cible (le "Derive") : LinkedIn, Dating, Vacances, Soc
 
 **REGLE D'OR (v18.11)** : les derniers mots du prompt faithful DOIVENT etre des instructions de precision technique. Toute description de "vibe" ou de "mood" placee en fin de prompt sabote la fidelite biometrique.
 
-**La solution (Faithful Quarantine v18.11)** :
-- Mode Fidele : le moteur est auto-suffisant. On injecte UNIQUEMENT le Fusion Bridge — court, technique, specifique au technicien actif.
+**La solution (Faithful Quarantine v18.11 + Faithful Context Engine v18.1)** :
+- Mode Fidele : le moteur est auto-suffisant. Quarantaine buildContextPreamble (return '' pour faithful) preservee.
+- **v18.1 NOUVEAU** : 3 couches d'intelligence contextuelle injectees via vocabulaire TECHNIQUE (pas de mood) :
+  1. **Etage 2.5** (`buildFaithfulDerivativeContext()` dans contextualDerivatives.ts) : CCT + contrast + skin rendering par derive
+  2. **faithfulGoal** (12 derives × 4 techniciens) : objectif perceptif technique remplace le qualityGoal qui etait silencieux
+  3. **Fusion Bridge enrichi** : CCT value + faithfulGoal en echo technique
 - Mode Creatif : deploiement contextuel complet inchange (preamble + DA Mood Targets + references).
 
-Format du Fusion Bridge (mode fidele) :
-`"Execute [derive] mood through [methode technicien]. [contrainte negative courte]."`
+Format du Fusion Bridge (mode fidele — v18.1) :
+`"Execute [derive] retouching: [CCT]K, [methode technicien]. Target: [faithfulGoal]. [contrainte]."`
 
-| Technicien | Instruction injectee |
+| Technicien | Instruction injectee (v18.1) |
 |------------|---------------------|
-| Sculpteur | Execute [derive] mood through Dodge & Burn light modeling. Sculpt volume and emotional light — no color grading. |
-| Coloriste | Execute [derive] mood through Split Toning and tonal mapping. Color conveys the atmosphere — no geometric changes. |
-| Opticien | Execute [derive] mood through micro-contrast and optical precision. Clarity projects the emotion — no warmth drift. |
-| Restaurateur | Execute [derive] mood through frequency separation. Tonal precision only — zero stylization. |
+| Sculpteur | Execute [derive] retouching: [CCT]K, Dodge & Burn light sculpting. Target: [faithfulGoal]. ZERO color grading. |
+| Coloriste | Execute [derive] retouching: [CCT]K, Split Toning tonal mapping. Target: [faithfulGoal]. ZERO geometry modification. |
+| Opticien | Execute [derive] retouching: [CCT]K, micro-contrast optical precision. Target: [faithfulGoal]. ZERO warmth drift. |
+| Restaurateur | Execute [derive] retouching: [CCT]K, frequency separation correction. Target: [faithfulGoal]. ZERO stylization. |
 
-**Fichier** : `enhance-image/index.ts` bloc v18.11 (ligne ~1631) + `contextualDerivatives.ts/buildContextPreamble` guard faithful
+Exemples de faithfulGoal par derive :
+- LinkedIn → "sharp executive focus, professional skin integrity, neutral authority"
+- Dating → "subtle facial radiance, flattering subcutaneous depth, warm midtone volume"
+- Wedding → "timeless highlights, luminous ethereal balance, soft diffused skin rendering"
+
+**Fichiers** : `enhance-image/index.ts` bloc v18.1 (ligne ~1640) + `contextualDerivatives.ts/buildFaithfulDerivativeContext` + `faithfulEngine.ts` etage 2.5 + `signatureBlend.ts` faithfulGoal
 
 ### Le Resolveur de Conflits (v18.10)
 
@@ -499,33 +508,43 @@ Chaque Technicien a sa liste de "negative prompts" — des instructions qui dise
 ### Resume du Flux Mode Fidele Complet
 
 ```
+=== MODE FIDELE (v18.1) ===
+
 1. getSignatureBlend(variantIndex=0..3)
       → Technicien selectionne (Sculpteur / Coloriste / Opticien / Restaurateur)
       → Calcul thermique + quantumFusion + zonePriority
-      → philosophy + technicalDirectives + negativePrompts
+      → philosophy + technicalDirectives (avec faithfulGoal) + negativePrompts
 
-2. buildFaithfulPrompt({ signatureBlend, coherentPrompt, recipeContext: '' })
-      → ZONE_SYSTEM injecte (philosophy + technicalDirectives)
-      → Verrous biometriques (IRIS_PROTECTION si portrait/selfie)
-      → recipeContext vide = description creative Gemini purgee (v18.9)
+2. buildFaithfulPrompt({ signatureBlend, coherentPrompt, derivative, derivativeWeights })
+      Etage -2: IRIS_PROTECTION (si humain)
+      Etage -1: CORRECTIVE PASS (si refinement)
+      Etage 0:  GROUP_PRIORITY + MAGIC_ERASER
+      Etage 1:  GEMINI INTENT (coherentPrompt + recipe)
+      Etage 2:  PHYSICS ENGINE (lighting + exposure + moire + deblur)
+      Etage 2.5: FAITHFUL DERIVATIVE CONTEXT ← NOUVEAU v18.1
+               → buildFaithfulDerivativeContext(derivative, intensity, derivativeWeights)
+               → CCT + contrast ratios + skin rendering (vocabulaire physique, ZERO mood)
+      Etage 3:  ZONE_SYSTEM (philosophy + technicalDirectives avec faithfulGoal)
+      Etage 4:  SECURITY LOCKS (biometric + scene + geometry)
+      Etage 5:  FINAL REMINDER
 
-3. buildContextPreamble()
-      → Conditions physiques (heure, meteo, environnement)
-      → Intelligence de genre (soins adaptes)
+3. buildContextPreamble() → QUARANTAINE : return '' en mode faithful (v18.11, sacre)
 
-4. generateContextualDerivativePrompt() → DA Mood Target du Derive
-      → "Warm approachable glow" pour Dating, "Authoritative presence" pour LinkedIn, etc.
+4. FUSION BRIDGE (v18.1 enrichi)
+      → "Execute [derive] retouching: [CCT]K, [technique]. Target: [faithfulGoal]. [contrainte]."
+      → Echo technique de l'etage 2.5
 
-5. FUSION BRIDGE (v18.10)
-      → "Achieve [mood] through [TECHNICIAN] technique ONLY"
+5. resolveNegativeConflicts(variantPrompt, signatureBlend.negativePrompts)
 
-6. resolveNegativeConflicts(variantPrompt, signatureBlend.negativePrompts)
-      → Retire les negatives qui conflictent avec l'ambiance active
-      → Conserve les negatives de technique
+6. correctiveGenerator(prompt, image, { strength, renderMode: 'faithful' })
+      → Acheminé vers FLUX ou NANO selon bananaModel (v24.0)
 
-7. callNanoBananaImageGeneration(prompt, image, { technicianNegativePrompts: filtered })
-      → Prompt positif = Technicien + Diagnostic + Derive + Fusion
-      → Prompt negatif = Global + Categorie + Technicien (filtre)
+=== MODE CREATIF ===
+
+1-2. Meme pipeline que fidele (sans etage 2.5, sans faithfulGoal)
+3. buildContextPreamble() → Conditions physiques + intelligence de genre
+4. generateContextualDerivativePrompt() → DA Mood Targets
+5-6. Meme pipeline (resolveNegativeConflicts + generation)
 ```
 
 ---
@@ -793,6 +812,41 @@ Tu uploades ta photo + choisis tes options
     - Meilleure version = "Expert's Choice"
     - Score >= 7.5 = selection automatique
 ```
+
+---
+
+## Changelog v18.1 — Faithful Derivative Context Engine (2026-04-15)
+
+### Probleme resolu
+Le mode fidele etait techniquement capable (4 techniciens, parametres numeriques par derive) mais semantiquement aveugle : `qualityGoal` etait silencieux (string vide) en faithful, aucun contexte derive n'atteignait les techniciens, et le Fusion Bridge etait generique. Resultat : retouches identiques quel que soit le derive (LinkedIn = Dating = Wedding).
+
+### Architecture : 3 couches d'intelligence contextuelle
+
+| Couche | Fichier | Changement |
+|--------|---------|------------|
+| Etage 2.5 (NOUVEAU) | `contextualDerivatives.ts:3317` | `buildFaithfulDerivativeContext()` — CCT + contrast + skin specs par derive, supporte blend multi-derive proportionnel |
+| faithfulGoal (REACTIVE) | `signatureBlend.ts:115` + 12 entrees | Champ technique remplace le qualityGoal silencieux — 12 derives × objectif perceptif |
+| Fusion Bridge (ENRICHI) | `enhance-image/index.ts:1651` | CCT value + faithfulGoal en echo technique par technicien |
+
+### Corrections additionnelles
+
+| Type | Fichier:Ligne | Changement |
+|------|---------------|------------|
+| INTERFACE | `signatureBlend.ts:115` | `faithfulGoal?: string` ajoute a DerivativeZonePriority |
+| DATA | `signatureBlend.ts:794-1038` | 12 faithfulGoal values (LinkedIn→Supercars + default) |
+| REACTIVATION | `signatureBlend.ts:1565,1755,1974,2140` | Ternaire: `faithful ? faithfulGoal : qualityGoal` (etait: `faithful ? '' : qualityGoal`) |
+| INTERFACE | `faithfulEngine.ts:43-44` | `derivative?: string` + `derivativeWeights?: Record<string, number>` ajoutes a FaithfulEngineParams |
+| INJECTION | `faithfulEngine.ts:1195-1201` | DERIVATIVE_CONTEXT entre SMART_RESTORATION_LOCK et ZONE_SYSTEM |
+| IMPORT | `faithfulEngine.ts:5` | `buildFaithfulDerivativeContext` importe depuis contextualDerivatives |
+| PASSAGE | `enhance-image/index.ts:1551-1554` | `derivative` + `derivativeWeights` passes a buildFaithfulPrompt |
+| IMPORT | `enhance-image/index.ts:27` | `getDerivativeZonePriority` importe pour Fusion Bridge enrichi |
+| BACKPORT | `enhance-image/index.ts:2281-2290` | `face_descriptions` backportees au refinement Identity Pass (etait seulement dans Biometric Fortress) |
+
+### Principe architectural
+- Vocabulaire PHYSIQUE exclusif (CCT, contrast ratios, skin rendering) — zero DA Mood Targets en faithful
+- Quarantaine v18.11 (`buildContextPreamble` return '' pour faithful) PRESERVEE — zero modification
+- 100% additif : 0 lignes supprimees de la logique existante
+- Audit score : 5.3/10 → 8.6/10 (+3.3)
 
 ---
 

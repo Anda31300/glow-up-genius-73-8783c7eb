@@ -18,7 +18,7 @@ PIPELINE DE GÉNÉRATION (10 étapes séquentielles):
 6. Gemini analysis → callGeminiVisionForAnalysis() → 4 recipes (coherentPrompt per variant)
 7. Master Canvas (if aspectRatio change) → outpainting with zone masking
 8. For each variant i=0..3 (parallel):
-   a. buildFaithfulPrompt() OR buildCreativeEngine() → raw prompt
+   a. buildFaithfulPrompt({ derivative, derivativeWeights }) OR buildCreativeEngine() → raw prompt (faithful: étage 2.5 injects CCT+faithfulGoal per derivative)
    b. sanitizePromptForGeneration() → clean prompt (no emojis, no cartoon terms, mode-appropriate)
    c. callNanoBananaImageGeneration(seed) OR callFlux2MaxGeneration(seed) → Replicate API
    d. callRealEsrganUpscale() if detailLevel=high(2x)|ultra(4x)
@@ -34,7 +34,8 @@ FICHIERS CLÉS ET LEURS RESPONSABILITÉS:
 - enhance-image/index.ts (~2100L) — Main pipeline orchestrator
 - _shared/aiClient.ts (~3800L) — Replicate (Nano/FLUX/ESRGAN) + Gemini API calls
 - _shared/universalMatrix.ts — SSOT for strength values + mode configs
-- _shared/faithfulEngine.ts — Faithful mode prompt builder (4 styles: Sculptor/Colorist/Optician/Restorer)
+- _shared/faithfulEngine.ts — Faithful mode prompt builder (4 styles: Sculptor/Colorist/Optician/Restorer) + étage 2.5 (v18.1: derivative context injection)
+- _shared/contextualDerivatives.ts — Derivative context (buildFaithfulDerivativeContext v18.1 + buildContextPreamble + DA Mood Targets)
 - _shared/creativeEngine.ts — Creative mode prompt builder (3 motors: subtle/balanced/intense)
 - _shared/goldenMasterPrompt.ts — Gemini analysis prompt + recipe generation + 5 Universal Laws
 - _shared/sanitizer.ts — Prompt sanitization (cartoon filter, mode contradictions, fear terms)
