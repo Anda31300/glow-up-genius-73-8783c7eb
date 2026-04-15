@@ -1,31 +1,28 @@
-🚀 MISSION : V23.0 — THE PROPORTIONAL SYNERGY ENGINE (100/100)
-Claude, ton audit forensique et tes 7 ajustements architecturaux sont validés. Ta mission est de déployer le nouveau moteur de mixage proportionnel pour le mode Créatif, tout en nettoyant définitivement la dette technique TypeScript.
-🛑 RÈGLES DE MÉTHODOLOGIE & SÉCURITÉ
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict.
-ÉTANCHÉITÉ FAITHFUL (Ajustement 3) : Le blending proportionnel est EXCLUSIF au mode Créatif. Le mode Fidèle doit rester sur le Fusion Bridge mono-dérivé (Loi de quarantaine v18.11).
-SSOT (Ajustement 2) : Garde assignDimensions() pour les métadonnées (dots UI/logs), mais utilise generateProportionalPrompt() pour l'IA.
-📋 AXES D'EXÉCUTION (LE PLAN CONSOLIDÉ)
-1. [LOGIC] LE MIXEUR PROPORTIONNEL (Axe 1 + Adj 2, 6, 7)
-Action : Crée generateProportionalPrompt() dans derivativeBlender.ts.
-Mécanisme : Pour chaque dimension (Atmosphere, Outfit, Lighting, Framing), génère une phrase de mixage explicite.
-Exemple : "BLEND: 70% [Dating] romantic glow with 30% [Vacation] natural sunlight."
-Contrainte (Adj 7) : Limite à 2 lignes maximum par dimension pour préserver le budget de tokens.
-Couleurs (Adj 6) : Maintiens l'interpolation HSL mais remplace les codes Hex par des descriptions textuelles de couleurs (ex: "Mix of deep navy and sunset orange").
-2. [PROMPT] HIÉRARCHIE D'ATTENTION (Axe 2 + Adj 3)
-Injection : Dans enhance-image/index.ts, place le bloc 🧠 BLENDED ADAPTATION AVANT le creativeEngine.
-Garde-fou : N'injecte ce bloc QUE si renderMode === 'creative'.
-Zéro Déconstruction : Le mode Fidèle reste inchangé pour protéger l'ADN biométrique.
-3. [INFRA] PURGE DE LA DETTE TECHNIQUE (Axe 3 + Adj 4)
-Fix MIN_WEIGHT : Corrige le scoping à la ligne 709 de derivativeBlender.ts.
-Fix blendedZones (Adj 4) : Supprime les zones RGB hardcodées (lignes 543-554) qui sont du code mort.
-Purge extractImageContext : Supprime l'intégralité de la fonction (lignes 2760-2853 de contextualDerivatives.ts) pour assainir le build.
-4. [TEST] CERTIFICATION DENO (Adj 5)
-Action : Crée un fichier derivativeBlender.test.ts.
-Scénarios obligatoires :
-Mix 60/40 : Vérifie la présence des deux dérivés et des pourcentages dans le texte.
-Single Derivative : Vérifie qu'aucun blending n'est appliqué (pas de "100%").
-Mix Triple : Vérifie la répartition proportionnelle.
-🧪 PROTOCOLE DE VALIDATION FINAL
-Build : npx tsc --noEmit doit renvoyer ZÉRO erreur.
-Logs : Déploie et vérifie via npx supabase functions logs qu'une génération hybride contient bien le nouveau prompt proportionnel compact.
-"Claude, la précision est le sceau de l'excellence. Installe le vrai moteur de synergie. Ne laisse aucun any, aucune erreur TS, aucune incohérence. Exécute la V23.0
+Claude, ton audit est validé à 100%. Ton analyse du "Silence de Référence" du frontend et de la limite d'image unique du modèle est magistrale. Ta mission est d'implémenter l'Identity Pass automatique pour la génération initiale, agissant comme un correcteur de trajectoire invisible.
+🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
+ZÉRO DÉCONSTRUCTION : Applique les correctifs de logique hasOriginalReference sans modifier le pipeline SSE.
+FIDÉLITÉ CHIRURGICALE : Le correctif (Identity Pass) s'exécute à une strength de 0.22 pour garantir que seule la texture et les traits faciaux soient corrigés.
+📋 AXES D'EXÉCUTION (LA SÉQUENCE DE RÉSURRECTION)
+1. [BACKEND] LE "REFERENCE FALLBACK" (FIX AXE 1 & 4)
+Le Fix : Dans enhance-image/index.ts, modifie les gates d'entrée.
+Action : Si originalImageBase64 est absent (cas de la gen initiale), utilise body.imageBase64 comme source de vérité identitaire.
+Points d'injection : Ligne 2289 (hasOriginalReference) et Lignes 2495-2497 (referenceImage interne).
+2. [STRENGTH] RESTAURATION DU "GLOW UP" (FIX AXE 2)
+Calibrage universalMatrix.ts : On redonne de la puissance au mode Créatif car le filet de sécurité est là :
+balanced creative : 0.55 → 0.58
+intense creative : 0.62 → 0.63 (Protection contre le morphing os).
+3. [LOGIC] L'INTERRUPTEUR QUANTUM (FIX AXE 3)
+Condition d'activation : Dans enhance-image, après le 1er scoring :
+if (!isRefinement && scores.identity_preservation < 7.2)
+Suppression du Verrou : Retire !scores.isEstimated. Si le score est réel et mauvais, on répare.
+4. [PROMPT] RÉINJECTION DES LANDMARKS FACIAUX
+Lors du second passage (Identity Pass), injecte dans le prompt :
+La philosophie du technicien (V1-V4).
+La section CEPHALOMETRIC ANCHORS (structure osseuse immuable).
+Le mandat de réparation : "CORRECTIVE PASS: Synchronize facial features with high-fidelity biometric data. Use 0.22 energy to restore original features only."
+🧪 PROTOCOLE DE VALIDATION (BASH)
+Test "Invisible Guard" : Simule une génération où l'identité tombe à 6.9. Vérifie dans les logs que :
+Le système détecte la faiblesse.
+Il lance callNanoBananaImageGeneration une 2ème fois avec strength: 0.22.
+Il ne consomme pas de crédits supplémentaires.
+"Claude, la porte de l'identité est réparée. Sois le chirurgien invisible du système. Exécute la V23.1

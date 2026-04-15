@@ -655,12 +655,12 @@ const NANO_MATRIX = {
  * FLUX exaggerates micro-contrast → causes "cabossé" effect on skin.
  *
  * Faithful: 0.30-0.50 (safe zone, no morphing)
- * Creative Intense: 0.62 is the GLASS CEILING (v22.0: lowered from 0.68 for biometric sovereignty).
- * Above 0.65, Flux deforms faces beyond recovery.
+ * Creative Intense: 0.63 is the GLASS CEILING (v23.1: raised from 0.62 — Identity Pass corrective is the safety net).
+ * Above 0.65, Flux deforms faces beyond recovery — but v23.1 auto-corrects via Biometric Fortress.
  */
 const FLUX_MATRIX = {
   faithful: { subtle: 0.30, balanced: 0.40, intense: 0.50 },
-  creative: { subtle: 0.48, balanced: 0.55, intense: 0.62 }  // v22.0: balanced 0.63→0.55, intense 0.68→0.62 (biometric sovereignty — DNA > STYLE)
+  creative: { subtle: 0.48, balanced: 0.58, intense: 0.63 }  // v23.1: balanced 0.55→0.58, intense 0.62→0.63 (Identity Pass is the safety net now)
 } as const;
 
 /**

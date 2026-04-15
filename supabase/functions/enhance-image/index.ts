@@ -2286,7 +2286,8 @@ serve(async (req) => {
             // 2. NEW: Refinement mode with base64 reference for identity restoration
             // 3. v16.5: IDENTITY DRIFT GUARD — force Identity Pass if identity < 7.0 during ANY refinement
             const WARNING_IDENTITY = 7.0;
-            const hasOriginalReference = originalImageUrl || originalImageBase64;
+            // v23.1: Fallback — during initial gen, `image` (body.imageBase64) IS the original photo
+            const hasOriginalReference = originalImageUrl || originalImageBase64 || (!isRefinement && !singleShotMode && image);
             const identityDriftDetected = isRefinement && hasOriginalReference &&
               scores.identity_preservation !== undefined && scores.identity_preservation < WARNING_IDENTITY;
             if (identityDriftDetected) {
@@ -2475,33 +2476,50 @@ serve(async (req) => {
             // this block triggers on INITIAL 4-variant generation when identity
             // preservation scores below threshold. Uses the same corrective
             // double-pass mechanism but with a generic restoration prompt.
-            const INITIAL_IDENTITY_THRESHOLD = 7.5;
+            // v23.1: Threshold lowered to 7.2 (expert tolerance) + isEstimated guard removed
+            const INITIAL_IDENTITY_THRESHOLD = 7.2;
             if (!isRefinement && !singleShotMode && !identityPassApplied && hasOriginalReference &&
-                scores.identity_preservation !== undefined && scores.identity_preservation < INITIAL_IDENTITY_THRESHOLD &&
-                !scores.isEstimated) {
-              console.log(`[Variant ${i}] 🔒 v22.0 BIOMETRIC SOVEREIGNTY: identity=${(scores.identity_preservation ?? 0).toFixed(1)} < ${INITIAL_IDENTITY_THRESHOLD} → auto Identity Pass`);
+                scores.identity_preservation !== undefined && scores.identity_preservation < INITIAL_IDENTITY_THRESHOLD) {
+              console.log(`[Variant ${i}] 🔒 v23.1 BIOMETRIC FORTRESS: identity=${(scores.identity_preservation ?? 0).toFixed(1)} < ${INITIAL_IDENTITY_THRESHOLD} → corrective pass`);
               await sendEvent({ type: 'status', message: `🛡️ Stabilisation identité variante ${i + 1}...` });
 
               try {
-                const bioPrompt = `BIOMETRIC RESTORATION from reference image.
-                  CRITICAL PRIORITY: Restore EXACT match of bone structure - zygomatic arch, mandible angle, frontal bone.
-                  Restore EXACT match of feature proportions - interpupillary distance, nose bridge width, lip shape.
-                  Restore EXACT match of skin characteristics - texture, tone, melanin.
-                  STRICT IRIS PROTECTION: Use original pixel colors for the eyes. Any color shift is a failure.
-                  Keep ALL technical improvements (lighting, color, sharpness, background, outfit) from enhanced image.
-                  LOCK: Eye color, skin tone, facial bone structure, hair color, ear shape.
-                  This is SURGICAL RESTORATION - recover the true identity while preserving the creative transformation.`;
+                // v23.1: Enrich corrective prompt with Gemini face_descriptions if available
+                const faceAnchors = geminiAnalysisData?.face_descriptions?.length
+                  ? geminiAnalysisData.face_descriptions
+                      .map((fd: { position?: string; bone_structure?: string; skin_tone?: string; distinguishing_features?: string; hair_description?: string; approximate_age?: string }, idx: number) =>
+                        `SUBJECT ${idx + 1}: ${fd.bone_structure || 'standard'} structure, ${fd.skin_tone || ''} skin, ${fd.distinguishing_features || ''}. Hair: ${fd.hair_description || 'N/A'}.`
+                      )
+                      .join('\n')
+                  : '';
 
+                const bioPrompt = `CORRECTIVE PASS: Synchronize facial features with high-fidelity biometric data.
+                  CEPHALOMETRIC ANCHORS (IMMUTABLE):
+                  - Zygomatic arch width and prominence
+                  - Mandible angle and gonial definition
+                  - Frontal bone contour and brow ridge
+                  - Interpupillary distance (IPD) — EXACT pixel match
+                  - Nasal bridge width and dorsum profile
+                  - Philtrum length and lip vermilion shape
+                  ${faceAnchors ? `\n[GEMINI FACE DATA]\n${faceAnchors}\n[END FACE DATA]` : ''}
+                  STRICT IRIS PROTECTION: Restore original pixel colors for the eyes. Any color shift is a failure.
+                  SKIN FIDELITY: Match original melanin density, texture microstructure, subsurface scattering profile.
+                  Keep ALL technical improvements (lighting, color grading, sharpness, background, outfit) from enhanced image.
+                  LOCK: Eye color, skin tone, facial bone structure, hair color, ear shape.
+                  Use 0.22 energy to restore original features ONLY — zero creative deviation.`;
+
+                // v23.1: Fallback reference gate — use imageBase64 for initial gen
                 const referenceImage = originalImageUrl
                   ? originalImageUrl
-                  : (originalImageBase64 ? `data:image/jpeg;base64,${originalImageBase64}` : null);
+                  : (originalImageBase64 ? `data:image/jpeg;base64,${originalImageBase64}`
+                    : (image ? `data:image/jpeg;base64,${image}` : null));
 
                 if (referenceImage) {
                   const bioResult = await callNanoBananaImageGeneration(
                     bioPrompt,
-                    generatedImageUrl, // Enhanced variant as input
+                    generatedImageUrl, // Enhanced variant as input — corrective pass refines this
                     {
-                      strength: 0.25, // Low strength — surgical face correction only
+                      strength: 0.22, // v23.1: Surgical precision — face correction only
                       aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
                       renderMode: 'faithful' // Always faithful for identity correction
                     }
