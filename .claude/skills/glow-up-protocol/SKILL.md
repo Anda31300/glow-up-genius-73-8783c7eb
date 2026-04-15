@@ -261,6 +261,7 @@ Apply automatically on every task, without user request:
 7. CLARIFY BEFORE ACTING — propose plans before coding
 8. 30 TO 3 — apply systematically for all significant decisions
 9. CONTEXT ECONOMY — (1) grep before read on files >300 lines, (2) range reading with start/end line, (3) rtk always, (4) 5-line research summaries, (5) map access before blind exploration
+10. CASING MATCH — When reading object properties, ALWAYS verify the exact casing in the TypeScript interface (`types/gemini.ts` for scores). `sub_scores` ≠ `subScores` — this caused V20.0 quantum synergy to be 100% blind for weeks (v25.0 lesson)
 
 ---
 
