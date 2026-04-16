@@ -1704,34 +1704,84 @@ serve(async (req) => {
                     console.log(`[Variant ${i}] 🔗 v18.1 Faithful Fusion Bridge — ${techId} × ${der} @ ${cctValue}K`);
                   }
 
-                  // v27.0b: Focus-aware ZERO constraints — user's focus choice overrides technician locks
+                  // v27.1: Focus-aware Fusion Bridge — per-technician × per-focus × per-intensity
+                  // When user chooses a specific focus (Makeup/Hair), EVERY technician must execute
+                  // that focus through their own school, at the chosen intensity level.
+                  // This is the LAST line of the prompt (max positional weight).
                   const fusionSubLower = (subCategory || '').toLowerCase();
                   const fusionIsMakeupFocus = fusionSubLower.includes('maquillage') || fusionSubLower.includes('makeup') || fusionSubLower.includes('make-up');
                   const fusionIsHairFocus = fusionSubLower.includes('coiff') || fusionSubLower.includes('hair') || fusionSubLower.includes('peinado') || fusionSubLower.includes('frisur');
 
-                  // Sculptor: "ZERO color grading" blocks makeup pigment — adapt when makeup/hair focus
-                  const sculptorConstraint = fusionIsMakeupFocus
-                    ? 'Apply Dodge & Burn to sculpt makeup contour and bone structure simultaneously.'
-                    : fusionIsHairFocus
-                    ? 'Apply Dodge & Burn to sculpt hair volume and strand dimension.'
-                    : 'ZERO color grading.';
-                  // Restorer: "ZERO stylization" blocks makeup texture — adapt when makeup/hair focus
-                  const restorerConstraint = fusionIsMakeupFocus
-                    ? 'Apply frequency separation to preserve makeup pigment layer integrity on skin texture.'
-                    : fusionIsHairFocus
-                    ? 'Apply frequency separation to preserve strand fiber texture and follicle definition.'
-                    : 'ZERO stylization.';
+                  // ── FOCUS MANDATE SYSTEM ──────────────────────────────────────────
+                  // Each technician interprets the user's focus through their specialty.
+                  // Intensity-aware: intense = dramatic visible change, balanced = visible natural, subtle = imperceptible
+                  let focusMandate = '';
+                  if (fusionIsMakeupFocus) {
+                    const makeupByIntensity: Record<string, Record<string, string>> = {
+                      intense: {
+                        SCULPTOR: 'MANDATORY MAKEUP: Sculpt dramatic makeup contour — cheekbone highlight ridge, nose bridge shadow, jawline concealer definition. Very visible, bold cosmetic bone architecture. Full coverage foundation with visible Dodge & Burn contouring.',
+                        COLORIST: 'MANDATORY MAKEUP: Apply full-spectrum visible makeup — rich saturated eyeshadow palette, bold lip pigment, warm blush gradient. Chromatic harmony across all cosmetic zones. Dramatic color impact.',
+                        OPTICIAN: 'MANDATORY MAKEUP: Sharpen all makeup edges — eyeliner laser precision, mascara individual fiber separation, brow hair strand acuity, sharp lip line. Zero soft-focus on cosmetic boundaries.',
+                        RESTORER: 'MANDATORY MAKEUP: Texture-perfect bold makeup — foundation-to-dermis seamless pigment suspension, visible powder micro-texture, eyeshadow particle definition. Real cosmetic matter on real skin, not digital paint.',
+                      },
+                      balanced: {
+                        SCULPTOR: 'MANDATORY MAKEUP: Moderate makeup contour — subtle cheekbone highlight, light nose shadow. Visible but natural bone-following cosmetic structure with Dodge & Burn.',
+                        COLORIST: 'MANDATORY MAKEUP: Visible natural makeup color — harmonious eyeshadow, natural lip pigment enhancement, soft blush warmth. Balanced chromatic presence.',
+                        OPTICIAN: 'MANDATORY MAKEUP: Clean makeup edges — defined eyeliner, groomed mascara, shaped brows. Natural precision without harshness.',
+                        RESTORER: 'MANDATORY MAKEUP: Natural makeup texture — seamless foundation blend, imperceptible powder layer. Makeup appears as genuine skin enhancement, not applied product.',
+                      },
+                      subtle: {
+                        SCULPTOR: 'MANDATORY MAKEUP: Minimal contour refinement — imperceptible highlight placement. Makeup architecture invisible to untrained eye.',
+                        COLORIST: 'MANDATORY MAKEUP: Subtle color refinement — slight lip enhancement, minimal blush warmth. No dramatic pigment shift.',
+                        OPTICIAN: 'MANDATORY MAKEUP: Minimal edge work — slight lash definition, micro brow grooming only.',
+                        RESTORER: 'MANDATORY MAKEUP: Preserve and refine existing makeup micro-texture at particle level only. Zero visible addition.',
+                      },
+                    };
+                    const intensityMap = makeupByIntensity[intensityMode] || makeupByIntensity.balanced;
+                    focusMandate = intensityMap[techId] || intensityMap.COLORIST;
+                  } else if (fusionIsHairFocus) {
+                    const hairByIntensity: Record<string, Record<string, string>> = {
+                      intense: {
+                        SCULPTOR: 'MANDATORY HAIRSTYLE: Sculpt dramatic hair volume — dimensional layering, volumetric light-shadow separation between strand groups. Very visible restyling with Dodge & Burn volume architecture.',
+                        COLORIST: 'MANDATORY HAIRSTYLE: Enhance hair vibrancy — shine spectrum, highlight-lowlight tonal depth. Preserve exact original color while maximizing chromatic richness.',
+                        OPTICIAN: 'MANDATORY HAIRSTYLE: Sharpen individual strand fiber acuity — follicle-level occlusion, sub-strand refraction density. Every fiber visible at 100% crop.',
+                        RESTORER: 'MANDATORY HAIRSTYLE: Restore and restyle hair texture — natural strand micro-texture with Kajiya-Kay rendering, flyaway taming, split-end repair. Very visible improvement.',
+                      },
+                      balanced: {
+                        SCULPTOR: 'MANDATORY HAIRSTYLE: Moderate hair volume sculpting — natural layering and light-shadow dimension. Visible styling improvement.',
+                        COLORIST: 'MANDATORY HAIRSTYLE: Balanced hair color enhancement — natural shine and tonal depth. Preserve original color.',
+                        OPTICIAN: 'MANDATORY HAIRSTYLE: Moderate strand sharpening — clean fiber definition, natural refraction. Visible but not artificial.',
+                        RESTORER: 'MANDATORY HAIRSTYLE: Natural hair texture restoration — strand smoothing, moderate flyaway taming. Visible improvement while preserving natural character.',
+                      },
+                      subtle: {
+                        SCULPTOR: 'MANDATORY HAIRSTYLE: Minimal volume adjustment — slight dimensional enhancement only.',
+                        COLORIST: 'MANDATORY HAIRSTYLE: Subtle shine enhancement only — no color shift.',
+                        OPTICIAN: 'MANDATORY HAIRSTYLE: Slight fiber tip sharpening — minimal flyaway definition.',
+                        RESTORER: 'MANDATORY HAIRSTYLE: Minor texture refinement at fiber-tip level only. Preserve natural strand character.',
+                      },
+                    };
+                    const intensityMap = hairByIntensity[intensityMode] || hairByIntensity.balanced;
+                    focusMandate = intensityMap[techId] || intensityMap.RESTORER;
+                  }
+
+                  // ── ZERO CONSTRAINTS ──────────────────────────────────────────────
+                  // When a focus mandate exists, replace conflicting ZERO constraints
+                  const sculptorZero = (fusionIsMakeupFocus || fusionIsHairFocus) ? '' : ' ZERO color grading.';
+                  const restorerZero = (fusionIsMakeupFocus || fusionIsHairFocus) ? '' : ' ZERO stylization.';
 
                   const fusionByTech: Record<string, string> = {
-                    SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag} ${sculptorConstraint}`,
+                    SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag}${sculptorZero}`,
                     COLORIST: `Execute ${derLabel} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
                     OPTICIAN: `Execute ${derLabel} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag} ZERO warmth drift.`,
-                    RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag} ${restorerConstraint}`,
+                    RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag}${restorerZero}`,
                   };
                   const fusionInstruction = fusionByTech[techId] ?? `Execute ${derLabel} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
+
+                  // Assemble: Fusion Bridge + Focus Mandate (if applicable)
                   variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
-                  if (fusionIsMakeupFocus || fusionIsHairFocus) {
-                    console.log(`[Variant ${i}] 🎯 v27.0b Fusion Bridge: ZERO constraints adapted for focus "${subCategory}"`);
+                  if (focusMandate) {
+                    variantPrompt = `${variantPrompt}\n\n⚡ FOCUS MANDATE [${techId}]: ${focusMandate}`;
+                    console.log(`[Variant ${i}] ⚡ v27.1 Focus Mandate: ${techId} × ${subCategory} × ${intensityMode}`);
                   }
                 } else {
                   // v18.11 CREATIVE: Full contextual deployment (preamble + DA mood targets)
