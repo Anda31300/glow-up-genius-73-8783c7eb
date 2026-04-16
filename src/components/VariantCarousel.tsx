@@ -468,11 +468,13 @@ export const VariantCarousel = memo(({
                                   <span className="text-[9px] text-muted-foreground">{origAvg.toFixed(1)} →</span>
                                 )}
                                 <span className={`text-[10px] font-bold ${catColor}`}>{avgScore.toFixed(1)}</span>
-                                {catDelta !== null && Math.abs(catDelta) > 0.05 && (
+                                {catDelta !== null && Math.abs(catDelta) > 0.05 ? (
                                   <span style={{ color: catDelta > 0 ? '#22c55e' : '#ef4444' }} className="text-[9px] font-bold">
                                     ({catDelta > 0 ? '+' : '−'}{Math.abs(catDelta).toFixed(1)})
                                   </span>
-                                )}
+                                ) : catDelta !== null ? (
+                                  <span className="text-[9px] font-bold text-muted-foreground">(=)</span>
+                                ) : null}
                               </div>
                             </div>
                             {/* Category-level bar */}
@@ -525,6 +527,10 @@ export const VariantCarousel = memo(({
                                     {delta !== null && Math.abs(delta) > 0.05 ? (
                                       <span className="text-[9px] font-bold w-12 shrink-0 text-right" style={{ color: delta > 0 ? '#60a5fa' : '#f87171' }}>
                                         {delta > 0 ? '+' : '−'}{Math.abs(delta).toFixed(1)} pts
+                                      </span>
+                                    ) : delta !== null ? (
+                                      <span className="text-[9px] font-bold w-12 shrink-0 text-right text-muted-foreground">
+                                        ±0 pts
                                       </span>
                                     ) : (
                                       <span className="w-12 shrink-0" />
