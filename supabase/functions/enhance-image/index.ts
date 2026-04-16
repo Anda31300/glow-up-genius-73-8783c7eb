@@ -2401,6 +2401,11 @@ serve(async (req) => {
                   console.log(`[Variant ${i}] 🔬 v18.1: face_descriptions backported to refinement Identity Pass`);
                 }
 
+                // v26.2: Backport somatotype/pilosité guards to refinement Identity Pass
+                // "Le chirurgien doit avoir le dossier complet lors de l'affinage"
+                identityPrompt += `\nBODY COHERENCE LOCK: If body visible — preserve somatotype (ecto/meso/endomorph deduced from neck/jaw), body hair density (interpolated from facial follicle concentration), muscle definition, and skin continuity. Zero body alteration during facial restoration.`;
+                console.log(`[Variant ${i}] 🧬 v26.2: somatotype/pilosité guard backported to refinement Identity Pass`);
+
                 // 🔐 v12.9.4: Determine reference image source
                 const referenceImageForIdentity = originalImageUrl
                   ? originalImageUrl
@@ -2516,6 +2521,7 @@ serve(async (req) => {
                   SKIN FIDELITY: Match original melanin density, texture microstructure, subsurface scattering profile.
                   Keep ALL technical improvements (lighting, color grading, sharpness, background, outfit) from enhanced image.
                   LOCK: Eye color, skin tone, facial bone structure, hair color, ear shape.
+                  BODY COHERENCE LOCK: If body visible — preserve somatotype (ecto/meso/endomorph deduced from neck/jaw), body hair density (interpolated from facial follicle concentration), muscle definition, and skin continuity. Zero body alteration during facial restoration.
                   Use 0.22 energy to restore original features ONLY — zero creative deviation.`;
 
                 // v23.1: Fallback reference gate — use imageBase64 for initial gen
