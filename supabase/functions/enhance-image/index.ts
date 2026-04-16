@@ -1704,14 +1704,35 @@ serve(async (req) => {
                     console.log(`[Variant ${i}] 🔗 v18.1 Faithful Fusion Bridge — ${techId} × ${der} @ ${cctValue}K`);
                   }
 
+                  // v27.0b: Focus-aware ZERO constraints — user's focus choice overrides technician locks
+                  const fusionSubLower = (subCategory || '').toLowerCase();
+                  const fusionIsMakeupFocus = fusionSubLower.includes('maquillage') || fusionSubLower.includes('makeup') || fusionSubLower.includes('make-up');
+                  const fusionIsHairFocus = fusionSubLower.includes('coiff') || fusionSubLower.includes('hair') || fusionSubLower.includes('peinado') || fusionSubLower.includes('frisur');
+
+                  // Sculptor: "ZERO color grading" blocks makeup pigment — adapt when makeup/hair focus
+                  const sculptorConstraint = fusionIsMakeupFocus
+                    ? 'Apply Dodge & Burn to sculpt makeup contour and bone structure simultaneously.'
+                    : fusionIsHairFocus
+                    ? 'Apply Dodge & Burn to sculpt hair volume and strand dimension.'
+                    : 'ZERO color grading.';
+                  // Restorer: "ZERO stylization" blocks makeup texture — adapt when makeup/hair focus
+                  const restorerConstraint = fusionIsMakeupFocus
+                    ? 'Apply frequency separation to preserve makeup pigment layer integrity on skin texture.'
+                    : fusionIsHairFocus
+                    ? 'Apply frequency separation to preserve strand fiber texture and follicle definition.'
+                    : 'ZERO stylization.';
+
                   const fusionByTech: Record<string, string> = {
-                    SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag} ZERO color grading.`,
+                    SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag} ${sculptorConstraint}`,
                     COLORIST: `Execute ${derLabel} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
                     OPTICIAN: `Execute ${derLabel} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag} ZERO warmth drift.`,
-                    RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag} ZERO stylization.`,
+                    RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag} ${restorerConstraint}`,
                   };
                   const fusionInstruction = fusionByTech[techId] ?? `Execute ${derLabel} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
                   variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
+                  if (fusionIsMakeupFocus || fusionIsHairFocus) {
+                    console.log(`[Variant ${i}] 🎯 v27.0b Fusion Bridge: ZERO constraints adapted for focus "${subCategory}"`);
+                  }
                 } else {
                   // v18.11 CREATIVE: Full contextual deployment (preamble + DA mood targets)
                   const detectedGender = String(geminiAnalysisData.detected_gender || 'unknown');
