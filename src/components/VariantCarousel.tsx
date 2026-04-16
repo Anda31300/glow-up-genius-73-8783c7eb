@@ -319,7 +319,7 @@ export const VariantCarousel = memo(({
                     className="absolute bottom-2 left-2 flex items-center gap-1.5 z-10"
                   >
                     <div
-                      className="bg-primary/90 glass-effect px-3 py-1.5 border border-primary-foreground/20"
+                      className="relative bg-primary/90 glass-effect px-3 py-1.5 border border-primary-foreground/20"
                       style={{
                         borderRadius: 'var(--struct-radius, 10px)',
                         letterSpacing: 'var(--layout-label-tracking, 0)',
@@ -329,6 +329,17 @@ export const VariantCarousel = memo(({
                       <span className="text-white text-sm">
                         {scoreDisplay.toFixed(1)}/10
                       </span>
+                      {/* v25.1: Refinement delta — small blue circle top-right of score */}
+                      {variant.isRefinement && variant.scores?.improvement_delta !== undefined && variant.scores.improvement_delta !== 0 && (
+                        <div
+                          className="absolute flex items-center justify-center bg-blue-500 border border-blue-300/50 rounded-full"
+                          style={{ top: -8, right: -10, minWidth: 22, height: 18, padding: '0 4px' }}
+                        >
+                          <span className="text-white text-[9px] font-bold leading-none">
+                            {variant.scores.improvement_delta > 0 ? '+' : '−'}{Math.abs(variant.scores.improvement_delta).toFixed(1)}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     {/* v25.1: Mini-delta restored — visible improvement at a glance */}
                     {improvement > 0 && (
@@ -359,20 +370,7 @@ export const VariantCarousel = memo(({
 
                   {/* v16.5: Blurry source badge removed from variant cards — unreliable detection + wrong placement */}
 
-                  {/* v25.1: Refinement delta badge — always show when refinement + delta exists */}
-                  {variant.isRefinement && variant.scores?.improvement_delta !== undefined && (
-                    <div className={`absolute top-12 left-2 backdrop-blur-sm px-2 py-1 rounded-full z-10 border ${
-                      variant.scores.improvement_delta > 0
-                        ? 'bg-emerald-500/90 border-emerald-400/50'
-                        : variant.scores.improvement_delta < -0.3
-                          ? 'bg-red-500/90 border-red-400/50'
-                          : 'bg-muted/70 border-muted-foreground/30'
-                    }`}>
-                      <span className="text-white text-xs font-bold">
-                        {variant.scores.improvement_delta > 0 ? '+' : ''}{variant.scores.improvement_delta.toFixed(1)} vs parent
-                      </span>
-                    </div>
-                  )}
+                  {/* v25.1: Refinement delta moved to blue circle on score badge */}
 
                   {/* 🔬 A1: HD badge when ESRGAN upscaled */}
                   {variant.upscaled && (
@@ -470,9 +468,9 @@ export const VariantCarousel = memo(({
                                   <span className="text-[9px] text-muted-foreground">{origAvg.toFixed(1)} →</span>
                                 )}
                                 <span className={`text-[10px] font-bold ${catColor}`}>{avgScore.toFixed(1)}</span>
-                                {catDelta !== null && catDelta !== 0 && (
+                                {catDelta !== null && Math.abs(catDelta) > 0.05 && (
                                   <span style={{ color: catDelta > 0 ? '#22c55e' : '#ef4444' }} className="text-[9px] font-bold">
-                                    ({catDelta > 0 ? '+' : ''}{catDelta.toFixed(1)})
+                                    ({catDelta > 0 ? '+' : '−'}{Math.abs(catDelta).toFixed(1)})
                                   </span>
                                 )}
                               </div>
@@ -526,7 +524,7 @@ export const VariantCarousel = memo(({
                                     <span className="text-[9px] font-bold w-6 shrink-0 text-right" style={{ color: scoreTextColor }}>{v.toFixed(1)}</span>
                                     {delta !== null && Math.abs(delta) > 0.05 ? (
                                       <span className="text-[9px] font-bold w-12 shrink-0 text-right" style={{ color: delta > 0 ? '#60a5fa' : '#f87171' }}>
-                                        {delta > 0 ? '+' : ''}{delta.toFixed(1)} pts
+                                        {delta > 0 ? '+' : '−'}{Math.abs(delta).toFixed(1)} pts
                                       </span>
                                     ) : (
                                       <span className="w-12 shrink-0" />
