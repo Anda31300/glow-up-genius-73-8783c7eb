@@ -3333,8 +3333,8 @@ async function callFluxFillDevOutpainting(
 
 export async function prepareMasterCanvas(
   originalImageBase64: string,
-  targetWidth: number,
-  targetHeight: number,
+  targetWidth_input: number,
+  targetHeight_input: number,
   removalPoints: Array<{ x: number; y: number; radius?: number }> = [],
   renderMode: 'faithful' | 'creative' = 'faithful',
   detectedFraming: string = 'MEDIUM_SHOT',
@@ -3342,18 +3342,11 @@ export async function prepareMasterCanvas(
   technicalDiagnosis?: { sharpness?: string },  // v13.0: For SMART_RESTORATION_LOCK activation
   environmentType?: 'indoor' | 'outdoor' | 'studio'  // v13.1: For SCENE CONTINUITY LAW
 ): Promise<MasterCanvasResult | null> {
-  // v14.5 MC1: Cap canvas dimensions to 4096px to prevent memory overflow
-  const MAX_CANVAS_DIM = 4096;
-  if (targetWidth > MAX_CANVAS_DIM || targetHeight > MAX_CANVAS_DIM) {
-    const capScale = MAX_CANVAS_DIM / Math.max(targetWidth, targetHeight);
-    targetWidth = Math.round(targetWidth * capScale);
-    targetHeight = Math.round(targetHeight * capScale);
-    console.warn(`[MasterCanvas] ⚠️ MC1: Dimensions capped to ${targetWidth}x${targetHeight} (max ${MAX_CANVAS_DIM}px)`);
-  }
+  // v26.0: Old MC1 cap removed — superseded by DIMENSION GUARD at line ~3382
 
   console.log(`[MasterCanvas] 🎨 v13.1 MASTER CANVAS HUB - 3 IRON LAWS + SACRED ANCHORS`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
-  console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
+  console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth_input}x${targetHeight_input}`);
   console.log(`[MasterCanvas] 🔍 Detected framing: ${detectedFraming}`);
   console.log(`[MasterCanvas] 📦 Category: ${category}`);
   console.log(`[MasterCanvas] 🏠 Environment type: ${environmentType || 'unknown'}`);
@@ -3371,6 +3364,21 @@ export async function prepareMasterCanvas(
   const sourceWidth = sourceDimensions.width;
   const sourceHeight = sourceDimensions.height;
   console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
+
+  // v26.0: Allow dimension mutation for OOM guard
+  let targetWidth = targetWidth_input;
+  let targetHeight = targetHeight_input;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 1b: CANVAS DIMENSION GUARD v26.0 (OOM PREVENTION)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const MAX_CANVAS_DIMENSION = 4096;
+  if (targetWidth > MAX_CANVAS_DIMENSION || targetHeight > MAX_CANVAS_DIMENSION) {
+    const downscale = MAX_CANVAS_DIMENSION / Math.max(targetWidth, targetHeight);
+    targetWidth = Math.round(targetWidth * downscale);
+    targetHeight = Math.round(targetHeight * downscale);
+    console.log(`[MasterCanvas] ⚠️ v26.0 DIMENSION GUARD: Capped to ${targetWidth}x${targetHeight} (max ${MAX_CANVAS_DIMENSION}px per side)`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 2: SMART CONTAIN GEOMETRY v13.4 (BREATHING ROOM)
@@ -3436,9 +3444,9 @@ export async function prepareMasterCanvas(
   // ═══════════════════════════════════════════════════════════════════════════
   // ALGORITHME: Pour chaque gap, prendre la COLONNE/LIGNE de pixels du bord,
   // et l'ÉTIRER pour remplir le vide. Pas de miroir = pas de ghost effect.
-  // RÉSULTAT: Des lignes de couleurs étirées (abstrait), colorimétrie préservée,
-  // AUCUNE forme reconnaissable (pas de nez, pas d'yeux dupliqués).
-  // L'IA reconstruira un fond réaliste à partir de ces indices de couleur.
+  // RÉSULTAT: v26.0 Chromatic Liquefaction — stretched edges are blurred via
+  // downscale-upscale trick to destroy semantic structures. Only color temperature
+  // and luminance gradients remain. AI sees pure chromatic fog, not duplicable features.
   // ═══════════════════════════════════════════════════════════════════════════
   console.log(`[MasterCanvas] 📏 EDGE STRETCH v12.8: Filling gaps with stretched edge pixels`);
 
@@ -3454,36 +3462,52 @@ export async function prepareMasterCanvas(
   // v16.1 MULTI-PIXEL EDGE SAMPLING: Take 3px strip instead of 1px for richer color context
   const EDGE_SAMPLE_WIDTH = Math.min(3, Math.floor(scaledWidth / 4), Math.floor(scaledHeight / 4)) || 1;
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v26.0 CHROMATIC LIQUEFACTION: Downscale-upscale blur on stretched zones
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ImageScript has no blur()/convolve() — use resize down + resize up trick.
+  // This destroys semantic structures (faces, edges) while preserving color temperature.
+  // blurDiv proportional to gap size: larger gaps get stronger blur.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const chromaticBlur = (img: InstanceType<typeof Image>, w: number, h: number): InstanceType<typeof Image> => {
+    const maxDim = Math.max(w, h);
+    if (maxDim <= 60) return img; // Small gaps don't need blur (stretch ratio already low)
+    const blurDiv = Math.max(2, Math.round(Math.min(maxDim * 0.25, 40)));
+    const tinyW = Math.max(2, Math.round(w / blurDiv));
+    const tinyH = Math.max(2, Math.round(h / blurDiv));
+    return img.resize(tinyW, tinyH).resize(w, h);
+  };
+
   // STRETCH LEFT GAP: Take Npx column from left edge, stretch horizontally
   if (gapLeft > 0) {
     const leftEdge = resizedSource.clone().crop(1, 1, EDGE_SAMPLE_WIDTH, scaledHeight);
-    const leftStretch = leftEdge.resize(gapLeft, scaledHeight);
+    const leftStretch = chromaticBlur(leftEdge.resize(gapLeft, scaledHeight), gapLeft, scaledHeight);
     masterCanvas.composite(leftStretch, offsetX - gapLeft, offsetY);
-    console.log(`[MasterCanvas]    LEFT gap: ${gapLeft}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
+    console.log(`[MasterCanvas]    LEFT gap: ${gapLeft}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample + v26.0 chromatic blur`);
   }
 
   // STRETCH RIGHT GAP: Take Npx column from right edge, stretch horizontally
   if (gapRight > 0) {
     const rightEdge = resizedSource.clone().crop(scaledWidth - EDGE_SAMPLE_WIDTH + 1, 1, EDGE_SAMPLE_WIDTH, scaledHeight);
-    const rightStretch = rightEdge.resize(gapRight, scaledHeight);
+    const rightStretch = chromaticBlur(rightEdge.resize(gapRight, scaledHeight), gapRight, scaledHeight);
     masterCanvas.composite(rightStretch, offsetX + scaledWidth, offsetY);
-    console.log(`[MasterCanvas]    RIGHT gap: ${gapRight}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
+    console.log(`[MasterCanvas]    RIGHT gap: ${gapRight}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample + v26.0 chromatic blur`);
   }
 
   // STRETCH TOP GAP: Take Npx row from top edge, stretch vertically
   if (gapTop > 0) {
     const topEdge = resizedSource.clone().crop(1, 1, scaledWidth, EDGE_SAMPLE_WIDTH);
-    const topStretch = topEdge.resize(scaledWidth, gapTop);
+    const topStretch = chromaticBlur(topEdge.resize(scaledWidth, gapTop), scaledWidth, gapTop);
     masterCanvas.composite(topStretch, offsetX, offsetY - gapTop);
-    console.log(`[MasterCanvas]    TOP gap: ${gapTop}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
+    console.log(`[MasterCanvas]    TOP gap: ${gapTop}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample + v26.0 chromatic blur`);
   }
 
   // STRETCH BOTTOM GAP: Take Npx row from bottom edge, stretch vertically
   if (gapBottom > 0) {
     const bottomEdge = resizedSource.clone().crop(1, scaledHeight - EDGE_SAMPLE_WIDTH + 1, scaledWidth, EDGE_SAMPLE_WIDTH);
-    const bottomStretch = bottomEdge.resize(scaledWidth, gapBottom);
+    const bottomStretch = chromaticBlur(bottomEdge.resize(scaledWidth, gapBottom), scaledWidth, gapBottom);
     masterCanvas.composite(bottomStretch, offsetX, offsetY + scaledHeight);
-    console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample`);
+    console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with ${EDGE_SAMPLE_WIDTH}px edge sample + v26.0 chromatic blur`);
   }
 
   // v16.2 CORNER STRETCH PADDING: Use multi-pixel patch from each corner for natural blend
@@ -3493,37 +3517,37 @@ export async function prepareMasterCanvas(
   // Top-left corner
   if (gapLeft > 0 && gapTop > 0) {
     const cornerPatch = resizedSource.clone().crop(1, 1, CORNER_SAMPLE, CORNER_SAMPLE);
-    const cornerStretch = cornerPatch.resize(gapLeft, gapTop);
+    const cornerStretch = chromaticBlur(cornerPatch.resize(gapLeft, gapTop), gapLeft, gapTop);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY - gapTop);
-    console.log(`[MasterCanvas]    TOP-LEFT corner: ${gapLeft}x${gapTop}px filled with ${CORNER_SAMPLE}px stretch patch`);
+    console.log(`[MasterCanvas]    TOP-LEFT corner: ${gapLeft}x${gapTop}px filled with ${CORNER_SAMPLE}px patch + v26.0 blur`);
   }
   // Top-right corner
   if (gapRight > 0 && gapTop > 0) {
     const safeX = Math.max(1, scaledWidth - CORNER_SAMPLE + 1);
     const cornerPatch = resizedSource.clone().crop(safeX, 1, CORNER_SAMPLE, CORNER_SAMPLE);
-    const cornerStretch = cornerPatch.resize(gapRight, gapTop);
+    const cornerStretch = chromaticBlur(cornerPatch.resize(gapRight, gapTop), gapRight, gapTop);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY - gapTop);
-    console.log(`[MasterCanvas]    TOP-RIGHT corner: ${gapRight}x${gapTop}px filled with ${CORNER_SAMPLE}px stretch patch`);
+    console.log(`[MasterCanvas]    TOP-RIGHT corner: ${gapRight}x${gapTop}px filled with ${CORNER_SAMPLE}px patch + v26.0 blur`);
   }
   // Bottom-left corner
   if (gapLeft > 0 && gapBottom > 0) {
     const safeY = Math.max(1, scaledHeight - CORNER_SAMPLE + 1);
     const cornerPatch = resizedSource.clone().crop(1, safeY, CORNER_SAMPLE, CORNER_SAMPLE);
-    const cornerStretch = cornerPatch.resize(gapLeft, gapBottom);
+    const cornerStretch = chromaticBlur(cornerPatch.resize(gapLeft, gapBottom), gapLeft, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY + scaledHeight);
-    console.log(`[MasterCanvas]    BOTTOM-LEFT corner: ${gapLeft}x${gapBottom}px filled with ${CORNER_SAMPLE}px stretch patch`);
+    console.log(`[MasterCanvas]    BOTTOM-LEFT corner: ${gapLeft}x${gapBottom}px filled with ${CORNER_SAMPLE}px patch + v26.0 blur`);
   }
   // Bottom-right corner
   if (gapRight > 0 && gapBottom > 0) {
     const safeX = Math.max(1, scaledWidth - CORNER_SAMPLE + 1);
     const safeY = Math.max(1, scaledHeight - CORNER_SAMPLE + 1);
     const cornerPatch = resizedSource.clone().crop(safeX, safeY, CORNER_SAMPLE, CORNER_SAMPLE);
-    const cornerStretch = cornerPatch.resize(gapRight, gapBottom);
+    const cornerStretch = chromaticBlur(cornerPatch.resize(gapRight, gapBottom), gapRight, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY + scaledHeight);
-    console.log(`[MasterCanvas]    BOTTOM-RIGHT corner: ${gapRight}x${gapBottom}px filled with ${CORNER_SAMPLE}px stretch patch`);
+    console.log(`[MasterCanvas]    BOTTOM-RIGHT corner: ${gapRight}x${gapBottom}px filled with ${CORNER_SAMPLE}px patch + v26.0 blur`);
   }
 
-  console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas filled with color hints`);
+  console.log(`[MasterCanvas] ✅ Edge stretch + v26.0 chromatic liquefaction complete`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 3c: BACKGROUND-INWARD PATCHING v15.8 (Ghost Mask — Eraser Zones)
@@ -3768,7 +3792,7 @@ FORBIDDEN ACTIONS:
 - ANTI-DARK-FRAME: Do NOT create dark borders, dark frames, vignettes, or darkening gradients at any edge or at the transition between original and generated content. All generated edges must be seamlessly bright and naturally continuous with adjacent pixels.
 
 TECHNICAL INSTRUCTIONS:
-- The edges contain color hint bands from edge stretch — use as chromatic reference for outpainting.
+- The edges contain pure chromatic blurred data from the source background. Do NOT interpret these areas as structural detail — they are for COLOR and LIGHT reference only. Synthesize NEW scene details within this chromatic fog.
 - Match perspective, lighting direction, and color temperature from the original image.
 - Create seamless transitions - no visible seam between original and generated content.
 - Use Luminance-Based Edge Occlusion for natural edge integration.
@@ -3801,7 +3825,7 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
     : '';
 
   const HIGGSFIELD_PROMPT = `RECONSTRUCTION TASK:
-The image contains blurred 'smudge' areas${hasEraserPoints ? ` at specific interior coordinates` : ''} and stretched pixels on the perimeter. These zones are background extensions.${eraserCoords}
+The image contains blurred 'smudge' areas${hasEraserPoints ? ` at specific interior coordinates` : ''} and blurred chromatic fog on the perimeter. These perimeter zones are pure COLOR references — do NOT interpret them as structural content. Generate NEW scene details within these zones.${eraserCoords}
 Your task is to reconstruct them into a SHARP, seamless environment matching the surrounding textures.
 ${LAW_1_SCENE_CONTINUITY}
 ${LAW_2_ANATOMICAL_CONNECTION}

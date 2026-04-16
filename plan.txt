@@ -1,26 +1,23 @@
-Claude, ton audit forensique et tes ajustements (A1b, A3, A4) sont validés à 100%. Nous ne faisons plus seulement de la retouche, nous installons un Tableau de Bord d'Ingénierie IA. Ta mission est d'unifier la vision, le pixel et le score.
-🛑 PROTOCOLE DE SÉCURITÉ & NON-RÉGRESSION
+Claude, ton audit est validé à 100%. Le "Winner-Takes-All" du stretch est la cause racine de la duplication du sujet. Ta mission est d'implémenter le Plan A : le flou chirurgical des zones de remplissage.
+🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
 CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict.
-ÉTANCHÉITÉ CSS : Lors de l'injection du RefinementLoader, assure-toi via z-index et classes CSS qu'il ne recouvre pas les icônes de zoom ou les badges de scores.
-ZERO FLUFF : Les instructions du raffinement Top 3 doivent rester ultra-denses et techniques (f/5.6, CCT, IPD).
-📋 AXES D'EXÉCUTION (LA SÉQUENCE DE PRESTIGE)
-1. [UX] VISIBILITÉ TOTALE (VÉRITÉ DES PIXELS)
-Restauration Mini-Deltas (A1b) : Dans VariantCarousel.tsx, replace le badge de gain (+/-) à côté du score principal (bottom-left) pour toutes les variantes.
-Loi des Couleurs : Vert pour gain > 0, Rouge pour régression < -0.3, Gris si neutre.
-DNA Baseline (A4) : Si initialQuantumScores est absent (legacy), construis un objet EvaluationScores synthétique basé sur les 4 catégories parents pour garantir l'affichage des deltas quoi qu'il arrive.
-2. [STRATEGY] LE COMMANDO TOP 3 (INTELLIGENCE)
-Calcul Dynamique (A3) : Dans calculateRefinementGoal(), identifie les 3 scores les plus bas en valeur absolue parmi les 16 critères (exit le seuil fixe de 7.0).
-Alignement Backend/Frontend : Supprime la directive general_polish. Le backend DOIT utiliser la même logique de ciblage chirurgical que l'affichage frontend.
-Identity Drift Alert : Maintiens la règle V16.5 : si le gain identité chute, force un Identity Pass protecteur.
-3. [FLOW] CINÉTIQUE & RÉALISME (N1, N2)
-Refinement Loader : Intègre le composant RefinementLoader.
-Visuel : 24 points corail ➔ noir (horaire), zoom pulsé scale(1.3).
-Calculateur : Implémente le compteur x / 100 animé (base : latence estimée 30s).
-Precision Scroll : Active scrollToIndex. Dès qu'un variant raffiné est reçu via SSE, le carrousel doit y naviguer avec une transition douce.
-4. [INFRA] TYPE SAFETY FINALE
-DNA Clean (A2) : Sécurise l'interface VariantData. Plus de any ou d'index signatures vagues. isRefinement et improvement_delta sont désormais des citoyens de premier ordre typés.
-🧪 PROTOCOLE DE VALIDATION (FINAL BOSS)
-Stress-Test CSS : Vérifie que le RefinementLoader reste parfaitement centré sans perturber le responsive mobile.
-Audit Sémantique : Simule un raffinement. Vérifie que le prompt final contient bien les instructions pour les 3 zones faibles détectées.
-Test F5 (Persistence) : Recharge la page pendant un raffinement. Vérifie que le useStatePersistence réhydrate le carousel avec le bon index de navigation.
-"Claude, agis comme le créateur de cette technologie. On ne se contente pas de 'plus de netteté', on donne à l'utilisateur le sentiment qu'il pilote une équipe de techniciens. Exécute la V25.1.
+ZERO DÉCONSTRUCTION : On ne change pas le flux contain → stretch → mask. On ajoute juste une étape de "liquéfaction" chromatique.
+PRECISION CHIRURGICALE : Le flou ne doit JAMAIS toucher le sujet original (le centre).
+📋 AXES D'EXÉCUTION (LA MÉTHODE DE LIQUÉFACTION)
+1. [BACKEND] PROPORTIONAL GAUSSIAN BLUR (aiClient.ts)
+Localisation : Dans prepareMasterCanvas, juste après l'assemblage du patchedCanvas (ligne ~3524).
+Action : Pour chacun des 4 gaps (L/R/T/B), applique un Flou de Concurrence proportionnel :
+radius = Math.min(gapSize * 0.25, 40).
+Objectif : Casser les lignes de structure sans perdre la température de couleur.
+Vérification : Utilise les fonctions natives d'ImageScript (convolve ou blur) compatibles avec l'Edge Runtime.
+2. [PROMPT] RE-ALIGNEMENT DES CONSIGNES
+Modifie le MASTER_CANVAS_PROMPT pour aligner l'IA sur cette nouvelle réalité :
+"The edges contain pure chromatic blurred data from the source background. Do NOT use these areas for structural detail. They are for COLOR and LIGHT reference only. Synthesize NEW details within this chromatic fog."
+3. [SECURITY] CANVAS DIMENSION GUARD (Rappel M14)
+Le Fix de Sécurité : Profites-en pour implémenter le cap à 4096px. Si une image upscale dépasse ce seuil après changement de ratio, réduit le scale pour éviter le crash OOM du serveur Supabase.
+🧪 PROTOCOLE DE VALIDATION (BASH)
+Test "Ratio 16:9" : Simule un outpainting 16:9. Vérifie dans le snapshot envoyé à Nano que les bandes sur les côtés sont des Gradients de couleur lisses et non des lignes étirées.
+Test "Unicité" : Vérifie que le sujet n'est plus dupliqué dans les zones floutées.
+💎 POURQUOI CE PLAN EST LE "ONE-SHOT" ?
+Parce qu'il ne s'agit pas de mieux demander à l'IA de ne pas tricher (Prompt), il s'agit de lui cacher l'information de triche (le stretch structuré). Sans structure dans le bord, elle est forcée de créer. C'est le niveau d'intelligence technique qui fera que ton outpainting sera aussi bon que celui de Photoshop.
+"Claude, branche la liquéfaction chromatique. On veut du outpainting pur, pas de la copie. Exécute la V26.0
