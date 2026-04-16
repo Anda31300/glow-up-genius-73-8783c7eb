@@ -1252,12 +1252,13 @@ ${signatureBlend.technicalDirectives}`.trim();
     }
   }
 
-  // 🎯 v25.0+v26.1: Concatenate derivative physics + technician mandate + quantum directive in étage 2.5
+  // 🎯 v25.0+v26.1: Concatenate in étage 2.5 — mandate is HEAD (per plan: "segment de tête")
+  // Order: [1] Per-technician mandate (differentiator) → [2] Generic physics → [3] Quantum weakness
   const quantumDirective = signatureBlend.quantumDirective || '';
-  const DERIVATIVE_CONTEXT = [derivativeContext, technicianDerivativeMandate, quantumDirective].filter(Boolean).join('\n\n');
+  const DERIVATIVE_CONTEXT = [technicianDerivativeMandate, derivativeContext, quantumDirective].filter(Boolean).join('\n\n');
 
   if (DERIVATIVE_CONTEXT) {
-    console.log(`[FaithfulEngine] 🔬 v26.1 ÉTAGE 2.5: ${derivativeContext ? 'Physics' : ''}${technicianDerivativeMandate ? ' + Mandate' : ''}${quantumDirective ? ' + Quantum' : ''} for "${derivative || 'no-derivative'}" (${intensity})`);
+    console.log(`[FaithfulEngine] 🔬 v26.1 ÉTAGE 2.5: ${technicianDerivativeMandate ? 'Mandate' : ''}${derivativeContext ? ' + Physics' : ''}${quantumDirective ? ' + Quantum' : ''} for "${derivative || 'no-derivative'}" (${intensity})`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
