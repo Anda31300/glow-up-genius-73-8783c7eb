@@ -33,6 +33,15 @@
 
 ---
 
+## V26.0b — Mask Routing Fix (post-test)
+
+**Problème constaté** : La liquéfaction chromatique seule est insuffisante. Le modèle Higgsfield (img2img sans mask, strength=0.85) comprend sémantiquement la scène et duplique le sujet dans les zones d'extension, indépendamment du contenu des bords.
+
+**Fix** :
+1. **Mask routing** (aiClient.ts:~3858) : `maxGap > 100px` → skip Higgsfield/Gemini → route directement vers FLUX Fill Dev (mask-based)
+2. **Guidance boost** (aiClient.ts:~3929) : `guidance: 50` pour grands gaps (vs 30 pour petits) — force le prompt adherence
+3. Higgsfield reste disponible pour 1:1 (petits gaps ≤100px) où le Sovereign Overlay couvre les hallucinations
+
 ## Items NON résolus
 
 Aucun.

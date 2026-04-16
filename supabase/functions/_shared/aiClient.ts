@@ -3851,60 +3851,71 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
 
   // --- PRIMARY PATH: Web-Bridge ($0) → PlatformBearer ($0) → Gemini (paid) ---
   // v16.6: 3-tier fallback for $0 generation priority
-  console.log(`[MasterCanvas] 🔵 STEP 6a: Trying Web-Bridge (nano_banana_2 — Ghost Mask)`);
-  console.log(`[MasterCanvas]    Patched canvas: ${patchedCanvasBase64.length} chars`);
-  console.log(`[MasterCanvas]    Eraser zones patched: ${hasEraserPoints ? removalPoints.length : 0}`);
+  // v26.0: SKIP maskless paths for large gaps — Higgsfield/Gemini have NO mask,
+  // so they regenerate the entire image at strength=0.85 and duplicate the subject
+  // in the outpainting zones. Only FLUX Fill Dev (mask-based) can do proper outpainting.
+  const maxGap = Math.max(gapLeft, gapRight, gapTop, gapBottom);
+  const MASKLESS_GAP_THRESHOLD = 100; // px — beyond this, maskless models hallucinate duplications
+  const skipMasklessPaths = maxGap > MASKLESS_GAP_THRESHOLD;
 
-  try {
-    const mcAspectRatio = `${targetWidth / gcd(targetWidth, targetHeight)}:${targetHeight / gcd(targetWidth, targetHeight)}`;
-    const mcOptions = {
-      model: 'nano-banana-pro' as const,
-      mode: 'intense' as const,
-      strength: 0.85,
-      category: category,
-      aspectRatio: mcAspectRatio,
-      renderMode: renderMode,
-      detailLevel: 'high' as const,
-    };
+  if (skipMasklessPaths) {
+    console.log(`[MasterCanvas] ⚡ v26.0 MASK ROUTING: Max gap ${maxGap}px > ${MASKLESS_GAP_THRESHOLD}px threshold — skipping maskless paths (Higgsfield/Gemini), routing directly to FLUX Fill Dev (mask-based)`);
+  } else {
+    console.log(`[MasterCanvas] 🔵 STEP 6a: Trying Web-Bridge (nano_banana_2 — Ghost Mask)`);
+    console.log(`[MasterCanvas]    Patched canvas: ${patchedCanvasBase64.length} chars`);
+    console.log(`[MasterCanvas]    Eraser zones patched: ${hasEraserPoints ? removalPoints.length : 0}`);
 
-    // Helper: convert URL result to base64
-    const fetchResultAsBase64 = async (result: string): Promise<string> => {
-      if (result.startsWith('data:')) return result;
-      const mcImgResp = await fetch(result, { signal: createTimeoutSignal(30000) });
-      if (!mcImgResp.ok) throw new Error(`Failed to fetch result: ${mcImgResp.status}`);
-      const mcImgBlob = await mcImgResp.arrayBuffer();
-      const mcImgBytes = new Uint8Array(mcImgBlob);
-      let mcBinary = '';
-      const mcChunkSize = 8192;
-      for (let ci = 0; ci < mcImgBytes.length; ci += mcChunkSize) {
-        const chunk = mcImgBytes.subarray(ci, Math.min(ci + mcChunkSize, mcImgBytes.length));
-        mcBinary += String.fromCharCode(...chunk);
-      }
-      return `data:image/png;base64,${btoa(mcBinary)}`;
-    };
+    try {
+      const mcAspectRatio = `${targetWidth / gcd(targetWidth, targetHeight)}:${targetHeight / gcd(targetWidth, targetHeight)}`;
+      const mcOptions = {
+        model: 'nano-banana-pro' as const,
+        mode: 'intense' as const,
+        strength: 0.85,
+        category: category,
+        aspectRatio: mcAspectRatio,
+        renderMode: renderMode,
+        detailLevel: 'high' as const,
+      };
 
-    // Try Browserless (via WebBridge) first
-    let mcResult = await callHiggsfieldWebBridge(HIGGSFIELD_PROMPT, patchedCanvasBase64, mcOptions);
+      // Helper: convert URL result to base64
+      const fetchResultAsBase64 = async (result: string): Promise<string> => {
+        if (result.startsWith('data:')) return result;
+        const mcImgResp = await fetch(result, { signal: createTimeoutSignal(30000) });
+        if (!mcImgResp.ok) throw new Error(`Failed to fetch result: ${mcImgResp.status}`);
+        const mcImgBlob = await mcImgResp.arrayBuffer();
+        const mcImgBytes = new Uint8Array(mcImgBlob);
+        let mcBinary = '';
+        const mcChunkSize = 8192;
+        for (let ci = 0; ci < mcImgBytes.length; ci += mcChunkSize) {
+          const chunk = mcImgBytes.subarray(ci, Math.min(ci + mcChunkSize, mcImgBytes.length));
+          mcBinary += String.fromCharCode(...chunk);
+        }
+        return `data:image/png;base64,${btoa(mcBinary)}`;
+      };
 
-    if (mcResult) {
-      finalImageBase64 = await fetchResultAsBase64(mcResult);
-      usedHiggsfield = true;
-      console.log(`[MasterCanvas] ✅ STEP 6a: Browserless generation SUCCESS ($0)`);
-    } else {
-      // Fallback: Gemini Direct (paid)
-      console.warn(`[MasterCanvas] ⚠️ Browserless failed — trying Gemini fallback (paid)...`);
-      mcResult = await callGeminiImageGeneration(HIGGSFIELD_PROMPT, patchedCanvasBase64, mcOptions);
+      // Try Browserless (via WebBridge) first
+      let mcResult = await callHiggsfieldWebBridge(HIGGSFIELD_PROMPT, patchedCanvasBase64, mcOptions);
+
       if (mcResult) {
-        finalImageBase64 = mcResult;
+        finalImageBase64 = await fetchResultAsBase64(mcResult);
         usedHiggsfield = true;
-        console.log(`[MasterCanvas] ✅ STEP 6a: Gemini fallback SUCCESS (paid)`);
+        console.log(`[MasterCanvas] ✅ STEP 6a: Browserless generation SUCCESS ($0)`);
       } else {
-        console.warn(`[MasterCanvas] ⚠️ Both paths failed (Browserless + Gemini) — Flux fallback next`);
+        // Fallback: Gemini Direct (paid)
+        console.warn(`[MasterCanvas] ⚠️ Browserless failed — trying Gemini fallback (paid)...`);
+        mcResult = await callGeminiImageGeneration(HIGGSFIELD_PROMPT, patchedCanvasBase64, mcOptions);
+        if (mcResult) {
+          finalImageBase64 = mcResult;
+          usedHiggsfield = true;
+          console.log(`[MasterCanvas] ✅ STEP 6a: Gemini fallback SUCCESS (paid)`);
+        } else {
+          console.warn(`[MasterCanvas] ⚠️ Both paths failed (Browserless + Gemini) — Flux fallback next`);
+        }
       }
+    } catch (bridgeError) {
+      console.error(`[MasterCanvas] ⚠️ Browserless/Gemini error:`, bridgeError instanceof Error ? bridgeError.message : 'Unknown');
+      captureMessage(`Master Canvas $0 paths failed, reverting to paid Flux path`, 'warning');
     }
-  } catch (bridgeError) {
-    console.error(`[MasterCanvas] ⚠️ Browserless/Gemini error:`, bridgeError instanceof Error ? bridgeError.message : 'Unknown');
-    captureMessage(`Master Canvas $0 paths failed, reverting to paid Flux path`, 'warning');
   }
 
   // --- FALLBACK PATH: Flux Fill Dev (paid, mask-based) ---
@@ -3915,7 +3926,7 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
         preparedCanvasBase64,
         preparedMaskBase64,
         MASTER_CANVAS_PROMPT,
-        { steps: 28, guidance: 30 }
+        { steps: 28, guidance: skipMasklessPaths ? 50 : 30 } // v26.0: Higher guidance for large gaps — forces prompt adherence over visual cues
       );
       if (finalImageBase64) {
         console.log(`[MasterCanvas] ✅ STEP 6b: Flux Fill Dev fallback SUCCESS`);

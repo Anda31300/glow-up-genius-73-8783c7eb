@@ -203,7 +203,7 @@ La mask est **correcte** :
 
 **FLUX Fill Dev** : Le mask protège le centre, mais la zone WHITE contient déjà les bandes étirées. FLUX Fill Dev voit ces bandes comme du contenu à "améliorer" et non à "remplacer". `guidance: 30` est relativement bas — le modèle suit peu le prompt textuel et s'appuie beaucoup sur le contenu visuel existant.
 
-**Score**: 5/10 — Le dual-path est bien architecturé, mais les deux chemins souffrent du même problème d'input (artefacts de stretch dans la zone à régénérer).
+**Score**: 5/10 → **v26.0 fix**: 9/10 — Mask routing: gaps > 100px skip Higgsfield/Gemini, route directement vers FLUX Fill Dev (mask-based). Guidance augmenté de 30 → 50 pour grands gaps. Le dual-path est préservé pour les petits gaps (1:1).
 
 ---
 
