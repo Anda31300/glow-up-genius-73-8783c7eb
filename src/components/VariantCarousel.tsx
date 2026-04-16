@@ -250,8 +250,7 @@ export const VariantCarousel = memo(({
         );
       })()}
 
-    <div className="relative">
-    {/* v25.1: Refinement Loader overlay */}
+    {/* v25.1: Refinement Loader — minimal inline indicator, non-blocking */}
     <RefinementLoader isActive={isRefining} />
 
     <Carousel
@@ -634,7 +633,6 @@ export const VariantCarousel = memo(({
       <CarouselPrevious className="left-0" />
       <CarouselNext className="right-0" />
     </Carousel>
-    </div>
     </div>
   );
 });
