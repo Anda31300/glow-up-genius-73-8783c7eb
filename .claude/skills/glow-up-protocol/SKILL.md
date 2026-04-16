@@ -201,10 +201,11 @@ Anti-patterns to avoid:
 - `FaithfulEngineParams` interface — includes `derivative` + `derivativeWeights` (v18.1) + `secondaryRefinementGoals` (v25.1)
 - `buildFaithfulPrompt()` — 7+ étages prompt assembly. Étage 2.5 (DERIVATIVE_CONTEXT + QUANTUM_DIRECTIVE) between SMART_RESTORATION_LOCK and ZONE_SYSTEM.
 - **NEVER append mood vocabulary after ZONE_SYSTEM** — only Fusion Bridge is safe to append
-- Multi-criteria refinement: `secondaryRefinementGoals` injected after primary corrective pass block
+- v25.2: Secondary goals use `WEAKNESS_VOCABULARY` + `TECHNICIAN_WEAKNESS_AFFINITY` from signatureBlend.ts (PRIMARY+SECONDARY technicians per weakness, condensed 5-8 lines each)
+- Multi-criteria refinement: `secondaryRefinementGoals` injected after primary corrective pass block with EQUAL EFFORT MANDATE
 
 **If modifying `enhancementScoring.ts`:**
-- `calculateRefinementGoal()` — frontend SSOT for refinement targeting. Returns `RefinementResult` with `secondaryGoals` (v25.1: top 3 weakest)
+- `calculateRefinementGoal()` — frontend SSOT for refinement targeting. Returns `RefinementResult` with `secondaryGoals` (v25.2: top 3 weakest, NO threshold filter — absolute targeting)
 - Mirror changes in backend `types/gemini.ts:calculateRefinementGoal()` — FE/BE must stay aligned
 - Imports from `scoringConstants.ts` — verify constant names match
 
