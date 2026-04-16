@@ -1116,6 +1116,7 @@ export async function executeRefinement(
         isRefinement: true,
         refinedFrom: variantIndex,
         refinementGoal: refinementResult.goal,
+        secondaryRefinementGoals: refinementResult.secondaryGoals || null,
       }]);
       ctx.setRefinedVariants(prev => ({ ...prev, [variantIndex]: (prev[variantIndex] ?? 0) + 1 }));
       ctx.setLastRefinementResult({ ...refinementResult, success: true, delta: criterionDelta });

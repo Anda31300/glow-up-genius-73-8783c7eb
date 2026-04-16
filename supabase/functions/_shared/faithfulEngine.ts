@@ -1,6 +1,8 @@
 /** Extracted from promptGenerator.ts - Faithful Engine */
 
 import type { SignatureBlendResult } from './signatureBlend.ts';
+import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY } from './signatureBlend.ts';
+import type { TechnicianType } from './signatureBlend.ts';
 import { ANTI_MOIRE_GUARD } from './universalMatrix.ts';
 import { buildFaithfulDerivativeContext } from './contextualDerivatives.ts';
 
@@ -480,13 +482,41 @@ EXECUTION PRIORITY: Preservation > Enhancement
         break;
     }
 
-    // v25.1: Inject secondary goals (top 3 multi-criteria targeting)
+    // v25.2: SOTA multi-criteria secondary goals (condensed 5-8 lines each)
     if (secondaryRefinementGoals && secondaryRefinementGoals.length > 0) {
-      const secondaryBlock = secondaryRefinementGoals.map((sg, i) =>
-        `[SECONDARY TARGET ${i + 2}]: ${sg.goal.replace('fix_', '').toUpperCase()} (${sg.score.toFixed(1)}/10) — ${sg.diagnosis}`
-      ).join('\n');
-      correctivePassBlock += `\n\n[🎯 MULTI-CRITERIA REFINEMENT: TOP 3 WEAKNESSES]\n${secondaryBlock}\nAPPLY corrective measures to ALL targets. Primary goal takes 50% effort, secondary targets split remaining 50%.`;
-      console.log(`[FaithfulEngine] 🔬 Multi-criteria: ${secondaryRefinementGoals.length} secondary goals added`);
+      const secondaryBlocks = secondaryRefinementGoals.map((sg, i) => {
+        const weaknessKey = sg.goal.replace('fix_', '').toUpperCase();
+        const affinity = TECHNICIAN_WEAKNESS_AFFINITY[weaknessKey];
+
+        // Find PRIMARY and SECONDARY technicians for this weakness
+        const techDirectives: string[] = [];
+        if (affinity) {
+          const techOrder: TechnicianType[] = ['sculptor', 'colorist', 'optician', 'restorer'];
+          const sorted = techOrder
+            .filter(t => affinity[t] === 'PRIMARY' || affinity[t] === 'SECONDARY')
+            .sort((a, b) => (affinity[a] === 'PRIMARY' ? -1 : 1));
+
+          for (const tech of sorted.slice(0, 2)) {
+            const vocab = WEAKNESS_VOCABULARY[tech]?.[weaknessKey];
+            if (vocab) {
+              techDirectives.push(`  [${tech.toUpperCase()}]: ${vocab}`);
+            }
+          }
+        }
+
+        const directivesText = techDirectives.length > 0
+          ? `\n${techDirectives.join('\n')}`
+          : '';
+
+        return `[SECONDARY TARGET ${i + 2}]: ${weaknessKey} (${sg.score.toFixed(1)}/10)
+  DIAGNOSIS: ${sg.diagnosis}${directivesText}
+  MANDATE: Apply EQUAL corrective intensity as primary target. This is NOT optional.`;
+      }).join('\n\n');
+
+      correctivePassBlock += `\n\n[🎯 MULTI-CRITERIA REFINEMENT: TOP 3 WEAKNESSES — EQUAL EFFORT MANDATE]
+${secondaryBlocks}
+ALL targets receive EQUAL corrective precision. No target may be deprioritized.`;
+      console.log(`[FaithfulEngine] 🔬 v25.2 Multi-criteria SOTA: ${secondaryRefinementGoals.length} secondary goals with ${secondaryRefinementGoals.map(sg => sg.goal.replace('fix_', '').toUpperCase()).join(', ')} vocabulary`);
     }
 
     console.log(`[FaithfulEngine] 🔬 Corrective block injected (${correctivePassBlock.length} chars)`);

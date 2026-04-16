@@ -29,7 +29,7 @@ interface VariantScoreData {
   quantum?: EvaluationScores;
   isQuantum?: boolean;
   improvement_delta?: number;
-  [key: string]: unknown;
+  is_fallback_score?: boolean;
 }
 
 interface VariantData {
@@ -42,6 +42,7 @@ interface VariantData {
   isRefinement?: boolean;
   refinedFrom?: number;
   refinementGoal?: string;
+  secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }> | null;
   seed?: number;
   coherentPromptPreview?: string;
   strategy?: {
@@ -144,31 +145,31 @@ export const VariantCarousel = memo(({
     }
   }, [carouselApi, bestVariantIndex]);
 
-  // v25.1: Auto-scroll to refined variant when refinement completes
+  // v25.2: Auto-scroll to refined variant after render (rAF timing)
   const prevVariantsLengthRef = useRef(variants.length);
   const wasRefiningRef = useRef(false);
   useEffect(() => {
     // Detect refinement completion: isRefining went false AND variants grew
     if (wasRefiningRef.current && !isRefining && variants.length > prevVariantsLengthRef.current && carouselApi) {
       const newVariantIdx = variants.length - 1;
-      const newVariant = variants[newVariantIdx];
-      // Guard: wait for scores to be attached before computing sorted position
-      if (!newVariant?.scores?.final_score && !newVariant?.scores?.score) {
-        // Scores not yet attached — scroll to last position as fallback
-        setTimeout(() => carouselApi.scrollTo(variants.length - 1), 400);
-      } else {
-        // The carousel sorts by score desc — find the sorted visual position
-        const sorted = [...variants].map((v, i) => ({ variant: v, originalIdx: i }))
-          .sort((a, b) => {
-            const scoreA = a.variant.scores?.final_score ?? a.variant.scores?.score ?? 0;
-            const scoreB = b.variant.scores?.final_score ?? b.variant.scores?.score ?? 0;
-            return (scoreB as number) - (scoreA as number);
-          });
-        const sortedPosition = sorted.findIndex(s => s.originalIdx === newVariantIdx);
-        setTimeout(() => {
-          carouselApi.scrollTo(sortedPosition >= 0 ? sortedPosition : newVariantIdx);
-        }, 400);
-      }
+      // Use rAF to ensure DOM is painted before scrolling
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const newVariant = variants[newVariantIdx];
+          if (!newVariant?.scores?.final_score && !newVariant?.scores?.score) {
+            carouselApi.scrollTo(variants.length - 1);
+          } else {
+            const sorted = [...variants].map((v, i) => ({ variant: v, originalIdx: i }))
+              .sort((a, b) => {
+                const scoreA = a.variant.scores?.final_score ?? a.variant.scores?.score ?? 0;
+                const scoreB = b.variant.scores?.final_score ?? b.variant.scores?.score ?? 0;
+                return (scoreB as number) - (scoreA as number);
+              });
+            const sortedPosition = sorted.findIndex(s => s.originalIdx === newVariantIdx);
+            carouselApi.scrollTo(sortedPosition >= 0 ? sortedPosition : newVariantIdx);
+          }
+        });
+      });
     }
     wasRefiningRef.current = isRefining;
     prevVariantsLengthRef.current = variants.length;
@@ -329,14 +330,18 @@ export const VariantCarousel = memo(({
                       <span className="text-white text-sm">
                         {scoreDisplay.toFixed(1)}/10
                       </span>
-                      {/* v25.1: Refinement delta — small blue circle top-right of score */}
-                      {variant.isRefinement && variant.scores?.improvement_delta !== undefined && variant.scores.improvement_delta !== 0 && (
+                      {/* v25.2: Refinement badge — visible even when delta=0 (stability proof) */}
+                      {variant.isRefinement && (
                         <div
                           className="absolute flex items-center justify-center bg-blue-500 border border-blue-300/50 rounded-full"
                           style={{ top: -8, right: -10, minWidth: 22, height: 18, padding: '0 4px' }}
                         >
                           <span className="text-white text-[9px] font-bold leading-none">
-                            {variant.scores.improvement_delta > 0 ? '+' : '−'}{Math.abs(variant.scores.improvement_delta).toFixed(1)}
+                            {(() => {
+                              const delta = variant.scores?.improvement_delta;
+                              if (delta === undefined || Math.abs(delta) < 0.05) return '=';
+                              return `${delta > 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)}`;
+                            })()}
                           </span>
                         </div>
                       )}
@@ -431,6 +436,24 @@ export const VariantCarousel = memo(({
                         aria-label="Close panel"
                       >✕</button>
                     </div>
+                    {/* v25.2: Show refinement targets for refined variants */}
+                    {variant.isRefinement && variant.refinementGoal && (
+                      <div className="bg-blue-500/10 border border-blue-400/20 rounded-lg px-3 py-2">
+                        <p className="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-1">
+                          🎯 {language === 'fr' ? 'Ciblages IA' : 'AI Targets'}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          <span className="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full font-medium">
+                            {variant.refinementGoal.replace('fix_', '').replace(/_/g, ' ')}
+                          </span>
+                          {variant.secondaryRefinementGoals?.map((sg, sgi) => (
+                            <span key={sgi} className="text-[10px] bg-blue-500/10 text-blue-300/70 px-2 py-0.5 rounded-full">
+                              {sg.goal.replace('fix_', '').replace(/_/g, ' ')}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {/* 4 categories */}
                     {([
                       // v16.2: For refinements, compare to parent variant instead of original image

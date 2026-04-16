@@ -2207,7 +2207,8 @@ serve(async (req) => {
               technical_quality: 7.0 + variantFallbackOffset * 0.5,
               aesthetic_appeal: 7.0 + variantFallbackOffset * 0.3,
               theme_relevance: 7.0 + variantFallbackOffset * 0.2,
-              isEstimated: true // Flag to indicate fallback scores
+              isEstimated: true, // Flag to indicate fallback scores
+              improvement_delta: 0, // v25.2: Force badge visibility even on fallback
             };
 
             try {

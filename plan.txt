@@ -1,23 +1,27 @@
-Claude, ton audit est validé à 100%. Le "Winner-Takes-All" du stretch est la cause racine de la duplication du sujet. Ta mission est d'implémenter le Plan A : le flou chirurgical des zones de remplissage.
+🚀 MISSION : V25.2 — THE ULTIMATE REFINEMENT POLISH (DÉFINITIVE)
+Claude, ton audit est magistral. Nous acceptons l'intégralité de tes 6 points de sécurité (P0-0 à P11). Ta mission est de transformer la "Boîte Noire" du raffinement en un laboratoire de précision chirurgicale.
 🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
 CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict.
-ZERO DÉCONSTRUCTION : On ne change pas le flux contain → stretch → mask. On ajoute juste une étape de "liquéfaction" chromatique.
-PRECISION CHIRURGICALE : Le flou ne doit JAMAIS toucher le sujet original (le centre).
-📋 AXES D'EXÉCUTION (LA MÉTHODE DE LIQUÉFACTION)
-1. [BACKEND] PROPORTIONAL GAUSSIAN BLUR (aiClient.ts)
-Localisation : Dans prepareMasterCanvas, juste après l'assemblage du patchedCanvas (ligne ~3524).
-Action : Pour chacun des 4 gaps (L/R/T/B), applique un Flou de Concurrence proportionnel :
-radius = Math.min(gapSize * 0.25, 40).
-Objectif : Casser les lignes de structure sans perdre la température de couleur.
-Vérification : Utilise les fonctions natives d'ImageScript (convolve ou blur) compatibles avec l'Edge Runtime.
-2. [PROMPT] RE-ALIGNEMENT DES CONSIGNES
-Modifie le MASTER_CANVAS_PROMPT pour aligner l'IA sur cette nouvelle réalité :
-"The edges contain pure chromatic blurred data from the source background. Do NOT use these areas for structural detail. They are for COLOR and LIGHT reference only. Synthesize NEW details within this chromatic fog."
-3. [SECURITY] CANVAS DIMENSION GUARD (Rappel M14)
-Le Fix de Sécurité : Profites-en pour implémenter le cap à 4096px. Si une image upscale dépasse ce seuil après changement de ratio, réduit le scale pour éviter le crash OOM du serveur Supabase.
-🧪 PROTOCOLE DE VALIDATION (BASH)
-Test "Ratio 16:9" : Simule un outpainting 16:9. Vérifie dans le snapshot envoyé à Nano que les bandes sur les côtés sont des Gradients de couleur lisses et non des lignes étirées.
-Test "Unicité" : Vérifie que le sujet n'est plus dupliqué dans les zones floutées.
-💎 POURQUOI CE PLAN EST LE "ONE-SHOT" ?
-Parce qu'il ne s'agit pas de mieux demander à l'IA de ne pas tricher (Prompt), il s'agit de lui cacher l'information de triche (le stretch structuré). Sans structure dans le bord, elle est forcée de créer. C'est le niveau d'intelligence technique qui fera que ton outpainting sera aussi bon que celui de Photoshop.
-"Claude, branche la liquéfaction chromatique. On veut du outpainting pur, pas de la copie. Exécute la V26.0
+ÉTAPE 0 (BLOCAGE CI) : Corrige impérativement les 4 erreurs TypeScript/Deno (match, MIN_WEIGHT) avant toute modification. Pas de push sans un "Build Vert".
+DNA OVER MOOD : Pour les raffinements "Creative", on utilise le mode Faithful car on veut réparer la génétique du variant sans introduire de nouvelle dérive stylistique.
+📋 AXES D'EXÉCUTION (LA SÉQUENCE 100/100)
+1. [INFRA] GREEN BUILD & DATA (P0-0 + P1)
+Fix TS : Liquide les 4 erreurs de scoping et de type dans derivativeBlender.ts et contextualDerivatives.ts.
+Type Integrity : Étends VariantData pour inclure proprement isRefinement, improvement_delta, refinementGoal et surtout secondaryRefinementGoals.
+2. [STRATEGY] LE COMMANDO MULTI-CIBLES (AXE 2 AJUSTÉ)
+Top 3 Absolute : Aligne le backend et le frontend. Cible les 3 scores les plus bas parmi les 16 critères, sans seuil arbitraire.
+Dictionnaire SOTA : Pour les goals secondaires, utilise une version condensée (5-8 lignes) du WEAKNESS_VOCABULARY. On veut de la densité, pas de la littérature.
+Alignment : Assure-toi que le Technicien reçoit l'ordre de fixer les 3 zones avec une rigueur égale (même si sa spécialité définit le "Look" global).
+3. [UX] VISIBILITÉ DU GÉNIE (BADGES & UI)
+Restauration Mini-Deltas : Rends le badge emerald +X.X (ou rouge) visible pour TOUS les variants du carousel. L'utilisateur doit voir le Glow Up dès le premier jet.
+Fix Fallback (P0-1) : Si le scoring échoue, injecte improvement_delta: 0 pour forcer l'affichage du badge (=). L'invisibilité est interdite.
+Transparency : Affiche la mention "Ciblages IA : [Cible 1], [Cible 2], [Cible 3]" dans le QuantumPanel du variant raffiné.
+4. [FLOW] NAVIGATION AUTO-PILOTÉE (TIMING RÉEL)
+Auto-Scroll : Implémente le scroll vers le variant raffiné.
+Timing Correct : Comme identifié au Point 10, utilise requestAnimationFrame dans un useEffect pour t'assurer que le carrousel se déplace APRÈS le rendu des pixels.
+Loader : Active le RefinementLoader avec ses 24 points corail/noir et le compteur x/100.
+🧪 PROTOCOLE DE VALIDATION (FINAL 100/100)
+Build Success : Vérifie que tsc --noEmit renvoie zéro erreur.
+Stress-Test Badge : Refine une variante avec une modification infime (ex: luminosité). Le badge bleu DOIT apparaître.
+Verification Logs : Vérifie que pour un raffinement à 3 cibles, le prompt ne dépasse pas la zone de confort sémantique de l'IA (~40-50 lignes techniques).
+"Claude, la précision est le sceau de l'expertise. Brise les erreurs du CI, branche les cibles et allume les badges. On veut l'excellence industrielle. Exécute la V25.2

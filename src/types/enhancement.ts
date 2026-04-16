@@ -287,6 +287,7 @@ export interface SSEVariantData {
   isRefinement?: boolean;
   refinedFrom?: number;
   refinementGoal?: string;
+  secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }> | null;
 }
 
 export interface VariantScoreData {

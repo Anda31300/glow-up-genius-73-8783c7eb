@@ -1131,8 +1131,8 @@ interface WeaknessEntry {
   score?: number;
 }
 
-type TechnicianType = 'sculptor' | 'colorist' | 'optician' | 'restorer';
-type AffinityLevel = 'PRIMARY' | 'SECONDARY' | 'SUPPORT' | 'AWARE';
+export type TechnicianType = 'sculptor' | 'colorist' | 'optician' | 'restorer';
+export type AffinityLevel = 'PRIMARY' | 'SECONDARY' | 'SUPPORT' | 'AWARE';
 
 // ── COUCHE 2: Adaptive threshold ──
 function getWeaknessSeverity(score: number): WeaknessSeverity {
@@ -1243,7 +1243,7 @@ function extractWeaknessProfile(analysisData: Record<string, unknown> | null): W
 }
 
 // ── COUCHE 3: Technician × Weakness Affinity Matrix ──
-const TECHNICIAN_WEAKNESS_AFFINITY: Record<string, Record<TechnicianType, AffinityLevel>> = {
+export const TECHNICIAN_WEAKNESS_AFFINITY: Record<string, Record<TechnicianType, AffinityLevel>> = {
   LIGHTING_MATCH:   { sculptor: 'PRIMARY',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
   DEPTH_BOKEH:      { sculptor: 'PRIMARY',   colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'AWARE' },
   EXPOSURE:         { sculptor: 'PRIMARY',   colorist: 'SUPPORT',   optician: 'SECONDARY', restorer: 'SUPPORT' },
@@ -1263,7 +1263,7 @@ const TECHNICIAN_WEAKNESS_AFFINITY: Record<string, Record<TechnicianType, Affini
 };
 
 // ── COUCHE 4: Per-Technician Vocabulary (each school speaks its own language) ──
-const WEAKNESS_VOCABULARY: Record<TechnicianType, Record<string, string>> = {
+export const WEAKNESS_VOCABULARY: Record<TechnicianType, Record<string, string>> = {
   sculptor: {
     LIGHTING_MATCH:   'Rebuild 3D volume via directional dodge & burn. Key/fill/rim separation. Zero flat zones.',
     DEPTH_BOKEH:      'Sculpt depth planes via luminosity gradient. Foreground pop, background recession.',
