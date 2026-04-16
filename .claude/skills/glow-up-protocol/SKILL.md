@@ -201,6 +201,7 @@ Anti-patterns to avoid:
 - `FaithfulEngineParams` interface — includes `derivative` + `derivativeWeights` (v18.1) + `secondaryRefinementGoals` (v25.1)
 - `buildFaithfulPrompt()` — 7+ étages prompt assembly. Étage 2.5 (DERIVATIVE_CONTEXT + QUANTUM_DIRECTIVE) between SMART_RESTORATION_LOCK and ZONE_SYSTEM.
 - **NEVER append mood vocabulary after ZONE_SYSTEM** — only Fusion Bridge is safe to append
+- v26.1: Étage 2.5 DERIVATIVE_CONTEXT = `[technicianDerivativeMandate, derivativeContext, quantumDirective]` — mandate is HEAD segment (per-technician faithfulGoals[techKey] from signatureBlend)
 - v25.2: Secondary goals use `WEAKNESS_VOCABULARY` + `TECHNICIAN_WEAKNESS_AFFINITY` from signatureBlend.ts (PRIMARY+SECONDARY technicians per weakness, condensed 5-8 lines each)
 - Multi-criteria refinement: `secondaryRefinementGoals` injected after primary corrective pass block with EQUAL EFFORT MANDATE
 
@@ -215,9 +216,16 @@ Anti-patterns to avoid:
 - `RefinementLoader` overlay — `isRefining` prop controls activation
 - Types: `isRefinement`, `refinedFrom`, `refinementGoal` on `VariantData`
 
+**If modifying `enhance-image/index.ts` Identity Pass:**
+- Refinement Identity Pass (lines ~2318-2396): per-goal corrective prompts (fix_osteological, fix_feature_fidelity, fix_skin_texture, fix_skin_tone)
+- v18.1: `refinementFaceAnchors` (face_descriptions) appended to all Identity Pass prompts
+- v26.2: BODY COHERENCE LOCK (somatotype/pilosité/muscle definition) appended after face anchors
+- Biometric Fortress (v23.1, lines ~2483-2537): initial generation corrective pass, also has v26.2 BODY COHERENCE LOCK
+
 **If modifying `signatureBlend.ts` derivatives:**
-- `getDerivativeZonePriority()` — 12 derivative entries with numerical params + `faithfulGoal`. New derivative → add full entry including faithfulGoal.
-- `faithfulGoal` is injected in technicalDirectives (4 locations) via `dzp.faithfulGoal` — update ALL 4 if pattern changes.
+- `getDerivativeZonePriority()` — 12 derivative entries with numerical params + `faithfulGoals: {v1, v2, v3, v4}`. New derivative → add full entry including faithfulGoals.
+- v26.1: faithfulGoals[techKey] injected as HEAD of étage 2.5 DERIVATIVE_CONTEXT via faithfulEngine.ts
+- `faithfulGoal` (singular) is also injected in technicalDirectives (4 locations) via `dzp.faithfulGoal` — update ALL 4 if pattern changes.
 
 ---
 

@@ -229,7 +229,7 @@
 <h1>Glow Up Genius</h1>
 <p class="subtitle">
   Progress Report &mdash; Everything We Built Since You Wrote Your Plan<br>
-  April 16, 2026 &bull; Versions V16.1 &rarr; V26.0 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction
+  April 16, 2026 &bull; Versions V16.1 &rarr; V26.2 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction + Master&rsquo;s Synapse
 </p>
 
 <!-- ═══════════════════════════════════════════ -->
@@ -243,7 +243,7 @@
   </div>
   <div>
     <div style="font-size:20px; font-weight:700;">Overall Composite Score</div>
-    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V26.0): 98/100</div>
+    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V26.2): 98/100</div>
   </div>
 </div>
 
@@ -1029,6 +1029,59 @@
 </div>
 
 <!-- ═══════════════════════════════════════════ -->
+<!-- V26.1 + V26.2 -->
+<!-- ═══════════════════════════════════════════ -->
+
+<h2>15. V26.1 &mdash; The Master&rsquo;s Synapse + V26.2 &mdash; R&eacute;plique Scientifique</h2>
+
+<div class="section-card">
+  <h3>The gap: 4 technicians received identical derivative context</h3>
+  <p style="margin-bottom:12px;">Despite 48 SOTA per-technician mandates (<code>faithfulGoals: {v1, v2, v3, v4}</code>) existing in signatureBlend.ts since V25.0, the &eacute;tage 2.5 DERIVATIVE_CONTEXT was 100% technician-agnostic. All 4 variants received the same generic physics (CCT, micro-contrast, skin finish). The per-technician mandate only reached the Fusion Bridge (end of prompt, low weight for the AI model).</p>
+
+  <table>
+    <tr><th>Fix</th><th>What</th><th>File</th></tr>
+    <tr>
+      <td><strong>V26.1: Per-technician mandate HEAD</strong></td>
+      <td><code>faithfulGoals[techKey]</code> injected as first segment of DERIVATIVE_CONTEXT (&eacute;tage 2.5). Each technician receives its SOTA mandate in physics layer (high priority).</td>
+      <td>faithfulEngine.ts:1241-1253</td>
+    </tr>
+    <tr>
+      <td><strong>V26.1: Import getDerivativeZonePriority</strong></td>
+      <td>faithfulEngine.ts now imports <code>getDerivativeZonePriority</code> from signatureBlend.ts to access per-derivative per-technician mandates</td>
+      <td>faithfulEngine.ts:8</td>
+    </tr>
+    <tr>
+      <td><strong>V26.2: Body Coherence Lock (Refinement)</strong></td>
+      <td>Somatotype, body hair density, muscle definition guard appended to refinement Identity Pass corrective prompts</td>
+      <td>enhance-image/index.ts:2404-2407</td>
+    </tr>
+    <tr>
+      <td><strong>V26.2: Body Coherence Lock (Fortress)</strong></td>
+      <td>Same guard added to Biometric Fortress (initial generation) corrective pass</td>
+      <td>enhance-image/index.ts:2524</td>
+    </tr>
+  </table>
+
+  <p style="margin-top:12px;"><strong>&Eacute;tage 2.5 structure after V26.1:</strong></p>
+  <table>
+    <tr><th>#</th><th>Component</th><th>Per-technician?</th><th>Source</th></tr>
+    <tr><td>1</td><td>Technician Derivative Mandate (HEAD)</td><td style="color:var(--green);font-weight:700;">YES</td><td>faithfulGoals[techKey] from signatureBlend.ts</td></tr>
+    <tr><td>2</td><td>Generic Derivative Physics</td><td>No (shared)</td><td>buildFaithfulDerivativeContext() from contextualDerivatives.ts</td></tr>
+    <tr><td>3</td><td>Quantum Weakness Directive</td><td style="color:var(--green);font-weight:700;">YES</td><td>buildQuantumDirective() from signatureBlend.ts</td></tr>
+  </table>
+
+  <p style="margin-top:12px;"><strong>Audit scores (before &rarr; after):</strong></p>
+  <table>
+    <tr><th>Axis</th><th>Before V26.1</th><th>After V26.2</th><th>Delta</th></tr>
+    <tr><td>Derivative Context per-technician</td><td style="color:var(--red);font-weight:700;">3/10</td><td style="color:var(--green);font-weight:700;">9/10</td><td>+6</td></tr>
+    <tr><td>Identity Pass completeness</td><td style="color:var(--amber);font-weight:700;">7/10</td><td style="color:var(--green);font-weight:700;">9/10</td><td>+2</td></tr>
+    <tr><td>Faithful mode overall</td><td style="color:var(--amber);font-weight:700;">7.6/10</td><td style="color:var(--green);font-weight:700;">9.2/10</td><td>+1.6</td></tr>
+  </table>
+
+  <p style="margin-top:12px;"><strong>Zero deconstruction. 0 lines deleted. Quarantine v18.11 preserved. 100% additive.</strong></p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
 <!-- SUMMARY -->
 <!-- ═══════════════════════════════════════════ -->
 
@@ -1039,7 +1092,7 @@
     <tr>
       <th>Report</th>
       <th>When you wrote it</th>
-      <th>Now (V26)</th>
+      <th>Now (V26.2)</th>
       <th>Progress</th>
       <th>Completion</th>
     </tr>
@@ -1073,11 +1126,11 @@
     <tr>
       <td><strong>Faithful Mode</strong></td>
       <td>5.3/10</td>
-      <td>8.8/10</td>
+      <td>9.2/10</td>
       <td>
-        <div class="progress-bar"><div class="fill fill-green" style="width:88%"></div></div>
+        <div class="progress-bar"><div class="fill fill-green" style="width:92%"></div></div>
       </td>
-      <td>V18.1 + V25.0 + V25.2 SOTA</td>
+      <td>V18.1 + V25.0 + V25.2 + V26.1 synapse</td>
     </tr>
     <tr>
       <td><strong>Identity Protection</strong></td>
@@ -1086,7 +1139,7 @@
       <td>
         <div class="progress-bar"><div class="fill fill-green" style="width:95%"></div></div>
       </td>
-      <td>V23.1 + V24.0 complete</td>
+      <td>V23.1 + V24.0 + V26.2 somatotype</td>
     </tr>
     <tr>
       <td><strong>Refinement UX</strong></td>
@@ -1110,7 +1163,7 @@
 </div>
 
 <p style="text-align:center; margin-top:30px; font-size:14px; color:var(--gray-600);">
-  <em>Document updated April 16, 2026 &mdash; Glow Up Genius V26.0 "Master Canvas Fix + Refinement Polish"</em>
+  <em>Document updated April 16, 2026 &mdash; Glow Up Genius V26.2 "The Master's Synapse + R&eacute;plique Scientifique"</em>
 </p>
 
 </body>

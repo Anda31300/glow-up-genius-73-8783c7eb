@@ -2394,5 +2394,5 @@ NE PAS chercher GLOW_UP_SYSTEM_ARCHITECTURE.md s'il n'existe pas — MEMORY.md l
 
 ---
 
-**🔒 VERSION:** v11.0.0 - LOIS FONDAMENTALES + AUTO-SKILLS + POST-SESSION + TOKEN SHIELD
-**📅 Dernière mise à jour:** 2026-04-07
+**🔒 VERSION:** v11.1.0 - V26.1 étage 2.5 per-technician mandate + V26.2 somatotype Identity Pass
+**📅 Dernière mise à jour:** 2026-04-16
