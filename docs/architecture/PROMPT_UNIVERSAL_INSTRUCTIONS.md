@@ -1,8 +1,8 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.3.0 (aligns with v9.0.9 ZERO TOLERANCE ANIMAL SAFETY)
-**Dernière mise à jour:** 2025-12-22
+**Version:** 2.4.0 (v27.0 Focus Synergy + Proportional Blend)
+**Dernière mise à jour:** 2026-04-17
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
 ---

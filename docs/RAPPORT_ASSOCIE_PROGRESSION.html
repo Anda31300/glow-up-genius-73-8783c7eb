@@ -229,7 +229,7 @@
 <h1>Glow Up Genius</h1>
 <p class="subtitle">
   Progress Report &mdash; Everything We Built Since You Wrote Your Plan<br>
-  April 16, 2026 &bull; Versions V16.1 &rarr; V26.2 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction + Master&rsquo;s Synapse
+  April 17, 2026 &bull; Versions V16.1 &rarr; V27.0 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction + Master&rsquo;s Synapse + Focus Synergy
 </p>
 
 <!-- ═══════════════════════════════════════════ -->
@@ -243,7 +243,7 @@
   </div>
   <div>
     <div style="font-size:20px; font-weight:700;">Overall Composite Score</div>
-    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V26.2): 98/100</div>
+    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V27.0): 98/100</div>
   </div>
 </div>
 
@@ -1081,7 +1081,65 @@
   <p style="margin-top:12px;"><strong>Zero deconstruction. 0 lines deleted. Quarantine v18.11 preserved. 100% additive.</strong></p>
 </div>
 
-<!-- ═══════════════════════════════════════════ -->
+<!-- V27.0 -->
+<div class="section-card">
+
+<h2>16. V27.0 &mdash; The Focus Synergy</h2>
+
+<p><strong>Audit:</strong> <code>docs/audits/AUDIT_FOCUS_BLENDING_FAITHFUL_V27.md</code></p>
+<p><strong>Scope:</strong> Focus intelligence (Makeup, Hairstyle, Background) + derivative weight blending proportionality</p>
+
+  <table>
+    <tr><th>Change</th><th>Detail</th><th>Location</th></tr>
+    <tr>
+      <td><strong>P0-1: Coiffure focus unlocked</strong></td>
+      <td>Index 6 added to FAITHFUL_ALLOWED_FOCUS selfie. HAIRSTYLE_EQUIVALENTS (6 langs) + isFocusValidForFaithful() branch.</td>
+      <td>faithfulFocusRules.ts:13,36-38,76-79</td>
+    </tr>
+    <tr>
+      <td><strong>P0-2: CREATIVE_LEAK_REGEX split</strong></td>
+      <td>Split into CREATIVE_MODE_REGEX (always strip) + COSMETIC_LEAK_REGEX (conditional on !isMakeupFocus &amp;&amp; !isHairFocus). User&rsquo;s focus overrides anti-leak filter.</td>
+      <td>enhance-image/index.ts:1166-1196</td>
+    </tr>
+    <tr>
+      <td><strong>P0-3: SOTA vocabulary (intensity-aware)</strong></td>
+      <td>Hair: follicle-level occlusion, strand refraction (3 levels). Makeup: pigment layer suspension, dermis blending (3 levels).</td>
+      <td>goldenMasterPrompt.ts:688-710,728-748</td>
+    </tr>
+    <tr>
+      <td><strong>P1-1: Proportional Technician Mandate</strong></td>
+      <td>&Eacute;tage 2.5 mandate blends ALL derivatives with % &mdash; [DERIV_A X%]: mandate + [DERIV_B Y%]: mandate.</td>
+      <td>faithfulEngine.ts:1241-1278</td>
+    </tr>
+    <tr>
+      <td><strong>P1-2: Proportional Fusion Bridge</strong></td>
+      <td>Weighted CCT average + blended goalTags &mdash; [X%] goal1 + [Y%] goal2.</td>
+      <td>enhance-image/index.ts:1663-1714</td>
+    </tr>
+  </table>
+
+  <p style="margin-top:12px;"><strong>Proportional coverage after V27.0:</strong></p>
+  <table>
+    <tr><th>Layer</th><th>Before</th><th>After</th></tr>
+    <tr><td>&Eacute;tage 2.5 Physics</td><td style="color:var(--green);">Proportional</td><td style="color:var(--green);">Proportional</td></tr>
+    <tr><td>&Eacute;tage 2.5 Mandate</td><td style="color:var(--red);">PRIMARY ONLY</td><td style="color:var(--green);font-weight:700;">PROPORTIONAL</td></tr>
+    <tr><td>Fusion Bridge CCT</td><td style="color:var(--red);">PRIMARY ONLY</td><td style="color:var(--green);font-weight:700;">WEIGHTED AVG</td></tr>
+    <tr><td>Fusion Bridge goalTag</td><td style="color:var(--red);">PRIMARY ONLY</td><td style="color:var(--green);font-weight:700;">BLENDED</td></tr>
+  </table>
+
+  <p style="margin-top:12px;"><strong>Focus availability (selfie, faithful):</strong></p>
+  <table>
+    <tr><th>Focus</th><th>Before</th><th>After</th></tr>
+    <tr><td>Image compl&egrave;te (0)</td><td style="color:var(--green);">Allowed</td><td style="color:var(--green);">Allowed</td></tr>
+    <tr><td>Maquillage (5)</td><td style="color:var(--amber);">Allowed but stripped</td><td style="color:var(--green);font-weight:700;">Preserved</td></tr>
+    <tr><td>Coiffure (6)</td><td style="color:var(--red);font-weight:700;">BLOCKED</td><td style="color:var(--green);font-weight:700;">Allowed + SOTA</td></tr>
+    <tr><td>Background</td><td style="color:var(--green);">Dynamic</td><td style="color:var(--green);">Dynamic</td></tr>
+  </table>
+
+  <p style="margin-top:12px;"><strong>Audit: 4.7/10 &rarr; 9.2/10 (+4.5). Zero deconstruction. TRICHOLOGICAL_LOCK immutable. Quarantine v18.11 preserved.</strong></p>
+</div>
+
+<!--═══════════════════════════════════════════ -->
 <!-- SUMMARY -->
 <!-- ═══════════════════════════════════════════ -->
 
@@ -1092,7 +1150,7 @@
     <tr>
       <th>Report</th>
       <th>When you wrote it</th>
-      <th>Now (V26.2)</th>
+      <th>Now (V27.0)</th>
       <th>Progress</th>
       <th>Completion</th>
     </tr>
@@ -1126,11 +1184,11 @@
     <tr>
       <td><strong>Faithful Mode</strong></td>
       <td>5.3/10</td>
-      <td>9.2/10</td>
+      <td>9.5/10</td>
       <td>
-        <div class="progress-bar"><div class="fill fill-green" style="width:92%"></div></div>
+        <div class="progress-bar"><div class="fill fill-green" style="width:95%"></div></div>
       </td>
-      <td>V18.1 + V25.0 + V25.2 + V26.1 synapse</td>
+      <td>V18.1 + V25.0 + V26.1 + V27.0 focus synergy</td>
     </tr>
     <tr>
       <td><strong>Identity Protection</strong></td>

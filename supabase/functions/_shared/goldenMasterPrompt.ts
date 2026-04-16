@@ -689,21 +689,24 @@ function buildFaithfulMatrix(mode: string, subCategory: string, isHairFocus: boo
 💇 HAIRSTYLE RULES (FAITHFUL INTENSE - Focus: ${subCategory}):
 - ALLOWED: Very visible hairstyle changes (restyling, volume, shape)
 - FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
-- Write: "Restyle hair to [style] while preserving original hair color"
+- PHYSICS: Apply follicle-level occlusion mapping and sub-strand refraction density for photorealistic strand separation
+- Write: "Restyle hair to [style] while preserving original hair color. Render with follicle occlusion and strand refraction."
 `;
     } else if (mode === 'balanced' || mode === 'équilibré') {
       rules += `
 💇 HAIRSTYLE RULES (FAITHFUL BALANCED - Focus: ${subCategory}):
 - ALLOWED: Fairly visible hairstyle changes (styling improvements)
 - FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
-- Write: "Optimize hairstyle while preserving original hair color"
+- PHYSICS: Apply moderate strand refraction mapping for natural volume rendering
+- Write: "Optimize hairstyle with natural strand refraction while preserving original hair color"
 `;
     } else {
       rules += `
 💇 HAIRSTYLE RULES (FAITHFUL SUBTLE - Focus: ${subCategory}):
 - ALLOWED: Slight hairstyle adjustments (minor fixes, flyaway taming)
 - FORBIDDEN: Any hair COLOR change
-- Write: "Minor hair adjustments while preserving style and color"
+- PHYSICS: Preserve existing strand occlusion — tame flyaways only at fiber tips
+- Write: "Minor hair adjustments at fiber-tip level while preserving style and color"
 `;
     }
   } else {
@@ -729,7 +732,8 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
 - ALLOWED: Very visible, very elegant makeup
 - ALLOWED: Slight nail shape changes + visible nail color changes (hands)
 - EXCEPTION feet: Color change OK but nail SIZE must stay same or very slight change
-- Write: "Apply very visible elegant makeup. Manicure with [color] (slight shape change hands, color only feet)"
+- PHYSICS: Implement pigment layer suspension — zero-pixel blending between eyeshadow particles and dermis texture. Lip pigment must show subsurface scattering through tissue, not flat overlay.
+- Write: "Apply very visible elegant makeup with pigment layer suspension physics. Manicure with [color] (slight shape change hands, color only feet)"
 `;
     } else if (mode === 'balanced' || mode === 'équilibré') {
       rules += `
@@ -737,14 +741,16 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
 - ALLOWED: Visible, very elegant makeup
 - FORBIDDEN: Nail shape changes
 - ALLOWED: Slight nail color changes if necessary (if nails visible)
-- Write: "Apply visible elegant makeup. Subtle nail color refinement if needed"
+- PHYSICS: Apply pigment suspension with moderate dermis blending — makeup must appear as real matter on skin, not digital paint.
+- Write: "Apply visible elegant makeup with dermis-blended pigment suspension. Subtle nail color refinement if needed"
 `;
     } else {
       rules += `
 IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
 - ALLOWED: Subtle, elegant makeup (imperceptible refinements)
 - FORBIDDEN: Any nail shape or color changes
-- Write: "Apply subtle elegant makeup enhancements only"
+- PHYSICS: Minimal pigment adjustment — preserve existing makeup layer integrity, refine only at micro-particle level.
+- Write: "Apply subtle elegant makeup refinements at micro-particle level only"
 `;
     }
   } else {

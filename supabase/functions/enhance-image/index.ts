@@ -1162,19 +1162,38 @@ serve(async (req) => {
 
             // v10.12: FIX Creative Leak - Strip Creative-specific instructions when in Faithful mode
             // Issue: precomputedStrategies might have been generated in Creative mode but user switched to Faithful
+            // v27.0: Split into CREATIVE_MODE_REGEX (always strip) + COSMETIC_LEAK_REGEX (conditional on focus)
             if (renderMode === 'faithful') {
-              const CREATIVE_LEAK_REGEX = /\b(CREATIVE\s+INTENSE|CREATIVE\s+BALANCED|CREATIVE\s+SUBTLE|MANDATORY\s+for\s+.*?Creative|Add\s+elegant\s+visible\s+makeup|Add\s+manicure\s+with\s+color|bold\s+artistic\s+full-face\s+makeup|cosplay-level)\b[^.]*\.?/gi;
+              // Part A: Creative mode markers — ALWAYS stripped in faithful (mode identity protection)
+              const CREATIVE_MODE_REGEX = /\b(CREATIVE\s+INTENSE|CREATIVE\s+BALANCED|CREATIVE\s+SUBTLE|MANDATORY\s+for\s+.*?Creative|cosplay-level)\b[^.]*\.?/gi;
               recipeCoherentPrompt = recipeCoherentPrompt
-                .replace(CREATIVE_LEAK_REGEX, '')
+                .replace(CREATIVE_MODE_REGEX, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
-
               recipeDescription = recipeDescription
-                .replace(CREATIVE_LEAK_REGEX, '')
+                .replace(CREATIVE_MODE_REGEX, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
 
-              console.log(`[Variant ${i}] 🔒 FAITHFUL MODE: Creative-specific instructions stripped from coherentPrompt`);
+              // Part B: Cosmetic directives — stripped ONLY when user did NOT choose makeup/hair focus
+              // v27.0: User's explicit focus choice overrides anti-leak filter (Souveraineté du Focus)
+              const subLower = (subCategory || '').toLowerCase();
+              const isMakeupFocus = subLower.includes('maquillage') || subLower.includes('makeup') || subLower.includes('make-up');
+              const isHairFocus = subLower.includes('coiff') || subLower.includes('hair') || subLower.includes('peinado') || subLower.includes('frisur') || subLower.includes('penteado') || subLower.includes('acconciatura');
+              if (!isMakeupFocus && !isHairFocus) {
+                const COSMETIC_LEAK_REGEX = /\b(Add\s+elegant\s+visible\s+makeup|Add\s+manicure\s+with\s+color|bold\s+artistic\s+full-face\s+makeup)\b[^.]*\.?/gi;
+                recipeCoherentPrompt = recipeCoherentPrompt
+                  .replace(COSMETIC_LEAK_REGEX, '')
+                  .replace(/\s{2,}/g, ' ')
+                  .trim();
+                recipeDescription = recipeDescription
+                  .replace(COSMETIC_LEAK_REGEX, '')
+                  .replace(/\s{2,}/g, ' ')
+                  .trim();
+                console.log(`[Variant ${i}] 🔒 FAITHFUL MODE: Creative + cosmetic instructions stripped from coherentPrompt`);
+              } else {
+                console.log(`[Variant ${i}] 🔒 FAITHFUL MODE: Creative markers stripped, cosmetic directives PRESERVED (focus: ${subCategory})`);
+              }
             }
 
             // ═══════════════════════════════════════════════════════════════
@@ -1647,30 +1666,52 @@ serve(async (req) => {
                   // v18.11 FAITHFUL QUARANTINE: engine is self-sufficient — inject ONLY the Fusion Bridge.
                   // Short, technical, derivative-aware. No mood descriptions. No DA vocab.
                   const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
-                  // 🔀 v19.0: Faithful uses primary derivative (highest weight) — not the blended string
-                  const der = derivativeWeightsNormalized.length >= 2
-                    ? derivativeWeightsNormalized.reduce((a, b) => a.weight > b.weight ? a : b).derivative
-                    : derivative;
-                  // v18.1: Enriched Fusion Bridge — technical echo of étage 2.5
-                  const dzpFusion = getDerivativeZonePriority(der);
-                  const cctValue = 5500 + (dzpFusion.warmthShift || 0); // Base CCT + derivative offset
-                  // 🎯 v25.0: Per-technician faithfulGoals — each technician gets its own mandate
-                  const techGoals: Record<string, string> = {
-                    SCULPTOR: dzpFusion.faithfulGoals?.v1 || dzpFusion.faithfulGoal || '',
-                    COLORIST: dzpFusion.faithfulGoals?.v2 || dzpFusion.faithfulGoal || '',
-                    OPTICIAN: dzpFusion.faithfulGoals?.v3 || dzpFusion.faithfulGoal || '',
-                    RESTORER: dzpFusion.faithfulGoals?.v4 || dzpFusion.faithfulGoal || '',
-                  };
-                  const goalTag = techGoals[techId] ? ` Target: ${techGoals[techId]}.` : '';
+                  const techKeyMap: Record<string, 'v1' | 'v2' | 'v3' | 'v4'> = { SCULPTOR: 'v1', COLORIST: 'v2', OPTICIAN: 'v3', RESTORER: 'v4' };
+                  const fusionTechKey = techKeyMap[techId] || 'v1';
+
+                  // 🔀 v27.0: Proportional Fusion Bridge — weighted CCT + blended goalTag
+                  let cctValue: number;
+                  let goalTag: string;
+                  let derLabel: string;
+
+                  if (derivativeWeightsNormalized.length >= 2) {
+                    // Multi-derivative: weighted CCT average + blended goalTags
+                    let weightedCCT = 0;
+                    const goalParts: string[] = [];
+                    const labelParts: string[] = [];
+                    for (const dw of derivativeWeightsNormalized) {
+                      const dzp = getDerivativeZonePriority(dw.derivative);
+                      const derCCT = 5500 + (dzp.warmthShift || 0);
+                      weightedCCT += derCCT * (dw.weight / 100);
+                      const goal = dzp.faithfulGoals?.[fusionTechKey] || dzp.faithfulGoal || '';
+                      if (goal) {
+                        goalParts.push(`[${Math.round(dw.weight)}%] ${goal}`);
+                      }
+                      labelParts.push(`${dw.derivative}(${Math.round(dw.weight)}%)`);
+                    }
+                    cctValue = Math.round(weightedCCT);
+                    goalTag = goalParts.length > 0 ? ` Target: ${goalParts.join(' + ')}.` : '';
+                    derLabel = labelParts.join(' + ');
+                    console.log(`[Variant ${i}] 🔗 v27.0 Faithful Fusion Bridge BLEND — ${techId} × ${derLabel} @ ${cctValue}K`);
+                  } else {
+                    // Single derivative: original v18.1 behavior
+                    const der = derivative;
+                    const dzpFusion = getDerivativeZonePriority(der);
+                    cctValue = 5500 + (dzpFusion.warmthShift || 0);
+                    const goal = dzpFusion.faithfulGoals?.[fusionTechKey] || dzpFusion.faithfulGoal || '';
+                    goalTag = goal ? ` Target: ${goal}.` : '';
+                    derLabel = der;
+                    console.log(`[Variant ${i}] 🔗 v18.1 Faithful Fusion Bridge — ${techId} × ${der} @ ${cctValue}K`);
+                  }
+
                   const fusionByTech: Record<string, string> = {
-                    SCULPTOR: `Execute ${der} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag} ZERO color grading.`,
-                    COLORIST: `Execute ${der} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
-                    OPTICIAN: `Execute ${der} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag} ZERO warmth drift.`,
-                    RESTORER: `Execute ${der} retouching: ${cctValue}K, frequency separation correction.${goalTag} ZERO stylization.`,
+                    SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag} ZERO color grading.`,
+                    COLORIST: `Execute ${derLabel} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
+                    OPTICIAN: `Execute ${derLabel} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag} ZERO warmth drift.`,
+                    RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag} ZERO stylization.`,
                   };
-                  const fusionInstruction = fusionByTech[techId] ?? `Execute ${der} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
+                  const fusionInstruction = fusionByTech[techId] ?? `Execute ${derLabel} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
                   variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
-                  console.log(`[Variant ${i}] 🔗 v18.1 Faithful Fusion Bridge — ${techId} × ${der} @ ${cctValue}K`);
                 } else {
                   // v18.11 CREATIVE: Full contextual deployment (preamble + DA mood targets)
                   const detectedGender = String(geminiAnalysisData.detected_gender || 'unknown');

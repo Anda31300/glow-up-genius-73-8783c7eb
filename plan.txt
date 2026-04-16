@@ -1,22 +1,29 @@
-🚀 MISSION : V26.1 — THE MASTER'S SYNAPSE (SYNC 100/100)
-Claude, ton analyse forensique et tes ajustements de "Lead Architect" sont validés. Ton observation sur le mapping techKey et la cohérence de l'onglet "Combis" est magistrale. Ta mission est d'effectuer la soudure finale pour que l'intelligence du dérivé fusionne avec l'ADN du technicien dès l'ÉTAGE 2.5.
+🚀 MISSION : V27.0 — THE FOCUS SYNERGY (SYNERGIE & INTÉGRITÉ)
+Claude, ton audit forensique et tes 4 ajustements sont validés. Ta mission est de déverrouiller l'intelligence capillaire et cosmétique tout en instaurant le mixage proportionnel définitif. On branche les derniers câbles de vérité entre le choix utilisateur et le pixel final.
 🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
 CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict.
-ÉTANCHÉITÉ v18.11 : L'injection se fait EXCLUSIVEMENT à l'intérieur de faithfulEngine.ts (Étage 2.5). Interdiction d'ajouter du texte après le retour de la fonction builder.
-MAPPING SÉCURISÉ : Utilise techKey (v1 à v4) pour éviter tout undefined lors du lookup des faithfulGoals.
-📋 AXES D'EXÉCUTION (LA SÉQUENCE TOTALE)
-ÉTAPE 0 : [TEST] BÉTONNAGE CI
-Exécute npx tsc --noEmit. Le projet doit être 100% propre avant toute modification. On ne construit pas sur du sable.
-ÉTAPE 1 : [BRAIN] SOUDURE DE L'ÉTAGE 2.5 (faithfulEngine.ts)
-Injection Spécifique : Puise le mandat SOTA directement dans faithfulGoals[techKey] du dérivé actif.
-Règle de Force : Place ce texte comme segment de tête du DERIVATIVE_CONTEXT.
-Double Verrou : Le Fusion Bridge reste actif en queue de prompt pour confirmer l'ordre final. La redondance (Tête + Queue) est voulue pour une adhésion totale du modèle IA.
-ÉTAPE 2 : [UX] ALIGNEMENT DES DESCRIPTIONS (COMBIS TAB)
-Audit de Texte : Vérifie que les textes explicatifs de l'onglet "Combis" (Frontend) sont alignés sémantiquement avec les nouveaux faithfulGoals (Backend).
-Consigne : Si l'utilisateur lit "Glow pro", l'IA doit avoir reçu "Luminous balance". Plus aucune déconnexion entre le texte UI et la spec de prompt.
-ÉTAPE 3 : [LOGIC] REPLIQUE SCIENTIFIQUE (REFINE PASS)
-Axe P1-2 : Comme validé, backporte les face_descriptions et le somatotype (pilosité, musculature) dans le Refinement Identity Pass. Le chirurgien doit avoir le dossier complet lors de l'affinage.
-🧪 PROTOCOLE DE VALIDATION (FINAL VERDICT)
-Test "Réalité" : Pour le dérivé "LinkedIn", vérifie dans les logs que les termes "Bigoniale" ou "Jawline precision" apparaissent dès les premières lignes du prompt.
-Test "Indépendance" : Vérifie que pour une même photo "Dating", V1 et V3 utilisent désormais des langages de restauration diamétralement opposés.
-"Claude, la tour de Babel est tombée. Branche l'expertise sur les deux bouts de la chaîne. On veut l'excellence industrielle en un seul coup de génie. Exécute
+ÉTANCHÉITÉ v18.11 : Respect de la zone de quarantaine (injection interne).
+DNA OVERSTYLE : Maintien la TRICHOLOGICAL_LOCK en mode protection. Le style passe par l'Étage 1 (Analyse Gemini), jamais par la modification structurelle de l'implantation.
+📋 AXES D'EXÉCUTION (LE PLAN CONSOLIDÉ)
+1. [INFRA] DÉVERROUILLAGE "COIFFURE" (Axe 1 + Adj 4)
+UI Unlock : Ajoute l'index 6 à FAITHFUL_ALLOWED_FOCUS dans faithfulFocusRules.ts.
+Validation : Active HAIRSTYLE_EQUIVALENTS pour le mapping multi-langues.
+Leak Shield (Adj 4) : Étends le guard du CREATIVE_LEAK_REGEX pour protéger AUSSI le focus coiffure : if (!isMakeupFocus && !isHairFocus) { ... }.
+2. [BRAIN] INJECTION SOTA PAR ÉCOLE (Axe SOTA + Adj 3)
+Action : Intègre les termes de physique médicale dans buildFaithfulMatrix() (goldenMasterPrompt.ts).
+Hair Detail : "Apply follicle-level occlusion and sub-strand refraction density mapping."
+Makeup Detail : "Implement pigment layer suspension physics. Ensure zero-pixel blending between eyeshadow particles and dermis texture."
+Bénéfice : Gemini saura formuler un coherentPrompt techniquement invincible.
+3. [MATH] FUSION PROPORTIONNELLE TOTALE (Axe 3 + Axe 4 + Adj 2)
+Objectif : Le 70%/30% doit régner sur tout le pipeline Faithful.
+Backend Mandate : Dans faithfulEngine.ts, génère un blend proportionnel des faithfulGoals.
+Format : "[CYBERPUNK 20%]: [Mandat] | [FÊTE 80%]: [Mandat]".
+CCT Fusion : Calcule la moyenne pondérée de la température de couleur (K) dans le Fusion Bridge.
+GoalTag Blending (Adj 2) : Mélange les goalTags des deux dérivés dominants avec leurs pourcentages dans le message de rappel final.
+4. [SECURITY] RÉVÉRATION DES INTENTIONS (Axe 2)
+Le Fix : Dans enhance-image/index.ts, conditionne le strip du maquillage : il est interdit de supprimer les termes cosmétiques si isMakeupFocus est TRUE. L'ordre de l'utilisateur surpasse le filtre de fuite.
+🧪 PROTOCOLE DE VALIDATION FINAL
+Test "Coiffure" : Vérifie que le focus est sélectionnable et que le prompt mentionne la "Refraction density".
+Test "Poids Plume" : Simule 10% Dating / 90% LinkedIn. Vérifie que le prompt est dominé par les "Bigonials" et ne garde que 10% de la "Radiance" Dating.
+Test "Maquillage" : Vérifie via les logs que le CREATIVE_LEAK_REGEX a bien laissé passer le bloc "Add elegant makeup".
+"Claude, la tour de contrôle est à 100%. Les vannes sont ouvertes. Branche le mixeur proportionnel et libère le style pro. Exécute la V27.0

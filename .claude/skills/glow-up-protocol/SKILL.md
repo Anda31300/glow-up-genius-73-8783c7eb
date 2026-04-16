@@ -185,6 +185,8 @@ Anti-patterns to avoid:
 **If modifying a JSON schema:** check normalizeScores(), ALL JSON examples (FR + EN), TypeScript interfaces, validateGeminiRecipes()
 
 **If modifying `enhance-image/index.ts`:** check universalMatrix.ts, all consumers
+- v27.0: CREATIVE_LEAK_REGEX split into CREATIVE_MODE_REGEX (always) + COSMETIC_LEAK_REGEX (conditional on `!isMakeupFocus && !isHairFocus`). When adding new cosmetic terms to strip, add to COSMETIC_LEAK_REGEX only.
+- v27.0: Fusion Bridge uses proportional weighted CCT + blended goalTags when multi-derivative. Single derivative = original v18.1 behavior.
 
 **goldenMasterPrompt.ts alert (v9.0.9):** Before any modification related to ANIMALS, POSES, or ACCESSORIES — read goldenMasterPrompt.ts lines 950-990. A downstream filter in enhance-image does NOT fix a bad upstream Gemini configuration.
 
@@ -201,7 +203,8 @@ Anti-patterns to avoid:
 - `FaithfulEngineParams` interface — includes `derivative` + `derivativeWeights` (v18.1) + `secondaryRefinementGoals` (v25.1)
 - `buildFaithfulPrompt()` — 7+ étages prompt assembly. Étage 2.5 (DERIVATIVE_CONTEXT + QUANTUM_DIRECTIVE) between SMART_RESTORATION_LOCK and ZONE_SYSTEM.
 - **NEVER append mood vocabulary after ZONE_SYSTEM** — only Fusion Bridge is safe to append
-- v26.1: Étage 2.5 DERIVATIVE_CONTEXT = `[technicianDerivativeMandate, derivativeContext, quantumDirective]` — mandate is HEAD segment (per-technician faithfulGoals[techKey] from signatureBlend)
+- v26.1→v27.0: Étage 2.5 DERIVATIVE_CONTEXT = `[technicianDerivativeMandate, derivativeContext, quantumDirective]` — mandate is HEAD segment
+- v27.0: technicianDerivativeMandate is now PROPORTIONALLY BLENDED when multi-derivative (iterates derivativeWeights, format: `[DERIV_A X%]: mandate\n[DERIV_B Y%]: mandate`). Single derivative = original v26.1 behavior.
 - v25.2: Secondary goals use `WEAKNESS_VOCABULARY` + `TECHNICIAN_WEAKNESS_AFFINITY` from signatureBlend.ts (PRIMARY+SECONDARY technicians per weakness, condensed 5-8 lines each)
 - Multi-criteria refinement: `secondaryRefinementGoals` injected after primary corrective pass block with EQUAL EFFORT MANDATE
 
@@ -221,6 +224,17 @@ Anti-patterns to avoid:
 - v18.1: `refinementFaceAnchors` (face_descriptions) appended to all Identity Pass prompts
 - v26.2: BODY COHERENCE LOCK (somatotype/pilosité/muscle definition) appended after face anchors
 - Biometric Fortress (v23.1, lines ~2483-2537): initial generation corrective pass, also has v26.2 BODY COHERENCE LOCK
+
+**If modifying `faithfulFocusRules.ts`:**
+- `FAITHFUL_ALLOWED_FOCUS` — Record of category → allowed focus indices. Adding a new focus → add index + EQUIVALENTS array + isFocusValidForFaithful branch.
+- v27.0: selfie = `[0, 5, 6]` (Full Image, Makeup, Hairstyle). Background always added dynamically.
+- `isFocusValidForFaithful()` — Multi-language equivalents checked per focus type. New focus → add EQUIVALENTS const + if-branch in the function.
+- `getAllowedFocusLabels()` — Generates UI badge labels from indices. Auto-includes new indices via subCategories[index].
+
+**If modifying `goldenMasterPrompt.ts` buildFaithfulMatrix():**
+- Hair rules (lines ~686-710): 3 intensity levels, color ALWAYS FORBIDDEN. v27.0: SOTA vocabulary (follicle occlusion, strand refraction) graduated by intensity.
+- Makeup rules (lines ~718-756): Gender-gated (female, confidence ≥ 0.80, not child), 3 intensity levels. v27.0: SOTA vocabulary (pigment layer suspension, dermis blending) graduated by intensity.
+- Adding new focus → add new rules block with intensity gradation + SOTA physics terms + negative guard for non-focus case.
 
 **If modifying `signatureBlend.ts` derivatives:**
 - `getDerivativeZonePriority()` — 12 derivative entries with numerical params + `faithfulGoals: {v1, v2, v3, v4}`. New derivative → add full entry including faithfulGoals.

@@ -1238,17 +1238,42 @@ ${signatureBlend.technicalDirectives}`.trim();
     ? buildFaithfulDerivativeContext(derivative, intensity, derivativeWeights)
     : '';
 
-  // 🎯 v26.1: Per-technician derivative mandate (THE MISSING PIECE — faithfulGoals[techKey])
+  // 🎯 v26.1→v27.0: Per-technician derivative mandate — now PROPORTIONALLY BLENDED
   // Each technician interprets the derivative through their own school:
   // Sculptor = bone geometry, Colorist = CCT/split tone, Optician = deconvolution, Restorer = frequency separation
+  // v27.0: When multiple derivatives (e.g. 20% cyberpunk + 80% fête), blend mandates proportionally
   let technicianDerivativeMandate = '';
   if (derivative) {
-    const dzp = getDerivativeZonePriority(derivative);
     const techKey = (['v1', 'v2', 'v3', 'v4'] as const)[variantIndex] || 'v1';
-    const mandate = dzp.faithfulGoals?.[techKey] || dzp.faithfulGoal || '';
-    if (mandate) {
-      technicianDerivativeMandate = `🎯 TECHNICIAN MANDATE [${signatureBlend.title || `V${variantIndex + 1}`}]: ${mandate}`;
-      console.log(`[FaithfulEngine] 🧬 v26.1 SYNAPSE: ${techKey} mandate injected — "${mandate.substring(0, 80)}..."`);
+    const techLabel = signatureBlend.title || `V${variantIndex + 1}`;
+
+    // v27.0: Multi-derivative proportional blend
+    const weightEntries = derivativeWeights
+      ? Object.entries(derivativeWeights).filter(([, w]) => w > 0).sort(([, a], [, b]) => b - a)
+      : [];
+
+    if (weightEntries.length >= 2) {
+      // Proportional blend: each derivative contributes its mandate weighted by %
+      const mandateParts: string[] = [];
+      for (const [derName, weight] of weightEntries) {
+        const dzp = getDerivativeZonePriority(derName);
+        const mandate = dzp.faithfulGoals?.[techKey] || dzp.faithfulGoal || '';
+        if (mandate) {
+          mandateParts.push(`[${derName.toUpperCase()} ${Math.round(weight)}%]: ${mandate}`);
+        }
+      }
+      if (mandateParts.length > 0) {
+        technicianDerivativeMandate = `🎯 TECHNICIAN MANDATE [${techLabel}] — PROPORTIONAL BLEND:\n${mandateParts.join('\n')}`;
+        console.log(`[FaithfulEngine] 🧬 v27.0 BLEND: ${techKey} — ${weightEntries.map(([d, w]) => `${d}(${Math.round(w)}%)`).join(' + ')}`);
+      }
+    } else {
+      // Single derivative: original v26.1 behavior
+      const dzp = getDerivativeZonePriority(derivative);
+      const mandate = dzp.faithfulGoals?.[techKey] || dzp.faithfulGoal || '';
+      if (mandate) {
+        technicianDerivativeMandate = `🎯 TECHNICIAN MANDATE [${techLabel}]: ${mandate}`;
+        console.log(`[FaithfulEngine] 🧬 v26.1 SYNAPSE: ${techKey} mandate injected — "${mandate.substring(0, 80)}..."`);
+      }
     }
   }
 

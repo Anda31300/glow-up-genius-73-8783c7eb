@@ -5,12 +5,12 @@
 
 /**
  * Faithful Mode restrictions per category
- * - Selfie/Portrait: Full Image, Make-up, Background
+ * - Selfie/Portrait: Full Image, Make-up, Hairstyle, Background
  * - Couple/Group: Full Image, Group Composition, Background
  * - All other categories: Full Image, Background only
  */
 export const FAITHFUL_ALLOWED_FOCUS: Record<string, number[]> = {
-  selfie: [0, 5],      // Full Image (0), Make-up (5) + Background (added dynamically)
+  selfie: [0, 5, 6],   // Full Image (0), Make-up (5), Hairstyle (6) + Background (added dynamically)
   couple: [0, 3],      // Full Image (0) + Group Composition (3) + Background
   fashion: [0],        // Full Image only + Background
   food: [0],           // Full Image only + Background
@@ -31,6 +31,10 @@ const FULL_IMAGE_EQUIVALENTS = [
 
 const MAKEUP_EQUIVALENTS = [
   'Make-up', 'Makeup', 'Maquillage'
+];
+
+const HAIRSTYLE_EQUIVALENTS = [
+  'Hairstyle', 'Coiffure', 'Peinado', 'Frisur', 'Penteado', 'Acconciatura'
 ];
 
 const BACKGROUND_EQUIVALENTS = [
@@ -67,6 +71,10 @@ export function isFocusValidForFaithful(
   // Selfie: Make-up (index 5)
   if (category === 'selfie') {
     if (allowedIndices.includes(5) && MAKEUP_EQUIVALENTS.some(m => m.toLowerCase() === focusLower)) {
+      return true;
+    }
+    // v27.0: Hairstyle (index 6)
+    if (allowedIndices.includes(6) && HAIRSTYLE_EQUIVALENTS.some(h => h.toLowerCase() === focusLower)) {
       return true;
     }
   }
