@@ -1000,6 +1000,7 @@ export async function executeRefinement(
           isRefinement: true,
           refinementGoal: refinementResult.goal,
           refinementDiagnosis: refinementResult.diagnosis,
+          secondaryRefinementGoals: refinementResult.secondaryGoals || null, // v25.1: Multi-criteria top 3
           granularDiagnostic: {
             identity: afterScores.identity,
             theme: afterScores.theme,

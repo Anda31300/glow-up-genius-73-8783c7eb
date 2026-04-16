@@ -198,9 +198,21 @@ Anti-patterns to avoid:
 - `generateFaithfulBackgroundFocusPrompt()` — special case: Faithful + "Arrière-plan" focus. New derivative → add `backgroundSuggestion` branch.
 
 **If modifying `faithfulEngine.ts`:**
-- `FaithfulEngineParams` interface — includes `derivative` + `derivativeWeights` (v18.1)
-- `buildFaithfulPrompt()` — 7+ étages prompt assembly. Étage 2.5 (DERIVATIVE_CONTEXT) between SMART_RESTORATION_LOCK and ZONE_SYSTEM.
+- `FaithfulEngineParams` interface — includes `derivative` + `derivativeWeights` (v18.1) + `secondaryRefinementGoals` (v25.1)
+- `buildFaithfulPrompt()` — 7+ étages prompt assembly. Étage 2.5 (DERIVATIVE_CONTEXT + QUANTUM_DIRECTIVE) between SMART_RESTORATION_LOCK and ZONE_SYSTEM.
 - **NEVER append mood vocabulary after ZONE_SYSTEM** — only Fusion Bridge is safe to append
+- Multi-criteria refinement: `secondaryRefinementGoals` injected after primary corrective pass block
+
+**If modifying `enhancementScoring.ts`:**
+- `calculateRefinementGoal()` — frontend SSOT for refinement targeting. Returns `RefinementResult` with `secondaryGoals` (v25.1: top 3 weakest)
+- Mirror changes in backend `types/gemini.ts:calculateRefinementGoal()` — FE/BE must stay aligned
+- Imports from `scoringConstants.ts` — verify constant names match
+
+**If modifying `VariantCarousel.tsx`:**
+- Mini-delta badges (v25.1 restored) — `improvement_delta` from `VariantScoreData`
+- Auto-scroll logic uses sorted position (score desc) — visual index ≠ array index
+- `RefinementLoader` overlay — `isRefining` prop controls activation
+- Types: `isRefinement`, `refinedFrom`, `refinementGoal` on `VariantData`
 
 **If modifying `signatureBlend.ts` derivatives:**
 - `getDerivativeZonePriority()` — 12 derivative entries with numerical params + `faithfulGoal`. New derivative → add full entry including faithfulGoal.

@@ -77,7 +77,7 @@ interface QuantumPanelProps {
 
 const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = false, isBlurrySource = false, refinementGoal, renderMode, enhancementMode }: QuantumPanelProps) => {
   const { t, language } = useLanguage();
-  const [showExpert, setShowExpert] = useState(false);
+  const [showExpert, setShowExpert] = useState(true);
   const finalDelta = origFinalScore !== undefined ? scores.final_score - origFinalScore : null;
 
   // v17: Weaknesses summary (3 weakest sub-scores)

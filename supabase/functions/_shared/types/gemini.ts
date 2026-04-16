@@ -303,7 +303,7 @@ export function calculateRefinementGoal(
   before: EvaluationScores,
   after: EvaluationScores,
   renderMode?: string
-): { goal: RefinementGoal; diagnosis: string; priority: number } {
+): { goal: RefinementGoal; diagnosis: string; priority: number; secondaryGoals?: Array<{ goal: RefinementGoal; score: number; diagnosis: string }> } {
 
   const isCreative = renderMode === 'creative';
   // v18: In Creative mode, skin_tone/skin_texture changes are expected (stylistic choice).
@@ -498,11 +498,46 @@ export function calculateRefinementGoal(
     };
   }
 
-  // PRIORITY 17: General polish (catch-all for minor issues)
+  // v25.1: Multi-criteria fallback — target top 3 weakest sub-scores (replaces general_polish)
+  const allSubScores: Array<{ score: number; key: string; goal: RefinementGoal; diagnosis: string }> = [
+    { score: osteological, key: 'osteological', goal: 'fix_osteological', diagnosis: `bone structure (${osteological.toFixed(1)})` },
+    { score: feature_fidelity, key: 'feature_fidelity', goal: 'fix_feature_fidelity', diagnosis: `facial features (${feature_fidelity.toFixed(1)})` },
+    { score: skin_texture, key: 'skin_texture', goal: 'fix_skin_texture', diagnosis: `skin texture (${skin_texture.toFixed(1)})` },
+    { score: skin_tone, key: 'skin_tone', goal: 'fix_skin_tone', diagnosis: `skin tone (${skin_tone.toFixed(1)})` },
+    { score: lighting_match, key: 'lighting_match', goal: 'fix_lighting_match', diagnosis: `lighting (${lighting_match.toFixed(1)})` },
+    { score: background_logic, key: 'background_logic', goal: 'fix_background_logic', diagnosis: `background (${background_logic.toFixed(1)})` },
+    { score: outfit_coherence, key: 'outfit_coherence', goal: 'fix_outfit_coherence', diagnosis: `outfit (${outfit_coherence.toFixed(1)})` },
+    { score: mood_alignment, key: 'mood_alignment', goal: 'fix_mood_alignment', diagnosis: `mood (${mood_alignment.toFixed(1)})` },
+    { score: color_harmony, key: 'color_harmony', goal: 'fix_color_harmony', diagnosis: `color harmony (${color_harmony.toFixed(1)})` },
+    { score: depth_bokeh, key: 'depth_bokeh', goal: 'fix_depth_bokeh', diagnosis: `depth/bokeh (${depth_bokeh.toFixed(1)})` },
+    { score: composition, key: 'composition', goal: 'fix_composition', diagnosis: `composition (${composition.toFixed(1)})` },
+    { score: visual_pop, key: 'visual_pop', goal: 'fix_visual_pop', diagnosis: `visual impact (${visual_pop.toFixed(1)})` },
+    { score: sharpness, key: 'sharpness', goal: 'fix_sharpness', diagnosis: `sharpness (${sharpness.toFixed(1)})` },
+    { score: denoise_quality, key: 'denoise_quality', goal: 'fix_denoise', diagnosis: `denoise (${denoise_quality.toFixed(1)})` },
+    { score: exposure, key: 'exposure', goal: 'fix_exposure', diagnosis: `exposure (${exposure.toFixed(1)})` },
+    { score: resolution, key: 'resolution', goal: 'fix_resolution', diagnosis: `resolution (${resolution.toFixed(1)})` },
+  ];
+
+  // v18: Filter stylistic keys in Creative mode
+  const candidates = isCreative
+    ? allSubScores.filter(c => !isStylisticSkip(c.key, c.score))
+    : allSubScores;
+
+  if (candidates.length === 0) {
+    return { goal: 'no_refinement_needed', diagnosis: 'All criteria within tolerance for Creative mode.', priority: 18 };
+  }
+
+  const sorted = [...candidates].sort((a, b) => a.score - b.score);
+  const weakest = sorted[0];
+  const secondaryGoals = sorted.slice(1, 3)
+    .filter(c => c.score < AUTOPILOT_THRESHOLD)
+    .map(c => ({ goal: c.goal, score: c.score, diagnosis: c.diagnosis }));
+
   return {
-    goal: 'general_polish',
-    diagnosis: `Acceptable score (${after.final_score.toFixed(1)}/10). Minor multi-axis polish can improve.`,
-    priority: 17
+    goal: weakest.goal,
+    diagnosis: `Targeting weakest: ${weakest.diagnosis}`,
+    priority: 17,
+    secondaryGoals: secondaryGoals.length > 0 ? secondaryGoals : undefined,
   };
 }
 

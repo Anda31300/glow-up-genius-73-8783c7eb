@@ -83,7 +83,7 @@
 | Settings / Mode Selection | 8.1/10 | ✅ | DualModeSelector UX excellente |
 | History → Detail → Refinement | 7.9/10 | ✅ | Workflow raffinement enterré |
 | Onboarding / Credits | 7.6/10 | 🟡 | Pas de pré-check crédits |
-
+queque
 ### Analyse Critique — 5 Findings Majeurs
 
 #### 🔴 Finding #1: Progression de génération OPAQUE

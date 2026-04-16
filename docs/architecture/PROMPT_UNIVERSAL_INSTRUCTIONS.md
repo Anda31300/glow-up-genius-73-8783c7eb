@@ -563,7 +563,7 @@ Avant de valider toute modification, répondre OUI à chaque question:
    - Jamais de commande nue sans rtk sauf si rtk n'a pas de filtre pour cette commande.
 
 3. RECHERCHE DOCUMENTAIRE = RÉSUMÉ 5 LIGNES
-   - Si recherche externe nécessaire (Sentry API, Supabase docs, Replicate, GitHub...)
+   - Si recherche externe nécessaire (Senje try API, Supabase docs, Replicate, GitHub...)
    - Résumer les trouvailles en ≤5 lignes AVANT de les appliquer au code.
    - Ne pas inliner la doc brute dans le contexte.
 

@@ -278,6 +278,7 @@ serve(async (req) => {
     const isRefinement = body.isRefinement || false;
     const refinementGoal = body.refinementGoal || null; // 16 atomic goals: fix_osteological, fix_feature_fidelity, etc.
     const refinementDiagnosis = body.refinementDiagnosis || '';
+    const secondaryRefinementGoals = body.secondaryRefinementGoals || null; // v25.1: Multi-criteria top 3
     const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
     // v16.5: initialWeaknesses REMOVED — 1st generation lets prompting system express freely.
@@ -1514,6 +1515,7 @@ serve(async (req) => {
                 isRefinement,
                 refinementGoal,
                 refinementDiagnosis,
+                secondaryRefinementGoals, // v25.1: Multi-criteria top 3
                 // 👥 v9.6.8c: Person count for group deblur with SMART FALLBACK
                 // If Gemini doesn't return person_count, infer from category/subCategory
                 personCount: (() => {

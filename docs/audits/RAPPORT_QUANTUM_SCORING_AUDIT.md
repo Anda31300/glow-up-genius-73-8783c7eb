@@ -475,7 +475,7 @@ scores: {
 |      "Non applicable en mode Intense"                        |
 |   3. FAIBLESSES CIBLÉES VISIBLES : Afficher les 2-3         |
 |      faiblesses ciblées au lancement de la génération        |
-|      (ex: "Ciblage: skin texture, composition")              |
+|      (ex: "Ciblage: skin texture, composition"avo)              |
 |   4. SCORE AJUSTÉ : Calculer un "score pertinent" qui        |
 |      n'inclut que les critères applicables au mode choisi    |
 |                                                              |

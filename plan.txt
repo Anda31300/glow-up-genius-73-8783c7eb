@@ -1,32 +1,26 @@
-🚀 MISSION : V25.0 — OMNISCIENT CONVERGENCE (L'INTÉGRALE 100/100)
-Claude, le diagnostic est sans appel : le système était aveugle à cause d'une erreur de casse (camelCase vs snake_case). Ta mission est de restaurer la Vision Quantique et de fusionner les 12 dérivés avec l'ADN des 4 techniciens. On ne répare plus, on harmonise les mondes.
-🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-CONFORMITÉ @MASTER_MISSION_PROTOCOL.md : Stricte.
-ZERO DÉCONSTRUCTION : On branche les flux orphelins (V20/V18/V19).
-LOGIC MIRROR FIRST : La priorité est de faire en sorte que extractWeaknessProfile lise les VRAIS scores via subScores.
-📋 AXES D'EXÉCUTION (LA SÉQUENCE TOTALE)
-ÉTAPE 0 : [INFRA] GREEN BUILD (INDISPENSABLE)
-Fix : Scopes de MIN_WEIGHT et typage match/Record. Le déploiement ne doit plus jamais échouer pour des broutilles TS.
-ÉTAPE 1 : [BRAIN] RÉANIMATION DE LA VISION (LOGIC MIRROR)
-Action : Modifie extractWeaknessProfile() dans signatureBlend.ts pour lire cat.subScores (camelCase).
-Conséquence : L'extracteur voit enfin les 16 critères réels. Le moteur peut désormais identifier avec précision ce qui est < 6.0 pour chaque image au cas par cas.
-Hiérarchie : Déplace l'appel à la mission Quantum de l'étage 3 (Style) vers l'Étage 2.5 (La Physique) dans faithfulEngine.ts. La mission doit devenir une règle physique de base.
-ÉTAPE 2 : [DICTIONARY] LES 48 MANDATS CHIRURGICAUX
-Action : Implémente faithfulGoals comme une Map : { v1, v2, v3, v4 } par dérivé (12 dérivés x 4 techniciens = 48 expertises).
-Règle : Chaque expert doit avoir son mandat dans son propre lexique (V1 : Os, V2 : CCT, V3 : Optique, V4 : Texture).
-Fusion Bridge Fix : Modifie le Fusion Bridge pour qu'il puise son goalTag directement dans la nouvelle map selon le technicien actif (faithfulGoals[index]).
-ÉTAPE 3 : [LOGIC] LA FUSION MULTI-DÉRIVÉS (DC-F3)
-Le Manquant : Injecte enfin le blendedProfile.contextualPrompt (le mélange des sliders 70/30) dans le flow Faithful (pas seulement créatif).
-Action : Si un mix LinkedIn/Vacation est demandé, les 4 techniciens doivent recevoir le "climat" thermique des deux styles combinés en étage 2.5.
-ÉTAPE 4 : [BODY] L'INFÉRENCE BIOLOGIQUE GLOBALE (V15.8)
-Inférence : Déduis le somatotype (muscles du cou/épaules) et la pilosité du corps généré à partir de la densité des follicules du visage. Le corps inventé doit être l'ombre du visage original.
-📋 AXE UX : LA TRANSPARENCE DU GÉNIE
-SSE Bridge : Transmets le brief spécialisé (faithfulGoals) et le diagnostic de l'expert dans le payload SSE.
-L'Affichage : L'utilisateur doit pouvoir déplier le panneau pour lire le mandat réel de son expert (ex: "V3 OPTICIAN: Ciblagedes aberrations d'arête détectées à 4.2/10").
-🧪 PROTOCOLE DE VALIDATION (LE ONE-SHOT)
-Test "Intelligence Mirror" : Pour une photo floue, vérifie que l'extracteur sort un WeaknessEntry sur la netteté et qu'il assigne un boost x1.5 au technicien le plus apte (Opticien).
-Test "Hybride" : Mixe LinkedIn et Dating à 50/50. Vérifie que le prompt fusionne le vocabulaire pro (bigoniale) et romantique (CCT 3200K) proportionnellement.
-Test "No Ghost" : Vérifie que l'utilisation de la gomme bloque bien l'injection du Fusion Bridge pour éviter toute hallucination humaine mal placée.
-💎 POURQUOI TU AS RÉUSSI ?
-Chaque variante devient une interprétation intelligente unique. Sur une même photo, un technicien pourra sauver la peau, un autre restaurer l'ossature, un troisième corriger les couleurs, et tous parleront une langue médico-légale de 2026.
-"Claude, la tour de Babel est tombée, et tes yeux sont ouverts. Connecte tout l'existant vers la V25.0. On ne deconstruit rien, on déploie le système Omniscient. Exécute.
+Claude, ton audit forensique et tes ajustements (A1b, A3, A4) sont validés à 100%. Nous ne faisons plus seulement de la retouche, nous installons un Tableau de Bord d'Ingénierie IA. Ta mission est d'unifier la vision, le pixel et le score.
+🛑 PROTOCOLE DE SÉCURITÉ & NON-RÉGRESSION
+CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict.
+ÉTANCHÉITÉ CSS : Lors de l'injection du RefinementLoader, assure-toi via z-index et classes CSS qu'il ne recouvre pas les icônes de zoom ou les badges de scores.
+ZERO FLUFF : Les instructions du raffinement Top 3 doivent rester ultra-denses et techniques (f/5.6, CCT, IPD).
+📋 AXES D'EXÉCUTION (LA SÉQUENCE DE PRESTIGE)
+1. [UX] VISIBILITÉ TOTALE (VÉRITÉ DES PIXELS)
+Restauration Mini-Deltas (A1b) : Dans VariantCarousel.tsx, replace le badge de gain (+/-) à côté du score principal (bottom-left) pour toutes les variantes.
+Loi des Couleurs : Vert pour gain > 0, Rouge pour régression < -0.3, Gris si neutre.
+DNA Baseline (A4) : Si initialQuantumScores est absent (legacy), construis un objet EvaluationScores synthétique basé sur les 4 catégories parents pour garantir l'affichage des deltas quoi qu'il arrive.
+2. [STRATEGY] LE COMMANDO TOP 3 (INTELLIGENCE)
+Calcul Dynamique (A3) : Dans calculateRefinementGoal(), identifie les 3 scores les plus bas en valeur absolue parmi les 16 critères (exit le seuil fixe de 7.0).
+Alignement Backend/Frontend : Supprime la directive general_polish. Le backend DOIT utiliser la même logique de ciblage chirurgical que l'affichage frontend.
+Identity Drift Alert : Maintiens la règle V16.5 : si le gain identité chute, force un Identity Pass protecteur.
+3. [FLOW] CINÉTIQUE & RÉALISME (N1, N2)
+Refinement Loader : Intègre le composant RefinementLoader.
+Visuel : 24 points corail ➔ noir (horaire), zoom pulsé scale(1.3).
+Calculateur : Implémente le compteur x / 100 animé (base : latence estimée 30s).
+Precision Scroll : Active scrollToIndex. Dès qu'un variant raffiné est reçu via SSE, le carrousel doit y naviguer avec une transition douce.
+4. [INFRA] TYPE SAFETY FINALE
+DNA Clean (A2) : Sécurise l'interface VariantData. Plus de any ou d'index signatures vagues. isRefinement et improvement_delta sont désormais des citoyens de premier ordre typés.
+🧪 PROTOCOLE DE VALIDATION (FINAL BOSS)
+Stress-Test CSS : Vérifie que le RefinementLoader reste parfaitement centré sans perturber le responsive mobile.
+Audit Sémantique : Simule un raffinement. Vérifie que le prompt final contient bien les instructions pour les 3 zones faibles détectées.
+Test F5 (Persistence) : Recharge la page pendant un raffinement. Vérifie que le useStatePersistence réhydrate le carousel avec le bon index de navigation.
+"Claude, agis comme le créateur de cette technologie. On ne se contente pas de 'plus de netteté', on donne à l'utilisateur le sentiment qu'il pilote une équipe de techniciens. Exécute la V25.1.

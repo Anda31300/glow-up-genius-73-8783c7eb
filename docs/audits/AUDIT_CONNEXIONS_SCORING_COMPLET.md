@@ -507,7 +507,7 @@ try {
 | I3 | Mapping d'erreurs (backend → messages UI) | 5/10 | 15% |
 | I4 | Auth & lifecycle des tokens | 8/10 | 15% |
 | I5 | Couverture RLS vs queries frontend | 5/10 | 15% |
-| I6 | Résilience (retry, timeout, reconnexion SSE) | 7/10 | 15% |
+| I6 | Résilience (retry, timeout, reconnexion SS| 7/10 | 15% |
 | **TOTAL AXE I** | | **62/100** | |
 
 ### Findings

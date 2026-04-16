@@ -37,6 +37,8 @@ export interface FaithfulEngineParams {
   isRefinement?: boolean;
   refinementGoal?: string;  // 'recover_identity' | 'fix_skin_texture' | 'fix_blur' | 'fix_lighting' | etc.
   refinementDiagnosis?: string;  // Human-readable diagnosis explaining the issue
+  /** v25.1: Multi-criteria refinement — secondary goals from top 3 weakest */
+  secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }>;
   // 🎨 v12.9.15: Master Canvas flag for anti-frame instructions
   masterCanvasUsed?: boolean;  // True if image was pre-processed by Master Canvas
   // 🔬 v18.1: Faithful Derivative Context Engine (étage 2.5)
@@ -62,7 +64,7 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis, masterCanvasUsed, derivative, derivativeWeights } = params;
+  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis, secondaryRefinementGoals, masterCanvasUsed, derivative, derivativeWeights } = params;
 
   // 📸 v10.15 FIX: Log detected_framing for debugging outpainting scaling
   if (detected_framing) {
@@ -476,6 +478,15 @@ CONSTRAINTS:
 EXECUTION PRIORITY: Preservation > Enhancement
 `;
         break;
+    }
+
+    // v25.1: Inject secondary goals (top 3 multi-criteria targeting)
+    if (secondaryRefinementGoals && secondaryRefinementGoals.length > 0) {
+      const secondaryBlock = secondaryRefinementGoals.map((sg, i) =>
+        `[SECONDARY TARGET ${i + 2}]: ${sg.goal.replace('fix_', '').toUpperCase()} (${sg.score.toFixed(1)}/10) — ${sg.diagnosis}`
+      ).join('\n');
+      correctivePassBlock += `\n\n[🎯 MULTI-CRITERIA REFINEMENT: TOP 3 WEAKNESSES]\n${secondaryBlock}\nAPPLY corrective measures to ALL targets. Primary goal takes 50% effort, secondary targets split remaining 50%.`;
+      console.log(`[FaithfulEngine] 🔬 Multi-criteria: ${secondaryRefinementGoals.length} secondary goals added`);
     }
 
     console.log(`[FaithfulEngine] 🔬 Corrective block injected (${correctivePassBlock.length} chars)`);

@@ -1,5 +1,5 @@
 import type { EvaluationScores, RefinementResult } from "@/types/enhancement";
-import { CRITICAL_THRESHOLD, REGRESSION_DELTA, REFINEMENT_CEILING, STYLISTIC_TOLERANCE_KEYS } from "@/lib/scoringConstants";
+import { CRITICAL_THRESHOLD, REGRESSION_DELTA, REFINEMENT_CEILING, AUTOPILOT_THRESHOLD, STYLISTIC_TOLERANCE_KEYS } from "@/lib/scoringConstants";
 
 /** v18: In Creative mode, skin_tone/skin_texture regressions are expected (stylistic choice).
  *  Skip them UNLESS catastrophic (< 4.0). This prevents wasting refinement credits on intentional changes. */
@@ -153,6 +153,15 @@ export function calculateRefinementGoal(
     return { goal: 'no_refinement_needed', diagnosis: 'All criteria within tolerance for Creative mode.', priority: 100 };
   }
 
-  const weakest = subScoreCandidates.reduce((min, curr) => curr.score < min.score ? curr : min);
-  return weakest.result;
+  // v25.1: Multi-criteria — sort by score ascending, take top 3 weakest
+  const sorted = [...subScoreCandidates].sort((a, b) => a.score - b.score);
+  const weakest = sorted[0];
+  const secondaryGoals = sorted.slice(1, 3)
+    .filter(c => c.score < AUTOPILOT_THRESHOLD)
+    .map(c => ({ goal: c.result.goal, score: c.score, diagnosis: c.result.diagnosis }));
+
+  return {
+    ...weakest.result,
+    secondaryGoals: secondaryGoals.length > 0 ? secondaryGoals : undefined,
+  };
 }

@@ -200,6 +200,8 @@ export interface RefinementResult {
   diagnosis: string;
   priority: number;
   needsOriginalReference?: boolean;
+  /** v25.1: Multi-criteria targeting — top 3 weakest sub-scores */
+  secondaryGoals?: Array<{ goal: RefinementGoal; score: number; diagnosis: string }>;
 }
 
 // ========================================

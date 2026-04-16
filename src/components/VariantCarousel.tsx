@@ -1,4 +1,4 @@
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, useRef, memo } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { ImageViewer } from "@/components/ImageViewer";
@@ -14,6 +14,7 @@ import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPil
 import type { EvaluationScores } from "@/types/enhancement";
 import { t_quantum, t_refinementGoal } from "@/lib/translations";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
+import RefinementLoader from "@/components/ui/RefinementLoader";
 import { isStylisticTolerance, REFINEMENT_CEILING } from "@/lib/scoringConstants";
 
 interface VariantScoreData {
@@ -27,6 +28,7 @@ interface VariantScoreData {
   theme_relevance?: number;
   quantum?: EvaluationScores;
   isQuantum?: boolean;
+  improvement_delta?: number;
   [key: string]: unknown;
 }
 
@@ -37,6 +39,9 @@ interface VariantData {
   upscaled?: boolean;
   characterLockActive?: boolean;
   isBlurrySource?: boolean;
+  isRefinement?: boolean;
+  refinedFrom?: number;
+  refinementGoal?: string;
   seed?: number;
   coherentPromptPreview?: string;
   strategy?: {
@@ -139,6 +144,36 @@ export const VariantCarousel = memo(({
     }
   }, [carouselApi, bestVariantIndex]);
 
+  // v25.1: Auto-scroll to refined variant when refinement completes
+  const prevVariantsLengthRef = useRef(variants.length);
+  const wasRefiningRef = useRef(false);
+  useEffect(() => {
+    // Detect refinement completion: isRefining went false AND variants grew
+    if (wasRefiningRef.current && !isRefining && variants.length > prevVariantsLengthRef.current && carouselApi) {
+      const newVariantIdx = variants.length - 1;
+      const newVariant = variants[newVariantIdx];
+      // Guard: wait for scores to be attached before computing sorted position
+      if (!newVariant?.scores?.final_score && !newVariant?.scores?.score) {
+        // Scores not yet attached — scroll to last position as fallback
+        setTimeout(() => carouselApi.scrollTo(variants.length - 1), 400);
+      } else {
+        // The carousel sorts by score desc — find the sorted visual position
+        const sorted = [...variants].map((v, i) => ({ variant: v, originalIdx: i }))
+          .sort((a, b) => {
+            const scoreA = a.variant.scores?.final_score ?? a.variant.scores?.score ?? 0;
+            const scoreB = b.variant.scores?.final_score ?? b.variant.scores?.score ?? 0;
+            return (scoreB as number) - (scoreA as number);
+          });
+        const sortedPosition = sorted.findIndex(s => s.originalIdx === newVariantIdx);
+        setTimeout(() => {
+          carouselApi.scrollTo(sortedPosition >= 0 ? sortedPosition : newVariantIdx);
+        }, 400);
+      }
+    }
+    wasRefiningRef.current = isRefining;
+    prevVariantsLengthRef.current = variants.length;
+  }, [isRefining, variants.length, carouselApi]);
+
   // 🎯 Humaniser les aspects techniques avec support des emojis de priorité
   const humanizeAspect = (aspect: string): string => {
     const priorityMatch = aspect.match(/^(🔥|✨)\s+(.+)$/);
@@ -214,6 +249,10 @@ export const VariantCarousel = memo(({
           </div>
         );
       })()}
+
+    <div className="relative">
+    {/* v25.1: Refinement Loader overlay */}
+    <RefinementLoader isActive={isRefining} />
 
     <Carousel
       setApi={setCarouselApi}
@@ -292,7 +331,22 @@ export const VariantCarousel = memo(({
                         {scoreDisplay.toFixed(1)}/10
                       </span>
                     </div>
-                    {/* v19.2: Mini-delta removed — redundant with top-right improvement badge */}
+                    {/* v25.1: Mini-delta restored — visible improvement at a glance */}
+                    {improvement > 0 && (
+                      <div className="bg-emerald-500/90 glass-effect px-2 py-1 border border-emerald-300/30" style={{ borderRadius: 'var(--struct-radius, 8px)' }}>
+                        <span className="text-white text-xs font-bold">+{improvement.toFixed(1)}</span>
+                      </div>
+                    )}
+                    {improvement < -0.3 && (
+                      <div className="bg-red-500/90 glass-effect px-2 py-1 border border-red-300/30" style={{ borderRadius: 'var(--struct-radius, 8px)' }}>
+                        <span className="text-white text-xs font-bold">{improvement.toFixed(1)}</span>
+                      </div>
+                    )}
+                    {improvement >= -0.3 && improvement <= 0 && (
+                      <div className="bg-muted/70 glass-effect px-2 py-1 border border-muted-foreground/20" style={{ borderRadius: 'var(--struct-radius, 8px)' }}>
+                        <span className="text-white/70 text-xs font-bold">0.0</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Badge "Score estimé" si fallback */}
@@ -306,20 +360,17 @@ export const VariantCarousel = memo(({
 
                   {/* v16.5: Blurry source badge removed from variant cards — unreliable detection + wrong placement */}
 
-                  {/* Badge amélioration - positionné sous le bouton zoom */}
-                  {improvement > 0 && (
-                    <div className="absolute top-12 right-2 bg-success/90 backdrop-blur-sm px-2 py-1 rounded-full">
+                  {/* v25.1: Refinement delta badge — always show when refinement + delta exists */}
+                  {variant.isRefinement && variant.scores?.improvement_delta !== undefined && (
+                    <div className={`absolute top-12 left-2 backdrop-blur-sm px-2 py-1 rounded-full z-10 border ${
+                      variant.scores.improvement_delta > 0
+                        ? 'bg-emerald-500/90 border-emerald-400/50'
+                        : variant.scores.improvement_delta < -0.3
+                          ? 'bg-red-500/90 border-red-400/50'
+                          : 'bg-muted/70 border-muted-foreground/30'
+                    }`}>
                       <span className="text-white text-xs font-bold">
-                        +{improvement.toFixed(1)}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* 🔬 v18 Refinement delta badge */}
-                  {variant.isRefinement && (variant.scores?.improvement_delta ?? 0) > 0 && (
-                    <div className="absolute top-12 left-2 bg-emerald-500/90 backdrop-blur-sm px-2 py-1 rounded-full z-10 border border-emerald-400/50">
-                      <span className="text-white text-xs font-bold">
-                        +{(variant.scores!.improvement_delta!).toFixed(1)}
+                        {variant.scores.improvement_delta > 0 ? '+' : ''}{variant.scores.improvement_delta.toFixed(1)} vs parent
                       </span>
                     </div>
                   )}
@@ -387,8 +438,8 @@ export const VariantCarousel = memo(({
                     {([
                       // v16.2: For refinements, compare to parent variant instead of original image
                       ...(() => {
-                        const isRefined = !!(variant as SSEVariantData & { isRefinement?: boolean; refinedFrom?: number }).isRefinement;
-                        const parentIdx = (variant as SSEVariantData & { refinedFrom?: number }).refinedFrom;
+                        const isRefined = !!variant.isRefinement;
+                        const parentIdx = variant.refinedFrom;
                         const parentQuantum = isRefined && parentIdx !== undefined
                           ? (variantScores?.get(parentIdx)?.quantum || variants[parentIdx]?.scores?.quantum)
                           : null;
@@ -583,6 +634,7 @@ export const VariantCarousel = memo(({
       <CarouselPrevious className="left-0" />
       <CarouselNext className="right-0" />
     </Carousel>
+    </div>
     </div>
   );
 });
