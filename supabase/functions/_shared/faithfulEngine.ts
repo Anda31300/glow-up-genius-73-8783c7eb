@@ -1,7 +1,7 @@
 /** Extracted from promptGenerator.ts - Faithful Engine */
 
 import type { SignatureBlendResult } from './signatureBlend.ts';
-import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY } from './signatureBlend.ts';
+import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY, getDerivativeZonePriority } from './signatureBlend.ts';
 import type { TechnicianType } from './signatureBlend.ts';
 import { ANTI_MOIRE_GUARD } from './universalMatrix.ts';
 import { buildFaithfulDerivativeContext } from './contextualDerivatives.ts';
@@ -1238,12 +1238,26 @@ ${signatureBlend.technicalDirectives}`.trim();
     ? buildFaithfulDerivativeContext(derivative, intensity, derivativeWeights)
     : '';
 
-  // 🎯 v25.0: Concatenate derivative color physics + quantum weakness directive in étage 2.5
+  // 🎯 v26.1: Per-technician derivative mandate (THE MISSING PIECE — faithfulGoals[techKey])
+  // Each technician interprets the derivative through their own school:
+  // Sculptor = bone geometry, Colorist = CCT/split tone, Optician = deconvolution, Restorer = frequency separation
+  let technicianDerivativeMandate = '';
+  if (derivative) {
+    const dzp = getDerivativeZonePriority(derivative);
+    const techKey = (['v1', 'v2', 'v3', 'v4'] as const)[variantIndex] || 'v1';
+    const mandate = dzp.faithfulGoals?.[techKey] || dzp.faithfulGoal || '';
+    if (mandate) {
+      technicianDerivativeMandate = `🎯 TECHNICIAN MANDATE [${signatureBlend.title || `V${variantIndex + 1}`}]: ${mandate}`;
+      console.log(`[FaithfulEngine] 🧬 v26.1 SYNAPSE: ${techKey} mandate injected — "${mandate.substring(0, 80)}..."`);
+    }
+  }
+
+  // 🎯 v25.0+v26.1: Concatenate derivative physics + technician mandate + quantum directive in étage 2.5
   const quantumDirective = signatureBlend.quantumDirective || '';
-  const DERIVATIVE_CONTEXT = [derivativeContext, quantumDirective].filter(Boolean).join('\n\n');
+  const DERIVATIVE_CONTEXT = [derivativeContext, technicianDerivativeMandate, quantumDirective].filter(Boolean).join('\n\n');
 
   if (DERIVATIVE_CONTEXT) {
-    console.log(`[FaithfulEngine] 🔬 v25.0 ÉTAGE 2.5: ${derivativeContext ? 'Derivative context' : ''}${derivativeContext && quantumDirective ? ' + ' : ''}${quantumDirective ? 'Quantum directive' : ''} injected for "${derivative || 'no-derivative'}" (${intensity})`);
+    console.log(`[FaithfulEngine] 🔬 v26.1 ÉTAGE 2.5: ${derivativeContext ? 'Physics' : ''}${technicianDerivativeMandate ? ' + Mandate' : ''}${quantumDirective ? ' + Quantum' : ''} for "${derivative || 'no-derivative'}" (${intensity})`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
