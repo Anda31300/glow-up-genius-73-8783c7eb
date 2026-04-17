@@ -1018,16 +1018,22 @@ Return ONLY valid JSON matching the example structure. NO markdown, NO explanati
     }
   })();
 
-  // v19.1: Multi-derivative compact notation for Hybrid Recipes
+  // v19.1 + v28.1c: Multi-derivative compact notation with STRICT proportionality enforcement
   const derivativeGuidance = (() => {
     if (isMultiDerivative) {
-      const blend = derivatives!.slice(0, 3).map(d =>
-        `${d} (${derivativeWeights![d] || Math.round(100 / derivatives!.length)}%)`
-      ).join(' + ');
-      const primary = derivatives!.reduce((a, b) => (derivativeWeights![a] || 0) >= (derivativeWeights![b] || 0) ? a : b);
+      const sorted = derivatives!.slice(0, 3)
+        .map(d => ({ name: d, weight: derivativeWeights![d] || Math.round(100 / derivatives!.length) }))
+        .sort((a, b) => b.weight - a.weight);
+      const blend = sorted.map(d => `${d.name} (${d.weight}%)`).join(' + ');
+      const primary = sorted[0];
+      const secondaries = sorted.slice(1);
+      const secondaryWarning = secondaries
+        .filter(d => d.weight < 30)
+        .map(d => `"${d.name}" at ${d.weight}% = BARELY VISIBLE, a subtle accent AT MOST — do NOT let it define the image`)
+        .join('. ');
       return isFrench
-        ? `\n🔀 **CONTEXTE HYBRIDE : ${blend}**\nL'utilisateur veut un MIX de ces intentions. Crée des HYBRID RECIPES fusionnant les codes visuels.\nIntention dominante : "${primary}". Les noms de recettes doivent refléter la fusion.`
-        : `\n🔀 **HYBRID CONTEXT: ${blend}**\nUser wants a MIX of these intents. Create HYBRID RECIPES fusing their visual codes.\nDominant intent: "${primary}". Recipe names must reflect the fusion.`;
+        ? `\n🔀 **CONTEXTE HYBRIDE — PROPORTIONS STRICTES : ${blend}**\n⚠️ RÈGLE ABSOLUE : "${primary.name}" à ${primary.weight}% DÉFINIT l'esthétique globale. Les recettes doivent être à ${primary.weight}% "${primary.name}" visuellement.\n${secondaryWarning ? `⛔ ${secondaryWarning}.` : ''}\nLes dérivés secondaires apportent une SUBTILE influence (couleur, ambiance) DANS LE CADRE de "${primary.name}". Ils ne doivent JAMAIS dominer visuellement.`
+        : `\n🔀 **HYBRID CONTEXT — STRICT PROPORTIONS: ${blend}**\n⚠️ ABSOLUTE RULE: "${primary.name}" at ${primary.weight}% DEFINES the overall aesthetic. Recipes must be ${primary.weight}% "${primary.name}" visually.\n${secondaryWarning ? `⛔ ${secondaryWarning}.` : ''}\nSecondary derivatives add SUBTLE influence (color shift, mood hint) WITHIN "${primary.name}"'s framework. They must NEVER dominate visually.`;
     }
     if (derivativeContext) {
       return isFrench

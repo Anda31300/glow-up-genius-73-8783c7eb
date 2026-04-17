@@ -801,18 +801,11 @@ serve(async (req) => {
             await sendEvent({ type: 'status', message: 'Analysing image...' });
 
             try {
-              // v28.1b: Filter derivatives by weight tier — only SIGNIFICANT+ (≥30%) sent to Gemini
-              // TRACE/ACCENT derivatives (<30%) would contaminate recipes with their visual codes
-              const significantDerivatives = rawDerivativeWeights
-                ? derivatives.filter(d => (rawDerivativeWeights[d] || 0) >= 30)
-                : derivatives;
-              const significantWeights = rawDerivativeWeights
-                ? Object.fromEntries(Object.entries(rawDerivativeWeights).filter(([, w]) => w >= 30))
-                : undefined;
+              // v28.1c: Pass ALL derivatives WITH weights to Gemini — user chose these proportions, respect them
               const geminiResult = await callGeminiVisionForAnalysis(
-                image, category, subCategory, intensityMode, userLanguage, significantDerivatives.length > 0 ? significantDerivatives : [derivative || derivatives[0]], // fallback to PRIMARY
+                image, category, subCategory, intensityMode, userLanguage, derivatives,
                 undefined, undefined, // customSystemPrompt, removalPoints — passed via goldenMasterPrompt
-                significantWeights
+                rawDerivativeWeights  // v28.1c: NOW passed — was missing since v19.1, Gemini had no weight info
               ) as { recipes?: Record<string, unknown>[]; analysisData?: Record<string, unknown>; coherentPrompt?: string };  // Type assertion for Gemini response
               recipes = geminiResult.recipes || [];
               geminiAnalysisData = geminiResult.analysisData;
