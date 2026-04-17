@@ -266,7 +266,7 @@ const Upload = () => {
               <DualModeSelector
                 currentMode={renderMode}
                 currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
-                isCreativeLocked={removalPoints.length > 0 || targetAspectRatio !== 'original'}
+                isCreativeLocked={false} // v28.1: Master Canvas + Creative unlocked — backend handles OUTPAINTING_MIN_STRENGTH independently
                 onModeSelect={(mode, intensity) => {
                   setRenderMode(mode);
                   setEnhancementMode(intensity);
