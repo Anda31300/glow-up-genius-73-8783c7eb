@@ -37,24 +37,24 @@ Deno.test("generateProportionalPrompt - single derivative returns empty (no blen
 });
 
 Deno.test("generateProportionalPrompt - triple mix includes all 3 percentages proportionally", () => {
+  // v28.0+: accent tier (<30%) gets NO vocabulary — use weights all >= 30 (significant tier)
   const weights: DerivativeWeight[] = [
-    { derivative: 'Dating', weight: 50 },
+    { derivative: 'Dating', weight: 40 },
     { derivative: 'Vacation', weight: 30 },
-    { derivative: 'LinkedIn', weight: 20 },
+    { derivative: 'LinkedIn', weight: 30 },
   ];
   const result = generateProportionalPrompt(weights);
 
-  // All 3 percentages present (function uses vocabulary, not raw derivative names)
-  assertEquals(result.includes('50%'), true, 'Missing 50%');
+  // All 3 percentages present (all >= 30% = significant tier)
+  assertEquals(result.includes('40%'), true, 'Missing 40%');
   assertEquals(result.includes('30%'), true, 'Missing 30%');
-  assertEquals(result.includes('20%'), true, 'Missing 20%');
 
   // Dominant derivative listed first in each dimension
   const lines = result.split('\n');
   for (const line of lines) {
     const firstPercent = line.match(/(\d+)%/);
     if (firstPercent) {
-      assertEquals(firstPercent[1], '50', `Dominant derivative (50%) should appear first in: ${line}`);
+      assertEquals(firstPercent[1], '40', `Dominant derivative (40%) should appear first in: ${line}`);
     }
   }
 });
