@@ -3366,13 +3366,10 @@ export function buildFaithfulDerivativeContext(
     const blendParts: string[] = [];
     for (const [name, weight] of sorted) {
       const tier = getWeightTier(Math.round(weight));
-      if (tier === 'trace') continue; // NO text for trace-level derivatives
+      if (tier === 'trace' || tier === 'accent') continue; // NO text for trace/accent — derivative NAME is a style trigger
       const key = name.toLowerCase();
       const physics = physicsMap[key] || physicsMap['linkedin'] || 'balanced neutral retouching';
-      if (tier === 'accent') {
-        // Extract only CCT value (first token ending with K)
-        const cctMatch = physics.match(/\d+K/);
-        blendParts.push(`${name} (${Math.round(weight)}% — subtle accent): ${cctMatch ? cctMatch[0] + ' subtle shift' : 'minimal modulation'}`);
+      if (false) { // v28.1b: ACCENT disabled — even CCT label with derivative name hijacks model
       } else {
         blendParts.push(`${name} (${Math.round(weight)}%): ${physics}`);
       }

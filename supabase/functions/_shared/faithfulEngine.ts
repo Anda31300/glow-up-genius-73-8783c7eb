@@ -1255,9 +1255,9 @@ ${signatureBlend.technicalDirectives}`.trim();
       const primaryEntry = weightEntries[0]; // sorted desc — [0] is highest weight
       for (const [derName, weight] of weightEntries) {
         const tier = getWeightTier(Math.round(weight));
-        if (tier === 'trace') {
-          console.log(`[FaithfulEngine] 🔇 v28.0 TRACE: ${derName}(${Math.round(weight)}%) — vocab GATED, CCT-only`);
-          continue; // NO vocabulary for trace-level derivatives
+        if (tier === 'trace' || tier === 'accent') {
+          console.log(`[FaithfulEngine] 🔇 v28.0 ${tier.toUpperCase()}: ${derName}(${Math.round(weight)}%) — vocab GATED, CCT-only (derivative NAME is a style trigger)`);
+          continue; // NO vocabulary for trace/accent — even the derivative NAME hijacks the model
         }
         const dzp = getDerivativeZonePriority(derName);
         const mandate = dzp.faithfulGoals?.[techKey] || dzp.faithfulGoal || '';
