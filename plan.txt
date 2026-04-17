@@ -1,29 +1,34 @@
-🚀 MISSION : V27.0 — THE FOCUS SYNERGY (SYNERGIE & INTÉGRITÉ)
-Claude, ton audit forensique et tes 4 ajustements sont validés. Ta mission est de déverrouiller l'intelligence capillaire et cosmétique tout en instaurant le mixage proportionnel définitif. On branche les derniers câbles de vérité entre le choix utilisateur et le pixel final.
+🚀 MISSION : V28.1 — THE SURGICAL REFINER (L'ULTIME RÉPARATION)
+Claude, ton diagnostic sur le biais de récence et la dilution de l'effort est magistral. Nous validons la fusion des 3 correctifs. Ta mission est de transformer le bouton "Affiner" en un scalpel qui ne laisse aucune chance aux imperfections.
 🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Strict.
-ÉTANCHÉITÉ v18.11 : Respect de la zone de quarantaine (injection interne).
-DNA OVERSTYLE : Maintien la TRICHOLOGICAL_LOCK en mode protection. Le style passe par l'Étage 1 (Analyse Gemini), jamais par la modification structurelle de l'implantation.
-📋 AXES D'EXÉCUTION (LE PLAN CONSOLIDÉ)
-1. [INFRA] DÉVERROUILLAGE "COIFFURE" (Axe 1 + Adj 4)
-UI Unlock : Ajoute l'index 6 à FAITHFUL_ALLOWED_FOCUS dans faithfulFocusRules.ts.
-Validation : Active HAIRSTYLE_EQUIVALENTS pour le mapping multi-langues.
-Leak Shield (Adj 4) : Étends le guard du CREATIVE_LEAK_REGEX pour protéger AUSSI le focus coiffure : if (!isMakeupFocus && !isHairFocus) { ... }.
-2. [BRAIN] INJECTION SOTA PAR ÉCOLE (Axe SOTA + Adj 3)
-Action : Intègre les termes de physique médicale dans buildFaithfulMatrix() (goldenMasterPrompt.ts).
-Hair Detail : "Apply follicle-level occlusion and sub-strand refraction density mapping."
-Makeup Detail : "Implement pigment layer suspension physics. Ensure zero-pixel blending between eyeshadow particles and dermis texture."
-Bénéfice : Gemini saura formuler un coherentPrompt techniquement invincible.
-3. [MATH] FUSION PROPORTIONNELLE TOTALE (Axe 3 + Axe 4 + Adj 2)
-Objectif : Le 70%/30% doit régner sur tout le pipeline Faithful.
-Backend Mandate : Dans faithfulEngine.ts, génère un blend proportionnel des faithfulGoals.
-Format : "[CYBERPUNK 20%]: [Mandat] | [FÊTE 80%]: [Mandat]".
-CCT Fusion : Calcule la moyenne pondérée de la température de couleur (K) dans le Fusion Bridge.
-GoalTag Blending (Adj 2) : Mélange les goalTags des deux dérivés dominants avec leurs pourcentages dans le message de rappel final.
-4. [SECURITY] RÉVÉRATION DES INTENTIONS (Axe 2)
-Le Fix : Dans enhance-image/index.ts, conditionne le strip du maquillage : il est interdit de supprimer les termes cosmétiques si isMakeupFocus est TRUE. L'ordre de l'utilisateur surpasse le filtre de fuite.
-🧪 PROTOCOLE DE VALIDATION FINAL
-Test "Coiffure" : Vérifie que le focus est sélectionnable et que le prompt mentionne la "Refraction density".
-Test "Poids Plume" : Simule 10% Dating / 90% LinkedIn. Vérifie que le prompt est dominé par les "Bigonials" et ne garde que 10% de la "Radiance" Dating.
-Test "Maquillage" : Vérifie via les logs que le CREATIVE_LEAK_REGEX a bien laissé passer le bloc "Add elegant makeup".
-"Claude, la tour de contrôle est à 100%. Les vannes sont ouvertes. Branche le mixeur proportionnel et libère le style pro. Exécute la V27.0
+CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Rigueur absolue.
+HIÉRARCHIE 60/20/20 : Le but primaire doit être un ordre indiscutable pour le modèle.
+STRATÉGIE "HEAD & TAIL" : On déclare l'intention au début, on la verrouille à la fin.
+📋 AXES D'EXÉCUTION (LA SÉQUENCE DE RÉPARATION)
+1. [STRENGTH] L'ÉLÉVATION BALANCED (Fix A)
+Action : Dans enhance-image/index.ts, modifie la règle de raffinement.
+Le Switch : Force enhancementMode: 'balanced' pour TOUS les raffinements (et non plus 'subtle').
+Sécurité : Sur FLUX, cela fait passer la strength de 0.30 → 0.40. C'est le budget nécessaire pour reconstruire une texture ou réaligner un os sans créer d'hallucinations.
+2. [PROMPT] LE "CORRECTIVE REINFORCEMENT" (Fix B)
+Double Marquage :
+Garde le bloc ÉTAGE -1 (Introduction).
+Action : Crée une nouvelle section CORRECTIVE_REINFORCEMENT.
+Position : Injecte-la en ÉTAGE 4+ (juste avant les derniers verrous).
+Bénéfice : En répétant la mission de réparation juste avant la fin, tu gagnes la bataille de l'attention du modèle de diffusion.
+3. [BRAIN] LA RÈGLE DES TIERS (Fix C)
+Poids Sémantique : Modifie calculateRefinementGoal.
+Hierarchy :
+Primary Goal (60% power) : Utilise le vocabulaire SOTA complet avec des mots-clés d'autorité ("ABSOLUTE PRIORITY", "MANDATORY FIX").
+Secondary Goals (20% chacun) : Vocabulaire condensé en une seule ligne directive.
+4. [TS] CI BOUCLAGE FINALE
+Vérifie que tous les types orphelins restants après les fix TS de la V28.0 sont sains.
+On veut un BUILD VERT total pour livrer cette vague.
+🧪 PROTOCOLE DE VALIDATION (SCIENTIFIQUE)
+Test "Identity Recovery" : Prends une variante dont la structure osseuse a dévié. Raffine avec fix_osteological.
+Verdict : Le gain sur le critère osteological doit être d'au moins +1.5 point. Si le delta est < 0.5, le poids en queue de prompt doit être augmenté.
+💎 POURQUOI CE PLAN EST LA RÉPONSE AUX 1000$ ?
+On ne change pas l'outil, on change la façon dont l'outil écoute.
+La strength 0.40 donne à l'IA la permission d'agir.
+Le "Double-Stitching" (Début + Fin) garantit qu'elle n'oublie pas l'ordre.
+La priorité 60/20/20 arrête de disperser l'énergie.
+"Claude, la tour de Babel est tombée. Donne à l'Oracle ses dernières directives chirurgicales. Exécute la V28.1

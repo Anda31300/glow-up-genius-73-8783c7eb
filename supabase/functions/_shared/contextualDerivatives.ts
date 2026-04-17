@@ -24,6 +24,7 @@
 
 // v7.7.0: Import rich descriptions from centralized location
 import { getDerivativeAtmosphere } from "./creativeZoneSystem.ts";
+import { getWeightTier } from "./signatureBlend.ts";
 // v10.0: Scene directives for non-portrait categories
 import { buildSceneDirectivePrompt } from "./sceneDirectives.ts";
 
@@ -3354,23 +3355,37 @@ export function buildFaithfulDerivativeContext(
     intense:  'APPLY AT 100% INTENSITY — full physics parameter application.',
   };
 
-  // ── MULTI-DERIVATIVE BLEND ──────────────────────────────────────────────
+  // ── v28.0: MULTI-DERIVATIVE BLEND — Weight-Tiered Physics Gating ────────
+  // TRACE (<15%): omitted entirely. ACCENT (15-30%): CCT value only.
+  // SIGNIFICANT/DOMINANT: full physics specs.
   if (derivativeWeights && Object.keys(derivativeWeights).length >= 2) {
     const sorted = Object.entries(derivativeWeights)
       .sort(([, a], [, b]) => b - a)
       .slice(0, 3);
 
-    const blendParts = sorted.map(([name, weight]) => {
+    const blendParts: string[] = [];
+    for (const [name, weight] of sorted) {
+      const tier = getWeightTier(Math.round(weight));
+      if (tier === 'trace') continue; // NO text for trace-level derivatives
       const key = name.toLowerCase();
       const physics = physicsMap[key] || physicsMap['linkedin'] || 'balanced neutral retouching';
-      return `${name} (${weight}%): ${physics}`;
-    });
+      if (tier === 'accent') {
+        // Extract only CCT value (first token ending with K)
+        const cctMatch = physics.match(/\d+K/);
+        blendParts.push(`${name} (${Math.round(weight)}% — subtle accent): ${cctMatch ? cctMatch[0] + ' subtle shift' : 'minimal modulation'}`);
+      } else {
+        blendParts.push(`${name} (${Math.round(weight)}%): ${physics}`);
+      }
+    }
 
+    const primaryName = sorted[0][0];
+    const primaryWeight = Math.round(sorted[0][1]);
     return `🔬 FAITHFUL DERIVATIVE CONTEXT [ÉTAGE 2.5] — COLOR PHYSICS + RETOUCHING INTENT
 ${intensityPrefix[intensity] || intensityPrefix['balanced']}
+⚡ DOMINANT DIRECTION: ${primaryName} at ${primaryWeight}% DEFINES all color physics. Secondary derivatives are SUBTLE ACCENTS within its framework.
 PROPORTIONAL BLEND:
 ${blendParts.join('\n')}
-BLEND RULE: Primary derivative (${sorted[0][0]}, ${sorted[0][1]}%) dominates CCT and skin rendering. Secondary derivatives modulate contrast and vibrance only. ZERO mood injection — physics parameters only.`;
+BLEND RULE: ${primaryName} (${primaryWeight}%) controls CCT, skin rendering, and contrast direction. Secondary accents modulate WITHIN the primary's physics framework. ZERO mood injection — physics parameters only.`;
   }
 
   // ── SINGLE DERIVATIVE ───────────────────────────────────────────────────

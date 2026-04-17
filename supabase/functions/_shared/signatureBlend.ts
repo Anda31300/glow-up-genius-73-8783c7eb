@@ -1134,6 +1134,27 @@ interface WeaknessEntry {
 export type TechnicianType = 'sculptor' | 'colorist' | 'optician' | 'restorer';
 export type AffinityLevel = 'PRIMARY' | 'SECONDARY' | 'SUPPORT' | 'AWARE';
 
+// ── v28.0: Weight-Tiered Vocabulary Gating ──────────────────────────────────
+// Controls the QUANTITY of vocabulary injected per derivative based on its weight.
+// Text-stated percentages ≠ visual impact — specific keywords (FROST LOCK, neon)
+// carry disproportionate weight in image generation models regardless of stated %.
+// Solution: gate vocabulary volume by tier to enforce true proportionality.
+export const WEIGHT_TIER = {
+  DOMINANT: 55,     // >55% = full vocabulary + DOMINANT emphasis header
+  SIGNIFICANT: 30,  // 30-55% = standard vocabulary (current behavior)
+  ACCENT: 15,       // 15-30% = condensed 1-line vocabulary
+  // <15% = TRACE — NO vocabulary text, CCT-only numerical contribution
+} as const;
+
+export type WeightTierLevel = 'dominant' | 'significant' | 'accent' | 'trace';
+
+export function getWeightTier(weight: number): WeightTierLevel {
+  if (weight > WEIGHT_TIER.DOMINANT) return 'dominant';
+  if (weight >= WEIGHT_TIER.SIGNIFICANT) return 'significant';
+  if (weight >= WEIGHT_TIER.ACCENT) return 'accent';
+  return 'trace';
+}
+
 // ── COUCHE 2: Adaptive threshold ──
 function getWeaknessSeverity(score: number): WeaknessSeverity {
   if (score <= 6.0) return 'REPAIR';

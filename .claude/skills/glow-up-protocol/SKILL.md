@@ -187,6 +187,8 @@ Anti-patterns to avoid:
 **If modifying `enhance-image/index.ts`:** check universalMatrix.ts, all consumers
 - v27.0: CREATIVE_LEAK_REGEX split into CREATIVE_MODE_REGEX (always) + COSMETIC_LEAK_REGEX (conditional on `!isMakeupFocus && !isHairFocus`). When adding new cosmetic terms to strip, add to COSMETIC_LEAK_REGEX only.
 - v27.0: Fusion Bridge uses proportional weighted CCT + blended goalTags when multi-derivative. Single derivative = original v18.1 behavior.
+- v28.0: `derivative` param at line 1579 now uses PRIMARY (from V27.2 reduce()), not `derivatives[0]` (arbitrary order).
+- v28.0: Weight-Tiered Vocabulary Gating — all proportional blocks gated by `getWeightTier()` from signatureBlend.ts. TRACE (<15%) = no vocab. ACCENT (15-30%) = condensed. SIGNIFICANT (30-55%) = standard. DOMINANT (>55%) = emphasis.
 
 **goldenMasterPrompt.ts alert (v9.0.9):** Before any modification related to ANIMALS, POSES, or ACCESSORIES — read goldenMasterPrompt.ts lines 950-990. A downstream filter in enhance-image does NOT fix a bad upstream Gemini configuration.
 

@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.4.1 (v27.2 Focus Mandate System + Proportional Thermal Routing)
+**Version:** 2.5.1 (v28.0 Weight-Tiered Vocabulary Gating + v28.1 Refinement Intelligence Fix)
 **Dernière mise à jour:** 2026-04-17
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
@@ -2394,5 +2394,17 @@ NE PAS chercher GLOW_UP_SYSTEM_ARCHITECTURE.md s'il n'existe pas — MEMORY.md l
 
 ---
 
-**🔒 VERSION:** v11.1.0 - V26.1 étage 2.5 per-technician mandate + V26.2 somatotype Identity Pass
-**📅 Dernière mise à jour:** 2026-04-16
+**🔒 VERSION:** v11.2.0 - V28.0 Weight-Tiered Vocabulary Gating
+**📅 Dernière mise à jour:** 2026-04-17
+
+### V28.0 — Weight-Tiered Vocabulary Gating (2026-04-17)
+**Problème**: 10% cyberpunk + 90% selfie → résultat ~70% cyberpunk. Les labels `[X%]` dans le prompt n'affectent pas le poids visuel — des mots spécifiques ("FROST LOCK", "neon") écrasent des mots génériques ("natural", "soft") quel que soit le pourcentage.
+**Solution**: Contrôle de la QUANTITÉ de vocabulaire injecté par tier de poids.
+**Constantes** (`signatureBlend.ts`): `WEIGHT_TIER = { DOMINANT: 55, SIGNIFICANT: 30, ACCENT: 15 }` + `getWeightTier()`
+**Fichiers modifiés**:
+- `signatureBlend.ts`: WEIGHT_TIER + getWeightTier() exports
+- `faithfulEngine.ts:1255-1285`: Mandate gating — TRACE=skip, ACCENT=condensed, DOMINANT=emphasis + dominance preamble
+- `contextualDerivatives.ts:3358-3383`: Physics gating — TRACE=omit, ACCENT=CCT-only + dominance instruction
+- `derivativeBlender.ts:370-405`: Creative prompt gating — TRACE=omit, ACCENT=2-word keyword + dominance preamble
+- `enhance-image/index.ts:1579`: `derivatives[0]` → `derivative` (PRIMARY from V27.2 reduce(), pas l'ordre de liste)
+**Cascade**: `faithfulEngine.ts` ← `contextualDerivatives.ts` ← `signatureBlend.ts` (leaf, pas de circular dependency)

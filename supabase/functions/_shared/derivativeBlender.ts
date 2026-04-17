@@ -17,6 +17,7 @@
 
 import { generateContextualDerivativePrompt, type DerivativeTransformationParams } from './contextualDerivatives.ts';
 import { getDerivativeColorPalette, normalizeSkinToneBucket, type ColorPalette, type SkinToneBucket } from './derivativeColorPalettes.ts';
+import { getWeightTier } from './signatureBlend.ts';
 
 
 // ============================================================================
@@ -371,13 +372,33 @@ export function generateProportionalPrompt(weights: DerivativeWeight[]): string 
   if (weights.length < 2) return '';
 
   const sorted = [...weights].sort((a, b) => b.weight - a.weight);
+  const primaryName = sorted[0].derivative;
+  const primaryWeight = Math.round(sorted[0].weight);
+
+  // v28.0: Weight-Tiered Vocabulary Gating — control vocab QUANTITY by tier
+  // TRACE (<15%): omitted. ACCENT (15-30%): 1 keyword. SIGNIFICANT/DOMINANT: full vocab.
   const lines: string[] = [];
 
+  // Dominance preamble — tells model to prioritize primary
+  lines.push(`⚡ DOMINANT DIRECTION: ${primaryName.toUpperCase()} at ${primaryWeight}% DEFINES the overall aesthetic. All other derivatives are SUBTLE ACCENTS within its framework.`);
+
   for (const dim of ALL_DIMENSIONS) {
-    const parts = sorted
-      .map(w => `${w.weight}% ${getDimensionVocab(w.derivative, dim)}`)
-      .join(' + ');
-    lines.push(`${dimIcon(dim)} ${dim.toUpperCase()} BLEND: ${parts}`);
+    const parts: string[] = [];
+    for (const w of sorted) {
+      const tier = getWeightTier(Math.round(w.weight));
+      if (tier === 'trace') continue; // NO vocabulary for trace-level derivatives
+      const vocab = getDimensionVocab(w.derivative, dim);
+      if (tier === 'accent') {
+        // Extract first word/phrase only for minimal accent
+        const keyword = vocab.split(' ').slice(0, 2).join(' ');
+        parts.push(`${Math.round(w.weight)}% subtle ${keyword}`);
+      } else {
+        parts.push(`${Math.round(w.weight)}% ${vocab}`);
+      }
+    }
+    if (parts.length > 0) {
+      lines.push(`${dimIcon(dim)} ${dim.toUpperCase()} BLEND: ${parts.join(' + ')}`);
+    }
   }
 
   return lines.join('\n');

@@ -1575,8 +1575,9 @@ serve(async (req) => {
                                 geminiAnalysisData?.technical_diagnosis?.sharpness === 'out_of_focus',
                 // 🎨 v12.9.15: Master Canvas flag for anti-frame instructions
                 masterCanvasUsed: requiresMasterCanvas,
-                // 🔬 v18.1: Faithful Derivative Context Engine (étage 2.5)
-                derivative: derivatives && derivatives.length > 0 ? derivatives[0] : undefined,
+                // 🔬 v18.1→v28.0: Faithful Derivative Context Engine (étage 2.5)
+                // v28.0 fix: use PRIMARY derivative (highest weight), not derivatives[0] (arbitrary list order)
+                derivative: derivative || (derivatives && derivatives.length > 0 ? derivatives[0] : undefined),
                 derivativeWeights: derivativeWeightsNormalized.length >= 2
                   ? Object.fromEntries(derivativeWeightsNormalized.map(dw => [dw.derivative, dw.weight]))
                   : undefined,
@@ -1913,26 +1914,30 @@ serve(async (req) => {
             // When isRefinement=true, we override the strength based on the refinementGoal
             // This ensures surgical precision for corrective passes
             if (isRefinement && refinementGoal) {
-              let refinementIntensity: 'subtle' | 'balanced' | 'intense' = 'subtle';
+              let refinementIntensity: 'subtle' | 'balanced' | 'intense' = 'balanced';
 
               // ═══════════════════════════════════════════════════════════════
-              // 🔬 QUANTUM SCORING v2.0 - 16 Atomic Goals Intensity Mapping
+              // 🔬 QUANTUM SCORING v3.0 — 16 Atomic Goals Intensity Mapping
+              // v28.1: ALL goals now minimum BALANCED (was subtle for identity).
+              // Reason: FLUX subtle=0.30 is too low for ANY visible correction.
+              // Identity Pass + Biometric Fortress protect against face morphing.
+              // Safe zone documented: "Faithful: 0.30-0.50 (safe zone, no morphing)"
               // ═══════════════════════════════════════════════════════════════
 
-              // IDENTITY GOALS (Priority 1-4): SUBTLE - Surgical precision required
+              // IDENTITY GOALS (Priority 1-4): BALANCED — was subtle, but 0.30 is invisible
               if (['fix_osteological', 'fix_feature_fidelity', 'fix_skin_texture', 'fix_skin_tone'].includes(refinementGoal)) {
-                refinementIntensity = 'subtle';
-                console.log(`[Variant ${i}] 🔬 IDENTITY FIX: Goal "${refinementGoal}" → SUBTLE (surgical biometric precision)`);
+                refinementIntensity = 'balanced';
+                console.log(`[Variant ${i}] 🔬 v28.1 IDENTITY FIX: Goal "${refinementGoal}" → BALANCED (safe zone 0.40, Identity Pass protects)`);
               }
               // THEME GOALS (Priority 5-8): BALANCED - Contextual adjustments
               else if (['fix_lighting_match', 'fix_background_logic', 'fix_outfit_coherence', 'fix_mood_alignment'].includes(refinementGoal)) {
                 refinementIntensity = 'balanced';
                 console.log(`[Variant ${i}] 🔬 THEME FIX: Goal "${refinementGoal}" → BALANCED (contextual coherence)`);
               }
-              // AESTHETICS GOALS (Priority 9-12): BALANCED - Visual adjustments
+              // AESTHETICS GOALS (Priority 9-12): INTENSE — visual changes need more budget
               else if (['fix_color_harmony', 'fix_depth_bokeh', 'fix_composition', 'fix_visual_pop'].includes(refinementGoal)) {
-                refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 AESTHETICS FIX: Goal "${refinementGoal}" → BALANCED (visual enhancement)`);
+                refinementIntensity = 'intense';
+                console.log(`[Variant ${i}] 🔬 v28.1 AESTHETICS FIX: Goal "${refinementGoal}" → INTENSE (visual enhancement needs budget)`);
               }
               // TECHNICAL GOALS (Priority 13-16): Mixed - depends on type
               else if (refinementGoal === 'fix_sharpness') {
@@ -1943,15 +1948,15 @@ serve(async (req) => {
                 refinementIntensity = 'balanced';
                 console.log(`[Variant ${i}] 🔬 TECHNICAL FIX: Goal "${refinementGoal}" → BALANCED (signal quality)`);
               }
-              // META GOALS: SUBTLE for general polish
+              // META GOALS: BALANCED (was subtle — too low to do anything)
               else if (refinementGoal === 'general_polish') {
-                refinementIntensity = 'subtle';
-                console.log(`[Variant ${i}] 🔬 META FIX: Goal "${refinementGoal}" → SUBTLE (light touch-up)`);
+                refinementIntensity = 'balanced';
+                console.log(`[Variant ${i}] 🔬 v28.1 META FIX: Goal "${refinementGoal}" → BALANCED (needs visible change)`);
               }
               else {
                 // Fallback for any unmapped goals
-                refinementIntensity = 'subtle';
-                console.log(`[Variant ${i}] 🔬 FALLBACK: Goal "${refinementGoal}" → SUBTLE (safe default)`);
+                refinementIntensity = 'balanced';
+                console.log(`[Variant ${i}] 🔬 FALLBACK: Goal "${refinementGoal}" → BALANCED (safe default)`);
               }
 
               // Override strength using model-aware matrix with refinement intensity

@@ -1,7 +1,7 @@
 /** Extracted from promptGenerator.ts - Faithful Engine */
 
 import type { SignatureBlendResult } from './signatureBlend.ts';
-import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY, getDerivativeZonePriority } from './signatureBlend.ts';
+import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY, getDerivativeZonePriority, getWeightTier } from './signatureBlend.ts';
 import type { TechnicianType } from './signatureBlend.ts';
 import { ANTI_MOIRE_GUARD } from './universalMatrix.ts';
 import { buildFaithfulDerivativeContext } from './contextualDerivatives.ts';
@@ -482,41 +482,36 @@ EXECUTION PRIORITY: Preservation > Enhancement
         break;
     }
 
-    // v25.2: SOTA multi-criteria secondary goals (condensed 5-8 lines each)
+    // v28.1: HIERARCHICAL multi-criteria (was EQUAL EFFORT — diluted corrections too much)
+    // PRIMARY goal = 60% corrective budget (full vocab). Secondaries = 20% each (condensed 1-line).
     if (secondaryRefinementGoals && secondaryRefinementGoals.length > 0) {
       const secondaryBlocks = secondaryRefinementGoals.map((sg, i) => {
         const weaknessKey = sg.goal.replace('fix_', '').toUpperCase();
         const affinity = TECHNICIAN_WEAKNESS_AFFINITY[weaknessKey];
 
-        // Find PRIMARY and SECONDARY technicians for this weakness
-        const techDirectives: string[] = [];
+        // v28.1: Condensed 1-line directive — only PRIMARY technician, single sentence
+        let condensedDirective = '';
         if (affinity) {
           const techOrder: TechnicianType[] = ['sculptor', 'colorist', 'optician', 'restorer'];
-          const sorted = techOrder
-            .filter(t => affinity[t] === 'PRIMARY' || affinity[t] === 'SECONDARY')
-            .sort((a, b) => (affinity[a] === 'PRIMARY' ? -1 : 1));
-
-          for (const tech of sorted.slice(0, 2)) {
-            const vocab = WEAKNESS_VOCABULARY[tech]?.[weaknessKey];
+          const primaryTech = techOrder.find(t => affinity[t] === 'PRIMARY');
+          if (primaryTech) {
+            const vocab = WEAKNESS_VOCABULARY[primaryTech]?.[weaknessKey];
             if (vocab) {
-              techDirectives.push(`  [${tech.toUpperCase()}]: ${vocab}`);
+              // Extract first sentence only for condensed directive
+              condensedDirective = `\n  [${primaryTech.toUpperCase()}]: ${vocab.split('.')[0]}.`;
             }
           }
         }
 
-        const directivesText = techDirectives.length > 0
-          ? `\n${techDirectives.join('\n')}`
-          : '';
-
-        return `[SECONDARY TARGET ${i + 2}]: ${weaknessKey} (${sg.score.toFixed(1)}/10)
-  DIAGNOSIS: ${sg.diagnosis}${directivesText}
-  MANDATE: Apply EQUAL corrective intensity as primary target. This is NOT optional.`;
+        return `[SECONDARY TARGET ${i + 2} — 20% effort]: ${weaknessKey} (${sg.score.toFixed(1)}/10)
+  DIAGNOSIS: ${sg.diagnosis}${condensedDirective}`;
       }).join('\n\n');
 
-      correctivePassBlock += `\n\n[🎯 MULTI-CRITERIA REFINEMENT: TOP 3 WEAKNESSES — EQUAL EFFORT MANDATE]
+      correctivePassBlock += `\n\n[🎯 MULTI-CRITERIA REFINEMENT: TOP 3 WEAKNESSES — PRIORITIZED EFFORT]
+PRIMARY target (above) receives 60% of corrective budget — FULL vocabulary and precision.
 ${secondaryBlocks}
-ALL targets receive EQUAL corrective precision. No target may be deprioritized.`;
-      console.log(`[FaithfulEngine] 🔬 v25.2 Multi-criteria SOTA: ${secondaryRefinementGoals.length} secondary goals with ${secondaryRefinementGoals.map(sg => sg.goal.replace('fix_', '').toUpperCase()).join(', ')} vocabulary`);
+Secondary targets receive 20% each — condensed corrections WITHIN primary's framework. Do NOT sacrifice primary for secondaries.`;
+      console.log(`[FaithfulEngine] 🔬 v28.1 HIERARCHICAL: ${secondaryRefinementGoals.length} secondary goals (20% each) — ${secondaryRefinementGoals.map(sg => sg.goal.replace('fix_', '').toUpperCase()).join(', ')}`);
     }
 
     console.log(`[FaithfulEngine] 🔬 Corrective block injected (${correctivePassBlock.length} chars)`);
@@ -1253,18 +1248,35 @@ ${signatureBlend.technicalDirectives}`.trim();
       : [];
 
     if (weightEntries.length >= 2) {
-      // Proportional blend: each derivative contributes its mandate weighted by %
+      // v28.0: Weight-Tiered Vocabulary Gating — controls vocab QUANTITY by weight tier
+      // TRACE (<15%): NO vocabulary (CCT-only). ACCENT (15-30%): 1-line condensed.
+      // SIGNIFICANT (30-55%): standard mandate. DOMINANT (>55%): mandate + emphasis header.
       const mandateParts: string[] = [];
+      const primaryEntry = weightEntries[0]; // sorted desc — [0] is highest weight
       for (const [derName, weight] of weightEntries) {
+        const tier = getWeightTier(Math.round(weight));
+        if (tier === 'trace') {
+          console.log(`[FaithfulEngine] 🔇 v28.0 TRACE: ${derName}(${Math.round(weight)}%) — vocab GATED, CCT-only`);
+          continue; // NO vocabulary for trace-level derivatives
+        }
         const dzp = getDerivativeZonePriority(derName);
         const mandate = dzp.faithfulGoals?.[techKey] || dzp.faithfulGoal || '';
-        if (mandate) {
+        if (!mandate) continue;
+
+        if (tier === 'dominant') {
+          mandateParts.push(`⚡ DOMINANT [${derName.toUpperCase()} ${Math.round(weight)}%]: ${mandate}`);
+        } else if (tier === 'accent') {
+          // Condensed: extract only CCT value from mandate (first sentence or first 60 chars)
+          const condensed = mandate.split('.')[0] || mandate.substring(0, 60);
+          mandateParts.push(`[${derName.toUpperCase()} ${Math.round(weight)}% — subtle accent]: ${condensed}`);
+        } else {
           mandateParts.push(`[${derName.toUpperCase()} ${Math.round(weight)}%]: ${mandate}`);
         }
       }
       if (mandateParts.length > 0) {
-        technicianDerivativeMandate = `🎯 TECHNICIAN MANDATE [${techLabel}] — PROPORTIONAL BLEND:\n${mandateParts.join('\n')}`;
-        console.log(`[FaithfulEngine] 🧬 v27.0 BLEND: ${techKey} — ${weightEntries.map(([d, w]) => `${d}(${Math.round(w)}%)`).join(' + ')}`);
+        const dominancePreamble = `ABSOLUTE PRIORITY: ${primaryEntry[0].toUpperCase()} at ${Math.round(primaryEntry[1])}% DEFINES the image aesthetic. All other derivatives are SUBTLE ACCENTS within its framework.`;
+        technicianDerivativeMandate = `🎯 TECHNICIAN MANDATE [${techLabel}] — PROPORTIONAL BLEND:\n${dominancePreamble}\n${mandateParts.join('\n')}`;
+        console.log(`[FaithfulEngine] 🧬 v28.0 TIERED BLEND: ${techKey} — ${weightEntries.map(([d, w]) => `${d}(${Math.round(w)}%)[${getWeightTier(Math.round(w))}]`).join(' + ')}`);
       }
     } else {
       // Single derivative: original v26.1 behavior
@@ -1652,6 +1664,22 @@ Sharpening is PRIORITY 1. ALL faces must be EQUALLY sharp.
 REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
     sections.push(GROUP_FINAL_REINFORCEMENT);
     console.log(`[FaithfulEngine] 👥 v10.14 GROUP_FINAL_REINFORCEMENT: DUAL INJECTION (TOP + END)`);
+  }
+
+  // v28.1: CORRECTIVE REINFORCEMENT — DUAL INJECTION for refinement (same pattern as v10.14 groups)
+  // Problem: correctivePassBlock at étage -1 (HEAD) gets drowned by 1500+ chars of base prompt.
+  // Fix: Repeat condensed corrective directive at END of prompt for maximum recency-bias attention.
+  if (isRefinement && refinementGoal && correctivePassBlock) {
+    const goalLabel = refinementGoal.replace('fix_', '').toUpperCase();
+    let reinforcementLines = `⚡ CORRECTIVE REINFORCEMENT [v28.1 DUAL INJECTION]:
+REREAD THE TOP CORRECTIVE INSTRUCTION. Your PRIMARY mission is to FIX: ${goalLabel}.
+This is a REFINEMENT pass — the image MUST improve on ${goalLabel}. Do NOT just reproduce the input.`;
+    if (secondaryRefinementGoals && secondaryRefinementGoals.length > 0) {
+      const secondaryLabels = secondaryRefinementGoals.map(sg => sg.goal.replace('fix_', '').toUpperCase()).join(', ');
+      reinforcementLines += `\nSecondary targets (lower priority): ${secondaryLabels}.`;
+    }
+    sections.push(reinforcementLines);
+    console.log(`[FaithfulEngine] 🔬 v28.1 CORRECTIVE REINFORCEMENT: DUAL INJECTION (étage -1 + END) for ${goalLabel}`);
   }
 
   const fullPrompt = sections.join('\n\n');
