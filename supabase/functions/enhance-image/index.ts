@@ -671,8 +671,14 @@ serve(async (req) => {
             (derivatives as string[]).slice(0, 3),
             rawDerivativeWeights
           );
+          // 🔀 v27.2: PROPORTIONAL DERIVATIVE ROUTING
+          // Fix: "cyberpunk + fête" triggered DEEP_COOL on ALL thermal/mood/zone (even at 10% cyberpunk)
+          // Now: PRIMARY derivative (highest weight) drives thermal/mood/zone analysis
+          // Proportional vocabulary: derivativeBlender (creative PREPEND) + V27.0 mandates (faithful étage 2.5)
           const derivative = derivatives && derivatives.length > 0
-            ? (derivatives.length === 1 ? derivatives[0] : derivatives.slice(0, 3).map(d => String(d)).join(' + '))
+            ? (derivativeWeightsNormalized.length >= 2
+               ? derivativeWeightsNormalized.reduce((a, b) => a.weight > b.weight ? a : b).derivative
+               : derivatives[0])
             : '';
           // blendedProfile is computed lazily after Gemini analysis (needs imageContext)
           let blendedProfile: BlendedProfile | null = null;

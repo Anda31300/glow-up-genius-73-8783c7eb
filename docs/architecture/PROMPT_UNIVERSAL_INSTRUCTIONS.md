@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.4.0 (v27.0 Focus Synergy + Proportional Blend)
+**Version:** 2.4.1 (v27.2 Focus Mandate System + Proportional Thermal Routing)
 **Dernière mise à jour:** 2026-04-17
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
