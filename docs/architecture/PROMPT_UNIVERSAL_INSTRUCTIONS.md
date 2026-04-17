@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.5.1 (v28.0 Weight-Tiered Vocabulary Gating + v28.1 Refinement Intelligence Fix)
+**Version:** 2.5.2 (v28.0 Weight-Tiered Vocabulary Gating + v28.1 Refinement Surgical Fix)
 **Dernière mise à jour:** 2026-04-17
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
@@ -2394,7 +2394,7 @@ NE PAS chercher GLOW_UP_SYSTEM_ARCHITECTURE.md s'il n'existe pas — MEMORY.md l
 
 ---
 
-**🔒 VERSION:** v11.2.0 - V28.0 Weight-Tiered Vocabulary Gating
+**🔒 VERSION:** v11.3.0 - V28.0 Weight-Tiered Vocabulary Gating + V28.1 Refinement Surgical Fix
 **📅 Dernière mise à jour:** 2026-04-17
 
 ### V28.0 — Weight-Tiered Vocabulary Gating (2026-04-17)
@@ -2408,3 +2408,12 @@ NE PAS chercher GLOW_UP_SYSTEM_ARCHITECTURE.md s'il n'existe pas — MEMORY.md l
 - `derivativeBlender.ts:370-405`: Creative prompt gating — TRACE=omit, ACCENT=2-word keyword + dominance preamble
 - `enhance-image/index.ts:1579`: `derivatives[0]` → `derivative` (PRIMARY from V27.2 reduce(), pas l'ordre de liste)
 **Cascade**: `faithfulEngine.ts` ← `contextualDerivatives.ts` ← `signatureBlend.ts` (leaf, pas de circular dependency)
+
+### V28.1 — Refinement Surgical Fix (2026-04-17)
+**Problème**: Le raffinement ne corrigeait pas les 3 scores les plus faibles et perdait même -0.1 en score global.
+**3 Root Causes**: (A) Strength trop faible (subtle=0.30 invisible), (B) Bloc correctif en HEAD noyé par le biais de récence, (C) EQUAL EFFORT dilue les corrections sur 3 cibles.
+**3 Fixes**:
+- **Fix A — Strength elevation** (`enhance-image/index.ts:1917-1959`): Tous les raffinements → minimum 'balanced' (FLUX 0.30→0.40). Aesthetics → 'intense' (FLUX 0.40→0.50). Zero 'subtle' restant.
+- **Fix B — Dual Injection** (`faithfulEngine.ts:1672-1682`): CORRECTIVE_REINFORCEMENT ajouté en FIN de prompt (étage END) — répète la mission PRIMARY + liste les secondaires. Pattern v10.14 (HEAD + END).
+- **Fix C — Hiérarchie 60/20/20** (`faithfulEngine.ts:486-515`): PRIMARY goal reçoit 60% du budget correctif (vocabulaire SOTA complet). Secondaires reçoivent 20% chacun (1 ligne condensée, PRIMARY technician uniquement).
+**Audit**: Blending 4.75→8.5/10 (+3.75). Refinement 3.0→8.0/10 (+5.0). Rapport: `docs/audits/VERIFICATION_V28_PROPORTIONAL_BLENDING_REFINEMENT.md`
