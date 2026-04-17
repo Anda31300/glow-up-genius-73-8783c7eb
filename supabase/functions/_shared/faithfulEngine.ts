@@ -1265,11 +1265,8 @@ ${signatureBlend.technicalDirectives}`.trim();
 
         if (tier === 'dominant') {
           mandateParts.push(`⚡ DOMINANT [${derName.toUpperCase()} ${Math.round(weight)}%]: ${mandate}`);
-        } else if (tier === 'accent') {
-          // Condensed: extract only CCT value from mandate (first sentence or first 60 chars)
-          const condensed = mandate.split('.')[0] || mandate.substring(0, 60);
-          mandateParts.push(`[${derName.toUpperCase()} ${Math.round(weight)}% — subtle accent]: ${condensed}`);
         } else {
+          // SIGNIFICANT tier — standard vocabulary
           mandateParts.push(`[${derName.toUpperCase()} ${Math.round(weight)}%]: ${mandate}`);
         }
       }

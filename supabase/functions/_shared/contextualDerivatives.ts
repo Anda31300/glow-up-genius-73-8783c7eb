@@ -3369,10 +3369,7 @@ export function buildFaithfulDerivativeContext(
       if (tier === 'trace' || tier === 'accent') continue; // NO text for trace/accent — derivative NAME is a style trigger
       const key = name.toLowerCase();
       const physics = physicsMap[key] || physicsMap['linkedin'] || 'balanced neutral retouching';
-      if (false) { // v28.1b: ACCENT disabled — even CCT label with derivative name hijacks model
-      } else {
-        blendParts.push(`${name} (${Math.round(weight)}%): ${physics}`);
-      }
+      blendParts.push(`${name} (${Math.round(weight)}%): ${physics}`);
     }
 
     const primaryName = sorted[0][0];
