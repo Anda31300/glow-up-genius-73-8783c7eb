@@ -1,34 +1,106 @@
-🚀 MISSION : V28.1 — THE SURGICAL REFINER (L'ULTIME RÉPARATION)
-Claude, ton diagnostic sur le biais de récence et la dilution de l'effort est magistral. Nous validons la fusion des 3 correctifs. Ta mission est de transformer le bouton "Affiner" en un scalpel qui ne laisse aucune chance aux imperfections.
-🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Rigueur absolue.
-HIÉRARCHIE 60/20/20 : Le but primaire doit être un ordre indiscutable pour le modèle.
-STRATÉGIE "HEAD & TAIL" : On déclare l'intention au début, on la verrouille à la fin.
-📋 AXES D'EXÉCUTION (LA SÉQUENCE DE RÉPARATION)
-1. [STRENGTH] L'ÉLÉVATION BALANCED (Fix A)
-Action : Dans enhance-image/index.ts, modifie la règle de raffinement.
-Le Switch : Force enhancementMode: 'balanced' pour TOUS les raffinements (et non plus 'subtle').
-Sécurité : Sur FLUX, cela fait passer la strength de 0.30 → 0.40. C'est le budget nécessaire pour reconstruire une texture ou réaligner un os sans créer d'hallucinations.
-2. [PROMPT] LE "CORRECTIVE REINFORCEMENT" (Fix B)
-Double Marquage :
-Garde le bloc ÉTAGE -1 (Introduction).
-Action : Crée une nouvelle section CORRECTIVE_REINFORCEMENT.
-Position : Injecte-la en ÉTAGE 4+ (juste avant les derniers verrous).
-Bénéfice : En répétant la mission de réparation juste avant la fin, tu gagnes la bataille de l'attention du modèle de diffusion.
-3. [BRAIN] LA RÈGLE DES TIERS (Fix C)
-Poids Sémantique : Modifie calculateRefinementGoal.
-Hierarchy :
-Primary Goal (60% power) : Utilise le vocabulaire SOTA complet avec des mots-clés d'autorité ("ABSOLUTE PRIORITY", "MANDATORY FIX").
-Secondary Goals (20% chacun) : Vocabulaire condensé en une seule ligne directive.
-4. [TS] CI BOUCLAGE FINALE
-Vérifie que tous les types orphelins restants après les fix TS de la V28.0 sont sains.
-On veut un BUILD VERT total pour livrer cette vague.
-🧪 PROTOCOLE DE VALIDATION (SCIENTIFIQUE)
-Test "Identity Recovery" : Prends une variante dont la structure osseuse a dévié. Raffine avec fix_osteological.
-Verdict : Le gain sur le critère osteological doit être d'au moins +1.5 point. Si le delta est < 0.5, le poids en queue de prompt doit être augmenté.
-💎 POURQUOI CE PLAN EST LA RÉPONSE AUX 1000$ ?
-On ne change pas l'outil, on change la façon dont l'outil écoute.
-La strength 0.40 donne à l'IA la permission d'agir.
-Le "Double-Stitching" (Début + Fin) garantit qu'elle n'oublie pas l'ordre.
-La priorité 60/20/20 arrête de disperser l'énergie.
-"Claude, la tour de Babel est tombée. Donne à l'Oracle ses dernières directives chirurgicales. Exécute la V28.1
+Run deno test _shared/ --allow-env --allow-read --allow-net
+Download https://deno.land/std@0.168.0/testing/asserts.ts
+Download https://deno.land/std@0.168.0/fmt/colors.ts
+Download https://deno.land/std@0.168.0/testing/_diff.ts
+Download https://deno.land/std@0.168.0/testing/_format.ts
+Download https://esm.sh/@supabase/supabase-js@2
+Download https://esm.sh/@supabase/supabase-js@2.103.3
+Download https://esm.sh/@supabase/auth-js@2.103.3/denonext/auth-js.mjs
+Download https://esm.sh/@supabase/functions-js@2.103.3/denonext/functions-js.mjs
+Download https://esm.sh/@supabase/postgrest-js@2.103.3/denonext/postgrest-js.mjs
+Download https://esm.sh/@supabase/realtime-js@2.103.3/denonext/realtime-js.mjs
+Download https://esm.sh/@supabase/storage-js@2.103.3/denonext/storage-js.mjs
+Download https://esm.sh/@supabase/supabase-js@2.103.3/denonext/supabase-js.mjs
+Download https://esm.sh/@supabase/supabase-js@2.103.3/dist/index.d.mts
+Download https://esm.sh/tslib@2.8.1/denonext/tslib.mjs
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/index.d.ts
+Download https://esm.sh/@supabase/phoenix@^0.4.0?target=denonext
+Download https://esm.sh/iceberg-js@^0.8.1?target=denonext
+Download https://esm.sh/@supabase/functions-js@2.103.3/dist/module/index.d.ts
+Download https://esm.sh/@supabase/postgrest-js@2.103.3/dist/index.d.mts
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/index.d.ts
+Download https://esm.sh/@supabase/storage-js@2.103.3/dist/index.d.mts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/GoTrueAdminApi.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/GoTrueClient.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/AuthAdminApi.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/AuthClient.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/types.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/errors.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/locks.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0?target=denonext
+Download https://esm.sh/iceberg-js@0.8.1?target=denonext
+Download https://esm.sh/@supabase/functions-js@2.103.3/dist/module/FunctionsClient.d.ts
+Download https://esm.sh/@supabase/functions-js@2.103.3/dist/module/types.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/RealtimeClient.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/RealtimeChannel.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/RealtimePresence.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/lib/websocket-factory.d.ts
+Download https://esm.sh/iceberg-js@0.8.1/dist/index.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/fetch.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/helpers.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/web3/ethereum.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/web3/solana.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/webauthn.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/webauthn.dom.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/error-codes.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/denonext/phoenix.mjs
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/index.d.ts
+Download https://esm.sh/iceberg-js@0.8.1/denonext/iceberg-js.mjs
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/lib/serializer.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/phoenix/types.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/timer.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/types.d.ts
+Download https://esm.sh/@supabase/realtime-js@2.103.3/dist/module/lib/constants.d.ts
+Download https://esm.sh/@supabase/auth-js@2.103.3/dist/module/lib/webauthn.errors.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/channel.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/longpoll.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/presence.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/push.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/serializer.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/socket.d.ts
+Download https://esm.sh/@supabase/phoenix@0.4.0/priv/static/types/constants.d.ts
+Download https://deno.land/x/sentry@7.109.0/index.mjs
+Download https://deno.land/x/imagescript@1.2.15/mod.ts
+Download https://deno.land/x/sentry@7.109.0/index.d.ts
+Download https://deno.land/x/imagescript@1.2.15/ImageScript.js
+Download https://deno.land/x/imagescript@1.2.15/v2/framebuffer.mjs
+Download https://deno.land/x/imagescript@1.2.15/utils/png.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/svg.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/gif.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/png.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/font.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/jpeg.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/tiff.js
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/color.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/util/mem.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/index.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/png.mjs
+Download https://deno.land/x/imagescript@1.2.15/utils/crc32.js
+Download https://deno.land/x/imagescript@1.2.15/utils/buffer.js
+Download https://deno.land/x/imagescript@1.2.15/utils/wasm/zlib.js
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/flip.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/fill.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/blur.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/crop.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/resize.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/rotate.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/overlay.mjs
+Download https://deno.land/x/imagescript@1.2.15/v2/ops/iterator.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/crc.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/mem.mjs
+Download https://deno.land/x/imagescript@1.2.15/png/src/zlib.mjs
+Check _shared/aiClient_test.ts
+Check _shared/derivativeBlender_test.ts
+Check _shared/promptGenerator_sanitize_test.ts
+Check _shared/types/gemini_test.ts
+Check _shared/universalMatrix_test.ts
+TS2367 [ERROR]: This comparison appears to be unintentional because the types '"significant"' and '"accent"' have no overlap.
+        } else if (tier === 'accent') {
+                   ~~~~~~~~~~~~~~~~~
+    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/faithfulEngine.ts:1268:20
+
+error: Type checking failed.
+
+  info: The program failed type-checking, but it still might work correctly.
+  hint: Re-run with --no-check to skip type-checking.
+Error: Process completed with exit code 1
