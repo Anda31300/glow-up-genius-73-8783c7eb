@@ -800,7 +800,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'recruiter-ready executive presence',
       faithfulGoal: 'sharp executive focus, professional skin integrity, neutral authority',
       faithfulGoals: {
-        v1: 'Reinforce mandibular definition and bigonial symmetry. Sharpen jawline spatial frequency without adding volume. Corporate bone authority.',
+        v1: 'Reinforce mandibular definition via +0.3 EV dodge on jawline plane. Bigonial symmetry lock — 1-stop shadow lift on zygomatic arch. Highlight/shadow ratio 3:1 for corporate bone authority.',
         v2: 'Lock CCT 5200K neutral daylight. Split tone: cool shadows (240°), warm highlights (45°). Zero color cast on shirt/suit.',
         v3: 'Maximize iris-to-cornea edge acuity. Deconvolution sharpening on eyebrow fiber and eyelash tips. Zero chromatic aberration on face contour.',
         v4: 'Preserve pore microstructure at T-zone while smoothing forehead dermal irregularities. Kajiya-Kay on individual hair strands. Matte finish.'
@@ -828,7 +828,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'attractive genuine connection-worthy',
       faithfulGoal: 'subtle facial radiance, flattering subcutaneous depth, warm midtone volume',
       faithfulGoals: {
-        v1: 'Soften zygomatic prominence for approachability. Gentle mandibular contour — no sharp angles. Preserve natural facial volume distribution.',
+        v1: 'Soften zygomatic prominence via -0.2 EV burn on cheekbone ridge. Gentle mandibular contour — 0.5-stop fill on jaw shadow. Highlight/shadow ratio 2:1 for approachable warmth.',
         v2: 'Warm CCT 3800K golden hour. Subsurface scattering simulation on cheeks and lips. Split tone: peach midtones (25°), rose shadows (340°).',
         v3: 'Soft diffusion on skin — Gaussian 0.5px on pores, preserve iris sharpness. Bokeh-quality background separation. No harsh edge ringing.',
         v4: 'Enhance subcutaneous glow without porcelain effect. Preserve lip texture micro-detail. Subtle luminance lift on orbital highlight zones.'
@@ -856,7 +856,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'instagram-worthy travel memory',
       faithfulGoal: 'natural sun-kissed luminance, vivid environmental color separation, outdoor clarity',
       faithfulGoals: {
-        v1: 'Preserve natural posture geometry. Maintain shoulder-to-hip ratio. No artificial straightening — vacation authenticity in skeletal alignment.',
+        v1: 'Preserve natural posture geometry — 0 EV correction on body planes. Shoulder-to-hip ratio locked at source value ±0%. No artificial straightening — 0.3-stop ambient fill for outdoor volume.',
         v2: 'Boost sky-to-skin color separation. Vivid saturation on environment (ocean, foliage) while preserving natural skin warmth. CCT 5800K outdoor daylight.',
         v3: 'Maximum depth of field clarity — foreground subject AND background landmarks sharp. Anti-haze deconvolution on distant elements.',
         v4: 'Sun-kissed skin texture with preserved freckle patterns. No porcelain smoothing. Enhance sweat/moisture micro-sheen for outdoor realism.'
@@ -884,7 +884,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'heirloom-quality wedding portrait',
       faithfulGoal: 'timeless highlights, luminous ethereal balance, soft diffused skin rendering',
       faithfulGoals: {
-        v1: 'Symmetry enhancement on facial thirds. Subtle chin-to-forehead alignment. Preserve natural bone elegance — no surgical precision.',
+        v1: 'Symmetry enhancement — +0.15 EV dodge on shadow-side facial third. Chin-to-forehead alignment via 0.5-stop graduated fill. Highlight/shadow ratio 2.5:1 for bridal bone elegance.',
         v2: 'Luminous CCT 4200K soft gold. Ethereal highlight bloom on veil/fabric. Split tone: ivory highlights (55°), lavender shadows (270°).',
         v3: 'Dreamy soft focus with preserved eye sharpness. Pro-mist simulation: 1/8 strength diffusion on skin, zero on eyes and jewelry.',
         v4: 'Flawless décolleté texture continuity. Poreless finish on forehead/cheeks but preserved lip texture. Satin skin luminosity.'
@@ -912,7 +912,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'fitness influencer quality',
       faithfulGoal: 'high-definition muscle topography, dramatic shadow separation, athletic skin texture',
       faithfulGoals: {
-        v1: 'Maximize muscle insertion visibility — deltoid/trapezius definition through shadow geometry. Enhance clavicle-to-shoulder spatial frequency.',
+        v1: 'Maximize muscle insertion visibility — +0.5 EV dodge on deltoid/trapezius highlight planes. 2-stop shadow crush on muscle separation lines. Clavicle-to-shoulder highlight/shadow ratio 4:1 for athletic definition.',
         v2: 'High-contrast CCT 5600K. Deep shadow crush for muscle definition. Split tone: bronze midtones (30°), steel-blue shadows (215°).',
         v3: 'Maximum micro-contrast on muscle fibers. Edge sharpening on body contour against background. Zero motion blur on limbs.',
         v4: 'Preserve sweat sheen and vascular visibility. No skin smoothing on torso — every muscle striation visible. Athletic pore texture preserved.'
@@ -940,7 +940,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'viral-worthy scroll-stopping',
       faithfulGoal: 'even skin luminance, balanced tonal punch, clean highlight-to-shadow transition',
       faithfulGoals: {
-        v1: 'Balanced facial geometry preservation — no aggressive sculpting. Maintain natural proportions across all facial thirds.',
+        v1: 'Balanced facial geometry — +0.1 EV uniform dodge across all three facial thirds. Highlight/shadow ratio 2:1 neutral. Zero aggressive sculpting — max 0.2-stop deviation from source luminance.',
         v2: 'Neutral CCT 5000K. Even tonal distribution — no crushed blacks, no blown highlights. Clean midtone skin rendering with minimal color bias.',
         v3: 'Edge-to-edge sharpness uniformity. Correct lens distortion at frame edges. Balanced micro-contrast across entire image.',
         v4: 'Natural skin texture at all distances. Even pore definition without over-processing. Clean, balanced surface quality throughout.'
@@ -969,7 +969,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'cinematic cyberpunk aesthetic with hyper-real skin texture',
       faithfulGoal: 'hyper-real pore definition, neon-edge chromatic separation, crushed black cinema grade',
       faithfulGoals: {
-        v1: 'Accentuate angular facial geometry — jawline, cheekbone ridges. Dramatic light-sculpted bone structure. Cyberpunk skeletal sharpness.',
+        v1: 'Accentuate angular geometry — +0.7 EV dodge on jawline + cheekbone ridges. 3-stop shadow crush on orbital sockets and sub-mandibular zone. Highlight/shadow ratio 5:1 for dramatic bone-sculpted harshness.',
         v2: 'Neon-influenced CCT variable 3000-7000K. Chromatic edge separation on skin contour. Split tone: cyan highlights (185°), magenta shadows (310°).',
         v3: 'Hyper-sharpening on metallic/reflective surfaces. Chromatic aberration preservation on neon edges — artistic, not corrective. Deep black crush.',
         v4: 'Hyper-real pore definition under harsh lighting. Visible skin micro-texture at 100% crop. Sweat/moisture glint on forehead and upper lip.'
@@ -997,7 +997,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'magazine-cover ready',
       faithfulGoal: 'precise textile fiber resolution, fashion-grade matte skin, controlled specular falloff',
       faithfulGoals: {
-        v1: 'Elongate neck-to-shoulder line geometry. Fashion-proportion enhancement on torso silhouette. Clean vertical posture alignment.',
+        v1: 'Elongate neck-to-shoulder line — +0.4 EV dodge on trapezius-to-clavicle gradient. 1.5-stop burn on shoulder drop shadow. Fashion vertical posture: highlight/shadow ratio 3.5:1 on torso silhouette.',
         v2: 'Fashion-grade CCT 5400K with controlled specular falloff. Matte skin with zero shine. Fabric color fidelity — no white balance drift on garments.',
         v3: 'Textile fiber resolution maximization — individual threads visible on close inspection. Razor-sharp garment edge against background. Zero fabric blur.',
         v4: 'Editorial-grade matte skin finish. Zero shine on T-zone. Preserved lip gloss texture. Fashion retouching standard: flawless but not plastic.'
@@ -1025,7 +1025,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'cherished family memory',
       faithfulGoal: 'warm tonal cohesion across multiple skin tones, soft inter-subject light bridging',
       faithfulGoals: {
-        v1: 'Harmonize inter-subject spatial relationships — head size proportions, shoulder overlap geometry. No individual face distortion in group.',
+        v1: 'Harmonize inter-subject volumes — +0.2 EV uniform dodge across all faces. Head-size ratio locked ±5% from source. 1-stop fill on rear subjects to compensate depth falloff. Zero individual face distortion.',
         v2: 'Unified CCT 4500K warm neutral across all subjects. Multi-skin-tone cohesion — no individual color cast per face. Soft inter-subject light bridging.',
         v3: 'Equal sharpness distribution across all faces — no depth-of-field favoritism. Compensate rear-subject softness with subtle deconvolution.',
         v4: 'Consistent skin texture quality across all subjects regardless of distance from camera. No smoothing gradient from near to far faces.'
@@ -1054,7 +1054,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'automotive magazine quality with premium sharpness',
       faithfulGoal: 'razor metallic edge definition, premium surface reflection control, cool gradient precision',
       faithfulGoals: {
-        v1: 'Maximize product edge geometry — razor-sharp contour lines. Preserve dimensional accuracy on reflective surfaces. Zero perspective distortion.',
+        v1: 'Maximize product edge geometry — +0.6 EV dodge on contour highlight lines. 2-stop burn on surface shadow channels. Dimensional accuracy ±0% — zero perspective distortion. Specular/diffuse ratio 4:1 on metallic surfaces.',
         v2: 'Neutral CCT 6500K product photography standard. Zero color contamination from environment. Pure white background calibration if applicable.',
         v3: 'Extreme edge acuity on product surfaces. Specular highlight control — no blown reflections. Material texture differentiation (matte vs glossy vs brushed).',
         v4: 'Surface micro-texture fidelity — leather grain, metal brushing, fabric weave all individually resolved. Zero texture smearing on product surfaces.'
@@ -1083,7 +1083,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       qualityGoal: 'party-ready memorable with preserved highlight sparkle',
       faithfulGoal: 'flash recovery skin normalization, highlight sparkle preservation, mixed-light color stability',
       faithfulGoals: {
-        v1: 'Preserve dynamic pose geometry — arm/hand positions, group spacing. No artificial pose correction on candid party shots.',
+        v1: 'Preserve dynamic pose geometry — 0 EV correction on body planes. Lock arm/hand positions ±0%. 0.5-stop ambient fill on underexposed faces from flash falloff. No artificial pose correction on candid shots.',
         v2: 'Mixed-light color stability — neutralize green fluorescent cast while preserving warm ambient. Flash recovery on skin without killing ambient color.',
         v3: 'Compensate handheld motion blur with selective deconvolution. Preserve disco/neon bokeh quality in background. Flash specular recovery on faces.',
         v4: 'Flash-burned skin normalization — recover texture under direct flash. Preserve sparkle/glitter on clothing/accessories. Sweat sheen management.'
@@ -1110,7 +1110,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
     qualityGoal: 'high-quality enhanced portrait',
     faithfulGoal: 'clean balanced retouching, neutral skin rendering, natural tonal range',
     faithfulGoals: {
-      v1: 'Preserve natural facial geometry proportions. Balanced spatial frequency across all facial zones. No aggressive sculpting.',
+      v1: 'Preserve natural facial geometry — +0.1 EV uniform dodge across all zones. Highlight/shadow ratio 2:1 balanced neutral. Max 0.2-stop deviation from source. Zero aggressive sculpting.',
       v2: 'Neutral CCT 5000K daylight standard. Clean tonal range with natural skin rendering. No color bias in any direction.',
       v3: 'Uniform sharpness across frame. Balanced micro-contrast. No edge artifacts. Clean optical rendering throughout.',
       v4: 'Natural skin texture preservation. Even pore definition. Clean surface quality without over-processing or under-processing.'

@@ -386,11 +386,15 @@ export function generateProportionalPrompt(weights: DerivativeWeight[]): string 
     const parts: string[] = [];
     for (const w of sorted) {
       const tier = getWeightTier(Math.round(w.weight));
-      if (tier === 'trace' || tier === 'accent') continue; // NO vocabulary for trace/accent — even 2 keywords hijack the model
+      if (tier === 'trace') continue; // TRACE (<15%): too low to contribute
       const vocab = getDimensionVocab(w.derivative, dim);
-      {
-        parts.push(`${Math.round(w.weight)}% ${vocab}`);
+      if (tier === 'accent') {
+        // v28.2: ACCENT gets condensed 2-word physics hint — NO derivative name
+        const keywords = vocab.split(' ').slice(0, 2).join(' ');
+        parts.push(`${Math.round(w.weight)}% subtle ${keywords}`);
+        continue;
       }
+      parts.push(`${Math.round(w.weight)}% ${vocab}`);
     }
     if (parts.length > 0) {
       lines.push(`${dimIcon(dim)} ${dim.toUpperCase()} BLEND: ${parts.join(' + ')}`);

@@ -1844,17 +1844,25 @@ serve(async (req) => {
             // =========================================================
             // v8.0.7: Send metadata BEFORE generation so UI can show loading state
             // v8.0.16: Use actual strategy name from Gemini instead of hardcoded motor names
-            // 🎯 v24.1: Derivative-aware variant description for faithful mode
-            // Before: generic "Correction Pure" / "Volume & Relief" for ALL contexts
-            // After: "LinkedIn — Correction Pure" with derivative goal echo
+            // 🎯 v24.1→v28.2: Derivative-aware variant description for faithful mode
+            // v28.2 fixes: (1) Use PRIMARY derivative by weight, not derivatives[0] (arbitrary order)
+            // (2) Append condensed technical diagnosis from Gemini for transparency
             faithfulDescription = (() => {
               if (!signatureBlend) return '';
-              const der = derivatives?.[0] || '';
+              // v28.2: Use PRIMARY derivative (highest weight) instead of derivatives[0]
+              const der = derivative || derivatives?.[0] || '';
               const dzpMeta = der ? getDerivativeZonePriority(der) : null;
               // 🎯 v25.0: Per-technician goal for SSE card description
               const techKey = (['v1', 'v2', 'v3', 'v4'] as const)[i] || 'v1';
               const goal = dzpMeta?.faithfulGoals?.[techKey] || dzpMeta?.faithfulGoal;
-              if (der && goal) return `${der} — ${goal}`;
+              // v28.2: Extract condensed technical diagnosis (first sentence of coherentPrompt)
+              const techDiagnosis = recipeCoherentPrompt
+                ? recipeCoherentPrompt.split(/[.!]\s/)[0].substring(0, 120).trim()
+                : '';
+              if (der && goal) {
+                const base = `${der} — ${goal}`;
+                return techDiagnosis ? `${base} | ${techDiagnosis}` : base;
+              }
               if (der) return `${der} — ${signatureBlend.subtitle}`;
               return signatureBlend.subtitle;
             })();

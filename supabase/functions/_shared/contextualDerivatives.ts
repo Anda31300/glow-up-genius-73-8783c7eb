@@ -3355,9 +3355,9 @@ export function buildFaithfulDerivativeContext(
     intense:  'APPLY AT 100% INTENSITY — full physics parameter application.',
   };
 
-  // ── v28.0: MULTI-DERIVATIVE BLEND — Weight-Tiered Physics Gating ────────
-  // TRACE (<15%): omitted entirely. ACCENT (15-30%): CCT value only.
-  // SIGNIFICANT/DOMINANT: full physics specs.
+  // ── v28.0→v28.2: MULTI-DERIVATIVE BLEND — Weight-Tiered Physics Gating ──
+  // TRACE (<15%): omitted entirely. ACCENT (15-30%): CCT thermal value only, NO derivative name.
+  // SIGNIFICANT/DOMINANT: full physics specs with derivative name.
   if (derivativeWeights && Object.keys(derivativeWeights).length >= 2) {
     const sorted = Object.entries(derivativeWeights)
       .sort(([, a], [, b]) => b - a)
@@ -3366,9 +3366,17 @@ export function buildFaithfulDerivativeContext(
     const blendParts: string[] = [];
     for (const [name, weight] of sorted) {
       const tier = getWeightTier(Math.round(weight));
-      if (tier === 'trace' || tier === 'accent') continue; // NO text for trace/accent — derivative NAME is a style trigger
+      if (tier === 'trace') continue; // TRACE (<15%): too low to contribute
       const key = name.toLowerCase();
       const physics = physicsMap[key] || physicsMap['linkedin'] || 'balanced neutral retouching';
+      if (tier === 'accent') {
+        // v28.2: ACCENT gets CCT physics ONLY — NO derivative name (name = style trigger for FLUX/Nano)
+        const cctMatch = physics.match(/(\d+K)/);
+        if (cctMatch) {
+          blendParts.push(`${cctMatch[0]} subtle thermal accent (${Math.round(weight)}%)`);
+        }
+        continue;
+      }
       blendParts.push(`${name} (${Math.round(weight)}%): ${physics}`);
     }
 

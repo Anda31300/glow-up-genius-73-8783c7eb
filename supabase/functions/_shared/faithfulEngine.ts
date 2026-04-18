@@ -1248,16 +1248,33 @@ ${signatureBlend.technicalDirectives}`.trim();
       : [];
 
     if (weightEntries.length >= 2) {
-      // v28.0: Weight-Tiered Vocabulary Gating — controls vocab QUANTITY by weight tier
-      // TRACE (<15%): NO vocabulary (CCT-only). ACCENT (15-30%): 1-line condensed.
+      // v28.0→v28.2: Weight-Tiered Vocabulary Gating — controls vocab QUANTITY by weight tier
+      // TRACE (<15%): ZERO vocabulary. ACCENT (15-30%): CCT physics only, NO derivative name.
       // SIGNIFICANT (30-55%): standard mandate. DOMINANT (>55%): mandate + emphasis header.
       const mandateParts: string[] = [];
       const primaryEntry = weightEntries[0]; // sorted desc — [0] is highest weight
       for (const [derName, weight] of weightEntries) {
         const tier = getWeightTier(Math.round(weight));
-        if (tier === 'trace' || tier === 'accent') {
-          console.log(`[FaithfulEngine] 🔇 v28.0 ${tier.toUpperCase()}: ${derName}(${Math.round(weight)}%) — vocab GATED, CCT-only (derivative NAME is a style trigger)`);
-          continue; // NO vocabulary for trace/accent — even the derivative NAME hijacks the model
+        if (tier === 'trace') {
+          console.log(`[FaithfulEngine] 🔇 v28.2 TRACE: ${derName}(${Math.round(weight)}%) — below 15%, fully gated`);
+          continue; // TRACE (<15%): too low to contribute meaningfully
+        }
+        if (tier === 'accent') {
+          // v28.2: Restore ACCENT physics WITHOUT derivative name (name = style trigger)
+          // Extract physics specs from faithfulGoal — try CCT first, then EV/stops
+          const dzpAccent = getDerivativeZonePriority(derName);
+          const accentGoal = dzpAccent.faithfulGoals?.[techKey] || '';
+          const cctMatch = accentGoal.match(/(\d+K)/);
+          const evMatch = accentGoal.match(/([+-]?\d+\.?\d*\s*EV)/);
+          const stopMatch = accentGoal.match(/(\d+\.?\d*-stop)/);
+          const ratioMatch = accentGoal.match(/(ratio\s*\d+\.?\d*:\d+)/i);
+          // Build condensed physics spec from whatever units are found
+          const physicsSpecs = [cctMatch?.[0], evMatch?.[0], stopMatch?.[0], ratioMatch?.[0]].filter(Boolean);
+          if (physicsSpecs.length > 0) {
+            mandateParts.push(`[ACCENT ${Math.round(weight)}%]: ${physicsSpecs.join(', ')} — subtle physics modulation`);
+          }
+          console.log(`[FaithfulEngine] 🔉 v28.2 ACCENT: ${derName}(${Math.round(weight)}%) — physics restored (${physicsSpecs.join(', ') || 'no-specs'}), name GATED`);
+          continue;
         }
         const dzp = getDerivativeZonePriority(derName);
         const mandate = dzp.faithfulGoals?.[techKey] || dzp.faithfulGoal || '';
