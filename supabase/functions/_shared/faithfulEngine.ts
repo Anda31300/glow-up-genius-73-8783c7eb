@@ -781,6 +781,8 @@ TRICHOLOGICAL LOCK: Hair/fur coverage is forensic evidence. If source animal is 
 FACE IDENTITY PROTECTION:
 Same face structure. Same bone structure. Facial features unchanged.
 The person must be clearly recognizable as the same individual.
+DNA LOCK: Zero permission for OSTEOLOGICAL modification (bigonial width, mandibular angle, zygomatic arch, frontal bone, nasal bridge, orbital spacing). Bone structure is a mathematical immutable.
+MYOLOGY FREEDOM: Authorized facial muscle movement for natural expression (Zygomaticus major/minor for smile, Orbicularis oculi for eye crinkle, Frontalis for brow raise). Expressions are FREE only if skeletal anchors remain pixel-fixed.
 Do not reshape nose, jaw, cheekbones, or eye spacing. Improve skin quality only.
 IRIS LOCK: Eye color is IMMUTABLE - preserve original iris melanin.
 HAIR COVERAGE LOCK: If source shows bald, shaved, or minimal hair, do NOT generate hair. Hair coverage area is immutable. Scalp visibility must match source exactly.
@@ -791,6 +793,7 @@ BODY INFERENCE: When extending body, interpolate body hair density from facial f
   const CEPHALOMETRIC_ANCHORS = `
 CEPHALOMETRIC ANCHORS (Forensic Anthropology Standard v16.0):
 Nasion-Pogonion distance, Gonial angle, Mandibular plane angle — ±1.5° angular tolerance.
+Bigonial width (jaw biangular distance) — ±1.5% tolerance, defines jaw width identity.
 Interpupillary distance (IPD) — CRITICAL biometric identifier, IMMUTABLE.
 Canthal tilt angle — ±2° tolerance, defines eye shape identity.
 Facial thirds ratio (trichion-glabella : glabella-subnasale : subnasale-menton) — LOCKED vertical proportions.

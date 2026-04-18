@@ -1,32 +1,21 @@
-🚀 MISSION : V28.2 — THE RADIANCE SYNERGY (CONVERGENCE FINALE)
-Claude, ton audit est validé à 100%. Tu as identifié le "Gap de Sur-Correction" dans le tier ACCENT et le bug d'indexation SSE. Ta mission est de restaurer la richesse technique tout en maintenant la Quarantaine v18.11. On veut un système techniquement "bavard" mais artistiquement "muet".
-🛑 PROTOCOLE DE GÉNIE & RÈGLES DE FER
-CONFORMITÉ @MASTER_MISSION_PROTOCOL.md : Strict.
-THE UNIT LAW (RE-BORN) : Aucun prompt ne doit sortir sans specs physiques. Restaure les Kelvins (
-K
-K
-) dans le tier ACCENT mais extermine les noms de dérivés triggers (ex: "cyberpunk") pour éviter le style-hijacking.
-ZERO DÉCONSTRUCTION : Aligne-toi sur le Plan A (Restauration Chirurgicale) de ton rapport.
-📋 AXES D'EXÉCUTION (LA SÉQUENCE DE PRESTIGE)
-1. [INFRA] BÉTONNAGE CI (ÉTAPE P0.5)
-Fix Immédiat : Résous les 4 erreurs TypeScript bloquantes (scopes de MIN_WEIGHT et narrowing match on never). Zéro déploiement sans build vert.
-2. [PROMPT] RÉSURRECTION DU TIER ACCENT (Axe 1)
-Action : Dans faithfulEngine.ts, contextualDerivatives.ts et derivativeBlender.ts, restaure le vocabulaire pour les poids entre 15% et 30%.
-Surgical Strip : Ne renvoie QUE les Kelvins et le shift thermique. Supprime toute référence textuelle au NOM du dérivé.
-Exemple attendu : "4200K subtle thermal offset (16%)" au lieu de "Cyberpunk (16%) : 4200K...".
-3. [UX/SSE] VÉRITÉ DE L'AFFICHAGE (Axe 2 & 5)
-Le Fix d'Index : Dans enhance-image/index.ts:1852, remplace derivatives[0] par la variable derivative (qui contient déjà le vainqueur par poids).
-Enrichissement : Modifie le champ description pour inclure le diagnostic technique de la recette (ex: "D65 White Balance correction"), MAIS reste en mode "Paramètres de Labo", jamais de mots "Mood".
-4. [BRAIN] MANDAT SOTA V1 (Axe 3 / P1.1)
-Action : Ré-écris les faithfulGoals du technicien V1 (Sculpteur) pour les 12 dérivés.
-Enforce : Injecte des ordres prescriptifs en EV et stops (ex: "+0.3 EV dodge on mandible") au lieu de termes vagues comme "authority".
-5. [LOGIC] REFINEMENT IDENTITY SYNC (Axe P1.2)
-Action : Backporte les face_descriptions de Gemini et l'inférence de somatotype dans le Refinement Identity Pass. L'affinage doit bénéficier du même "dossier médical" que la génération initiale.
-🧪 PROTOCOLE DE VALIDATION (LE TEST DE DÉMONSTRATION)
-Test "Small Mix" : Mixe 15% de Cyberpunk / 85% Dating. Vérifie que le prompt final mentionne le shift 8000K mais que le MOT "cyberpunk" est totalement introuvable.
-Test "UI Sync" : Vérifie sur la carte variante que le texte correspond au dérivé le plus lourd du slider, pas au premier de la liste alphabétique.
-💎 POURQUOI CE PLAN EST LA RÉPONSE AU 100/100 ?
-Performance IA : Le tier ACCENT nourrit de nouveau le grain de l'image.
-Transparence : L'UI affiche enfin la vérité mathématique.
-Puissance : Le V1 (Sculpteur) devient un véritable ingénieur optique avec ses réglages EV.
-"Claude, la tour de Babel est debout, mais nous avons nettoyé le bruit. Applique le Plan A avec ton regard d'Architecte. Exécute la V28.2
+🚀 MISSION : PHASE 7.3 — SOUVERAINETÉ BIOMÉTRIQUE FINALE (V15.9)
+Claude, ton audit forensique v28.1 est validé. Nous annulons la refonte globale car 88% du système est déjà conforme. Ta mission est d'exécuter la "Chirurgie Minimale" (PLAN A) pour sceller les deux derniers gaps d'identité.
+🛑 RÈGLE D'OR : INTÉGRITÉ TOTALE
+Ne touche à aucun seuil existant (v23.1, v24.0). Ajoute uniquement les sécurités manquantes. Zéro déconstruction.
+📋 ACTIONS CHIRURGICALES (PLAN A) :
+1. [FIX] REFINEMENT IDENTITY FALLBACK (Axe A - Priorité P0)
+Fichier : enhance-image/index.ts (Ligne 2546 environ).
+Le Bug : En mode refinement, si originalImageBase64 est null, l'Identity Pass est sauté.
+L'Action : Implémente le fallback vers body.imageBase64 pour garantir que l'IA a TOUJOURS une ancre de vérité, même en cas d'absence de référence originale.
+2. [ENRICH] MYOLOGY FREEDOM (Axe B - Priorité P1)
+Fichiers : faithfulEngine.ts et enhance-image/index.ts (bioPrompt).
+Le Problème : Le moteur Fidèle (Faithful) verrouille tout mais ne précise pas que les muscles (expressions) sont libres, ce qui fige les visages de façon non-naturelle.
+L'Action : Injecte la séparation sémantique :
+"DNA LOCK: Zero permission for OSTEOLOGICAL modification (bigonial, mandibular, zygomatic structure)."
+"MYOLOGY FREEDOM: Authorized facial muscle movement for natural expression (Zygomaticus, Orbicularis oculi)."
+3. [VOCABULARY] BIGONIAL COMPLETION (Axe B - Priorité P2)
+Ajoute le terme "bigonial width" à toutes les sections CEPHALOMETRIC_ANCHORS pour une complétude totale du vocabulaire SOTA.
+🧪 TEST DE CONFORMITÉ (BASH)
+Simule un appel refinement sans image de référence et vérifie dans les logs que le referenceImageForIdentity n'est plus null.
+Vérifie que le prompt généré pour un portrait Fidèle contient bien la mention MYOLOGY FREEDOM.
+"Claude, bouche les deux dernières fuites. Le système est déjà une machine de guerre, rends-la parfaite. Exécute le Plan A

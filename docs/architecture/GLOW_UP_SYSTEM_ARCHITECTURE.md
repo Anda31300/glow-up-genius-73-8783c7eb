@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v24.0+v23.1+v20.0)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v28.3+v28.2+v28.0+v27.0+v24.0+v23.1+v20.0)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-04-15 (v24.0 — Harmonic Synergy)
+**Derniere mise a jour** : 2026-04-18 (v28.3 — Biometric Sovereignty Final)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -1216,3 +1216,57 @@ V17 = "The Expert Mirror" — Bridge the gap between backend intelligence and us
 
 ### Rapport d'audit associe
 `docs/audits/AUDIT_FINAL_100_PERCENT.md` — Audit complet des 3 derniers axes (Derives, Credits/DB, SEO) + cross-checks inter-modules (naming, technicians, weights). 23 actions priorisees P0/P1/P2.
+
+---
+
+## V28.2 — Radiance Synergy (2026-04-18)
+
+### Probleme
+Le commit c45b02e (v28.1b, 17 avril) avait etendu la suppression de vocabulaire de TRACE-only (<15%) a ACCENT+TRACE (<30%) dans 3 fichiers simultanement. Cela a tue TOUTES les specs physiques (K, °, EV, stops, ratios) pour les derivatifs entre 15-30% de poids — causant une regression visible dans les descriptions sous les cartes variantes et dans la qualite des retouches faithful.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| FIX P0 | `_shared/faithfulEngine.ts` | ACCENT tier restaure — extraction multi-unites (CCT, EV, stops, ratios) via 4 regex, SANS nom de derivatif (style trigger) |
+| FIX P0 | `_shared/contextualDerivatives.ts` | ACCENT tier CCT-only restaure dans `buildFaithfulDerivativeContext()` |
+| FIX P0 | `_shared/derivativeBlender.ts` | ACCENT tier 2-word physics hint restaure |
+| FIX P1 | `_shared/signatureBlend.ts` | 12 faithfulGoals V1 (Sculpteur) enrichis avec EV/stops/ratios SOTA |
+| FIX P0 | `enhance-image/index.ts` | SSE description: `derivatives?.[0]` → `derivative` (PRIMARY par poids) + diagnostic technique condense |
+
+### Architecture post-fix
+- **ACCENT tier (15-30%)**: Recoit specs physiques SANS nom de derivatif — equilibre entre expressivite et protection anti-style-trigger
+- **TRACE tier (<15%)**: Reste a zero vocabulaire — aucun risque de hijack
+- **faithfulGoals V1**: Tous les 12 derivatifs contiennent desormais des unites physiques extractables (EV, stops, ratios)
+- **SSE descriptions**: Utilisent le derivatif PRIMARY (par poids via reduce()) et non le premier element du tableau
+
+### Lecon critique
+**Anti-pattern "over-correction"**: Quand on corrige un probleme de style-trigger (noms de derivatifs qui overpower le prompt), ne pas tuer TOUT le vocabulaire y compris les specs physiques qui ont ZERO pouvoir de style-hijacking. Precision chirurgicale > suppression globale.
+
+### Rapport d'audit associe
+`docs/audits/AUDIT_FAITHFUL_REGRESSION_FORENSIQUE_2026-04-18.md` — Audit forensique formel avec 6 axes (A-F), scorecard (6.5/10 pre-fix), plan 30-to-3, matrice Pareto P0/P1/P2.
+
+---
+
+## V28.3 — Biometric Sovereignty Final (2026-04-18)
+
+### Probleme
+Plan Gemini "V28.1 — BIOMETRIC SOVEREIGNTY" verifie par audit forensique. 3/5 axes deja 100% implementes (V23.1 Biometric Fortress, V24.0 Model-Aware Caps, SSE identityStabilized). 2 vrais gaps identifies.
+
+### Corrections appliquees
+
+| Type | Fichier | Changement |
+|------|---------|------------|
+| FIX P0 | `enhance-image/index.ts` | Fallback refinement: `referenceImageForIdentity` inclut desormais `image` (body.imageBase64) — empeche Identity Pass d'etre silencieusement saute |
+| FIX P1 | `_shared/faithfulEngine.ts` | DNA LOCK + MYOLOGY FREEDOM dans HUMAN_BIOMETRIC_LOCK — separation semantique os immutable vs muscles libres |
+| FIX P1 | `enhance-image/index.ts` | DNA LOCK + MYOLOGY FREEDOM dans bioPrompt (Biometric Fortress) |
+| FIX P2 | `_shared/faithfulEngine.ts` | "Bigonial width" ajoute a CEPHALOMETRIC_ANCHORS |
+| FIX P2 | `enhance-image/index.ts` | "Bigonial width" ajoute au bioPrompt CEPHALOMETRIC section |
+
+### Architecture post-fix
+- **Fallback chain uniforme**: Refinement Identity Pass utilise desormais la meme cascade que Biometric Fortress (originalImageUrl > originalImageBase64 > image)
+- **Separation semantique**: DNA LOCK (osteological = immutable) / MYOLOGY FREEDOM (expression = libre si os pixel-fixed) — dans les 2 moteurs (faithfulEngine + bioPrompt)
+- **Vocabulaire SOTA complet**: IPD + mandibular + zygomatic + bigonial — les 4 landmarks cephalometriques majeurs
+
+### Rapport d'audit associe
+`docs/audits/AUDIT_BIOMETRIC_SOVEREIGNTY_FORENSIQUE_2026-04-18.md` — Score 8.8/10, Plan A (Chirurgie Minimale) valide et execute.

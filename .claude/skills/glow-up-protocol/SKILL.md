@@ -189,6 +189,8 @@ Anti-patterns to avoid:
 - v27.0: Fusion Bridge uses proportional weighted CCT + blended goalTags when multi-derivative. Single derivative = original v18.1 behavior.
 - v28.0: `derivative` param at line 1579 now uses PRIMARY (from V27.2 reduce()), not `derivatives[0]` (arbitrary order).
 - v28.0: Weight-Tiered Vocabulary Gating — all proportional blocks gated by `getWeightTier()` from signatureBlend.ts. TRACE (<15%) = no vocab. ACCENT (15-30%) = condensed. SIGNIFICANT (30-55%) = standard. DOMINANT (>55%) = emphasis.
+- v28.2: ACCENT tier RESTORED with physics-only extraction (CCT, EV, stops, ratios) — derivative NAME stays gated. Over-correction anti-pattern: never kill physics specs when fixing style-trigger issues.
+- v28.2: SSE description uses `derivative` (PRIMARY by weight) not `derivatives?.[0]`. Condensed `recipeCoherentPrompt` (first sentence, max 120 chars) appended to card description.
 
 **goldenMasterPrompt.ts alert (v9.0.9):** Before any modification related to ANIMALS, POSES, or ACCESSORIES — read goldenMasterPrompt.ts lines 950-990. A downstream filter in enhance-image does NOT fix a bad upstream Gemini configuration.
 
@@ -209,6 +211,7 @@ Anti-patterns to avoid:
 - v27.0: technicianDerivativeMandate is now PROPORTIONALLY BLENDED when multi-derivative (iterates derivativeWeights, format: `[DERIV_A X%]: mandate\n[DERIV_B Y%]: mandate`). Single derivative = original v26.1 behavior.
 - v25.2: Secondary goals use `WEAKNESS_VOCABULARY` + `TECHNICIAN_WEAKNESS_AFFINITY` from signatureBlend.ts (PRIMARY+SECONDARY technicians per weakness, condensed 5-8 lines each)
 - Multi-criteria refinement: `secondaryRefinementGoals` injected after primary corrective pass block with EQUAL EFFORT MANDATE
+- v28.2: ACCENT tier RESTORED in faithfulEngine — multi-unit regex extracts CCT/EV/stops/ratios from faithfulGoals WITHOUT derivative name. TRACE stays fully gated. Over-correction anti-pattern: physics specs have ZERO style-hijacking power, never gate them with style terms.
 
 **If modifying `enhancementScoring.ts`:**
 - `calculateRefinementGoal()` — frontend SSOT for refinement targeting. Returns `RefinementResult` with `secondaryGoals` (v25.2: top 3 weakest, NO threshold filter — absolute targeting)
@@ -225,7 +228,12 @@ Anti-patterns to avoid:
 - Refinement Identity Pass (lines ~2318-2396): per-goal corrective prompts (fix_osteological, fix_feature_fidelity, fix_skin_texture, fix_skin_tone)
 - v18.1: `refinementFaceAnchors` (face_descriptions) appended to all Identity Pass prompts
 - v26.2: BODY COHERENCE LOCK (somatotype/pilosité/muscle definition) appended after face anchors
+- v28.3: `referenceImageForIdentity` now has fallback chain: originalImageUrl → originalImageBase64 → image (body.imageBase64). Before v28.3, refinement with null originalImageBase64 silently skipped Identity Pass.
 - Biometric Fortress (v23.1, lines ~2483-2537): initial generation corrective pass, also has v26.2 BODY COHERENCE LOCK
+- v28.3: bioPrompt includes DNA LOCK + MYOLOGY FREEDOM + bigonial width in CEPHALOMETRIC ANCHORS
+
+**If modifying `faithfulEngine.ts` HUMAN_BIOMETRIC_LOCK:**
+- v28.3: DNA LOCK (osteological immutable) + MYOLOGY FREEDOM (expression authorized if skeletal anchors pixel-fixed). Bigonial width added to CEPHALOMETRIC_ANCHORS.
 
 **If modifying `faithfulFocusRules.ts`:**
 - `FAITHFUL_ALLOWED_FOCUS` — Record of category → allowed focus indices. Adding a new focus → add index + EQUIVALENTS array + isFocusValidForFaithful branch.

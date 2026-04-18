@@ -2541,13 +2541,18 @@ serve(async (req) => {
                 console.log(`[Variant ${i}] 🧬 v26.2: somatotype/pilosité guard backported to refinement Identity Pass`);
 
                 // 🔐 v12.9.4: Determine reference image source
+                // v28.3: Fallback to body.imageBase64 in refinement — prevents silent Identity Pass skip
                 const referenceImageForIdentity = originalImageUrl
                   ? originalImageUrl
-                  : (originalImageBase64 ? `data:image/jpeg;base64,${originalImageBase64}` : null);
+                  : (originalImageBase64 ? `data:image/jpeg;base64,${originalImageBase64}`
+                    : (image ? `data:image/jpeg;base64,${image}` : null));
 
                 if (!referenceImageForIdentity) {
-                  console.warn(`[Variant ${i}] ⚠️ No reference image available for Identity Pass`);
+                  console.warn(`[Variant ${i}] ⚠️ No reference image available for Identity Pass (all sources exhausted)`);
                   throw new Error('No reference image for identity pass');
+                }
+                if (!originalImageUrl && !originalImageBase64 && image) {
+                  console.log(`[Variant ${i}] 🔄 v28.3 IDENTITY FALLBACK: using body.imageBase64 as biometric anchor (originalImageBase64 was null)`);
                 }
 
                 // Call img2img with LOW strength to only affect facial features
@@ -2643,13 +2648,16 @@ serve(async (req) => {
                   : '';
 
                 const bioPrompt = `CORRECTIVE PASS: Synchronize facial features with high-fidelity biometric data.
+                  DNA LOCK: Zero permission for OSTEOLOGICAL modification. Bone structure is mathematical immutable.
                   CEPHALOMETRIC ANCHORS (IMMUTABLE):
                   - Zygomatic arch width and prominence
                   - Mandible angle and gonial definition
+                  - Bigonial width (jaw biangular distance) — ±1.5% tolerance
                   - Frontal bone contour and brow ridge
                   - Interpupillary distance (IPD) — EXACT pixel match
                   - Nasal bridge width and dorsum profile
                   - Philtrum length and lip vermilion shape
+                  MYOLOGY FREEDOM: Authorized facial muscle movement for natural expression (Zygomaticus major/minor, Orbicularis oculi, Frontalis). Expressions FREE only if skeletal anchors remain pixel-fixed.
                   ${faceAnchors ? `\n[GEMINI FACE DATA]\n${faceAnchors}\n[END FACE DATA]` : ''}
                   STRICT IRIS PROTECTION: Restore original pixel colors for the eyes. Any color shift is a failure.
                   SKIN FIDELITY: Match original melanin density, texture microstructure, subsurface scattering profile.
