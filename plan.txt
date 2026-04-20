@@ -1,21 +1,15 @@
-🚀 MISSION : PHASE 7.3 — SOUVERAINETÉ BIOMÉTRIQUE FINALE (V15.9)
-Claude, ton audit forensique v28.1 est validé. Nous annulons la refonte globale car 88% du système est déjà conforme. Ta mission est d'exécuter la "Chirurgie Minimale" (PLAN A) pour sceller les deux derniers gaps d'identité.
-🛑 RÈGLE D'OR : INTÉGRITÉ TOTALE
-Ne touche à aucun seuil existant (v23.1, v24.0). Ajoute uniquement les sécurités manquantes. Zéro déconstruction.
-📋 ACTIONS CHIRURGICALES (PLAN A) :
-1. [FIX] REFINEMENT IDENTITY FALLBACK (Axe A - Priorité P0)
-Fichier : enhance-image/index.ts (Ligne 2546 environ).
-Le Bug : En mode refinement, si originalImageBase64 est null, l'Identity Pass est sauté.
-L'Action : Implémente le fallback vers body.imageBase64 pour garantir que l'IA a TOUJOURS une ancre de vérité, même en cas d'absence de référence originale.
-2. [ENRICH] MYOLOGY FREEDOM (Axe B - Priorité P1)
-Fichiers : faithfulEngine.ts et enhance-image/index.ts (bioPrompt).
-Le Problème : Le moteur Fidèle (Faithful) verrouille tout mais ne précise pas que les muscles (expressions) sont libres, ce qui fige les visages de façon non-naturelle.
-L'Action : Injecte la séparation sémantique :
-"DNA LOCK: Zero permission for OSTEOLOGICAL modification (bigonial, mandibular, zygomatic structure)."
-"MYOLOGY FREEDOM: Authorized facial muscle movement for natural expression (Zygomaticus, Orbicularis oculi)."
-3. [VOCABULARY] BIGONIAL COMPLETION (Axe B - Priorité P2)
-Ajoute le terme "bigonial width" à toutes les sections CEPHALOMETRIC_ANCHORS pour une complétude totale du vocabulaire SOTA.
-🧪 TEST DE CONFORMITÉ (BASH)
-Simule un appel refinement sans image de référence et vérifie dans les logs que le referenceImageForIdentity n'est plus null.
-Vérifie que le prompt généré pour un portrait Fidèle contient bien la mention MYOLOGY FREEDOM.
-"Claude, bouche les deux dernières fuites. Le système est déjà une machine de guerre, rends-la parfaite. Exécute le Plan A
+Claude, ton analyse des seuils et tes EUREKA sont validés. Nous visons le 100/100 industriel. Voici tes directives pour l'exécution (P0 + P1) :
+
+1. THRESHOLDS : Garde le standard V28.0 (55/30/15). C'est la source de vérité pour le Zero Deconstruction.
+2. E1 (Char Budget) : IN. C'est brillant pour la testabilité. Applique les ratios Dominant(100%)/Significant(25%)/Accent(10%).
+3. E2 (Dual Injection) : IN. Le WEIGHT REMINDER END est indispensable pour contrer la dérive de fin de prompt.
+4. E3 (Negative Guidance) : IN. Utilise ton wording exact incluant "ALL safety locks remain ABSOLUTE" pour éviter tout drift.
+5. E4 (Deno Tests) : IN. Je veux les assertions quantitatives sur la densité de caractères.
+6. i18n en P1 : OUI. Les 6 langues maintenant pour un produit fini.
+
+PRÉCISIONS ARCHITECTURALES :
+- P3 (Preambles) : Le CONTRACT vient en premier. Le blendedProfile.contextualPrompt devient son développement logique.
+- P4 (Positioning) : Place le CONTRACT entre IRIS_PROTECTION et GROUP_PRIORITY.
+- P5 (Guard) : N'injecte le CONTRACT que si Object.keys(derivativeWeights).length >= 2.
+
+"Claude, tu as le plan définitif. C'est une mission de 6h, 10 fichiers, 100% additive. Applique scrupuleusement @PROMPT_UNIVERSAL_INSTRUCTIONS et la Quarantaine v18.11. Démarre l'exécution P0. On ferme la boucle aujourd'hui."

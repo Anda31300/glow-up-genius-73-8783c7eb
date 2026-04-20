@@ -41,3 +41,15 @@ tmpclaude-*/
 supabase-logs-*.csv
 
 nul
+
+# graphify — auto-generated knowledge graph + user-specific python path
+graphify-out/
+.graphify_python
+.graphify_*.json
+.graphify_*.txt
+
+# Obsidian — user-specific vault config + working notes
+.obsidian/
+*.base
+"Sans titre.base"
+

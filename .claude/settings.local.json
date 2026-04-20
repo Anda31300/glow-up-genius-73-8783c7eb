@@ -133,9 +133,26 @@
       "Bash(rtk wc:*)",
       "Bash(rtk ls:*)",
       "Bash(cd /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb && rtk npm install react-ga4 react-helmet-async 2>&1)",
-      "Bash(mv:*)"
+      "Bash(mv:*)",
+      "Bash(cd \"C:\\\\Users\\\\Utilisateur\\\\.claude\\\\plugins\" && PYTHONUTF8=1 python -c \"\nimport json\nfrom pathlib import Path\n\nanalysis = json.loads\\(Path\\('.graphify_analysis.json'\\).read_text\\(encoding='utf-8'\\)\\)\ncommunities = analysis['communities']\n\n# Show top communities with their nodes\nfor cid in sorted\\(communities.keys\\(\\), key=lambda x: len\\(communities[x]\\), reverse=True\\)[:25]:\n    nodes = communities[cid]\n    # Get labels for nodes\n    print\\(f'Community {cid} \\({len\\(nodes\\)} nodes\\): {nodes[:6]}'\\)\n\")",
+      "Bash(cd \"C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb\" && PYTHONUTF8=1 python -c \"\nimport json\nfrom graphify.extract import collect_files, extract\nfrom pathlib import Path\n\ndetect = json.loads\\(Path\\('.graphify_detect.json'\\).read_text\\(encoding='utf-8'\\)\\)\ncode_files = []\nfor f in detect.get\\('files', {}\\).get\\('code', []\\):\n    p = Path\\(f\\)\n    if p.is_dir\\(\\):\n        code_files.extend\\(collect_files\\(p\\)\\)\n    else:\n        code_files.append\\(p\\)\n\nif code_files:\n    result = extract\\(code_files\\)\n    Path\\('.graphify_ast.json'\\).write_text\\(json.dumps\\(result, indent=2\\), encoding='utf-8'\\)\n    print\\(f'AST: {len\\(result[\\\\\"nodes\\\\\"]\\)} nodes, {len\\(result[\\\\\"edges\\\\\"]\\)} edges'\\)\nelse:\n    Path\\('.graphify_ast.json'\\).write_text\\(json.dumps\\({'nodes':[],'edges':[],'input_tokens':0,'output_tokens':0}\\), encoding='utf-8'\\)\n    print\\('No code files'\\)\n\")",
+      "Bash(graphify hook *)",
+      "Bash(graphify claude *)",
+      "Bash(rm -f graphify-out/.graphify_chunk_*.json graphify-out/.chunk_*_files.txt)",
+      "Bash(rm -f .graphify_ast.json .graphify_cached.json .graphify_chunks.json .graphify_detect.json .graphify_uncached.txt)",
+      "Bash(graphify update *)",
+      "Bash(pip install *)",
+      "Bash(bash -c \"echo '{\\\\\"hookSpecificOutput\\\\\":{\\\\\"hookEventName\\\\\":\\\\\"SessionStart\\\\\",\\\\\"additionalContext\\\\\":\\\\\"GRAPHIFY-FIRST PROTOCOL \\(non-negotiable on this project\\): before any Grep/Read on code files in src/ or supabase/functions/, ALWAYS run \\\\`graphify query \\\\\\\\\\\\\"<question>\\\\\\\\\\\\\"\\\\` first to locate relevant nodes. Then Grep targeted. Then Read with offset/limit \\(+/-30 lines\\). Never make global claims about the codebase without proof from graphify + targeted reads.\\\\\"}}'\")",
+      "Bash(graphify query *)",
+      "Bash(rtk deno *)",
+      "Bash(node_modules/.bin/tsc --noEmit)",
+      "Bash(rtk npx *)"
     ],
     "deny": [],
     "ask": []
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "graphify"
+  ]
 }
