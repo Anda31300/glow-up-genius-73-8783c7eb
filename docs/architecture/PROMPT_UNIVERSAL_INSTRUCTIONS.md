@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.5.3 (v29.0 Quantum Lock Focus — refinement target-aware scoring + anti-dilution prompt + per-criterion delta UI)
+**Version:** 2.5.4 (v30.0 Semantic Weight Propagation + Derivative Contract — weight-aware philosophy/motors/mono-path + hierarchical directive in top-of-prompt)
 **Dernière mise à jour:** 2026-04-20
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 

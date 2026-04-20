@@ -229,6 +229,10 @@ export interface DerivativeTransformationParams {
   imageContext: ImageContext;
   framingType?: 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none'; // Focus area (what can be transformed)
   focus?: string; // 🎯 v6.4.2: SubCategory/Focus - enables Background exception in Faithful mode
+  // 🎯 V30.0 SEMANTIC WEIGHT PROPAGATION — optional weights for multi-derivative scenarios that
+  // fall through to the mono-derivative path (e.g. forced single-deriv rendering). When provided,
+  // the caller should use buildDerivativeContract + buildWeightedAccentBlock downstream to enrich the prompt.
+  derivativeWeights?: Array<{ derivative: string; weight: number }>;
 }
 
 export interface FramingPromptParams {

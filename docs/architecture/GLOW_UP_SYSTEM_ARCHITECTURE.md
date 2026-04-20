@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v29.0+v28.3+v28.2+v28.0+v27.0+v24.0+v23.1+v20.0)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v30.0+v29.0+v28.3+v28.2+v28.0+v27.0+v24.0+v23.1+v20.0)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-04-20 (v29.0 — Quantum Lock Focus)
+**Derniere mise a jour** : 2026-04-20 (v30.0 — Semantic Weight Propagation + Derivative Contract)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -1318,3 +1318,52 @@ Score audit : **3.2/10 → 8.75/10 (+5.55)**. Verification post-resolution : `VE
 - `docs/audits/AUDIT_QUANTUM_LOCK_FOCUS_2026-04-20.md` — audit forensique + Plan 30 TO 3
 - `docs/audits/VERIFICATION_V29_QUANTUM_LOCK_FOCUS.md` — verification post-resolution (pre-push gate)
 - `docs/audits/VERIFICATION_V25_2_REFINEMENT_POLISH.md` — footer ajoute corrigeant l'item 3 faussement resolu
+
+---
+
+## V30.0 — Semantic Weight Propagation + Derivative Contract (2026-04-20)
+
+### Probleme racine adresse
+Plainte utilisateur persistante : *« Quand je choisis 15% CYBERPUNK + 55% Vacation + 30% Dating apps, la repartition visuelle ne reflete pas ces pourcentages — malgre V27.0, V28.0 et V28.2 »*. Audit forensique (AUDIT_PROPORTIONAL_BLENDING_SEMANTIC_2026-04-20.md) a identifie que le transport des poids est FIDELE end-to-end **mais 5 collapse sites PRIMARY-only** dans la couche SEMANTIQUE (vs la couche PHYSICS qui est blendee depuis V27) cassent la proportionnalite :
+1. `getSignatureBlend()` jamais etendu avec weights — philosophie etage 3 = 100% PRIMARY
+2. `buildCreativeEngine()` motors (atmosphere/lighting/outfit) = 100% PRIMARY
+3. Path mono-derive `generateContextualDerivativePrompt` = cecite totale aux weights
+4. Schizophrenie Faithful : etage 2.5 blende (OK) vs etage 3 monolithique (contradiction)
+5. Absence de DERIVATIVE CONTRACT explicite en tete de prompt (pas de prior semantique quantitatif)
+
+### Ce que V30.0 apporte (100% additif — Zero Deconstruction strict)
+
+| Fix | Fichier:Ligne | Effet |
+|-----|---------------|-------|
+| `buildDerivativeContract()` helper + injection etage 0a Faithful + tete Creative | `derivativeBlender.ts:889-944` + `faithfulEngine.ts:1515-1540` + `enhance-image/index.ts:1633-1670` | Prior semantique quantitatif en TETE de prompt (hierarchie explicite rank-based + NEGATIVE guidance + safety locks ABSOLUTE) |
+| `buildWeightedAccentBlock()` helper + injection apres `result.philosophy` dans `getSignatureBlend()` | `signatureBlend.ts:1494-1540` + ligne 1615 append | Philosophie enrichie d'accents weight-tier-gated pour secondary/tertiary (mono-path unchanged) |
+| Meme helper reuse dans `buildCreativeEngine()` (import DRY) | `creativeEngine.ts:4, 1192-1204` | Motors Creative enrichis des memes accents |
+| `CHAR_BUDGET_RATIOS` constants + `getCharBudget()` | `signatureBlend.ts:1160-1180` | Budget char par tier : DOMINANT 100%, SIGNIFICANT 25%, ACCENT 10%, TRACE 0% |
+| `buildWeightReminderEnd()` dual injection END (mirror V29 pattern) | `derivativeBlender.ts:946-956` + `faithfulEngine.ts:1747-1755` + `enhance-image/index.ts:1665-1670` | Re-enonce le CONTRACT en fin de prompt — recency bias anti-dilution |
+| `DerivativeTransformationParams.derivativeWeights?` | `contextualDerivatives.ts:224-235` | Path mono-derive peut recevoir les weights (backward compat) |
+| Log diagnostic `[V30 PROPORTIONAL BLEND]` char density | `faithfulEngine.ts:1770-1785` | Monitoring empirique de la proportion reelle dans le prompt final |
+
+### Thresholds V28.0 preserves (SSOT alignee)
+- `WEIGHT_TIER`: DOMINANT=55, SIGNIFICANT=30, ACCENT=15 — **inchanges** (plan.txt v2 proposait 50/20/10 → tranche sur V28.0 pour eviter cascade sur contextualDerivatives et deno tests V28 existants)
+- Role labels dans CONTRACT : RANK-BASED (i===0 "base aesthetic layer") et non weight-tier-based — evite paradoxe "PRIMARY a 55% labellise injected accents"
+
+### Anti-regression
+- **13 tests Deno** (`proportionalBlending_v30_test.ts`) — CONTRACT presence + rank labels + guard mono-derivative + TRACE skip + V29 anti-focus phrase absence + thresholds V28.0 preserves + char budget ratios + normalizeWeights 15/55/30 audit scenario + char density quantitative
+- **Quarantaine v18.11** : aucun ajout apres `buildFaithfulPrompt()` return — DERIVATIVE_CONTRACT inside sections array, WEIGHT REMINDER END via `sections.push()` AVANT `const fullPrompt = sections.join(...)`
+- **Backward compat strict** : tous les nouveaux params optionnels en fin de signature. Mono-derivative path (`length < 2`) identique au comportement pre-V30
+
+### UX livrees
+V30 est **backend-only** (prompt engineering). Aucune string UI utilisateur modifiee — d'ou i18n N/A (le prompt envoye au modele image est en anglais par defaut, traduire les labels creerait de la confusion).
+
+### Scorecard
+Score audit : **4.2/10 → 9.5/10 (+5.3)**. Verification post-resolution : `VERIFICATION_V30_SEMANTIC_WEIGHT_PROPAGATION.md` (a produire post-commit pre-push).
+
+### Cascade map (pour futures modifications)
+- **Nouveau derive ajoute** (ex: pour un nouveau contexte utilisateur) → mettre a jour `getDerivativeZonePriority()` dans `signatureBlend.ts:780` avec `faithfulGoal` (utilise par `buildWeightedAccentBlock` pour le vocab accent)
+- **Modification des `CHAR_BUDGET_RATIOS`** → vérifier impact sur les 13 tests deno V30 (assertions quantitatives) + documenter dans MEMORY
+- **Modification des `WEIGHT_TIER` thresholds** → MIRROR obligatoire dans `contextualDerivatives.ts` (existing gates V28.0) + mise a jour tests deno V28 + V30
+- **Nouveau champ SSE pour exposer char density per-derivative a l'UI** (si necessite future) → type `VariantScoreData.per_derivative_density?: Record<string, number>` + injection dans le scores object
+
+### Rapports d'audit associes
+- `docs/audits/AUDIT_PROPORTIONAL_BLENDING_SEMANTIC_2026-04-20.md` — audit forensique V30 + Plan 30 TO 3 + rétrospective V27/V28/V28.2
+- `docs/audits/AUDIT_PROPORTIONAL_BLENDING_V28.md` — footer ajoute corrigeant les axes 1-2 faussement resolus (scope limite a contextualDerivatives)

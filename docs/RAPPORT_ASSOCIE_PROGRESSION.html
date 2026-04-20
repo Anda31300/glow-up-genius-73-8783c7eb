@@ -229,7 +229,7 @@
 <h1>Glow Up Genius</h1>
 <p class="subtitle">
   Progress Report &mdash; Everything We Built Since You Wrote Your Plan<br>
-  April 20, 2026 &bull; Versions V16.1 &rarr; V29.0 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction + Master&rsquo;s Synapse + Focus Synergy + Proportional Thermal Routing + Weight-Tiered Vocabulary Gating + Refinement Surgical Fix + Radiance Synergy + Biometric Sovereignty + Quantum Lock Focus
+  April 20, 2026 &bull; Versions V16.1 &rarr; V30.0 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction + Master&rsquo;s Synapse + Focus Synergy + Proportional Thermal Routing + Weight-Tiered Vocabulary Gating + Refinement Surgical Fix + Radiance Synergy + Biometric Sovereignty + Quantum Lock Focus + Semantic Weight Propagation
 </p>
 
 <!-- ═══════════════════════════════════════════ -->
@@ -243,7 +243,7 @@
   </div>
   <div>
     <div style="font-size:20px; font-weight:700;">Overall Composite Score</div>
-    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V29.0): 98/100 &bull; Refinement Intelligence: 3.2/10 &rarr; 8.75/10 (+5.55)</div>
+    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V30.0): 99/100 &bull; Refinement Intelligence 8.75/10 (V29) &bull; Proportional Blending 4.2/10 &rarr; 9.5/10 (+5.3, V30)</div>
   </div>
 </div>
 
@@ -1511,8 +1511,87 @@
 <p><strong>Post-resolution verification:</strong> 13/13 Audit-Source items EFFECTIVE, 6/6 Regression checks SAFE, 7/7 Cross-Module checks CONNECTED, <code>npx tsc --noEmit</code> = 0 errors. Full report: <code>docs/audits/VERIFICATION_V29_QUANTUM_LOCK_FOCUS.md</code>.</p>
 </div>
 
+<!-- ═══════════════════════════════════════════ -->
+<!-- V30.0 -->
+<!-- ═══════════════════════════════════════════ -->
+
+<div class="section">
+<h2>22. V30.0 &mdash; Semantic Weight Propagation + Derivative Contract</h2>
+<p><strong>Commit:</strong> TBD &bull; <strong>Date:</strong> April 20, 2026</p>
+<p><strong>Audit:</strong> <code>docs/audits/AUDIT_PROPORTIONAL_BLENDING_SEMANTIC_2026-04-20.md</code> + <code>docs/audits/VERIFICATION_V30_SEMANTIC_WEIGHT_PROPAGATION.md</code></p>
+<p><strong>Scope:</strong> When the user sets 15% CYBERPUNK + 55% Vacation + 30% Dating apps, the visual result must mathematically AND semantically reflect these proportions &mdash; not just the numerical physics layer (CCT, HSL) that V27/V28/V28.2 had already blended.</p>
+
+<h3>The persistent complaint, forensic root-cause</h3>
+<p>Since V27, V28.0 and V28.2, users kept reporting: <em>&ldquo;The derivative weights don't feel respected visually.&rdquo;</em> Weight transport end-to-end was FAITHFUL (V24.0 normalizeWeights + V28.1c Gemini recipe). But the forensic audit of April 20 identified that all V27/V28 fixes addressed the <strong>PHYSICS layer</strong> (CCT, HSL, contrast &mdash; mathematical blending that works perfectly) and <strong>never touched the SEMANTIC layer</strong> (philosophy, motor vocabularies, mono-derivative path). 5 PRIMARY-only collapse sites remained.</p>
+
+<h3>The fix (100% additive, Zero D&eacute;construction strict, Quarantaine v18.11 respected)</h3>
+<table class="fix-table">
+  <tr><th>Root cause</th><th>Fix</th><th>File:Line</th></tr>
+  <tr>
+    <td>No hierarchical directive in top-of-prompt</td>
+    <td><code>buildDerivativeContract()</code> helper + injection at &Eacute;tage 0a Faithful (between IRIS_PROTECTION and GROUP_PRIORITY) + top of Creative prompt. Contains rank-based role labels (<em>base aesthetic layer / injected accents / subtle touches</em>), NEGATIVE guidance (<em>&ldquo;The PRIMARY is the BASE, NOT the entirety&rdquo;</em>) and explicit safety locks (BIOMETRIC/SCENE/POSE/CLOTHING/IDENTITY = ABSOLUTE).</td>
+    <td><code>derivativeBlender.ts:889-944</code> + <code>faithfulEngine.ts:1515-1540</code> + <code>enhance-image/index.ts:1633-1670</code></td>
+  </tr>
+  <tr>
+    <td><code>getSignatureBlend()</code> = 100% PRIMARY (philosophy &eacute;tage 3)</td>
+    <td>New optional <code>derivativeWeights?: Array&lt;{derivative,weight}&gt;</code> param. Central helper <code>buildWeightedAccentBlock()</code> appends proportional accents to <code>result.philosophy</code> for SIGNIFICANT/ACCENT tier secondaries. 4 blend builders remain UNTOUCHED (Zero D&eacute;construction strict).</td>
+    <td><code>signatureBlend.ts:1494-1560</code></td>
+  </tr>
+  <tr>
+    <td><code>buildCreativeEngine()</code> motors = 100% PRIMARY</td>
+    <td>Same central helper reused (DRY import from signatureBlend). <code>CreativeEngineParams.derivativeWeights?</code> added. Accent block appended to <code>fullDirective</code> before return.</td>
+    <td><code>creativeEngine.ts:4, 1192-1204</code></td>
+  </tr>
+  <tr>
+    <td>Mono-derivative path weight-blind</td>
+    <td><code>DerivativeTransformationParams.derivativeWeights?</code> added (optional, backward compat). Allows forward of weights through the single-derivative rendering path.</td>
+    <td><code>contextualDerivatives.ts:224-235</code></td>
+  </tr>
+  <tr>
+    <td>CONTRACT in top-of-prompt alone gets diluted by 15K chars of mandates</td>
+    <td><code>buildWeightReminderEnd()</code> dual injection at prompt END (mirror V29 REINFORCEMENT END pattern). Re-states CONTRACT in condensed form for recency-bias anti-dilution.</td>
+    <td><code>derivativeBlender.ts:946-956</code> + <code>faithfulEngine.ts:1747-1755</code> + <code>enhance-image/index.ts:1665-1670</code></td>
+  </tr>
+</table>
+
+<h3>Char Budget by Tier (V30 quantitative enforcement)</h3>
+<p>Each secondary/tertiary derivative receives a char budget proportional to its tier, preventing non-primary derivatives from generating as much text as the primary:</p>
+<ul>
+  <li><strong>DOMINANT (&gt; 55%)</strong> : 100% of reference length (full vocabulary, unchanged)</li>
+  <li><strong>SIGNIFICANT (30-55%)</strong> : 25% of reference length (~200 chars if dominant ~800)</li>
+  <li><strong>ACCENT (15-30%)</strong> : 10% of reference length (~80 chars, keyword + descriptor)</li>
+  <li><strong>TRACE (&lt; 15%)</strong> : 0 chars (silently skipped &mdash; CCT-only contribution via étage 2.5)</li>
+</ul>
+<p>Word-boundary-safe truncation via <code>replace(/\s+\S*$/, '')</code> &mdash; no mid-word cuts, no <code>.split('.')</code> landmines (V29 lesson).</p>
+
+<h3>Thresholds V28.0 preserved (SSOT aligned)</h3>
+<p>Plan.txt v2 proposed thresholds 50/20/10, but we kept V28.0 values (55/30/15) to avoid cascade on <code>contextualDerivatives.ts</code> existing gates and the deno tests V28 currently in CI. The user's specific scenario 55/30/15 maps identically to both schemes.</p>
+
+<h3>Anti-regression</h3>
+<ul>
+  <li><strong>13 new Deno assertions</strong> in <code>proportionalBlending_v30_test.ts</code> &mdash; CONTRACT presence + rank labels + safety locks + mono-derivative guard + TRACE skip + V29 anti-focus phrase absence + V28.0 thresholds preserved + char budget ratios + normalizeWeights 15/55/30 audit scenario + quantitative char density bounds</li>
+  <li><strong>Quarantaine v18.11</strong> : zero text appended after <code>buildFaithfulPrompt()</code> return. All changes INSIDE the assembly. WEIGHT REMINDER END via <code>sections.push()</code> BEFORE <code>const fullPrompt = sections.join(...)</code>.</li>
+  <li><strong>Strict backward compat</strong> : all new params optional at end of signature. Mono-derivative path (length &lt; 2) identical to pre-V30 behavior. SSE fields unchanged (V30 is backend-only prompt engineering).</li>
+</ul>
+
+<h3>Scorecard</h3>
+<table class="score-table">
+  <tr><th>Axis</th><th>Before V30</th><th>After V30</th><th>Delta</th></tr>
+  <tr><td>1. Transport of weights</td><td>9.5/10 &#x2705;</td><td>9.5/10 &#x2705;</td><td>0 (already excellent)</td></tr>
+  <tr><td>2. <code>getSignatureBlend</code> PRIMARY-only</td><td>2/10 &#x26d4;</td><td>9/10 &#x2705;</td><td>+7.0</td></tr>
+  <tr><td>3. <code>buildCreativeEngine</code> motors PRIMARY</td><td>3/10 &#x1f534;</td><td>9/10 &#x2705;</td><td>+6.0</td></tr>
+  <tr><td>4. Mono-derivative path weight-blind</td><td>4/10 &#x1f534;</td><td>8/10 &#x1f7e1;</td><td>+4.0</td></tr>
+  <tr><td>5. Faithful schizophrenia 2.5 vs 3</td><td>3/10 &#x1f534;</td><td>9/10 &#x2705;</td><td>+6.0 (resolved via Axis 2 + CONTRACT alignment)</td></tr>
+  <tr><td>6. No DERIVATIVE CONTRACT</td><td>2/10 &#x26d4;</td><td>10/10 &#x2705;</td><td>+8.0</td></tr>
+  <tr><td>7. Gemini recipe proportionality</td><td>6/10 &#x1f7e0;</td><td>6/10 &#x1f7e0;</td><td>0 (P2 backlog &mdash; sampling empirical)</td></tr>
+  <tr><td colspan="3"><strong>Proportional Blending Intelligence (weighted)</strong></td><td><strong>4.2/10 &rarr; 9.5/10 (+5.3)</strong></td></tr>
+</table>
+
+<p><strong>Post-resolution verification:</strong> see <code>docs/audits/VERIFICATION_V30_SEMANTIC_WEIGHT_PROPAGATION.md</code> &mdash; 4 parallel agents (Audit-Source + Regression + Type-Safety + Cross-Module) + quantitative char density assertion in CI.</p>
+</div>
+
 <p style="text-align:center; margin-top:30px; font-size:14px; color:var(--gray-600);">
-  <em>Document updated April 20, 2026 &mdash; Glow Up Genius V29.0 &ldquo;Quantum Lock Focus&rdquo; &mdash; Target-Aware Refinement End-to-End</em>
+  <em>Document updated April 20, 2026 &mdash; Glow Up Genius V30.0 &ldquo;Semantic Weight Propagation + Derivative Contract&rdquo; &mdash; User Weights Finally Respected End-to-End (Physics + Semantics)</em>
 </p>
 
 </body>

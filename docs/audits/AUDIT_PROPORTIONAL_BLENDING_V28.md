@@ -296,3 +296,7 @@ La regression apparente s'explique par le changement de scope : V27.2 ciblait le
 **Auditeur**: Claude (Lead Architect) — 3 agents paralleles
 **Mode**: READ-ONLY (exploration) → EXECUTION (post-approval)
 **Prochaine etape**: Implementer Plan A (Weight-Tiered Vocabulary Gating) — V28.0
+
+---
+
+> ⚠️ **CORRECTION RÉTROSPECTIVE (2026-04-20)** — Le Plan A « Weight-Tiered Vocabulary Gating » de cet audit listait `signatureBlend.ts` dans sa section fichiers impactés (ligne 211) avec la mention *« Constants WEIGHT_TIERS + helper getWeightTier() »*. L'exécution V28.0 a ajouté les **constants et le helper** (`signatureBlend.ts:1142-1156`) **MAIS ne les a PAS consommés dans `getSignatureBlend()` ni dans les 4 blend builders** (Purist/Sculptor/Editorial/Corrector) ni dans `buildCreativeEngine()`. Scope limité à `contextualDerivatives.ts` + `derivativeBlender.ts`. Résultat : axes 1 et 2 (Architecture blending, Points injection vocab) **faussement évalués résolus** — en réalité la couche **SEMANTIC** (philosophie + motors + mono-derivative path) restait PRIMARY-only. Corrigé en **V30.0 Semantic Weight Propagation** — voir `AUDIT_PROPORTIONAL_BLENDING_SEMANTIC_2026-04-20.md`. Leçon retenue : quand un plan liste plusieurs fichiers, vérifier que chaque fichier a bien été touché dans le périmètre annoncé, pas uniquement que le commit a été fait.

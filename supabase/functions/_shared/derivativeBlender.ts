@@ -886,3 +886,63 @@ export function normalizeWeights(
   }
   return result;
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// V30.0 — SEMANTIC WEIGHT PROPAGATION: DERIVATIVE CONTRACT
+// ═══════════════════════════════════════════════════════════════════════════
+// Produces an explicit hierarchical directive in top-of-prompt position to bias
+// the image-gen model's attention toward the user-declared proportions.
+// V28.0 thresholds preserved (DOMINANT>55, SIGNIFICANT 30-55, ACCENT 15-30, TRACE <15).
+// Mirrors V29 REINFORCEMENT END pattern: narrow-scope directive + safety locks ABSOLUTE.
+// Guard: only emitted when >= 2 derivatives have weight (single-deriv path unchanged).
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Build the DERIVATIVE BLEND CONTRACT — a concise hierarchical preamble that:
+ *  1. Lists each derivative with its weight + tier-labeled role (base / accent / touch)
+ *  2. Declares the PRIMARY is the BASE, not the entirety (negative guidance)
+ *  3. Explicitly preserves all safety locks (ABSOLUTE)
+ *
+ * Expected char length: ~250-350 chars. Placed at étage 0 of the prompt (after
+ * IRIS_PROTECTION, before GROUP_PRIORITY) and at the top of Creative path.
+ *
+ * @param weights - normalized DerivativeWeight[] (already sorted or not — this fn sorts internally)
+ * @returns CONTRACT string, or empty string if weights.length < 2 (single-derivative path)
+ */
+export function buildDerivativeContract(weights: DerivativeWeight[]): string {
+  if (!weights || weights.length < 2) return '';
+
+  // Sort by weight descending to establish the explicit hierarchy
+  const sorted = [...weights].sort((a, b) => b.weight - a.weight);
+
+  // V30: role is RANK-BASED (not weight-tier-based) — so a PRIMARY at 55% gets "base aesthetic layer"
+  // even if its weight sits at the boundary of the DOMINANT tier (>55 strict).
+  // Tier classification (DOMINANT/SIGNIFICANT/ACCENT/TRACE) remains used internally by char budget.
+  const rankRole = (i: number): string => {
+    if (i === 0) return 'base aesthetic layer';
+    if (i === 1) return 'injected accents';
+    return 'subtle touches';
+  };
+
+  const hierarchyLines = sorted.map((w, i) => {
+    const rank = i === 0 ? 'PRIMARY' : (i === 1 ? 'SIGNIFICANT' : 'ACCENT');
+    return `${rank} ${w.derivative} (${w.weight}%) = ${rankRole(i)}`;
+  }).join(' · ');
+
+  return `🎯 DERIVATIVE BLEND CONTRACT [aesthetic weighting guidance — ALL safety locks (BIOMETRIC, SCENE, POSE, CLOTHING, IDENTITY) remain ABSOLUTE]: ${hierarchyLines}. The PRIMARY is the BASE, NOT the entirety. Do NOT over-represent PRIMARY at the expense of SIGNIFICANT/ACCENT derivatives.`;
+}
+
+/**
+ * V30.0 — WEIGHT REMINDER END: dual-injection of the DERIVATIVE CONTRACT at end of prompt.
+ * Mirrors V29 CORRECTIVE REINFORCEMENT END pattern — recency-bias anti-dilution.
+ * Re-states the contract hierarchy in condensed form (~200 chars) to re-establish
+ * proportional intent after ~10-15K chars of non-contract mandates.
+ *
+ * Guard: only emitted when >= 2 derivatives (same as CONTRACT).
+ */
+export function buildWeightReminderEnd(weights: DerivativeWeight[]): string {
+  if (!weights || weights.length < 2) return '';
+  const sorted = [...weights].sort((a, b) => b.weight - a.weight);
+  const compact = sorted.map(w => `${w.derivative} (${w.weight}%)`).join(' · ');
+  return `⚡ WEIGHT REMINDER [v30.0 DUAL INJECTION]: Re-honor the DERIVATIVE BLEND CONTRACT from the top of this prompt — ${compact}. The final image MUST visually reflect these exact proportions: base layer PRIMARY + injected SIGNIFICANT accents + subtle ACCENT touches. All safety locks (BIOMETRIC, SCENE, POSE, CLOTHING, IDENTITY) remain ABSOLUTE.`;
+}

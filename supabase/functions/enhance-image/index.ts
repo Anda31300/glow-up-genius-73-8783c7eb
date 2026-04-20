@@ -42,7 +42,7 @@ import { validateEnhanceRequest } from "../_shared/apiSchemas.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 // 🔀 v19.0: Smart Derivative Blending — fuses multiple derivatives intelligently
-import { blendDerivatives, normalizeWeights, type BlendedProfile } from "../_shared/derivativeBlender.ts";
+import { blendDerivatives, normalizeWeights, buildDerivativeContract, buildWeightReminderEnd, type BlendedProfile } from "../_shared/derivativeBlender.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 
 // ========================================
@@ -1532,7 +1532,9 @@ serve(async (req) => {
                     ...(secondaryRefinementGoals ?? []).map(sg => sg.goal.replace('fix_', '').toUpperCase()),
                   ]
                 : undefined;
-              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective);
+              // V30 SEMANTIC WEIGHT PROPAGATION: forward normalized weights so secondary/tertiary accents
+              // are injected proportionally into the signature blend philosophy (weight-tier + char budget).
+              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized);
 
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
@@ -1626,14 +1628,38 @@ serve(async (req) => {
                 removalPoints: removalPoints,
                 // 🔀 v19.0: Pass blended profile for multi-derivative palette fusion
                 blendedProfile: blendedProfile,
+                // 🎯 V30.0: Forward normalized weights so motor vocabs append weight-aware accents
+                derivativeWeights: derivativeWeightsNormalized,
               });
 
               variantPrompt = engine.fullDirective;
 
+              // 🎯 V30.0 SEMANTIC WEIGHT PROPAGATION — DERIVATIVE CONTRACT at TOP of Creative prompt
+              // (highest-attention position). blendedProfile.contextualPrompt devient son développement logique.
+              if (derivativeWeightsNormalized && derivativeWeightsNormalized.length >= 2 && renderMode === 'creative') {
+                const contract = buildDerivativeContract(derivativeWeightsNormalized);
+                if (contract) {
+                  variantPrompt = `${contract}\n\n${variantPrompt}`;
+                  console.log(`[Variant ${i}] 🎯 V30 DERIVATIVE CONTRACT prepended to Creative prompt (${contract.length} chars)`);
+                }
+              }
+
               // 🔀 v23.0: PREPEND proportional blend (high-attention position) — Creative only
+              // V30: now AFTER the DERIVATIVE CONTRACT — contextualPrompt is the logical development
               if (blendedProfile?.contextualPrompt && renderMode === 'creative') {
-                variantPrompt = `🧠 PROPORTIONAL BLEND (${blendedProfile.summary}):\n${blendedProfile.contextualPrompt}\n\n${variantPrompt}`;
+                variantPrompt = variantPrompt.includes('DERIVATIVE BLEND CONTRACT')
+                  ? variantPrompt.replace(/\n\n/, `\n\n🧠 PROPORTIONAL BLEND (${blendedProfile.summary}):\n${blendedProfile.contextualPrompt}\n\n`)
+                  : `🧠 PROPORTIONAL BLEND (${blendedProfile.summary}):\n${blendedProfile.contextualPrompt}\n\n${variantPrompt}`;
                 console.log(`[Variant ${i}] 🔀 v23.0 Proportional blend PREPENDED: ${blendedProfile.summary}`);
+              }
+
+              // 🎯 V30.0 WEIGHT REMINDER END (dual injection) — Creative path
+              if (derivativeWeightsNormalized && derivativeWeightsNormalized.length >= 2 && renderMode === 'creative') {
+                const reminder = buildWeightReminderEnd(derivativeWeightsNormalized);
+                if (reminder) {
+                  variantPrompt = `${variantPrompt}\n\n${reminder}`;
+                  console.log(`[Variant ${i}] 🎯 V30 WEIGHT REMINDER END appended (${reminder.length} chars)`);
+                }
               }
 
               console.log(`[Variant ${i}] 🎨 CREATIVE prompt built (${variantPrompt.length} chars)`);

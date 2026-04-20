@@ -2,6 +2,7 @@
 
 import type { SignatureBlendResult } from './signatureBlend.ts';
 import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY, getDerivativeZonePriority, getWeightTier } from './signatureBlend.ts';
+import { buildDerivativeContract, buildWeightReminderEnd } from './derivativeBlender.ts';
 import type { TechnicianType } from './signatureBlend.ts';
 import { ANTI_MOIRE_GUARD } from './universalMatrix.ts';
 import { buildFaithfulDerivativeContext } from './contextualDerivatives.ts';
@@ -1512,6 +1513,18 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   // LOGIQUE: Pour les groupes, l'IA doit d'abord COMPRENDRE que TOUS les visages
   // doivent être nets AVANT d'appliquer tout style artistique (bokeh, etc.)
   // ═══════════════════════════════════════════════════════════════════════════
+  // 🎯 V30.0 SEMANTIC WEIGHT PROPAGATION — DERIVATIVE BLEND CONTRACT (étage 0a, between IRIS_PROTECTION and GROUP_PRIORITY)
+  // Guard: only injected when >= 2 derivatives have weight (single-derivative path unchanged).
+  // Converts Record<string, number> to Array<{derivative, weight}> expected by helpers.
+  let DERIVATIVE_CONTRACT = '';
+  if (derivativeWeights && Object.keys(derivativeWeights).length >= 2) {
+    const weightsArray = Object.entries(derivativeWeights).map(([d, w]) => ({ derivative: d, weight: w }));
+    DERIVATIVE_CONTRACT = buildDerivativeContract(weightsArray);
+    if (DERIVATIVE_CONTRACT) {
+      console.log(`[FaithfulEngine] 🎯 V30 DERIVATIVE CONTRACT injected at étage 0a (${DERIVATIVE_CONTRACT.length} chars)`);
+    }
+  }
+
   const sections = [
     // ─────────────────────────────────────────────────────────────────────────
     // 👁️ ÉTAGE -2: IRIS PROTECTION (v13.3 - ABSOLUTE HIGHEST PRIORITY)
@@ -1523,6 +1536,12 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     // When in refinement mode, this block overrides everything else
     // ─────────────────────────────────────────────────────────────────────────
     correctivePassBlock,        // -1. REFINEMENT - Corrective pass directive (if any)
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🎯 V30 ÉTAGE 0a: DERIVATIVE BLEND CONTRACT (semantic weight propagation)
+    // Explicit hierarchical directive for multi-derivative blends.
+    // Positioned between IRIS_PROTECTION and GROUP_PRIORITY per audit V30 P4.
+    // ─────────────────────────────────────────────────────────────────────────
+    DERIVATIVE_CONTRACT,        // 0a. V30 - Proportional weights explicit contract (multi-derivative only)
     // ─────────────────────────────────────────────────────────────────────────
     // 🎯 ÉTAGE 0: GROUP PRIORITY (MUST BE FIRST - v10.14)
     // For group/couple photos, multi-face focus instruction BEFORE any style
@@ -1726,7 +1745,34 @@ PRIMARY TARGET — ${goalLabel} (60% corrective effort): ${primaryHint}`;
     console.log(`[V29 REFINEMENT] ⚡ CORRECTIVE REINFORCEMENT END (${reinforcementLines.length} chars, physics hints injected) for primary=${goalLabel} + ${secondaryRefinementGoals?.length ?? 0} secondaries`);
   }
 
+  // 🎯 V30.0 WEIGHT REMINDER END — dual injection for multi-derivative blends (mirror V29 pattern)
+  // Re-states the DERIVATIVE CONTRACT in condensed form at end-of-prompt for recency-bias anti-dilution.
+  // Guard: only emitted when DERIVATIVE_CONTRACT was injected at étage 0a (same condition).
+  if (derivativeWeights && Object.keys(derivativeWeights).length >= 2) {
+    const weightsArrayEnd = Object.entries(derivativeWeights).map(([d, w]) => ({ derivative: d, weight: w }));
+    const weightReminder = buildWeightReminderEnd(weightsArrayEnd);
+    if (weightReminder) {
+      sections.push(weightReminder);
+      console.log(`[FaithfulEngine] 🎯 V30 WEIGHT REMINDER END appended (${weightReminder.length} chars) — dual injection anti-dilution`);
+    }
+  }
+
   const fullPrompt = sections.join('\n\n');
+
+  // V30.0 DIAGNOSTIC: log char density per derivative in the final prompt
+  if (derivativeWeights && Object.keys(derivativeWeights).length >= 2) {
+    const totalChars = fullPrompt.length;
+    const density: Record<string, { chars: number; pct: number }> = {};
+    for (const [d] of Object.entries(derivativeWeights)) {
+      const dLower = d.toLowerCase();
+      const matches = fullPrompt.toLowerCase().split(dLower).length - 1;
+      // Approximate: each mention ≈ 20 chars of related context + the name itself
+      const estimatedChars = matches * (d.length + 20);
+      density[d] = { chars: estimatedChars, pct: totalChars > 0 ? Math.round((estimatedChars / totalChars) * 100) : 0 };
+    }
+    const densityStr = Object.entries(density).map(([d, v]) => `${d}=${v.pct}%`).join(' · ');
+    console.log(`[V30 PROPORTIONAL BLEND] 📊 char density in prompt (${totalChars} total): ${densityStr}`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 8. INTEGRITY CHECK

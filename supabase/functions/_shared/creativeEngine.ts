@@ -1,7 +1,7 @@
 /** Extracted from promptGenerator.ts - Creative Engine (Motors + Router) */
 
 import { getModulatedCreativeScope, buildCreativeScopeDirective, CONVERGENCE_NEGATIVES } from './sharedDirectives.ts';
-import { getThermalProfile, calculateDynamicBlurBoost, getSmartLightingCorrection, calculateQuantumFusion, getDerivativeZonePriority } from './signatureBlend.ts';
+import { getThermalProfile, calculateDynamicBlurBoost, getSmartLightingCorrection, calculateQuantumFusion, getDerivativeZonePriority, buildWeightedAccentBlock } from './signatureBlend.ts';
 import { buildPortraitFramingLogic, buildCoupleGroupFramingLogic, buildFashionFramingLogic, buildPetFramingLogic, buildFoodFramingLogic, buildProductFramingLogic, buildArchitectureFramingLogic, buildNatureFramingLogic } from './framingLogic.ts';
 import { getCreativeZoneDirective, getCreativeLightingDirective, type ScopeLocks, type GeminiLightingCondition } from './creativeZoneSystem.ts';
 import { buildColorPaletteDirective, getDerivativeColorPalette, normalizeSkinToneBucket } from './derivativeColorPalettes.ts';
@@ -474,6 +474,8 @@ export interface CreativeEngineParams {
   removalPoints?: { x: number; y: number; id: string }[];
   // 🔀 v19.0: Blended derivative profile — if present, use blended palette/config
   blendedProfile?: BlendedProfile | null;
+  // 🎯 V30.0 SEMANTIC WEIGHT PROPAGATION — proportional accents for secondary/tertiary derivatives
+  derivativeWeights?: Array<{ derivative: string; weight: number }>;
 }
 
 
@@ -1187,6 +1189,20 @@ ${poseReVerification}
   } else {
     // Non-animal categories still get basic anti-illustration
     negativePrompts.push("cartoon", "illustration", "digital painting", "CGI");
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // 🎯 V30.0 SEMANTIC WEIGHT PROPAGATION — append weighted accents to motor directive
+  // Creative motors (atmosphere/lighting/outfit/framing) remain PRIMARY-centric but are
+  // enriched with proportional accent vocab for SIGNIFICANT/ACCENT tier secondaries.
+  // Guard: mono-derivative path unchanged (buildWeightedAccentBlock returns '' if length < 2).
+  // ═══════════════════════════════════════════════════════════════
+  if (params.derivativeWeights && params.derivativeWeights.length >= 2 && derivative) {
+    const accentBlock = buildWeightedAccentBlock(params.derivativeWeights, derivative, fullDirective.length || 1200);
+    if (accentBlock) {
+      fullDirective = `${fullDirective}${accentBlock}`;
+      console.log(`[CreativeEngine] 🎯 V30 WEIGHT-AWARE ACCENTS appended (${accentBlock.length} chars) for secondaries of primary="${derivative}"`);
+    }
   }
 
   return {

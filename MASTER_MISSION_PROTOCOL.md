@@ -81,6 +81,94 @@ Option B (Structurelle) : Amélioration de l'architecture pour immunité totale.
 Option C (Automatisée) : Garde-fou / Test de régression automatique.
 Chaque plan doit inclure un score Impact / Risque / Maintenabilité sur 10.
 
+---
+
+🛑 PHASE 2.5 : REVUE CRITIQUE DU PLAN D'EXÉCUTION UTILISATEUR (OBLIGATOIRE AVANT TOUTE ÉCRITURE DE CODE)
+
+**Déclenchement (auto, sans demande explicite)** : dès que l'utilisateur envoie un fichier `plan.txt`, un plan inline, ou toute décision d'exécution issue d'un rapport d'audit Phase 1.5. La revue est un **filet de sécurité non-négociable** — jamais d'exécution aveugle d'un plan utilisateur, même s'il semble aligné avec ton propre Plan A.
+
+**Règle absolue** : AVANT toute modification de fichier code, Claude DOIT produire une revue critique structurée du plan utilisateur et attendre une approbation explicite des tranchants identifiés.
+
+### STRUCTURE OBLIGATOIRE DE LA REVUE (5 sections dans cet ordre)
+
+**1. ⚠️ DIVERGENCES CRITIQUES À TRANCHER**
+
+Comparer chaque valeur numérique, seuil, threshold, wording du plan vs le code existant du repo.
+
+- Lister les divergences dans un tableau : *paramètre | plan.txt | code actuel | conséquence*
+- Pour CHAQUE divergence, indiquer l'option qui préserve Zero Déconstruction + backward compat
+- **Recommandation forte Claude obligatoire** (jamais « à toi de voir » — toujours une reco étayée)
+- Si aucune divergence : dire explicitement *« Aucune divergence numérique détectée »* (rassure l'utilisateur)
+
+**2. 💡 EUREKA (ajouts haut ROI absents du plan)**
+
+3 à 5 propositions maximum, filtrées par Pareto (20% effort → 80% impact).
+
+- Format par EUREKA : **titre bref** + description (≤3 lignes) + effort estimé + impact concret + référence à un pattern éprouvé si applicable (ex: *« mirror V29 REINFORCEMENT END pattern »*)
+- Prioriser les ajouts qui exploitent des patterns déjà validés en prod — éviter les innovations risquées en cours de sprint
+- Si aucun EUREKA pertinent : dire explicitement *« Aucun ajout à haut ROI identifié au-delà du plan »* (ne pas meubler)
+
+**3. ⚠️ PRÉCAUTIONS CRITIQUES (risques non mentionnés dans le plan)**
+
+3 à 5 risques concrets que le plan ignore.
+
+Pour chaque précaution :
+- Risque concret (pas « ça pourrait poser problème »)
+- Mitigation proposée
+- Référence à une leçon MEMORY.md ou audit antérieur si disponible
+
+**Précautions minimales à couvrir systématiquement** :
+- Safety-lock preservation (BIOMETRIC, SCENE, POSE, CLOTHING, IDENTITY) quand wording touche le prompt final
+- Backward compat (params optionnels fin de signature, SSE fields optionnels)
+- Wording risks pour modèles image (FLUX/Nano) — prendre les instructions au pied de la lettre
+- i18n 6 langues si nouvelle string UI
+- Cascade FE↔BE pour tout mirror SSOT (seuils, types)
+
+**4. 📋 MATRICE PLAN.txt vs AUDIT (items comparés)**
+
+Tableau obligatoire : *Item | Plan.txt | Mon rapport d'audit | Reco*
+
+Valeurs de la colonne *Reco* :
+- ✅ OK — item couvert par le plan, aligné avec l'audit
+- ⚠️ TRANCHER — divergence à résoudre (cf. section 1)
+- ➕ AJOUTER — item du rapport absent du plan, à inclure
+- ⏳ P1 ou P2 ? — item candidat backlog, demander à l'utilisateur
+- 🔄 AUTO — item implicite (MEMORY.md update, correction rapports antérieurs, etc.)
+
+**5. ❓ QUESTIONS BLOQUANTES AVANT GO**
+
+2 à 5 questions précises, chacune avec la recommandation Claude.
+
+- Format strict : `X. [Question] (OUI/NON/option A/option B) → reco Claude = X`
+- Toujours inclure une **projection d'effort selon les réponses** : *« Si réponse = X+Y+Z : effort ~Nh, N fichiers, score visé X/10. Sinon [variante] »*
+- Si aucune question bloquante : dire *« Aucune question bloquante — GO à ta confirmation »* (ne pas inventer de faux doutes)
+
+### ANTI-PATTERNS DE REVUE (à bannir)
+
+- ❌ Acquiescer au plan sans vérifier le code existant → risque de divergence numérique silencieuse (ex: thresholds 50/20/10 plan vs 55/30/15 code)
+- ❌ Proposer des EUREKA qui n'ont pas de ROI Pareto — pas d'ajouts décoratifs « par peur du vide »
+- ❌ Lister des précautions vagues type « faire attention aux conflits » → TOUJOURS quantifier + référencer un fichier:ligne ou une leçon MEMORY
+- ❌ Poser des questions sans recommandation Claude — la reco sur chaque question est OBLIGATOIRE, sinon c'est du ping-pong
+- ❌ Exécuter avant approbation explicite des tranchants section 1 — même si l'utilisateur a dit *« exécute »* dans la foulée
+- ❌ Revue de 10 lignes pour un plan complexe → la revue doit être proportionnelle à la surface du plan (tableaux denses, file:line, evidence)
+- ❌ Oublier la projection d'effort en fin de section 5 — l'utilisateur doit pouvoir trancher en connaissance du coût total
+
+### RÉFÉRENCES DE REVUES ÉPROUVÉES (consulter avant de rédiger)
+
+- Revue V29 Quantum Lock Focus (2026-04-20) — divergence wording + 3 EUREKA (E1 Target Outcome, E2 Deno tests, E3 Banner) + 5 précautions + 3 micro-décisions auto-prises transparentes
+- Revue V30 Semantic Weight Propagation (2026-04-20) — divergence thresholds (plan 50/20/10 vs code 55/30/15) + 4 EUREKA + 5 précautions + matrice plan vs audit + 5 questions bloquantes avec reco
+
+### GARDE-FOU CRITIQUE
+
+Si l'utilisateur envoie un plan et dit *« exécute »* dans la foulée sans laisser place à la revue :
+- Claude DOIT quand même produire la revue en livrable compact (sections 1 + 3 + 5 minimum, ≤400 mots)
+- Et attendre confirmation explicite des tranchants de la section 1 avant d'écrire du code
+- Si aucune divergence + aucune précaution bloquante : dire *« Aucun tranchant requis, je démarre »* et exécuter
+
+La revue n'est pas une option ni un ralentissement — c'est **le filet qui a attrapé** la divergence 50/20/10 vs 55/30/15 (V30) et le risque de régression silencieuse du `.split('.')[0]` (V25.2). Sans la revue, ces bugs seraient partis en prod.
+
+---
+
 PHASE 3 : EXÉCUTION & VALIDATION BASH
 
 Exécution du code validé.

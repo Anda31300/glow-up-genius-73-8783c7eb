@@ -1155,6 +1155,24 @@ export function getWeightTier(weight: number): WeightTierLevel {
   return 'trace';
 }
 
+// V30.0 — CHAR BUDGET RATIOS: proportional char envelope per tier.
+// Used by weight-aware philosophy/motor builders to emit vocabulary WITHIN a char budget
+// proportional to the DOMINANT output length. Prevents non-primary derivatives from
+// generating as much text as the primary (which would dilute proportionality).
+// Example: if DOMINANT builder output = 800 chars, SIGNIFICANT gets ≤200, ACCENT gets ≤80, TRACE = 0.
+export const CHAR_BUDGET_RATIOS: Record<WeightTierLevel, number> = {
+  dominant: 1.0,      // 100% — full vocabulary (unchanged)
+  significant: 0.25,  // 25% — 1 dense phrase (~200 chars if dominant ~800)
+  accent: 0.10,       // 10% — keyword + 1 descriptor (~80 chars)
+  trace: 0,           // 0% — no text emitted
+} as const;
+
+/** V30: compute char budget for a given weight, given the DOMINANT builder's output length. */
+export function getCharBudget(weight: number, dominantLength: number): number {
+  const tier = getWeightTier(weight);
+  return Math.floor(dominantLength * CHAR_BUDGET_RATIOS[tier]);
+}
+
 // ── COUCHE 2: Adaptive threshold ──
 function getWeaknessSeverity(score: number): WeaknessSeverity {
   if (score <= 6.0) return 'REPAIR';
@@ -1473,6 +1491,52 @@ function getQuantumBoost(weaknesses: WeaknessEntry[], technicianType: Technician
   return { primary: primaryBoost, secondary: 1.0 + (secondaryBoost - 1.0) * 0.5 };
 }
 
+// V30.0 — SEMANTIC WEIGHT PROPAGATION: weighted accent block for secondary/tertiary derivatives.
+// Centralized helper — appended after the PRIMARY builder's output so the 4 blend builders
+// (Purist, Sculptor, Editorial, Corrector) remain untouched (Zero Déconstruction).
+// Each secondary derivative receives a char budget proportional to its tier:
+//   SIGNIFICANT (30-55%) = 25% of dominant length
+//   ACCENT (15-30%) = 10% of dominant length
+//   TRACE (<15%) = 0 chars (skipped)
+// Vocab source: getDerivativeZonePriority().faithfulGoal (prose, no numerical periods → safe to substring).
+// Exported so creativeEngine.ts can reuse the same logic without duplication.
+export function buildWeightedAccentBlock(
+  derivativeWeights: Array<{ derivative: string; weight: number }> | undefined,
+  primaryDerivative: string,
+  dominantLength: number
+): string {
+  if (!derivativeWeights || derivativeWeights.length < 2) return '';
+
+  const secondaries = derivativeWeights
+    .filter(w => w.derivative !== primaryDerivative && w.weight > 0)
+    .sort((a, b) => b.weight - a.weight);
+  if (secondaries.length === 0) return '';
+
+  const accentLines: string[] = [];
+  for (const w of secondaries) {
+    const tier = getWeightTier(w.weight);
+    if (tier === 'trace') continue; // TRACE = no text
+    const budget = getCharBudget(w.weight, dominantLength);
+    if (budget <= 0) continue;
+
+    const zone = getDerivativeZonePriority(w.derivative);
+    const fullVocab = zone?.faithfulGoal || '';
+    if (!fullVocab) continue;
+
+    // Word-boundary-safe truncation (no .split('.') — V29 lesson: landmine with numerical periods)
+    let vocabSnippet = fullVocab;
+    const prefix = `[${tier.toUpperCase()}] ${w.derivative} (${w.weight}%): `;
+    const effectiveBudget = budget - prefix.length;
+    if (effectiveBudget > 0 && vocabSnippet.length > effectiveBudget) {
+      vocabSnippet = vocabSnippet.substring(0, effectiveBudget).replace(/\s+\S*$/, '') + '…';
+    }
+    accentLines.push(`${prefix}${vocabSnippet}`);
+  }
+
+  if (accentLines.length === 0) return '';
+  return `\n\n[V30 WEIGHT-AWARE ACCENTS — proportional injection, PRIMARY philosophy above remains the base layer]:\n${accentLines.join('\n')}`;
+}
+
 /**
  * 🎨 GET SIGNATURE BLEND
  * Main entry point for the Pro Retoucher Engine
@@ -1506,7 +1570,8 @@ export function getSignatureBlend(
   removalPoints?: Array<{ x: number; y: number; id: string }>,  // 🎯 v9.6: Magic Eraser support
   category?: string,  // 🛡️ v10.3: Category for anatomical safety
   renderMode?: string,  // v18.12: Pass to builders to neutralize qualityGoal in faithful mode
-  refinementTargets?: string[]  // V29 QUANTUM LOCK FOCUS: top-3 weakness keys (OSTEOLOGICAL, ...) when isRefinement
+  refinementTargets?: string[],  // V29 QUANTUM LOCK FOCUS: top-3 weakness keys (OSTEOLOGICAL, ...) when isRefinement
+  derivativeWeights?: Array<{ derivative: string; weight: number }>  // V30 SEMANTIC WEIGHT PROPAGATION: proportional accents for secondary/tertiary derivatives
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
   const blendIndex = Math.max(0, Math.min(3, variantIndex));
@@ -1542,6 +1607,19 @@ export function getSignatureBlend(
     default:
       result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
       break;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // 🎯 V30.0 SEMANTIC WEIGHT PROPAGATION — append weighted accents to philosophy + technicalDirectives
+  // Secondary/tertiary derivatives get a proportional char budget of accent vocabulary,
+  // so the primary philosophy is enriched rather than replaced. Mono-derivative path is unchanged.
+  // ═══════════════════════════════════════════════════════════════
+  if (derivativeWeights && derivativeWeights.length >= 2) {
+    const accentBlock = buildWeightedAccentBlock(derivativeWeights, derivative, result.philosophy.length || 800);
+    if (accentBlock) {
+      result.philosophy = result.philosophy + accentBlock;
+      console.log(`[SignatureBlend] 🎯 V30 WEIGHT-AWARE ACCENTS injected (${accentBlock.length} chars) for secondaries of primary="${derivative}"`);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════
