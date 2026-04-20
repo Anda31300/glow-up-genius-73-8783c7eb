@@ -30,6 +30,8 @@ import {
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK } from "../_shared/universalMatrix.ts";
 import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER, ENHANCEMENT_CREDIT_COST } from "../_shared/scoringConstants.ts";
+// V29 QUANTUM LOCK FOCUS — target outcome status classification (mirror of src/lib/scoringConstants.ts)
+import { classifyTargetOutcome, type TargetOutcomeStatus } from "../_shared/types/gemini.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
@@ -1521,7 +1523,16 @@ serve(async (req) => {
 
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
-              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode);
+              // V29 QUANTUM LOCK FOCUS: build top-3 targets from refinementGoal + secondaryGoals when refinement.
+              // Passed to getSignatureBlend → buildQuantumDirective to restrict directive to user-chosen targets
+              // and suppress the anti-focus "All 4 variants target every weakness" phrase.
+              const refinementTargetsForDirective: string[] | undefined = (isRefinement && refinementGoal)
+                ? [
+                    refinementGoal.replace('fix_', '').toUpperCase(),
+                    ...(secondaryRefinementGoals ?? []).map(sg => sg.goal.replace('fix_', '').toUpperCase()),
+                  ]
+                : undefined;
+              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective);
 
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
@@ -2362,6 +2373,7 @@ serve(async (req) => {
               }
 
               // 🔬 QUANTUM SCORING: 16 criteria (identity/theme/aesthetics/technical × 4)
+              // V29 QUANTUM LOCK FOCUS: refinement context forwarded (diagnostic log only — scoring stays impartial)
               const { scores: quantumScores, isQuantum } = await scoreImageSmart(
                 imageBase64ForScoring,
                 category,
@@ -2369,8 +2381,78 @@ serve(async (req) => {
                 derivative,
                 recipeDescription,
                 bodyContextualWeights,
-                true  // isEnhanced: prevents penalizing intentional retouching (skin smoothing, grading)
+                true,  // isEnhanced: prevents penalizing intentional retouching (skin smoothing, grading)
+                isRefinement && refinementGoal ? refinementGoal : undefined,
+                isRefinement && secondaryRefinementGoals ? secondaryRefinementGoals : undefined,
               );
+
+              // V29 QUANTUM LOCK FOCUS: compute target-aware delta fields from BEFORE (granularDiagnostic)
+              // vs AFTER (quantumScores) sub-scores. Delivers the TRUTH the user demands.
+              let targetedDelta: number | undefined;
+              let perCriterionDeltas: Record<string, number> | undefined;
+              let targetOutcomes: Array<{ goal: string; key: string; before: number; after: number; delta: number; status: TargetOutcomeStatus }> | undefined;
+
+              if (isRefinement && refinementGoal && granularDiagnostic && isQuantum) {
+                const GOAL_TO_SUBKEY: Record<string, { cat: 'identity' | 'theme' | 'aesthetics' | 'technical'; sub: string }> = {
+                  fix_osteological: { cat: 'identity', sub: 'osteological' },
+                  fix_feature_fidelity: { cat: 'identity', sub: 'feature_fidelity' },
+                  fix_skin_texture: { cat: 'identity', sub: 'skin_texture' },
+                  fix_skin_tone: { cat: 'identity', sub: 'skin_tone' },
+                  fix_lighting_match: { cat: 'theme', sub: 'lighting_match' },
+                  fix_background_logic: { cat: 'theme', sub: 'background_logic' },
+                  fix_outfit_coherence: { cat: 'theme', sub: 'outfit_coherence' },
+                  fix_mood_alignment: { cat: 'theme', sub: 'mood_alignment' },
+                  fix_color_harmony: { cat: 'aesthetics', sub: 'color_harmony' },
+                  fix_depth_bokeh: { cat: 'aesthetics', sub: 'depth_bokeh' },
+                  fix_composition: { cat: 'aesthetics', sub: 'composition' },
+                  fix_visual_pop: { cat: 'aesthetics', sub: 'visual_pop' },
+                  fix_sharpness: { cat: 'technical', sub: 'sharpness' },
+                  fix_denoise: { cat: 'technical', sub: 'denoise_quality' },
+                  fix_exposure: { cat: 'technical', sub: 'exposure' },
+                  fix_resolution: { cat: 'technical', sub: 'resolution' },
+                };
+
+                // Per-criterion deltas (all 16) for full transparency
+                const pd: Record<string, number> = {};
+                const cats = ['identity', 'theme', 'aesthetics', 'technical'] as const;
+                const beforeGd = granularDiagnostic as Record<string, { subScores?: Record<string, number> }>;
+                for (const cat of cats) {
+                  const beforeSubs = beforeGd[cat]?.subScores;
+                  const afterSubs = quantumScores[cat]?.subScores as Record<string, number> | undefined;
+                  if (beforeSubs && afterSubs) {
+                    for (const [subKey, afterVal] of Object.entries(afterSubs)) {
+                      const beforeVal = beforeSubs[subKey];
+                      if (typeof beforeVal === 'number' && typeof afterVal === 'number') {
+                        pd[subKey] = Number((afterVal - beforeVal).toFixed(2));
+                      }
+                    }
+                  }
+                }
+                perCriterionDeltas = Object.keys(pd).length > 0 ? pd : undefined;
+
+                // Target outcomes (primary + secondaries) with ACHIEVED/IMPROVED/STABLE/REGRESSED status
+                const allGoals = [refinementGoal, ...((secondaryRefinementGoals ?? []).map(sg => sg.goal))];
+                const outcomes: Array<{ goal: string; key: string; before: number; after: number; delta: number; status: TargetOutcomeStatus }> = [];
+                for (const g of allGoals) {
+                  const mapping = GOAL_TO_SUBKEY[g];
+                  if (!mapping) continue;
+                  const beforeVal = beforeGd[mapping.cat]?.subScores?.[mapping.sub];
+                  const afterVal = (quantumScores[mapping.cat]?.subScores as Record<string, number> | undefined)?.[mapping.sub];
+                  if (typeof beforeVal === 'number' && typeof afterVal === 'number') {
+                    const delta = Number((afterVal - beforeVal).toFixed(2));
+                    outcomes.push({ goal: g, key: mapping.sub, before: beforeVal, after: afterVal, delta, status: classifyTargetOutcome(delta) });
+                  }
+                }
+                targetOutcomes = outcomes.length > 0 ? outcomes : undefined;
+
+                // Equiponderation 1/3: average of the 3 target deltas (user-chosen SSOT of success)
+                if (outcomes.length > 0) {
+                  targetedDelta = Number((outcomes.reduce((acc, o) => acc + o.delta, 0) / outcomes.length).toFixed(2));
+                }
+
+                console.log(`[V29 REFINEMENT] 📊 Target outcomes: ${outcomes.map(o => `${o.key}=${o.delta >= 0 ? '+' : ''}${o.delta}(${o.status})`).join(' | ')} | targeted_delta=${targetedDelta ?? 'n/a'}`);
+              }
+
               scores = {
                 final_score: quantumScores.final_score,
                 identity_preservation: quantumScores.identity.score,
@@ -2381,6 +2463,10 @@ serve(async (req) => {
                 isEstimated: false,
                 quantum: quantumScores,
                 isQuantum,
+                // V29 QUANTUM LOCK FOCUS — refinement-only fields (undefined for initial gen, preserving backward compat)
+                targeted_delta: targetedDelta,
+                per_criterion_deltas: perCriterionDeltas,
+                target_outcomes: targetOutcomes,
               };
               console.log(`[Variant ${i}] 📊 Score: ${(scores.final_score ?? 0).toFixed(1)} (${isQuantum ? 'quantum-16' : 'legacy-4'})`);
             } catch (scoreErr) {

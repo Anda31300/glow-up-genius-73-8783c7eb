@@ -104,3 +104,7 @@ Aucun item en attente.
 **Auditeur**: Claude (Opus 4.6) — 4 agents parallèles
 **Mode**: EXECUTION
 **Prochaine étape**: Test en production avec refinement réel
+
+---
+
+> ⚠️ **CORRECTION RÉTROSPECTIVE (2026-04-20)** — Item 3 (« Secondary goals = 1 ligne générique → ✅ RÉSOLU via WEAKNESS_VOCABULARY 5-8 lines each ») a été **vérifié avec trop d'optimisme**. Le code contenait en réalité `.split('.')[0]` qui tronquait chaque vocab entry à la 1ère phrase (et cassait les valeurs numériques comme `f/2.8`, `f/5.6`, `a*/b*`). Cette régression est résolue en **V29.0 Quantum Lock Focus** — voir `AUDIT_QUANTUM_LOCK_FOCUS_2026-04-20.md`. Les 8 autres items restent effectivement résolus. Leçon retenue : vérifier l'**output généré** (longueur des chars en prompt final), pas la longueur du code générateur.

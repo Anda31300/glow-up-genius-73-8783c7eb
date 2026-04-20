@@ -35,6 +35,29 @@ export const SCORE_COLOR_THRESHOLDS = {
 export const REFINEMENT_MIN_DELTA = 0.3;
 
 // ════════════════════════════════════════════════════════════════
+// V29 QUANTUM LOCK FOCUS — Target Outcome Status thresholds
+// Applied per targeted sub-score delta (after − before) in refinement.
+// ⚠️ MIRROR — keep in sync with supabase/functions/_shared/types/gemini.ts
+// ════════════════════════════════════════════════════════════════
+export const TARGET_ACHIEVED_THRESHOLD = 1.0;   // delta > +1.0 → ACHIEVED (strong win)
+export const TARGET_IMPROVED_THRESHOLD = 0.3;   // delta > +0.3 → IMPROVED
+export const TARGET_STABLE_BAND = 0.3;          // |delta| ≤ 0.3 → STABLE
+                                                 // delta < -0.3 → REGRESSED
+
+export type TargetOutcomeStatus = 'ACHIEVED' | 'IMPROVED' | 'STABLE' | 'REGRESSED';
+
+/**
+ * V29: Classify a per-target refinement delta into a user-facing status.
+ * Used by backend to produce `target_outcomes` in SSE, and by frontend for badge display.
+ */
+export function classifyTargetOutcome(delta: number): TargetOutcomeStatus {
+  if (delta > TARGET_ACHIEVED_THRESHOLD) return 'ACHIEVED';
+  if (delta > TARGET_IMPROVED_THRESHOLD) return 'IMPROVED';
+  if (delta < -TARGET_STABLE_BAND) return 'REGRESSED';
+  return 'STABLE';
+}
+
+// ════════════════════════════════════════════════════════════════
 // v21: Credit cost constants (SSOT — single source of truth)
 // ⚠️ MIRROR — keep in sync with supabase/functions/_shared/scoringConstants.ts
 // ════════════════════════════════════════════════════════════════

@@ -9,7 +9,7 @@ import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import { sanitizeAiText } from "@/lib/utils";
 import { useEnhancement } from "@/contexts/EnhancementContext";
-import type { EvaluationScores } from "@/types/enhancement";
+import type { EvaluationScores, TargetOutcome } from "@/types/enhancement";
 import { SCORE_COLOR_THRESHOLDS, isStylisticTolerance, getWeakestScores, generateDiagnosis } from "@/lib/scoringConstants";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t_quantum } from "@/lib/translations";
@@ -71,11 +71,22 @@ interface QuantumPanelProps {
   /** v17: Render mode + intensity for stylistic tolerance */
   renderMode?: string;
   enhancementMode?: string;
+  /** V29 QUANTUM LOCK FOCUS: targeted sub-score outcomes from BE SSE (primary + secondaries) */
+  targetOutcomes?: TargetOutcome[];
 }
 
 // v17: Stylistic tolerance replaces the old CREATIVE_OBSOLETE_KEYS approach
 
-const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = false, isBlurrySource = false, refinementGoal, renderMode, enhancementMode }: QuantumPanelProps) => {
+// V29: status → icon + accent color mapping for targeted sub-criteria highlight
+const TARGET_STATUS_ICON: Record<string, string> = { ACHIEVED: '🎯', IMPROVED: '✅', STABLE: '=', REGRESSED: '⚠️' };
+const TARGET_STATUS_COLOR: Record<string, string> = {
+  ACHIEVED: 'text-emerald-400',
+  IMPROVED: 'text-sky-400',
+  STABLE: 'text-muted-foreground',
+  REGRESSED: 'text-rose-400',
+};
+
+const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = false, isBlurrySource = false, refinementGoal, renderMode, enhancementMode, targetOutcomes }: QuantumPanelProps) => {
   const { t, language } = useLanguage();
   const [showExpert, setShowExpert] = useState(true);
   const finalDelta = origFinalScore !== undefined ? scores.final_score - origFinalScore : null;
@@ -88,6 +99,10 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
 
   // v17: Client-side diagnosis
   const diagnosisText = refinementGoal ? generateDiagnosis(scores, refinementGoal) : '';
+
+  // V29 QUANTUM LOCK FOCUS: Map sub-key → TargetOutcome for 🎯 badge highlight
+  const targetedByKey = new Map<string, TargetOutcome>();
+  if (targetOutcomes) for (const o of targetOutcomes) targetedByKey.set(o.key, o);
 
   return (
     <div className="space-y-4">
@@ -213,12 +228,16 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
                 const delta = origV !== undefined ? v - origV : null;
                 // v17: Stylistic tolerance for skin_tone/skin_texture in Creative
                 const isTolerant = isStylisticTolerance(subKey, v, renderMode, enhancementMode);
+                // V29: target outcome (if this sub-key was a refinement target)
+                const outcome = targetedByKey.get(subKey);
+                const targetIcon = outcome ? (TARGET_STATUS_ICON[outcome.status] ?? '🎯') : '';
+                const targetLabelClass = outcome ? (TARGET_STATUS_COLOR[outcome.status] ?? '') : '';
 
                 return (
                   // v18.13 E8: mobile-first — label above bar on narrow screens
-                  <div key={subKey} className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-                    <span className="text-[10px] text-muted-foreground capitalize sm:w-24 sm:shrink-0">
-                      {isTolerant ? '🎨 ' : ''}{subKey.replace(/_/g, ' ')}
+                  <div key={subKey} className={`flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2 ${outcome ? 'ring-1 ring-primary/20 rounded px-1.5 py-0.5 bg-primary/5' : ''}`}>
+                    <span className={`text-[10px] capitalize sm:w-24 sm:shrink-0 ${outcome ? `${targetLabelClass} font-semibold` : 'text-muted-foreground'}`}>
+                      {isTolerant ? '🎨 ' : ''}{outcome ? `${targetIcon} ` : ''}{subKey.replace(/_/g, ' ')}
                     </span>
                     <div className="flex items-center gap-2 flex-1">
                       <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
@@ -312,6 +331,7 @@ export const DetailsTab = memo(() => {
             refinementGoal={lastRefinementResult?.goal}
             renderMode={renderMode}
             enhancementMode={enhancementMode}
+            targetOutcomes={selectedVariantData?.scores?.target_outcomes}
           />
 
           {/* v22.0: Identity stabilized badge */}

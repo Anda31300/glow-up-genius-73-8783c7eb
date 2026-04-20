@@ -8,8 +8,9 @@ const DOT_TRANSITION_INTERVAL = ANIMATION_DURATION_MS / DOT_COUNT;
  * v25.1: RefinementLoader — Minimal inline loading indicator for refinement.
  * 24 dots in a circle, coral → black sequential clockwise animation with zoom pulse.
  * Central counter: x / 100. Non-blocking: renders inline, no overlay.
+ * V29: optional "Surgical mode active" banner (Creative→Faithful switch transparency).
  */
-const RefinementLoader = memo(({ isActive, onComplete }: { isActive: boolean; onComplete?: () => void }) => {
+const RefinementLoader = memo(({ isActive, onComplete, surgicalBannerLabel }: { isActive: boolean; onComplete?: () => void; surgicalBannerLabel?: string }) => {
   const [progress, setProgress] = useState(0);
   const [activeDot, setActiveDot] = useState(-1);
   const [completing, setCompleting] = useState(false);
@@ -61,7 +62,13 @@ const RefinementLoader = memo(({ isActive, onComplete }: { isActive: boolean; on
   if (!isActive && progress === 0 && !completing) return null;
 
   return (
-    <div className="flex items-center justify-center py-3">
+    <div className="flex flex-col items-center justify-center py-3 gap-2">
+      {surgicalBannerLabel && isActive && (
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20">
+          <span className="text-[10px] leading-none">🔬</span>
+          <span className="text-[10px] leading-none font-medium text-primary">{surgicalBannerLabel}</span>
+        </div>
+      )}
       <div className="relative" style={{ width: 64, height: 64 }}>
         {Array.from({ length: DOT_COUNT }).map((_, i) => {
           const angle = (i / DOT_COUNT) * 2 * Math.PI - Math.PI / 2;

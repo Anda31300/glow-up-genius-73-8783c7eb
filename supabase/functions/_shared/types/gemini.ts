@@ -299,6 +299,22 @@ export const WARNING_THRESHOLD = 6.5;    // Score below this = needs attention
 export const REGRESSION_DELTA = -0.5;    // Delta below this = regression detected
 export const AUTOPILOT_THRESHOLD = 8.5;  // v16.2: Score >= this = no refinement needed / auto-stop
 
+// V29 QUANTUM LOCK FOCUS — Target Outcome Status thresholds (applied per targeted sub-score delta)
+// ⚠️ MIRROR — keep in sync with src/lib/scoringConstants.ts
+export const TARGET_ACHIEVED_THRESHOLD = 1.0;   // delta > +1.0 → ACHIEVED (strong win)
+export const TARGET_IMPROVED_THRESHOLD = 0.3;   // delta > +0.3 → IMPROVED
+export const TARGET_STABLE_BAND = 0.3;          // |delta| ≤ 0.3 → STABLE; delta < -0.3 → REGRESSED
+
+export type TargetOutcomeStatus = 'ACHIEVED' | 'IMPROVED' | 'STABLE' | 'REGRESSED';
+
+/** V29: Classify a per-target refinement delta into a user-facing status. */
+export function classifyTargetOutcome(delta: number): TargetOutcomeStatus {
+  if (delta > TARGET_ACHIEVED_THRESHOLD) return 'ACHIEVED';
+  if (delta > TARGET_IMPROVED_THRESHOLD) return 'IMPROVED';
+  if (delta < -TARGET_STABLE_BAND) return 'REGRESSED';
+  return 'STABLE';
+}
+
 export function calculateRefinementGoal(
   before: EvaluationScores,
   after: EvaluationScores,

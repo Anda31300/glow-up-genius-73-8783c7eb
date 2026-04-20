@@ -16,6 +16,7 @@ import { t_quantum, t_refinementGoal } from "@/lib/translations";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import RefinementLoader from "@/components/ui/RefinementLoader";
 import { isStylisticTolerance, REFINEMENT_CEILING } from "@/lib/scoringConstants";
+import { calculateRefinementGoal } from "@/lib/enhancementScoring";
 
 interface VariantScoreData {
   final_score?: number;
@@ -251,8 +252,12 @@ export const VariantCarousel = memo(({
         );
       })()}
 
-    {/* v25.1: Refinement Loader — minimal inline indicator, non-blocking */}
-    <RefinementLoader isActive={isRefining} />
+    {/* v25.1: Refinement Loader — minimal inline indicator, non-blocking
+        V29: surgical banner when user is in Creative mode (refinement forces Faithful precision) */}
+    <RefinementLoader
+      isActive={isRefining}
+      surgicalBannerLabel={renderMode === 'creative' ? t('variant.surgicalMode') : undefined}
+    />
 
     <Carousel
       setApi={setCarouselApi}
@@ -624,9 +629,24 @@ export const VariantCarousel = memo(({
                             ? (language === 'fr' ? 'Score quasi-optimal' : 'Near-optimal score')
                             : (refinedVariants[idx] ?? 0) >= 2
                               ? t('variant.alreadyRefined')
-                              : (refinedVariants[idx] ?? 0) > 0
-                                ? `${t('variant.refineThis')} (${refinedVariants[idx]}/2)`
-                                : t('variant.refineThis')
+                              : (() => {
+                                  // V29 QUANTUM LOCK FOCUS: pre-refine transparency — announce the top-3 targets
+                                  const quantumForTooltip = variantData?.quantum;
+                                  if (quantumForTooltip) {
+                                    const ref = calculateRefinementGoal(quantumForTooltip, quantumForTooltip, renderMode);
+                                    if (ref.goal !== 'no_refinement_needed') {
+                                      const targets = [ref.goal, ...((ref.secondaryGoals ?? []).map(sg => sg.goal))]
+                                        .map(g => g.replace('fix_', '').replace(/_/g, ' '))
+                                        .join(', ');
+                                      const label = t('variant.willFocusOn');
+                                      const counter = (refinedVariants[idx] ?? 0) > 0 ? ` (${refinedVariants[idx]}/2)` : '';
+                                      return `${label}: ${targets}${counter}`;
+                                    }
+                                  }
+                                  return (refinedVariants[idx] ?? 0) > 0
+                                    ? `${t('variant.refineThis')} (${refinedVariants[idx]}/2)`
+                                    : t('variant.refineThis');
+                                })()
                           }
                         </TooltipContent>
                       </Tooltip>

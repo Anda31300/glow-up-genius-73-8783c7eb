@@ -1111,6 +1111,9 @@ export async function executeRefinement(
         }
       }
 
+      // V29 QUANTUM LOCK FOCUS: consume BE-computed target_outcomes (SSOT) for multi-delta toast + UI
+      const targetOutcomes = refinedVariant.scores?.target_outcomes;
+
       ctx.setEnhancedImages(prev => [...prev, {
         ...refinedVariant!,
         isRefinement: true,
@@ -1120,9 +1123,28 @@ export async function executeRefinement(
       }]);
       ctx.setRefinedVariants(prev => ({ ...prev, [variantIndex]: (prev[variantIndex] ?? 0) + 1 }));
       ctx.setLastRefinementResult({ ...refinementResult, success: true, delta: criterionDelta });
-      toast.success(ctx.language === 'fr'
-        ? `Affinage terminé (${refinementResult.goal}). Nouvelle variante ajoutée.`
-        : `Refinement complete (${refinementResult.goal}). New variant added.`);
+
+      // V29: Enriched toast with 3 target deltas + status icon (falls back to V25.1 format if target_outcomes absent)
+      const REFINEMENT_COMPLETE_I18N: Record<string, string> = {
+        fr: 'Affinage terminé',
+        en: 'Refinement complete',
+        es: 'Refinamiento completado',
+        pt: 'Refinamento concluído',
+        de: 'Verfeinerung abgeschlossen',
+        it: 'Perfezionamento completato',
+      };
+      const header = REFINEMENT_COMPLETE_I18N[ctx.language] ?? REFINEMENT_COMPLETE_I18N.en;
+      if (targetOutcomes && targetOutcomes.length > 0) {
+        const statusIcon: Record<string, string> = { ACHIEVED: '🎯', IMPROVED: '✅', STABLE: '=', REGRESSED: '⚠️' };
+        const parts = targetOutcomes.map(o => {
+          const sign = o.delta >= 0 ? '+' : '';
+          const label = o.key.replace(/_/g, ' ');
+          return `${statusIcon[o.status] ?? ''} ${label}: ${sign}${o.delta.toFixed(1)}`;
+        }).join(' · ');
+        toast.success(`${header} — ${parts}`);
+      } else {
+        toast.success(`${header} (${refinementResult.goal.replace('fix_', '').replace(/_/g, ' ')})`);
+      }
     } else {
       throw new Error('No refined variant received');
     }

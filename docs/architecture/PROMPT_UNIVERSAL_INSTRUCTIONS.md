@@ -1,8 +1,8 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.5.2 (v28.0 Weight-Tiered Vocabulary Gating + v28.1 Refinement Surgical Fix)
-**Dernière mise à jour:** 2026-04-17
+**Version:** 2.5.3 (v29.0 Quantum Lock Focus — refinement target-aware scoring + anti-dilution prompt + per-criterion delta UI)
+**Dernière mise à jour:** 2026-04-20
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
 ---

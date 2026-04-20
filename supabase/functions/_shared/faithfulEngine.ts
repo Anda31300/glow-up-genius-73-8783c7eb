@@ -482,36 +482,42 @@ EXECUTION PRIORITY: Preservation > Enhancement
         break;
     }
 
-    // v28.1: HIERARCHICAL multi-criteria (was EQUAL EFFORT — diluted corrections too much)
-    // PRIMARY goal = 60% corrective budget (full vocab). Secondaries = 20% each (condensed 1-line).
+    // v29.0 QUANTUM LOCK FOCUS — ANTI-DILUTION: Inject FULL vocab entries (no split).
+    // Previous v28.1 used `.split('.')[0]` which silently BROKE entries with numerical periods
+    // (f/2.8, f/5.6, 2-8px, a*/b*, CIE Lab). Full vocab ~80-150 chars per technician.
+    // V29 adds SECONDARY technician vocab per weakness (aligns with V25.2 original intent).
+    // Budget: ~300-400 chars per secondary (PRIMARY + SECONDARY tech sentences + diagnosis).
     if (secondaryRefinementGoals && secondaryRefinementGoals.length > 0) {
       const secondaryBlocks = secondaryRefinementGoals.map((sg, i) => {
         const weaknessKey = sg.goal.replace('fix_', '').toUpperCase();
         const affinity = TECHNICIAN_WEAKNESS_AFFINITY[weaknessKey];
 
-        // v28.1: Condensed 1-line directive — only PRIMARY technician, single sentence
-        let condensedDirective = '';
+        // v29.0: Inject FULL vocab for PRIMARY + SECONDARY technicians (both, when available)
+        const directiveLines: string[] = [];
         if (affinity) {
           const techOrder: TechnicianType[] = ['sculptor', 'colorist', 'optician', 'restorer'];
           const primaryTech = techOrder.find(t => affinity[t] === 'PRIMARY');
+          const secondaryTech = techOrder.find(t => affinity[t] === 'SECONDARY');
           if (primaryTech) {
             const vocab = WEAKNESS_VOCABULARY[primaryTech]?.[weaknessKey];
-            if (vocab) {
-              // Extract first sentence only for condensed directive
-              condensedDirective = `\n  [${primaryTech.toUpperCase()}]: ${vocab.split('.')[0]}.`;
-            }
+            if (vocab) directiveLines.push(`  [${primaryTech.toUpperCase()} — PRIMARY TECH]: ${vocab}`);
+          }
+          if (secondaryTech) {
+            const vocab = WEAKNESS_VOCABULARY[secondaryTech]?.[weaknessKey];
+            if (vocab) directiveLines.push(`  [${secondaryTech.toUpperCase()} — SECONDARY TECH]: ${vocab}`);
           }
         }
+        const directiveBlock = directiveLines.length > 0 ? '\n' + directiveLines.join('\n') : '';
 
         return `[SECONDARY TARGET ${i + 2} — 20% effort]: ${weaknessKey} (${sg.score.toFixed(1)}/10)
-  DIAGNOSIS: ${sg.diagnosis}${condensedDirective}`;
+  DIAGNOSIS: ${sg.diagnosis}${directiveBlock}`;
       }).join('\n\n');
 
       correctivePassBlock += `\n\n[🎯 MULTI-CRITERIA REFINEMENT: TOP 3 WEAKNESSES — PRIORITIZED EFFORT]
 PRIMARY target (above) receives 60% of corrective budget — FULL vocabulary and precision.
 ${secondaryBlocks}
-Secondary targets receive 20% each — condensed corrections WITHIN primary's framework. Do NOT sacrifice primary for secondaries.`;
-      console.log(`[FaithfulEngine] 🔬 v28.1 HIERARCHICAL: ${secondaryRefinementGoals.length} secondary goals (20% each) — ${secondaryRefinementGoals.map(sg => sg.goal.replace('fix_', '').toUpperCase()).join(', ')}`);
+Secondary targets receive 20% each — full physical corrections WITHIN primary's framework. Do NOT sacrifice primary for secondaries.`;
+      console.log(`[V29 REFINEMENT] 🔬 HIERARCHICAL (full vocab, PRIMARY+SECONDARY tech): ${secondaryRefinementGoals.length} secondary goals — ${secondaryRefinementGoals.map(sg => sg.goal.replace('fix_', '').toUpperCase()).join(', ')}`);
     }
 
     console.log(`[FaithfulEngine] 🔬 Corrective block injected (${correctivePassBlock.length} chars)`);
@@ -1683,20 +1689,41 @@ REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
     console.log(`[FaithfulEngine] 👥 v10.14 GROUP_FINAL_REINFORCEMENT: DUAL INJECTION (TOP + END)`);
   }
 
-  // v28.1: CORRECTIVE REINFORCEMENT — DUAL INJECTION for refinement (same pattern as v10.14 groups)
-  // Problem: correctivePassBlock at étage -1 (HEAD) gets drowned by 1500+ chars of base prompt.
-  // Fix: Repeat condensed corrective directive at END of prompt for maximum recency-bias attention.
+  // V29.0 QUANTUM LOCK FOCUS — CORRECTIVE REINFORCEMENT END (expanded dual injection)
+  // Was v28.1 (~320 chars, labels only) — too light to counter 9 630-15 650 chars of non-corrective mandates.
+  // V29: ~800-900 chars with PHYSICS HINTS from each target's PRIMARY technician (via WEAKNESS_VOCABULARY)
+  // + explicit IGNORE directive (narrowly scoped — safety locks preserved) + measurability clause.
+  // Quarantaine v18.11 respected: still INSIDE prompt assembly, never AFTER buildFaithfulPrompt() return.
   if (isRefinement && refinementGoal && correctivePassBlock) {
     const goalLabel = refinementGoal.replace('fix_', '').toUpperCase();
-    let reinforcementLines = `⚡ CORRECTIVE REINFORCEMENT [v28.1 DUAL INJECTION]:
-REREAD THE TOP CORRECTIVE INSTRUCTION. Your PRIMARY mission is to FIX: ${goalLabel}.
-This is a REFINEMENT pass — the image MUST improve on ${goalLabel}. Do NOT just reproduce the input.`;
+    const techOrder: TechnicianType[] = ['sculptor', 'colorist', 'optician', 'restorer'];
+
+    // Physics hint from the PRIMARY technician for the primary goal (e.g. OSTEOLOGICAL → restorer)
+    const primaryAffinity = TECHNICIAN_WEAKNESS_AFFINITY[goalLabel];
+    const primaryTech = primaryAffinity ? techOrder.find(t => primaryAffinity[t] === 'PRIMARY') : undefined;
+    const primaryHint = (primaryTech && WEAKNESS_VOCABULARY[primaryTech]?.[goalLabel]) || '';
+
+    let reinforcementLines = `⚡ CORRECTIVE REINFORCEMENT — QUANTUM LOCK FOCUS [v29.0 DUAL INJECTION]:
+
+IGNORE the generic weakness list from [QUANTUM MISSION] ONLY — the top-3 targets defined below are the ONLY criteria that define this surgical refinement pass. All safety locks (BIOMETRIC_LOCK, SCENE_LOCK, POSE_LOCK, CLOTHING_LOCK, IDENTITY_LOCK) remain ABSOLUTE and MUST be respected in full.
+
+PRIMARY TARGET — ${goalLabel} (60% corrective effort): ${primaryHint}`;
+
     if (secondaryRefinementGoals && secondaryRefinementGoals.length > 0) {
-      const secondaryLabels = secondaryRefinementGoals.map(sg => sg.goal.replace('fix_', '').toUpperCase()).join(', ');
-      reinforcementLines += `\nSecondary targets (lower priority): ${secondaryLabels}.`;
+      const secondaryHints = secondaryRefinementGoals.map(sg => {
+        const secKey = sg.goal.replace('fix_', '').toUpperCase();
+        const secAffinity = TECHNICIAN_WEAKNESS_AFFINITY[secKey];
+        const secTech = secAffinity ? techOrder.find(t => secAffinity[t] === 'PRIMARY') : undefined;
+        const secHint = (secTech && WEAKNESS_VOCABULARY[secTech]?.[secKey]) || '';
+        return secHint ? `${secKey}: ${secHint}` : secKey;
+      }).join('\n  • ');
+      reinforcementLines += `\n\nSECONDARY TARGETS (20% each — full physics, within PRIMARY's framework):\n  • ${secondaryHints}`;
     }
+
+    reinforcementLines += `\n\nThis is a REFINEMENT pass — the generated image MUST MEASURABLY improve the targeted criteria above. Do NOT merely reproduce the input. Do NOT drift on non-targeted areas. Success = targeted scores UP, non-targeted scores STABLE.`;
+
     sections.push(reinforcementLines);
-    console.log(`[FaithfulEngine] 🔬 v28.1 CORRECTIVE REINFORCEMENT: DUAL INJECTION (étage -1 + END) for ${goalLabel}`);
+    console.log(`[V29 REFINEMENT] ⚡ CORRECTIVE REINFORCEMENT END (${reinforcementLines.length} chars, physics hints injected) for primary=${goalLabel} + ${secondaryRefinementGoals?.length ?? 0} secondaries`);
   }
 
   const fullPrompt = sections.join('\n\n');

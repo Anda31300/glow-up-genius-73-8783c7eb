@@ -204,6 +204,18 @@ export interface RefinementResult {
   secondaryGoals?: Array<{ goal: RefinementGoal; score: number; diagnosis: string }>;
 }
 
+/** V29 QUANTUM LOCK FOCUS: status classification for refinement target deltas. Mirror of backend. */
+export type TargetOutcomeStatus = 'ACHIEVED' | 'IMPROVED' | 'STABLE' | 'REGRESSED';
+
+export interface TargetOutcome {
+  goal: string;     // e.g. "fix_osteological"
+  key: string;      // e.g. "osteological" (the sub-score key)
+  before: number;
+  after: number;
+  delta: number;
+  status: TargetOutcomeStatus;
+}
+
 // ========================================
 // ENHANCEMENT FLOW TYPES
 // ========================================
@@ -311,6 +323,10 @@ export interface VariantScoreData {
   quantum?: EvaluationScores;
   isQuantum?: boolean;
   improvement_delta?: number;
+  /** V29 QUANTUM LOCK FOCUS: refinement-only target-aware fields (undefined for initial gen) */
+  targeted_delta?: number;
+  per_criterion_deltas?: Record<string, number>;
+  target_outcomes?: TargetOutcome[];
   ok?: boolean;
   message?: string;
   status?: number;

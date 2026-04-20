@@ -790,8 +790,16 @@ export async function scoreImageSmart(
   derivative?: string,
   context?: string,
   contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number },
-  isEnhanced?: boolean
+  isEnhanced?: boolean,
+  // V29 QUANTUM LOCK FOCUS: optional refinement context (diagnostic log only — does NOT bias scoring;
+  // targeted deltas are computed post-scoring in enhance-image from the returned sub_scores).
+  refinementGoal?: string,
+  secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }>
 ): Promise<{ scores: EvaluationScores; isQuantum: boolean }> {
+  if (refinementGoal) {
+    const targets = [refinementGoal, ...((secondaryRefinementGoals ?? []).map(sg => sg.goal))].join(', ');
+    console.log(`[V29 REFINEMENT] 📊 scoreImageSmart invoked with refinement context — targets: ${targets}`);
+  }
   const attemptQuantum = () => scoreImageWithQuantumScoring(
     imageBase64, category, subCategory, derivative, context, contextualWeights, isEnhanced
   );

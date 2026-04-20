@@ -1368,21 +1368,54 @@ const EXCELLENCE_DIRECTIVES: Record<TechnicianType, string> = {
 };
 
 // ── COUCHE 4: Build specialized quantum directive per technician ──
-function buildQuantumDirective(
+// V29.0 QUANTUM LOCK FOCUS: refinementTargets (optional) — when set, directive is restricted
+// to the user-chosen top-3 weaknesses ONLY. Suppresses the "All 4 variants target every weakness"
+// phrase that previously sabotaged the top-3 focus in refinement mode.
+// Exported for V29 unit test (signatureBlend_v29_test.ts).
+export function buildQuantumDirective(
   weaknesses: WeaknessEntry[],
-  technicianType: TechnicianType
+  technicianType: TechnicianType,
+  refinementTargets?: string[]  // V29: upper-case weakness keys (OSTEOLOGICAL, SKIN_TEXTURE, ...)
 ): string {
-  // EXCELLENCE mode: no weakness detected or all > 8.5
-  if (weaknesses.length === 0) {
+  const TECH_NAMES: Record<TechnicianType, string> = {
+    sculptor: 'SCULPTOR', colorist: 'COLORIST', optician: 'OPTICIAN', restorer: 'RESTORER'
+  };
+  const vocabulary = WEAKNESS_VOCABULARY[technicianType];
+  const isRefinementFocused = !!(refinementTargets && refinementTargets.length > 0);
+
+  // V29: In refinement mode, restrict weaknesses to ONLY the user-chosen targets.
+  const effectiveWeaknesses = isRefinementFocused
+    ? weaknesses.filter(w => refinementTargets!.includes(w.area))
+    : weaknesses;
+
+  // V29: Refinement mode + no matching weakness (user refines a score above the extractor's threshold) →
+  // synthesize directive from explicit targets using vocabulary lookup. Honors user intent.
+  if (isRefinementFocused && effectiveWeaknesses.length === 0) {
+    const synthLines: string[] = [`QUANTUM MISSION [${TECH_NAMES[technicianType]}] — REFINEMENT FOCUS (TOP-3 TARGETS):`];
+    for (const target of refinementTargets!) {
+      const affinity = TECHNICIAN_WEAKNESS_AFFINITY[target]?.[technicianType] || 'AWARE';
+      if (affinity === 'AWARE') continue;
+      const phrase = vocabulary[target] || '';
+      if (!phrase) continue;
+      synthLines.push(`${affinity}: ${target.toLowerCase()} — ${phrase}`);
+    }
+    if (synthLines.length > 1) {
+      synthLines.push('FOCUS: Only these targets matter for this surgical refinement pass. Hold all other areas absolutely stable. Safety locks (BIOMETRIC, SCENE, POSE, CLOTHING) remain ABSOLUTE.');
+      return synthLines.join('\n');
+    }
+    return ''; // this technician has no actionable target among the top-3
+  }
+
+  // EXCELLENCE mode: no weakness detected and not in refinement
+  if (effectiveWeaknesses.length === 0) {
     return EXCELLENCE_DIRECTIVES[technicianType];
   }
 
   const AFFINITY_ORDER: Record<AffinityLevel, number> = { PRIMARY: 3, SECONDARY: 2, SUPPORT: 1, AWARE: 0 };
-  const vocabulary = WEAKNESS_VOCABULARY[technicianType];
 
   // Sort weaknesses by technician affinity (PRIMARY first) then by severity (REPAIR first)
   const SEVERITY_ORDER: Record<WeaknessSeverity, number> = { REPAIR: 3, PRIORITIZE: 2, REFINE: 1, MAINTAIN: 0 };
-  const sorted = [...weaknesses].sort((a, b) => {
+  const sorted = [...effectiveWeaknesses].sort((a, b) => {
     const affinityA = TECHNICIAN_WEAKNESS_AFFINITY[a.area]?.[technicianType] || 'AWARE';
     const affinityB = TECHNICIAN_WEAKNESS_AFFINITY[b.area]?.[technicianType] || 'AWARE';
     const affDiff = AFFINITY_ORDER[affinityB] - AFFINITY_ORDER[affinityA];
@@ -1390,11 +1423,10 @@ function buildQuantumDirective(
     return SEVERITY_ORDER[b.severity] - SEVERITY_ORDER[a.severity];
   });
 
-  const TECH_NAMES: Record<TechnicianType, string> = {
-    sculptor: 'SCULPTOR', colorist: 'COLORIST', optician: 'OPTICIAN', restorer: 'RESTORER'
-  };
-
-  const lines: string[] = [`QUANTUM MISSION [${TECH_NAMES[technicianType]}]:`];
+  const missionHeader = isRefinementFocused
+    ? `QUANTUM MISSION [${TECH_NAMES[technicianType]}] — REFINEMENT FOCUS (TOP-3 TARGETS):`
+    : `QUANTUM MISSION [${TECH_NAMES[technicianType]}]:`;
+  const lines: string[] = [missionHeader];
 
   for (const w of sorted) {
     const affinity = TECHNICIAN_WEAKNESS_AFFINITY[w.area]?.[technicianType] || 'AWARE';
@@ -1414,7 +1446,12 @@ function buildQuantumDirective(
   // Cap at 8 lines (header + 7 directives) for prompt compactness
   if (lines.length > 8) lines.length = 8;
 
-  lines.push('All 4 variants target every weakness. YOUR technique is the differentiator, not the goal.');
+  // V29 QUANTUM LOCK FOCUS: refinement replaces the anti-focus phrase with a surgical focus directive
+  if (isRefinementFocused) {
+    lines.push('FOCUS: Only these targets matter for this surgical refinement pass. Hold all other areas absolutely stable. Safety locks (BIOMETRIC, SCENE, POSE, CLOTHING) remain ABSOLUTE.');
+  } else {
+    lines.push('All 4 variants target every weakness. YOUR technique is the differentiator, not the goal.');
+  }
   return lines.join('\n');
 }
 
@@ -1468,7 +1505,8 @@ export function getSignatureBlend(
   intensity: 'subtle' | 'balanced' | 'intense',
   removalPoints?: Array<{ x: number; y: number; id: string }>,  // 🎯 v9.6: Magic Eraser support
   category?: string,  // 🛡️ v10.3: Category for anatomical safety
-  renderMode?: string  // v18.12: Pass to builders to neutralize qualityGoal in faithful mode
+  renderMode?: string,  // v18.12: Pass to builders to neutralize qualityGoal in faithful mode
+  refinementTargets?: string[]  // V29 QUANTUM LOCK FOCUS: top-3 weakness keys (OSTEOLOGICAL, ...) when isRefinement
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
   const blendIndex = Math.max(0, Math.min(3, variantIndex));
@@ -1515,7 +1553,9 @@ export function getSignatureBlend(
   };
   const techType = VARIANT_TECHNICIAN_MAP[blendIndex] || 'sculptor';
   const weaknesses = extractWeaknessProfile(safeData);
-  const quantumDirective = buildQuantumDirective(weaknesses, techType);
+  // V29 QUANTUM LOCK FOCUS: when refinementTargets passed, directive is restricted to top-3 and
+  // the "All 4 variants target every weakness" anti-focus phrase is suppressed.
+  const quantumDirective = buildQuantumDirective(weaknesses, techType, refinementTargets);
 
   if (quantumDirective) {
     // 🎯 v25.0: In faithful mode, quantum directive goes to étage 2.5 (physics layer) NOT philosophy (style layer)
@@ -1525,7 +1565,8 @@ export function getSignatureBlend(
       result.philosophy = `${quantumDirective}\n\n${result.philosophy}`;
     }
     result.quantumDirective = quantumDirective;
-    console.log(`[SignatureBlend] 🔮 V25 QUANTUM [${techType.toUpperCase()}]: ${weaknesses.length} weakness(es), directive ${renderMode === 'faithful' ? 'stored for étage 2.5' : 'prepended to philosophy'}`);
+    const refinementTag = refinementTargets && refinementTargets.length > 0 ? ` [V29 REFINEMENT FOCUS: ${refinementTargets.join('+')}]` : '';
+    console.log(`[SignatureBlend] 🔮 QUANTUM [${techType.toUpperCase()}]${refinementTag}: ${weaknesses.length} weakness(es), directive ${renderMode === 'faithful' ? 'stored for étage 2.5' : 'prepended to philosophy'}`);
   }
 
   return result;
