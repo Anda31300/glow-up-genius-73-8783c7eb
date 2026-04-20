@@ -162,6 +162,9 @@ export const EnhancementFlow = ({
   const [analysisPreview, setAnalysisPreview] = useState<Record<string, unknown> | null>(null);
   const [lastRefinementResult, setLastRefinementResult] = useState<{
     goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number;
+    // V31: multi-target extension — targetOutcomes populated from SSE target_outcomes, secondaryGoals from refinementResult.secondaryGoals
+    targetOutcomes?: import('@/types/enhancement').TargetOutcome[];
+    secondaryGoals?: Array<{ goal: RefinementGoal; score: number; diagnosis: string }>;
   } | null>(null);
   const [initialQuantumScores, setInitialQuantumScores] = useState<EvaluationScores | null>(initialQuantumScoresProp);
 

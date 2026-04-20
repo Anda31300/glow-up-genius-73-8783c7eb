@@ -73,6 +73,8 @@ interface FinalResultProps {
   isRefinement?: boolean;
   refinementGoal?: string;
   refinementDiagnosis?: string;
+  // V31: multi-target outcomes for richer display (primary + secondaries with status)
+  targetOutcomes?: import('@/types/enhancement').TargetOutcome[];
 
   // Actions
   onDownload?: () => void;
@@ -95,6 +97,7 @@ export const FinalResult = ({
   isRefinement,
   refinementGoal,
   refinementDiagnosis,
+  targetOutcomes,
   onDownload,
   onShare,
   onRefine,
@@ -153,11 +156,38 @@ export const FinalResult = ({
             </div>
           </CardTitle>
           {isRefinement && refinementGoal && (
-            <CardDescription className="flex items-center gap-2">
-              <Wand2 className="w-4 h-4" />
-              {t('finalResult.refinement')}: {refinementGoal.replace(/_/g, ' ')}
-              {refinementDiagnosis && (
-                <span className="text-xs">- {refinementDiagnosis}</span>
+            <CardDescription className="flex flex-col gap-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Wand2 className="w-4 h-4 shrink-0" />
+                {/* V31: multi-target display — show all 3 outcomes with status icons, fallback to mono if absent */}
+                {targetOutcomes && targetOutcomes.length > 0 ? (
+                  <span className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs text-muted-foreground">{t('finalResult.refinement')}:</span>
+                    {targetOutcomes.map((o, idx) => {
+                      const sign = o.delta >= 0 ? '+' : '';
+                      const label = (o.key || '').replace(/_/g, ' ');
+                      const statusIcon: Record<string, string> = { ACHIEVED: '🎯', IMPROVED: '✅', STABLE: '=', REGRESSED: '⚠️' };
+                      const statusColor: Record<string, string> = {
+                        ACHIEVED: 'text-emerald-500', IMPROVED: 'text-sky-500', STABLE: 'text-muted-foreground', REGRESSED: 'text-rose-500',
+                      };
+                      return (
+                        <span key={idx} className={`inline-flex items-center gap-1 text-xs ${statusColor[o.status] ?? ''}`}>
+                          <span>{statusIcon[o.status] ?? ''}</span>
+                          <span className="font-medium">{label}</span>
+                          <span className="tabular-nums">{sign}{o.delta.toFixed(1)}</span>
+                          {idx < targetOutcomes.length - 1 && <span className="text-muted-foreground/50">·</span>}
+                        </span>
+                      );
+                    })}
+                  </span>
+                ) : (
+                  <span>
+                    {t('finalResult.refinement')}: {refinementGoal.replace(/_/g, ' ')}
+                  </span>
+                )}
+              </div>
+              {refinementDiagnosis && (!targetOutcomes || targetOutcomes.length === 0) && (
+                <span className="text-xs text-muted-foreground">{refinementDiagnosis}</span>
               )}
             </CardDescription>
           )}

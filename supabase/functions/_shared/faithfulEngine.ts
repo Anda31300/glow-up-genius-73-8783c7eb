@@ -1,7 +1,7 @@
 /** Extracted from promptGenerator.ts - Faithful Engine */
 
 import type { SignatureBlendResult } from './signatureBlend.ts';
-import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY, getDerivativeZonePriority, getWeightTier } from './signatureBlend.ts';
+import { WEAKNESS_VOCABULARY, TECHNICIAN_WEAKNESS_AFFINITY, getDerivativeZonePriority, getWeightTier, getStabilityList } from './signatureBlend.ts';
 import { buildDerivativeContract, buildWeightReminderEnd } from './derivativeBlender.ts';
 import type { TechnicianType } from './signatureBlend.ts';
 import { ANTI_MOIRE_GUARD } from './universalMatrix.ts';
@@ -1741,8 +1741,17 @@ PRIMARY TARGET — ${goalLabel} (60% corrective effort): ${primaryHint}`;
 
     reinforcementLines += `\n\nThis is a REFINEMENT pass — the generated image MUST MEASURABLY improve the targeted criteria above. Do NOT merely reproduce the input. Do NOT drift on non-targeted areas. Success = targeted scores UP, non-targeted scores STABLE.`;
 
+    // V31.0 STABILITY LOCK — explicit list of the 13 non-targeted sub-scores with directive
+    // to keep them IDENTICAL to the input, scoping the "IGNORE" risk observed in V29 pattern.
+    // Prevents the collateral drift observed post-V29 (user reported "d'autres scores ont perdu des points").
+    const stabilityKeys = getStabilityList(refinementGoal, secondaryRefinementGoals);
+    if (stabilityKeys.length > 0) {
+      const stabilityList = stabilityKeys.map(k => k.replace(/_/g, ' ')).join(', ');
+      reinforcementLines += `\n\n🔒 STABILITY LOCK [v31.0] — the ${stabilityKeys.length} criteria listed below must remain IDENTICAL to the input (zero regeneration): ${stabilityList}. ONLY the ${1 + (secondaryRefinementGoals?.length ?? 0)} targets defined above (PRIMARY + SECONDARY) may change. Safety locks (BIOMETRIC_LOCK, SCENE_LOCK, POSE_LOCK, CLOTHING_LOCK, IDENTITY_LOCK) remain ABSOLUTE throughout — targeted criteria may adapt WITHIN these locks, never against them.`;
+    }
+
     sections.push(reinforcementLines);
-    console.log(`[V29 REFINEMENT] ⚡ CORRECTIVE REINFORCEMENT END (${reinforcementLines.length} chars, physics hints injected) for primary=${goalLabel} + ${secondaryRefinementGoals?.length ?? 0} secondaries`);
+    console.log(`[V31 REFINEMENT] ⚡ CORRECTIVE REINFORCEMENT END (${reinforcementLines.length} chars, physics hints + STABILITY LOCK ${stabilityKeys.length} keys) for primary=${goalLabel} + ${secondaryRefinementGoals?.length ?? 0} secondaries`);
   }
 
   // 🎯 V30.0 WEIGHT REMINDER END — dual injection for multi-derivative blends (mirror V29 pattern)

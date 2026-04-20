@@ -28,7 +28,7 @@ import {
   sanitizePromptForGeneration,
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
-import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK } from "../_shared/universalMatrix.ts";
+import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK, selectMultiGoalStrength } from "../_shared/universalMatrix.ts";
 import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER, ENHANCEMENT_CREDIT_COST } from "../_shared/scoringConstants.ts";
 // V29 QUANTUM LOCK FOCUS — target outcome status classification (mirror of src/lib/scoringConstants.ts)
 import { classifyTargetOutcome, type TargetOutcomeStatus } from "../_shared/types/gemini.ts";
@@ -1957,65 +1957,25 @@ serve(async (req) => {
             );
 
             // =========================================================
-            // 🔬 QUANTUM SCORING v2.0: REFINEMENT STRENGTH OVERRIDE
+            // 🔬 V31.0 QUANTUM LOCK EXECUTION — MULTI-GOAL STRENGTH SELECTION
             // =========================================================
-            // When isRefinement=true, we override the strength based on the refinementGoal
-            // This ensures surgical precision for corrective passes
+            // Pre-V31: strength was selected from PRIMARY refinementGoal only — secondaries
+            // inherited a potentially starved strength (e.g. primary=identity 0.40, secondary=aesthetics
+            // needed 0.70 but got 0.40 → secondaries invisible).
+            // V31: selectMultiGoalStrength computes the MAX strength required across the 3 goals,
+            // model-aware (NANO vs FLUX tables). Every secondary gets its fair share of transformation
+            // budget. Identity Pass (0.22) remains active post-main → Souveraineté Biométrique preserved
+            // even if main pass bumps to 0.70.
             if (isRefinement && refinementGoal) {
-              let refinementIntensity: 'subtle' | 'balanced' | 'intense' = 'balanced';
-
-              // ═══════════════════════════════════════════════════════════════
-              // 🔬 QUANTUM SCORING v3.0 — 16 Atomic Goals Intensity Mapping
-              // v28.1: ALL goals now minimum BALANCED (was subtle for identity).
-              // Reason: FLUX subtle=0.30 is too low for ANY visible correction.
-              // Identity Pass + Biometric Fortress protect against face morphing.
-              // Safe zone documented: "Faithful: 0.30-0.50 (safe zone, no morphing)"
-              // ═══════════════════════════════════════════════════════════════
-
-              // IDENTITY GOALS (Priority 1-4): BALANCED — was subtle, but 0.30 is invisible
-              if (['fix_osteological', 'fix_feature_fidelity', 'fix_skin_texture', 'fix_skin_tone'].includes(refinementGoal)) {
-                refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 v28.1 IDENTITY FIX: Goal "${refinementGoal}" → BALANCED (safe zone 0.40, Identity Pass protects)`);
-              }
-              // THEME GOALS (Priority 5-8): BALANCED - Contextual adjustments
-              else if (['fix_lighting_match', 'fix_background_logic', 'fix_outfit_coherence', 'fix_mood_alignment'].includes(refinementGoal)) {
-                refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 THEME FIX: Goal "${refinementGoal}" → BALANCED (contextual coherence)`);
-              }
-              // AESTHETICS GOALS (Priority 9-12): INTENSE — visual changes need more budget
-              else if (['fix_color_harmony', 'fix_depth_bokeh', 'fix_composition', 'fix_visual_pop'].includes(refinementGoal)) {
-                refinementIntensity = 'intense';
-                console.log(`[Variant ${i}] 🔬 v28.1 AESTHETICS FIX: Goal "${refinementGoal}" → INTENSE (visual enhancement needs budget)`);
-              }
-              // TECHNICAL GOALS (Priority 13-16): Mixed - depends on type
-              else if (refinementGoal === 'fix_sharpness') {
-                refinementIntensity = 'intense'; // Sharpness needs aggressive action
-                console.log(`[Variant ${i}] 🔬 TECHNICAL FIX: Goal "${refinementGoal}" → INTENSE (aggressive deconvolution)`);
-              }
-              else if (['fix_denoise', 'fix_exposure', 'fix_resolution'].includes(refinementGoal)) {
-                refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 TECHNICAL FIX: Goal "${refinementGoal}" → BALANCED (signal quality)`);
-              }
-              // META GOALS: BALANCED (was subtle — too low to do anything)
-              else if (refinementGoal === 'general_polish') {
-                refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 v28.1 META FIX: Goal "${refinementGoal}" → BALANCED (needs visible change)`);
-              }
-              else {
-                // Fallback for any unmapped goals
-                refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 FALLBACK: Goal "${refinementGoal}" → BALANCED (safe default)`);
-              }
-
-              // Override strength using model-aware matrix with refinement intensity
-              // This ensures Flux gets ~0.30 for subtle (safe) and Nano gets ~0.45 (active)
-              modelAwareStrength = getModelStrength(
-                bananaModel as 'banana' | 'banana-pro',
-                'faithful', // Refinement ALWAYS uses faithful mode
-                refinementIntensity
+              const multiGoalResult = selectMultiGoalStrength(
+                refinementGoal,
+                secondaryRefinementGoals,
+                bananaModel as 'banana' | 'banana-pro'
               );
+              modelAwareStrength = multiGoalResult.finalStrength;
 
-              console.log(`[Variant ${i}] 🔬 REFINEMENT STRENGTH: ${(modelAwareStrength ?? 0).toFixed(2)} (goal: ${refinementGoal}, model: ${bananaModel})`);
+              const targetCount = 1 + (secondaryRefinementGoals?.length ?? 0);
+              console.log(`[Variant ${i}] 🔬 V31 REFINEMENT STRENGTH: ${(modelAwareStrength ?? 0).toFixed(2)} (${targetCount} target${targetCount > 1 ? 's' : ''}, MAX from "${multiGoalResult.dominantGoal}", model: ${bananaModel})`);
             }
 
             // =========================================================

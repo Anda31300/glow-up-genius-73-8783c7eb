@@ -13,6 +13,7 @@ import type {
   PendingRegressionData,
   EvaluationScores,
   RefinementGoal,
+  TargetOutcome,
 } from "@/types/enhancement";
 import type { AdaptiveGoal, ScoreHistory } from "@/lib/adaptivePrompts";
 
@@ -80,7 +81,7 @@ export interface EnhancementContextValue {
   bestVariantIndex: number | null;
   refinedVariants: Record<number, number>;
   isRefining: boolean;
-  lastRefinementResult: { goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number } | null;
+  lastRefinementResult: { goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number; targetOutcomes?: TargetOutcome[]; secondaryGoals?: Array<{ goal: RefinementGoal; score: number; diagnosis: string }> } | null;
   initialQuantumScores: EvaluationScores | null;
   analysisPreview: Record<string, unknown> | null;
 

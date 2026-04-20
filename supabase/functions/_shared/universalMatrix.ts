@@ -721,6 +721,78 @@ export function getModelStrength(
   return strength;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// V31.0 — MULTI-TARGET EXECUTION FIDELITY
+// ═══════════════════════════════════════════════════════════════════════════
+// selectMultiGoalStrength: MAX strength required across primary + secondary refinement goals.
+// Root cause V29 post-deploy: strength was locked to PRIMARY goal only. If primary=identity
+// (0.40 balanced) but secondaries=aesthetics (0.70 intense), aesthetics secondaries were
+// starved at 0.40 → invisible. V31 elevates the main pass strength to the MAX required by
+// any of the 3 goals so every secondary gets its fair share of transformation budget.
+// Identity Pass (0.22 img2img surgical) remains active post-main → Souveraineté Biométrique
+// preserved even if main pass bumps to 0.70 (drift gets re-anchored by Identity Pass).
+// Model-aware: NANO vs FLUX tables differ (per MEMORY V24.0) — the MAX is computed on the
+// correct table.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** V31: map a single refinement goal to its required intensity (mirror enhance-image/index.ts switch). */
+function goalToRefinementIntensity(goal: string): 'subtle' | 'balanced' | 'intense' {
+  // IDENTITY (priority 1-4): balanced (v28.1 safe zone, Identity Pass re-anchors)
+  if (['fix_osteological', 'fix_feature_fidelity', 'fix_skin_texture', 'fix_skin_tone'].includes(goal)) return 'balanced';
+  // THEME (priority 5-8): balanced (contextual coherence)
+  if (['fix_lighting_match', 'fix_background_logic', 'fix_outfit_coherence', 'fix_mood_alignment'].includes(goal)) return 'balanced';
+  // AESTHETICS (priority 9-12): intense (visual changes need budget)
+  if (['fix_color_harmony', 'fix_depth_bokeh', 'fix_composition', 'fix_visual_pop'].includes(goal)) return 'intense';
+  // TECHNICAL sharpness: intense (aggressive deconvolution)
+  if (goal === 'fix_sharpness') return 'intense';
+  // TECHNICAL other (denoise/exposure/resolution): balanced
+  if (['fix_denoise', 'fix_exposure', 'fix_resolution'].includes(goal)) return 'balanced';
+  // META / fallback
+  return 'balanced';
+}
+
+export interface MultiGoalStrengthBreakdown {
+  goal: string;
+  intensity: 'subtle' | 'balanced' | 'intense';
+  strength: number;
+}
+
+export interface MultiGoalStrengthResult {
+  finalStrength: number;
+  intensityBreakdown: MultiGoalStrengthBreakdown[];
+  dominantGoal: string;          // which goal drove the MAX (for diagnostic)
+}
+
+/**
+ * V31: select the MAX strength required across primary + secondary refinement goals.
+ * Model-aware: picks the correct NANO or FLUX table via getModelStrength().
+ * Refinement always uses 'faithful' renderMode (confirmed by enhance-image path).
+ * Returns the breakdown for diagnostic logging.
+ */
+export function selectMultiGoalStrength(
+  primaryGoal: string,
+  secondaryGoals: Array<{ goal: string; score: number; diagnosis: string }> | null | undefined,
+  bananaModel: 'banana' | 'banana-pro'
+): MultiGoalStrengthResult {
+  const allGoals = [primaryGoal, ...((secondaryGoals || []).map(sg => sg.goal))].filter(Boolean);
+  const breakdown: MultiGoalStrengthBreakdown[] = allGoals.map(g => {
+    const intensity = goalToRefinementIntensity(g);
+    const strength = getModelStrength(bananaModel, 'faithful', intensity);
+    return { goal: g, intensity, strength };
+  });
+
+  // Find MAX strength + its owner goal (for diagnostic)
+  const dominant = breakdown.reduce((max, curr) => curr.strength > max.strength ? curr : max, breakdown[0]);
+
+  console.log(`[V31 MULTI-GOAL STRENGTH] Model=${bananaModel} | Goals=[${allGoals.join(', ')}] | Strengths=[${breakdown.map(b => `${b.goal}=${b.strength.toFixed(2)}(${b.intensity})`).join(', ')}] | MAX=${dominant.strength.toFixed(2)} (from ${dominant.goal})`);
+
+  return {
+    finalStrength: dominant.strength,
+    intensityBreakdown: breakdown,
+    dominantGoal: dominant.goal,
+  };
+}
+
 // 🎯 v16.1 SSOT: Satellite constants — centralized, no more hardcoding
 export const SIGNATURE_BLEND_INTENSITY_MULTIPLIERS = {
   subtle: 0.5,

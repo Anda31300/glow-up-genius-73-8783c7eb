@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.5.4 (v30.0 Semantic Weight Propagation + Derivative Contract — weight-aware philosophy/motors/mono-path + hierarchical directive in top-of-prompt)
+**Version:** 2.5.5 (v31.0 Multi-Target Execution Fidelity — MAX strength across 3 goals + STABILITY LOCK directive + multi-target banner + warning UX)
 **Dernière mise à jour:** 2026-04-20
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 

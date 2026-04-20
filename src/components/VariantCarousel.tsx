@@ -72,7 +72,7 @@ interface VariantCarouselProps {
   onRefine?: (index: number) => void;
   refinedVariants?: Record<number, number>;
   isRefining?: boolean;
-  lastRefinementResult?: { goal: string; diagnosis: string; success: boolean; delta?: number } | null;
+  lastRefinementResult?: { goal: string; diagnosis: string; success: boolean; delta?: number; targetOutcomes?: import('@/types/enhancement').TargetOutcome[]; secondaryGoals?: Array<{ goal: string; score: number; diagnosis: string }> } | null;
   // Phase 7: Nexus Oracle — Feedback & Suggestions
   historyId?: string;
   sseRequestBody?: Record<string, unknown>;
@@ -220,15 +220,21 @@ export const VariantCarousel = memo(({
           fix_composition: 'aesthetics', fix_visual_pop: 'aesthetics',
         };
         const lang = language as import('@/lib/translations').Language;
+
+        // V31: MULTI-TARGET BANNER — when targetOutcomes array present, display all 3 status badges.
+        // Fallback: old mono-target format if targetOutcomes absent (V28 pre-V29 refinement or scoring failure).
+        const outcomes = lastRefinementResult.targetOutcomes;
+        const STATUS_ICON: Record<string, string> = { ACHIEVED: '🎯', IMPROVED: '✅', STABLE: '=', REGRESSED: '⚠️' };
+        const STATUS_COLOR: Record<string, string> = {
+          ACHIEVED: 'text-emerald-400',
+          IMPROVED: 'text-sky-400',
+          STABLE: 'text-muted-foreground',
+          REGRESSED: 'text-rose-400',
+        };
+
         const catKey = GOAL_TO_CAT[lastRefinementResult.goal];
         const subKey = lastRefinementResult.goal.replace(/^fix_/, '');
-        const richLabel = catKey
-          ? `${t_quantum(catKey, lang)} → ${t_quantum(subKey, lang)}${
-              lastRefinementResult.delta !== undefined
-                ? ` (${lastRefinementResult.delta > 0 ? '+' : ''}${lastRefinementResult.delta.toFixed(1)})`
-                : ''
-            }`
-          : t_refinementGoal(lastRefinementResult.goal, lang);
+
         return (
           <div className={`flex flex-col gap-1 px-3 py-2 rounded-lg border text-sm ${
             isRefining
@@ -237,11 +243,40 @@ export const VariantCarousel = memo(({
                 ? 'bg-green-500/10 border-green-500/20'
                 : 'bg-muted/40 border-border/50'
           }`}>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className={isRefining ? 'text-primary animate-pulse' : 'text-muted-foreground'}>
                 {isRefining ? '⚙️' : lastRefinementResult.success ? '✅' : '🔬'}
               </span>
-              <span className="text-foreground font-medium">{richLabel}</span>
+              {outcomes && outcomes.length > 0 && !isRefining ? (
+                // V31 multi-target display: each target with its status icon + delta
+                <span className="text-foreground flex items-center gap-2 flex-wrap">
+                  {outcomes.map((o, idx) => {
+                    const sign = o.delta >= 0 ? '+' : '';
+                    const label = (o.key || '').replace(/_/g, ' ');
+                    const icon = STATUS_ICON[o.status] ?? '';
+                    const colorClass = STATUS_COLOR[o.status] ?? '';
+                    return (
+                      <span key={idx} className={`inline-flex items-center gap-1 ${colorClass}`}>
+                        <span>{icon}</span>
+                        <span className="font-medium">{label}</span>
+                        <span className="tabular-nums">{sign}{o.delta.toFixed(1)}</span>
+                        {idx < outcomes.length - 1 && <span className="text-muted-foreground/50 mx-1">·</span>}
+                      </span>
+                    );
+                  })}
+                </span>
+              ) : (
+                // Fallback V28 mono-target format (backward compat when targetOutcomes absent)
+                <span className="text-foreground font-medium">
+                  {catKey
+                    ? `${t_quantum(catKey, lang)} → ${t_quantum(subKey, lang)}${
+                        lastRefinementResult.delta !== undefined
+                          ? ` (${lastRefinementResult.delta > 0 ? '+' : ''}${lastRefinementResult.delta.toFixed(1)})`
+                          : ''
+                      }`
+                    : t_refinementGoal(lastRefinementResult.goal, lang)}
+                </span>
+              )}
             </div>
             {!isRefining && lastRefinementResult.diagnosis && (
               <p className="text-xs text-muted-foreground pl-6 leading-relaxed">

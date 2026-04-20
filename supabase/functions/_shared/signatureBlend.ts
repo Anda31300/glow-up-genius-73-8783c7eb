@@ -1389,6 +1389,52 @@ const EXCELLENCE_DIRECTIVES: Record<TechnicianType, string> = {
   restorer: 'EXCELLENCE: Frequency separation at maximum bands. Zero artifacts. Zero banding. Grain structure 100% preserved. Tonal transitions at 0.5% tolerance.',
 };
 
+// ═══════════════════════════════════════════════════════════════════════════
+// V31.0 — STABILITY LOCK HELPER
+// ═══════════════════════════════════════════════════════════════════════════
+// getStabilityList: dynamically compute the 13 non-targeted sub-score keys for a refinement.
+// Used by faithfulEngine's REINFORCEMENT END to explicitly instruct the model to hold these
+// criteria IDENTICAL to the input, while the 3 targets may change WITHIN safety locks.
+// Prevents non-targeted drift observed in V29 post-deploy (user reported other scores losing points).
+// Centralized here to avoid fragile hardcoding — new goals propagate correctly.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** V31: all 16 sub-score keys (identity + theme + aesthetics + technical). SSOT. */
+export const ALL_SUBSCORE_KEYS: readonly string[] = [
+  // Identity (4)
+  'osteological', 'feature_fidelity', 'skin_texture', 'skin_tone',
+  // Theme (4)
+  'lighting_match', 'background_logic', 'outfit_coherence', 'mood_alignment',
+  // Aesthetics (4)
+  'color_harmony', 'depth_bokeh', 'composition', 'visual_pop',
+  // Technical (4)
+  'sharpness', 'denoise_quality', 'exposure', 'resolution',
+] as const;
+
+/**
+ * V31: compute the list of sub-score keys NOT currently being targeted by refinement.
+ * Input: primaryGoal (e.g. "fix_osteological") + secondaryGoals array.
+ * Output: array of non-targeted sub-score keys (no "fix_" prefix) for STABILITY LOCK directive.
+ * Edge case handled: fix_denoise → denoise_quality (others strip prefix cleanly).
+ */
+export function getStabilityList(
+  primaryGoal: string,
+  secondaryGoals: Array<{ goal: string; score: number; diagnosis: string }> | null | undefined
+): string[] {
+  const goalToSubKey = (goal: string): string => {
+    if (goal === 'fix_denoise') return 'denoise_quality';
+    return goal.replace('fix_', '');
+  };
+
+  const targetedKeys = new Set<string>();
+  if (primaryGoal) targetedKeys.add(goalToSubKey(primaryGoal));
+  for (const sg of secondaryGoals || []) {
+    if (sg.goal) targetedKeys.add(goalToSubKey(sg.goal));
+  }
+
+  return ALL_SUBSCORE_KEYS.filter(k => !targetedKeys.has(k));
+}
+
 // ── COUCHE 4: Build specialized quantum directive per technician ──
 // V29.0 QUANTUM LOCK FOCUS: refinementTargets (optional) — when set, directive is restricted
 // to the user-chosen top-3 weaknesses ONLY. Suppresses the "All 4 variants target every weakness"

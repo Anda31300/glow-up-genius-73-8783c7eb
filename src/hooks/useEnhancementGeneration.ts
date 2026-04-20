@@ -869,7 +869,7 @@ export interface RefinementContext {
 
   t: (key: string) => string;
   setIsRefining: (v: boolean) => void;
-  setLastRefinementResult: (r: { goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number } | null) => void;
+  setLastRefinementResult: (r: { goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number; targetOutcomes?: import('@/types/enhancement').TargetOutcome[]; secondaryGoals?: Array<{ goal: RefinementGoal; score: number; diagnosis: string }> } | null) => void;
   setEnhancedImages: React.Dispatch<React.SetStateAction<SSEVariantData[]>>;
   setRefinedVariants: React.Dispatch<React.SetStateAction<Record<number, number>>>;
 }
@@ -1122,7 +1122,15 @@ export async function executeRefinement(
         secondaryRefinementGoals: refinementResult.secondaryGoals || null,
       }]);
       ctx.setRefinedVariants(prev => ({ ...prev, [variantIndex]: (prev[variantIndex] ?? 0) + 1 }));
-      ctx.setLastRefinementResult({ ...refinementResult, success: true, delta: criterionDelta });
+      // V31: store targetOutcomes + secondaryGoals so the banner/FinalResult can display all 3 targets,
+      // not just the primary (fixes "Technical → Sharpness" mono-target regression identified in audit V31).
+      ctx.setLastRefinementResult({
+        ...refinementResult,
+        success: true,
+        delta: criterionDelta,
+        targetOutcomes: targetOutcomes ?? undefined,
+        secondaryGoals: refinementResult.secondaryGoals,
+      });
 
       // V29: Enriched toast with 3 target deltas + status icon (falls back to V25.1 format if target_outcomes absent)
       const REFINEMENT_COMPLETE_I18N: Record<string, string> = {
@@ -1134,6 +1142,15 @@ export async function executeRefinement(
         it: 'Perfezionamento completato',
       };
       const header = REFINEMENT_COMPLETE_I18N[ctx.language] ?? REFINEMENT_COMPLETE_I18N.en;
+      // V31: mixed-results warning if targeted_delta < 0 OR majority REGRESSED among the 3 targets
+      const MIXED_RESULTS_I18N: Record<string, string> = {
+        fr: 'Résultats mitigés — certaines cibles n\'ont pas été atteintes',
+        en: 'Mixed results — some targets were not improved',
+        es: 'Resultados mixtos — algunas cibles no se lograron',
+        pt: 'Resultados mistos — alguns alvos não foram atingidos',
+        de: 'Gemischte Ergebnisse — einige Ziele wurden nicht erreicht',
+        it: 'Risultati misti — alcuni obiettivi non raggiunti',
+      };
       if (targetOutcomes && targetOutcomes.length > 0) {
         const statusIcon: Record<string, string> = { ACHIEVED: '🎯', IMPROVED: '✅', STABLE: '=', REGRESSED: '⚠️' };
         const parts = targetOutcomes.map(o => {
@@ -1142,6 +1159,19 @@ export async function executeRefinement(
           return `${statusIcon[o.status] ?? ''} ${label}: ${sign}${o.delta.toFixed(1)}`;
         }).join(' · ');
         toast.success(`${header} — ${parts}`);
+
+        // V31 Warning: detect mixed results (majority REGRESSED/STABLE or targeted_delta negative)
+        const targetedDelta = refinedVariant.scores?.targeted_delta;
+        const regressedCount = targetOutcomes.filter(o => o.status === 'REGRESSED').length;
+        const achievedOrImproved = targetOutcomes.filter(o => o.status === 'ACHIEVED' || o.status === 'IMPROVED').length;
+        const isMixedResult = (typeof targetedDelta === 'number' && targetedDelta < 0) ||
+                              (regressedCount >= Math.ceil(targetOutcomes.length / 2)) ||
+                              (achievedOrImproved === 0);
+        if (isMixedResult) {
+          const warnMsg = MIXED_RESULTS_I18N[ctx.language] ?? MIXED_RESULTS_I18N.en;
+          toast.warning(warnMsg);
+          console.warn(`[V31 REFINEMENT] ⚠️ Mixed results detected — targeted_delta=${targetedDelta ?? 'n/a'}, REGRESSED=${regressedCount}/${targetOutcomes.length}, ACHIEVED+IMPROVED=${achievedOrImproved}/${targetOutcomes.length}`);
+        }
       } else {
         toast.success(`${header} (${refinementResult.goal.replace('fix_', '').replace(/_/g, ' ')})`);
       }
