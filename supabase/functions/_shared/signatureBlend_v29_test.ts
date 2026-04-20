@@ -67,6 +67,7 @@ Deno.test("V29 classifyTargetOutcome constants align with thresholds", async () 
   assertEquals(classifyTargetOutcome(0.1), 'STABLE');
   assertEquals(classifyTargetOutcome(-0.1), 'STABLE');
   assertEquals(classifyTargetOutcome(-0.5), 'REGRESSED');
-  assertEquals(classifyTargetOutcome(1.01), 'IMPROVED'); // boundary: strict > 1.0 for ACHIEVED
+  assertEquals(classifyTargetOutcome(1.01), 'ACHIEVED'); // boundary: strict > 1.0 → ACHIEVED (1.01 > 1.0 = true)
+  assertEquals(classifyTargetOutcome(1.0), 'IMPROVED');  // boundary: exactly 1.0 is NOT > 1.0 → falls through to > 0.3 → IMPROVED
   assertEquals(classifyTargetOutcome(1.1), 'ACHIEVED');
 });
