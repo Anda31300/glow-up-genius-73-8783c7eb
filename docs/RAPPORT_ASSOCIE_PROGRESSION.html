@@ -229,7 +229,7 @@
 <h1>Glow Up Genius</h1>
 <p class="subtitle">
   Progress Report &mdash; Everything We Built Since You Wrote Your Plan<br>
-  April 18, 2026 &bull; Versions V16.1 &rarr; V28.3 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction + Master&rsquo;s Synapse + Focus Synergy + Proportional Thermal Routing + Weight-Tiered Vocabulary Gating + Refinement Surgical Fix + Radiance Synergy + Biometric Sovereignty
+  April 20, 2026 &bull; Versions V16.1 &rarr; V29.0 &bull; 12 audit items resolved + Derivative Blending + Quantum Synergy + Omniscient Convergence + Refinement Polish + Chromatic Liquefaction + Master&rsquo;s Synapse + Focus Synergy + Proportional Thermal Routing + Weight-Tiered Vocabulary Gating + Refinement Surgical Fix + Radiance Synergy + Biometric Sovereignty + Quantum Lock Focus
 </p>
 
 <!-- ═══════════════════════════════════════════ -->
@@ -243,7 +243,7 @@
   </div>
   <div>
     <div style="font-size:20px; font-weight:700;">Overall Composite Score</div>
-    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V28.3): 98/100</div>
+    <div class="label">When you wrote your plan: ~52/100 &bull; Now (V29.0): 98/100 &bull; Refinement Intelligence: 3.2/10 &rarr; 8.75/10 (+5.55)</div>
   </div>
 </div>
 
@@ -1431,8 +1431,88 @@
   </table>
 </div>
 
+<!-- ═══════════════════════════════════════════ -->
+<!-- V29.0 -->
+<!-- ═══════════════════════════════════════════ -->
+
+<div class="section">
+<h2>21. V29.0 &mdash; Quantum Lock Focus (Target-Aware Refinement End-to-End)</h2>
+<p><strong>Commit:</strong> <code>3d0adec</code> &bull; <strong>Date:</strong> April 20, 2026</p>
+<p><strong>Audit:</strong> <code>docs/audits/AUDIT_QUANTUM_LOCK_FOCUS_2026-04-20.md</code> + <code>docs/audits/VERIFICATION_V29_QUANTUM_LOCK_FOCUS.md</code></p>
+<p><strong>Scope:</strong> Close the loop between what the user asks, what the AI executes, and what the Judge measures &mdash; so the refinement &ldquo;top-3 weakest&rdquo; claim finally matches reality.</p>
+
+<h3>The recurring complaint, forensic root-cause</h3>
+<p>Since V25, users kept reporting: <em>&ldquo;Refinement says it targets the 3 weakest sub-scores, but in practice other details lose/gain points.&rdquo;</em> V25.2 and V28.1 addressed symptoms (UI badges, strength elevation). The forensic audit of April 20 identified <strong>4 structural root causes</strong> that had been missed:</p>
+<ul>
+  <li><strong>Prompt dilution:</strong> correctivePassBlock was only 9&ndash;14% of a ~14 000-char prompt &mdash; drowned by 6&times; more non-corrective mandates (BIOMETRIC_LOCK, SCENE_LOCK, PHYSICS, etc.)</li>
+  <li><strong>buildQuantumDirective() sabotaged the focus:</strong> the hardcoded phrase <em>&ldquo;All 4 variants target every weakness&rdquo;</em> (signatureBlend:1417) silently cancelled the user-chosen top-3 targeting. Two contradictory orders in the same prompt &rarr; model moved to a compromise.</li>
+  <li><strong>Scoring blind to targeting intent:</strong> <code>scoreImageSmart</code> received zero refinement context. <code>improvement_delta</code> was the delta of the global final_score &rarr; a successful +1.2 on osteological could be masked by a -0.5 drift on composition &rarr; user saw &ldquo;+0.1 overall&rdquo; and perceived failure.</li>
+  <li><strong>V25.2 regression (silently optimistic verification):</strong> <code>.split('.')[0]</code> was truncating vocabulary to the first sentence AND breaking numerical periods (<code>f/2.8</code>, <code>f/5.6</code>, <code>a*/b*</code>, <code>2-8px</code>, CIE Lab). The original &ldquo;5&ndash;8 lines per secondary&rdquo; promise was never actually in effect.</li>
+</ul>
+
+<h3>The fix (100% additive, Zero D&eacute;construction, Quarantaine v18.11 respected)</h3>
+<table class="fix-table">
+  <tr><th>Root cause</th><th>Fix</th><th>File:Line</th></tr>
+  <tr>
+    <td>Prompt dilution</td>
+    <td>CORRECTIVE REINFORCEMENT END expanded ~320 &rarr; ~1680 chars with physics hints from <code>WEAKNESS_VOCABULARY</code>, narrow-scope &ldquo;IGNORE generic weakness list ONLY&rdquo; directive, and explicit safety-lock preservation (BIOMETRIC_LOCK, SCENE_LOCK, POSE_LOCK, CLOTHING_LOCK, IDENTITY_LOCK all ABSOLUTE)</td>
+    <td><code>faithfulEngine.ts:1692-1726</code></td>
+  </tr>
+  <tr>
+    <td>Anti-focus phrase</td>
+    <td>New optional <code>refinementTargets?: string[]</code> param. When set: directive filters weaknesses to the top-3, replaces <em>&ldquo;All 4 variants target every weakness&rdquo;</em> with a surgical FOCUS directive, and synthesizes from explicit targets if the extractor returned nothing.</td>
+    <td><code>signatureBlend.ts:1371-1446</code></td>
+  </tr>
+  <tr>
+    <td>Scoring blindness</td>
+    <td><code>scoreImageSmart</code> accepts refinementGoal + secondaryGoals (optional, end of signature, backward compat). Post-scoring: compute <code>per_criterion_deltas</code> (16 items), <code>targeted_delta</code> (equiponderation 1/3 of the 3 targets), and <code>target_outcomes</code> with status (<strong>ACHIEVED / IMPROVED / STABLE / REGRESSED</strong>). Delivered via SSE.</td>
+    <td><code>aiClient.ts:786-802</code> + <code>enhance-image/index.ts:2395-2475</code></td>
+  </tr>
+  <tr>
+    <td>V25.2 truncation regression</td>
+    <td>Removed <code>.split('.')[0]</code>. Inject FULL vocab for PRIMARY + SECONDARY technician per secondary goal (~300 chars each).</td>
+    <td><code>faithfulEngine.ts:485-523</code></td>
+  </tr>
+</table>
+
+<h3>UX delivered (production-ready, luxueuse, 6 languages)</h3>
+<ul>
+  <li><strong>Pre-refine tooltip:</strong> <em>&ldquo;Will focus on: osteological, skin_texture, color_harmony&rdquo;</em> &mdash; transparency BEFORE the click, not after.</li>
+  <li><strong>Enriched toast:</strong> 3 target deltas with status icons (🎯 ACHIEVED, ✅ IMPROVED, = STABLE, ⚠️ REGRESSED), not just the primary.</li>
+  <li><strong>DetailsTab highlight:</strong> status badge on the 3 targeted sub-criteria, primary ring + background tint distinguishes them from the 13 non-targeted criteria.</li>
+  <li><strong>Surgical Mode Banner:</strong> rendered inside RefinementLoader when user was in Creative mode &mdash; explains the invisible Creative&rarr;Faithful switch for refinement precision.</li>
+  <li><strong>i18n 6 languages:</strong> <code>willFocusOn</code>, <code>refinementComplete</code>, <code>surgicalMode</code> (FR, EN, ES, PT, DE, IT).</li>
+</ul>
+
+<h3>Anti-regression</h3>
+<ul>
+  <li><strong>2 new Deno test files</strong> (10 assertions total):
+    <ul>
+      <li><code>signatureBlend_v29_test.ts</code> (7 asserts) &mdash; blocks return of the anti-focus phrase in refinement, verifies synth fallback + weakness filtering</li>
+      <li><code>faithfulEngine_v29_test.ts</code> (3 asserts) &mdash; verifies REINFORCEMENT END contains physics hints (e.g. &ldquo;bone structure&rdquo;, &ldquo;Frequency separation&rdquo;), safety locks, measurability clause</li>
+    </ul>
+  </li>
+  <li><strong>Quarantaine v18.11:</strong> zero text appended after <code>buildFaithfulPrompt()</code> return. All changes INSIDE the assembly.</li>
+  <li><strong>Strict backward compat:</strong> <code>scoreImageSmart</code> + <code>getSignatureBlend</code> new params optional at end of signature. SSE fields <code>targeted_delta</code>, <code>per_criterion_deltas</code>, <code>target_outcomes</code> all optional &rarr; undefined for initial generation.</li>
+</ul>
+
+<h3>Scorecard</h3>
+<table class="score-table">
+  <tr><th>Axis</th><th>Before V29</th><th>After V29</th><th>Delta</th></tr>
+  <tr><td>Prompt dilution</td><td>3/10 🔴</td><td>8.5/10 ✅</td><td>+5.5</td></tr>
+  <tr><td>buildQuantumDirective anti-focus</td><td>2/10 ⛔</td><td>9/10 ✅</td><td>+7.0</td></tr>
+  <tr><td>Scoring blind to targeting</td><td>2/10 ⛔</td><td>9/10 ✅</td><td>+7.0</td></tr>
+  <tr><td>Secondary deltas lost in UI</td><td>4/10 🔴</td><td>9/10 ✅</td><td>+5.0</td></tr>
+  <tr><td>Pre-refine transparency + Creative&rarr;Faithful switch</td><td>5/10 🟠</td><td>8/10 ✅</td><td>+3.0</td></tr>
+  <tr><td>V25.2 truncation regression</td><td>3/10 🔴</td><td>9/10 ✅</td><td>+6.0</td></tr>
+  <tr><td colspan="3"><strong>Refinement Intelligence (pond&eacute;r&eacute;)</strong></td><td><strong>3.2/10 &rarr; 8.75/10 (+5.55)</strong></td></tr>
+</table>
+
+<p><strong>Post-resolution verification:</strong> 13/13 Audit-Source items EFFECTIVE, 6/6 Regression checks SAFE, 7/7 Cross-Module checks CONNECTED, <code>npx tsc --noEmit</code> = 0 errors. Full report: <code>docs/audits/VERIFICATION_V29_QUANTUM_LOCK_FOCUS.md</code>.</p>
+</div>
+
 <p style="text-align:center; margin-top:30px; font-size:14px; color:var(--gray-600);">
-  <em>Document updated April 18, 2026 &mdash; Glow Up Genius V28.3 "Radiance Synergy + Biometric Sovereignty Final"</em>
+  <em>Document updated April 20, 2026 &mdash; Glow Up Genius V29.0 &ldquo;Quantum Lock Focus&rdquo; &mdash; Target-Aware Refinement End-to-End</em>
 </p>
 
 </body>

@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v28.3+v28.2+v28.0+v27.0+v24.0+v23.1+v20.0)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v29.0+v28.3+v28.2+v28.0+v27.0+v24.0+v23.1+v20.0)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-04-18 (v28.3 — Biometric Sovereignty Final)
+**Derniere mise a jour** : 2026-04-20 (v29.0 — Quantum Lock Focus)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -1270,3 +1270,51 @@ Plan Gemini "V28.1 — BIOMETRIC SOVEREIGNTY" verifie par audit forensique. 3/5 
 
 ### Rapport d'audit associe
 `docs/audits/AUDIT_BIOMETRIC_SOVEREIGNTY_FORENSIQUE_2026-04-18.md` — Score 8.8/10, Plan A (Chirurgie Minimale) valide et execute.
+
+---
+
+## V29.0 — Quantum Lock Focus (2026-04-20)
+
+### Probleme racine adresse
+Plainte utilisateur recurrente : *« le refinement claim cibler les 3 sub-scores les plus faibles, mais en pratique d'autres details perdent/gagnent des points »*. Audit forensique (AUDIT_QUANTUM_LOCK_FOCUS_2026-04-20.md) a identifie 4 causes racines structurelles que V25 -> V28 avaient ratees :
+1. **Dilution du prompt** : correctivePassBlock ne representait que 9-14% d'un prompt ~14 000 chars (noye dans les etages non-correctifs)
+2. **buildQuantumDirective() sabotait le focus** : la phrase *« All 4 variants target every weakness »* (signatureBlend:1417) annulait le top-3 en refinement
+3. **Scoring aveugle au targeting** : `scoreImageSmart` ne recevait aucun contexte, `improvement_delta` etait global → drift collateral masquait les wins cibles
+4. **Regression V25.2** : `.split('.')[0]` tronquait le vocabulaire secondaire ET cassait les valeurs numeriques (`f/2.8`, `f/5.6`, `a*/b*`, `2-8px`)
+
+### Ce que V29.0 apporte (100% additif — Zero Deconstruction)
+
+| Fix | Fichier:Ligne | Effet |
+|-----|---------------|-------|
+| Retrait `.split('.')[0]` + FULL vocab PRIMARY+SECONDARY tech par secondary | `faithfulEngine.ts:485-523` | Chaque secondary passe de ~150 a ~300 chars avec vocab physique complet |
+| `buildQuantumDirective` param `refinementTargets` | `signatureBlend.ts:1371-1446` | Filtre weaknesses au top-3, supprime la phrase anti-focus, synth fallback quand score > seuil |
+| CORRECTIVE REINFORCEMENT END expanded ~320 -> ~1680 chars | `faithfulEngine.ts:1692-1726` | Physics hints pour primary + secondaries + IGNORE narrow-scope + safety locks ABSOLUTE (BIOMETRIC/SCENE/POSE/CLOTHING/IDENTITY) |
+| `scoreImageSmart` accepte refinementGoal + secondaryGoals | `aiClient.ts:786-802` | Optional end-of-signature (backward compat) — diagnostic log only, scoring reste impartial |
+| Calcul `targeted_delta` + `per_criterion_deltas` + `target_outcomes` | `enhance-image/index.ts:2395-2475` | Le user voit le score de SA demande (equipond. 1/3 des 3 cibles), pas juste le delta global |
+| Statut ACHIEVED/IMPROVED/STABLE/REGRESSED par cible | `scoringConstants.ts` + `types/gemini.ts` (mirror SSOT) | Seuils : >+1.0 ACHIEVED, >+0.3 IMPROVED, `|Δ|` ≤ 0.3 STABLE, <-0.3 REGRESSED |
+
+### UX livrees
+- **Tooltip pre-refine** : *« Will focus on: osteological, skin_texture, color_harmony »* avant le clic (transparence V29)
+- **Toast enrichi** : 3 deltas avec icone statut (🎯 ACHIEVED / ✅ IMPROVED / = STABLE / ⚠️ REGRESSED)
+- **DetailsTab** : badge status sur les 3 sub-criteria cibles + ring + bg primary/5 (distinction visuelle des cibles vs 13 autres)
+- **Banner Surgical mode** : pendant le RefinementLoader si user etait en Creative (explique le switch invisible vers Faithful precision)
+- **i18n 6 langues** : willFocusOn + refinementComplete + surgicalMode (FR/EN/ES/PT/DE/IT)
+
+### Anti-regression
+- **2 tests Deno nouveaux** (`signatureBlend_v29_test.ts` 7 asserts + `faithfulEngine_v29_test.ts` 3 asserts) bloquent le retour de la phrase *« All 4 variants target every weakness »* en refinement ET verifient presence des physics hints dans REINFORCEMENT END
+- **Quarantaine v18.11 respectee** : aucun ajout de texte apres `buildFaithfulPrompt()` return — toutes les modifications sont INSIDE l'assembly du prompt
+- **Backward compat strict** : scoreImageSmart + getSignatureBlend nouveaux params optional en fin de signature, SSE fields V29 optionnels (initial gen = undefined)
+
+### Scorecard
+Score audit : **3.2/10 → 8.75/10 (+5.55)**. Verification post-resolution : `VERIFICATION_V29_QUANTUM_LOCK_FOCUS.md` — 13/13 Audit-Source EFFECTIVE + 6/6 Regression SAFE + 7/7 Cross-Module CONNECTED + TS = 0 erreurs.
+
+### Cascade map (pour futures modifications)
+- **Nouveau goal `fix_*` ajoute** -> mettre a jour `GOAL_TO_SUBKEY` dans FE (`enhancementScoring.ts`) ET BE (`enhance-image/index.ts:2395-2415`) + potentiellement `TECHNICIAN_WEAKNESS_AFFINITY` + `WEAKNESS_VOCABULARY` si c'est un nouveau critere
+- **Modification des seuils TARGET_ACHIEVED/IMPROVED** -> MIRROR obligatoire FE (`scoringConstants.ts`) + BE (`types/gemini.ts`)
+- **Nouvelle string UI refinement** -> les 6 fichiers `translations/*.ts`
+- **Nouveau status au-dela de ACHIEVED/IMPROVED/STABLE/REGRESSED** -> mettre a jour `classifyTargetOutcome()` FE+BE + `TargetOutcomeStatus` type + icone map dans `useEnhancementGeneration.ts` et `DetailsTab.tsx`
+
+### Rapports d'audit associes
+- `docs/audits/AUDIT_QUANTUM_LOCK_FOCUS_2026-04-20.md` — audit forensique + Plan 30 TO 3
+- `docs/audits/VERIFICATION_V29_QUANTUM_LOCK_FOCUS.md` — verification post-resolution (pre-push gate)
+- `docs/audits/VERIFICATION_V25_2_REFINEMENT_POLISH.md` — footer ajoute corrigeant l'item 3 faussement resolu
