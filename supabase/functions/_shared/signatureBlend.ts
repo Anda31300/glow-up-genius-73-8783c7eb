@@ -1094,6 +1094,10 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
   // ═══════════════════════════════════════════════════════════════════════════
   // 🔷 DEFAULT - Balanced Professional Standard
   // ═══════════════════════════════════════════════════════════════════════════
+  // V30.0: inject the derivative name into the default vocab so unknown/custom derivatives
+  // still carry a recognizable keyword through the accent block (better than generic "neutral" prose alone).
+  // Fallback to 'generic' if derivative is empty/whitespace/undefined — defense in depth.
+  const safeName = (derivative && derivative.trim()) ? derivative.trim() : 'generic';
   return {
     microContrastMod: +5,
     clarityMod: +5,
@@ -1106,14 +1110,14 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
     lightingStyle: 'Soft professional lighting with natural fill',
     lightingPatterns: ['soft key', 'natural fill', 'balanced studio'],
     zonePriority: 'balanced',
-    mood: 'polished professional natural',
-    qualityGoal: 'high-quality enhanced portrait',
-    faithfulGoal: 'clean balanced retouching, neutral skin rendering, natural tonal range',
+    mood: `polished professional natural ${safeName.toLowerCase()}`,
+    qualityGoal: `high-quality enhanced ${safeName.toLowerCase()} portrait`,
+    faithfulGoal: `${safeName} aesthetic signature with clean balanced retouching, neutral skin rendering, natural tonal range`,
     faithfulGoals: {
-      v1: 'Preserve natural facial geometry — +0.1 EV uniform dodge across all zones. Highlight/shadow ratio 2:1 balanced neutral. Max 0.2-stop deviation from source. Zero aggressive sculpting.',
-      v2: 'Neutral CCT 5000K daylight standard. Clean tonal range with natural skin rendering. No color bias in any direction.',
-      v3: 'Uniform sharpness across frame. Balanced micro-contrast. No edge artifacts. Clean optical rendering throughout.',
-      v4: 'Natural skin texture preservation. Even pore definition. Clean surface quality without over-processing or under-processing.'
+      v1: `Preserve natural facial geometry — +0.1 EV uniform dodge across all zones (${safeName} baseline). Highlight/shadow ratio 2:1 balanced neutral. Max 0.2-stop deviation from source. Zero aggressive sculpting.`,
+      v2: `Neutral CCT 5000K daylight standard (${safeName} tonal neutrality). Clean tonal range with natural skin rendering. No color bias in any direction.`,
+      v3: `Uniform sharpness across frame (${safeName} optical clarity baseline). Balanced micro-contrast. No edge artifacts. Clean optical rendering throughout.`,
+      v4: `Natural skin texture preservation (${safeName} texture baseline). Even pore definition. Clean surface quality without over-processing or under-processing.`
     }
   };
 }

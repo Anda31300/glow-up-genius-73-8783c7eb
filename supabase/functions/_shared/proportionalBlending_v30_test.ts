@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import { buildDerivativeContract, buildWeightReminderEnd, normalizeWeights } from "./derivativeBlender.ts";
-import { buildWeightedAccentBlock, getCharBudget, getWeightTier, CHAR_BUDGET_RATIOS } from "./signatureBlend.ts";
+import { buildWeightedAccentBlock, getCharBudget, getWeightTier, CHAR_BUDGET_RATIOS, getDerivativeZonePriority } from "./signatureBlend.ts";
 
 // V30 SEMANTIC WEIGHT PROPAGATION — anti-regression guards + quantitative char density assertions.
 // Covers: CONTRACT presence, tier gating, char budget enforcement, mono-path no-op, TRACE skip,
@@ -149,6 +149,40 @@ Deno.test("V30: normalizeWeights preserves user input for 15/55/30 (audit scenar
   assertEquals(byName["Dating"],    30);
   assertEquals(byName["CYBERPUNK"], 15);
   assertEquals(result.reduce((s, w) => s + w.weight, 0), 100);
+});
+
+Deno.test("V30: getDerivativeZonePriority default fallback injects derivative name dynamically (future-proof)", () => {
+  // Unknown/custom derivative (not in the 11 explicit branches) must still produce a
+  // name-aware default vocab so buildWeightedAccentBlock can inject something meaningful.
+  const zone = getDerivativeZonePriority("Steampunk");
+  assertStringIncludes(zone.faithfulGoal, "Steampunk");
+  assertStringIncludes(zone.faithfulGoal, "aesthetic signature");
+  assertStringIncludes(zone.faithfulGoals.v1, "Steampunk");
+  assertStringIncludes(zone.faithfulGoals.v2, "Steampunk");
+  assertStringIncludes(zone.faithfulGoals.v3, "Steampunk");
+  assertStringIncludes(zone.faithfulGoals.v4, "Steampunk");
+});
+
+Deno.test("V30: getDerivativeZonePriority default fallback handles empty/undefined derivative (defense)", () => {
+  // Defense in depth: empty or whitespace-only derivative must not produce malformed vocab
+  const zoneEmpty = getDerivativeZonePriority("");
+  assertStringIncludes(zoneEmpty.faithfulGoal, "generic");
+  assertStringIncludes(zoneEmpty.faithfulGoal, "aesthetic signature");
+
+  const zoneWhitespace = getDerivativeZonePriority("   ");
+  assertStringIncludes(zoneWhitespace.faithfulGoal, "generic");
+});
+
+Deno.test("V30: getDerivativeZonePriority explicit branches (e.g. LinkedIn, Cyberpunk) return SOTA vocab (not default fallback)", () => {
+  // Regression guard: the 11 explicit branches must NOT leak into the generic default
+  const linkedin = getDerivativeZonePriority("LinkedIn");
+  assertStringIncludes(linkedin.faithfulGoal, "executive");
+  assert(!linkedin.faithfulGoal.includes("LinkedIn aesthetic signature"),
+    "LinkedIn must use its SOTA vocab, not the generic default template");
+
+  const cyberpunk = getDerivativeZonePriority("Cyberpunk");
+  assert(!cyberpunk.faithfulGoal.includes("aesthetic signature with clean balanced"),
+    "Cyberpunk must use its SOTA vocab, not the generic default template");
 });
 
 Deno.test("V30: quantitative char density — CONTRACT + accent block ratios for 55/30/15", () => {
