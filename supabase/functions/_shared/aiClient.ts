@@ -22,6 +22,26 @@ import { getModelStrength } from "./universalMatrix.ts";
 // ========================================
 const API_TIMEOUT_MS = DEFAULT_FETCH_TIMEOUT_MS; // 90000ms
 
+// ========================================
+// 🔑 GEMINI API KEY: Dual-name fallback (GEMINI_API_KEY → GOOGLE_API_KEY)
+// ========================================
+// Supabase secrets may store the key under either name. Resolve once per process,
+// log the source on the first call (one-shot) so the dashboard shows which env
+// var was actually found without spamming every request.
+// ========================================
+let _geminiKeySourceLogged = false;
+function getGeminiKey(): string | undefined {
+  const fromGemini = Deno.env.get('GEMINI_API_KEY');
+  const fromGoogle = Deno.env.get('GOOGLE_API_KEY');
+  const key = fromGemini ?? fromGoogle;
+  if (!_geminiKeySourceLogged) {
+    const source = fromGemini ? 'GEMINI_API_KEY' : (fromGoogle ? 'GOOGLE_API_KEY' : 'NONE');
+    console.log(`[aiClient] 🔑 Gemini key source resolved: ${source}${key ? ` (length=${key.length})` : ' — NO KEY FOUND, requests will fail'}`);
+    _geminiKeySourceLogged = true;
+  }
+  return key;
+}
+
 // Configuration constante
 const GEMINI_FLASH_MODEL = 'gemini-3-flash-preview'; // Gemini 3 Flash — thinkingLevel: minimal for cost control
 
@@ -335,8 +355,8 @@ export function detectAspectRatio(imageBase64: string): string {
  * Appel générique pour le texte (Scoring, Prompting)
  */
 export async function callGeminiText(prompt: string, systemInstruction?: string): Promise<string> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
-  if (!apiKey) throw new Error('GOOGLE_API_KEY is not configured');
+  const apiKey = getGeminiKey();
+  if (!apiKey) throw new Error('Gemini API key not configured (checked GEMINI_API_KEY then GOOGLE_API_KEY)');
   console.log(`[aiClient] API key detected (length: ${apiKey.length}, model: ${GEMINI_FLASH_MODEL})`);
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
@@ -419,8 +439,8 @@ export async function scoreImageWithGemini(
   final_score: number;
   isEstimated: false;
 }> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
-  if (!apiKey) throw new Error('GOOGLE_API_KEY not configured');
+  const apiKey = getGeminiKey();
+  if (!apiKey) throw new Error('Gemini API key not configured (checked GEMINI_API_KEY then GOOGLE_API_KEY)');
 
   // Clean base64
   const cleanBase64 = imageBase64.includes('base64,')
@@ -566,8 +586,8 @@ export async function scoreImageWithQuantumScoring(
   contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number },
   isEnhanced?: boolean
 ): Promise<EvaluationScores> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
-  if (!apiKey) throw new Error('GOOGLE_API_KEY not configured');
+  const apiKey = getGeminiKey();
+  if (!apiKey) throw new Error('Gemini API key not configured (checked GEMINI_API_KEY then GOOGLE_API_KEY)');
 
   // Clean base64
   const cleanBase64 = imageBase64.includes('base64,')
@@ -849,9 +869,9 @@ export async function callGeminiVisionForAnalysis(
   removalPoints?: Array<{ x: number; y: number; id: string }>, // 🎯 v9.6 MAGIC ERASER: Points marked for surgical removal
   derivativeWeights?: Record<string, number> // 🔀 v19.1: Multi-derivative blend weights
 ): Promise<string> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  const apiKey = getGeminiKey();
   if (!apiKey) {
-    throw new Error('GOOGLE_API_KEY not configured');
+    throw new Error('Gemini API key not configured (checked GEMINI_API_KEY then GOOGLE_API_KEY)');
   }
 
   // ========================================
@@ -1227,6 +1247,7 @@ ${exampleOutput}
 **CRITICAL: Output ONLY the JSON object. NO markdown blocks, NO explanations before/after.**
 **CRITICAL: Recipe names and descriptions MUST be SPECIFIC to "${subCategory}"${derivativeContext ? ` and "${derivativeContext}"` : ''}, NOT generic!**`;
 
+  console.log(`[callGeminiVisionForAnalysis] [STEP 0/6] entry category=${category}/${subCategory} mode=${mode} lang=${userLanguage} image.b64.bytes=${imageBase64.length} prev_thought_sig=${_lastThoughtSignature ? `yes(len=${_lastThoughtSignature.length})` : 'no'}`);
   console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 3 Flash...');
 
   // 🧠 v8.0.13 BRAIN WAKE UP: Log which mode we're using
@@ -1239,7 +1260,7 @@ ${exampleOutput}
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
 
-  const payload = {
+  const basePayload: Record<string, unknown> = {
     contents: [{
       parts: [
         { text: userPrompt },
@@ -1254,18 +1275,33 @@ ${exampleOutput}
     }
   };
 
+  // 🧠 THOUGHT SIGNATURE WRITE: Echo back the previous turn signature so Gemini 3
+  // maintains reasoning coherence (multi-turn / tool-use). No-op if no prior signature.
+  const payload = buildPayloadWithSignature(basePayload, _lastThoughtSignature);
+  const bodyString = JSON.stringify(payload);
+  console.log(`[callGeminiVisionForAnalysis] [STEP 1/6] payload.built bytes=${bodyString.length} thought_sig.echoed=${_lastThoughtSignature ? 'yes' : 'no'} thinkingLevel=minimal maxOutputTokens=8192`);
+
+  console.log(`[callGeminiVisionForAnalysis] [STEP 2/6] fetch.start model=${GEMINI_FLASH_MODEL} ts=${new Date().toISOString()}`);
+  const fetchStart = Date.now();
+
   // 🔁 v14: Retry exponential backoff on transient errors
   const response = await fetchWithGeminiRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: bodyString,
   }, 'callGeminiVisionForAnalysis');
 
+  const fetchDurationMs = Date.now() - fetchStart;
+  console.log(`[callGeminiVisionForAnalysis] [STEP 3/6] fetch.end http=${response.status} duration_ms=${fetchDurationMs}`);
+
+  console.log('[callGeminiVisionForAnalysis] [STEP 4/6] parse.start (response.json)');
   const data = await response.json();
   _lastThoughtSignature = extractThoughtSignature(data);
+  console.log(`[callGeminiVisionForAnalysis] [STEP 5/6] parse.end thought_sig.captured=${_lastThoughtSignature ? `yes(len=${_lastThoughtSignature.length})` : 'no'}`);
+
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
 
-  console.log('[callGeminiVisionForAnalysis] Response received, length:', text.length);
+  console.log(`[callGeminiVisionForAnalysis] [STEP 6/6] response.text length=${text.length} preview="${text.substring(0, 80).replace(/\n/g, ' ')}…"`);
 
   // Return raw text (will be parsed by analyze-image using existing extractJSON logic)
   return text;
@@ -2262,9 +2298,9 @@ export async function detectOverProcessingWithGemini(
   };
   recommendation: string;
 }> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  const apiKey = getGeminiKey();
   if (!apiKey) {
-    console.warn('[SafetyGuardrails] ⚠️ No GOOGLE_API_KEY - skipping safety check');
+    console.warn('[SafetyGuardrails] ⚠️ No Gemini API key (checked GEMINI_API_KEY then GOOGLE_API_KEY) - skipping safety check');
     return {
       accepted: true,
       safetyLevel: 'GREEN',
@@ -5077,9 +5113,9 @@ export async function callGeminiImageGeneration(
     technicianNegativePrompts?: string[];
   }
 ): Promise<string | null> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  const apiKey = getGeminiKey();
   if (!apiKey) {
-    console.error('[aiClient] GOOGLE_API_KEY is missing — cannot generate image via Gemini');
+    console.error('[aiClient] Gemini API key missing (checked GEMINI_API_KEY then GOOGLE_API_KEY) — cannot generate image via Gemini');
     return null;
   }
 

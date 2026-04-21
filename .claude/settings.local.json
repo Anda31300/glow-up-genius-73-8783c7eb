@@ -146,7 +146,8 @@
       "Bash(graphify query *)",
       "Bash(rtk deno *)",
       "Bash(node_modules/.bin/tsc --noEmit)",
-      "Bash(rtk npx *)"
+      "Bash(rtk npx *)",
+      "Bash(supabase --version)"
     ],
     "deny": [],
     "ask": []
