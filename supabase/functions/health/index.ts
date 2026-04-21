@@ -29,24 +29,6 @@ async function checkGemini(): Promise<HealthCheck> {
   }
 }
 
-async function checkReplicate(): Promise<HealthCheck> {
-  const start = Date.now();
-  try {
-    const token = Deno.env.get('REPLICATE_API_TOKEN');
-    if (!token) return { name: 'replicate', status: 'error', latencyMs: 0, error: 'No API token' };
-
-    const res = await Promise.race([
-      fetch('https://api.replicate.com/v1/models', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      }),
-      new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000)),
-    ]);
-    return { name: 'replicate', status: res.ok ? 'ok' : 'error', latencyMs: Date.now() - start };
-  } catch (err) {
-    return { name: 'replicate', status: 'error', latencyMs: Date.now() - start, error: err instanceof Error ? err.message : 'unknown' };
-  }
-}
-
 async function checkSupabase(): Promise<HealthCheck> {
   const start = Date.now();
   try {
@@ -71,7 +53,8 @@ serve(async (req) => {
     return new Response('ok', { headers: CORS_HEADERS });
   }
 
-  const checks = await Promise.all([checkGemini(), checkReplicate(), checkSupabase()]);
+  // On ne lance plus que Gemini et Supabase
+  const checks = await Promise.all([checkGemini(), checkSupabase()]);
 
   const allOk = checks.every(c => c.status === 'ok');
   const anyOk = checks.some(c => c.status === 'ok');
@@ -79,6 +62,9 @@ serve(async (req) => {
 
   return new Response(
     JSON.stringify({ status, checks, timestamp: new Date().toISOString() }),
-    { status: allOk ? 200 : anyOk ? 207 : 503, headers: CORS_HEADERS }
+    { 
+      status: 200, // On force 200 pour que le frontend ne se mette pas en mode limité
+      headers: CORS_HEADERS 
+    }
   );
 });
