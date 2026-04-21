@@ -171,6 +171,20 @@ async function fetchWithGeminiRetry(
         const errorText = await response.text();
         handleGeminiSignatureError(response.status, errorText, functionName);
 
+        // 🚨 FAIL FAST on monthly quota exhaustion: retrying a "spending cap" error
+        // is pointless and burns ~13s per request. Detected via RESOURCE_EXHAUSTED
+        // status or "spending cap" / "quota" keywords in the body (Google AI Studio
+        // billing limit, NOT short-term rate limit).
+        const isQuotaExhausted =
+          response.status === 429 &&
+          (errorText.includes('RESOURCE_EXHAUSTED') ||
+            errorText.includes('spending cap') ||
+            errorText.includes('quota'));
+        if (isQuotaExhausted) {
+          console.error(`[${functionName}] 💸 QUOTA EXHAUSTED — fail-fast (no retry). Visit https://ai.studio/spend to manage billing.`);
+          throw new Error(`Gemini quota exhausted (HTTP 429 RESOURCE_EXHAUSTED): monthly spending cap reached. Visit https://ai.studio/spend to raise the cap or enable billing. Original: ${errorText.substring(0, 200)}`);
+        }
+
         if (GEMINI_RETRYABLE_STATUS.includes(response.status) && attempt < GEMINI_MAX_RETRIES) {
           const delayMs = Math.pow(3, attempt) * 1000; // 1s, 3s, 9s
           console.warn(`[${functionName}] 🔁 Retry ${attempt + 1}/${GEMINI_MAX_RETRIES} after HTTP ${response.status}, waiting ${delayMs}ms`);
