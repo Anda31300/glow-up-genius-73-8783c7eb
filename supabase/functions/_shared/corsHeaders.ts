@@ -77,7 +77,9 @@ function getCorsOrigin(req?: Request): string {
 }
 
 // ── Shared constants ────────────────────────────────────────────────────────
-const ALLOWED_HEADERS = 'authorization, x-client-info, apikey, content-type, x-device-fp';
+// W3C distributed tracing headers (baggage, traceparent, tracestate) + Sentry-specific (sentry-trace)
+// Required for Sentry observability SDK to propagate trace context across edge functions.
+const ALLOWED_HEADERS = 'authorization, x-client-info, apikey, content-type, x-device-fp, baggage, sentry-trace, traceparent, tracestate';
 const ALLOWED_METHODS = 'POST, GET, OPTIONS, PUT, DELETE';
 
 const CSP_HEADER =
