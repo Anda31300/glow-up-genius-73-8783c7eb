@@ -2,10 +2,5 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "glow-up-genius-73-8783c7eb",
   "pages_build_output_dir": "dist",
-  "compatibility_date": "2026-04-21",
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
-  }
+  "compatibility_date": "2026-04-21"
 }
