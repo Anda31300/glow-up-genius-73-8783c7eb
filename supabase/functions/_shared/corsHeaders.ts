@@ -9,8 +9,10 @@
 
 // ── Allowed-origin whitelist ────────────────────────────────────────────────
 const PRODUCTION_ORIGINS: string[] = [
-  'https://glow-up-genius.vercel.app',
-  'https://glowrate.app',
+  'https://glow-up-genius.vercel.app',                          // legacy Vercel (kept for backward-compat)
+  'https://glowrate.app',                                       // custom domain
+  'https://glow-up-genius-73-8783c7eb.pages.dev',               // Cloudflare Pages prod
+  'https://glow-up-genius-73-8783c7eb.glowratedevs.workers.dev',// Cloudflare Workers prod
 ];
 
 const DEVELOPMENT_ORIGINS: string[] = [
@@ -57,6 +59,16 @@ function getCorsOrigin(req?: Request): string {
 
   // Vercel preview deployments (e.g. my-app-abc123-team.vercel.app)
   if (origin && origin.endsWith('.vercel.app') && origin.startsWith('https://')) {
+    return origin;
+  }
+
+  // Cloudflare Pages preview/branch deployments (e.g. abc123.glow-up-genius-73-8783c7eb.pages.dev)
+  if (origin && origin.endsWith('.pages.dev') && origin.startsWith('https://')) {
+    return origin;
+  }
+
+  // Cloudflare Workers deployments (e.g. *.workers.dev)
+  if (origin && origin.endsWith('.workers.dev') && origin.startsWith('https://')) {
     return origin;
   }
 
