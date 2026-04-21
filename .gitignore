@@ -53,3 +53,9 @@ graphify-out/
 *.base
 "Sans titre.base"
 
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
