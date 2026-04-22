@@ -363,7 +363,7 @@ const AdminOracle = () => {
 
   if (loading || !isAdmin) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-dvh">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
@@ -378,7 +378,7 @@ const AdminOracle = () => {
   ];
 
   return (
-    <div className="min-h-screen p-4 space-y-6">
+    <div className="min-h-dvh p-4 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>

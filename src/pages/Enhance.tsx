@@ -131,7 +131,7 @@ export default function Enhance() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
+      <div className="min-h-dvh bg-gradient-to-br from-primary/5 via-background to-accent/5">
         <div className="container max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4 mb-8">
             <div className="w-10 h-10" />
@@ -151,7 +151,7 @@ export default function Enhance() {
 
   if (error || !historyData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5 flex items-center justify-center">
+      <div className="min-h-dvh bg-gradient-to-br from-primary/5 via-background to-accent/5 flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="mb-4 flex justify-center">
             <Logo />
@@ -166,7 +166,7 @@ export default function Enhance() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
+    <div className="min-h-dvh bg-gradient-to-br from-primary/5 via-background to-accent/5">
       <div className="container max-w-6xl mx-auto px-4 py-8">
         {/* Header with back button */}
         <div className="flex items-center gap-4 mb-8">

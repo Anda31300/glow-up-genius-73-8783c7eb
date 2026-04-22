@@ -16,7 +16,7 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen" role="status" aria-label="Loading">
+      <div className="flex items-center justify-center min-h-dvh" role="status" aria-label="Loading">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );

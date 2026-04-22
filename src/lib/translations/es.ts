@@ -28,7 +28,7 @@ export const es = {
       badge: 'Motor de Mejora IA',
       title: 'Transforma Tus Fotos',
       titleHighlight: 'con IA',
-      subtitle: 'Obtén la puntuación de tu foto y mejórala con IA automáticamente.',
+      subtitle: 'Puntuación IA, retoque pro, un toque.',
       startButton: 'Mejorar Tu Foto',
       examplesButton: 'Ver Antes y Después',
       steps: {
@@ -184,8 +184,8 @@ export const es = {
     },
     history: {
       title: 'Historial',
-      empty: 'Sin historial aún',
-      emptyDescription: '¡Comienza subiendo y analizando tu primera imagen!',
+      empty: 'Aún sin glow-ups',
+      emptyDescription: '¿Listo para ver tu foto transformada? Empieza ahora ✨',
       score: 'Puntuación',
       finalScore: 'Final',
       viewDetails: 'Ver Detalles',

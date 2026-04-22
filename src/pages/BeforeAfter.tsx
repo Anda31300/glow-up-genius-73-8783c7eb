@@ -149,7 +149,7 @@ const BeforeAfter = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     );
@@ -164,7 +164,7 @@ const BeforeAfter = () => {
   const scoreImprovement = displayedFinal - displayedOriginal;
 
   return (
-    <div className="min-h-screen pb-20 md:pb-8 animate-fade-in">
+    <div className="min-h-dvh pb-20 md:pb-8 animate-fade-in">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 md:gap-4">

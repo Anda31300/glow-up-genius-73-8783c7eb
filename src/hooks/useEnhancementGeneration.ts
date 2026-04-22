@@ -816,6 +816,11 @@ export async function executeGeneration(
   } catch (error: unknown) {
     const err = error as Error & { message?: string };
 
+    // P0.11 — Critical-failure haptic (error pattern: triple firm pulse).
+    // Inline call (not via useHaptic hook) because this catch lives outside React component scope.
+    // No-op on iOS Safari (Apple removed Web Vibration API), works on Android.
+    try { navigator.vibrate?.([50, 30, 50, 30, 50]); } catch { /* defensive */ }
+
     // Phase 7: Silent auto-report to Nexus Oracle
     autoReportError({
       source: 'executeGeneration',

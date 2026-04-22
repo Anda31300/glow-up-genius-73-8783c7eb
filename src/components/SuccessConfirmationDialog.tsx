@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatSummary } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHaptic } from "@/hooks/useHaptic";
 
 interface SuccessConfirmationDialogProps {
   open: boolean;
@@ -29,7 +31,13 @@ export const SuccessConfirmationDialog = ({
   onStop
 }: SuccessConfirmationDialogProps) => {
   const { t } = useLanguage();
+  const haptic = useHaptic();
   const { points, explanation } = formatSummary(summary);
+
+  // P0.11 — Celebrate success with haptic pulse on dialog reveal
+  useEffect(() => {
+    if (open) haptic.success();
+  }, [open, haptic]);
 
   const modeEmojis = {
     intense: '🔥',

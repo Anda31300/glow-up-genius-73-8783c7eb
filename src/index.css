@@ -77,13 +77,41 @@
   }
 }
 
-/* Safe area insets for mobile devices */
+/* Safe area insets for mobile devices — 4 sides for landscape iPhone notch/Dynamic Island (P0.0c) */
 .safe-area-bottom {
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }
 
 .safe-area-top {
   padding-top: max(env(safe-area-inset-top), 0px);
+}
+
+.safe-area-x {
+  padding-left: max(env(safe-area-inset-left), 0px);
+  padding-right: max(env(safe-area-inset-right), 0px);
+}
+
+/* P0.0c — Apply horizontal safe-area to body globally so portrait stays untouched (insets = 0)
+   while landscape iPhone notch/Dynamic Island gets proper padding. Vertical insets stay opt-in
+   via .safe-area-top/.safe-area-bottom on specific bars (header/MobileNav). */
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* P0.0d — Universal touch UX (Pr2 mitigation: keep pinch-zoom available now that
+   user-scalable=no was removed, but kill 300ms tap delay + native gray highlight) */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  touch-action: manipulation;
 }
 
 /* Bottom Navigation Bar - Universal positioning rules for all themes */
@@ -186,6 +214,16 @@ All colors MUST be HSL.
     --shadow-elegant: 0 10px 40px -10px hsl(210 100% 65% / 0.3);
     --shadow-glow: 0 8px 32px -8px hsl(330 100% 65% / 0.35);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* P0.6 — Sidebar tokens (referenced by tailwind.config.ts:72-80, were undefined → broken Sidebar UI) */
+    --sidebar-background: 0 0% 100%;            /* matches --card light */
+    --sidebar-foreground: 220 20% 7%;           /* matches --foreground light */
+    --sidebar-primary: 210 100% 65%;            /* matches --primary light */
+    --sidebar-primary-foreground: 0 0% 100%;    /* matches --primary-foreground light */
+    --sidebar-accent: 230 100% 95%;             /* matches --muted light */
+    --sidebar-accent-foreground: 220 20% 7%;    /* matches --foreground light */
+    --sidebar-border: 230 100% 90%;             /* matches --border light */
+    --sidebar-ring: 210 100% 65%;               /* matches --ring light */
   }
 
   .dark {
@@ -254,6 +292,16 @@ All colors MUST be HSL.
     --gradient-card: linear-gradient(145deg, hsl(230 26% 11%) 0%, hsl(230 28% 17%) 100%);
     --shadow-elegant: 0 10px 40px -10px hsl(205 100% 65% / 0.35);
     --shadow-glow: 0 8px 32px -8px hsl(336 84% 60% / 0.4);
+
+    /* P0.6 — Sidebar tokens (dark counterpart) */
+    --sidebar-background: 230 26% 11%;          /* matches --card dark */
+    --sidebar-foreground: 210 20% 98%;          /* matches --foreground dark */
+    --sidebar-primary: 205 100% 65%;            /* matches --primary dark */
+    --sidebar-primary-foreground: 230 22% 6%;   /* matches --primary-foreground dark */
+    --sidebar-accent: 230 28% 17%;              /* matches --muted dark */
+    --sidebar-accent-foreground: 210 20% 98%;   /* matches --foreground dark */
+    --sidebar-border: 230 26% 21%;              /* matches --border dark */
+    --sidebar-ring: 205 100% 65%;               /* matches --ring dark */
   }
 
   .theme-pastel-light {
@@ -1387,6 +1435,18 @@ All colors MUST be HSL.
   .animate-float {
     animation: float 3s ease-in-out infinite;
     will-change: transform;
+  }
+
+  /* P0.0a — iOS Safari dynamic viewport fix (E2 fallback for iOS < 15.4) */
+  /* The 100vh declaration acts as fallback; 100dvh wins on iOS 15.4+, Chrome 108+, Firefox 101+. */
+  /* Resolves the bug where 100vh exceeds the visible viewport when Safari URL bar is shown. */
+  .min-h-dvh {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .h-dvh {
+    height: 100vh;
+    height: 100dvh;
   }
 
   @keyframes float {

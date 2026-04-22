@@ -28,7 +28,7 @@ export const en = {
       badge: 'AI Enhancement Engine',
       title: 'Transform Any Photo',
       titleHighlight: 'with AI',
-      subtitle: 'Get your photo score, then enhance it with AI automatically.',
+      subtitle: 'AI score, pro retouch, one tap.',
       startButton: 'Enhance Your Photo',
       examplesButton: 'See Before & After',
       steps: {
@@ -184,8 +184,8 @@ export const en = {
     },
     history: {
       title: 'History',
-      empty: 'No history yet',
-      emptyDescription: 'Start by uploading and analyzing your first image!',
+      empty: 'No glow-ups yet',
+      emptyDescription: 'Ready to see your photo transformed? Start now ✨',
       score: 'Score',
       finalScore: 'Final',
       viewDetails: 'View Details',

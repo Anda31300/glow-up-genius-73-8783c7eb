@@ -28,7 +28,7 @@ export const it = {
       badge: 'Motore di Miglioramento IA',
       title: 'Trasforma le Tue Foto',
       titleHighlight: 'con IA',
-      subtitle: 'Ottieni il punteggio della tua foto e migliorala con IA automaticamente.',
+      subtitle: 'Punteggio IA, ritocco pro, un tap.',
       startButton: 'Migliora la Tua Foto',
       examplesButton: 'Vedi Prima e Dopo',
       steps: {
@@ -184,8 +184,8 @@ export const it = {
     },
     history: {
       title: 'Cronologia',
-      empty: 'Ancora nessuna cronologia',
-      emptyDescription: 'Inizia caricando e analizzando la tua prima immagine!',
+      empty: 'Ancora nessun glow-up',
+      emptyDescription: 'Pronto a vedere la tua foto trasformata? Inizia ora ✨',
       score: 'Punteggio',
       finalScore: 'Finale',
       viewDetails: 'Vedi Dettagli',

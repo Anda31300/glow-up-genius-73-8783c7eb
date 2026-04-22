@@ -147,7 +147,10 @@
       "Bash(rtk deno *)",
       "Bash(node_modules/.bin/tsc --noEmit)",
       "Bash(rtk npx *)",
-      "Bash(supabase --version)"
+      "Bash(supabase --version)",
+      "Bash(rtk graphify *)",
+      "mcp__graphify__god_nodes",
+      "Bash(npm run *)"
     ],
     "deny": [],
     "ask": []

@@ -28,7 +28,7 @@ export const fr = {
       badge: 'Moteur d\'Amélioration IA',
       title: 'Transformez Vos Photos',
       titleHighlight: 'avec l\'IA',
-      subtitle: 'Obtenez le score de votre photo, puis améliorez-la avec l\'IA automatiquement.',
+      subtitle: 'Score IA, retouche pro, en un geste.',
       startButton: 'Améliorer Votre Photo',
       examplesButton: 'Voir Avant & Après',
       steps: {
@@ -176,8 +176,8 @@ export const fr = {
     },
     history: {
       title: 'Historique',
-      empty: 'Aucun historique',
-      emptyDescription: 'Commencez par téléverser et analyser votre première image !',
+      empty: 'Aucun glow-up encore',
+      emptyDescription: 'Prêt·e à voir votre photo transformée ? Commencez maintenant ✨',
       score: 'Score',
       finalScore: 'Final',
       viewDetails: 'Voir les Détails',

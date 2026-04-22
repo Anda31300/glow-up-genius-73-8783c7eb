@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { useCamera } from "@/hooks/useCamera";
+import { useHaptic } from "@/hooks/useHaptic";
 
 interface UploadZoneProps {
   onUpload: (base64: string) => void;
@@ -16,6 +17,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
   const { compressImage, isCompressing } = useImageCompression();
   const { capturePhoto, isCapturing, isSupported: isCameraSupported } = useCamera();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const haptic = useHaptic();
 
   // Environment debugging log
   useEffect(() => {
@@ -63,10 +65,11 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
     reader.onload = (e) => {
       const base64 = e.target?.result as string;
       onUpload(base64);
+      haptic.success(); // P1.7 — confirmation tactile upload réussi
       toast.success(t('uploadZone.success'));
     };
     reader.readAsDataURL(processedFile);
-  }, [onUpload, t, compressImage, isCompressing]);
+  }, [onUpload, t, compressImage, isCompressing, haptic]);
   
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -93,7 +96,10 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
       <div
           onDragOver={(e) => {
             e.preventDefault();
-            setIsDragging(true);
+            if (!isDragging) {
+              setIsDragging(true);
+              haptic.light(); // P1.7 — tactile confirmation drag-over detected
+            }
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
@@ -103,7 +109,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
             }
           }}
           className={`block cursor-pointer transition-smooth ${
-            isDragging ? "scale-105" : ""
+            isDragging ? "scale-[1.03]" : "hover:scale-[1.01]"
           }`}
         >
           <label htmlFor="file-input-upload" className="sr-only">Upload image</label>
@@ -115,14 +121,17 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
             onChange={handleChange}
             className="hidden"
           />
-          
-          <div className={`p-8 md:p-12 border-2 border-dashed rounded-2xl transition-smooth ${
-            isDragging 
-              ? "border-primary bg-primary/5 shadow-coral" 
-              : "border-border hover:border-primary hover:bg-primary/5"
+
+          {/* P1.7 — drag-over gets primary ring glow + pulse; resting hover gets subtle primary border + bg */}
+          <div className={`p-8 md:p-12 border-2 border-dashed rounded-2xl transition-all duration-300 ${
+            isDragging
+              ? "border-primary bg-primary/10 shadow-coral ring-4 ring-primary/30 ring-offset-2 ring-offset-background animate-pulse"
+              : "border-border hover:border-primary hover:bg-primary/5 hover:shadow-lg"
           }`}>
             <div className="flex flex-col items-center gap-4 text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+              <div className={`w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center transition-all duration-300 ${
+                isDragging ? "scale-110 bg-primary/20 shadow-glow" : "group-hover:scale-105"
+              }`}>
                 {isDragging ? (
                   <Upload className="w-8 h-8 text-primary animate-bounce" />
                 ) : (

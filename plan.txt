@@ -1,13 +1,14 @@
-Claude, ton analyse sur le Model-Aware MAX strength et le Triple-Locking est magistrale. Nous visons le 100/100 industriel. Voici tes directives pour l'exécution (P0 + P1) :
+Claude, ton analyse sur les divergences et tes EUREKA (E1 à E5) sont validés. Nous visons le 100/100 industriel. Voici tes directives pour l'exécution du P0 v2.1 :
 
-1. E1 (getStabilityList) : OUI. Centralise ce helper dans signatureBlend.ts. Pas de hardcoding fragile.
-2. E2 (Stability Wording) : OUI. Utilise ton wording enrichi qui précise que les safety locks restent ABSOLUTE mais que les targets peuvent bouger "WITHIN" ces verrous. C'est la clé de la souplesse chirurgicale.
-3. E3 (Model-Aware Strength) : OUI. C'est vital. Le helper selectMultiGoalStrength DOIT prendre en compte si on est sur NANO ou FLUX pour taper dans les bonnes tables.
-4. i18n en P1 : OUI. Les 6 langues maintenant. On ne livre pas de "franglais" à l'utilisateur.
-5. Deno Test : OUI pour tes 5 asserts. Je veux une protection totale contre les régressions en V32+.
+1. Q1 (Sidebar & DialogTitle) : OUI. Inclus P0.6 et P0.10. L'interface Admin doit être irréprochable et la console doit être propre (zéro warning).
+2. Q2 (iOS Target) : OUI pour iOS 15.4+ avec ton fallback E2 (100vh + 100dvh). C'est le meilleur ratio sécurité/modernité.
+3. Q3 (Test iPhone) : OUI. J'ai un iPhone physique à disposition pour valider les étapes critiques (100dvh et Dark VariantCarousel).
+4. Q4 (Haptic iOS) : OUI. Implémente le hook useHaptic même s'il est no-op sur iOS Safari. Documente-le bien comme tu l'as proposé. C'est un investissement pour le futur wrapper Capacitor.
+5. EUREKA E5 : OUI. Active le "prefers-color-scheme" auto-detect. C'est la touche premium indispensable.
 
-RAPPEL LOGIQUE :
-- P1 (Fallback UI) : Applique ta précaution, le banner ne doit jamais être vide ou crasher sur de vieilles données.
-- P3 (Identity Pass) : Vérifie bien qu'il reste actif en fin de chaîne, c'est notre "Souveraineté Biométrique".
+RAPPEL MÉTHODOLOGIQUE :
+- Applique E1 (script check:viewport) dans le package.json pour prévenir toute régression.
+- Procède par zone pour le Dark Mode du VariantCarousel (Pr4) pour éviter toute régression du Light Mode.
+- Utilise ta mitigation Pr2 (touch-action) pour ne pas casser le scroll lors du retrait de user-scalable=no.
 
-"Claude, tu as le plan total. 5h15 de travail, 12 fichiers, un score visé de 8.8/10 minimum. Tu as ma confiance pour ce One-Shot historique qui va enfin donner ses muscles au raffinement. Démarre par le helper P0-1. Exécute."
+"Claude, tu as le feu vert total pour le Plan A v2.1 (~8h). 15 items, un score visé de 81/100 (robuste). Démarre par le chantier P0.0a (min-h-dvh) sur les 26 occurrences. Exécute."

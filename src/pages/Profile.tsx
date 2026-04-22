@@ -63,14 +63,14 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen pb-20 flex items-center justify-center">
+      <div className="min-h-dvh pb-20 flex items-center justify-center">
         <div className="animate-pulse text-muted-foreground">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pb-20">
+    <div className="min-h-dvh pb-20">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center gap-4">
           <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => navigate(-1)}>

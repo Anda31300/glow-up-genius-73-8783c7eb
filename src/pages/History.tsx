@@ -173,13 +173,13 @@ const History = () => {
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
   return (
-    <div className="min-h-screen pb-20 animate-fade-in">
+    <div className="min-h-dvh pb-20 animate-fade-in">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">

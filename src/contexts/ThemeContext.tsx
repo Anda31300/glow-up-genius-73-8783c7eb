@@ -214,8 +214,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
 
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
 
-    // No stored value - use default
-    if (!stored) return defaultTheme;
+    // No stored value - E5: auto-detect prefers-color-scheme.
+    // First-launch users get dark variant if their OS is in dark mode (iOS/Android system pref),
+    // otherwise the configured defaultTheme. User can still toggle manually afterwards (persisted).
+    if (!stored) {
+      const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      if (prefersDark && defaultTheme.endsWith('-light')) {
+        return defaultTheme.replace(/-light$/, '-dark') as ThemeMode;
+      }
+      return defaultTheme;
+    }
 
     // Migrate old 'light'/'dark'/'system' values to new theme names
     if (stored === 'light' || stored === 'system') return 'coral-light';

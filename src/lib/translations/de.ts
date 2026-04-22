@@ -28,7 +28,7 @@ export const de = {
       badge: 'KI-Verbesserungs-Engine',
       title: 'Verwandeln Sie Ihre Fotos',
       titleHighlight: 'mit KI',
-      subtitle: 'Erhalten Sie Ihren Foto-Score und verbessern Sie ihn mit KI automatisch.',
+      subtitle: 'KI-Score, Profi-Retusche, ein Tipp.',
       startButton: 'Foto Verbessern',
       examplesButton: 'Vorher & Nachher',
       steps: {
@@ -184,8 +184,8 @@ export const de = {
     },
     history: {
       title: 'Verlauf',
-      empty: 'Noch kein Verlauf',
-      emptyDescription: 'Beginnen Sie, indem Sie Ihr erstes Bild hochladen und analysieren!',
+      empty: 'Noch keine Glow-Ups',
+      emptyDescription: 'Bereit, Ihr Foto verwandelt zu sehen? Jetzt starten ✨',
       score: 'Bewertung',
       finalScore: 'Endgültig',
       viewDetails: 'Details Ansehen',

@@ -99,7 +99,7 @@ const App = () => {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[999] focus:bg-primary focus:text-primary-foreground focus:p-4 focus:rounded-br-lg focus:text-sm focus:font-medium">
         Skip to main content
       </a>
-      <div className="min-h-screen relative">
+      <div className="min-h-dvh relative">
         <PlasmaBackground />
         
         {/* Mobile viewport container - constrains app to 480px on desktop */}
@@ -111,7 +111,7 @@ const App = () => {
               <BrowserRouter>
                 <DynamicHelmet />
                 <MaintenanceBanner show={!backendUp} />
-                <Suspense fallback={<div className="flex items-center justify-center min-h-screen" role="status" aria-label="Loading"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
+                <Suspense fallback={<div className="flex items-center justify-center min-h-dvh" role="status" aria-label="Loading"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
                   <Routes>
                     {/* Public routes */}
                     <Route path="/" element={<Index />} />

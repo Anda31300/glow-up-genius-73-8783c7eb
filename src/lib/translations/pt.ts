@@ -28,7 +28,7 @@ export const pt = {
       badge: 'Motor de Aprimoramento IA',
       title: 'Transforme Suas Fotos',
       titleHighlight: 'com IA',
-      subtitle: 'Obtenha a pontuação da sua foto e aprimore-a com IA automaticamente.',
+      subtitle: 'Pontuação IA, retoque pro, um toque.',
       startButton: 'Aprimorar Sua Foto',
       examplesButton: 'Ver Antes e Depois',
       steps: {
@@ -184,8 +184,8 @@ export const pt = {
     },
     history: {
       title: 'Histórico',
-      empty: 'Ainda sem histórico',
-      emptyDescription: 'Comece enviando e analisando sua primeira imagem!',
+      empty: 'Ainda sem glow-ups',
+      emptyDescription: 'Pronto para ver sua foto transformada? Comece agora ✨',
       score: 'Pontuação',
       finalScore: 'Final',
       viewDetails: 'Ver Detalhes',

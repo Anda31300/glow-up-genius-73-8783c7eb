@@ -15,7 +15,7 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,7 +35,7 @@ import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioS
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 import { PrestigeLoader } from "@/components/PrestigeLoader";
 import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
-import { DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
+import { DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 
 const Upload = () => {
@@ -108,6 +108,25 @@ const Upload = () => {
 
   // v16.3: Category is now the LAST step before analysis (after mode selection)
   const handleCategorySelect = async (cat: string, subCat: string, derivs: string[], weights?: Record<string, number>) => {
+    // P0.5 — Credits pre-check before starting the flow (Pareto: catch friction at entry, not mid-pipeline).
+    // Checks ENHANCEMENT_CREDIT_COST (20) because the user's intent is the full glow-up, not just analysis.
+    // useEnhancementGeneration re-checks at generation step as a defense in depth.
+    const userCredits = credits ?? 0;
+    if (!isAdmin && userCredits < ENHANCEMENT_CREDIT_COST) {
+      toast.error(
+        language === 'fr'
+          ? `Crédits insuffisants : ${userCredits}/${ENHANCEMENT_CREDIT_COST} requis.`
+          : `Not enough credits: ${userCredits}/${ENHANCEMENT_CREDIT_COST} required.`,
+        {
+          duration: 6000,
+          action: {
+            label: language === 'fr' ? 'Recharger' : 'Top up',
+            onClick: () => navigate('/plans'),
+          },
+        }
+      );
+      return;
+    }
     setCategory(cat);
     setSubCategory(subCat);
     setDerivatives(derivs);
@@ -150,7 +169,7 @@ const Upload = () => {
   };
 
   return (
-    <div className="min-h-screen pb-28">
+    <div className="min-h-dvh pb-28">
       <LocalErrorBoundary name="Header">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
@@ -318,6 +337,10 @@ const Upload = () => {
                   </Button>
                 </DrawerTrigger>
                 <DrawerContent className="max-h-[90vh]">
+                  {/* P0.10 — sr-only DrawerTitle satisfies Radix a11y requirement without altering mobile UX */}
+                  <DrawerTitle className="sr-only">
+                    {language === 'fr' ? 'Choisir une catégorie' : 'Choose a category'}
+                  </DrawerTitle>
                   <ScrollArea className="h-[70vh] px-4 py-6">
                     <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} />
                   </ScrollArea>

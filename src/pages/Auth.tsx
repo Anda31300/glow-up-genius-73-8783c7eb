@@ -64,7 +64,7 @@ const Auth = () => {
             country: validated.country,
             language: navigator.language.split('-')[0] || 'en',
           },
-          emailRedirectTo: `${window.location.origin}/`,
+          emailRedirectTo: `${window.location.origin}/upload`,
         },
       });
 
@@ -72,7 +72,7 @@ const Auth = () => {
 
       if (data.user) {
         toast.success("Account created successfully! Welcome to GlowRate!");
-        navigate("/");
+        navigate("/upload");
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -101,7 +101,7 @@ const Auth = () => {
 
       if (data.user) {
         toast.success("Welcome back to GlowRate!");
-        navigate("/");
+        navigate("/upload");
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -134,7 +134,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       <header className="p-4">
         <Logo />
       </header>

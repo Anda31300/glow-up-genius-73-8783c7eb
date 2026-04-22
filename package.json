@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "check:viewport": "node scripts/check-viewport.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
