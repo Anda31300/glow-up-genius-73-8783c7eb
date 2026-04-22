@@ -77,41 +77,13 @@
   }
 }
 
-/* Safe area insets for mobile devices — 4 sides for landscape iPhone notch/Dynamic Island (P0.0c) */
+/* Safe area insets for mobile devices */
 .safe-area-bottom {
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }
 
 .safe-area-top {
   padding-top: max(env(safe-area-inset-top), 0px);
-}
-
-.safe-area-x {
-  padding-left: max(env(safe-area-inset-left), 0px);
-  padding-right: max(env(safe-area-inset-right), 0px);
-}
-
-/* P0.0c — Apply horizontal safe-area to body globally so portrait stays untouched (insets = 0)
-   while landscape iPhone notch/Dynamic Island gets proper padding. Vertical insets stay opt-in
-   via .safe-area-top/.safe-area-bottom on specific bars (header/MobileNav). */
-body {
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-}
-
-/* P0.0d — Universal touch UX (Pr2 mitigation: keep pinch-zoom available now that
-   user-scalable=no was removed, but kill 300ms tap delay + native gray highlight) */
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-
-button,
-a,
-[role="button"],
-input[type="button"],
-input[type="submit"],
-input[type="reset"] {
-  touch-action: manipulation;
 }
 
 /* Bottom Navigation Bar - Universal positioning rules for all themes */
