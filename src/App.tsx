@@ -147,11 +147,14 @@ const App = () => {
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
+                {/* CookieBanner DOIT être DANS BrowserRouter — il utilise useLocation()
+                    pour détecter /auth. Reste position:fixed inset-x-0 → visuellement
+                    full-width même si parent a max-w-[480px] (fix prod 2026-04-26). */}
+                <CookieBanner />
               </BrowserRouter>
             </TooltipProvider>
           </QueryClientProvider>
         </main>
-        <CookieBanner />
       </div>
     </ThemeProvider>
     </HelmetProvider>
