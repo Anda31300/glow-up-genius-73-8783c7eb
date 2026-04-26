@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { HeroComparison } from "@/components/HeroComparison";
 import { useHaptic } from "@/hooks/useHaptic";
+import TrustBadge from "@/components/TrustBadge";
 
 // P1.2 — Stagger entrance: each element fades in + slides up with a delay cascade.
 const STAGGER = "animate-in fade-in slide-in-from-bottom-2 duration-500 [animation-fill-mode:both]";
@@ -46,13 +47,18 @@ const HeroSection = () => {
         <div className={`w-full sm:w-auto ${STAGGER}`} style={{ animationDelay: '450ms' }}>
           <Button
             size="lg"
-            className="gradient-hero text-white font-semibold btn-glow hover:scale-105 transition-smooth group w-full sm:w-auto"
+            className="gradient-hero text-white font-semibold btn-glow btn-spring hover:scale-105 group w-full sm:w-auto"
             style={{ padding: 'clamp(0.625rem, 1.5vh, 1rem) clamp(1.25rem, 2.5vh, 1.75rem)', fontSize: 'clamp(0.875rem, 1.6vh, 1rem)' }}
             onClick={() => { haptic.medium(); navigate("/upload"); }}
           >
             {t('hero.startButton')}
             <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-smooth" />
           </Button>
+        </div>
+
+        {/* Trust signal — stagger delay 600ms (P1.1) */}
+        <div className={`${STAGGER}`} style={{ animationDelay: '600ms' }}>
+          <TrustBadge />
         </div>
       </div>
     </section>

@@ -17,6 +17,12 @@ import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import RefinementLoader from "@/components/ui/RefinementLoader";
 import { isStylisticTolerance, REFINEMENT_CEILING } from "@/lib/scoringConstants";
 import { calculateRefinementGoal } from "@/lib/enhancementScoring";
+import AnimatedScore from "@/components/AnimatedScore";
+import ConfettiBurst from "@/components/ConfettiBurst";
+
+// P1.3 — Score climax threshold : au-dessus de cette valeur, on déclenche
+// la victory celebration (glow pulsant + confetti).
+const VICTORY_SCORE_THRESHOLD = 8.5;
 
 interface VariantScoreData {
   final_score?: number;
@@ -315,7 +321,7 @@ export const VariantCarousel = memo(({
             const scoreB = b.variant.scores?.final_score ?? b.variant.scores?.score ?? 0;
             return (scoreB as number) - (scoreA as number);
           })
-          .map(({ variant, originalIdx: idx }) => {
+          .map(({ variant, originalIdx: idx }, sortedPosition) => {
           // v16.2: Fall back to inline SSE scores when Map has no entry (refinements)
           const variantData = variantScores?.get(idx) || (variant.scores as VariantScoreData | undefined);
           const inlineScore = variant.scores?.final_score ?? variant.scores?.score;
@@ -326,11 +332,17 @@ export const VariantCarousel = memo(({
           const displayedCurrent = Number(currentScore.toFixed(1));
           const improvement = displayedVariant - displayedCurrent;
 
+          // P1.2/P1.3 — Climax : la 1ère variant après sort = top score.
+          // Count-up + haptic.success uniquement sur elle.
+          // Glow + confetti uniquement si score >= 8.5 (victory threshold).
+          const isTopVariant = sortedPosition === 0;
+          const isVictory = isTopVariant && scoreDisplay >= VICTORY_SCORE_THRESHOLD;
+
           return (
             <CarouselItem key={idx} className="pl-6 basis-4/5 sm:basis-3/4 md:basis-1/2">
               <div className="space-y-3">
-                {/* Image miniature avec loupe */}
-                <div className="relative group">
+                {/* Image miniature avec loupe — wrap victory-glow si top + score >= 8.5 (P1.3) */}
+                <div className={`relative group ${isVictory ? 'victory-glow rounded-2xl' : ''}`}>
                   <img
                     src={variant.url}
                     alt={`AI-enhanced photo variant ${idx + 1}`}
@@ -338,6 +350,9 @@ export const VariantCarousel = memo(({
                     decoding="async"
                     className="w-full aspect-square object-cover hover:border-primary transition-colors photo-frame variant-reveal"
                   />
+
+                  {/* P1.3 — Confetti burst on victory (score >= 8.5 + top variant) */}
+                  {isVictory && <ConfettiBurst trigger={`v-${idx}-${displayedVariant}`} count={5} />}
 
                   {/* Action: Zoom - ImageViewer se positionne lui-même en absolute top-right */}
                   <ImageViewer
@@ -367,9 +382,12 @@ export const VariantCarousel = memo(({
                         fontWeight: 'var(--layout-label-weight, 700)',
                       }}
                     >
-                      <span className="text-white text-sm">
-                        {scoreDisplay.toFixed(1)}/10
-                      </span>
+                      <AnimatedScore
+                        score={scoreDisplay}
+                        animated={isTopVariant}
+                        celebrate={isVictory}
+                        className="text-white text-sm"
+                      />
                       {/* v25.2: Refinement badge — visible even when delta=0 (stability proof) */}
                       {variant.isRefinement && (
                         <div
