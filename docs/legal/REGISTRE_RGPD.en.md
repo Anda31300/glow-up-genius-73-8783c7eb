@@ -1,16 +1,20 @@
 # Record of processing activities — GlowRate
 
-**GDPR Article 30 — maintained by the data controller**
-**Last updated: April 26, 2026 | Version 1.0**
+**GDPR Article 30 + Lei n.º 58/2019 — maintained by the data controller**
+**Last updated: April 26, 2026 | Version 1.1 — Portugal jurisdiction**
 
 ---
 
 ## Identity of the data controller
 
-- **Service**: GlowRate (published by the Glow Up Genius team)
-- **Contact**: `privacy@glowrate.app`
-- **DPO**: to be appointed if GDPR Art. 37 thresholds are met
-- **EU representative**: publisher based in France
+- **Service**: GlowRate
+- **Legal entity**: [GlowRate, Lda]
+- **NIPC** (Portuguese tax / corporate ID): [NIPC to be completed — see Nexus Oracle Admin Panel after incorporation]
+- **Registered office**: [Lisboa, Portugal]
+- **Contact**: `support@glowrate.app`
+- **DPO**: to be appointed if GDPR Art. 37 + Lei 58/2019 Art. 9 thresholds are reached. In the meantime, contact via `support@glowrate.app`.
+- **EU representative**: not required (publisher established in the EU — Portugal)
+- **Lead supervisory authority**: **CNPD** (Comissão Nacional de Proteção de Dados) — https://www.cnpd.pt/
 
 ---
 
@@ -19,12 +23,12 @@
 | Field | Value |
 |-------|-------|
 | **Purpose** | Account creation, authentication, profile management |
-| **Legal basis** | Performance of the contract (Art. 6.1.b) |
+| **Legal basis** | Performance of the contract (Art. 6.1.b GDPR) |
 | **Data categories** | Email, password (hashed), username, language, birth date, country |
 | **Person categories** | Registered users |
 | **Recipients** | GlowRate publisher (internal); Supabase Inc. (hosting processor) |
 | **Transfers outside the EU** | No (Supabase EU Frankfurt) |
-| **Retention** | While the account is active; anonymisation after 3 years of inactivity |
+| **Retention** | While the account is active; anonymisation after a prolonged period of inactivity (EDPB recommendation ≈ 24-36 months). |
 | **Security measures** | TLS 1.3, bcrypt hashing, PostgreSQL RLS, signed JWT |
 
 ---
@@ -34,7 +38,7 @@
 | Field | Value |
 |-------|-------|
 | **Purpose** | Generation of enhanced versions of uploaded photos |
-| **Legal basis** | Performance of the contract (Art. 6.1.b) |
+| **Legal basis** | Performance of the contract (Art. 6.1.b GDPR) |
 | **Data categories** | Uploaded photos, generated prompts, quantum scores |
 | **Person categories** | Registered users |
 | **Recipients** | Google LLC (Gemini); Replicate Inc. (Nano Banana, FLUX); Supabase (Storage) |
@@ -50,7 +54,7 @@
 | Field | Value |
 |-------|-------|
 | **Purpose** | Preserve visual identity across enhancement sessions |
-| **Legal basis** | **Explicit consent** (Art. 6.1.a + Art. 9.2.a — special-category data) |
+| **Legal basis** | **Explicit consent** (Art. 6.1.a + Art. 9.2.a GDPR + Lei 58/2019 Art. 9 — special-category data) |
 | **Data categories** | Skin-tone category, detected gender, age group, average identity score, photos analysed count |
 | **Special-category data Art. 9** | YES — skin tone may reveal ethnic origin |
 | **Person categories** | Registered users who explicitly enabled Character Lock (`gdpr_consent_given = true`) |
@@ -58,7 +62,7 @@
 | **Transfers outside the EU** | No (DB EU) |
 | **Retention** | While Character Lock is enabled; immediate deletion on consent withdrawal or account deletion |
 | **Security measures** | Strict RLS (`auth.uid() = user_id`); no facial embeddings; no raw photo retained; timestamped consent (`gdpr_consent_date`) |
-| **DPIA** | Recommended — to be formalised in P2 |
+| **DPIA** | Recommended — to be formalised before scale > 1000 active Character Lock users (Lei 58/2019 Art. 9 — mandatory DPO) |
 
 ---
 
@@ -70,9 +74,9 @@
 | **Legal basis** | Performance of the contract (Art. 6.1.b); Legal obligation (Art. 6.1.c) for accounting retention |
 | **Data categories** | Stripe `payment_intent` ID, amount, date, currency (no card number stored on GlowRate side) |
 | **Person categories** | Users having made a purchase |
-| **Recipients** | Stripe Inc. (US); Stripe Payments Europe Ltd. (Ireland); accountant / tax authority on audit |
+| **Recipients** | Stripe Inc. (US); Stripe Payments Europe Ltd. (Ireland); Autoridade Tributária e Aduaneira on audit |
 | **Transfers outside the EU** | Yes — Stripe US (SCC 2021/914 + DPF) |
-| **Retention** | 6 years (French accounting obligation, Code of Commerce L123-22) |
+| **Retention** | **10 years** (Portuguese accounting obligation — Código IRC + Decreto Regulamentar). On account deletion, anonymisation (`user_id` link removed) and pseudonymised retention to comply with this legal obligation (GDPR Art. 17.3.b). |
 | **Security measures** | PCI-DSS Level 1 at Stripe; no card data stored at GlowRate; Stripe-signed webhook |
 
 ---
@@ -97,7 +101,7 @@
 | Field | Value |
 |-------|-------|
 | **Purpose** | Usage statistics, UX improvement |
-| **Legal basis** | Consent (Art. 6.1.a — CNIL deliberation 2020-091) |
+| **Legal basis** | Consent (Art. 6.1.a — Lei n.º 41/2004 Art. 5 + EDPB Guidelines 03/2022) |
 | **Data categories** | Anonymised events (`glow_up_start`, `variant_selected`, `refine_clicked`), UI journey, session duration |
 | **Person categories** | Users having consented via the cookie banner |
 | **Recipients** | Google Analytics 4 (Google LLC) |
@@ -149,11 +153,11 @@
 
 ---
 
-## Data breach procedure (GDPR Art. 33-34)
+## Data breach procedure (GDPR Art. 33-34 + Lei 58/2019 Art. 26)
 
 1. **Detection**: Sentry alerts + Supabase monitoring + user reports
 2. **Assessment**: technical team within 12h to qualify the risk (low / medium / high)
-3. **Supervisory authority notification**: within 72h if risk to rights and freedoms (https://www.cnil.fr/notif-violation)
+3. **CNPD notification**: within 72h if risk to rights and freedoms — online form https://www.cnpd.pt/comunicar-violacao/
 4. **User notification**: without undue delay if high risk
 5. **Documentation**: addition to the internal incident log
 
@@ -163,4 +167,5 @@
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 1.0 | 2026-04-26 | Initial creation — covers the 8 processing activities identified to date. To be supplemented when Stripe is launched (effective production of processing #4). |
+| 1.0 | 2026-04-26 | Initial creation (French legal framing) — covers the 8 processing activities identified to date. |
+| 1.1 | 2026-04-26 | **Portugal jurisdiction migration**: CNIL → CNPD; French Code of Commerce L123-22 → Código IRC; accounting retention 6 → 10 years with anonymisation on account deletion; "EU representative based in France" removed (publisher established in PT); cookies framework aligned with Lei 41/2004 + CNPD Orientações; Portuguese publisher identity (legal entity, NIPC, registered office). |

@@ -440,4 +440,17 @@ Plan A allégé :
 | **Rapports croisés** | `AUDIT_360_STEREOTYPES.md` (biais ethniques), `AUDIT_BIOMETRIC_SOVEREIGNTY_FORENSIQUE_2026-04-18.md` (souveraineté biométrique technique), `AUDIT_FINAL_100_PERCENT.md` (architecture globale) |
 | **Prochaine étape recommandée** | Phase 2.5 (revue critique du plan utilisateur) → puis exécution Plan A si approuvé |
 
+---
+
+## ⚠️ NOTE DE RÉVISION POSTÉRIEURE — 2026-04-26 (juridiction Portugal)
+
+Ce rapport a été rédigé avec un cadre juridique **français implicite** (CNIL, Code de commerce L123-22, Code conso L221-18/28, tribunaux de Paris). **Erreur factuelle** : la société d'édition est portugaise.
+
+Une **révision juridictionnelle** a été effectuée le 2026-04-26 — voir le rapport complémentaire **`AUDIT_PORTUGAL_LEGAL_REVISION_2026-04-26.md`** qui :
+1. Cartographie toutes les références FR à remplacer par leurs équivalents portugais (mapping CNIL → CNPD, Code de commerce L123-22 → Código IRC, conservation 6 ans → **10 ans**, L221-18/28 → DL 24/2014, etc.)
+2. Identifie un conflit fiscal critique : la cascade `auth.admin.deleteUser` ne respectait pas l'obligation comptable PT 10 ans → **anonymisation `credit_transactions`** mise en place
+3. Aligne les docs légaux sur **CNPD + Lei 58/2019 + DL 24/2014 + Decreto-Lei 7/2004 (commerce électronique) + Lei 41/2004 (ePrivacy nationale)**
+
+**Le présent rapport reste valide pour son analyse RGPD générale (axes 1 à 8)** mais ses références juridictionnelles spécifiquement françaises sont **obsolètes** et remplacées par celles du rapport révisé.
+
 **Conclusion** : Glow Up Genius dispose d'un socle technique mature (RLS, atomicité, biométrie sans embedding) mais d'un écosystème légal **inexistant** (pas de doc publique, pas de bandeau, pas de droit à l'oubli UI). Plan A est **obligatoire** avant toute mise en production avec utilisateurs payants.

@@ -1,16 +1,20 @@
 # Registre des activités de traitement — GlowRate
 
-**Article 30 du RGPD — Tenu par le responsable de traitement**
-**Dernière mise à jour : 26 avril 2026 | Version 1.0**
+**Article 30 du RGPD + Lei n.º 58/2019 — Tenu par le responsable de traitement**
+**Dernière mise à jour : 26 avril 2026 | Version 1.1 — Juridiction Portugal**
 
 ---
 
 ## Identité du responsable de traitement
 
-- **Service** : GlowRate (édité par l'équipe Glow Up Genius)
-- **Contact** : `privacy@glowrate.app`
-- **DPO** : à désigner si seuils Art. 37 RGPD atteints
-- **Représentant UE** : éditeur basé en France
+- **Service** : GlowRate
+- **Raison sociale** : [GlowRate, Lda]
+- **NIPC** : [NIPC à compléter — voir Nexus Oracle Admin Panel après immatriculation]
+- **Siège social** : [Lisboa, Portugal]
+- **Contact** : `support@glowrate.app`
+- **DPO** : à désigner si seuils Art. 37 RGPD + Lei 58/2019 Art. 9 atteints. En attendant, contact via `support@glowrate.app`.
+- **Représentant UE** : non requis (l'éditeur est établi dans l'UE — Portugal)
+- **Autorité de contrôle compétente** : **CNPD** (Comissão Nacional de Proteção de Dados) — https://www.cnpd.pt/
 
 ---
 
@@ -19,12 +23,12 @@
 | Champ | Valeur |
 |-------|--------|
 | **Finalité** | Création de compte, authentification, gestion du profil utilisateur |
-| **Base légale** | Exécution du contrat (Art. 6.1.b) |
+| **Base légale** | Exécution du contrat (Art. 6.1.b RGPD) |
 | **Catégories de données** | Email, mot de passe (hashé), username, langue, date de naissance, pays |
 | **Catégories de personnes** | Utilisateurs inscrits |
 | **Destinataires** | Éditeur GlowRate (interne) ; Supabase Inc. (sous-traitant hébergement) |
 | **Transferts hors UE** | Non (Supabase EU Frankfurt) |
-| **Durée de conservation** | Tant que le compte est actif ; anonymisation après 3 ans d'inactivité |
+| **Durée de conservation** | Tant que le compte est actif ; anonymisation après période d'inactivité prolongée (recommandation EDPB ≈ 24-36 mois). |
 | **Mesures de sécurité** | TLS 1.3, hash bcrypt, RLS PostgreSQL, JWT signé |
 
 ---
@@ -34,7 +38,7 @@
 | Champ | Valeur |
 |-------|--------|
 | **Finalité** | Génération de versions améliorées de photos téléversées |
-| **Base légale** | Exécution du contrat (Art. 6.1.b) |
+| **Base légale** | Exécution du contrat (Art. 6.1.b RGPD) |
 | **Catégories de données** | Photos téléversées, prompts générés, scores quantum |
 | **Catégories de personnes** | Utilisateurs inscrits |
 | **Destinataires** | Google LLC (Gemini) ; Replicate Inc. (Nano Banana, FLUX) ; Supabase (Storage) |
@@ -50,7 +54,7 @@
 | Champ | Valeur |
 |-------|--------|
 | **Finalité** | Préservation de l'identité visuelle entre sessions de retouche |
-| **Base légale** | **Consentement explicite** (Art. 6.1.a + Art. 9.2.a — donnée sensible) |
+| **Base légale** | **Consentement explicite** (Art. 6.1.a + Art. 9.2.a RGPD + Lei 58/2019 Art. 9 — donnée sensible) |
 | **Catégories de données** | Catégorie de teinte de peau, genre détecté, tranche d'âge, score moyen d'identité, nombre de photos analysées |
 | **Donnée sensible Art. 9** | OUI — la teinte de peau peut révéler l'origine ethnique |
 | **Catégories de personnes** | Utilisateurs inscrits ayant explicitement activé Character Lock (`gdpr_consent_given = true`) |
@@ -58,7 +62,7 @@
 | **Transferts hors UE** | Non (DB EU) |
 | **Durée de conservation** | Tant que Character Lock est activé ; suppression immédiate sur retrait du consentement ou suppression du compte |
 | **Mesures de sécurité** | RLS stricte (`auth.uid() = user_id`) ; aucun embedding facial ; aucune photo brute conservée ; consentement horodaté (`gdpr_consent_date`) |
-| **DPIA** | Recommandé — à formaliser en P2 |
+| **DPIA** | Recommandé — à formaliser avant scale > 1000 utilisateurs actifs Character Lock (Lei 58/2019 Art. 9 — DPO obligatoire) |
 
 ---
 
@@ -70,9 +74,9 @@
 | **Base légale** | Exécution du contrat (Art. 6.1.b) ; Obligation légale (Art. 6.1.c) pour conservation comptable |
 | **Catégories de données** | Identifiant Stripe `payment_intent`, montant, date, devise (jamais le numéro de carte côté GlowRate) |
 | **Catégories de personnes** | Utilisateurs ayant effectué un achat |
-| **Destinataires** | Stripe Inc. (US) ; Stripe Payments Europe Ltd. (Irlande) ; comptable / fiscal en cas de contrôle |
+| **Destinataires** | Stripe Inc. (US) ; Stripe Payments Europe Ltd. (Irlande) ; Autoridade Tributária e Aduaneira en cas de contrôle |
 | **Transferts hors UE** | Oui — Stripe US (CCT 2021/914 + DPF) |
-| **Durée de conservation** | 6 ans (obligation comptable, Code de commerce L123-22) |
+| **Durée de conservation** | **10 ans** (obligation comptable portugaise — Código IRC + Decreto Regulamentar). Lors de la suppression du compte, anonymisation (lien `user_id` retiré) et conservation pseudonymisée pour respecter cette obligation légale (Art. 17.3.b RGPD). |
 | **Mesures de sécurité** | PCI-DSS niveau 1 chez Stripe ; aucune donnée carte stockée chez GlowRate ; webhook signé Stripe |
 
 ---
@@ -97,7 +101,7 @@
 | Champ | Valeur |
 |-------|--------|
 | **Finalité** | Statistiques d'usage, amélioration UX |
-| **Base légale** | Consentement (Art. 6.1.a — délibération CNIL 2020-091) |
+| **Base légale** | Consentement (Art. 6.1.a — Lei n.º 41/2004 Art. 5 + EDPB Guidelines 03/2022) |
 | **Catégories de données** | Événements anonymisés (`glow_up_start`, `variant_selected`, `refine_clicked`), parcours UI, durée de session |
 | **Catégories de personnes** | Utilisateurs ayant consenti via le bandeau cookies |
 | **Destinataires** | Google Analytics 4 (Google LLC) |
@@ -127,7 +131,7 @@
 | Champ | Valeur |
 |-------|--------|
 | **Finalité** | Validation manuelle de contenus soumis par les utilisateurs |
-| **Base légale** | Consentement (Art. 6.1.a) — soumission volontaire à la file `moderation_queue` |
+| **Base légale** | Consentement (Art. 6.1.a) — soumission volontaire à `moderation_queue` |
 | **Catégories de données** | Photos soumises, catégorie, motif de rejet le cas échéant |
 | **Destinataires** | Modérateurs (admin GlowRate) |
 | **Transferts hors UE** | Non |
@@ -149,11 +153,11 @@
 
 ---
 
-## Procédure en cas de violation de données (Art. 33-34 RGPD)
+## Procédure en cas de violation de données (Art. 33-34 RGPD + Lei 58/2019 Art. 26)
 
 1. **Détection** : Sentry alertes + monitoring Supabase + signalement utilisateur
 2. **Évaluation** : équipe technique sous 12h pour qualifier le risque (faible / moyen / élevé)
-3. **Notification CNIL** : sous 72 h si risque pour les droits et libertés (https://www.cnil.fr/notif-violation)
+3. **Notification CNPD** : sous 72 h si risque pour les droits et libertés — formulaire en ligne https://www.cnpd.pt/comunicar-violacao/
 4. **Notification utilisateurs** : sans délai si risque élevé
 5. **Documentation** : ajout au registre interne des incidents
 
@@ -163,4 +167,5 @@
 
 | Version | Date | Modifications |
 |---------|------|---------------|
-| 1.0 | 2026-04-26 | Création initiale du registre — couvre les 8 traitements identifiés à date. À compléter lors de l'intégration Stripe (mise en production effective du traitement n° 4). |
+| 1.0 | 2026-04-26 | Création initiale (cadre juridique français) — couvre les 8 traitements identifiés à date. |
+| 1.1 | 2026-04-26 | **Migration juridiction Portugal** : CNIL → CNPD ; Code commerce L123-22 → Código IRC ; conservation comptable 6 ans → 10 ans avec anonymisation à la suppression du compte ; suppression du « Représentant UE basé en France » (éditeur établi PT) ; cadre cookies aligné Lei 41/2004 + Orientações CNPD ; identité éditeur PT (raison sociale, NIPC, siège). |

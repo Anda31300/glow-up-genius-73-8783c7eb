@@ -1,13 +1,13 @@
-# Audit IP — Marque « GlowRate »
+# Audit IP — Marque « GlowRate » (Portugal)
 
-**Date : 26 avril 2026 | Version 1.0**
+**Date : 26 avril 2026 | Version 1.1 — Juridiction Portugal**
 **Étape 4 du Plan de mise en conformité légale**
 
 ---
 
 ## Contexte
 
-L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'appelle « Glow Up Genius » en interne — ce nom n'a pas vocation à être déposé). L'audit porte donc sur **GlowRate** uniquement.
+L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'appelle « Glow Up Genius » en interne — ce nom n'a pas vocation à être déposé). L'audit porte donc sur **GlowRate** uniquement, dans le cadre d'une société éditrice **portugaise** ([GlowRate, Lda] — siège à [Lisboa, Portugal]).
 
 ---
 
@@ -22,7 +22,7 @@ L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'
 ### Résultat
 **Aucune occurrence directe de la marque « GlowRate » n'a été identifiée** ni dans les bases de données publiques accessibles via web search, ni parmi les marques actives 2025-2026 consultées (Crunchbase, Tracxn, PitchBook, Glossy).
 
-> ⚠️ **Réserve méthodologique** : la recherche par moteur web ne se substitue **pas** à une recherche officielle dans les bases INPI (https://data.inpi.fr/) et EUIPO (https://euipo.europa.eu/eSearch/), qui doit être conduite avant tout dépôt. Cette étape est listée en P1 ci-dessous.
+> ⚠️ **Réserve méthodologique** : la recherche par moteur web ne se substitue **pas** à une recherche officielle dans les bases **INPI Portugal** (https://inpi.justica.gov.pt/) et **EUIPO** (https://euipo.europa.eu/eSearch/), qui doit être conduite avant tout dépôt. Cette étape est listée en P1 ci-dessous.
 
 ---
 
@@ -49,11 +49,11 @@ L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'
 | **`glowrate.app`** | ✅ **Déjà détenu et en production** | `supabase/functions/_shared/corsHeaders.ts:13` — listé dans `PRODUCTION_ORIGINS` comme `'https://glowrate.app'` (custom domain) |
 | `glowrate.com` | ⚠️ À vérifier | non-confirmé par audit web |
 | `glowrate.io` | ⚠️ À vérifier | non-confirmé par audit web |
-| `glowrate.fr` | ⚠️ À vérifier | non-confirmé par audit web |
+| `glowrate.pt` | ⚠️ À vérifier | non-confirmé par audit web — **prioritaire** comme domaine national PT |
 
 ### Recommandation
 - Conserver `glowrate.app` comme domaine principal (déjà actif, signal SaaS moderne)
-- **Sécuriser au minimum** `glowrate.com` (typosquatting protection) et `glowrate.fr` (juridiction française) avant mise en marché commerciale
+- **Sécuriser au minimum** `glowrate.com` (typosquatting protection) et `glowrate.pt` (juridiction portugaise) avant mise en marché commerciale
 
 ---
 
@@ -67,14 +67,15 @@ L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'
 | **Classe 41** *(optionnel)* | Services de divertissement, contenu généré (si extension future) |
 
 ### Périmètre géographique recommandé
-1. **EUIPO** (marque UE — 27 pays) — ~850 € pour 1 classe + 50 € par classe additionnelle
-2. **INPI France** (priorité nationale Paris-CCI) — ~190 € pour 1 classe
+1. **EUIPO** (marque UE — 27 pays incluant Portugal) — ~850 € pour 1 classe + 50 € par classe additionnelle. **Recommandé en priorité** car couvre directement le Portugal et les 26 autres États membres dans une seule procédure.
+2. **INPI Portugal** (Instituto Nacional da Propriedade Industrial) — https://inpi.justica.gov.pt/ — ~150-200 € pour 1 classe. Optionnel si EUIPO déjà déposé (la marque UE protège déjà le Portugal). Utile uniquement pour priorité nationale ou pour bloquer un usage local si la marque UE est contestée.
 3. *(Optionnel)* **USPTO US** — si déploiement marché US (~250-350 $ par classe)
 
 ### Coût total estimé (Phase 1 dépôt)
-- EUIPO 2 classes : ~900 €
-- INPI 1 classe (FR) : ~190 €
-- **Total ≈ 1 100 € HT** pour couvrir UE + France
+- **EUIPO 2 classes** : ~900 € → **couvre Portugal + 26 autres pays UE en une procédure**
+- INPI Portugal 1 classe (optionnel doublon national) : ~200 €
+- **Total minimal recommandé ≈ 900 € HT** (EUIPO seul) — protège tout le marché européen y compris Portugal
+- **Total renforcé ≈ 1 100 € HT** (EUIPO + INPI Portugal) — utile uniquement si stratégie de défense locale spécifique
 
 ---
 
@@ -82,10 +83,10 @@ L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'
 
 > Le plan utilisateur prévoyait que **« si un conflit est détecté, propose 3 alternatives de noms aussi percutants »**.
 >
-> Aucun conflit direct n'ayant été détecté à ce stade, **aucune proposition alternative n'est nécessaire**. Cette section reste en réserve dans l'éventualité où la recherche INPI/EUIPO officielle (P1) révèlerait un dépôt antérieur bloquant.
+> Aucun conflit direct n'ayant été détecté à ce stade, **aucune proposition alternative n'est nécessaire**. Cette section reste en réserve dans l'éventualité où la recherche INPI Portugal/EUIPO officielle (P1) révèlerait un dépôt antérieur bloquant.
 
 ### Plan B — alternatives en cas de blocage post-recherche officielle
-Si une marque antérieure « GlowRate » ou phonétiquement très proche apparaît à l'INPI/EUIPO en classe 9/42, voici 3 pistes pré-réfléchies :
+Si une marque antérieure « GlowRate » ou phonétiquement très proche apparaît à l'INPI Portugal/EUIPO en classe 9/42, voici 3 pistes pré-réfléchies :
 
 | Alternative | Justification | Domaine cible |
 |-------------|---------------|---------------|
@@ -93,7 +94,7 @@ Si une marque antérieure « GlowRate » ou phonétiquement très proche appara�
 | **GlowGrade** | « grade » évoque la notation, plus institutionnel | glowgrade.app |
 | **GlowQuant** | clin d'œil au système Quantum Scoring interne ; marque tech différenciante | glowquant.app |
 
-**Recommandation forte** : valider l'audit officiel (P1.6 — vérification INPI/EUIPO directe) **avant** toute action de dépôt ou de rebranding.
+**Recommandation forte** : valider l'audit officiel (P1.6 — vérification INPI Portugal/EUIPO directe) **avant** toute action de dépôt ou de rebranding.
 
 ---
 
@@ -101,12 +102,12 @@ Si une marque antérieure « GlowRate » ou phonétiquement très proche appara�
 
 | Priorité | Action | Effort | Coût indicatif |
 |----------|--------|--------|----------------|
-| **P0** (immédiat) | Sécuriser `glowrate.com` + `glowrate.fr` (typosquatting) | 30 min | ~30 €/an |
-| **P1** (court terme) | Recherche officielle INPI (https://data.inpi.fr/) | 1h | gratuit |
+| **P0** (immédiat) | Sécuriser `glowrate.com` + `glowrate.pt` (typosquatting) | 30 min | ~30-50 €/an |
+| **P1** (court terme) | Recherche officielle INPI Portugal (https://inpi.justica.gov.pt/) | 1h | gratuit |
 | **P1** (court terme) | Recherche officielle EUIPO (https://euipo.europa.eu/eSearch/) | 1h | gratuit |
 | **P1** (court terme) | Recherche EUIPO AI early-screening tool (lancé 2025) | 30 min | gratuit |
-| **P2** (avant mise en marché) | Dépôt EUIPO classes 9 + 42 | 1-2 mois | ~900 € |
-| **P2** (avant mise en marché) | Dépôt INPI France classe 9 | 1 mois | ~190 € |
+| **P2** (avant mise en marché) | Dépôt EUIPO classes 9 + 42 (couvre Portugal + 26 pays UE) | 1-2 mois | ~900 € |
+| **P2** (optionnel) | Dépôt INPI Portugal classe 9 (doublon national si stratégie défensive) | 1 mois | ~200 € |
 
 ---
 
@@ -114,7 +115,7 @@ Si une marque antérieure « GlowRate » ou phonétiquement très proche appara�
 
 - [EUIPO AI early-screening tool (lancement 2025)](https://www.euipo.europa.eu/en/news/euipo-launches-new-ai-powered-tool-to-screen-trade-marks-before-filing)
 - [EUIPO eSearch plus](https://euipo.europa.eu/eSearch/) *(à utiliser pour la vérification officielle)*
-- [INPI France Data](https://data.inpi.fr/) *(à utiliser pour la vérification officielle)*
+- [INPI Portugal — Instituto Nacional da Propriedade Industrial](https://inpi.justica.gov.pt/) *(autorité nationale portugaise pour la propriété industrielle)*
 - [Glow Recipe (marque voisine cosmétique, ~300M$ CA)](https://www.businessoffashion.com/articles/beauty/exclusive-glow-recipe-launches-skincare-based-makeup-with-its-dewy-flush-blush/)
 - [Glow Brands (holding US health/beauty)](https://glowbrands.com/)
 - Code de référence interne : `supabase/functions/_shared/corsHeaders.ts:13` confirmant `glowrate.app` comme domaine custom production

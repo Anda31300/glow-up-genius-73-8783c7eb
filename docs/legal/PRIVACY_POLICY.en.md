@@ -1,15 +1,20 @@
 # Privacy Policy — GlowRate
 
 **Last updated: April 26, 2026**
-**Version: 1.0**
+**Version: 1.1 — Portugal jurisdiction**
 
 ---
 
 ## 1. Identity of the data controller
 
-GlowRate (the "Service") is published by the Glow Up Genius team. For any data protection request, please contact: `privacy@glowrate.app`.
+GlowRate (the "Service") is published by:
 
-The data controller within the meaning of the GDPR (Regulation (EU) 2016/679) is the publisher of the Service.
+- **Legal entity**: [GlowRate, Lda]
+- **NIPC** (Portuguese tax / corporate ID): [NIPC to be completed — see Nexus Oracle Admin Panel after incorporation]
+- **Registered office**: [Lisboa, Portugal]
+- **Privacy email**: `support@glowrate.app`
+
+The data controller within the meaning of the GDPR (Regulation (EU) 2016/679) and of **Lei n.º 58/2019, of August 8** (Portuguese law implementing the GDPR) is the publisher of the Service.
 
 ---
 
@@ -41,13 +46,13 @@ If you enable the **Character Lock** feature, the following **aggregated** biome
 - ❌ No facial embedding (biometric vector) is created or stored
 - ❌ No biometric template enabling unique identification of your face
 
-> ⚠️ **Important notice (GDPR Art. 9)**: skin-tone categorisation may, according to data protection authorities, reveal ethnic origin. It therefore qualifies as **special-category data** under GDPR Article 9. Its processing is only possible with your **explicit and specific consent**, collected through the consent dialog before activating Character Lock. You may withdraw this consent at any time from your settings or by deleting your account (see article 9).
+> ⚠️ **Important notice (GDPR Art. 9 + Lei 58/2019 Art. 9)**: skin-tone categorisation may, according to the **Comissão Nacional de Proteção de Dados (CNPD)** and EU authorities, reveal ethnic origin. It therefore qualifies as **special-category data** under GDPR Article 9. Its processing is only possible with your **explicit and specific consent**, collected through the consent dialog before activating Character Lock. You may withdraw this consent at any time from your settings or by deleting your account (see article 9).
 
 ### 2.4 Payment data (Stripe — upcoming integration)
 
 When you purchase credits via Stripe:
 - Card data (number, CVC, expiry) is **collected and processed exclusively by Stripe Inc.** (United States) and Stripe Payments Europe Ltd. (Ireland). We **never** see your card number.
-- We retain a Stripe `payment_intent` identifier and the transaction amount for accounting obligations (6 years, French Code of Commerce L123-22).
+- We retain a Stripe `payment_intent` identifier and the transaction amount for Portuguese accounting obligations (**10 years**, as required by the **Código do Imposto sobre o Rendimento das Pessoas Coletivas (Código IRC)** and the applicable Decreto Regulamentar).
 - Stripe is PCI-DSS Level 1 certified and acts as our processor under GDPR Article 28. Stripe DPA: https://stripe.com/legal/dpa
 
 ---
@@ -59,12 +64,12 @@ When you purchase credits via Stripe:
 | Account creation and management | Performance of the contract (Art. 6.1.b) |
 | Photo enhancement via AI | Performance of the contract (Art. 6.1.b) |
 | Storage of enhancement history | Performance of the contract (Art. 6.1.b) |
-| Character Lock — biometric markers | Explicit consent (Art. 6.1.a + Art. 9.2.a) |
+| Character Lock — biometric markers | Explicit consent (Art. 6.1.a + Art. 9.2.a + Lei 58/2019 Art. 9) |
 | Security, anti-abuse, fingerprint | Legitimate interest (Art. 6.1.f) — limit free-tier fraud |
 | Payment (Stripe) | Performance of the contract (Art. 6.1.b) |
 | Usage statistics (Analytics) | Consent (Art. 6.1.a) — disabled via cookie banner |
 | Logging and debugging (Sentry) | Legitimate interest (Art. 6.1.f) |
-| Accounting obligations | Legal obligation (Art. 6.1.c) — French Code of Commerce L123-22 |
+| Accounting obligations | Legal obligation (Art. 6.1.c) — Código IRC + Lei 58/2019 |
 
 ---
 
@@ -90,14 +95,15 @@ Transfers to the United States (Google, Replicate, Stripe US, Sentry, GitHub) ar
 
 | Data | Retention |
 |------|-----------|
-| Account (`auth.users` + `profiles`) | While the account is active. Anonymisation scheduled after 3 years of inactivity. |
+| Account (`auth.users` + `profiles`) | While the account is active. Anonymisation after a prolonged period of inactivity, in line with the data-minimisation principle (Art. 5.1.e GDPR) — EDPB recommendation ≈ 24-36 months. |
 | Original photos (Storage) | Maximum 90 days after last use, unless retained explicitly. |
 | Enhanced photos (Storage) | 365 days then purge, unless exported by the user. |
 | Enhancement history (`history`) | While the account is active (cascade deletion on account removal). |
 | Biometric markers (`user_identity_profile`) | While Character Lock is enabled. Immediate removal on consent withdrawal or account deletion. |
-| Credit transactions (`credit_transactions`) | 6 years (French accounting obligation — Code of Commerce L123-22). |
+| **Usable credits** (use validity) | **24 months** from purchase (see Terms article 3.5). |
+| **Financial transaction records** (`credit_transactions`: amount, date, Stripe `payment_intent` identifier) | **10 years** — Portuguese accounting obligation (Código IRC + Decreto Regulamentar). When you delete your account, these records are **anonymised** (link to your user ID removed) and kept in pseudonymised form to comply with this legal obligation. |
 | Sentry technical logs | 30 to 90 days (Sentry retention). |
-| Browser fingerprint (client-side) | Maximum 13 months (CNIL deliberation 2020-091 recommendation). |
+| Browser fingerprint (client-side) | Maximum 13 months (harmonised EDPB recommendation). |
 
 ---
 
@@ -120,16 +126,18 @@ Transfers to the United States (Google, Replicate, Stripe US, Sentry, GitHub) ar
 
 ---
 
-## 8. Cookies & trackers (ePrivacy + GDPR)
+## 8. Cookies & trackers (ePrivacy + Lei n.º 41/2004)
 
 GlowRate uses the following types of trackers:
 
 | Type | Examples | Consent required? |
 |------|----------|-------------------|
-| **Strictly necessary** | Session, language preferences, credits cart | No (ePrivacy exempt) |
+| **Strictly necessary** | Session, language preferences, credits cart | No (ePrivacy exempt + Art. 5.3 Lei 41/2004) |
 | **Audience measurement** | Analytics (Google Analytics 4) | **Yes** |
 | **Non-cookie tracking identifier** | Browser fingerprint (canvas + UA + screen + timezone, hashed) | **Yes** |
 | **Payment third party** | Stripe cookies on the payment page | **Yes** (bundled with payment consent) |
+
+The applicable framework is the **GDPR** combined with **Lei n.º 41/2004** (Portuguese transposition of the ePrivacy Directive) and the **CNPD Orientações** + **EDPB Guidelines 03/2022** on valid consent for cookies.
 
 You may at any time:
 - Accept or reject all or some trackers via the **cookie banner** displayed on first visit
@@ -139,20 +147,20 @@ Consent is stored in your browser's LocalStorage (key `glowrate_cookie_consent`)
 
 ---
 
-## 9. Your rights (Art. 15-22 GDPR)
+## 9. Your rights (Art. 15-22 GDPR + Lei 58/2019)
 
-At any time, from your account or by emailing `privacy@glowrate.app`, you may:
+At any time, from your account or by emailing `support@glowrate.app`, you may:
 
 | Right | How to exercise |
 |-------|-----------------|
 | **Access** (Art. 15) | Profile + History visible directly in the application |
 | **Rectification** (Art. 16) | Edit your profile in `Settings` |
-| **Erasure / right to be forgotten** (Art. 17) | "Delete my account and my data" button in `Profile` → immediate deletion of: account, profile, Storage photos, biometric markers, history, related transactions (subject to mandatory 6-year accounting retention for financial transactions) |
-| **Restriction** (Art. 18) | On request to `privacy@glowrate.app` |
-| **Portability** (Art. 20) | ZIP export (photos) + JSON (data) on request to `privacy@glowrate.app` or via upcoming export feature |
+| **Erasure / right to be forgotten** (Art. 17) | "Delete my account" button in `Profile` → immediate deletion of: account, profile, Storage photos, biometric markers, history. **Financial transaction records** are **anonymised** (user-ID link removed) then kept for 10 years for the Portuguese accounting obligation (Código IRC) — compliant with GDPR Art. 17.3.b (legal obligation exception). |
+| **Restriction** (Art. 18) | On request to `support@glowrate.app` |
+| **Portability** (Art. 20) | ZIP export (photos) + JSON (data) on request to `support@glowrate.app` or via upcoming export feature |
 | **Objection** (Art. 21) | Disable analytics via cookie banner + disable Character Lock in `Settings` |
 | **Consent withdrawal** (Art. 7.3) | Cookie banner + Character Lock disable + account deletion |
-| **Complaint to a supervisory authority** | https://www.cnil.fr/fr/plaintes — you may file a complaint at any time |
+| **Complaint to a supervisory authority** | **CNPD** — Comissão Nacional de Proteção de Dados — https://www.cnpd.pt/ — you may file a complaint at any time. Residents of other EU Member States may also reach out to their national authority (one-stop-shop, Art. 56 GDPR) — CNPD remains the lead authority. |
 
 **Response time**: 1 month maximum (Art. 12.3 GDPR), generally immediate for account deletion.
 
@@ -160,7 +168,7 @@ At any time, from your account or by emailing `privacy@glowrate.app`, you may:
 
 ## 10. Minors
 
-The Service is restricted to people aged 16 or older (GDPR Art. 8). If we discover that an account belongs to someone under 16 without parental consent, the account will be suspended and the data deleted.
+The Service is restricted to people aged 16 or older (GDPR Art. 8 + Lei 58/2019 Art. 16). If we discover that an account belongs to someone under 16 without parental consent, the account will be suspended and the data deleted (financial transactions anonymised in line with article 5).
 
 ---
 
@@ -172,14 +180,33 @@ GlowRate uses generative AI models (Google Gemini, models via Replicate). In acc
 
 ---
 
-## 12. Changes to this policy
+## 12. Data Protection Officer (DPO)
+
+A Data Protection Officer (DPO) will be appointed as soon as the thresholds set out in **Article 37 GDPR** and **Lei n.º 58/2019** are reached (notably for systematic large-scale biometric processing). In the meantime, any data-protection request can be sent to `support@glowrate.app`.
+
+---
+
+## 13. International Users
+
+GlowRate is published from Portugal and complies with the **GDPR (EU)** and **Lei n.º 58/2019**. The Service is nonetheless accessible globally.
+
+- **EU residents**: your data fully benefits from GDPR safeguards. The **lead supervisory authority is the CNPD (Portugal)** under the "one-stop-shop" mechanism (GDPR Art. 56). You may also reach out to the national authority of your country of residence — it will transfer your case to CNPD.
+- **United Kingdom residents**: your data is equivalently protected by the **UK GDPR**. You may exercise your rights via the **Information Commissioner's Office (ICO)** — https://ico.org.uk/. The EU-UK adequacy decision ensures free flow of data.
+- **California residents (USA)**: you benefit from the additional rights of the **California Consumer Privacy Act (CCPA)** — right to access, right to delete, right to opt out of the "sale" of data (which GlowRate does not engage in). To exercise CCPA rights, contact `support@glowrate.app` with subject "CCPA Request".
+- **Other residents (US outside California, Canada, Brazil, Asia, etc.)**: your data is processed under GDPR standards as a voluntary protection. Your rights of access, rectification, deletion and portability are exercised via `support@glowrate.app`.
+
+The GDPR applies by force of law (Art. 3.2) to any user whose data is processed by an editor established in the European Union, regardless of place of residence.
+
+---
+
+## 14. Changes to this policy
 
 Any material change will be notified to active users by email at least 30 days before taking effect. The current version is always accessible from the Service footer.
 
 ---
 
-## 13. Contact & DPO
+## 15. Contact
 
-- **Privacy email**: `privacy@glowrate.app`
-- **Data Protection Officer (DPO)**: to be appointed if Art. 37 GDPR thresholds are met (large-scale systematic biometric processing).
-- **Lead supervisory authority**: CNIL (France) — https://www.cnil.fr
+- **Privacy / GDPR email**: `support@glowrate.app`
+- **Support**: `support@glowrate.app`
+- **Lead supervisory authority**: **CNPD** (Comissão Nacional de Proteção de Dados) — https://www.cnpd.pt/ — **Data breach notification**: https://www.cnpd.pt/comunicar-violacao/

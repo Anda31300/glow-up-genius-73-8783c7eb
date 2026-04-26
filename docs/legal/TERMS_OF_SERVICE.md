@@ -1,47 +1,59 @@
 # Conditions Générales d'Utilisation — GlowRate
 
 **Dernière mise à jour : 26 avril 2026**
-**Version : 1.0**
+**Version : 1.1 — Juridiction Portugal**
 
 ---
 
-## 1. Objet
+## 1. Identité de l'éditeur (Decreto-Lei n.º 7/2004, art. 4)
 
-Les présentes Conditions Générales d'Utilisation (ci-après « **CGU** ») régissent l'accès et l'utilisation du service **GlowRate** (ci-après « **le Service** »), proposé par l'équipe Glow Up Genius. Le Service permet l'amélioration esthétique de photographies par intelligence artificielle.
+Conformément au **Decreto-Lei n.º 7/2004** (commerce électronique au Portugal), l'éditeur du Service est :
+
+- **Raison sociale** : [GlowRate, Lda]
+- **NIPC** : [NIPC à compléter — voir Nexus Oracle Admin Panel après immatriculation]
+- **Siège social** : [Lisboa, Portugal]
+- **Email contact** : `support@glowrate.app`
+- **Email confidentialité** : `support@glowrate.app`
+
+---
+
+## 2. Objet
+
+Les présentes Conditions Générales d'Utilisation (ci-après « **CGU** ») régissent l'accès et l'utilisation du service **GlowRate** (ci-après « **le Service** »), édité par [GlowRate, Lda], société de droit portugais. Le Service permet l'amélioration esthétique de photographies par intelligence artificielle.
 
 L'utilisation du Service implique l'acceptation pleine et entière des présentes CGU et de la [Politique de Confidentialité](./PRIVACY_POLICY.md).
 
 ---
 
-## 2. Accès au Service
+## 3. Accès au Service
 
-### 2.1 Conditions d'âge
-Le Service est réservé aux personnes âgées d'au moins **16 ans**. Tout utilisateur en deçà doit obtenir l'accord explicite de ses représentants légaux.
+### 3.1 Conditions d'âge
+Le Service est réservé aux personnes âgées d'au moins **16 ans** (RGPD Art. 8 + Lei 58/2019 Art. 16). Tout utilisateur en deçà doit obtenir l'accord explicite de ses représentants légaux.
 
-### 2.2 Création de compte
+### 3.2 Création de compte
 La création d'un compte requiert une adresse email valide et un mot de passe d'au moins 8 caractères. L'utilisateur garantit l'exactitude des informations fournies et s'engage à maintenir la confidentialité de son mot de passe.
 
-### 2.3 Free-tier et abus
+### 3.3 Free-tier et abus
 GlowRate offre un nombre limité de crédits gratuits à l'inscription. Tout abus avéré (multi-comptes, contournement de fingerprint, scripts automatisés) entraîne suspension immédiate du compte sans remboursement.
 
 ---
 
-## 3. Système de crédits
+## 4. Système de crédits
 
-### 3.1 Nature juridique
-Les crédits GlowRate sont des **unités de service prépayées**, non monétaires, non remboursables hors cas légaux (cf. article 6).
+### 4.1 Nature juridique
+Les crédits GlowRate sont des **unités de service prépayées**, non monétaires, non remboursables hors cas légaux (cf. article 7).
 
-### 3.2 Acquisition des crédits
+### 4.2 Acquisition des crédits
 Les crédits peuvent être obtenus :
 - **Gratuitement** : 50 crédits à l'inscription, plus offres ponctuelles
 - **Par cartes-cadeaux (gift cards)** : codes valables jusqu'à expiration indiquée
 - **Par codes promotionnels** : réduction sur achats de crédits
 - **Par achat via Stripe** (lorsque cette fonctionnalité est activée) : carte bancaire, paiement immédiat
 
-### 3.3 Consommation
+### 4.3 Consommation
 Chaque opération consomme un nombre de crédits affiché avant validation. Les opérations confirmées sont **définitives** sous réserve des cas de remboursement automatique listés ci-dessous.
 
-### 3.4 Remboursement automatique
+### 4.4 Remboursement automatique
 Conformément à notre logique technique (« Industrial Shield »), GlowRate **rembourse automatiquement** les crédits dans les cas suivants :
 | Cas | Plafond | Référence technique |
 |-----|---------|---------------------|
@@ -49,32 +61,32 @@ Conformément à notre logique technique (« Industrial Shield »), GlowRate **r
 | Auto-Pilot : économies déclenchées par le système | Jusqu'à 15 crédits | `refund_credits_autopilot` |
 | Refund administratif (qualité défaillante) | Variable, sur examen | `refund_credits_atomic` |
 
-### 3.5 Validité des crédits
-Les crédits achetés sont valables **24 mois** à compter de la date d'achat. Au-delà, ils sont expirés sans remboursement.
+### 4.5 Validité des crédits
+Les crédits achetés sont valides **24 mois** à compter de la date d'achat. Au-delà, ils sont expirés sans remboursement. Les enregistrements de transactions financières correspondants sont conservés **10 ans** (obligation comptable portugaise — Código IRC) — voir [Politique de Confidentialité](./PRIVACY_POLICY.md) article 5.
 
 ---
 
-## 4. Propriété intellectuelle
+## 5. Propriété intellectuelle
 
-### 4.1 Photos originales
+### 5.1 Photos originales
 L'utilisateur **conserve l'intégralité des droits** sur les photos qu'il téléverse. En téléversant, il déclare détenir tous les droits requis (auteur, sujets photographiés, marques visibles).
 
-### 4.2 Photos améliorées
+### 5.2 Photos améliorées
 **Les images générées par le Service appartiennent intégralement à l'utilisateur.** GlowRate concède à l'utilisateur une licence mondiale, perpétuelle, transférable et exclusive sur le résultat de la retouche pour tout usage personnel ou commercial.
 
-### 4.3 Réutilisation par GlowRate
+### 5.3 Réutilisation par GlowRate
 GlowRate **ne réutilise jamais** les photos pour entraîner ses modèles. Aucune photo n'est rendue publique sauf si l'utilisateur soumet explicitement son contenu à la file de modération communautaire (`moderation_queue`).
 
-### 4.4 Marque GlowRate
+### 5.4 Marque GlowRate
 Le nom « GlowRate », le logo, l'identité visuelle et les éléments graphiques associés restent la propriété exclusive de l'éditeur. Toute reproduction non autorisée est interdite.
 
 ---
 
-## 5. Engagements de l'utilisateur
+## 6. Engagements de l'utilisateur
 
 L'utilisateur s'engage à ne pas :
 - Téléverser de contenu illicite, diffamatoire, pornographique, pédopornographique, ou violant les droits de tiers
-- Utiliser le Service pour créer des deepfakes nuisibles ou tromper l'identité de tiers (cf. article 11)
+- Utiliser le Service pour créer des deepfakes nuisibles ou tromper l'identité de tiers (cf. article 12)
 - Tenter de contourner les limites techniques du Service (rate limits, fingerprint, RLS)
 - Revendre ou redistribuer les crédits ou les fonctionnalités du Service
 - Effectuer du reverse engineering ou de l'extraction massive de données
@@ -83,38 +95,38 @@ Tout manquement entraîne **suspension immédiate** sans préavis.
 
 ---
 
-## 6. Droit de rétractation (consommateurs UE)
+## 7. Droit de rétractation (consommateurs UE — Decreto-Lei n.º 24/2014)
 
-### 6.1 Principe
-Conformément aux articles L221-18 et suivants du Code de la consommation français, le consommateur dispose d'un **délai de 14 jours** pour se rétracter d'un achat de crédits, sans avoir à motiver sa décision.
+### 7.1 Principe (Direito de Livre Resolução)
+Conformément à l'**article 10 du Decreto-Lei n.º 24/2014, du 14 février** (transposition portugaise de la directive 2011/83/UE), le consommateur dispose d'un **délai de 14 jours consécutifs** pour exercer son droit de libre résolution (rétractation) à compter de la date de conclusion du contrat (achat de crédits), sans avoir à motiver sa décision.
 
-### 6.2 Exception (Art. L221-28)
-Toutefois, ce droit **ne s'applique pas** lorsque les crédits ont été **partiellement ou totalement consommés** dans les 14 jours, l'utilisateur ayant donné son **accord exprès préalable** à l'exécution immédiate du Service et reconnu la perte de son droit de rétractation.
+### 7.2 Exception (article 17 du DL 24/2014)
+Toutefois, ce droit **ne s'applique pas** lorsque les crédits ont été **partiellement ou totalement consommés** dans les 14 jours, l'utilisateur ayant donné son **accord exprès préalable** sur support durable à l'exécution immédiate du Service et reconnu qu'il perdrait son droit de rétractation à concurrence de la prestation effectivement fournie.
 
 À l'achat, une case à cocher distincte sera proposée :
-> ☐ Je demande l'exécution immédiate du Service et je reconnais que je perds mon droit de rétractation pour les crédits consommés.
+> ☐ Je demande l'exécution immédiate du Service et je reconnais que je perds mon droit de rétractation pour les crédits effectivement consommés (article 17 DL 24/2014).
 
-### 6.3 Exercice
-Pour exercer son droit, le consommateur peut envoyer un email à `support@glowrate.app` ou utiliser le formulaire dédié dans `Paramètres > Aide`.
+### 7.3 Exercice
+Pour exercer son droit, le consommateur peut envoyer un email à `support@glowrate.app` ou utiliser le formulaire dédié dans `Paramètres > Aide`. Le remboursement intervient sous 14 jours suivant la réception de la demande, par le moyen de paiement initialement utilisé (article 12 DL 24/2014).
 
 ---
 
-## 7. Responsabilité — IA & Hallucinations
+## 8. Responsabilité — IA & Hallucinations
 
-### 7.1 Nature non-déterministe
+### 8.1 Nature non-déterministe
 GlowRate s'appuie sur des modèles d'intelligence artificielle générative (Google Gemini, modèles via Replicate). Ces modèles produisent des résultats **non-déterministes** : la même image source peut générer des résultats différents à chaque exécution.
 
-### 7.2 Limites de l'IA
+### 8.2 Limites de l'IA
 Malgré nos efforts (Quantum Scoring, Biometric Locks, Identity Pass), l'IA peut :
 - Produire des artefacts visuels inattendus (« hallucinations »)
 - Ne pas comprendre certaines instructions complexes
 - Échouer sur des photos très dégradées (bruit, flou extrême, sur-exposition)
 - Modifier marginalement la fidélité d'identité (catégorie « stylistic tolerance » en mode Creative)
 
-### 7.3 Exonération
-GlowRate **ne saurait être tenu responsable** d'un résultat IA jugé non satisfaisant. Les remboursements automatiques (cf. article 3.4) couvrent les cas d'**échec technique** (panne, erreur API). Une simple insatisfaction esthétique n'ouvre pas droit à remboursement, sauf appréciation discrétionnaire de notre support.
+### 8.3 Exonération
+GlowRate **ne saurait être tenu responsable** d'un résultat IA jugé non satisfaisant. Les remboursements automatiques (cf. article 4.4) couvrent les cas d'**échec technique** (panne, erreur API). Une simple insatisfaction esthétique n'ouvre pas droit à remboursement, sauf appréciation discrétionnaire de notre support.
 
-### 7.4 Responsabilité de l'utilisateur
+### 8.4 Responsabilité de l'utilisateur
 L'utilisateur reste **seul responsable** de :
 - L'usage qu'il fait des images générées
 - Le respect des droits des tiers (modèles, marques visibles, etc.)
@@ -122,27 +134,28 @@ L'utilisateur reste **seul responsable** de :
 
 ---
 
-## 8. Disponibilité du Service
+## 9. Disponibilité du Service
 
 GlowRate s'efforce d'assurer une disponibilité 24/7 mais ne garantit pas une absence totale d'interruption (maintenance, panne tiers Gemini/Replicate, attaque DDoS). En cas d'indisponibilité prolongée (> 24h), les crédits consommés pendant cette période sont remboursés sur demande.
 
 ---
 
-## 9. Données personnelles
+## 10. Données personnelles
 
-Le traitement des données personnelles est régi par la [Politique de Confidentialité](./PRIVACY_POLICY.md). En particulier :
-- L'utilisateur peut **supprimer son compte à tout moment** depuis `Profil > Supprimer mon compte` (effet immédiat sur DB et Storage, sous réserve d'obligations légales de conservation)
-- Le traitement des marqueurs biométriques (« Character Lock ») est **strictement opt-in** et révocable
+Le traitement des données personnelles est régi par la [Politique de Confidentialité](./PRIVACY_POLICY.md), elle-même conforme au **RGPD** et à la **Lei n.º 58/2019**. En particulier :
+- L'utilisateur peut **supprimer son compte à tout moment** depuis `Profil > Supprimer mon compte` (effet immédiat sur le compte, le profil, les photos Storage et les marqueurs biométriques).
+- Les **enregistrements de transactions financières** sont **anonymisés** (lien identifiant utilisateur retiré) et conservés 10 ans pour respecter l'obligation comptable portugaise (Código IRC).
+- Le traitement des marqueurs biométriques (« Character Lock ») est **strictement opt-in** et révocable à tout moment.
 
 ---
 
-## 10. Modifications des CGU
+## 11. Modifications des CGU
 
 GlowRate se réserve le droit de modifier les présentes CGU. Toute modification matérielle est notifiée par email avec un préavis de **30 jours**. L'utilisateur dispose alors du droit de résilier son compte sans frais s'il refuse les nouvelles conditions.
 
 ---
 
-## 11. Contenu IA & deepfakes (Art. 50 IA Act 2024)
+## 12. Contenu IA & deepfakes (Art. 50 IA Act 2024)
 
 Conformément au Règlement (UE) 2024/1689 (« IA Act ») :
 - Les images générées par GlowRate constituent du **contenu généré par intelligence artificielle**
@@ -151,16 +164,21 @@ Conformément au Règlement (UE) 2024/1689 (« IA Act ») :
 
 ---
 
-## 12. Loi applicable & juridiction
+## 13. Loi applicable & juridiction
 
-Les présentes CGU sont régies par le **droit français**. Tout litige est soumis aux **tribunaux de Paris**, sous réserve des dispositions impératives applicables aux consommateurs (qui peuvent saisir les juridictions de leur domicile).
+Les présentes CGU sont régies par le **droit portugais** (Direito português). Tout litige est soumis au **Tribunal Judicial da Comarca de Lisboa** (Portugal), sous réserve des dispositions impératives applicables aux consommateurs (qui peuvent saisir les juridictions de leur domicile, conformément au Règlement Bruxelles I bis 1215/2012).
 
-Avant tout contentieux, les parties s'engagent à rechercher une solution amiable. Le consommateur peut également recourir à la médiation de la consommation : https://www.economie.gouv.fr/mediation-conso
+### 13.1 Médiation et arbitrage de la consommation
+Avant tout contentieux, les parties s'engagent à rechercher une solution amiable. Le consommateur peut également recourir à un mécanisme alternatif de résolution des litiges (article 18 DL 24/2014 + Lei n.º 144/2015) :
+
+- **CIAB** — Centro de Informação, Mediação e Arbitragem de Conflitos de Consumo : https://www.ciab.pt/
+- **CNIACC** — Centro Nacional de Informação e Arbitragem de Conflitos de Consumo : https://www.cniacc.pt/
+- **Plateforme européenne de résolution des litiges en ligne** (RLL) : https://ec.europa.eu/consumers/odr/
 
 ---
 
-## 13. Contact
+## 14. Contact
 
 - **Support** : `support@glowrate.app`
-- **Confidentialité** : `privacy@glowrate.app`
-- **Mention légale** : pied de page de l'application
+- **Confidentialité / RGPD** : `support@glowrate.app`
+- **Mention légale & identité éditeur** : pied de page de l'application + section 1 ci-dessus

@@ -73,7 +73,7 @@ const LegalLayout = ({ active, content, children }: LegalLayoutProps) => {
 
         <p className="text-xs text-muted-foreground text-center">
           {isFr ? "Pour toute question : " : "Any question? "}
-          <a href="mailto:privacy@glowrate.app" className="underline hover:text-foreground">privacy@glowrate.app</a>
+          <a href="mailto:support@glowrate.app" className="underline hover:text-foreground">support@glowrate.app</a>
         </p>
       </main>
 
