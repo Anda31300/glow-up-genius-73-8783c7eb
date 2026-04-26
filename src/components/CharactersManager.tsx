@@ -311,17 +311,33 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
   };
 
   const handleCreateCharacter = async (newName: string) => {
+    if (!user) return;
     setCreating(true);
     try {
-      const { data, error } = await supabase.functions.invoke("manage-character", {
-        body: { action: "create_character", newName },
-      });
-      if (error || !data?.success) {
-        const code = (data && typeof data === "object" && "error" in data) ? String(data.error) : "unknown";
-        if (code === "CHARACTERS_LIMIT_EXCEEDED") {
+      // Direct INSERT (RLS `characters_user_insert_own` + trigger
+      // `enforce_max_characters_per_user` enforce ownership + 5-max).
+      // Avoids Edge Function deployment lag and removes a network hop.
+      const { error } = await supabase
+        .from("characters")
+        .insert({
+          user_id: user.id,
+          name: newName,
+          is_default: false,
+          character_lock_enabled: true,
+          gdpr_consent_given: true,
+          gdpr_consent_date: new Date().toISOString(),
+        });
+      if (error) {
+        // Trigger raises CHARACTERS_LIMIT_EXCEEDED via RAISE EXCEPTION.
+        const msg = error.message ?? "";
+        if (msg.includes("CHARACTERS_LIMIT_EXCEEDED")) {
           toast.error(t("charactersManager.errors.limitReached"));
-        } else if (code === "INVALID_NAME") {
+        } else if (msg.includes("characters_name_length")) {
           toast.error(t("charactersManager.errors.invalidName"));
+        } else if (import.meta.env.DEV) {
+          // Surface the precise reason in dev to ease debugging.
+          toast.error(`${t("charactersManager.errors.createFailed")} — ${msg}`);
+          console.error("[CharactersManager] create_character INSERT error", error);
         } else {
           toast.error(t("charactersManager.errors.createFailed"));
         }
