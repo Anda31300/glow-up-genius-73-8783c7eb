@@ -7,12 +7,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import {
   getLevelFromPhotos,
-  isCharacterUnlockedForGeneration,
   isCharacterSaturated,
-  isCharacterUsableInSynergy,
-  getProgressToNextLevel,
   getGlobalSaturation,
-  UNLOCK_GENERATION_PHOTOS,
   type CharacterLockLevel,
 } from "@/lib/characterLockLevels";
 
@@ -111,15 +107,14 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
     const u: CharacterRow[] = [];
     const l: CharacterRow[] = [];
     for (const r of rows) {
-      const baseEligible = r.character_lock_enabled && r.gdpr_consent_given;
-      // V32.8 Persona Sovereignty — different thresholds per mode :
-      //   - 'synergy' : Niveau 2 minimum (2 photos), user sees fidelity grow
-      //   - 'character' : Niveau 4 (15 photos) — anchor needed for no-image gen
-      const eligible = baseEligible && (
-        mode === 'synergy'
-          ? isCharacterUsableInSynergy(r.total_photos_analyzed)
-          : isCharacterUnlockedForGeneration(r.total_photos_analyzed)
-      );
+      // V32.9 — directive utilisateur : "la fonctionnalité doit fonctionner
+      // peu importe le % de la barre de progression". Le seul vrai pré-requis
+      // est le consentement RGPD + Character Lock activé. Le seuil photo
+      // (UNLOCK_GENERATION_PHOTOS / UNLOCK_SYNERGY_PHOTOS) n'est plus utilisé
+      // comme gate sélecteur — l'utilisateur voit la fidélité grandir à
+      // chaque upload. À 100% (n=20 SATURATION_PHOTOS) on stoppe juste la
+      // collecte (cf. characterLockEngine.ts:isSaturated soft-cap).
+      const eligible = r.character_lock_enabled && r.gdpr_consent_given;
       if (eligible) u.push(r);
       else l.push(r);
     }
@@ -159,6 +154,10 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
     );
   }
 
+  // V32.9 — when all characters lack GDPR consent or have CL disabled,
+  // unlocked is empty. Don't show alarming "15 photos required" message
+  // (obsolete since the photo-count gate is dropped). Surface a softer
+  // hint pointing to Settings to grant consent / re-enable CL.
   if (unlocked.length === 0) {
     return (
       <div className={cn("space-y-3", className)}>
@@ -167,13 +166,11 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
           <div className="text-xs">
             <p className="font-medium text-foreground">{t("characterSelector.noneReady.title")}</p>
             <p className="text-muted-foreground mt-0.5">
-              {t("characterSelector.noneReady.subtitle").replace("{threshold}", String(UNLOCK_GENERATION_PHOTOS))}
+              {t("characterSelector.noneReady.subtitle")}
             </p>
           </div>
         </div>
-        {locked.length > 0 && (
-          <LockedList rows={locked} t={t} />
-        )}
+        {locked.length > 0 && <LockedList rows={locked} t={t} />}
         <CreateNewLink onGo={goToCreate} t={t} />
       </div>
     );

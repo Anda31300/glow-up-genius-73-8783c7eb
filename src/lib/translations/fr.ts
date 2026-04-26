@@ -246,8 +246,8 @@ export const fr = {
         subtitle: 'Activez Character Lock dans les Réglages pour créer votre premier profil.',
       },
       noneReady: {
-        title: 'Aucun personnage prêt pour la génération',
-        subtitle: 'Il faut au moins {threshold} photos analysées par personnage pour débloquer la génération.',
+        title: 'Aucun personnage prêt à l\'usage',
+        subtitle: 'Active Character Lock + accorde le consentement RGPD dans les Réglages pour utiliser tes personnages. La fidélité grandira à chaque upload.',
       },
       lockedSection: '{count} personnage(s) en cours d\'apprentissage',
       expertBadge: 'Niveau Expert',

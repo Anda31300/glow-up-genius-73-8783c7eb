@@ -252,8 +252,8 @@ export const it = {
         subtitle: 'Enable Character Lock in Settings to create your first profile.',
       },
       noneReady: {
-        title: 'No character ready for generation',
-        subtitle: 'A character needs at least {threshold} analyzed photos to unlock generation.',
+        title: 'No character ready to use',
+        subtitle: 'Enable Character Lock + grant GDPR consent in Settings to use your characters. Fidelity grows with every upload.',
       },
       lockedSection: '{count} character(s) still learning',
       expertBadge: 'Expert level',
