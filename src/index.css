@@ -128,15 +128,8 @@ input[type="reset"] {
   -webkit-transform: translateZ(0);
 }
 
-/* P1.6 — Spring physics CTA (cubic-bezier(0.34, 1.56, 0.64, 1) = --ease-bounce token).
-   Subtle 56% overshoot — hover scale max 1.05 pour rester contrôlé. */
-.btn-spring {
-  transition: transform 220ms var(--ease-bounce), box-shadow 220ms var(--ease-out);
-}
-.btn-spring:active {
-  transform: scale(0.97);
-  transition-duration: 80ms;
-}
+/* P1.6 — Spring physics est intégrée directement dans .gradient-hero (cf ligne 1538+).
+   La classe .btn-spring séparée a été retirée car redondante (commit 691323b). */
 
 /* P1.3 — Victory glow : halo pulsant derrière la variant top quand score > 8.5.
    Utilise palette CyberGlow Pro (Blue Neon + Rose Neon). */
