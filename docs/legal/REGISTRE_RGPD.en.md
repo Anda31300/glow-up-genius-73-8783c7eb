@@ -1,7 +1,7 @@
 # Record of processing activities — GlowRate
 
 **GDPR Article 30 + Lei n.º 58/2019 — maintained by the data controller**
-**Last updated: April 26, 2026 | Version 1.1 — Portugal jurisdiction**
+**Last updated: April 27, 2026 | Version 1.2 — Portugal jurisdiction + Multi-Character B.2**
 
 ---
 
@@ -49,20 +49,21 @@
 
 ---
 
-## Processing #3 — Character Lock (aggregated biometric markers)
+## Processing #3 — Multi-Character Lock (aggregated biometric markers + reference photo)
 
 | Field | Value |
 |-------|-------|
-| **Purpose** | Preserve visual identity across enhancement sessions |
-| **Legal basis** | **Explicit consent** (Art. 6.1.a + Art. 9.2.a GDPR + Lei 58/2019 Art. 9 — special-category data) |
-| **Data categories** | Skin-tone category, detected gender, age group, average identity score, photos analysed count |
-| **Special-category data Art. 9** | YES — skin tone may reveal ethnic origin |
-| **Person categories** | Registered users who explicitly enabled Character Lock (`gdpr_consent_given = true`) |
-| **Recipients** | GlowRate publisher (internal); Supabase (hosting) |
-| **Transfers outside the EU** | No (DB EU) |
-| **Retention** | While Character Lock is enabled; immediate deletion on consent withdrawal or account deletion |
-| **Security measures** | Strict RLS (`auth.uid() = user_id`); no facial embeddings; no raw photo retained; timestamped consent (`gdpr_consent_date`) |
-| **DPIA** | Recommended — to be formalised before scale > 1000 active Character Lock users (Lei 58/2019 Art. 9 — mandatory DPO) |
+| **Purpose** | Preserve visual identity across enhancement sessions + generate new images from a character profile (Magic Transform B.2) |
+| **Legal basis** | **Explicit consent per character** (Art. 6.1.a + Art. 9.2.a GDPR + Lei 58/2019 Art. 9 — special-category data) |
+| **Data categories** | (1) Aggregated markers per character: skin tone, gender, age group, identity score, rolling window of last 5 detections; (2) **Reference photo** per character (1 photo, auto-designated / user override); (3) Style reference URL and text prompt (optional) |
+| **Special-category data Art. 9** | **YES — double sensitivity**: skin tone may reveal ethnic origin AND the reference photo is biometric data in the strict sense |
+| **Person categories** | Registered users who explicitly enabled Character Lock for at least one character (`gdpr_consent_given = true` in `characters`) |
+| **Per-user limit** | 5 characters maximum |
+| **Recipients** | GlowRate publisher (internal); Supabase (DB hosting + encrypted Storage); Google Gemini + Replicate (analysis + generation, reference photo transmitted via signed URL during inference) |
+| **Transfers outside the EU** | Yes — the reference photo transits through Google US (Gemini) and Replicate US during "from character" and synergy generations. Covered by SCC 2021/914 + EU-US DPF |
+| **Retention** | While the character exists AND Character Lock is enabled for that character; immediate deletion (Storage + DB cascade) on consent withdrawal, character deletion, or account deletion |
+| **Security measures** | Strict RLS (`auth.uid() = user_id` on `characters` + Storage bucket private RLS); **no facial embeddings** stored; signed URL 1h for reference photo access; per-character timestamped consent (`gdpr_consent_date`); majority-vote window=5 (outlier resilience); universal Anti-Drift Guard (gender flip + radical age gap blocked) |
+| **DPIA** | **Strengthened** — formal DPIA recommended before public production due to reference-photo storage (strict Art. 9). DPO mandatory if scale > 1000 active users with Character Lock + reference photo (Lei 58/2019 Art. 9) |
 
 ---
 
@@ -169,3 +170,4 @@
 |---------|------|---------|
 | 1.0 | 2026-04-26 | Initial creation (French legal framing) — covers the 8 processing activities identified to date. |
 | 1.1 | 2026-04-26 | **Portugal jurisdiction migration**: CNIL → CNPD; French Code of Commerce L123-22 → Código IRC; accounting retention 6 → 10 years with anonymisation on account deletion; "EU representative based in France" removed (publisher established in PT); cookies framework aligned with Lei 41/2004 + CNPD Orientações; Portuguese publisher identity (legal entity, NIPC, registered office). |
+| 1.2 | 2026-04-27 | **Multi-character B.2**: Processing #3 extended to support up to 5 characters per user, each with separate consent. Added storage of a **reference photo per character** (private Storage, signed URL 1h) for "generation from character" (Magic Transform without upload). Outside-EU transfers extended to Google + Replicate for this photo during inference. Strengthened DPIA recommended. Strict cross-character RLS (cross-user leak prevention). |

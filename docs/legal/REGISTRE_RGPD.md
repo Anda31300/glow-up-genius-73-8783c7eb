@@ -1,7 +1,7 @@
 # Registre des activités de traitement — GlowRate
 
 **Article 30 du RGPD + Lei n.º 58/2019 — Tenu par le responsable de traitement**
-**Dernière mise à jour : 26 avril 2026 | Version 1.1 — Juridiction Portugal**
+**Dernière mise à jour : 27 avril 2026 | Version 1.2 — Juridiction Portugal + Multi-Personnage B.2**
 
 ---
 
@@ -49,20 +49,21 @@
 
 ---
 
-## Traitement n° 3 — Character Lock (markers biométriques agrégés)
+## Traitement n° 3 — Character Lock multi-personnage (markers biométriques + photo de référence)
 
 | Champ | Valeur |
 |-------|--------|
-| **Finalité** | Préservation de l'identité visuelle entre sessions de retouche |
-| **Base légale** | **Consentement explicite** (Art. 6.1.a + Art. 9.2.a RGPD + Lei 58/2019 Art. 9 — donnée sensible) |
-| **Catégories de données** | Catégorie de teinte de peau, genre détecté, tranche d'âge, score moyen d'identité, nombre de photos analysées |
-| **Donnée sensible Art. 9** | OUI — la teinte de peau peut révéler l'origine ethnique |
-| **Catégories de personnes** | Utilisateurs inscrits ayant explicitement activé Character Lock (`gdpr_consent_given = true`) |
-| **Destinataires** | Éditeur GlowRate (interne) ; Supabase (hébergement) |
-| **Transferts hors UE** | Non (DB EU) |
-| **Durée de conservation** | Tant que Character Lock est activé ; suppression immédiate sur retrait du consentement ou suppression du compte |
-| **Mesures de sécurité** | RLS stricte (`auth.uid() = user_id`) ; aucun embedding facial ; aucune photo brute conservée ; consentement horodaté (`gdpr_consent_date`) |
-| **DPIA** | Recommandé — à formaliser avant scale > 1000 utilisateurs actifs Character Lock (Lei 58/2019 Art. 9 — DPO obligatoire) |
+| **Finalité** | Préservation de l'identité visuelle entre sessions de retouche + génération de nouvelles images depuis le profil d'un personnage (Magic Transform B.2) |
+| **Base légale** | **Consentement explicite et spécifique par personnage** (Art. 6.1.a + Art. 9.2.a RGPD + Lei 58/2019 Art. 9 — donnée sensible) |
+| **Catégories de données** | (1) Markers agrégés par personnage : teinte de peau, genre, tranche d'âge, score d'identité, fenêtre glissante des 5 dernières détections ; (2) **Photo de référence** par personnage (1 photo, désignée auto/user override) ; (3) Style reference URL et prompt textuel (optionnel) |
+| **Donnée sensible Art. 9** | **OUI — double sensibilité** : la teinte de peau peut révéler l'origine ethnique ET la photo de référence est une donnée biométrique au sens strict |
+| **Catégories de personnes** | Utilisateurs inscrits ayant explicitement activé Character Lock pour au moins un personnage (`gdpr_consent_given = true` dans `characters`) |
+| **Limite par utilisateur** | 5 personnages maximum |
+| **Destinataires** | Éditeur GlowRate (interne) ; Supabase (hébergement DB + Storage chiffré) ; Google Gemini + Replicate (analyse + génération, photo de référence transmise via URL signée pendant l'inférence) |
+| **Transferts hors UE** | Oui — la photo de référence transite par Google US (Gemini) et Replicate US lors des générations « depuis personnage » et synergie. Couverts par CCT 2021/914 + EU-US DPF |
+| **Durée de conservation** | Tant que le personnage existe ET que Character Lock est activé pour ce personnage ; suppression immédiate (cascade Storage + DB) sur retrait du consentement, suppression du personnage ou suppression du compte |
+| **Mesures de sécurité** | RLS stricte (`auth.uid() = user_id` sur `characters` + RLS Storage bucket privé) ; **aucun embedding facial** stocké ; URL signée 1h pour accès photo référence ; consentement horodaté par personnage (`gdpr_consent_date`) ; mode majoritaire window=5 (résilience aux outliers) ; Anti-Drift Guard universel (gender flip + age gap radical bloqués) |
+| **DPIA** | **Renforcé** — formalisation recommandée avant prod publique vu le stockage de photo de référence (Art. 9 strict). DPO obligatoire si scale > 1000 utilisateurs actifs avec Character Lock + photo de référence (Lei 58/2019 Art. 9) |
 
 ---
 
@@ -169,3 +170,4 @@
 |---------|------|---------------|
 | 1.0 | 2026-04-26 | Création initiale (cadre juridique français) — couvre les 8 traitements identifiés à date. |
 | 1.1 | 2026-04-26 | **Migration juridiction Portugal** : CNIL → CNPD ; Code commerce L123-22 → Código IRC ; conservation comptable 6 ans → 10 ans avec anonymisation à la suppression du compte ; suppression du « Représentant UE basé en France » (éditeur établi PT) ; cadre cookies aligné Lei 41/2004 + Orientações CNPD ; identité éditeur PT (raison sociale, NIPC, siège). |
+| 1.2 | 2026-04-27 | **Multi-personnage B.2** : Traitement #3 étendu pour supporter jusqu'à 5 personnages par utilisateur, chacun avec consentement séparé. Ajout du stockage d'une **photo de référence par personnage** (Storage privé, URL signée 1h) pour la génération « depuis personnage » (Magic Transform sans upload). Transferts hors UE étendus à Google + Replicate pour cette photo lors des inférences. DPIA renforcé recommandé. RLS strict cross-personnage (cross-user leak prévention). |

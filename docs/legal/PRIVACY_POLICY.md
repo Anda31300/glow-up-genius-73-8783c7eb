@@ -1,7 +1,7 @@
 # Politique de Confidentialité — GlowRate
 
-**Dernière mise à jour : 26 avril 2026**
-**Version : 1.1 — Juridiction Portugal**
+**Dernière mise à jour : 27 avril 2026**
+**Version : 1.2 — Juridiction Portugal + Multi-Personnage avec photo de référence (B.2)**
 
 ---
 
@@ -33,20 +33,38 @@ Le responsable de traitement au sens du RGPD (Règlement (UE) 2016/679) et de la
 - **Adresse IP** : capturée par les Edge Functions Supabase pour des raisons de sécurité (anti-abus, protection contre attaques) et journalisée temporairement.
 - **Logs techniques** (Sentry) : traces d'erreur incluant chemin de la requête et user-agent (sans corps de requête sensible — scrubbing PII activé).
 
-### 2.3 Données biométriques agrégées (Character Lock — opt-in uniquement)
+<a id="character-lock"></a>
+### 2.3 Données biométriques agrégées et personnages multiples (Character Lock — opt-in uniquement)
 
-Si vous activez la fonctionnalité **Character Lock**, les marqueurs biométriques **agrégés** suivants sont stockés (table `user_identity_profile`) :
+Si vous activez la fonctionnalité **Character Lock**, vous pouvez créer jusqu'à **5 personnages distincts** (par exemple : « Moi », « Marie », « Papa »). Chaque personnage est un profil biométrique indépendant, géré séparément et consenti séparément.
+
+#### Marqueurs biométriques agrégés (par personnage, table `characters`)
 - Catégorie de teinte de peau (`detected_skin_tone` : « light », « medium », « dark »)
 - Genre détecté (`detected_gender`)
 - Tranche d'âge détectée (`detected_age_group`)
 - Score moyen d'identité (`avg_identity_score`)
+- Score de confiance (`confidence_score`) reflétant la maturité du profil
+- Historique glissant des 5 dernières détections (`recent_detections`) pour l'algorithme de mode majoritaire
 
-**Ce que nous ne stockons PAS** :
-- ❌ Aucune photo brute n'est conservée pour Character Lock
-- ❌ Aucun embedding facial (vecteur biométrique) n'est créé ni stocké
-- ❌ Aucun gabarit biométrique permettant de reconnaître votre visage de manière unique
+#### Photo de référence (1 par personnage, optionnelle)
 
-> ⚠️ **Information importante (Art. 9 RGPD + Lei 58/2019 Art. 9)** : la catégorie de teinte de peau peut, selon la **Comissão Nacional de Proteção de Dados (CNPD)** et les autorités européennes, être considérée comme révélant l'origine ethnique. Elle constitue donc une **donnée sensible** au sens de l'article 9 du RGPD. Son traitement n'est possible qu'avec votre **consentement explicite et spécifique**, recueilli via le dialogue de consentement avant activation de Character Lock. Vous pouvez retirer ce consentement à tout moment depuis vos paramètres ou en supprimant votre compte (cf. article 9).
+À partir de la version 1.2, **une photo de référence par personnage** est stockée dans le Storage chiffré (Supabase) lorsque vous activez la fonctionnalité **« Génération depuis un personnage »** (Magic Transform sans upload d'image source). Cette photo permet à l'IA de générer de nouvelles images fidèles à votre visage sans avoir à re-uploader à chaque fois.
+
+- La photo est **désignée automatiquement** parmi vos meilleures retouches précédentes (celle ayant le meilleur score de fidélité d'identité), avec **possibilité explicite de la modifier** via l'action « Définir comme photo de référence » dans le carousel de variantes.
+- Elle est stockée dans le bucket privé Supabase, accessible uniquement via une URL signée valide 1 heure.
+- Elle est **automatiquement supprimée** lors de la suppression du personnage ou du compte.
+
+#### Ce que nous ne stockons toujours PAS
+- ❌ Aucun **embedding facial** (vecteur biométrique 512D) n'est créé ni stocké — vous ne serez jamais reconnu·e par un système biométrique algorithmique
+- ❌ Aucun **gabarit biométrique** permettant la reconnaissance faciale automatique
+- ❌ Aucune photo des autres personnes éventuellement présentes sur vos uploads
+
+> ⚠️ **Information importante (Art. 9 RGPD + Lei n.º 58/2019 Art. 9)** : la catégorie de teinte de peau peut, selon la **Comissão Nacional de Proteção de Dados (CNPD)** et les autorités européennes, être considérée comme révélant l'origine ethnique. La photo de référence constitue également une **donnée biométrique** au sens strict. L'ensemble est donc traité comme **donnée sensible** au sens de l'article 9 du RGPD. Leur traitement n'est possible qu'avec votre **consentement explicite et spécifique**, recueilli via le dialogue d'introduction (`CharacterLockIntroDialog`) avant activation de Character Lock pour ce personnage.
+
+#### Vos droits sur chaque personnage
+- **Renommer / Réinitialiser / Supprimer** : depuis `Paramètres > Personnages`, chaque personnage est gérable individuellement (action immédiate)
+- **Suppression d'un personnage** : purge la photo de référence du Storage + tous les marqueurs + détections — **suppression effective immédiate**, conforme RGPD Art. 17
+- **Retrait global du consentement** : désactivation de Character Lock → tous les personnages restent en lecture seule sans nouveau traitement, et peuvent être supprimés à tout moment
 
 ### 2.4 Données de paiement (Stripe — à venir / en cours d'intégration)
 
@@ -99,7 +117,8 @@ Les transferts vers les États-Unis (Google, Replicate, Stripe US, Sentry, GitHu
 | Photos originales (Storage) | Maximum 90 jours après dernière utilisation, sauf conservation explicite par l'utilisateur. |
 | Photos améliorées (Storage) | 365 jours puis purge, sauf si exportées par l'utilisateur. |
 | Historique de retouches (`history`) | Tant que le compte est actif (purge en cascade lors de la suppression du compte). |
-| Markers biométriques (`user_identity_profile`) | Tant que Character Lock est activé. Suppression immédiate sur retrait du consentement ou suppression du compte. |
+| Markers biométriques (`characters`, par personnage) | Tant que Character Lock est activé pour ce personnage. Suppression immédiate sur retrait du consentement, suppression du personnage ou suppression du compte. |
+| **Photo de référence personnage** (Storage Supabase, 1 par personnage) | Tant que le personnage existe. Suppression cascade immédiate lors de la suppression du personnage ou du compte. Vous pouvez la remplacer ou la retirer à tout moment depuis `Paramètres > Personnages`. |
 | **Crédits utilisables** (validité d'usage) | **24 mois** à compter de l'achat (cf. CGU article 3.5). |
 | **Enregistrements de transactions financières** (`credit_transactions` : montant, date, identifiant `payment_intent` Stripe) | **10 ans** — obligation comptable portugaise (Código IRC + Decreto Regulamentar). Lors de la suppression de votre compte, ces enregistrements sont **anonymisés** (lien à votre identifiant utilisateur retiré) et conservés sous forme pseudonymisée pour respecter cette obligation légale. |
 | Logs techniques Sentry | 30 à 90 jours selon la rétention Sentry. |

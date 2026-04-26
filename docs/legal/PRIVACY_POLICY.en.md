@@ -1,7 +1,7 @@
 # Privacy Policy — GlowRate
 
-**Last updated: April 26, 2026**
-**Version: 1.1 — Portugal jurisdiction**
+**Last updated: April 27, 2026**
+**Version: 1.2 — Portugal jurisdiction + Multi-Character with reference photo (B.2)**
 
 ---
 
@@ -33,20 +33,38 @@ The data controller within the meaning of the GDPR (Regulation (EU) 2016/679) an
 - **IP address**: captured by Supabase Edge Functions for security purposes (anti-abuse, attack protection) and temporarily logged.
 - **Technical logs** (Sentry): error traces including request path and user agent (no sensitive request body — PII scrubbing active).
 
-### 2.3 Aggregated biometric markers (Character Lock — opt-in only)
+<a id="character-lock"></a>
+### 2.3 Aggregated biometric markers and multiple characters (Character Lock — opt-in only)
 
-If you enable the **Character Lock** feature, the following **aggregated** biometric markers are stored (table `user_identity_profile`):
+If you enable the **Character Lock** feature, you can create up to **5 distinct characters** (e.g. "Me", "Marie", "Dad"). Each character is an independent biometric profile, managed and consented separately.
+
+#### Aggregated biometric markers (per character, table `characters`)
 - Skin-tone category (`detected_skin_tone`: "light", "medium", "dark")
 - Detected gender (`detected_gender`)
 - Detected age group (`detected_age_group`)
 - Average identity score (`avg_identity_score`)
+- Confidence score (`confidence_score`) reflecting profile maturity
+- Rolling window of the last 5 detections (`recent_detections`) for the majority-vote learning algorithm
 
-**What we do NOT store**:
-- ❌ No raw photo is kept for Character Lock
-- ❌ No facial embedding (biometric vector) is created or stored
-- ❌ No biometric template enabling unique identification of your face
+#### Reference photo (1 per character, optional)
 
-> ⚠️ **Important notice (GDPR Art. 9 + Lei 58/2019 Art. 9)**: skin-tone categorisation may, according to the **Comissão Nacional de Proteção de Dados (CNPD)** and EU authorities, reveal ethnic origin. It therefore qualifies as **special-category data** under GDPR Article 9. Its processing is only possible with your **explicit and specific consent**, collected through the consent dialog before activating Character Lock. You may withdraw this consent at any time from your settings or by deleting your account (see article 9).
+Starting from version 1.2, **one reference photo per character** is stored in encrypted Supabase Storage when you enable the **"Generate from character"** feature (Magic Transform without uploading a source image). This photo allows the AI to generate new images faithful to your face without re-uploading each time.
+
+- The photo is **automatically selected** from your best previous enhancements (the one with the highest identity-fidelity score), with **explicit override** via the "Set as reference photo" action in the variant carousel.
+- It is stored in the private Supabase bucket, accessible only through a signed URL valid for 1 hour.
+- It is **automatically deleted** when the character or account is removed.
+
+#### What we still do NOT store
+- ❌ No **facial embedding** (512D biometric vector) is created or stored — you will never be recognisable by an algorithmic biometric system
+- ❌ No **biometric template** enabling automated face recognition
+- ❌ No photo of other people who may appear in your uploads
+
+> ⚠️ **Important notice (GDPR Art. 9 + Lei n.º 58/2019 Art. 9)**: skin-tone categorisation may, according to the **Comissão Nacional de Proteção de Dados (CNPD)** and EU authorities, reveal ethnic origin. The reference photo also constitutes **biometric data** in the strict sense. The combination is therefore treated as **special-category data** under GDPR Article 9. Their processing is only possible with your **explicit and specific consent**, collected through the introduction dialog (`CharacterLockIntroDialog`) before activating Character Lock for that character.
+
+#### Your rights per character
+- **Rename / Reset / Delete**: from `Settings > Characters`, each character is independently manageable (immediate effect)
+- **Character deletion**: purges the reference photo from Storage + all markers + detections — **immediate effective deletion**, GDPR Art. 17 compliant
+- **Global consent withdrawal**: disabling Character Lock → all characters remain read-only with no new processing, and can be deleted at any time
 
 ### 2.4 Payment data (Stripe — upcoming integration)
 
@@ -99,7 +117,8 @@ Transfers to the United States (Google, Replicate, Stripe US, Sentry, GitHub) ar
 | Original photos (Storage) | Maximum 90 days after last use, unless retained explicitly. |
 | Enhanced photos (Storage) | 365 days then purge, unless exported by the user. |
 | Enhancement history (`history`) | While the account is active (cascade deletion on account removal). |
-| Biometric markers (`user_identity_profile`) | While Character Lock is enabled. Immediate removal on consent withdrawal or account deletion. |
+| Biometric markers (`characters`, per character) | While Character Lock is enabled for that character. Immediate removal on consent withdrawal, character deletion, or account deletion. |
+| **Character reference photo** (Supabase Storage, 1 per character) | While the character exists. Immediate cascade deletion upon character or account removal. You can replace or remove it any time from `Settings > Characters`. |
 | **Usable credits** (use validity) | **24 months** from purchase (see Terms article 3.5). |
 | **Financial transaction records** (`credit_transactions`: amount, date, Stripe `payment_intent` identifier) | **10 years** — Portuguese accounting obligation (Código IRC + Decreto Regulamentar). When you delete your account, these records are **anonymised** (link to your user ID removed) and kept in pseudonymised form to comply with this legal obligation. |
 | Sentry technical logs | 30 to 90 days (Sentry retention). |
