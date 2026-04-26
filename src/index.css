@@ -115,11 +115,84 @@ input[type="reset"] {
 }
 
 /* Bottom Navigation Bar - Universal positioning rules for all themes */
+/* P0.2 — Anti-flicker iOS Safari : translateZ(0) force un GPU compositing layer
+   dédié. Sans ça, backdrop-filter + scroll élastique iOS = repaint partiel
+   = boutons "qui se masquent à moitié" rapporté par utilisateur 2026-04-26. */
 .depth-bottom-bar,
 .glass-bottom-bar {
   height: auto !important;
   min-height: 64px !important;
   max-height: none !important;
+  transform: translateZ(0);
+  will-change: transform;
+  -webkit-transform: translateZ(0);
+}
+
+/* P1.6 — Spring physics CTA (cubic-bezier(0.34, 1.56, 0.64, 1) = --ease-bounce token).
+   Subtle 56% overshoot — hover scale max 1.05 pour rester contrôlé. */
+.btn-spring {
+  transition: transform 220ms var(--ease-bounce), box-shadow 220ms var(--ease-out);
+}
+.btn-spring:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+/* P1.3 — Victory glow : halo pulsant derrière la variant top quand score > 8.5.
+   Utilise palette CyberGlow Pro (Blue Neon + Rose Neon). */
+.victory-glow {
+  position: relative;
+  isolation: isolate;
+}
+.victory-glow::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at center,
+    hsl(var(--primary) / 0.35) 0%,
+    hsl(var(--accent) / 0.20) 40%,
+    transparent 70%
+  );
+  filter: blur(18px);
+  opacity: 0;
+  z-index: -1;
+  animation: victory-pulse 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes victory-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0.95; transform: scale(1.04); }
+}
+
+/* P1.3 — Confetti burst keyframe.
+   Particules émises depuis le centre, montée verticale + dérive latérale + rotation.
+   Variables CSS injectées par le composant (--travel-y, --drift-x, --rotate, --scale). */
+@keyframes confetti-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+  }
+  100% {
+    transform:
+      translate(calc(-50% + var(--drift-x, 0px)), calc(-50% + var(--travel-y, -150px)))
+      rotate(var(--rotate, 180deg))
+      scale(calc(var(--scale, 1) * 0.7));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .victory-glow::before {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 

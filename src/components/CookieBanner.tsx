@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Cookie, Settings as SettingsIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,9 +107,15 @@ function persist(choices: ConsentChoices) {
   window.dispatchEvent(new CustomEvent("glowrate:cookie-consent-change", { detail: payload }));
 }
 
+// Routes qui n'affichent PAS MobileNav (banner colle au bas).
+// Toutes les autres routes ont MobileNav → banner se positionne au-dessus.
+const ROUTES_WITHOUT_MOBILENAV = new Set<string>(["/auth"]);
+
 const CookieBanner = () => {
   const { language } = useLanguage();
   const t = language === "fr" ? COPY.fr : COPY.en;
+  const location = useLocation();
+  const hasMobileNav = !ROUTES_WITHOUT_MOBILENAV.has(location.pathname);
   const [visible, setVisible] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
@@ -149,7 +156,12 @@ const CookieBanner = () => {
           role="dialog"
           aria-live="polite"
           aria-labelledby="cookie-banner-title"
-          className="fixed bottom-0 inset-x-0 z-[100] p-4 sm:p-6 backdrop-blur-md bg-background/95 border-t border-border shadow-2xl"
+          className="fixed inset-x-0 z-40 p-4 sm:p-6 backdrop-blur-md bg-background/95 border-t border-border shadow-2xl animate-in slide-in-from-bottom-4 fade-in duration-300"
+          style={{
+            bottom: hasMobileNav
+              ? "calc(64px + env(safe-area-inset-bottom, 0px))"
+              : "0",
+          }}
         >
           <div className="max-w-[480px] mx-auto space-y-3">
             <div className="flex items-start gap-3">

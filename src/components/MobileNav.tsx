@@ -48,7 +48,7 @@ const MobileNav = () => {
                 {item.label}
               </span>
               {isActive && (
-                <div className="absolute -bottom-2 w-12 h-1 bg-primary rounded-t-full animate-scale-in" />
+                <div className="absolute -bottom-1 w-12 h-1 bg-primary rounded-t-full animate-scale-in" />
               )}
             </button>
           );
