@@ -35,6 +35,8 @@ import { EnhancementModeDialog } from "./EnhancementModeDialog";
 import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
 import { ReinforcementInfoCard } from "./ReinforcementInfoCard";
 import { IterationExplanation } from "./IterationExplanation";
+import CharacterLockIntroDialog from "./CharacterLockIntroDialog";
+import { useCharacterLockIntro } from "@/hooks/useCharacterLockIntro";
 import type {
   EnhancementFlowProps,
   EnhancementStrategy,
@@ -79,6 +81,9 @@ export const EnhancementFlow = ({
   const variantsRef = useRef<HTMLDivElement>(null);
   // Phase 7: Nexus Oracle — capture SSE request body for feedback replay
   const lastSSERequestBodyRef = useRef<Record<string, unknown>>({});
+  // C3 LOT 2: Character Lock onboarding intro (triggered after 2nd human enhancement)
+  const characterLockIntro = useCharacterLockIntro();
+  const humanEnhancementRegisteredRef = useRef<boolean>(false);
 
   const hasRequiredProps = historyId && originalImageUrl && category;
 
@@ -230,8 +235,16 @@ export const EnhancementFlow = ({
         setNewVariantsHighlight(true);
         setTimeout(() => setNewVariantsHighlight(false), 1500);
       }, 400);
+
+      // C3 LOT 2: register a human enhancement for the intro pop-up trigger.
+      // Tracked once per EnhancementFlow mount via internal useRef in the hook
+      // (idempotent — repeated calls within the same render do not multi-count).
+      if (!humanEnhancementRegisteredRef.current) {
+        humanEnhancementRegisteredRef.current = true;
+        characterLockIntro.registerHumanEnhancement(category);
+      }
     }
-  }, [enhancedImages.length, variantScores.size]);
+  }, [enhancedImages.length, variantScores.size, characterLockIntro, category]);
 
   // === Handlers (thin wrappers delegating to extracted functions) ===
 
@@ -548,6 +561,12 @@ export const EnhancementFlow = ({
           )}
 
           <EnhancementModeDialog open={showModeDialog} onSelect={handleModeSelect} onCancel={() => setShowModeDialog(false)} category={category} isCreativeLocked={false} detailLevel={detailLevel} onDetailLevelChange={setDetailLevel} />
+
+          {/* C3 LOT 2: Character Lock educational intro pop-up (triggered after 2nd human enhancement) */}
+          <CharacterLockIntroDialog
+            open={characterLockIntro.shouldShow}
+            onClose={characterLockIntro.dismiss}
+          />
 
           {successDialogData && (
             <SuccessConfirmationDialog
