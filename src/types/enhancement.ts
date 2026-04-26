@@ -245,6 +245,11 @@ export interface EnhancementFlowProps {
   targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
   initialQuantumScores?: EvaluationScores | null;
   detailLevel?: 'standard' | 'high' | 'ultra';
+  /** C7 LOT 6: Multi-character context — surface mini-gauge + "Improving [Name]" header. */
+  characterId?: string | null;
+  characterName?: string | null;
+  /** C5 LOT 4: Source mode (image / character / synergy) — informational. */
+  sourceMode?: 'image' | 'character' | 'synergy';
 }
 
 export interface EnhancementStrategy {

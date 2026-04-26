@@ -1,0 +1,359 @@
+/**
+ * manage-character — C6 LOT 5.
+ *
+ * CRUD-style endpoint for the multi-character architecture introduced in C1.
+ * Owns four atomic actions:
+ *   - update_name        : rename a character (1..50 chars)
+ *   - reset_profile      : clear learned data while keeping the row + name
+ *                          (zeroes total_photos_analyzed, recent_detections,
+ *                          confidence_score, markers, drift counters)
+ *   - delete             : delete a character + cascade purge in
+ *                          character-photos bucket (RGPD Art. 9 + Lei
+ *                          58/2019 PT). Refuses to delete the only character
+ *                          (always at least one default per user).
+ *   - set_reference_photo: EUREKA M-5 — accepts a base64 dataURL, validates
+ *                          the user owns the character + character_lock_enabled
+ *                          + gdpr_consent_given, uploads to character-photos
+ *                          bucket at {user_id}/{character_id}/reference.{ext},
+ *                          updates the row.
+ *
+ * Why a single endpoint vs four :
+ *   1. All actions share the same auth + ownership gate; combining keeps
+ *      that gate single-source.
+ *   2. RGPD audit trail consistent (correlationId + console.log per action).
+ *   3. Simpler frontend wiring — one supabase.functions.invoke per action.
+ *
+ * Why service_role for storage ops :
+ *   The bucket has user-scoped RLS but cascade delete needs to enumerate
+ *   everything under {user_id}/{character_id}/, which the service_role
+ *   bypasses cleanly without leaking a user-scoped storage list call.
+ */
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
+
+const STORAGE_BUCKET = 'character-photos';
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+type Action = 'update_name' | 'reset_profile' | 'delete' | 'set_reference_photo';
+
+interface BaseBody {
+  characterId?: string;
+  action?: Action;
+}
+
+interface UpdateNameBody extends BaseBody {
+  action: 'update_name';
+  name: string;
+}
+
+interface SetReferenceBody extends BaseBody {
+  action: 'set_reference_photo';
+  /** base64 dataURL or pure base64 (jpeg/png/webp). */
+  imageBase64: string;
+  /** Optional MIME hint, derived from dataURL if absent. */
+  mime?: typeof ALLOWED_MIME[number];
+}
+
+function uuidLike(v: unknown): boolean {
+  return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+}
+
+function parseDataUrl(input: string): { mime: string | null; base64: string } {
+  const match = input.match(/^data:([^;]+);base64,(.+)$/);
+  if (match) return { mime: match[1], base64: match[2] };
+  return { mime: null, base64: input };
+}
+
+function decodeBase64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+  if (!validateContentType(req)) return createUnsupportedMediaTypeResponse(corsHeaders);
+
+  const correlationId = crypto.randomUUID();
+
+  try {
+    const body = (await req.json().catch(() => ({}))) as BaseBody & Partial<UpdateNameBody & SetReferenceBody>;
+    const action = body?.action;
+    const characterId = body?.characterId;
+
+    if (!action || !['update_name', 'reset_profile', 'delete', 'set_reference_photo'].includes(action)) {
+      return new Response(JSON.stringify({ error: 'INVALID_ACTION', correlationId }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (!uuidLike(characterId)) {
+      return new Response(JSON.stringify({ error: 'INVALID_CHARACTER_ID', correlationId }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const authHeader = req.headers.get('authorization');
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, serviceKey);
+
+    const token = authHeader?.replace('Bearer ', '');
+    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: 'UNAUTHENTICATED', correlationId }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { data: row, error: rowError } = await supabase
+      .from('characters')
+      .select('id, user_id, name, is_default, character_lock_enabled, gdpr_consent_given, reference_photo_storage_path')
+      .eq('id', characterId)
+      .maybeSingle();
+
+    if (rowError) {
+      console.error(`[manage-character][${correlationId}] DB error`, rowError);
+      return new Response(JSON.stringify({ error: 'DB_ERROR', correlationId }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (!row) {
+      return new Response(JSON.stringify({ error: 'CHARACTER_NOT_FOUND', correlationId }), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (row.user_id !== user.id) {
+      console.error(`[manage-character][${correlationId}] Cross-user attempt user=${user.id} owner=${row.user_id}`);
+      return new Response(JSON.stringify({ error: 'FORBIDDEN', correlationId }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'update_name') {
+      const name = (body as UpdateNameBody).name?.trim?.() ?? '';
+      if (typeof name !== 'string' || name.length < 1 || name.length > 50) {
+        return new Response(JSON.stringify({ error: 'INVALID_NAME', correlationId }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const { error } = await supabase
+        .from('characters')
+        .update({ name })
+        .eq('id', characterId);
+      if (error) {
+        console.error(`[manage-character][${correlationId}] update_name error`, error);
+        return new Response(JSON.stringify({ error: 'UPDATE_FAILED', correlationId }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      console.log(`[manage-character][${correlationId}] update_name OK character=${characterId}`);
+      return new Response(JSON.stringify({ success: true, action, correlationId }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'reset_profile') {
+      const { error } = await supabase
+        .from('characters')
+        .update({
+          total_photos_analyzed: 0,
+          confidence_score: 0,
+          quality_score: 0,
+          avg_identity_score: 0,
+          consecutive_drift_blocks: 0,
+          recent_detections: [],
+          detected_skin_tone: null,
+          detected_gender: null,
+          detected_age_group: null,
+        })
+        .eq('id', characterId);
+      if (error) {
+        console.error(`[manage-character][${correlationId}] reset_profile error`, error);
+        return new Response(JSON.stringify({ error: 'RESET_FAILED', correlationId }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      console.log(`[manage-character][${correlationId}] reset_profile OK character=${characterId}`);
+      return new Response(JSON.stringify({ success: true, action, correlationId }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'delete') {
+      // Refuse to delete the last default character (always at least one row per user).
+      if (row.is_default) {
+        const { count: total } = await supabase
+          .from('characters')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id);
+        if ((total ?? 0) <= 1) {
+          return new Response(JSON.stringify({ error: 'CANNOT_DELETE_ONLY_CHARACTER', correlationId }), {
+            status: 422,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+      }
+
+      // Cascade Storage purge under {user_id}/{character_id}/...
+      const prefix = `${user.id}/${characterId}`;
+      const { data: files, error: listErr } = await supabase.storage.from(STORAGE_BUCKET).list(prefix, { limit: 1000 });
+      if (!listErr && files && files.length > 0) {
+        const paths = files.map((f) => `${prefix}/${f.name}`);
+        const { error: removeErr } = await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        if (removeErr) console.warn(`[manage-character][${correlationId}] storage remove warn`, removeErr);
+      }
+
+      const { error: delErr } = await supabase.from('characters').delete().eq('id', characterId);
+      if (delErr) {
+        console.error(`[manage-character][${correlationId}] delete error`, delErr);
+        return new Response(JSON.stringify({ error: 'DELETE_FAILED', correlationId }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // If we deleted the default, promote another row to default to keep invariant.
+      if (row.is_default) {
+        const { data: candidate } = await supabase
+          .from('characters')
+          .select('id')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        if (candidate?.id) {
+          await supabase.from('characters').update({ is_default: true }).eq('id', candidate.id);
+        }
+      }
+
+      console.log(`[manage-character][${correlationId}] delete OK character=${characterId} files=${files?.length ?? 0}`);
+      return new Response(JSON.stringify({ success: true, action, correlationId }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'set_reference_photo') {
+      if (!row.character_lock_enabled) {
+        return new Response(JSON.stringify({ error: 'CHARACTER_LOCK_DISABLED', correlationId }), {
+          status: 422,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      if (!row.gdpr_consent_given) {
+        return new Response(JSON.stringify({ error: 'GDPR_CONSENT_MISSING', correlationId }), {
+          status: 422,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const raw = (body as SetReferenceBody).imageBase64;
+      if (typeof raw !== 'string' || raw.length === 0) {
+        return new Response(JSON.stringify({ error: 'MISSING_IMAGE', correlationId }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const { mime: dataUrlMime, base64 } = parseDataUrl(raw);
+      const mime = (body as SetReferenceBody).mime ?? dataUrlMime ?? 'image/jpeg';
+      if (!ALLOWED_MIME.includes(mime as typeof ALLOWED_MIME[number])) {
+        return new Response(JSON.stringify({ error: 'UNSUPPORTED_MIME', correlationId }), {
+          status: 415,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      let bytes: Uint8Array;
+      try {
+        bytes = decodeBase64ToBytes(base64);
+      } catch {
+        return new Response(JSON.stringify({ error: 'INVALID_BASE64', correlationId }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_PHOTO_BYTES) {
+        return new Response(JSON.stringify({ error: 'IMAGE_TOO_LARGE', correlationId, max: MAX_PHOTO_BYTES }), {
+          status: 413,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+      const newPath = `${user.id}/${characterId}/reference-${Date.now()}.${ext}`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(newPath, bytes, { contentType: mime, upsert: false });
+      if (uploadErr) {
+        console.error(`[manage-character][${correlationId}] upload error`, uploadErr);
+        return new Response(JSON.stringify({ error: 'UPLOAD_FAILED', correlationId }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // Best-effort cleanup of the previous reference photo (no abort on failure).
+      const oldPath = row.reference_photo_storage_path;
+      if (oldPath && oldPath !== newPath) {
+        await supabase.storage.from(STORAGE_BUCKET).remove([oldPath]).catch(() => undefined);
+      }
+
+      const { error: rowUpdateErr } = await supabase
+        .from('characters')
+        .update({
+          reference_photo_storage_path: newPath,
+          reference_photo_uploaded_at: new Date().toISOString(),
+          reference_photo_source: 'user_promoted',
+        })
+        .eq('id', characterId);
+      if (rowUpdateErr) {
+        // Roll back the upload to avoid orphan files.
+        await supabase.storage.from(STORAGE_BUCKET).remove([newPath]).catch(() => undefined);
+        console.error(`[manage-character][${correlationId}] row update error`, rowUpdateErr);
+        return new Response(JSON.stringify({ error: 'UPDATE_FAILED', correlationId }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      console.log(`[manage-character][${correlationId}] set_reference_photo OK character=${characterId} path=${newPath}`);
+      return new Response(JSON.stringify({ success: true, action, storagePath: newPath, correlationId }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Should be unreachable, action enum exhaustively handled.
+    return new Response(JSON.stringify({ error: 'UNHANDLED_ACTION', correlationId }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  } catch (error) {
+    console.error(`[manage-character][${correlationId}] Unhandled error`, error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : 'UNKNOWN_ERROR', correlationId }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+});

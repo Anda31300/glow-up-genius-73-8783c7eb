@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import CharacterLockProgress from "@/components/CharacterLockProgress";
+import CharactersManager from "@/components/CharactersManager";
 import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
@@ -248,6 +249,19 @@ const Settings = () => {
               </div>
             )}
           </div>
+
+          {/* C6 LOT 5: Multi-character manager (rename, reset, delete, set reference photo) */}
+          {characterLockEnabled && (
+            <div className="space-y-3 pt-4 border-t">
+              <Label className="text-base font-semibold">
+                {t('settings.charactersManagerTitle') || 'My characters'}
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                {t('settings.charactersManagerSubtitle') || 'Rename, reset learning, set a reference photo or delete a character.'}
+              </p>
+              <CharactersManager />
+            </div>
+          )}
 
           {/* v14.5 D.7: Style Reference */}
           {characterLockEnabled && (

@@ -37,6 +37,9 @@ import { ReinforcementInfoCard } from "./ReinforcementInfoCard";
 import { IterationExplanation } from "./IterationExplanation";
 import CharacterLockIntroDialog from "./CharacterLockIntroDialog";
 import { useCharacterLockIntro } from "@/hooks/useCharacterLockIntro";
+import CharacterLockProgress from "@/components/CharacterLockProgress";
+import { useCharacterContext } from "@/hooks/useCharacterContext";
+import { Sparkles, AlertTriangle } from "lucide-react";
 import type {
   EnhancementFlowProps,
   EnhancementStrategy,
@@ -72,7 +75,9 @@ export const EnhancementFlow = ({
   autoStart = false,
   removalPoints = [],
   targetAspectRatio = 'original',
-  initialQuantumScores: initialQuantumScoresProp = null
+  initialQuantumScores: initialQuantumScoresProp = null,
+  characterId = null,
+  sourceMode,
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -84,6 +89,8 @@ export const EnhancementFlow = ({
   // C3 LOT 2: Character Lock onboarding intro (triggered after 2nd human enhancement)
   const characterLockIntro = useCharacterLockIntro();
   const humanEnhancementRegisteredRef = useRef<boolean>(false);
+  // C7 LOT 6: Character context for EUREKA E1 (mini-gauge) + M-2 (header) + E2/E5 (drift banner)
+  const { context: characterContext } = useCharacterContext(characterId);
 
   const hasRequiredProps = historyId && originalImageUrl && category;
 
@@ -478,6 +485,41 @@ export const EnhancementFlow = ({
       <div className="space-y-6">
         {/* Mode Selection Banner */}
         <ModeBanner />
+
+        {/* C7 LOT 6: Character context banner (EUREKA M-2 header + E1 mini-gauge + E2/E5 drift). */}
+        {characterContext && characterContext.totalPhotosAnalyzed > 0 && (
+          <div className="rounded-xl border border-border bg-card/50 p-3 flex items-center gap-3">
+            <div className="shrink-0 w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
+            </div>
+            <div className="flex-1 min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-foreground truncate">
+                  {t('enhancementFlow.improving').replace('{name}', characterContext.name)}
+                </span>
+                {sourceMode === 'synergy' && (
+                  <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent/10 text-accent">
+                    {t('enhancementFlow.synergyBadge')}
+                  </span>
+                )}
+                {sourceMode === 'character' && (
+                  <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+                    {t('enhancementFlow.characterOnlyBadge')}
+                  </span>
+                )}
+              </div>
+              <CharacterLockProgress characterId={characterContext.id} compact showHint={false} />
+              {characterContext.autoDisabled && (
+                <div className="flex items-center gap-1 mt-1">
+                  <AlertTriangle className="w-3 h-3 text-destructive" aria-hidden="true" />
+                  <span className="text-[10px] text-destructive leading-tight">
+                    {t('enhancementFlow.driftAutoDisabled')}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <ProgressStepper
           currentStep={Math.min(Math.max(1, iterationCount + 4), 5) as 1 | 2 | 3 | 4 | 5}

@@ -218,6 +218,8 @@ export default function Enhance() {
               removalPoints={historyData.removalPoints || location.state?.removalPoints || []}
               initialQuantumScores={historyData.initialQuantumScores || location.state?.initialQuantumScores || null}
               targetAspectRatio={historyData.targetAspectRatio || location.state?.targetAspectRatio || 'original'}
+              characterId={location.state?.selectedCharacterId ?? null}
+              sourceMode={location.state?.sourceMode}
             />
           </Suspense>
         </EnhancementFlowErrorBoundary>
