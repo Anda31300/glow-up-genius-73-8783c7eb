@@ -99,6 +99,10 @@ export const pt = {
       proTools: 'Ferramentas Pro',
       continue: 'Continuar',
       analyzeAnother: 'Analisar outra foto',
+      characterMode: {
+        title: 'Generating from this character',
+        hint: 'Identity and style come from the character profile. No source image scoring needed.',
+      },
       source: {
         image: {
           label: 'Image',

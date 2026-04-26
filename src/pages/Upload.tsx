@@ -356,6 +356,61 @@ const Upload = () => {
     return 4;
   };
 
+  // V32.9 — extract the navigate-to-enhance logic so it can be reused by the
+  // manual "Générer les Améliorations" button AND the auto-skip useEffect
+  // for character mode (where the result page would only show a confusing
+  // score on the reference photo, which isn't the user's source intent).
+  const navigateToEnhance = (r: NonNullable<typeof result>) => {
+    navigate('/enhance/' + r.historyId, {
+      state: {
+        historyId: r.historyId,
+        originalImageUrl: originalImageUrl || imageData,
+        category, subCategory, derivatives, derivativeWeights,
+        advice: r.advice,
+        dynamicStrategies, precomputedStrategies: dynamicStrategies,
+        originalScore: r.final_score || r.score,
+        analysisData: r.detected_skin_tone || r.lighting_conditions || r.technical_diagnosis ? {
+          detected_skin_tone: r.detected_skin_tone,
+          lighting_conditions: r.lighting_conditions,
+          technical_diagnosis: r.technical_diagnosis,
+        } : undefined,
+        originalTheme: r.theme_relevance,
+        originalTechnical: r.technical_quality,
+        originalAesthetic: r.aesthetic_appeal,
+        originalPreservation: r.identity_preservation,
+        initialQuantumScores: r.quantum_scores || convertLegacyToEvaluationScores({
+          theme_relevance: r.theme_relevance,
+          technical_quality: r.technical_quality,
+          aesthetic_appeal: r.aesthetic_appeal,
+          identity_preservation: r.identity_preservation,
+          final_score: r.final_score ?? r.score,
+        }),
+        enhancementMode, renderMode, bananaModel,
+        targetAspectRatio, removalPoints,
+        sourceMode, selectedCharacterId,
+        autoStart: true,
+      },
+    });
+  };
+
+  // V32.9 — directive utilisateur : en mode character-only, l'utilisateur ne
+  // veut PAS voir le score /10 ni la preview de la ref photo (qui ne sont
+  // qu'un anchor interne, pas une "source" qu'il a uploadée). On auto-skip
+  // la step='result' dès que l'analyze réussit. Le ref photo reste utilisé
+  // par le pipeline en arrière-plan (Identity Pass) — juste invisible UX.
+  const characterAutoSkipRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (sourceMode !== 'character') {
+      characterAutoSkipRef.current = false;
+      return;
+    }
+    if (step !== 'result' || !result) return;
+    if (characterAutoSkipRef.current) return;
+    characterAutoSkipRef.current = true;
+    navigateToEnhance(result);
+    // navigate is stable, navigateToEnhance reads fresh state via closure
+  }, [step, result, sourceMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="min-h-dvh pb-28">
       <LocalErrorBoundary name="Header">
@@ -533,22 +588,42 @@ const Upload = () => {
         <LocalErrorBoundary name="ModeStep">
         {step === 'mode' && imageData && (
           <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
-            {/* Image preview compacte */}
-            <div className="max-w-xs mx-auto relative">
-              <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
-                <span className="text-xs font-semibold uppercase">
-                  {t('upload.before')}
-                </span>
+            {/* V32.9 — In character-only mode, hide the ref-photo preview
+                (the user didn't upload anything; the ref photo is an internal
+                anchor only). Show a persona badge instead. */}
+            {sourceMode === 'character' ? (
+              <div className="max-w-sm mx-auto rounded-2xl border border-primary/30 bg-primary/5 p-4 flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                  <UserIcon className="w-5 h-5 text-primary" aria-hidden="true" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {t('upload.characterMode.title') || 'Generating from this character'}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                    {t('upload.characterMode.hint') || 'Identity + style come from the character profile. No source image scoring needed.'}
+                  </p>
+                </div>
               </div>
-              <img
-                src={imageData}
-                alt="Preview"
-                className="w-full rounded-2xl shadow-elegant max-h-[40vh] object-cover"
-              />
-              <ImageViewer src={imageData} alt="Preview" />
-            </div>
+            ) : (
+              <div className="max-w-xs mx-auto relative">
+                <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
+                  <span className="text-xs font-semibold uppercase">
+                    {t('upload.before')}
+                  </span>
+                </div>
+                <img
+                  src={imageData}
+                  alt="Preview"
+                  className="w-full rounded-2xl shadow-elegant max-h-[40vh] object-cover"
+                />
+                <ImageViewer src={imageData} alt="Preview" />
+              </div>
+            )}
 
-            {/* Pro Tools: Aspect Ratio & Magic Eraser */}
+            {/* Pro Tools: Aspect Ratio & Magic Eraser — kept for character mode
+                too (output dimensions still matter; Magic Eraser is no-op when
+                no source image is shown but harmless). */}
             <div className="max-w-sm mx-auto space-y-4 p-4 bg-muted/20 rounded-xl border border-border/50">
               <h3 className="text-sm font-semibold text-center mb-3">
                 {t('upload.proTools')}
@@ -557,17 +632,21 @@ const Upload = () => {
                 value={targetAspectRatio}
                 onChange={setTargetAspectRatio}
               />
-              <div className="border-t border-border/50" />
-              <RemovalTool
-                imageUrl={imageData}
-                removalPoints={removalPoints}
-                onPointsChange={(points) => {
-                  setRemovalPoints(points);
-                  if (points.length > 0) {
-                    setRenderMode('faithful');
-                  }
-                }}
-              />
+              {sourceMode !== 'character' && (
+                <>
+                  <div className="border-t border-border/50" />
+                  <RemovalTool
+                    imageUrl={imageData}
+                    removalPoints={removalPoints}
+                    onPointsChange={(points) => {
+                      setRemovalPoints(points);
+                      if (points.length > 0) {
+                        setRenderMode('faithful');
+                      }
+                    }}
+                  />
+                </>
+              )}
             </div>
 
             {/* DualModeSelector — Mode + Intensity selection */}

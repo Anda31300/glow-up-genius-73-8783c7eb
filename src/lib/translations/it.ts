@@ -99,6 +99,10 @@ export const it = {
       proTools: 'Strumenti Pro',
       continue: 'Continua',
       analyzeAnother: 'Analizza un\'altra foto',
+      characterMode: {
+        title: 'Generating from this character',
+        hint: 'Identity and style come from the character profile. No source image scoring needed.',
+      },
       source: {
         image: {
           label: 'Image',

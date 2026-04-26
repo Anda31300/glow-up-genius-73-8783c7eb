@@ -99,6 +99,10 @@ export const fr = {
       proTools: 'Outils Pro',
       continue: 'Continuer',
       analyzeAnother: 'Analyser une autre photo',
+      characterMode: {
+        title: 'Génération depuis ce personnage',
+        hint: 'L\'identité et le style proviennent du profil du personnage. Pas besoin de noter une photo source.',
+      },
       source: {
         image: {
           label: 'Image',
