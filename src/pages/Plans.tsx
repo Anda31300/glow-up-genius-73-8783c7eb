@@ -9,6 +9,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Check, Zap, Crown, Rocket, ArrowLeft, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import LegalFooter from "@/components/legal/LegalFooter";
 
 const Plans = () => {
   const navigate = useNavigate();
@@ -234,8 +235,10 @@ const Plans = () => {
             </ul>
           </Card>
         </div>
+
+        <LegalFooter />
       </main>
-      
+
       <MobileNav />
     </div>
   );

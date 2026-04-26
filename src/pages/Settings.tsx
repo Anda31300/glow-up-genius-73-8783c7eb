@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
-import { ArrowLeft, Save, Loader2, Shield, Palette } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import type { Language } from "@/lib/translations";
@@ -308,6 +308,75 @@ const Settings = () => {
             <RedeemCodeCard />
           </div>
         )}
+
+        {(() => {
+          const isFr = profile.language === 'fr';
+          const labels = isFr ? {
+            heading: "Confidentialité & Légal",
+            intro: "Tous nos documents légaux et le contrôle de vos données personnelles sont accessibles ci-dessous (RGPD Art. 13-22).",
+            privacy: "Politique de confidentialité",
+            terms: "Conditions Générales d'Utilisation",
+            cookies: "Cookies & traceurs",
+            registre: "Registre RGPD (Art. 30)",
+            erasureBefore: "Pour exercer votre droit à l'oubli (Art. 17 RGPD), rendez-vous dans ",
+            erasureLink: "Profil",
+            erasureAfter: " et utilisez le bouton « Supprimer mon compte ».",
+          } : {
+            heading: "Privacy & Legal",
+            intro: "All our legal documents and personal-data controls are below (GDPR Art. 13-22).",
+            privacy: "Privacy Policy",
+            terms: "Terms of Service",
+            cookies: "Cookies & trackers",
+            registre: "GDPR Register (Art. 30)",
+            erasureBefore: "To exercise your right to erasure (GDPR Art. 17), go to ",
+            erasureLink: "Profile",
+            erasureAfter: " and use the \"Delete my account\" button.",
+          };
+          return (
+            <Card className="mt-6 p-6 glass-card space-y-3">
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-primary" aria-hidden="true" />
+                <h2 className="text-lg font-heading font-semibold tracking-tight">{labels.heading}</h2>
+              </div>
+              <p className="text-xs text-muted-foreground">{labels.intro}</p>
+              <div className="space-y-1.5 pt-1">
+                <Button variant="ghost" className="w-full justify-between h-auto py-3" onClick={() => navigate("/legal/privacy")}>
+                  <span className="flex items-center gap-2 text-sm">
+                    <Shield className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                    {labels.privacy}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                </Button>
+                <Button variant="ghost" className="w-full justify-between h-auto py-3" onClick={() => navigate("/legal/terms")}>
+                  <span className="flex items-center gap-2 text-sm">
+                    <FileText className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                    {labels.terms}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                </Button>
+                <Button variant="ghost" className="w-full justify-between h-auto py-3" onClick={() => navigate("/legal/cookies")}>
+                  <span className="flex items-center gap-2 text-sm">
+                    <Cookie className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                    {labels.cookies}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                </Button>
+                <Button variant="ghost" className="w-full justify-between h-auto py-3" onClick={() => navigate("/legal/registre")}>
+                  <span className="flex items-center gap-2 text-sm">
+                    <ScrollText className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                    {labels.registre}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted-foreground/80 pt-2 border-t">
+                {labels.erasureBefore}
+                <button onClick={() => navigate("/profile")} className="underline hover:text-foreground">{labels.erasureLink}</button>
+                {labels.erasureAfter}
+              </p>
+            </Card>
+          );
+        })()}
       </main>
       
       <MobileNav />

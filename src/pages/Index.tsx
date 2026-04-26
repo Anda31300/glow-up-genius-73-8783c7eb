@@ -5,6 +5,7 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { InstallPWA } from "@/components/InstallPWA";
 import { ThemeColorManager } from "@/components/ThemeColorManager";
 import { BuildStamp } from "@/components/BuildStamp";
+import LegalFooter from "@/components/legal/LegalFooter";
 
 const Index = () => {
   // Force build trigger: intelligent fallback implementation 2025-01-09 16:05
@@ -17,11 +18,15 @@ const Index = () => {
           <CreditsCounter />
         </div>
       </header>
-      
+
       <main>
         <HeroSection />
       </main>
-      
+
+      <div className="container">
+        <LegalFooter />
+      </div>
+
       <BuildStamp />
       <MobileNav />
       <InstallPWA />

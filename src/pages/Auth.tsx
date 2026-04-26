@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,19 @@ import { toast } from "sonner";
 import Logo from "@/components/Logo";
 import { LogIn, UserPlus, Mail, Lock, User, Calendar, Globe } from "lucide-react";
 import { z } from "zod";
+
+const LegalConsentMention = () => {
+  const { language } = useLanguage();
+  const isFr = language === "fr";
+  return (
+    <p className="text-[11px] text-muted-foreground leading-relaxed text-center px-1">
+      {isFr ? "En créant un compte, vous acceptez nos " : "By creating an account, you accept our "}
+      <Link to="/legal/terms" className="underline hover:text-foreground">{isFr ? "CGU" : "Terms"}</Link>
+      {isFr ? " et notre " : " and "}
+      <Link to="/legal/privacy" className="underline hover:text-foreground">{isFr ? "Politique de confidentialité" : "Privacy Policy"}</Link>.
+    </p>
+  );
+};
 
 const signUpSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -304,6 +317,9 @@ const Auth = () => {
                   />
                 </div>
 
+                <LegalConsentMention />
+
+
                 <Button
                   type="submit"
                   className="w-full gradient-hero text-white font-semibold"
@@ -339,6 +355,14 @@ const Auth = () => {
               </form>
             </TabsContent>
           </Tabs>
+
+          <div className="mt-6 pt-4 border-t border-border/50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            <Link to="/legal/privacy" className="hover:text-foreground hover:underline">Confidentialité</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/legal/terms" className="hover:text-foreground hover:underline">CGU</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/legal/cookies" className="hover:text-foreground hover:underline">Cookies</Link>
+          </div>
         </Card>
       </main>
     </div>

@@ -8,6 +8,7 @@ import { HelmetProvider, Helmet } from "react-helmet-async";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import CookieBanner from "@/components/CookieBanner";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import PlasmaBackground from "@/components/PlasmaBackground";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -27,6 +28,10 @@ const AdminScoringDiagnostics = lazy(() => import("./pages/AdminScoringDiagnosti
 const AdminOracle = lazy(() => import("./pages/AdminOracle"));
 const BeforeAfter = lazy(() => import("./pages/BeforeAfter"));
 const Enhance = lazy(() => import("./pages/Enhance"));
+const LegalPrivacy = lazy(() => import("./pages/legal/Privacy"));
+const LegalTerms = lazy(() => import("./pages/legal/Terms"));
+const LegalCookies = lazy(() => import("./pages/legal/Cookies"));
+const LegalRegistre = lazy(() => import("./pages/legal/Registre"));
 
 const queryClient = new QueryClient();
 
@@ -40,6 +45,10 @@ const ROUTE_TITLES: Record<string, string> = {
   '/settings': 'Settings — Glow Up Genius',
   '/before-after': 'Before & After — Glow Up Genius',
   '/admin': 'Admin — Glow Up Genius',
+  '/legal/privacy': 'Politique de confidentialité — GlowRate',
+  '/legal/terms': 'Conditions Générales d\'Utilisation — GlowRate',
+  '/legal/cookies': 'Politique cookies — GlowRate',
+  '/legal/registre': 'Registre RGPD — GlowRate',
 };
 
 // v18: Supported hreflang languages
@@ -118,6 +127,11 @@ const App = () => {
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/plans" element={<Plans />} />
                     <Route path="/before-after" element={<BeforeAfter />} />
+                    {/* Legal routes (public) */}
+                    <Route path="/legal/privacy" element={<LegalPrivacy />} />
+                    <Route path="/legal/terms" element={<LegalTerms />} />
+                    <Route path="/legal/cookies" element={<LegalCookies />} />
+                    <Route path="/legal/registre" element={<LegalRegistre />} />
                     {/* Protected routes */}
                     <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
                     <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
@@ -137,6 +151,7 @@ const App = () => {
             </TooltipProvider>
           </QueryClientProvider>
         </main>
+        <CookieBanner />
       </div>
     </ThemeProvider>
     </HelmetProvider>

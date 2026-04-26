@@ -4,7 +4,17 @@ import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +25,8 @@ const Profile = () => {
   const { user, loading, signOut } = useAuth();
   const { t } = useLanguage();
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -59,6 +71,60 @@ const Profile = () => {
       toast.success(t('profile.logout'));
       navigate("/");
     }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!user) return;
+    setDeleting(true);
+    const isFr = (profile?.language as string | undefined) === 'fr';
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-account-data', {
+        method: 'POST',
+        body: {},
+      });
+      if (error) throw error;
+      if (data && data.success === false) {
+        throw new Error(data.error || 'Deletion failed');
+      }
+      toast.success(isFr ? "Votre compte et vos données ont été supprimés." : "Your account and data have been deleted.");
+      await signOut();
+      navigate("/");
+    } catch (err) {
+      console.error('[Profile] Account deletion failed:', err);
+      const msg = err instanceof Error ? err.message : (isFr ? 'Suppression échouée' : 'Deletion failed');
+      toast.error(isFr ? `Échec de la suppression : ${msg}` : `Deletion failed: ${msg}`);
+    } finally {
+      setDeleting(false);
+      setDeleteOpen(false);
+    }
+  };
+
+  const profileLanguage = (profile?.language as string | undefined) ?? 'en';
+  const isFrProfile = profileLanguage === 'fr';
+  const deleteLabels = isFrProfile ? {
+    cardTitle: "Supprimer mon compte et mes données",
+    cardBody: "Conformément à l'article 17 du RGPD (droit à l'oubli), vous pouvez supprimer immédiatement votre compte, vos photos, votre profil biométrique et votre historique. Cette action est définitive et irréversible.",
+    cardCta: "Supprimer mon compte",
+    deleting: "Suppression...",
+    dialogTitle: "Confirmer la suppression définitive",
+    dialogIntro: "Cette action supprime immédiatement et définitivement :",
+    dialogList: ["Votre compte et votre email", "L'ensemble de vos photos (originales et améliorées)", "Votre profil biométrique Character Lock", "Votre historique de retouches et préférences"],
+    dialogKeep: "Les transactions financières (achats Stripe, gift cards) sont conservées 6 ans pour des raisons légales comptables (Code de commerce L123-22).",
+    dialogIrr: "Cette action est irréversible.",
+    cancel: "Annuler",
+    confirm: "Oui, supprimer définitivement",
+  } : {
+    cardTitle: "Delete my account and my data",
+    cardBody: "Under GDPR Article 17 (right to erasure), you can immediately delete your account, photos, biometric profile and history. This action is final and irreversible.",
+    cardCta: "Delete my account",
+    deleting: "Deleting...",
+    dialogTitle: "Confirm permanent deletion",
+    dialogIntro: "This action immediately and permanently deletes:",
+    dialogList: ["Your account and email", "All your photos (originals and enhanced)", "Your Character Lock biometric profile", "Your enhancement history and preferences"],
+    dialogKeep: "Financial transactions (Stripe purchases, gift cards) are kept for 6 years for legal accounting reasons (French Code of Commerce L123-22).",
+    dialogIrr: "This action is irreversible.",
+    cancel: "Cancel",
+    confirm: "Yes, delete permanently",
   };
 
   if (loading) {
@@ -163,8 +229,8 @@ const Profile = () => {
                 </Button>
               )}
 
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="w-full justify-start text-destructive hover:text-destructive"
                 onClick={handleSignOut}
               >
@@ -172,10 +238,71 @@ const Profile = () => {
                 {t('profile.logout')}
               </Button>
             </div>
+
+            <Card className="p-5 border-destructive/30 bg-destructive/5 space-y-3">
+              <div className="flex items-start gap-3">
+                <Trash2 className="w-5 h-5 text-destructive mt-0.5 shrink-0" aria-hidden="true" />
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold">{deleteLabels.cardTitle}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {deleteLabels.cardBody}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="w-full"
+                onClick={() => setDeleteOpen(true)}
+                disabled={deleting}
+              >
+                {deleting ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" />
+                )}
+                {deleteLabels.cardCta}
+              </Button>
+            </Card>
+
+            <AlertDialog open={deleteOpen} onOpenChange={(open) => !deleting && setDeleteOpen(open)}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{deleteLabels.dialogTitle}</AlertDialogTitle>
+                  <AlertDialogDescription className="space-y-2">
+                    <span className="block">{deleteLabels.dialogIntro}</span>
+                    <span className="block pl-4">
+                      {deleteLabels.dialogList.map((item, i) => (
+                        <span key={i} className="block">• {item}</span>
+                      ))}
+                    </span>
+                    <span className="block">{deleteLabels.dialogKeep}</span>
+                    <span className="block font-medium">{deleteLabels.dialogIrr}</span>
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={deleting}>{deleteLabels.cancel}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDeleteAccount}
+                    disabled={deleting}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {deleting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+                        {deleteLabels.deleting}
+                      </>
+                    ) : (
+                      deleteLabels.confirm
+                    )}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </>
         )}
       </main>
-      
+
       <MobileNav />
     </div>
   );

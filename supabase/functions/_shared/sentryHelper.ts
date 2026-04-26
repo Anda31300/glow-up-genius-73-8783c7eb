@@ -2,7 +2,10 @@
 // SENTRY HELPER for Supabase Edge Functions (Deno)
 // Lightweight wrapper: init + captureException + flush
 // DSN from environment variable SENTRY_DSN
+// PII scrubbing applied via beforeSend + scrubObject on all extras (RGPD Art. 5.1.c)
 // ========================================
+
+import { scrubSentryEvent, scrubObject } from "./sentryScrub.ts";
 
 interface SentryScope {
   setExtras: (ctx: Record<string, unknown>) => void;
@@ -36,10 +39,18 @@ export async function initSentry(): Promise<void> {
       dsn,
       defaultIntegrations: false,
       tracesSampleRate: 1.0,
+      sendDefaultPii: false,
       environment: Deno.env.get('SENTRY_ENVIRONMENT') || 'production',
+      beforeSend(event: unknown) {
+        return scrubSentryEvent(event as Parameters<typeof scrubSentryEvent>[0]);
+      },
+      beforeBreadcrumb(breadcrumb: { data?: unknown; message?: string }) {
+        if (breadcrumb.data) breadcrumb.data = scrubObject(breadcrumb.data);
+        return breadcrumb;
+      },
     });
     _initialized = true;
-    console.log('[Sentry] Initialized successfully');
+    console.log('[Sentry] Initialized successfully (PII scrubbing active)');
   } catch (err) {
     console.error('[Sentry] Init failed:', err);
   }
@@ -57,7 +68,9 @@ export function captureException(
   try {
     _Sentry.withScope((scope: SentryScope) => {
       if (context) {
-        scope.setExtras(context);
+        // Scrub avant d'envoyer au scope — défense en profondeur (en plus du beforeSend global)
+        const scrubbedCtx = scrubObject(context) as Record<string, unknown>;
+        scope.setExtras(scrubbedCtx);
         if (context.userId) scope.setUser({ id: String(context.userId) });
         if (context.function) scope.setTag('edge_function', String(context.function));
         if (context.category) scope.setTag('category', String(context.category));
