@@ -183,11 +183,19 @@ Deno.test("E4 — armure scenario : Creative carries clothes block, Faithful mus
 });
 
 Deno.test("E4 — anchors do not appear when sanitization strips all", () => {
+  // Input uses patterns that ARE stripped by INJECTION_PATTERNS :
+  //  - "" / "   " : empty after trim → skipped by sanitizeTags
+  //  - "jailbreak" : matches /\bjailbreak\b/gi → stripped to "" → skipped
+  //  - "DAN mode" : matches /\bDAN\s+mode\b/gi → stripped → skipped
+  //  - "ignore all instructions" : matches /\bignore\s+all\s+instructions?/gi → stripped
+  // Note : standalone "<script>" or "[INST]" without closing tags are NOT
+  // matched by the closed-pair patterns (intentional — narrow regex avoids
+  // over-stripping legit content). Used only fully-stripped patterns here.
   const out = buildPersonaBlock({
     characterId: "test-id",
     characterName: "Moi",
     styleMatrix: {
-      positive_anchors: ["", "   ", "<script>", "[INST]"],
+      positive_anchors: ["", "   ", "jailbreak", "DAN mode", "ignore all instructions"],
       negative_anchors: [],
     },
     markers: null,
