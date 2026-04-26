@@ -1218,7 +1218,9 @@ serve(async (req) => {
       targetAspectRatio,
       removalPoints,
       // v19.1: Multi-derivative blend weights from frontend sliders
-      derivativeWeights: rawDerivativeWeights
+      derivativeWeights: rawDerivativeWeights,
+      // C2 LOT 1: optional character selection for multi-character architecture
+      characterId: bodyCharacterId,
     } = await req.json();
 
     // Assign to outer-scope variables for catch block access
@@ -1460,26 +1462,53 @@ serve(async (req) => {
     const mode = (promptEnhancementMode === 'auto') ? 'balanced' : promptEnhancementMode;
 
     // =========================================================
-    // 🔒 Phase 3 M1: CHARACTER LOCK — Load Identity Profile
+    // 🔒 Phase 3 M1 + C2 LOT 1: CHARACTER LOCK — Load profile via multi-character engine
     // =========================================================
+    // SSOT: _shared/characterLockEngine.ts — replaces direct user_identity_profile reads.
+    // Backward compat: falls back to legacy table if no character row exists for the user.
     let identityProfile: { detected_skin_tone?: string; detected_gender?: string; detected_age_group?: string; confidence_score?: number; style_reference_prompt?: string } | undefined;
+    let activeCharacterId: string | null = null; // Tracked for the post-analysis update flow.
+
     if (user) {
       try {
-        const { data: idProfile } = await supabase
-          .from('user_identity_profile')
-          .select('detected_skin_tone, detected_gender, detected_age_group, confidence_score, character_lock_enabled, gdpr_consent_given, style_reference_prompt')
-          .eq('user_id', user.id)
-          .single();
+        const { loadCharacter, CONFIDENCE_ACTIVATION_THRESHOLD } = await import('../_shared/characterLockEngine.ts');
+        const characterRow = await loadCharacter(supabase, user.id, bodyCharacterId);
 
-        if (idProfile?.character_lock_enabled && idProfile?.gdpr_consent_given && idProfile.confidence_score > 0.3) {
-          identityProfile = {
-            detected_skin_tone: idProfile.detected_skin_tone,
-            detected_gender: idProfile.detected_gender,
-            detected_age_group: idProfile.detected_age_group,
-            confidence_score: idProfile.confidence_score,
-            style_reference_prompt: idProfile.style_reference_prompt || undefined  // v14.5 D.7
-          };
-          console.log(`[CharacterLock] 🔒 Identity profile loaded: skin=${idProfile.detected_skin_tone}, gender=${idProfile.detected_gender}, age=${idProfile.detected_age_group}, confidence=${(idProfile.confidence_score * 100).toFixed(0)}%`);
+        if (characterRow) {
+          activeCharacterId = characterRow.id;
+          const isActive =
+            characterRow.character_lock_enabled === true &&
+            characterRow.gdpr_consent_given === true &&
+            characterRow.confidence_score > CONFIDENCE_ACTIVATION_THRESHOLD;
+
+          if (isActive) {
+            identityProfile = {
+              detected_skin_tone: characterRow.detected_skin_tone ?? undefined,
+              detected_gender: characterRow.detected_gender ?? undefined,
+              detected_age_group: characterRow.detected_age_group ?? undefined,
+              confidence_score: characterRow.confidence_score,
+              style_reference_prompt: characterRow.style_reference_prompt ?? undefined,
+            };
+            console.log(`[CharacterLock] 🔒 Character "${characterRow.name}" loaded: skin=${characterRow.detected_skin_tone}, gender=${characterRow.detected_gender}, age=${characterRow.detected_age_group}, confidence=${(characterRow.confidence_score * 100).toFixed(0)}%`);
+          }
+        } else {
+          // Legacy fallback: pre-migration users may still rely on user_identity_profile.
+          const { data: idProfile } = await supabase
+            .from('user_identity_profile')
+            .select('detected_skin_tone, detected_gender, detected_age_group, confidence_score, character_lock_enabled, gdpr_consent_given, style_reference_prompt')
+            .eq('user_id', user.id)
+            .single();
+
+          if (idProfile?.character_lock_enabled && idProfile?.gdpr_consent_given && idProfile.confidence_score > 0.3) {
+            identityProfile = {
+              detected_skin_tone: idProfile.detected_skin_tone,
+              detected_gender: idProfile.detected_gender,
+              detected_age_group: idProfile.detected_age_group,
+              confidence_score: idProfile.confidence_score,
+              style_reference_prompt: idProfile.style_reference_prompt || undefined,
+            };
+            console.log(`[CharacterLock] 🔒 Legacy profile loaded (pre-C1 migration): skin=${idProfile.detected_skin_tone}, confidence=${(idProfile.confidence_score * 100).toFixed(0)}%`);
+          }
         }
       } catch (profileErr) {
         // Table may not exist yet or no profile — silent continue
@@ -1611,74 +1640,65 @@ serve(async (req) => {
         const geminiGender = result.detected_gender as string | null;
         const geminiAgeGroup = result.detected_age_group as string | null;
 
-        // Load current profile for Anti-Drift comparison
-        const { data: currentProfile } = await supabase
-          .from('user_identity_profile')
-          .select('*')
-          .eq('user_id', user.id)
-          .single();
+        // C2 LOT 1: try multi-character flow first via SSOT engine.
+        const { loadCharacter, computeUpdateAfterAnalysis, persistCharacterUpdate } =
+          await import('../_shared/characterLockEngine.ts');
+        const characterRow = await loadCharacter(supabase, user.id, bodyCharacterId);
 
-        if (currentProfile?.character_lock_enabled && currentProfile?.gdpr_consent_given) {
-          // Anti-Drift: Detect radical skin_tone changes and reject them
-          const RADICAL_PAIRS = [
-            ['very_light', 'dark'], ['very_light', 'very_dark'],
-            ['light', 'very_dark'], ['light', 'dark']
-          ];
+        if (characterRow && characterRow.character_lock_enabled && characterRow.gdpr_consent_given) {
+          const updateResult = computeUpdateAfterAnalysis({
+            character: characterRow,
+            geminiDetection: {
+              detected_skin_tone: geminiSkinTone ?? undefined,
+              detected_gender: geminiGender ?? undefined,
+              detected_age_group: geminiAgeGroup ?? undefined,
+            },
+          });
 
-          const isRadicalChange = (a: string | null, b: string | null): boolean => {
-            if (!a || !b) return false;
-            return RADICAL_PAIRS.some(([x, y]) =>
-              (a === x && b === y) || (a === y && b === x)
-            );
-          };
+          // Override result.detected_skin_tone to the resolved (post-Anti-Drift + post-majority) value.
+          (result as Record<string, unknown>).detected_skin_tone = updateResult.resolvedMarkers.detected_skin_tone;
 
-          if (geminiSkinTone && currentProfile.detected_skin_tone &&
-              isRadicalChange(geminiSkinTone, currentProfile.detected_skin_tone)) {
-            console.warn(`[AntiDrift] 🛡️ RADICAL skin_tone change BLOCKED: Gemini="${geminiSkinTone}" vs Profile="${currentProfile.detected_skin_tone}" → Keeping profile value`);
-            (result as Record<string, unknown>).detected_skin_tone = currentProfile.detected_skin_tone;
-          } else if (geminiSkinTone && currentProfile.detected_skin_tone) {
-            // Weighted update (new value has less weight as profile grows)
-            const n = currentProfile.total_photos_analyzed || 1;
-            const weight = 1 / (n + 1);
-            // For skin tone, keep the more recent if not radical
-            console.log(`[AntiDrift] ✅ Skin tone "${geminiSkinTone}" consistent with profile "${currentProfile.detected_skin_tone}" (weight=${weight.toFixed(3)})`);
+          if (updateResult.driftResult.blocked) {
+            console.warn(`[AntiDrift] 🛡️ ${updateResult.driftResult.reason} BLOCKED: from="${updateResult.driftResult.fromValue}" → to="${updateResult.driftResult.toValue}" (counter=${updateResult.newConsecutiveDriftBlocks}/${5})`);
+          } else {
+            console.log(`[CharacterLock] ✅ Update applied via "${updateResult.appliedSource}" — photos=${updateResult.newTotalPhotos}, confidence=${(updateResult.newConfidence * 100).toFixed(0)}%`);
           }
 
-          // Update profile with weighted average (window = last 5 photos)
-          // Biometric Memory Buffer: weight = max(1/n, 1/5) so we never dilute below 20%
-          const totalPhotos = (currentProfile.total_photos_analyzed || 0) + 1;
-          const MEMORY_WINDOW = 5;
-          const bufferWeight = Math.max(1 / totalPhotos, 1 / MEMORY_WINDOW);
-          const newConfidence = Math.min(1, bufferWeight * totalPhotos * 0.2);
+          if (updateResult.shouldAutoDisable) {
+            console.warn(`[CharacterLock] 🚨 EUREKA E2: auto-disabling Character Lock for character ${characterRow.id} (${updateResult.newConsecutiveDriftBlocks} consecutive drift blocks)`);
+          }
+          if (updateResult.shouldReset) {
+            console.warn(`[CharacterLock] 🔄 EUREKA E5: resetting profile for character ${characterRow.id} (${updateResult.newConsecutiveDriftBlocks} consecutive drift blocks)`);
+          }
 
-          await supabase
+          const persisted = await persistCharacterUpdate(supabase, characterRow.id, updateResult);
+          if (!persisted.ok) {
+            console.warn(`[CharacterLock] ⚠️ Persist update failed: ${persisted.error}`);
+          }
+        } else if (!characterRow) {
+          // Legacy fallback: pre-migration users (no character row yet).
+          const { data: currentProfile } = await supabase
             .from('user_identity_profile')
-            .update({
-              detected_skin_tone: (result as Record<string, unknown>).detected_skin_tone || currentProfile.detected_skin_tone,
-              detected_gender: geminiGender || currentProfile.detected_gender,
-              detected_age_group: geminiAgeGroup || currentProfile.detected_age_group,
-              total_photos_analyzed: totalPhotos,
-              confidence_score: newConfidence,
-              updated_at: new Date().toISOString()
-            })
-            .eq('user_id', user.id);
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
 
-          console.log(`[CharacterLock] 🔒 Profile updated: photos=${totalPhotos}, confidence=${(newConfidence * 100).toFixed(0)}%`);
-        } else if (!currentProfile) {
-          // No profile yet: create an empty one (lock disabled by default)
-          await supabase
-            .from('user_identity_profile')
-            .insert({
-              user_id: user.id,
-              detected_skin_tone: geminiSkinTone,
-              detected_gender: geminiGender,
-              detected_age_group: geminiAgeGroup,
-              total_photos_analyzed: 1,
-              confidence_score: 0.1,
-              character_lock_enabled: false,
-              gdpr_consent_given: false
-            });
-          console.log(`[CharacterLock] 📝 New identity profile created for user (lock disabled)`);
+          if (!currentProfile) {
+            // Create a legacy profile so the next analysis benefits from it.
+            await supabase
+              .from('user_identity_profile')
+              .insert({
+                user_id: user.id,
+                detected_skin_tone: geminiSkinTone,
+                detected_gender: geminiGender,
+                detected_age_group: geminiAgeGroup,
+                total_photos_analyzed: 1,
+                confidence_score: 0.1,
+                character_lock_enabled: false,
+                gdpr_consent_given: false,
+              });
+            console.log('[CharacterLock] 📝 Legacy profile bootstrapped (will migrate to characters on next interaction)');
+          }
         }
       } catch (identityErr) {
         console.warn('[CharacterLock] ⚠️ Identity profile update failed (non-fatal):', identityErr);

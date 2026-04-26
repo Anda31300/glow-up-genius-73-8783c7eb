@@ -1,0 +1,329 @@
+/**
+ * Tests — characterLockEngine (C2 LOT 1)
+ *
+ * Couverture obligatoire (plan.txt Test C) :
+ *   - 3 détections contradictoires → profil reste stable via mode majoritaire (window=5)
+ *   - Anti-Drift universel (skin radical + gender flip + age gap)
+ *   - Compteurs E2 (auto-disable) + E5 (reset)
+ *   - computeConfidence aligned avec formule audit AXE 1
+ *
+ * Run : deno test supabase/functions/_shared/characterLockEngine_test.ts --allow-env --allow-read --allow-net=none
+ */
+
+import {
+  assertEquals,
+  assert,
+} from "https://deno.land/std@0.168.0/testing/asserts.ts";
+
+import {
+  applyMajorityVote,
+  checkAntiDrift,
+  computeConfidence,
+  computeUpdateAfterAnalysis,
+  RADICAL_PAIRS_SKIN,
+  GENDER_FLIP_BLOCKED,
+  MEMORY_WINDOW,
+  DRIFT_AUTO_DISABLE_THRESHOLD,
+  DRIFT_RESET_THRESHOLD,
+  CONFIDENCE_ACTIVATION_THRESHOLD,
+  type CharacterRow,
+  type RecentDetection,
+} from "./characterLockEngine.ts";
+
+// ─── Constants validation ───────────────────────────────────────────────────
+
+Deno.test("MEMORY_WINDOW is 5 (aligned with audit AXE 1)", () => {
+  assertEquals(MEMORY_WINDOW, 5);
+});
+
+Deno.test("CONFIDENCE_ACTIVATION_THRESHOLD is 0.3 (BE↔BE alignment)", () => {
+  assertEquals(CONFIDENCE_ACTIVATION_THRESHOLD, 0.3);
+});
+
+Deno.test("RADICAL_PAIRS_SKIN extended to 8 pairs (was 4 in audit)", () => {
+  assertEquals(RADICAL_PAIRS_SKIN.length, 8);
+});
+
+Deno.test("GENDER_FLIP_BLOCKED covers both directions", () => {
+  assertEquals(GENDER_FLIP_BLOCKED.length, 2);
+});
+
+// ─── computeConfidence alignment with audit formula ─────────────────────────
+
+Deno.test("computeConfidence: n=0 → 0", () => {
+  assertEquals(computeConfidence(0), 0);
+});
+
+Deno.test("computeConfidence: n=5 → 0.20 (window saturation)", () => {
+  const c = computeConfidence(5);
+  assert(Math.abs(c - 0.2) < 0.001);
+});
+
+Deno.test("computeConfidence: n=8 → > 0.3 (passes activation threshold)", () => {
+  const c = computeConfidence(8);
+  assert(c > CONFIDENCE_ACTIVATION_THRESHOLD);
+});
+
+Deno.test("computeConfidence: n=25 → 1.0 (saturated)", () => {
+  assertEquals(computeConfidence(25), 1);
+});
+
+// ─── Anti-Drift universal coverage ──────────────────────────────────────────
+
+Deno.test("Anti-Drift skin: very_light → dark = blocked (radical pair)", () => {
+  const r = checkAntiDrift(
+    { detected_skin_tone: "very_light" },
+    { detected_skin_tone: "dark" },
+  );
+  assertEquals(r.blocked, true);
+  assertEquals(r.reason, "skin_radical");
+});
+
+Deno.test("Anti-Drift skin: medium → very_dark = blocked (extended pair)", () => {
+  const r = checkAntiDrift(
+    { detected_skin_tone: "medium" },
+    { detected_skin_tone: "very_dark" },
+  );
+  assertEquals(r.blocked, true);
+  assertEquals(r.reason, "skin_radical");
+});
+
+Deno.test("Anti-Drift skin: light → medium = allowed (1 step)", () => {
+  const r = checkAntiDrift(
+    { detected_skin_tone: "light" },
+    { detected_skin_tone: "medium" },
+  );
+  assertEquals(r.blocked, false);
+});
+
+Deno.test("Anti-Drift gender: female → male = blocked (flip)", () => {
+  const r = checkAntiDrift(
+    { detected_gender: "female" },
+    { detected_gender: "male" },
+  );
+  assertEquals(r.blocked, true);
+  assertEquals(r.reason, "gender_flip");
+});
+
+Deno.test("Anti-Drift gender: same gender = allowed", () => {
+  const r = checkAntiDrift(
+    { detected_gender: "female" },
+    { detected_gender: "female" },
+  );
+  assertEquals(r.blocked, false);
+});
+
+Deno.test("Anti-Drift age: child → senior = blocked (gap = 4 > 2)", () => {
+  const r = checkAntiDrift(
+    { detected_age_group: "child" },
+    { detected_age_group: "senior" },
+  );
+  assertEquals(r.blocked, true);
+  assertEquals(r.reason, "age_radical_gap");
+});
+
+Deno.test("Anti-Drift age: adult → senior = allowed (gap = 1)", () => {
+  const r = checkAntiDrift(
+    { detected_age_group: "adult" },
+    { detected_age_group: "senior" },
+  );
+  assertEquals(r.blocked, false);
+});
+
+Deno.test("Anti-Drift age: teen → senior = blocked (gap = 3 > 2)", () => {
+  const r = checkAntiDrift(
+    { detected_age_group: "teen" },
+    { detected_age_group: "senior" },
+  );
+  assertEquals(r.blocked, true);
+  assertEquals(r.reason, "age_radical_gap");
+});
+
+// ─── Majority-vote algorithm (AXE 1 fix) ────────────────────────────────────
+
+Deno.test("Majority-vote: under MEMORY_WINDOW (n<5) — falls back to detected", () => {
+  const result = applyMajorityVote(
+    { detected_skin_tone: "light", detected_gender: "female", detected_age_group: "adult" },
+    { detected_skin_tone: "medium", detected_gender: "female", detected_age_group: "adult" },
+    [
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-01T00:00:00Z" },
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-02T00:00:00Z" },
+    ],
+  );
+  // Window after append = 3 entries < MEMORY_WINDOW → falls back to detected
+  assertEquals(result.appliedSource, "gemini");
+  assertEquals(result.resolved.skin, "medium");
+});
+
+Deno.test("Majority-vote: at MEMORY_WINDOW (n=5) — uses majority", () => {
+  // 4 historical "light" + 1 new outlier "medium" → majority = "light"
+  const result = applyMajorityVote(
+    { detected_skin_tone: "light" },
+    { detected_skin_tone: "medium" },
+    [
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-01T00:00:00Z" },
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-02T00:00:00Z" },
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-03T00:00:00Z" },
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-04T00:00:00Z" },
+    ],
+  );
+  assertEquals(result.appliedSource, "majority");
+  assertEquals(result.resolved.skin, "light"); // outlier rejected
+});
+
+Deno.test("Majority-vote: rolling window truncates to MEMORY_WINDOW", () => {
+  const recent: RecentDetection[] = Array.from({ length: 7 }, (_, i) => ({
+    skin: "light",
+    gender: "female",
+    age: "adult",
+    ts: `2026-01-0${i + 1}T00:00:00Z`,
+  }));
+  const result = applyMajorityVote(
+    { detected_skin_tone: "light" },
+    { detected_skin_tone: "medium" },
+    recent,
+  );
+  // After append + truncation, window must be exactly MEMORY_WINDOW
+  assertEquals(result.newRecentDetections.length, MEMORY_WINDOW);
+});
+
+// ─── Test C plan.txt — 3 contradictory detections → stable profile ──────────
+
+Deno.test("PLAN.TXT TEST C: 3 contradictory detections — profile remains stable on majority", () => {
+  // Setup: profile is "female adult medium" with 4 consistent historical detections.
+  // Then 3 contradictory detections arrive in a row : "male senior dark".
+  // Expected : Anti-Drift blocks the gender flip + skin radical + age radical gap
+  // → profile STAYS "female adult medium" — confidence unchanged (no successful update).
+
+  const baseHistory: RecentDetection[] = [
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-01T00:00:00Z" },
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-02T00:00:00Z" },
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-03T00:00:00Z" },
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-04T00:00:00Z" },
+  ];
+
+  let character: CharacterRow = {
+    id: "test-char-1",
+    user_id: "test-user-1",
+    name: "Marie",
+    is_default: true,
+    detected_skin_tone: "medium",
+    detected_gender: "female",
+    detected_age_group: "adult",
+    recent_detections: baseHistory,
+    total_photos_analyzed: 4,
+    confidence_score: 0.16,
+    quality_score: 0,
+    consecutive_drift_blocks: 0,
+    character_lock_enabled: true,
+    gdpr_consent_given: true,
+  };
+
+  // 3 contradictory detections in a row
+  for (let i = 1; i <= 3; i++) {
+    const result = computeUpdateAfterAnalysis({
+      character,
+      geminiDetection: {
+        detected_skin_tone: "very_dark",
+        detected_gender: "male",
+        detected_age_group: "senior",
+      },
+    });
+
+    // ASSERTION: Anti-Drift must block (skin_radical OR gender_flip OR age_radical_gap)
+    assert(result.driftResult.blocked, `Contradictory detection #${i} must be blocked by Anti-Drift`);
+
+    // ASSERTION: profile markers must NOT change
+    assertEquals(result.resolvedMarkers.detected_skin_tone, "medium", `Skin must stay "medium" after contradictory detection #${i}`);
+    assertEquals(result.resolvedMarkers.detected_gender, "female", `Gender must stay "female" after contradictory detection #${i}`);
+    assertEquals(result.resolvedMarkers.detected_age_group, "adult", `Age must stay "adult" after contradictory detection #${i}`);
+
+    // ASSERTION: total_photos_analyzed must NOT increment (blocked update doesn't count)
+    assertEquals(result.newTotalPhotos, character.total_photos_analyzed, `Photos count must not increment on blocked detection #${i}`);
+
+    // ASSERTION: consecutive_drift_blocks must increment
+    assertEquals(result.newConsecutiveDriftBlocks, i, `Drift counter must reach ${i} after detection #${i}`);
+
+    // EUREKA E2 (auto-disable at threshold 3)
+    if (i >= DRIFT_AUTO_DISABLE_THRESHOLD) {
+      assert(result.shouldAutoDisable, `EUREKA E2 must fire at counter=${i}`);
+    }
+
+    // EUREKA E5 (reset at threshold 5)
+    if (i >= DRIFT_RESET_THRESHOLD) {
+      assert(result.shouldReset, `EUREKA E5 must fire at counter=${i}`);
+    }
+
+    // Simulate persist
+    character = {
+      ...character,
+      consecutive_drift_blocks: result.newConsecutiveDriftBlocks,
+    };
+  }
+});
+
+Deno.test("EUREKA E2 + E5: counters trigger at correct thresholds", () => {
+  let character: CharacterRow = {
+    id: "test-char-2",
+    user_id: "test-user-2",
+    name: "Test",
+    is_default: false,
+    detected_skin_tone: "light",
+    detected_gender: "male",
+    detected_age_group: "young_adult",
+    recent_detections: [],
+    total_photos_analyzed: 10,
+    confidence_score: 0.4,
+    quality_score: 0,
+    consecutive_drift_blocks: 0,
+    character_lock_enabled: true,
+    gdpr_consent_given: true,
+  };
+
+  // 5 contradictory radicals in a row
+  for (let i = 1; i <= 5; i++) {
+    const r = computeUpdateAfterAnalysis({
+      character,
+      geminiDetection: { detected_skin_tone: "very_dark" }, // radical
+    });
+    assert(r.driftResult.blocked);
+    if (i >= DRIFT_AUTO_DISABLE_THRESHOLD) assert(r.shouldAutoDisable);
+    if (i >= DRIFT_RESET_THRESHOLD) assert(r.shouldReset);
+    character = { ...character, consecutive_drift_blocks: r.newConsecutiveDriftBlocks };
+  }
+});
+
+Deno.test("Successful (non-blocked) update resets consecutive_drift_blocks to 0", () => {
+  const character: CharacterRow = {
+    id: "test-char-3",
+    user_id: "test-user-3",
+    name: "Test",
+    is_default: false,
+    detected_skin_tone: "light",
+    detected_gender: "female",
+    detected_age_group: "adult",
+    recent_detections: [
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-01T00:00:00Z" },
+      { skin: "light", gender: "female", age: "adult", ts: "2026-01-02T00:00:00Z" },
+    ],
+    total_photos_analyzed: 2,
+    confidence_score: 0.2,
+    quality_score: 0,
+    consecutive_drift_blocks: 2, // 2 prior blocks
+    character_lock_enabled: true,
+    gdpr_consent_given: true,
+  };
+
+  // Consistent detection — not blocked
+  const r = computeUpdateAfterAnalysis({
+    character,
+    geminiDetection: {
+      detected_skin_tone: "light",
+      detected_gender: "female",
+      detected_age_group: "adult",
+    },
+  });
+
+  assertEquals(r.driftResult.blocked, false);
+  assertEquals(r.newConsecutiveDriftBlocks, 0); // reset!
+});

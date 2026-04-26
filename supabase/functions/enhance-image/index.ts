@@ -505,32 +505,75 @@ serve(async (req) => {
     }
 
     // =========================================================
-    // 🔐 A2: Character Lock — Load biometric profile for identity preservation
+    // 🔐 A2 + C2 LOT 1: Character Lock — Multi-character via SSOT engine
     // =========================================================
-    let characterLockProfile: { detected_skin_tone?: string; detected_gender?: string; detected_age_group?: string; confidence_score?: number; total_photos_analyzed?: number } | null = null;
+    // Resolution order (SSOT _shared/characterLockEngine.ts):
+    //   1. body.characterId → loadCharacter(supabase, user, characterId)
+    //   2. else default character (is_default = true) for the user
+    //   3. else legacy fallback to user_identity_profile (pre-C1 migration users)
+    // AXE 5 alignment: confidence threshold > 0.3 enforced (matches analyze-image).
+    // AXE 10/12: referencePhotoUrl exposed for B.2 generation + synergy 3 sources.
+    let characterLockProfile: {
+      detected_skin_tone?: string;
+      detected_gender?: string;
+      detected_age_group?: string;
+      confidence_score?: number;
+      total_photos_analyzed?: number;
+      referencePhotoUrl?: string | null;
+    } | null = null;
     let characterLockActive = false;
+    let activeCharacterId: string | null = null;
+    const bodyCharacterId = (body as { characterId?: string }).characterId;
+
     if (authenticatedUserId) {
       try {
         const supabaseAdmin = createClient(
           Deno.env.get('SUPABASE_URL')!,
           Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
         );
-        const { data: clProfile } = await supabaseAdmin
-          .from('user_identity_profile')
-          .select('character_lock_enabled, gdpr_consent_given, detected_skin_tone, detected_gender, detected_age_group, confidence_score, total_photos_analyzed')
-          .eq('user_id', authenticatedUserId)
-          .single();
+        const { loadCharacter, CONFIDENCE_ACTIVATION_THRESHOLD } = await import('../_shared/characterLockEngine.ts');
+        const characterRow = await loadCharacter(supabaseAdmin, authenticatedUserId, bodyCharacterId);
 
-        if (clProfile?.character_lock_enabled && clProfile?.gdpr_consent_given) {
-          characterLockActive = true;
-          characterLockProfile = {
-            detected_skin_tone: clProfile.detected_skin_tone,
-            detected_gender: clProfile.detected_gender,
-            detected_age_group: clProfile.detected_age_group,
-            confidence_score: clProfile.confidence_score,
-            total_photos_analyzed: clProfile.total_photos_analyzed,
-          };
-          console.log(`[enhance-image] 🔐 A2 Character Lock ACTIVE: skin=${clProfile.detected_skin_tone}, gender=${clProfile.detected_gender}, age=${clProfile.detected_age_group}, confidence=${(clProfile.confidence_score ?? 0).toFixed(2)} (${clProfile.total_photos_analyzed} photos)`);
+        if (characterRow) {
+          activeCharacterId = characterRow.id;
+          // AXE 5 P0.1: same threshold as analyze-image to avoid toxic constraints on early uploads.
+          if (
+            characterRow.character_lock_enabled === true &&
+            characterRow.gdpr_consent_given === true &&
+            characterRow.confidence_score > CONFIDENCE_ACTIVATION_THRESHOLD
+          ) {
+            characterLockActive = true;
+            characterLockProfile = {
+              detected_skin_tone: characterRow.detected_skin_tone ?? undefined,
+              detected_gender: characterRow.detected_gender ?? undefined,
+              detected_age_group: characterRow.detected_age_group ?? undefined,
+              confidence_score: characterRow.confidence_score,
+              total_photos_analyzed: characterRow.total_photos_analyzed,
+              referencePhotoUrl: characterRow.reference_photo_url ?? null,
+            };
+            console.log(`[enhance-image] 🔐 A2 Character Lock ACTIVE for "${characterRow.name}": skin=${characterRow.detected_skin_tone}, gender=${characterRow.detected_gender}, age=${characterRow.detected_age_group}, confidence=${(characterRow.confidence_score ?? 0).toFixed(2)} (${characterRow.total_photos_analyzed} photos), refPhoto=${characterRow.reference_photo_url ? 'yes' : 'no'}`);
+          }
+        } else {
+          // Legacy fallback (pre-C1 migration).
+          const { data: clProfile } = await supabaseAdmin
+            .from('user_identity_profile')
+            .select('character_lock_enabled, gdpr_consent_given, detected_skin_tone, detected_gender, detected_age_group, confidence_score, total_photos_analyzed')
+            .eq('user_id', authenticatedUserId)
+            .single();
+
+          // AXE 5 P0.1: enforce same > 0.3 threshold even on legacy path.
+          if (clProfile?.character_lock_enabled && clProfile?.gdpr_consent_given && clProfile.confidence_score > 0.3) {
+            characterLockActive = true;
+            characterLockProfile = {
+              detected_skin_tone: clProfile.detected_skin_tone,
+              detected_gender: clProfile.detected_gender,
+              detected_age_group: clProfile.detected_age_group,
+              confidence_score: clProfile.confidence_score,
+              total_photos_analyzed: clProfile.total_photos_analyzed,
+              referencePhotoUrl: null,
+            };
+            console.log(`[enhance-image] 🔐 A2 Character Lock ACTIVE (legacy): confidence=${(clProfile.confidence_score ?? 0).toFixed(2)}`);
+          }
         }
       } catch {
         // No profile found — Character Lock inactive
@@ -1469,8 +1512,11 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // 🔐 A2: CHARACTER LOCK BIOMETRIC CONSTRAINTS
-            // Inject identity preservation directives into coherentPrompt
+            // 🔐 A2 + C2 LOT 1: CHARACTER LOCK BIOMETRIC CONSTRAINTS
+            // Inject identity preservation directives into coherentPrompt.
+            // PRÉFIXÉ (not appended) — preserves QUARANTAINE v18.11 invariant.
+            // Multi-character: humanContext.characterLockProfile sourced from `characters`
+            // table via _shared/characterLockEngine.ts (or legacy fallback).
             // =========================================================
             // v16.2: Character Lock gated by humanContext (Biometric Scope Controller)
             if (humanContext.characterLockActive && humanContext.characterLockProfile) {
@@ -1484,10 +1530,15 @@ serve(async (req) => {
               if (humanContext.characterLockProfile.detected_age_group) {
                 clConstraints.push(`AGE GROUP LOCK: Subject is ${humanContext.characterLockProfile.detected_age_group}. Do not age or de-age the subject.`);
               }
+              // C2 LOT 1 — AXE 12 SYNERGIE: mention reference photo presence to the model.
+              // The actual photo is injected via Identity Pass fallback chain (see V28.3 pattern).
+              if (humanContext.characterLockProfile.referencePhotoUrl) {
+                clConstraints.push(`REFERENCE ANCHOR: A reference photo of this subject is available — use it as a long-term identity anchor in addition to the input image. Triple-source synergy active.`);
+              }
               if (clConstraints.length > 0) {
                 const clBlock = `\n[CHARACTER LOCK — MANDATORY IDENTITY CONSTRAINTS]\n${clConstraints.join('\n')}\n[END CHARACTER LOCK]\n`;
                 recipeCoherentPrompt = clBlock + recipeCoherentPrompt;
-                console.log(`[Variant ${i}] 🔐 A2 Character Lock: ${clConstraints.length} constraints injected`);
+                console.log(`[Variant ${i}] 🔐 A2 Character Lock: ${clConstraints.length} constraints injected${humanContext.characterLockProfile.referencePhotoUrl ? ' (synergy mode)' : ''}`);
               }
             }
 
@@ -2612,12 +2663,21 @@ serve(async (req) => {
                 identityPrompt += `\nBODY COHERENCE LOCK: If body visible — preserve somatotype (ecto/meso/endomorph deduced from neck/jaw), body hair density (interpolated from facial follicle concentration), muscle definition, and skin continuity. Zero body alteration during facial restoration.`;
                 console.log(`[Variant ${i}] 🧬 v26.2: somatotype/pilosité guard backported to refinement Identity Pass`);
 
-                // 🔐 v12.9.4: Determine reference image source
+                // 🔐 v12.9.4 + C2 LOT 1 SYNERGIE: Determine reference image source
                 // v28.3: Fallback to body.imageBase64 in refinement — prevents silent Identity Pass skip
+                // C2 LOT 1 (AXE 12): the character reference photo (B.2) is INSERTED in the chain
+                // ONLY for the "char-only" case (no input image at all). When an input image IS
+                // present, the input remains the primary anchor (V28.3 chain unchanged) and the
+                // character reference acts as a contextual cue via the constraint block above.
+                // This preserves QUARANTAINE v18.11 + V28.3 + audit invariant.
+                const characterRefPhotoUrl = humanContext.characterLockProfile?.referencePhotoUrl ?? null;
+                const hasInputImage = !!(originalImageUrl || originalImageBase64 || image);
+
                 const referenceImageForIdentity = originalImageUrl
                   ? originalImageUrl
                   : (originalImageBase64 ? `data:image/jpeg;base64,${originalImageBase64}`
-                    : (image ? `data:image/jpeg;base64,${image}` : null));
+                    : (image ? `data:image/jpeg;base64,${image}`
+                      : (characterRefPhotoUrl ? characterRefPhotoUrl : null)));
 
                 if (!referenceImageForIdentity) {
                   console.warn(`[Variant ${i}] ⚠️ No reference image available for Identity Pass (all sources exhausted)`);
@@ -2625,6 +2685,11 @@ serve(async (req) => {
                 }
                 if (!originalImageUrl && !originalImageBase64 && image) {
                   console.log(`[Variant ${i}] 🔄 v28.3 IDENTITY FALLBACK: using body.imageBase64 as biometric anchor (originalImageBase64 was null)`);
+                }
+                if (!hasInputImage && characterRefPhotoUrl) {
+                  console.log(`[Variant ${i}] ✨ C2 SYNERGIE — char-only mode: using character reference photo as primary biometric anchor`);
+                } else if (hasInputImage && characterRefPhotoUrl) {
+                  console.log(`[Variant ${i}] 🔥 C2 SYNERGIE — image+char mode: input image as primary anchor + character profile as contextual cue (constraint block)`);
                 }
 
                 // Call img2img with LOW strength to only affect facial features
