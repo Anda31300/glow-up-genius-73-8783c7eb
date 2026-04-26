@@ -89,6 +89,12 @@ export const EnhancementFlow = ({
   // C3 LOT 2: Character Lock onboarding intro (triggered after 2nd human enhancement)
   const characterLockIntro = useCharacterLockIntro();
   const humanEnhancementRegisteredRef = useRef<boolean>(false);
+  // V32.9 — guard against repeated auto-scroll on every re-render. The
+  // useEffect that triggers scrollIntoView depended on `characterLockIntro`
+  // (unstable object reference returned by hook each render) which fired the
+  // scroll continuously, hijacking user scroll attempts. This ref makes the
+  // scroll a one-shot per "scoresReady" transition.
+  const variantsScrolledOnceRef = useRef<boolean>(false);
   // C7 LOT 6: Character context for EUREKA E1 (mini-gauge) + M-2 (header) + E2/E5 (drift banner)
   const { context: characterContext } = useCharacterContext(characterId);
 
@@ -236,22 +242,35 @@ export const EnhancementFlow = ({
 
   useEffect(() => {
     const scoresReady = enhancedImages.length > 0 && (hasInlineScores || hasVariantScores);
-    if (scoresReady && enhancedImages.length > 0 && variantsRef.current) {
-      setTimeout(() => {
-        variantsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
-        setNewVariantsHighlight(true);
-        setTimeout(() => setNewVariantsHighlight(false), 1500);
-      }, 400);
 
-      // C3 LOT 2: register a human enhancement for the intro pop-up trigger.
-      // Tracked once per EnhancementFlow mount via internal useRef in the hook
-      // (idempotent — repeated calls within the same render do not multi-count).
-      if (!humanEnhancementRegisteredRef.current) {
-        humanEnhancementRegisteredRef.current = true;
-        characterLockIntro.registerHumanEnhancement(category);
-      }
+    // V32.9 — when scoresReady transitions back to false (e.g. new generation
+    // round, refinement, reset), allow scroll again on next ready transition.
+    if (!scoresReady) {
+      variantsScrolledOnceRef.current = false;
+      return;
     }
-  }, [enhancedImages.length, variantScores.size, characterLockIntro, category]);
+
+    // V32.9 — root cause of "auto-scroll to center on every swipe" :
+    // `characterLockIntro` (deps below) is the return of a hook that doesn't
+    // memoize its object → fresh reference every render → effect fires on
+    // EVERY re-render → scrollIntoView hijacks the user's scroll attempts.
+    // Guard with a ref so the auto-scroll happens ONCE per scoresReady cycle.
+    if (variantsScrolledOnceRef.current) return;
+    if (!variantsRef.current) return;
+    variantsScrolledOnceRef.current = true;
+
+    setTimeout(() => {
+      variantsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+      setNewVariantsHighlight(true);
+      setTimeout(() => setNewVariantsHighlight(false), 1500);
+    }, 400);
+
+    // C3 LOT 2: register a human enhancement for the intro pop-up trigger.
+    if (!humanEnhancementRegisteredRef.current) {
+      humanEnhancementRegisteredRef.current = true;
+      characterLockIntro.registerHumanEnhancement(category);
+    }
+  }, [enhancedImages.length, variantScores.size, hasInlineScores, hasVariantScores, characterLockIntro, category]);
 
   // === Handlers (thin wrappers delegating to extracted functions) ===
 
