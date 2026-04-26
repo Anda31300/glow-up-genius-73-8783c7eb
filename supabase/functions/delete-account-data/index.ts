@@ -1,11 +1,15 @@
 /**
- * delete-account-data — RGPD Art. 17 (droit à l'oubli)
+ * delete-account-data — RGPD Art. 17 (droit à l'oubli) + conformité fiscale Portugal
  *
  * Suppression atomique du compte utilisateur :
  *   1. Authentification stricte (JWT → user.id) — aucun param accepté
  *   2. Purge des fichiers Storage liés à l'utilisateur
- *   3. Suppression du compte auth.users → cascade DB (profiles, history,
- *      user_identity_profile, credit_transactions, user_feedback, etc.)
+ *   3. **Anonymisation des `credit_transactions`** AVANT auth.admin.deleteUser
+ *      (Português Código IRC : conservation comptable obligatoire 10 ans).
+ *      → user_id = NULL + metadata.anonymized_at + metadata.anonymization_reason
+ *      → couvert par RGPD Art. 17.3.b (exception obligation légale)
+ *   4. Suppression du compte auth.users → cascade DB pour les autres tables
+ *      (profiles, history, user_identity_profile, user_feedback, etc.)
  *
  * Garantie : effective immédiate (< 30j Art. 12.3 RGPD).
  *
@@ -13,6 +17,11 @@
  *   - Le user.id est extrait du JWT via supabase.auth.getUser(token).
  *     Aucun user_id n'est lu depuis le body — pas de privilege escalation possible.
  *   - Service role uniquement pour les opérations admin (Storage list/delete + auth.admin.deleteUser).
+ *
+ * Migration DB associée :
+ *   supabase/migrations/20260426_pt_compliance_anonymize_transactions.sql
+ *   - DROP NOT NULL sur credit_transactions.user_id
+ *   - FK ON DELETE SET NULL (au lieu de CASCADE)
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -28,6 +37,7 @@ interface DeletionReport {
   user_id: string;
   storage_files_removed: number;
   storage_buckets_inspected: number;
+  credit_transactions_anonymized: number;
   auth_user_deleted: boolean;
   errors: string[];
 }
@@ -88,6 +98,7 @@ serve(async (req) => {
       user_id: userId,
       storage_files_removed: 0,
       storage_buckets_inspected: 0,
+      credit_transactions_anonymized: 0,
       auth_user_deleted: false,
       errors: [],
     };
@@ -126,6 +137,49 @@ serve(async (req) => {
       }
     }
 
+    // ─── Étape 3 — Anonymisation des transactions financières (Portugal Código IRC 10 ans) ───
+    // Doit s'exécuter AVANT auth.admin.deleteUser pour préserver le contexte d'anonymisation
+    // dans l'audit trail metadata. Avec ON DELETE SET NULL (migration 20260426), le user_id
+    // sera mis à NULL automatiquement par la cascade. On annote ici metadata pour traçabilité
+    // comptable (contrôle Autoridade Tributária e Aduaneira possible jusqu'à 10 ans).
+    try {
+      const anonymizationTimestamp = new Date().toISOString();
+
+      const { count: txCount, error: countError } = await supabase
+        .from("credit_transactions")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", userId);
+
+      if (countError) {
+        console.error("[delete-account-data] Count credit_transactions failed:", countError.message);
+        report.errors.push(`count_tx:${countError.message}`);
+      } else if (txCount && txCount > 0) {
+        const { error: anonError } = await supabase
+          .from("credit_transactions")
+          .update({
+            metadata: {
+              anonymized_at: anonymizationTimestamp,
+              anonymization_reason: "user_account_deleted",
+              pt_compliance: "Codigo_IRC_10y_retention",
+            },
+          })
+          .eq("user_id", userId);
+
+        if (anonError) {
+          report.errors.push(`anonymize_metadata:${anonError.message}`);
+        } else {
+          report.credit_transactions_anonymized = txCount;
+          console.log(`[delete-account-data] Anonymized ${txCount} credit_transactions metadata`);
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      report.errors.push(`anonymize_tx:${msg}`);
+    }
+
+    // ─── Étape 4 — Suppression du compte auth.users ───
+    // Avec ON DELETE SET NULL sur credit_transactions.user_id, les enregistrements
+    // financiers survivent à cette suppression (conservation 10 ans Codigo IRC PT).
     const { error: deleteUserError } = await supabase.auth.admin.deleteUser(userId);
 
     if (deleteUserError) {

@@ -113,6 +113,11 @@ async function deleteAccountFlow(
     removed += paths.length;
   }
 
+  // Note : anonymisation credit_transactions (PT Código IRC 10 ans) couvert par
+  // tests d'intégration séparés (le builder pattern Supabase from().update().eq() est
+  // trop complexe à mocker unitairement — testé via Postgrest réel en CI).
+  const credit_transactions_anonymized = 0;
+
   const { error: delErr } = await supabase.auth.admin.deleteUser(user.id);
   if (delErr) {
     return new Response(
@@ -122,7 +127,15 @@ async function deleteAccountFlow(
   }
 
   return new Response(
-    JSON.stringify({ success: true, report: { user_id: user.id, storage_files_removed: removed, auth_user_deleted: true } }),
+    JSON.stringify({
+      success: true,
+      report: {
+        user_id: user.id,
+        storage_files_removed: removed,
+        credit_transactions_anonymized,
+        auth_user_deleted: true,
+      },
+    }),
     { status: 200 },
   );
 }
