@@ -280,6 +280,10 @@ export const fr = {
       },
       persona: {
         creativeOnlyWarning: 'Ces réglages s\'appliquent uniquement au mode Magic Transform (Créatif). En mode Studio Restore, ils sont strictement ignorés.',
+        allOptional: 'Tous les champs ci-dessous sont optionnels — ajoute uniquement ce qui te plaît.',
+        optionalSuffix: '(optionnel)',
+        urlPlaceholder: 'URL HTTPS d\'une image de référence',
+        uploadAria: 'Téléverser une image depuis ton appareil',
         aestheticLabel: 'Esthétique générale',
         aestheticPromptPlaceholder: 'Ex : éclairage cinématique chaud, ambiance dorée',
         aestheticUrlPlaceholder: 'URL d\'une image de référence (HTTPS, optionnel)',
@@ -300,6 +304,7 @@ export const fr = {
         conflicts: 'Conflit détecté ({tags}) — gardés en interdits',
         toasts: {
           saved: 'Empreinte esthétique sauvegardée',
+          uploaded: 'Image de référence téléversée',
         },
         errors: {
           saveFailed: 'Échec de la sauvegarde de l\'empreinte',

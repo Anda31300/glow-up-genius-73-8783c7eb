@@ -40,6 +40,9 @@ interface CharacterRow {
   total_photos_analyzed: number;
   character_lock_enabled: boolean;
   gdpr_consent_given: boolean;
+  reference_photo_storage_path: string | null;
+  /** V32.9 — signed URL of reference_photo, fetched at load time. */
+  signed_avatar_url?: string | null;
 }
 
 export interface CharacterSelectorProps {
@@ -76,7 +79,7 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
       }
       const { data, error } = await supabase
         .from("characters")
-        .select("id, name, avatar_color, total_photos_analyzed, character_lock_enabled, gdpr_consent_given")
+        .select("id, name, avatar_color, total_photos_analyzed, character_lock_enabled, gdpr_consent_given, reference_photo_storage_path")
         .eq("user_id", user.id)
         .order("is_default", { ascending: false })
         .order("created_at", { ascending: true });
@@ -85,7 +88,18 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
       if (error || !data) {
         setRows([]);
       } else {
-        setRows(data as CharacterRow[]);
+        // V32.9 — fetch signed URLs for characters with a reference photo so
+        // the avatar shows the actual face instead of the initial.
+        const enriched: CharacterRow[] = await Promise.all(
+          (data as CharacterRow[]).map(async (row) => {
+            if (!row.reference_photo_storage_path) return { ...row, signed_avatar_url: null };
+            const { data: signed } = await supabase.storage
+              .from("character-photos")
+              .createSignedUrl(row.reference_photo_storage_path, 3600);
+            return { ...row, signed_avatar_url: signed?.signedUrl ?? null };
+          })
+        );
+        if (!cancelled) setRows(enriched);
       }
       setLoading(false);
     };
@@ -261,11 +275,15 @@ const CharacterCard = ({
     >
       <div className="flex items-center gap-3 w-full">
       <div
-        className="w-10 h-10 rounded-full flex items-center justify-center text-base font-bold shrink-0"
-        style={{ backgroundColor: `hsl(${avatarColor})`, color: "white" }}
+        className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-base font-bold shrink-0 bg-muted"
+        style={row.signed_avatar_url ? undefined : { backgroundColor: `hsl(${avatarColor})`, color: "white" }}
         aria-hidden="true"
       >
-        {row.name.slice(0, 1).toUpperCase()}
+        {row.signed_avatar_url ? (
+          <img src={row.signed_avatar_url} alt={row.name} className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          row.name.slice(0, 1).toUpperCase()
+        )}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">

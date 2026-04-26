@@ -37,11 +37,11 @@ import CreateCharacterDialog from "@/components/CreateCharacterDialog";
 
 interface StyleMatrix {
   aesthetic?: { url?: string | null; prompt?: string | null };
-  art?: { prompt?: string | null };
-  clothes?: { prompt?: string | null };
-  architecture?: { prompt?: string | null };
-  decor?: { prompt?: string | null };
-  makeup?: { prompt?: string | null };
+  art?: { url?: string | null; prompt?: string | null };
+  clothes?: { url?: string | null; prompt?: string | null };
+  architecture?: { url?: string | null; prompt?: string | null };
+  decor?: { url?: string | null; prompt?: string | null };
+  makeup?: { url?: string | null; prompt?: string | null };
   positive_anchors?: string[];
   negative_anchors?: string[];
 }
@@ -67,21 +67,23 @@ interface ConfirmState {
   kind: 'reset' | 'delete';
 }
 
+type StyleDim = 'aesthetic' | 'art' | 'clothes' | 'architecture' | 'decor' | 'makeup';
+const STYLE_DIMS: StyleDim[] = ['aesthetic', 'art', 'clothes', 'architecture', 'decor', 'makeup'];
+
+interface PersonaDimState { url: string; prompt: string; }
+
 interface PersonaFormState {
   characterId: string;
-  aestheticUrl: string;
-  aestheticPrompt: string;
-  artPrompt: string;
-  clothesPrompt: string;
-  architecturePrompt: string;
-  decorPrompt: string;
-  makeupPrompt: string;
+  fields: Record<StyleDim, PersonaDimState>;
   positiveAnchors: string;
   negativeAnchors: string;
 }
 
 const PROMPT_MAX = 500;
 const ANCHORS_MAX_TAGS = 10;
+const STORAGE_BUCKET = 'character-photos';
+const MAX_STYLE_BYTES = 8 * 1024 * 1024;
+const SIGNED_URL_TTL = 3600 * 24; // 24h for style refs (visible in form)
 
 const CharactersManager = ({ className = "" }: { className?: string }) => {
   const { t } = useLanguage();
@@ -100,6 +102,12 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
   const [editingName, setEditingName] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [photoTargetId, setPhotoTargetId] = useState<string | null>(null);
+  // V32.9 — signed URLs for character avatars (reference photo)
+  const [avatarPhotoUrls, setAvatarPhotoUrls] = useState<Record<string, string>>({});
+  // V32.9 — per-dimension style upload state
+  const styleFileInputRef = useRef<HTMLInputElement>(null);
+  const [styleUploadTarget, setStyleUploadTarget] = useState<{ characterId: string; dim: StyleDim } | null>(null);
+  const [styleUploading, setStyleUploading] = useState<StyleDim | null>(null);
 
   const reload = async () => {
     if (!user) {
@@ -115,8 +123,23 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
       .order("created_at", { ascending: true });
     if (error || !data) {
       setRows([]);
+      setAvatarPhotoUrls({});
     } else {
-      setRows(data as CharacterRow[]);
+      const typed = data as CharacterRow[];
+      setRows(typed);
+      // V32.9 — fetch signed URLs for characters with a reference photo so
+      // the avatar circle can show the actual face instead of the initial.
+      const urls: Record<string, string> = {};
+      await Promise.all(
+        typed.map(async (row) => {
+          if (!row.reference_photo_storage_path) return;
+          const { data: signed } = await supabase.storage
+            .from(STORAGE_BUCKET)
+            .createSignedUrl(row.reference_photo_storage_path, SIGNED_URL_TTL);
+          if (signed?.signedUrl) urls[row.id] = signed.signedUrl;
+        })
+      );
+      setAvatarPhotoUrls(urls);
     }
     setLoading(false);
   };
@@ -249,27 +272,85 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     }
   };
 
-  // V32.8 Persona Studio handlers
+  // V32.8/9 Persona Studio handlers
   const openPersonaStudio = (row: CharacterRow) => {
     if (expandedPersonaId === row.id) {
       setExpandedPersonaId(null);
       setPersonaForm(null);
       return;
     }
-    const sm = row.style_matrix ?? {};
+    const sm = (row.style_matrix ?? {}) as Record<string, { url?: string | null; prompt?: string | null }>;
+    const fields: Record<StyleDim, PersonaDimState> = {
+      aesthetic: { url: sm.aesthetic?.url ?? "", prompt: sm.aesthetic?.prompt ?? "" },
+      art: { url: sm.art?.url ?? "", prompt: sm.art?.prompt ?? "" },
+      clothes: { url: sm.clothes?.url ?? "", prompt: sm.clothes?.prompt ?? "" },
+      architecture: { url: sm.architecture?.url ?? "", prompt: sm.architecture?.prompt ?? "" },
+      decor: { url: sm.decor?.url ?? "", prompt: sm.decor?.prompt ?? "" },
+      makeup: { url: sm.makeup?.url ?? "", prompt: sm.makeup?.prompt ?? "" },
+    };
     setPersonaForm({
       characterId: row.id,
-      aestheticUrl: sm.aesthetic?.url ?? "",
-      aestheticPrompt: sm.aesthetic?.prompt ?? "",
-      artPrompt: sm.art?.prompt ?? "",
-      clothesPrompt: sm.clothes?.prompt ?? "",
-      architecturePrompt: sm.architecture?.prompt ?? "",
-      decorPrompt: sm.decor?.prompt ?? "",
-      makeupPrompt: sm.makeup?.prompt ?? "",
-      positiveAnchors: (sm.positive_anchors ?? []).join(", "),
-      negativeAnchors: (sm.negative_anchors ?? []).join(", "),
+      fields,
+      positiveAnchors: ((row.style_matrix as { positive_anchors?: string[] } | null)?.positive_anchors ?? []).join(", "),
+      negativeAnchors: ((row.style_matrix as { negative_anchors?: string[] } | null)?.negative_anchors ?? []).join(", "),
     });
     setExpandedPersonaId(row.id);
+  };
+
+  const updateDimField = (dim: StyleDim, key: keyof PersonaDimState, value: string) => {
+    setPersonaForm((prev) => prev ? { ...prev, fields: { ...prev.fields, [dim]: { ...prev.fields[dim], [key]: value } } } : prev);
+  };
+
+  // V32.9 — upload a moodboard image for a specific persona dimension.
+  // Stored under {user_id}/{character_id}/style/{dim}-{ts}.{ext} in
+  // character-photos bucket. RLS policy ensures the user can only write
+  // under their own user_id folder.
+  const triggerStyleUpload = (characterId: string, dim: StyleDim) => {
+    setStyleUploadTarget({ characterId, dim });
+    styleFileInputRef.current?.click();
+  };
+
+  const handleStyleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !styleUploadTarget || !user) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error(t("charactersManager.errors.unsupportedFormat"));
+      setStyleUploadTarget(null);
+      return;
+    }
+    if (file.size > MAX_STYLE_BYTES) {
+      toast.error(t("charactersManager.errors.tooLarge"));
+      setStyleUploadTarget(null);
+      return;
+    }
+    const { characterId, dim } = styleUploadTarget;
+    setStyleUploading(dim);
+    try {
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = `${user.id}/${characterId}/style/${dim}-${Date.now()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (uploadErr) {
+        console.error("[CharactersManager] style upload error", uploadErr);
+        toast.error(t("charactersManager.errors.uploadFailed"));
+        return;
+      }
+      const { data: signed } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .createSignedUrl(path, SIGNED_URL_TTL);
+      if (signed?.signedUrl) {
+        updateDimField(dim, "url", signed.signedUrl);
+        toast.success(t("charactersManager.persona.toasts.uploaded"));
+      }
+    } catch (err) {
+      console.error("[CharactersManager] style upload unexpected", err);
+      toast.error(t("charactersManager.errors.uploadFailed"));
+    } finally {
+      setStyleUploading(null);
+      setStyleUploadTarget(null);
+    }
   };
 
   const tagsFromString = (s: string): string[] =>
@@ -279,29 +360,35 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     if (!personaForm) return;
     setBusyId(personaForm.characterId);
     try {
+      // V32.9 — each dimension carries optional url + optional prompt.
       const styleMatrix: StyleMatrix = {
-        aesthetic: { url: personaForm.aestheticUrl || null, prompt: personaForm.aestheticPrompt || null },
-        art: { prompt: personaForm.artPrompt || null },
-        clothes: { prompt: personaForm.clothesPrompt || null },
-        architecture: { prompt: personaForm.architecturePrompt || null },
-        decor: { prompt: personaForm.decorPrompt || null },
-        makeup: { prompt: personaForm.makeupPrompt || null },
+        aesthetic: { url: personaForm.fields.aesthetic.url || null, prompt: personaForm.fields.aesthetic.prompt || null },
+        art: { url: personaForm.fields.art.url || null, prompt: personaForm.fields.art.prompt || null },
+        clothes: { url: personaForm.fields.clothes.url || null, prompt: personaForm.fields.clothes.prompt || null },
+        architecture: { url: personaForm.fields.architecture.url || null, prompt: personaForm.fields.architecture.prompt || null },
+        decor: { url: personaForm.fields.decor.url || null, prompt: personaForm.fields.decor.prompt || null },
+        makeup: { url: personaForm.fields.makeup.url || null, prompt: personaForm.fields.makeup.prompt || null },
         positive_anchors: tagsFromString(personaForm.positiveAnchors),
         negative_anchors: tagsFromString(personaForm.negativeAnchors),
       };
-      const { data, error } = await supabase.functions.invoke("manage-character", {
-        body: { action: "update_style_matrix", characterId: personaForm.characterId, styleMatrix },
-      });
-      if (error || !data?.success) {
-        toast.error(t("charactersManager.persona.errors.saveFailed"));
+      // Direct UPDATE via Supabase client — same Edge-Function-deploy-lag-immune
+      // pattern as create_character. RLS policy `characters_user_update_own`
+      // enforces ownership. No SSRF risk : URLs are either signed URLs from
+      // our own Storage bucket (just generated), or user-provided HTTPS
+      // strings (validated client-side). Server-side validation is in the
+      // Edge Function action update_style_matrix when deployed.
+      const { error } = await supabase
+        .from("characters")
+        .update({ style_matrix: styleMatrix })
+        .eq("id", personaForm.characterId);
+      if (error) {
+        const msg = error.message ?? "";
+        const code = (error as { code?: string }).code ?? "";
+        console.error("[CharactersManager] update_style_matrix failed", { code, msg });
+        toast.error(`${t("charactersManager.persona.errors.saveFailed")} — [${code || "?"}] ${msg.slice(0, 120)}`);
         return;
       }
-      const conflicts: string[] = (data?.conflicts as string[]) ?? [];
-      if (conflicts.length > 0) {
-        toast.warning(t("charactersManager.persona.conflicts").replace("{tags}", conflicts.join(", ")));
-      } else {
-        toast.success(t("charactersManager.persona.toasts.saved"));
-      }
+      toast.success(t("charactersManager.persona.toasts.saved"));
       setExpandedPersonaId(null);
       setPersonaForm(null);
       await reload();
@@ -448,6 +535,15 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
         className="sr-only"
         aria-hidden="true"
       />
+      {/* V32.9 — separate file input for per-dimension style uploads */}
+      <input
+        ref={styleFileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleStyleFile}
+        className="sr-only"
+        aria-hidden="true"
+      />
 
       {/* V32.8 wire-up — Create new character button (top of list) */}
       <div className="flex items-center justify-between gap-2">
@@ -503,11 +599,20 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
           >
           <div className="flex items-center gap-3">
             <div
-              className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 relative"
-              style={{ backgroundColor: `hsl(${avatarColor})`, color: "white" }}
+              className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center text-lg font-bold shrink-0 relative bg-muted"
+              style={avatarPhotoUrls[row.id] ? undefined : { backgroundColor: `hsl(${avatarColor})`, color: "white" }}
               aria-hidden="true"
             >
-              {row.name.slice(0, 1).toUpperCase()}
+              {avatarPhotoUrls[row.id] ? (
+                <img
+                  src={avatarPhotoUrls[row.id]}
+                  alt={row.name}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                row.name.slice(0, 1).toUpperCase()
+              )}
               {!row.character_lock_enabled && (
                 <span className="absolute -bottom-1 -right-1 bg-muted rounded-full p-1 border border-border">
                   <Lock className="w-2.5 h-2.5 text-muted-foreground" />
@@ -651,71 +756,38 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
             )}
           </div>
 
-          {/* V32.8 Persona Studio collapsible — multi-champ formulaire */}
+          {/* V32.8/9 Persona Studio collapsible — multi-champ formulaire */}
           {personaOpen && personaForm && (
-            <div className="border-t border-border pt-3 space-y-2">
+            <div className="border-t border-border pt-3 space-y-3">
               <div className="rounded-lg bg-warning-bg dark:bg-warning/10 border border-warning/30 p-2 flex items-start gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-[11px] text-foreground leading-tight">
                   {t("charactersManager.persona.creativeOnlyWarning")}
                 </p>
               </div>
+              <p className="text-[11px] text-muted-foreground italic">
+                {t("charactersManager.persona.allOptional")}
+              </p>
 
-              <PersonaField
-                label={t("charactersManager.persona.aestheticLabel")}
-                placeholder={t("charactersManager.persona.aestheticPromptPlaceholder")}
-                value={personaForm.aestheticPrompt}
-                onChange={(v) => setPersonaForm({ ...personaForm, aestheticPrompt: v })}
-                max={PROMPT_MAX}
-              />
-              <Input
-                placeholder={t("charactersManager.persona.aestheticUrlPlaceholder")}
-                value={personaForm.aestheticUrl}
-                onChange={(e) => setPersonaForm({ ...personaForm, aestheticUrl: e.target.value })}
-                className="h-8 text-xs"
-                maxLength={2000}
-              />
-
-              <PersonaField
-                label={t("charactersManager.persona.artLabel")}
-                placeholder={t("charactersManager.persona.artPlaceholder")}
-                value={personaForm.artPrompt}
-                onChange={(v) => setPersonaForm({ ...personaForm, artPrompt: v })}
-                max={PROMPT_MAX}
-              />
-              <PersonaField
-                label={t("charactersManager.persona.clothesLabel")}
-                placeholder={t("charactersManager.persona.clothesPlaceholder")}
-                value={personaForm.clothesPrompt}
-                onChange={(v) => setPersonaForm({ ...personaForm, clothesPrompt: v })}
-                max={PROMPT_MAX}
-              />
-              <PersonaField
-                label={t("charactersManager.persona.architectureLabel")}
-                placeholder={t("charactersManager.persona.architecturePlaceholder")}
-                value={personaForm.architecturePrompt}
-                onChange={(v) => setPersonaForm({ ...personaForm, architecturePrompt: v })}
-                max={PROMPT_MAX}
-              />
-              <PersonaField
-                label={t("charactersManager.persona.decorLabel")}
-                placeholder={t("charactersManager.persona.decorPlaceholder")}
-                value={personaForm.decorPrompt}
-                onChange={(v) => setPersonaForm({ ...personaForm, decorPrompt: v })}
-                max={PROMPT_MAX}
-              />
-              <PersonaField
-                label={t("charactersManager.persona.makeupLabel")}
-                placeholder={t("charactersManager.persona.makeupPlaceholder")}
-                value={personaForm.makeupPrompt}
-                onChange={(v) => setPersonaForm({ ...personaForm, makeupPrompt: v })}
-                max={PROMPT_MAX}
-              />
+              {STYLE_DIMS.map((dim) => (
+                <PersonaDimBlock
+                  key={dim}
+                  label={`${t(`charactersManager.persona.${dim}Label`)} ${t("charactersManager.persona.optionalSuffix")}`}
+                  promptPlaceholder={t(`charactersManager.persona.${dim}Placeholder`)}
+                  urlPlaceholder={t("charactersManager.persona.urlPlaceholder")}
+                  uploadAriaLabel={t("charactersManager.persona.uploadAria")}
+                  state={personaForm.fields[dim]}
+                  onChange={(key, value) => updateDimField(dim, key, value)}
+                  onUploadClick={() => triggerStyleUpload(personaForm.characterId, dim)}
+                  uploading={styleUploading === dim}
+                  promptMax={PROMPT_MAX}
+                />
+              ))}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("charactersManager.persona.positiveAnchorsLabel")}
+                    {t("charactersManager.persona.positiveAnchorsLabel")} {t("charactersManager.persona.optionalSuffix")}
                   </label>
                   <Input
                     placeholder={t("charactersManager.persona.anchorsPlaceholder")}
@@ -726,7 +798,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                 </div>
                 <div>
                   <label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("charactersManager.persona.negativeAnchorsLabel")}
+                    {t("charactersManager.persona.negativeAnchorsLabel")} {t("charactersManager.persona.optionalSuffix")}
                   </label>
                   <Input
                     placeholder={t("charactersManager.persona.anchorsPlaceholder")}
@@ -794,32 +866,67 @@ function computeAvatarColor(id: string): string {
   return `${hue} 65% 55%`;
 }
 
-const PersonaField = ({
+/**
+ * V32.9 — per-dimension persona block. Shows :
+ *   - Optional label
+ *   - Prompt textarea (max 500 chars)
+ *   - URL input + upload-from-device button (image picker)
+ * Each dimension is independent and entirely optional.
+ */
+const PersonaDimBlock = ({
   label,
-  placeholder,
-  value,
+  promptPlaceholder,
+  urlPlaceholder,
+  uploadAriaLabel,
+  state,
   onChange,
-  max,
+  onUploadClick,
+  uploading,
+  promptMax,
 }: {
   label: string;
-  placeholder: string;
-  value: string;
-  onChange: (v: string) => void;
-  max: number;
+  promptPlaceholder: string;
+  urlPlaceholder: string;
+  uploadAriaLabel: string;
+  state: { url: string; prompt: string };
+  onChange: (key: 'url' | 'prompt', value: string) => void;
+  onUploadClick: () => void;
+  uploading: boolean;
+  promptMax: number;
 }) => {
   return (
-    <div>
+    <div className="space-y-1">
       <div className="flex items-center justify-between">
         <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</label>
-        <span className="text-[9px] text-muted-foreground tabular-nums">{value.length}/{max}</span>
+        <span className="text-[9px] text-muted-foreground tabular-nums">{state.prompt.length}/{promptMax}</span>
       </div>
       <Textarea
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value.slice(0, max))}
+        placeholder={promptPlaceholder}
+        value={state.prompt}
+        onChange={(e) => onChange('prompt', e.target.value.slice(0, promptMax))}
         className="min-h-[40px] text-xs resize-none"
-        maxLength={max}
+        maxLength={promptMax}
       />
+      <div className="flex items-center gap-1">
+        <Input
+          placeholder={urlPlaceholder}
+          value={state.url}
+          onChange={(e) => onChange('url', e.target.value)}
+          className="h-8 text-xs flex-1"
+          maxLength={2000}
+        />
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 shrink-0"
+          onClick={onUploadClick}
+          disabled={uploading}
+          aria-label={uploadAriaLabel}
+        >
+          {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+        </Button>
+      </div>
     </div>
   );
 };

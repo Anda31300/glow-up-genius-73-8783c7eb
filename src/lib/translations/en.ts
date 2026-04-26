@@ -288,6 +288,10 @@ export const en = {
       },
       persona: {
         creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Studio Restore mode they are strictly ignored.',
+        allOptional: 'All fields below are optional — add only what you like.',
+        optionalSuffix: '(optional)',
+        urlPlaceholder: 'HTTPS reference image URL',
+        uploadAria: 'Upload an image from your device',
         aestheticLabel: 'General aesthetic',
         aestheticPromptPlaceholder: 'e.g. warm cinematic lighting, golden mood',
         aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
@@ -308,6 +312,7 @@ export const en = {
         conflicts: 'Conflict detected ({tags}) — kept in forbidden list',
         toasts: {
           saved: 'Aesthetic empreinte saved',
+          uploaded: 'Reference image uploaded',
         },
         errors: {
           saveFailed: 'Failed to save empreinte',

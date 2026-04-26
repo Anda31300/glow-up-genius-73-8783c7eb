@@ -278,6 +278,10 @@ export const de = {
       actions: { rename: 'Rename', reset: 'Reset learning', delete: 'Delete', setPhoto: 'Set as reference photo', editPersona: 'Aesthetic empreinte', duplicate: 'Duplicate this character', create: 'New character' },
       persona: {
         creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Studio Restore mode they are strictly ignored.',
+        allOptional: 'All fields below are optional — add only what you like.',
+        optionalSuffix: '(optional)',
+        urlPlaceholder: 'HTTPS reference image URL',
+        uploadAria: 'Upload an image from your device',
         aestheticLabel: 'General aesthetic', aestheticPromptPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
         artLabel: 'Art style', artPlaceholder: 'e.g. Renaissance oil painting, manga illustration',
         clothesLabel: 'Clothing', clothesPlaceholder: 'e.g. viking armor and fur cape, three-piece suit',
@@ -286,7 +290,7 @@ export const de = {
         makeupLabel: 'Makeup', makeupPlaceholder: 'e.g. dark smoky eye, matte red lips',
         positiveAnchorsLabel: 'Required elements (max 10)', negativeAnchorsLabel: 'Forbidden elements (max 10)', anchorsPlaceholder: 'comma separated, e.g. vintage watch',
         saveCta: 'Save empreinte', conflicts: 'Conflict detected ({tags}) — kept in forbidden list',
-        toasts: { saved: 'Aesthetic empreinte saved' }, errors: { saveFailed: 'Failed to save empreinte' },
+        toasts: { saved: 'Aesthetic empreinte saved', uploaded: 'Reference image uploaded' }, errors: { saveFailed: 'Failed to save empreinte' },
       },
       drift: { warning: '{count} drift(s) detected — Anti-Drift watching', autoDisabled: 'Character Lock auto-disabled (too many drifts) — reset learning to re-activate' },
       confirm: {
