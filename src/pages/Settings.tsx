@@ -49,15 +49,29 @@ const Settings = () => {
 
   // V32.8 wire-up — auto-scroll to anchored section (e.g. /settings#characters-manager
   // from CharacterSelector empty/create-new CTAs).
+  // The target section is conditionally rendered after async data load
+  // (characterLockEnabled depends on loadProfile). We retry up to 2s in case
+  // the element isn't mounted yet at first paint.
   useEffect(() => {
     if (!location.hash) return;
     const id = location.hash.replace(/^#/, "");
-    const el = document.getElementById(id);
-    if (el) {
-      // Defer one frame so the layout is mounted.
-      requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start" }));
-    }
-  }, [location.hash]);
+    let attempts = 0;
+    let cancelled = false;
+    const tryScroll = () => {
+      if (cancelled) return;
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      attempts++;
+      if (attempts < 20) {
+        setTimeout(tryScroll, 100); // up to ~2s of retries
+      }
+    };
+    requestAnimationFrame(tryScroll);
+    return () => { cancelled = true; };
+  }, [location.hash, characterLockEnabled]);
 
   useEffect(() => {
     if (user) {
