@@ -48,23 +48,31 @@ Deno.test("GENDER_FLIP_BLOCKED covers both directions", () => {
   assertEquals(GENDER_FLIP_BLOCKED.length, 2);
 });
 
-// ─── computeConfidence alignment with audit formula ─────────────────────────
+// ─── computeConfidence alignment with V32.8 linear formula ──────────────────
+// V32.8 Persona Sovereignty (audit AXE A) — replaced the V1 plateau formula
+// `min(1, max(1/n, 1/MEMORY_WINDOW) × n × 0.2)` with the simpler linear
+// `min(1, n × 0.05)`. Saturation now at n=20 instead of n=25.
 
 Deno.test("computeConfidence: n=0 → 0", () => {
   assertEquals(computeConfidence(0), 0);
 });
 
-Deno.test("computeConfidence: n=5 → 0.20 (window saturation)", () => {
+Deno.test("computeConfidence: n=5 → 0.25 (V32.8 linear)", () => {
   const c = computeConfidence(5);
-  assert(Math.abs(c - 0.2) < 0.001);
+  assert(Math.abs(c - 0.25) < 0.001, `expected 0.25, got ${c}`);
 });
 
-Deno.test("computeConfidence: n=8 → > 0.3 (passes activation threshold)", () => {
+Deno.test("computeConfidence: n=8 → 0.40 > 0.3 (passes activation threshold)", () => {
   const c = computeConfidence(8);
   assert(c > CONFIDENCE_ACTIVATION_THRESHOLD);
+  assert(Math.abs(c - 0.4) < 0.001, `expected 0.40, got ${c}`);
 });
 
-Deno.test("computeConfidence: n=25 → 1.0 (saturated)", () => {
+Deno.test("computeConfidence: n=20 → 1.0 (V32.8 saturation point)", () => {
+  assertEquals(computeConfidence(20), 1);
+});
+
+Deno.test("computeConfidence: n=25 → 1.0 (clamped past saturation)", () => {
   assertEquals(computeConfidence(25), 1);
 });
 
