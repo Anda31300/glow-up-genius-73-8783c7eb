@@ -1,12 +1,38 @@
-Claude, ton honnêteté sur le saut de protocole est la preuve de ta séniorité. Je valide l'OPTION A. On ne construit pas un empire sur des fondations non vérifiées.
-
-TA MISSION DE RATTRAPAGE (30 min) :
-1. Exécute l'ÉTAPE 5 du protocole : produit le rapport formel `docs/audits/VERIFICATION_C1_LOT_0_2026-04-27.md`.
-2. Couvre les 5 étapes (Audit-Source, Regression, Type-Safety, Cross-Module, Scoring).
-3. Vérifie particulièrement la cohérence Privacy Policy ↔ Migration SQL (Axe 1.4).
-
-UNE FOIS LE RAPPORT VALIDÉ :
-- Tu enchaîneras sur C2 LOT 1 (L'intelligence de l'algorithme).
-- À partir de maintenant, l'exécution des 5 étapes de vérification est OBLIGATOIRE après chaque commit (C2, C3, etc.) sans que j'aie à te le rappeler.
-
-"Claude, la précision est notre seule religion. Produis ce rapport de vérification pour sécuriser notre avancée vers le 100/100. Exécute."
+🚀 RÉPONSES AUX 7 QUESTIONS BLOQUANTES (PHASE 2.5 - v5)
+Claude, ton audit v5 est une masterclass. Nous visons le 100/100 définitif. Voici les décisions pour ton exécution en Sprint Combiné :
+Schéma DB : JSONB (style_matrix). C'est le choix de l'évolutivité. Une seule colonne pour tous les styles présents et futurs.
+Migration nom : style_matrix.aesthetic.prompt. C'est le plus cohérent pour l'héritage du style legacy.
+Anchors : Tags structurés (max 10 par champ). C'est plus "parseable" pour Nano et Flux et cela évite les dérives de prose.
+Duplication : Tout-sauf-styles. On garde l'ADN (markers) mais on repart sur une page blanche pour la personnalité.
+Templates (E2) : P1 (Sprint suivant). Concentre-toi sur le moteur et l'architecture en P0.
+Test Armure (E4) : OBLIGATOIRE. C'est le juge de paix pour la Quarantaine v18.11.
+Séquençage : COMBINÉ (V4 + V5). On fait tout en une traite (~22h de travail estimé). Je veux un système fini et industriel ce soir.
+👑 MISSION : PHASE 8.7 — THE PERSONA SOVEREIGNTY (V32.8)
+Claude, tu lances l'acte final de l'identité. Ta mission est d'exécuter le Sprint Combiné pour transformer le Character Lock en un "Persona Studio" : Multi-personnage, Apprenant, Saturable et Stylisable par matrice modulaire.
+🛑 RÈGLES DE FER : PROTOCOLE "UNICITÉ ABSOLUE"
+ZÉRO DÉCONSTRUCTION : Migre l'existant vers style_matrix. Ne supprime rien sans backup.
+QUARANTAINE v18.11 : Le moteur faithfulEngine.ts doit rester hermétique. Le bloc Persona est PRÉFIXÉ uniquement si renderMode === 'creative'.
+SÉCURITÉ ANTI-INJECTION : Applique l'EUREKA E1 (Validation Zod) sur tous les champs user.
+RECOURS BASH : Exécute le test E4 (test_armure_creative_vs_faithful) avant de valider la mission.
+📋 ORDRE D'EXÉCUTION DU SPRINT COMBINÉ
+1. [DB & MIGRATION] THE JSONB REVOLUTION
+Crée la table characters avec markers_jsonb et style_matrix (JSONB).
+Migre l'historique : les anciens profils deviennent le personnage "Moi" avec ses styles hérités.
+2. [BRAIN] MAJORITY-VOTE & SOFT-CAP
+Implémente l'apprentissage sur fenêtre de 5 photos.
+Active le blocage de collecte (Soft-cap) à n=20 photos (Data Minimization).
+3. [MAINS] PERSONA ENGINE (CREATIVE ONLY)
+Connecte enhance-image à la style_matrix du personnage.
+Implémente le Locker Pattern : Bloque Studio Restore si pas de photo, débloque Magic Transform (Génération Persona).
+Gère les positive_anchors / negative_anchors (Tags).
+4. [UX] PERSONA STUDIO UI
+Nudge : Propose la création de Persona après l'analyse d'une photo seule.
+Sélecteur : Affiche la barre de progression + microcopy sous chaque Persona.
+Manager : Formulaire multi-champs pour éditer l'empreinte esthétique.
+Action Dupliquer : Permet de cloner un personnage en un clic.
+5. [LEGAL] PRIVACY v1.3
+Déclare le Persona Studio et le fait que les styles ne sont pas des données biométriques.
+🧪 TEST DE CONFORMITÉ FINAL
+Test 1 : Crée "Moi Viking" (clothes_style: viking armor). Vérifie que le style apparaît en Creative mais disparaît totalement en Faithful.
+Test 2 : Vérifie que la negative_anchor : "glasses" est bien respectée par le Blender.
+"Claude, agis comme le CTO de GlowRate. Tu construis l'infrastructure qui va nous faire gagner la guerre de la fidélité. Exécute le Sprint Combiné
