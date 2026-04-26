@@ -311,41 +311,68 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
   };
 
   const handleCreateCharacter = async (newName: string) => {
-    if (!user) return;
+    if (!user) {
+      toast.error(t("charactersManager.errors.createFailed") + " (no session)");
+      return;
+    }
     setCreating(true);
     try {
       // Direct INSERT (RLS `characters_user_insert_own` + trigger
       // `enforce_max_characters_per_user` enforce ownership + 5-max).
       // Avoids Edge Function deployment lag and removes a network hop.
-      const { error } = await supabase
+      const payload = {
+        user_id: user.id,
+        name: newName,
+        is_default: false,
+        character_lock_enabled: true,
+        gdpr_consent_given: true,
+        gdpr_consent_date: new Date().toISOString(),
+      };
+      const { data, error } = await supabase
         .from("characters")
-        .insert({
-          user_id: user.id,
-          name: newName,
-          is_default: false,
-          character_lock_enabled: true,
-          gdpr_consent_given: true,
-          gdpr_consent_date: new Date().toISOString(),
-        });
+        .insert(payload)
+        .select("id, name")
+        .single();
+
+      // Always log to console for diagnostic (even prod) — toast may be missed.
+      console.log("[CharactersManager] create_character result", { error, data, payload });
+
       if (error) {
-        // Trigger raises CHARACTERS_LIMIT_EXCEEDED via RAISE EXCEPTION.
         const msg = error.message ?? "";
-        if (msg.includes("CHARACTERS_LIMIT_EXCEEDED")) {
+        const code = (error as { code?: string }).code ?? "";
+        const details = (error as { details?: string }).details ?? "";
+        const hint = (error as { hint?: string }).hint ?? "";
+        console.error("[CharactersManager] INSERT failed", { code, msg, details, hint });
+
+        // Postgres error codes:
+        //   23514 = check_violation (5-max trigger uses RAISE check_violation)
+        //   23505 = unique_violation (e.g. duplicate default)
+        //   42501 = insufficient_privilege (RLS denial)
+        //   42P01 = undefined_table (migration not applied)
+        //   42703 = undefined_column
+        if (msg.includes("CHARACTERS_LIMIT_EXCEEDED") || code === "23514") {
           toast.error(t("charactersManager.errors.limitReached"));
         } else if (msg.includes("characters_name_length")) {
           toast.error(t("charactersManager.errors.invalidName"));
-        } else if (import.meta.env.DEV) {
-          // Surface the precise reason in dev to ease debugging.
-          toast.error(`${t("charactersManager.errors.createFailed")} — ${msg}`);
-          console.error("[CharactersManager] create_character INSERT error", error);
+        } else if (code === "42501" || msg.toLowerCase().includes("row-level security")) {
+          toast.error(`${t("charactersManager.errors.createFailed")} — RLS (auth: ${user.id.slice(0, 8)}…)`);
+        } else if (code === "42P01") {
+          toast.error(`${t("charactersManager.errors.createFailed")} — table 'characters' missing (run C1 migration)`);
+        } else if (code === "42703") {
+          toast.error(`${t("charactersManager.errors.createFailed")} — column missing (run V32.8 migration)`);
         } else {
-          toast.error(t("charactersManager.errors.createFailed"));
+          // Surface the precise PG message + code so the user can paste it back.
+          toast.error(`${t("charactersManager.errors.createFailed")} — [${code || "?"}] ${msg.slice(0, 120)}`);
         }
         return;
       }
+
       toast.success(t("charactersManager.toasts.created"));
       setCreateOpen(false);
       await reload();
+    } catch (e) {
+      console.error("[CharactersManager] create_character unexpected", e);
+      toast.error(`${t("charactersManager.errors.createFailed")} — ${(e as Error).message?.slice(0, 120) ?? "unknown"}`);
     } finally {
       setCreating(false);
     }
