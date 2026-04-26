@@ -8,6 +8,7 @@ export const fr = {
       loading: 'Chargement...',
       error: 'Erreur',
       success: 'Succès',
+      change: 'Changer',
     },
     errors: {
       rateLimitExceeded: 'Trop de requêtes. Veuillez patienter un moment.',
@@ -98,6 +99,27 @@ export const fr = {
       proTools: 'Outils Pro',
       continue: 'Continuer',
       analyzeAnother: 'Analyser une autre photo',
+      source: {
+        image: {
+          label: 'Image',
+          desc: 'Une photo à améliorer',
+          hint: 'Améliorations classiques : Studio Restore préserve, Magic Transform réinvente.',
+        },
+        character: {
+          label: 'Personnage',
+          desc: 'Génération IA',
+          hint: 'Génère depuis un personnage entraîné (Niveau Solide minimum). Magic Transform uniquement.',
+          loading: 'Préparation de votre personnage...',
+        },
+        synergy: {
+          label: 'Synergie',
+          desc: 'Photo + Personnage',
+          hint: 'Fidélité maximale : votre photo + le profil du personnage + sa photo de référence.',
+          step1: 'Étape 1 — Photo',
+          step2: 'Étape 2 — Personnage',
+          imageReady: 'Photo prête',
+        },
+      },
       analyzing: {
         title: 'Analyse IA en Cours',
         description: 'Notre IA analyse soigneusement votre image de',
@@ -208,8 +230,28 @@ export const fr = {
         creation: 'Profil créé. Encore quelques photos pour que l\'IA prenne en compte votre identité.',
         learning: 'L\'IA observe. Continuez d\'analyser pour atteindre le niveau Opérationnel (8 photos).',
         operational: 'À partir de ce niveau, l\'IA prend en compte votre profil pour préserver votre identité dans les retouches.',
-        solid: 'Marie peut maintenant être utilisée pour générer de nouvelles images depuis son profil (Magic Transform).',
+        solid: 'Ce personnage peut maintenant être utilisé pour générer de nouvelles images depuis son profil (Magic Transform).',
         expert: 'Niveau maximal — fidélité optimale dans les synergies image + personnage.',
+      },
+    },
+    characterSelector: {
+      ariaLabel: 'Sélectionner un personnage',
+      empty: {
+        title: 'Aucun personnage encore',
+        subtitle: 'Activez Character Lock dans les Réglages pour créer votre premier profil.',
+      },
+      noneReady: {
+        title: 'Aucun personnage prêt pour la génération',
+        subtitle: 'Il faut au moins {threshold} photos analysées par personnage pour débloquer la génération.',
+      },
+      lockedSection: '{count} personnage(s) en cours d\'apprentissage',
+      expertBadge: 'Niveau Expert',
+      locked: {
+        reason: {
+          photos: 'Encore {count} photos',
+          consent: 'Consentement RGPD requis',
+          disabled: 'Character Lock désactivé',
+        },
       },
     },
     history: {
@@ -826,6 +868,7 @@ export const fr = {
       faithful: 'Fidèle',
       creative: 'Créatif',
       creativeLocked: 'Le mode Créatif est indisponible avec l\'option "Supprimer quelqu\'un/quelque chose"',
+      faithfulLocked: 'Le mode Fidèle nécessite une photo source — utilisez la Synergie pour le combiner avec un personnage',
       faithfulDescription: 'Lieu préservé — le dérivé adapte seulement l\'ambiance lumineuse sur place',
       creativeDescription: 'Vous transporte dans l\'univers du dérivé — fond et atmosphère transformés',
     },

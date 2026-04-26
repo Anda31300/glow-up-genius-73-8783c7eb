@@ -8,6 +8,7 @@ export const de = {
       loading: 'Wird geladen...',
       error: 'Fehler',
       success: 'Erfolg',
+      change: 'Change',
     },
     errors: {
       rateLimitExceeded: 'Zu viele Anfragen. Bitte warten Sie einen Moment.',
@@ -98,6 +99,27 @@ export const de = {
       proTools: 'Pro-Werkzeuge',
       continue: 'Weiter',
       analyzeAnother: 'Ein anderes Foto analysieren',
+      source: {
+        image: {
+          label: 'Image',
+          desc: 'A photo to enhance',
+          hint: 'Classic enhancements: Studio Restore preserves, Magic Transform reinvents.',
+        },
+        character: {
+          label: 'Character',
+          desc: 'AI generation',
+          hint: 'Generate from a trained character (Solid level minimum). Magic Transform only.',
+          loading: 'Preparing your character...',
+        },
+        synergy: {
+          label: 'Synergy',
+          desc: 'Photo + Character',
+          hint: 'Maximum fidelity: your photo + the character profile + its reference photo.',
+          step1: 'Step 1 — Photo',
+          step2: 'Step 2 — Character',
+          imageReady: 'Photo ready',
+        },
+      },
       analyzing: {
         title: 'KI-Analyse Läuft',
         description: 'Unsere KI analysiert sorgfältig Ihr',
@@ -218,6 +240,26 @@ export const de = {
         operational: 'From this level on, the AI factors your profile to preserve your identity across enhancements.',
         solid: 'You can now use this character to generate new images from its profile (Magic Transform).',
         expert: 'Maximum level — optimal fidelity in image + character synergies.',
+      },
+    },
+    characterSelector: {
+      ariaLabel: 'Select a character',
+      empty: {
+        title: 'No characters yet',
+        subtitle: 'Enable Character Lock in Settings to create your first profile.',
+      },
+      noneReady: {
+        title: 'No character ready for generation',
+        subtitle: 'A character needs at least {threshold} analyzed photos to unlock generation.',
+      },
+      lockedSection: '{count} character(s) still learning',
+      expertBadge: 'Expert level',
+      locked: {
+        reason: {
+          photos: '{count} more photos',
+          consent: 'GDPR consent required',
+          disabled: 'Character Lock disabled',
+        },
       },
     },
     history: {
@@ -774,6 +816,7 @@ export const de = {
       faithful: 'Originalgetreu',
       creative: 'Kreativ',
       creativeLocked: 'Der Kreativmodus ist mit der Option "Etwas/Jemanden entfernen" nicht verfügbar',
+      faithfulLocked: 'Faithful mode requires a source photo — use Synergy to combine with a character',
       faithfulDescription: 'Ort bewahrt — Derivat passt nur Licht und Stimmung an',
       creativeDescription: 'In die Welt des Derivats versetzt — Hintergrund und Atmosphäre vollständig transformiert',
     },

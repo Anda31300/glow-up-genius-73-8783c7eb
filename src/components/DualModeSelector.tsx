@@ -11,6 +11,8 @@ interface DualModeSelectorProps {
   currentIntensity: IntensityMode;
   onModeSelect: (mode: RenderMode, intensity: IntensityMode) => void;
   isCreativeLocked?: boolean;
+  /** C5 LOT 4: Lock Faithful in character-only mode (no source image to restore). */
+  isFaithfulLocked?: boolean;
 }
 
 /** Intensity → visual charge percentage */
@@ -29,12 +31,14 @@ export function DualModeSelector({
   currentMode,
   currentIntensity,
   onModeSelect,
-  isCreativeLocked = false
+  isCreativeLocked = false,
+  isFaithfulLocked = false
 }: DualModeSelectorProps) {
   const { t } = useLanguage();
 
   const handleSelect = (mode: RenderMode, intensity: IntensityMode) => {
     if (mode === 'creative' && isCreativeLocked) return;
+    if (mode === 'faithful' && isFaithfulLocked) return;
     onModeSelect(mode, intensity);
   };
 
@@ -75,11 +79,14 @@ export function DualModeSelector({
 
       <div className="relative z-10 grid grid-cols-2 gap-4 p-2">
 
-        {/* LEFT: Studio Restore (Faithful) */}
-        <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase text-center">
-            {t('dualMode.studioRestore')}
-          </span>
+        {/* LEFT: Studio Restore (Faithful) — C5 LOT 4: locked in character-only mode */}
+        <div className={cn("flex flex-col gap-2 transition-opacity duration-normal", isFaithfulLocked && "opacity-40")}>
+          <div className="flex items-center justify-center gap-1">
+            <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
+              {t('dualMode.studioRestore')}
+            </span>
+            {isFaithfulLocked && <Lock className="w-3 h-3 text-muted-foreground" />}
+          </div>
           <div className="grid grid-cols-3 gap-1">
             {([
               { intensity: 'subtle' as IntensityMode, icon: Wrench, label: t('dualMode.subtle'), descKey: 'dualMode.desc.faithful.subtle' },
@@ -90,8 +97,10 @@ export function DualModeSelector({
                 key={`faithful-${intensity}`}
                 type="button"
                 onClick={() => handleSelect('faithful', intensity)}
+                disabled={isFaithfulLocked}
                 className={cn(
                   "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-all duration-instant min-h-[60px]",
+                  isFaithfulLocked && "cursor-not-allowed",
                   isActive('faithful', intensity) ? activeClasses('faithful') : inactiveClasses
                 )}
               >

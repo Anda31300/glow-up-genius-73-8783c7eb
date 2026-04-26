@@ -78,6 +78,8 @@ interface AnalyzeImageParams {
   derivs: string[];
   mode: 'auto' | 'subtle' | 'balanced' | 'intense';
   derivativeWeights?: Record<string, number>;
+  /** C5 LOT 4: Character Lock multi-character — pivot analyze-image to a specific character row. */
+  characterId?: string | null;
 }
 
 interface RemovalPoint {
@@ -130,7 +132,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [loadingStrategies, setLoadingStrategies] = useState(false);
 
-  const analyzeImage = async ({ cat, subCat, derivs, mode, derivativeWeights }: AnalyzeImageParams) => {
+  const analyzeImage = async ({ cat, subCat, derivs, mode, derivativeWeights, characterId }: AnalyzeImageParams) => {
     const { user, imageData, renderMode, targetAspectRatio, removalPoints, language,
             backendUp, credits, creditsLoading, isAdmin, compressImage, navigate, t,
             setStep, setOriginalImageUrl, setEnhancementMode, setImageData } = deps;
@@ -232,6 +234,8 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             targetAspectRatio: targetAspectRatio,
             removalPoints: removalPoints,
             derivativeWeights: derivativeWeights,
+            // C5 LOT 4: optional character pivot (multi-character architecture from C1)
+            characterId: characterId ?? undefined,
           },
         });
 

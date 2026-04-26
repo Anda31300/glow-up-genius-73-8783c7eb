@@ -25,7 +25,7 @@ import { useImageCompression } from "@/hooks/useImageCompression";
 import { useImageAnalysis } from "@/hooks/useImageAnalysis";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Zap } from "lucide-react";
+import { ArrowLeft, Loader2, Zap, Image as ImageIconLucide, User as UserIcon, Layers } from "lucide-react";
 import { ImageViewer } from "@/components/ImageViewer";
 import { CompactScoreCard } from "@/components/CompactScoreCard";
 import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
@@ -37,6 +37,8 @@ import { PrestigeLoader } from "@/components/PrestigeLoader";
 import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
 import { DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
+import CharacterSelector from "@/components/CharacterSelector";
+import { cn } from "@/lib/utils";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -59,6 +61,14 @@ const Upload = () => {
   const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // C5 LOT 4: Source mode (B.2 hybrid). 'image' = traditional flow,
+  // 'character' = generate from character without uploading,
+  // 'synergy' = upload + character (max fidelity via triple anchoring).
+  const [sourceMode, setSourceMode] = useState<'image' | 'character' | 'synergy'>('image');
+  const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
+  const [characterLoading, setCharacterLoading] = useState(false);
+  const isFaithfulLocked = sourceMode === 'character'; // No source image to "restore" → lock Studio Restore
 
   // Admin mock mode — persisted in localStorage so EnhancementFlow can read it
   const MOCK_KEY = 'glow-admin-mock';
@@ -103,7 +113,72 @@ const Upload = () => {
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
+    // C5 LOT 4: in synergy mode we wait for character selection before advancing
+    if (sourceMode === 'synergy' && !selectedCharacterId) {
+      return;
+    }
     setStep('mode'); // v16.3: Mode/Style first, then Category/Zone
+  };
+
+  // C5 LOT 4: Source mode change → reset state to avoid stale combinations.
+  const handleSourceModeChange = (mode: 'image' | 'character' | 'synergy') => {
+    setSourceMode(mode);
+    setSelectedCharacterId(null);
+    setImageData('');
+    if (mode === 'character') {
+      // Faithful needs a source image; character-only mode forces creative.
+      setRenderMode('creative');
+    }
+  };
+
+  // C5 LOT 4: Character selection (used by 'character' and 'synergy' modes).
+  // For character-only: fetches the reference photo via signed URL and
+  // proceeds to step='mode' with isFaithfulLocked.
+  // For synergy: just stores the id; advancement waits for both image + character.
+  const handleCharacterSelect = async (characterId: string, characterName: string) => {
+    setSelectedCharacterId(characterId);
+
+    if (sourceMode === 'character') {
+      setCharacterLoading(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('generate-from-character', {
+          body: { characterId },
+        });
+        if (error || !data?.signedUrl) {
+          const code = (data && typeof data === 'object' && 'error' in data) ? String(data.error) : 'unknown';
+          toast.error(
+            language === 'fr'
+              ? `Impossible d'utiliser ${characterName} (${code})`
+              : `Cannot use ${characterName} (${code})`
+          );
+          setSelectedCharacterId(null);
+          return;
+        }
+        const resp = await fetch(data.signedUrl);
+        if (!resp.ok) throw new Error(`fetch_${resp.status}`);
+        const blob = await resp.blob();
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(new Error('reader_failed'));
+          reader.readAsDataURL(blob);
+        });
+        setImageData(base64);
+        setStep('mode');
+      } catch (err) {
+        toast.error(
+          language === 'fr'
+            ? 'Erreur lors du chargement du personnage'
+            : 'Error loading character reference photo'
+        );
+        if (import.meta.env.DEV) console.error('[Upload] character select error', err);
+        setSelectedCharacterId(null);
+      } finally {
+        setCharacterLoading(false);
+      }
+    } else if (sourceMode === 'synergy' && imageData) {
+      setStep('mode');
+    }
   };
 
   // v16.3: Category is now the LAST step before analysis (after mode selection)
@@ -134,7 +209,15 @@ const Upload = () => {
     setDrawerOpen(false);
     if (import.meta.env.DEV) console.log('[Upload] Category confirmed, starting analysis:', enhancementMode);
     setStep('analyzing');
-    await analyzeImage({ cat, subCat, derivs, mode: enhancementMode, derivativeWeights: weights });
+    await analyzeImage({
+      cat,
+      subCat,
+      derivs,
+      mode: enhancementMode,
+      derivativeWeights: weights,
+      // C5 LOT 4: pivot analyze-image to specific character (synergy mode or character-only)
+      characterId: selectedCharacterId,
+    });
   };
 
   // Met à jour le mode sélectionné (sans changer le step)
@@ -156,6 +239,8 @@ const Upload = () => {
     setSubCategory("");
     setDerivatives([]);
     setDerivativeWeights(undefined);
+    setSourceMode('image'); // C5 LOT 4: reset source mode
+    setSelectedCharacterId(null);
     resetAnalysis();
   };
 
@@ -233,8 +318,108 @@ const Upload = () => {
 
         <LocalErrorBoundary name="UploadZone">
         {step === 'upload' && (
-          <div className="animate-fade-in">
-            <UploadZone onUpload={handleImageUpload} />
+          <div className="animate-fade-in space-y-4 max-w-2xl mx-auto">
+            {/* C5 LOT 4: Source mode toggle (Image / Character / Synergy) */}
+            <div className="rounded-2xl border border-border bg-card p-1.5 shadow-sm">
+              <div className="grid grid-cols-3 gap-1">
+                {([
+                  { id: 'image' as const, icon: ImageIconLucide, labelKey: 'upload.source.image.label', descKey: 'upload.source.image.desc' },
+                  { id: 'character' as const, icon: UserIcon, labelKey: 'upload.source.character.label', descKey: 'upload.source.character.desc' },
+                  { id: 'synergy' as const, icon: Layers, labelKey: 'upload.source.synergy.label', descKey: 'upload.source.synergy.desc' },
+                ]).map(({ id, icon: Icon, labelKey, descKey }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleSourceModeChange(id)}
+                    aria-pressed={sourceMode === id}
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl transition-all duration-instant min-h-[80px]",
+                      sourceMode === id
+                        ? "bg-secondary text-primary border border-primary/30 shadow-lg shadow-primary/10"
+                        : "bg-transparent text-muted-foreground hover:bg-muted/30 hover:text-foreground border border-transparent"
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[11px] font-semibold">{t(labelKey)}</span>
+                    <span className="text-[9px] text-muted-foreground leading-tight text-center">
+                      {t(descKey)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Mode-specific content */}
+            {sourceMode === 'image' && (
+              <UploadZone onUpload={handleImageUpload} />
+            )}
+
+            {sourceMode === 'character' && (
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground text-center">
+                  {t('upload.source.character.hint')}
+                </p>
+                {characterLoading ? (
+                  <div className="rounded-xl border border-border p-6 flex items-center justify-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                    <span className="text-sm text-muted-foreground">{t('upload.source.character.loading')}</span>
+                  </div>
+                ) : (
+                  <CharacterSelector
+                    onSelect={handleCharacterSelect}
+                    selectedId={selectedCharacterId ?? undefined}
+                  />
+                )}
+              </div>
+            )}
+
+            {sourceMode === 'synergy' && (
+              <div className="space-y-4">
+                <p className="text-xs text-muted-foreground text-center">
+                  {t('upload.source.synergy.hint')}
+                </p>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
+                    {t('upload.source.synergy.step1')}
+                  </span>
+                  {imageData ? (
+                    <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 flex items-center gap-3">
+                      <img src={imageData} alt="" className="w-12 h-12 object-cover rounded-lg" />
+                      <span className="text-sm text-foreground flex-1">{t('upload.source.synergy.imageReady')}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setImageData('')}
+                        className="text-xs"
+                      >
+                        {t('common.change')}
+                      </Button>
+                    </div>
+                  ) : (
+                    <UploadZone onUpload={(base64) => setImageData(base64)} />
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
+                    {t('upload.source.synergy.step2')}
+                  </span>
+                  <CharacterSelector
+                    onSelect={handleCharacterSelect}
+                    selectedId={selectedCharacterId ?? undefined}
+                  />
+                </div>
+                <div className="flex justify-center">
+                  <Button
+                    onClick={() => imageData && selectedCharacterId && setStep('mode')}
+                    disabled={!imageData || !selectedCharacterId}
+                    size="lg"
+                    className="gradient-hero text-white font-semibold min-w-[200px]"
+                  >
+                    {t('upload.continue')}
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
         </LocalErrorBoundary>
@@ -286,6 +471,7 @@ const Upload = () => {
                 currentMode={renderMode}
                 currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
                 isCreativeLocked={false} // v28.1: Master Canvas + Creative unlocked — backend handles OUTPAINTING_MIN_STRENGTH independently
+                isFaithfulLocked={isFaithfulLocked} // C5 LOT 4: locked in character-only mode (no source image)
                 onModeSelect={(mode, intensity) => {
                   setRenderMode(mode);
                   setEnhancementMode(intensity);
@@ -483,6 +669,9 @@ const Upload = () => {
                       // Pro Tools v9.6
                       targetAspectRatio: targetAspectRatio,
                       removalPoints: removalPoints,
+                      // C5 LOT 4: Character Lock B.2 hybrid context
+                      sourceMode: sourceMode,
+                      selectedCharacterId: selectedCharacterId,
                       autoStart: true
                     }
                   });

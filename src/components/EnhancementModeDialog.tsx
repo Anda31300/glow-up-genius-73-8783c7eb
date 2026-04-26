@@ -23,12 +23,13 @@ interface EnhancementModeDialogProps {
   onCancel?: () => void;
   category?: string;
   isCreativeLocked?: boolean; // v15.2: Lock Creative when Master Canvas is active (aspect ratio / removal points)
+  isFaithfulLocked?: boolean; // C5 LOT 4: Lock Faithful in character-only mode (no source image to restore)
   // v16.2: Detail level selector for ESRGAN upscaling
   detailLevel?: 'standard' | 'high' | 'ultra';
   onDetailLevelChange?: (level: 'standard' | 'high' | 'ultra') => void;
 }
 
-export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCreativeLocked = false, detailLevel = 'standard', onDetailLevelChange }: EnhancementModeDialogProps) => {
+export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCreativeLocked = false, isFaithfulLocked = false, detailLevel = 'standard', onDetailLevelChange }: EnhancementModeDialogProps) => {
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
   const [recommendedMode, setRecommendedMode] = useState<string | null>(null);
@@ -45,6 +46,13 @@ export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCr
       setRenderMode('faithful');
     }
   }, [isCreativeLocked, open]);
+
+  // C5 LOT 4: Force creative when faithful is locked (character-only mode)
+  useEffect(() => {
+    if (isFaithfulLocked && renderMode === 'faithful') {
+      setRenderMode('creative');
+    }
+  }, [isFaithfulLocked, open]);
 
   // 🎯 PHASE 6C: Charger les préférences utilisateur au montage
   useEffect(() => {
@@ -119,6 +127,7 @@ export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCr
             mode={renderMode}
             onToggle={(mode) => setRenderMode(mode)}
             isCreativeLocked={isCreativeLocked}
+            isFaithfulLocked={isFaithfulLocked}
           />
 
           {/* 🍌 Modèle de génération (Banana / Banana Pro) */}
@@ -282,13 +291,21 @@ export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCr
 
           <Button
             variant="outline"
-            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-secondary/10 hover:border-secondary transition-all btn-interactive"
-            onClick={() => onSelect('subtle', 'faithful', bananaModel)}
+            disabled={isFaithfulLocked}
+            className={`w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 transition-all btn-interactive ${
+              isFaithfulLocked
+                ? 'opacity-50 cursor-not-allowed'
+                : 'hover:bg-secondary/10 hover:border-secondary'
+            }`}
+            onClick={() => !isFaithfulLocked && onSelect('subtle', 'faithful', bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-secondary shrink-0" />
               <div className="flex-1 text-left">
-                <div className="font-semibold text-sm sm:text-base text-foreground">{t('enhancement.mode.subtle.label')}</div>
+                <div className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-1.5">
+                  {t('enhancement.mode.subtle.label')}
+                  {isFaithfulLocked && <Lock className="w-3 h-3 text-muted-foreground" />}
+                </div>
                 <div className="text-xs sm:text-sm text-muted-foreground">{t('enhancement.mode.subtle.description')}</div>
               </div>
             </div>

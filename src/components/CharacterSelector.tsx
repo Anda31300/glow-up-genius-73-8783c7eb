@@ -1,0 +1,273 @@
+import { useEffect, useMemo, useState } from "react";
+import { Lock, Sparkles, User, AlertCircle, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  getLevelFromPhotos,
+  isCharacterUnlockedForGeneration,
+  UNLOCK_GENERATION_PHOTOS,
+  type CharacterLockLevel,
+} from "@/lib/characterLockLevels";
+
+/**
+ * CharacterSelector — C5 LOT 4 (B.2 hybrid: generate from character).
+ *
+ * Lists all characters of the connected user (multi-character architecture
+ * from C1) and lets them pick one to generate a new image from. Only
+ * characters at level Solide (>=15 photos) AND with character_lock_enabled
+ * AND gdpr_consent_given are selectable (server-side validation in
+ * generate-from-character Edge Function — frontend filter is UX only).
+ *
+ * Emits the selected characterId via onSelect. Locked characters are
+ * displayed greyed out with the level badge so users see their progress
+ * (EUREKA E1 transparency).
+ *
+ * Avatar color (EUREKA M-1) is taken from characters.avatar_color when set,
+ * otherwise computed deterministically from id via djb2 hash → HSL.
+ */
+
+interface CharacterRow {
+  id: string;
+  name: string;
+  avatar_color: string | null;
+  total_photos_analyzed: number;
+  character_lock_enabled: boolean;
+  gdpr_consent_given: boolean;
+}
+
+export interface CharacterSelectorProps {
+  /** Called when user picks an unlocked character. */
+  onSelect: (characterId: string, characterName: string) => void;
+  /** Optional currently selected id (for active highlight). */
+  selectedId?: string;
+  className?: string;
+}
+
+const CharacterSelector = ({ onSelect, selectedId, className = "" }: CharacterSelectorProps) => {
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const [rows, setRows] = useState<CharacterRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      if (!user) {
+        setRows([]);
+        setLoading(false);
+        return;
+      }
+      const { data, error } = await supabase
+        .from("characters")
+        .select("id, name, avatar_color, total_photos_analyzed, character_lock_enabled, gdpr_consent_given")
+        .eq("user_id", user.id)
+        .order("is_default", { ascending: false })
+        .order("created_at", { ascending: true });
+
+      if (cancelled) return;
+      if (error || !data) {
+        setRows([]);
+      } else {
+        setRows(data as CharacterRow[]);
+      }
+      setLoading(false);
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [user]);
+
+  const { unlocked, locked } = useMemo(() => {
+    const u: CharacterRow[] = [];
+    const l: CharacterRow[] = [];
+    for (const r of rows) {
+      const eligible =
+        r.character_lock_enabled &&
+        r.gdpr_consent_given &&
+        isCharacterUnlockedForGeneration(r.total_photos_analyzed);
+      if (eligible) u.push(r);
+      else l.push(r);
+    }
+    return { unlocked: u, locked: l };
+  }, [rows]);
+
+  if (loading) {
+    return (
+      <div className={cn("space-y-2", className)}>
+        <div className="h-16 animate-pulse bg-muted/30 rounded-xl" aria-hidden="true" />
+        <div className="h-16 animate-pulse bg-muted/30 rounded-xl" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  if (rows.length === 0) {
+    return (
+      <div className={cn("rounded-xl border border-dashed border-border p-4 text-center", className)}>
+        <User className="w-6 h-6 text-muted-foreground mx-auto mb-2" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground">{t("characterSelector.empty.title")}</p>
+        <p className="text-xs text-muted-foreground mt-1">{t("characterSelector.empty.subtitle")}</p>
+      </div>
+    );
+  }
+
+  if (unlocked.length === 0) {
+    return (
+      <div className={cn("space-y-3", className)}>
+        <div className="rounded-xl border border-warning/30 bg-warning/5 p-3 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="text-xs">
+            <p className="font-medium text-foreground">{t("characterSelector.noneReady.title")}</p>
+            <p className="text-muted-foreground mt-0.5">
+              {t("characterSelector.noneReady.subtitle").replace("{threshold}", String(UNLOCK_GENERATION_PHOTOS))}
+            </p>
+          </div>
+        </div>
+        {locked.length > 0 && (
+          <LockedList rows={locked} t={t} />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("space-y-3", className)}>
+      <div className="space-y-2" role="radiogroup" aria-label={t("characterSelector.ariaLabel")}>
+        {unlocked.map((row) => (
+          <CharacterCard
+            key={row.id}
+            row={row}
+            isSelected={row.id === selectedId}
+            onSelect={onSelect}
+            t={t}
+          />
+        ))}
+      </div>
+      {locked.length > 0 && (
+        <details className="group">
+          <summary className="text-[11px] text-muted-foreground cursor-pointer flex items-center gap-1 select-none">
+            <ChevronRight className="w-3 h-3 transition-transform group-open:rotate-90" aria-hidden="true" />
+            <span>{t("characterSelector.lockedSection").replace("{count}", String(locked.length))}</span>
+          </summary>
+          <div className="mt-2">
+            <LockedList rows={locked} t={t} />
+          </div>
+        </details>
+      )}
+    </div>
+  );
+};
+
+const CharacterCard = ({
+  row,
+  isSelected,
+  onSelect,
+  t,
+}: {
+  row: CharacterRow;
+  isSelected: boolean;
+  onSelect: (id: string, name: string) => void;
+  t: (key: string) => string;
+}) => {
+  const level = getLevelFromPhotos(row.total_photos_analyzed);
+  const levelName = t(`characterLockLevels.name.${level.key}`);
+  const avatarColor = row.avatar_color || computeAvatarColor(row.id);
+  const isExpert = level.id === 5;
+
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={isSelected}
+      onClick={() => onSelect(row.id, row.name)}
+      className={cn(
+        "w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left btn-interactive",
+        isSelected
+          ? "border-primary bg-primary/10 shadow-lg shadow-primary/10"
+          : "border-border bg-card hover:border-primary/50 hover:bg-muted/30"
+      )}
+    >
+      <div
+        className="w-10 h-10 rounded-full flex items-center justify-center text-base font-bold shrink-0"
+        style={{ backgroundColor: `hsl(${avatarColor})`, color: "white" }}
+        aria-hidden="true"
+      >
+        {row.name.slice(0, 1).toUpperCase()}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5">
+          <span className="text-sm font-semibold text-foreground truncate">{row.name}</span>
+          {isExpert && (
+            <span aria-label={t("characterSelector.expertBadge")}>
+              <Sparkles className="w-3 h-3 text-accent" aria-hidden="true" />
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 mt-0.5">
+          <span className={cn("text-[11px] font-medium", level.colorClass)}>{levelName}</span>
+          <span className="text-[11px] text-muted-foreground">·</span>
+          <span className="text-[11px] text-muted-foreground tabular-nums">
+            {row.total_photos_analyzed} {t("characterLockLevels.photos")}
+          </span>
+        </div>
+      </div>
+      {isSelected && (
+        <div className="shrink-0 w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
+      )}
+    </button>
+  );
+};
+
+const LockedList = ({
+  rows,
+  t,
+}: {
+  rows: CharacterRow[];
+  t: (key: string) => string;
+}) => {
+  return (
+    <div className="space-y-1.5">
+      {rows.map((row) => {
+        const level = getLevelFromPhotos(row.total_photos_analyzed);
+        const levelName = t(`characterLockLevels.name.${level.key}`);
+        const remaining = Math.max(0, UNLOCK_GENERATION_PHOTOS - row.total_photos_analyzed);
+        const reasonKey = !row.character_lock_enabled
+          ? "characterSelector.locked.reason.disabled"
+          : !row.gdpr_consent_given
+            ? "characterSelector.locked.reason.consent"
+            : "characterSelector.locked.reason.photos";
+        return (
+          <div
+            key={row.id}
+            className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 opacity-70"
+          >
+            <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+            <span className="text-xs font-medium text-foreground truncate flex-1">{row.name}</span>
+            <span className="text-[10px] text-muted-foreground">
+              {t(reasonKey).replace("{count}", String(remaining)).replace("{level}", levelName)}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/**
+ * djb2 hash → HSL hue. EUREKA M-1: deterministic color per character id.
+ * Stable across renders, never collides with strict cycling.
+ */
+function computeAvatarColor(id: string): string {
+  let hash = 5381;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 33) ^ id.charCodeAt(i);
+  }
+  const hue = Math.abs(hash) % 360;
+  return `${hue} 65% 55%`;
+}
+
+export default CharacterSelector;
+
+// CharacterLockLevel re-export so consumers can type-check level usage without
+// importing the SSOT separately. Kept minimal — selector itself is the surface.
+export type { CharacterLockLevel };

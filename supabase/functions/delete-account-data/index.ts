@@ -31,7 +31,9 @@ import { validateContentType, createUnsupportedMediaTypeResponse } from "../_sha
 
 // Buckets Storage potentiellement contenant des photos utilisateur.
 // Ajouter ici tout nouveau bucket lié à la PII utilisateur.
-const USER_DATA_BUCKETS = ["photos", "originals", "enhanced", "avatars", "moderation"];
+// C5 LOT 4 (2026-04-27): "character-photos" added — biometric reference photos
+// for Character Lock B.2 hybrid (RGPD Art. 9 / Lei 58/2019 Art. 9 PT).
+const USER_DATA_BUCKETS = ["photos", "originals", "enhanced", "avatars", "moderation", "character-photos"];
 
 interface DeletionReport {
   user_id: string;
