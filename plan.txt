@@ -1,8 +1,46 @@
-backend
-Process completed with exit code 1.
+[Intervention] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113
+index-DwWJY9xn.js:68 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ index-DwWJY9xn.js:68
+index-DwWJY9xn.js:68 ReferenceError: Cannot access 'at' before initialization
+    at ta (EnhancementFlow-DEbRSMFx.js:141:46037)
+    at Qh (index-DwWJY9xn.js:7:17337)
+    at lp (index-DwWJY9xn.js:9:3158)
+    at l0 (index-DwWJY9xn.js:9:45033)
+    at s0 (index-DwWJY9xn.js:9:40119)
+    at AI (index-DwWJY9xn.js:9:40047)
+    at Cu (index-DwWJY9xn.js:9:39900)
+    at xp (index-DwWJY9xn.js:9:36209)
+    at e0 (index-DwWJY9xn.js:9:35157)
+    at $ (index-DwWJY9xn.js:2:10347)
+    at MessagePort.z (index-DwWJY9xn.js:2:10712)
+(anonymous) @ index-DwWJY9xn.js:68
+o4510929178722304.ingest.de.sentry.io/api/4510929182326864/envelope/?sentry_version=7&sentry_key=fa7c6d773cedfa1dfeea07d99fe6b684&sentry_client=sentry.javascript.react%2F10.47.0:1  Failed to load resource: the server responded with a status of 403 ()
+index-DwWJY9xn.js:68 ReferenceError: Cannot access 'at' before initialization
+    at ta (EnhancementFlow-DEbRSMFx.js:141:46037)
+    at Qh (index-DwWJY9xn.js:7:17337)
+    at lp (index-DwWJY9xn.js:9:3158)
+    at l0 (index-DwWJY9xn.js:9:45033)
+    at s0 (index-DwWJY9xn.js:9:40119)
+    at AI (index-DwWJY9xn.js:9:40047)
+    at Cu (index-DwWJY9xn.js:9:39900)
+    at xp (index-DwWJY9xn.js:9:36209)
+    at t0 (index-DwWJY9xn.js:9:37021)
+    at Is (index-DwWJY9xn.js:7:3273)
+    at index-DwWJY9xn.js:9:34520
+(anonymous) @ index-DwWJY9xn.js:68
+o4510929178722304.ingest.de.sentry.io/api/4510929182326864/envelope/?sentry_version=7&sentry_key=fa7c6d773cedfa1dfeea07d99fe6b684&sentry_client=sentry.javascript.react%2F10.47.0:1  Failed to load resource: the server responded with a status of 403 ()
+2index-DwWJY9xn.js:68 ReferenceError: Cannot access 'at' before initialization
+    at ta (EnhancementFlow-DEbRSMFx.js:141:46037)
+    at Qh (index-DwWJY9xn.js:7:17337)
+    at lp (index-DwWJY9xn.js:9:3158)
+    at l0 (index-DwWJY9xn.js:9:45033)
+    at s0 (index-DwWJY9xn.js:9:40119)
+    at AI (index-DwWJY9xn.js:9:40047)
+    at Cu (index-DwWJY9xn.js:9:39900)
+    at xp (index-DwWJY9xn.js:9:36209)
+    at t0 (index-DwWJY9xn.js:9:37021)
+    at Is (index-DwWJY9xn.js:7:3273)
+    at index-DwWJY9xn.js:9:34520
+(anonymous) @ index-DwWJY9xn.js:68
 
-frontend
-Node.js 20 actions are deprecated. The following actions are running on Node.js 20 and may not work as expected: actions/checkout@v4, actions/setup-node@v4. Actions will be forced to run with Node.js 24 by default starting June 2nd, 2026. Node.js 20 will be removed from the runner on September 16th, 2026. Please check if updated versions of these actions are available that support Node.js 24. To opt into Node.js 24 now, set the FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true environment variable on the runner or in your workflow file. Once Node.js 24 becomes the default, you can temporarily opt out by setting ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
-
-backend
-Node.js 20 actions are deprecated. The following actions are running on Node.js 20 and may not work as expected: actions/checkout@v4. Actions will be forced to run with Node.js 24 by default starting June 2nd, 2026. Node.js 20 will be removed from the runner on September 16th, 2026. Please check if updated versions of these actions are available that support Node.js 24. To opt into Node.js 24 now, set the FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true environment variable on the runner or in your workflow file. Once Node.js 24 becomes the default, you can temporarily opt out by setting ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+index-DwWJY9xn.js:72  POST https://o4510929178722304.ingest.de.sentry.io/api/4510929182326864/envelope/?sentry_version=7&sentry_key=fa7c6d773cedfa1dfeea07d99fe6b684&sentry_client=sentry.javascript.react%2F10.47.0 403 (Forbidden)
