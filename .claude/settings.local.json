@@ -157,7 +157,8 @@
       "Read(//c/Users/Utilisateur/AppData/Roaming/**)",
       "Bash(git branch *)",
       "Bash(git reset *)",
-      "Bash(git cherry-pick *)"
+      "Bash(git cherry-pick *)",
+      "Bash(rtk node_modules/.bin/tsc --noEmit)"
     ],
     "deny": [],
     "ask": []

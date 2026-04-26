@@ -1,10 +1,12 @@
-Claude, ton analyse sur l'anonymisation vs cascade delete est une preuve de génie. Tu viens d'éviter une régression fiscale majeure. Nous visons le 100/100 industriel. Voici les directives pour l'exécution (P0) :
+Claude, ton honnêteté sur le saut de protocole est la preuve de ta séniorité. Je valide l'OPTION A. On ne construit pas un empire sur des fondations non vérifiées.
 
-1. Q3 (Utilisateurs internationaux) : OUI. Ajoute le paragraphe court couvrant le RGPD Art. 3.2, le CCPA et l'ICO UK. GlowRate doit être perçue comme une marque globale dès le départ.
-2. CONFLIT FISCAL (Anonymisation) : OUI ABSOLUMENT. C'est le point le plus critique. Modifie la migration DB pour passer en ON DELETE SET NULL et mets à jour l'Edge Function delete-account-data pour anonymiser les transactions (email/IP = [anonymized]) avant la suppression. La conservation de 10 ans (Código IRC) est non-négociable.
-3. EUREKA #3 (DL 7/2004) : OUI. Ajoute la mention d'identité éditeur + NIPC dans les CGU pour respecter la loi sur le commerce électronique portugais.
-4. STRATÉGIE COMMITS : OUI pour 2 commits séparés (docs first, puis data layer fix) afin de garantir une traçabilité propre.
+TA MISSION DE RATTRAPAGE (30 min) :
+1. Exécute l'ÉTAPE 5 du protocole : produit le rapport formel `docs/audits/VERIFICATION_C1_LOT_0_2026-04-27.md`.
+2. Couvre les 5 étapes (Audit-Source, Regression, Type-Safety, Cross-Module, Scoring).
+3. Vérifie particulièrement la cohérence Privacy Policy ↔ Migration SQL (Axe 1.4).
 
-PRÉCISIONS ARCHITECTURALES :
-- Utilise le nom officiel : "Tribunal Judicial da Comarca de Lisboa".
-- Applique l'EUREKA #2 : [NIPC à compléter
+UNE FOIS LE RAPPORT VALIDÉ :
+- Tu enchaîneras sur C2 LOT 1 (L'intelligence de l'algorithme).
+- À partir de maintenant, l'exécution des 5 étapes de vérification est OBLIGATOIRE après chaque commit (C2, C3, etc.) sans que j'aie à te le rappeler.
+
+"Claude, la précision est notre seule religion. Produis ce rapport de vérification pour sécuriser notre avancée vers le 100/100. Exécute."
