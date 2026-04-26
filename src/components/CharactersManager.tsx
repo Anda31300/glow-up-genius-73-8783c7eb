@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle, Copy, Palette, ChevronDown, ChevronUp } from "lucide-react";
+import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle, Copy, Palette, ChevronDown, ChevronUp, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,6 +23,7 @@ import {
   isCharacterSaturated,
   type CharacterLockLevel,
 } from "@/lib/characterLockLevels";
+import CreateCharacterDialog from "@/components/CreateCharacterDialog";
 
 /**
  * CharactersManager — C6 LOT 5.
@@ -91,6 +92,9 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
   // V32.8 Persona Studio expansion state.
   const [expandedPersonaId, setExpandedPersonaId] = useState<string | null>(null);
   const [personaForm, setPersonaForm] = useState<PersonaFormState | null>(null);
+  // V32.8 wire-up — create character dialog state.
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState<string>("");
@@ -306,6 +310,31 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     }
   };
 
+  const handleCreateCharacter = async (newName: string) => {
+    setCreating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("manage-character", {
+        body: { action: "create_character", newName },
+      });
+      if (error || !data?.success) {
+        const code = (data && typeof data === "object" && "error" in data) ? String(data.error) : "unknown";
+        if (code === "CHARACTERS_LIMIT_EXCEEDED") {
+          toast.error(t("charactersManager.errors.limitReached"));
+        } else if (code === "INVALID_NAME") {
+          toast.error(t("charactersManager.errors.invalidName"));
+        } else {
+          toast.error(t("charactersManager.errors.createFailed"));
+        }
+        return;
+      }
+      toast.success(t("charactersManager.toasts.created"));
+      setCreateOpen(false);
+      await reload();
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const handleDuplicate = async (row: CharacterRow) => {
     setBusyId(row.id);
     try {
@@ -337,13 +366,34 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     );
   }
 
+  // V32.8 wire-up — empty state still allows create
   if (rows.length === 0) {
     return (
-      <p className={cn("text-sm text-muted-foreground text-center py-4", className)}>
-        {t("charactersManager.empty")}
-      </p>
+      <div className={cn("space-y-3", className)}>
+        <p className="text-sm text-muted-foreground text-center py-4">
+          {t("charactersManager.empty")}
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setCreateOpen(true)}
+          className="w-full gap-2"
+        >
+          <UserPlus className="w-4 h-4" />
+          {t("charactersManager.actions.create")}
+        </Button>
+        <CreateCharacterDialog
+          open={createOpen}
+          onConfirm={handleCreateCharacter}
+          onCancel={() => setCreateOpen(false)}
+          loading={creating}
+        />
+      </div>
     );
   }
+
+  // V32.8 wire-up — 5-max trigger : disable button if user already has 5 characters
+  const atLimit = rows.length >= 5;
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -354,6 +404,31 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
         onChange={handlePhotoFile}
         className="sr-only"
         aria-hidden="true"
+      />
+
+      {/* V32.8 wire-up — Create new character button (top of list) */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] text-muted-foreground tabular-nums">
+          {t("charactersManager.count").replace("{n}", String(rows.length))}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setCreateOpen(true)}
+          disabled={atLimit}
+          className="gap-2 h-8 text-xs"
+          aria-label={t("charactersManager.actions.create")}
+        >
+          <UserPlus className="w-3.5 h-3.5" />
+          {atLimit ? t("charactersManager.atLimit") : t("charactersManager.actions.create")}
+        </Button>
+      </div>
+
+      <CreateCharacterDialog
+        open={createOpen}
+        onConfirm={handleCreateCharacter}
+        onCancel={() => setCreateOpen(false)}
+        loading={creating}
       />
 
       {rows.map((row) => {

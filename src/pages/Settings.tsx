@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import CharacterLockProgress from "@/components/CharacterLockProgress";
 import CharactersManager from "@/components/CharactersManager";
+import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
 import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
@@ -33,6 +34,9 @@ const Settings = () => {
   // A2: Character Lock confidence indicator
   const [clConfidence, setClConfidence] = useState(0);
   const [clPhotosAnalyzed, setClPhotosAnalyzed] = useState(0);
+  // V32.8 wire-up — Deactivation cascade dialog state
+  const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
   // v14.5 D.7: Style Reference
   const [styleReferenceUrl, setStyleReferenceUrl] = useState("");
   const [styleReferencePrompt, setStyleReferencePrompt] = useState("");
@@ -122,17 +126,46 @@ const Settings = () => {
       // Need GDPR consent first
       setShowGdprDialog(true);
     } else {
-      // Disable Character Lock
-      try {
-        await supabase
-          .from('user_identity_profile')
-          .update({ character_lock_enabled: false })
-          .eq('user_id', user!.id);
-        setCharacterLockEnabled(false);
-        toast.success('Character Lock disabled');
-      } catch {
-        toast.error('Failed to update Character Lock');
+      // V32.8 wire-up — Disabling triggers cascade RGPD Art. 17 popup
+      // Don't disable directly — show DeactivationConfirmDialog first.
+      setShowDeactivateDialog(true);
+    }
+  };
+
+  // V32.8 wire-up — global Character Lock OFF cascade (RGPD Art. 17)
+  // Iterates all characters of the user and calls manage-character action
+  // `deactivate_and_purge` on each (Storage cascade + nullification fields).
+  // Then disables the legacy user_identity_profile flag.
+  const handleDeactivateConfirm = async () => {
+    if (!user) return;
+    setDeactivating(true);
+    try {
+      const { data: characters, error: listErr } = await supabase
+        .from('characters')
+        .select('id')
+        .eq('user_id', user.id);
+      if (listErr) {
+        toast.error(t('deactivationDialog.toastError'));
+        return;
       }
+      // Cascade purge on every character.
+      for (const ch of (characters ?? [])) {
+        await supabase.functions.invoke('manage-character', {
+          body: { action: 'deactivate_and_purge', characterId: ch.id },
+        });
+      }
+      // Disable legacy flag (backward compat fallback path).
+      await supabase
+        .from('user_identity_profile')
+        .update({ character_lock_enabled: false })
+        .eq('user_id', user.id);
+      setCharacterLockEnabled(false);
+      setShowDeactivateDialog(false);
+      toast.success(t('deactivationDialog.toastSuccess'));
+    } catch {
+      toast.error(t('deactivationDialog.toastError'));
+    } finally {
+      setDeactivating(false);
     }
   };
 
@@ -365,6 +398,13 @@ const Settings = () => {
         open={showGdprDialog}
         onAccept={handleGdprAccept}
         onDecline={handleGdprDecline}
+      />
+      {/* V32.8 wire-up — Cascade RGPD Art. 17 deactivation popup */}
+      <DeactivationConfirmDialog
+        open={showDeactivateDialog}
+        characterName={null}
+        onConfirm={handleDeactivateConfirm}
+        onCancel={() => !deactivating && setShowDeactivateDialog(false)}
       />
     </div>
   );

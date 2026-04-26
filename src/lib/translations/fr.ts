@@ -264,6 +264,8 @@ export const fr = {
       defaultBadge: 'Défaut',
       saturatedBadge: 'Saturé',
       referenceSet: 'Photo de référence définie',
+      count: '{n} personnage(s)',
+      atLimit: 'Limite atteinte (5)',
       actions: {
         rename: 'Renommer',
         reset: 'Réinitialiser l\'apprentissage',
@@ -271,6 +273,7 @@ export const fr = {
         setPhoto: 'Définir comme photo de référence',
         editPersona: 'Empreinte esthétique',
         duplicate: 'Dupliquer ce personnage',
+        create: 'Nouveau personnage',
       },
       persona: {
         creativeOnlyWarning: 'Ces réglages s\'appliquent uniquement au mode Magic Transform (Créatif). En mode Studio Restore, ils sont strictement ignorés.',
@@ -317,6 +320,7 @@ export const fr = {
         deleted: 'Personnage supprimé',
         photoSet: 'Photo de référence définie',
         duplicated: 'Personnage dupliqué (variante créée)',
+        created: 'Personnage créé',
       },
       errors: {
         invalidName: 'Le nom doit faire entre 1 et 50 caractères',
@@ -331,7 +335,15 @@ export const fr = {
         uploadFailed: 'Échec du téléversement',
         duplicateFailed: 'Échec de la duplication',
         limitReached: 'Limite de 5 personnages par utilisateur atteinte',
+        createFailed: 'Échec de la création du personnage',
       },
+    },
+    createCharacterDialog: {
+      title: 'Nouveau personnage',
+      subtitle: 'Créez un personnage indépendant pour préserver une autre identité.',
+      placeholder: 'Nom du personnage (ex: Marie, Papa, Moi pro)',
+      hint: '1 à 50 caractères. Vous pourrez le renommer ou le supprimer à tout moment.',
+      confirmCta: 'Créer',
     },
     deactivationDialog: {
       fallbackName: 'ce personnage',

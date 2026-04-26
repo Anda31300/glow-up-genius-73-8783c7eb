@@ -46,7 +46,9 @@ type Action =
   // V32.8 Persona Sovereignty actions
   | 'update_style_matrix'
   | 'duplicate_character'
-  | 'deactivate_and_purge';
+  | 'deactivate_and_purge'
+  // V32.8 wire-up — user-driven character creation from Settings
+  | 'create_character';
 
 interface BaseBody {
   characterId?: string;
@@ -110,6 +112,7 @@ serve(async (req) => {
       'update_style_matrix',
       'duplicate_character',
       'deactivate_and_purge',
+      'create_character',
     ];
     if (!action || !validActions.includes(action)) {
       return new Response(JSON.stringify({ error: 'INVALID_ACTION', correlationId }), {
@@ -117,7 +120,8 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-    if (!uuidLike(characterId)) {
+    // create_character does NOT need a characterId — user creates a brand new row.
+    if (action !== 'create_character' && !uuidLike(characterId)) {
       return new Response(JSON.stringify({ error: 'INVALID_CHARACTER_ID', correlationId }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -134,6 +138,49 @@ serve(async (req) => {
     if (userError || !user) {
       return new Response(JSON.stringify({ error: 'UNAUTHENTICATED', correlationId }), {
         status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // V32.8 wire-up — create_character (user-driven from Settings UI)
+    // No characterId required ; we create a brand new non-default character.
+    // The 5-max trigger (C1.1) protects against abuse.
+    // ════════════════════════════════════════════════════════════════════════
+    if (action === 'create_character') {
+      const newName = ((body as { newName?: string }).newName ?? '').trim();
+      if (newName.length < 1 || newName.length > 50) {
+        return new Response(JSON.stringify({ error: 'INVALID_NAME', correlationId }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const { data: created, error: createErr } = await supabase
+        .from('characters')
+        .insert({
+          user_id: user.id,
+          name: newName,
+          is_default: false,
+          // The user explicitly creates this character from Settings —
+          // they already gave global GDPR consent via the toggle. We carry it.
+          character_lock_enabled: true,
+          gdpr_consent_given: true,
+          gdpr_consent_date: new Date().toISOString(),
+        })
+        .select('id, name, is_default')
+        .single();
+      if (createErr) {
+        console.error(`[manage-character][${correlationId}] create_character error`, createErr);
+        const code = createErr.message?.includes('CHARACTERS_LIMIT_EXCEEDED')
+          ? 'CHARACTERS_LIMIT_EXCEEDED'
+          : 'CREATE_FAILED';
+        return new Response(JSON.stringify({ error: code, correlationId }), {
+          status: 422,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      console.log(`[manage-character][${correlationId}] create_character OK user=${user.id} new=${created?.id} name=${newName}`);
+      return new Response(JSON.stringify({ success: true, action, character: created, correlationId }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

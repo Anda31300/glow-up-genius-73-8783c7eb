@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
 import UploadZone from "@/components/UploadZone";
@@ -38,6 +38,8 @@ import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
 import { DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 import CharacterSelector from "@/components/CharacterSelector";
+import CharacterCreatePromptDialog from "@/components/CharacterCreatePromptDialog";
+import { useCharacterCreatePrompt } from "@/hooks/useCharacterCreatePrompt";
 import { cn } from "@/lib/utils";
 
 const Upload = () => {
@@ -69,6 +71,9 @@ const Upload = () => {
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
   const [characterLoading, setCharacterLoading] = useState(false);
   const isFaithfulLocked = sourceMode === 'character'; // No source image to "restore" → lock Studio Restore
+  // V32.8 wire-up — post-analyze onboarding nudge
+  const characterCreatePrompt = useCharacterCreatePrompt();
+  const promptCheckedRef = useRef<boolean>(false);
 
   // Admin mock mode — persisted in localStorage so EnhancementFlow can read it
   const MOCK_KEY = 'glow-admin-mock';
@@ -241,7 +246,63 @@ const Upload = () => {
     setDerivativeWeights(undefined);
     setSourceMode('image'); // C5 LOT 4: reset source mode
     setSelectedCharacterId(null);
+    promptCheckedRef.current = false;
     resetAnalysis();
+  };
+
+  // V32.8 wire-up — Post-analyze nudge : after a successful image-only
+  // analyze-image, propose to create a character from this photo if user
+  // has no mature character yet. One-shot per user (localStorage flag).
+  useEffect(() => {
+    if (step !== 'result') return;
+    if (!result) return;
+    if (promptCheckedRef.current) return;
+    if (sourceMode !== 'image') return;
+    promptCheckedRef.current = true;
+    void characterCreatePrompt.maybeShow(sourceMode);
+  }, [step, result, sourceMode, characterCreatePrompt]);
+
+  // V32.8 wire-up — Onboarding nudge : create a character from current upload.
+  // Sets imageData (base64) as reference_photo on user's default character.
+  const handleCreateCharacterFromPrompt = async () => {
+    try {
+      // Find user's default character.
+      const { data: defaultChar } = await supabase
+        .from('characters')
+        .select('id, name')
+        .eq('user_id', user!.id)
+        .eq('is_default', true)
+        .maybeSingle();
+      if (!defaultChar) {
+        toast.error(language === 'fr' ? 'Aucun personnage par défaut trouvé' : 'No default character found');
+        characterCreatePrompt.dismiss(true);
+        return;
+      }
+      // Set the just-uploaded photo as the reference for the default character.
+      const { data, error } = await supabase.functions.invoke('manage-character', {
+        body: {
+          action: 'set_reference_photo',
+          characterId: defaultChar.id,
+          imageBase64: imageData,
+          mime: 'image/jpeg', // base64 from FileReader carries dataURL prefix; backend parses
+        },
+      });
+      if (error || !data?.success) {
+        const code = (data && typeof data === 'object' && 'error' in data) ? String(data.error) : 'unknown';
+        if (code === 'GDPR_CONSENT_MISSING') {
+          toast.error(language === 'fr' ? 'Activez Character Lock dans les Réglages' : 'Enable Character Lock in Settings');
+        } else {
+          toast.error(language === 'fr' ? 'Échec de la création' : 'Creation failed');
+        }
+        characterCreatePrompt.dismiss(true);
+        return;
+      }
+      toast.success(language === 'fr' ? `Personnage "${defaultChar.name}" mis à jour avec cette photo` : `Character "${defaultChar.name}" updated with this photo`);
+    } catch {
+      toast.error(language === 'fr' ? 'Erreur inattendue' : 'Unexpected error');
+    } finally {
+      characterCreatePrompt.dismiss(true);
+    }
   };
 
   // v16.3: Inverted — Style (mode) is step 2, Zone (category) is step 3
@@ -702,6 +763,13 @@ const Upload = () => {
       <LocalErrorBoundary name="MobileNav">
         <MobileNav />
       </LocalErrorBoundary>
+
+      {/* V32.8 wire-up — Onboarding nudge post-analyze image-only */}
+      <CharacterCreatePromptDialog
+        open={characterCreatePrompt.open}
+        onCreate={handleCreateCharacterFromPrompt}
+        onLater={() => characterCreatePrompt.dismiss(true)}
+      />
     </div>
   );
 };

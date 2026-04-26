@@ -272,6 +272,8 @@ export const en = {
       defaultBadge: 'Default',
       saturatedBadge: 'Saturated',
       referenceSet: 'Reference photo set',
+      count: '{n} character(s)',
+      atLimit: 'Limit reached (5)',
       actions: {
         rename: 'Rename',
         reset: 'Reset learning',
@@ -279,6 +281,7 @@ export const en = {
         setPhoto: 'Set as reference photo',
         editPersona: 'Aesthetic empreinte',
         duplicate: 'Duplicate this character',
+        create: 'New character',
       },
       persona: {
         creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Studio Restore mode they are strictly ignored.',
@@ -325,6 +328,7 @@ export const en = {
         deleted: 'Character deleted',
         photoSet: 'Reference photo set',
         duplicated: 'Character duplicated (variant created)',
+        created: 'Character created',
       },
       errors: {
         invalidName: 'Name must be 1-50 characters long',
@@ -339,7 +343,15 @@ export const en = {
         uploadFailed: 'Upload failed',
         duplicateFailed: 'Duplication failed',
         limitReached: 'Limit of 5 characters per user reached',
+        createFailed: 'Failed to create character',
       },
+    },
+    createCharacterDialog: {
+      title: 'New character',
+      subtitle: 'Create a separate character to preserve another identity.',
+      placeholder: 'Character name (e.g. Marie, Dad, Me Pro)',
+      hint: '1 to 50 characters. You can rename or delete it anytime.',
+      confirmCta: 'Create',
     },
     deactivationDialog: {
       fallbackName: 'this character',

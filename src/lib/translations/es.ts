@@ -270,7 +270,9 @@ export const es = {
       defaultBadge: 'Default',
       saturatedBadge: 'Saturated',
       referenceSet: 'Reference photo set',
-      actions: { rename: 'Rename', reset: 'Reset learning', delete: 'Delete', setPhoto: 'Set as reference photo', editPersona: 'Aesthetic empreinte', duplicate: 'Duplicate this character' },
+      count: '{n} character(s)',
+      atLimit: 'Limit reached (5)',
+      actions: { rename: 'Rename', reset: 'Reset learning', delete: 'Delete', setPhoto: 'Set as reference photo', editPersona: 'Aesthetic empreinte', duplicate: 'Duplicate this character', create: 'New character' },
       persona: {
         creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Studio Restore mode they are strictly ignored.',
         aestheticLabel: 'General aesthetic', aestheticPromptPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
@@ -292,7 +294,7 @@ export const es = {
         deleteDesc: 'Definitive deletion of {name} — reference photo and biometric profile will be purged (GDPR).',
         deleteCta: 'Delete permanently',
       },
-      toasts: { renamed: 'Character renamed', reset: 'Learning reset', deleted: 'Character deleted', photoSet: 'Reference photo set', duplicated: 'Character duplicated (variant created)' },
+      toasts: { renamed: 'Character renamed', reset: 'Learning reset', deleted: 'Character deleted', photoSet: 'Reference photo set', duplicated: 'Character duplicated (variant created)', created: 'Character created' },
       errors: {
         invalidName: 'Name must be 1-50 characters long',
         updateFailed: 'Update failed',
@@ -306,7 +308,12 @@ export const es = {
         uploadFailed: 'Upload failed',
         duplicateFailed: 'Duplication failed',
         limitReached: 'Limit of 5 characters per user reached',
+        createFailed: 'Failed to create character',
       },
+    },
+    createCharacterDialog: {
+      title: 'New character', subtitle: 'Create a separate character to preserve another identity.',
+      placeholder: 'Character name (e.g. Marie, Dad, Me Pro)', hint: '1 to 50 characters. You can rename or delete it anytime.', confirmCta: 'Create',
     },
     deactivationDialog: {
       fallbackName: 'this character', title: 'Deactivate Character Lock for {name}?',
