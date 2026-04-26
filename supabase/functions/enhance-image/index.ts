@@ -520,6 +520,10 @@ serve(async (req) => {
       confidence_score?: number;
       total_photos_analyzed?: number;
       referencePhotoUrl?: string | null;
+      // V32.8 Persona Sovereignty — JSONB profile + style matrix per-character
+      markers_jsonb?: Record<string, unknown> | null;
+      style_matrix?: Record<string, unknown> | null;
+      characterName?: string | null;
     } | null = null;
     let characterLockActive = false;
     let activeCharacterId: string | null = null;
@@ -550,6 +554,10 @@ serve(async (req) => {
               confidence_score: characterRow.confidence_score,
               total_photos_analyzed: characterRow.total_photos_analyzed,
               referencePhotoUrl: characterRow.reference_photo_url ?? null,
+              // V32.8 Persona Sovereignty — JSONB profile + style matrix
+              markers_jsonb: characterRow.markers_jsonb ?? null,
+              style_matrix: characterRow.style_matrix ?? null,
+              characterName: characterRow.name,
             };
             console.log(`[enhance-image] 🔐 A2 Character Lock ACTIVE for "${characterRow.name}": skin=${characterRow.detected_skin_tone}, gender=${characterRow.detected_gender}, age=${characterRow.detected_age_group}, confidence=${(characterRow.confidence_score ?? 0).toFixed(2)} (${characterRow.total_photos_analyzed} photos), refPhoto=${characterRow.reference_photo_url ? 'yes' : 'no'}`);
           }
@@ -1539,6 +1547,46 @@ serve(async (req) => {
                 const clBlock = `\n[CHARACTER LOCK — MANDATORY IDENTITY CONSTRAINTS]\n${clConstraints.join('\n')}\n[END CHARACTER LOCK]\n`;
                 recipeCoherentPrompt = clBlock + recipeCoherentPrompt;
                 console.log(`[Variant ${i}] 🔐 A2 Character Lock: ${clConstraints.length} constraints injected${humanContext.characterLockProfile.referencePhotoUrl ? ' (synergy mode)' : ''}`);
+              }
+
+              // ═════════════════════════════════════════════════════════════════
+              // V32.8 PERSONA SOVEREIGNTY — Inject promoted phenotypic profile
+              // (markers_jsonb) in BOTH render modes — identity is sovereign and
+              // applies whether Faithful or Creative. Injected AS PREFIX (not
+              // appended), respects QUARANTAINE v18.11.
+              // ═════════════════════════════════════════════════════════════════
+              const { buildPersonaIdentityBlock, buildPersonaBlock } = await import('../_shared/personaEngine.ts');
+              const identityBlock = buildPersonaIdentityBlock(
+                humanContext.characterLockProfile.markers_jsonb as never,
+                humanContext.characterLockProfile.characterName ?? 'Subject',
+              );
+              if (identityBlock) {
+                recipeCoherentPrompt = `\n[PERSONA IDENTITY — promoted phenotypic profile]\n${identityBlock}\n[END PERSONA IDENTITY]\n` + recipeCoherentPrompt;
+                console.log(`[Variant ${i}] 🧬 V32.8 Persona Identity injected (${identityBlock.length} chars)`);
+              }
+
+              // ═════════════════════════════════════════════════════════════════
+              // V32.8 PERSONA SOVEREIGNTY — GATING DE FER (CREATIVE-ONLY)
+              // Style Matrix block (aesthetic / art / clothes / architecture /
+              // decor / makeup + positive/negative anchors) is STRICTLY gated to
+              // renderMode === 'creative'. Faithful mode NEVER receives a Persona
+              // style block. This is the test E4 conformance contract.
+              // QUARANTAINE v18.11 + V32.8 Locker Pattern.
+              // ═════════════════════════════════════════════════════════════════
+              if (renderMode === 'creative') {
+                const personaStyleBlock = buildPersonaBlock({
+                  characterId: activeCharacterId ?? 'default',
+                  characterName: humanContext.characterLockProfile.characterName ?? 'Subject',
+                  styleMatrix: humanContext.characterLockProfile.style_matrix as never,
+                  markers: humanContext.characterLockProfile.markers_jsonb as never,
+                });
+                if (personaStyleBlock) {
+                  recipeCoherentPrompt = `\n${personaStyleBlock}\n[END PERSONA STYLE MATRIX]\n` + recipeCoherentPrompt;
+                  console.log(`[Variant ${i}] 🎨 V32.8 Persona Style Matrix injected (CREATIVE-ONLY, ${personaStyleBlock.length} chars)`);
+                }
+              } else {
+                // Diagnostic log to confirm hermetic seal (E4 conformance evidence in prod logs)
+                console.log(`[Variant ${i}] 🔒 V32.8 QUARANTAINE: renderMode=faithful — Persona Style Matrix BLOCKED (zero leak)`);
               }
             }
 

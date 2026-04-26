@@ -368,6 +368,7 @@ const Upload = () => {
                   <CharacterSelector
                     onSelect={handleCharacterSelect}
                     selectedId={selectedCharacterId ?? undefined}
+                    mode={sourceMode === 'synergy' ? 'synergy' : 'character'}
                   />
                 )}
               </div>
@@ -406,6 +407,7 @@ const Upload = () => {
                   <CharacterSelector
                     onSelect={handleCharacterSelect}
                     selectedId={selectedCharacterId ?? undefined}
+                    mode={sourceMode === 'synergy' ? 'synergy' : 'character'}
                   />
                 </div>
                 <div className="flex justify-center">

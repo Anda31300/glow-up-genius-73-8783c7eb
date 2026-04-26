@@ -1,7 +1,7 @@
 # Politique de Confidentialité — GlowRate
 
 **Dernière mise à jour : 27 avril 2026**
-**Version : 1.2 — Juridiction Portugal + Multi-Personnage avec photo de référence (B.2)**
+**Version : 1.3 — Persona Sovereignty (V32.8) — Profil phénotypique catégoriel détaillé + Soft-cap data minimization + Empreinte esthétique per-character + Désactivation cascade RGPD Art. 17 immédiate**
 
 ---
 
@@ -39,12 +39,51 @@ Le responsable de traitement au sens du RGPD (Règlement (UE) 2016/679) et de la
 Si vous activez la fonctionnalité **Character Lock**, vous pouvez créer jusqu'à **5 personnages distincts** (par exemple : « Moi », « Marie », « Papa »). Chaque personnage est un profil biométrique indépendant, géré séparément et consenti séparément.
 
 #### Marqueurs biométriques agrégés (par personnage, table `characters`)
+
+**Tous catégoriels — ZÉRO embedding ni gabarit biométrique réversible.**
+
 - Catégorie de teinte de peau (`detected_skin_tone` : « light », « medium », « dark »)
 - Genre détecté (`detected_gender`)
 - Tranche d'âge détectée (`detected_age_group`)
 - Score moyen d'identité (`avg_identity_score`)
 - Score de confiance (`confidence_score`) reflétant la maturité du profil
 - Historique glissant des 5 dernières détections (`recent_detections`) pour l'algorithme de mode majoritaire
+
+**À partir de la version 1.3 (Persona Sovereignty V32.8), un profil phénotypique catégoriel détaillé est persisté par personnage** (colonne `markers_jsonb`), promouvoir l'arsenal biométrique forensique déjà calculé par le système :
+
+- **Phénotype facial (12 dimensions)** : forme du visage (oval / round / square / oblong / heart / diamond / triangular), front (hauteur + largeur), sourcils (forme + densité), yeux (forme + couleur hex), nez (forme + largeur + pointe), lèvres (épaisseur + forme), pommettes (low / medium / high), menton (forme), mâchoire (defined / soft / square / rounded), peau (Fitzpatrick I-VI + ITA + undertone warm/cool/neutral), cheveux (couleur hex + classe Walker 1A-4C + ligne frontale), pilosité faciale (densité + style)
+- **Anthropométrie céphalométrique (6-8 indices catégoriels)** : tiers faciaux, indice bigonial, IPD relative, canthal tilt, indice nasal, plan mandibulaire — toujours en valeurs catégorielles (jamais coordonnées pixel)
+- **Marques distinctives (max 10 entrées)** : grains de beauté, taches de rousseur, cicatrices, taches de naissance, vitiligo, tatouages, piercings — chacune décrite par type + position relative (région du visage : front, joue gauche/droite, nez, menton, mâchoire, cou + précision top/center/bottom) + taille small/medium/large
+- **Morphologie corporelle** : somatotype Sheldon (ratio ectomorphe/mésomorphe/endomorphe 1-7 par dimension), ratio épaules/hanches, build général
+
+> Ces données sont entièrement **catégorielles, pseudo-anonymisées** (jamais de coordonnées pixel ni d'embedding 512D). Elles permettent au moteur de génération de respecter votre identité de manière forensique sans jamais permettre une reconnaissance biométrique automatique.
+
+#### Soft-cap data minimization (RGPD Art. 5(1)(c))
+
+**Garantie procédurale spécifique V32.8** : le système **arrête automatiquement de collecter de nouvelles données** dès que votre personnage atteint **20 photos analysées** (`SATURATION_PHOTOS = 20`). À ce stade :
+- ❌ Aucun nouveau marqueur catégoriel n'est persisté
+- ❌ Aucune nouvelle photo n'est uploadée vers le Storage
+- ❌ Le compteur `total_photos_analyzed` est figé à 20
+- ✅ Le personnage continue d'être utilisé pour la génération (les données existantes sont consultées normalement)
+
+Cette mesure honore strictement le principe de **minimisation des données** de l'article 5(1)(c) du RGPD : nous ne collectons que ce qui est strictement nécessaire pour atteindre la finalité (fidélité maximale du personnage), et nous nous arrêtons quand cette finalité est atteinte.
+
+#### Empreinte esthétique per-character (Style Matrix — non-biométrique)
+
+**Nouveau en v1.3** : chaque personnage peut être doté d'une **empreinte esthétique modulaire** optionnelle (colonne `style_matrix`), distincte de son identité biométrique. Elle exprime votre préférence stylistique pour ce personnage et **n'est en aucun cas une donnée biométrique** :
+
+- Aesthetic général (URL de référence + prompt textuel)
+- Style artistique (peinture Renaissance, manga, photo argentique...)
+- Vêtements préférés (« costume 3-pièces », « armure de viking »...)
+- Architecture / Décor / Maquillage — chacun en prompt libre
+- **Anchors positifs** (max 10 tags, éléments requis)
+- **Anchors négatifs** (max 10 tags, éléments interdits — ex : « lunettes » pour ne jamais en générer)
+
+> ⚠️ **Gating creative-only** : ces préférences stylistiques sont injectées **strictement et uniquement** dans le mode « Magic Transform » (Creative). Le mode « Studio Restore » (Faithful) reste hermétique à ces réglages — votre photo originale n'est jamais altérée par les styles. Ce gating est garanti par un test automatisé de conformité (`personaEngine_test.ts`).
+
+#### Duplication de personnage (variantes stylistiques)
+
+À partir de v1.3, vous pouvez **dupliquer un personnage en un clic** depuis le Manager : la nouvelle variante hérite de votre identité biométrique (markers + photos) mais repart avec une empreinte esthétique vierge. Idéal pour gérer plusieurs « personas » : « Moi pro », « Moi weekend », « Moi viking », etc., tous fondés sur votre identité réelle.
 
 #### Photo de référence (1 par personnage, optionnelle)
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle } from "lucide-react";
+import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle, Copy, Palette, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +20,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   getLevelFromPhotos,
+  isCharacterSaturated,
   type CharacterLockLevel,
 } from "@/lib/characterLockLevels";
 
@@ -32,6 +34,17 @@ import {
  * preserved, last character refused).
  */
 
+interface StyleMatrix {
+  aesthetic?: { url?: string | null; prompt?: string | null };
+  art?: { prompt?: string | null };
+  clothes?: { prompt?: string | null };
+  architecture?: { prompt?: string | null };
+  decor?: { prompt?: string | null };
+  makeup?: { prompt?: string | null };
+  positive_anchors?: string[];
+  negative_anchors?: string[];
+}
+
 interface CharacterRow {
   id: string;
   name: string;
@@ -42,8 +55,9 @@ interface CharacterRow {
   gdpr_consent_given: boolean;
   reference_photo_uploaded_at: string | null;
   reference_photo_storage_path: string | null;
-  /** C7 LOT 6: EUREKA E2 — auto-disable counter (>= 3 disables CL temporarily). */
   consecutive_drift_blocks: number;
+  /** V32.8 Persona Sovereignty — modular style matrix per-character. */
+  style_matrix: StyleMatrix | null;
 }
 
 interface ConfirmState {
@@ -52,12 +66,31 @@ interface ConfirmState {
   kind: 'reset' | 'delete';
 }
 
+interface PersonaFormState {
+  characterId: string;
+  aestheticUrl: string;
+  aestheticPrompt: string;
+  artPrompt: string;
+  clothesPrompt: string;
+  architecturePrompt: string;
+  decorPrompt: string;
+  makeupPrompt: string;
+  positiveAnchors: string;
+  negativeAnchors: string;
+}
+
+const PROMPT_MAX = 500;
+const ANCHORS_MAX_TAGS = 10;
+
 const CharactersManager = ({ className = "" }: { className?: string }) => {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [rows, setRows] = useState<CharacterRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  // V32.8 Persona Studio expansion state.
+  const [expandedPersonaId, setExpandedPersonaId] = useState<string | null>(null);
+  const [personaForm, setPersonaForm] = useState<PersonaFormState | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState<string>("");
@@ -72,7 +105,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     }
     const { data, error } = await supabase
       .from("characters")
-      .select("id, name, is_default, avatar_color, total_photos_analyzed, character_lock_enabled, gdpr_consent_given, reference_photo_uploaded_at, reference_photo_storage_path, consecutive_drift_blocks")
+      .select("id, name, is_default, avatar_color, total_photos_analyzed, character_lock_enabled, gdpr_consent_given, reference_photo_uploaded_at, reference_photo_storage_path, consecutive_drift_blocks, style_matrix")
       .eq("user_id", user.id)
       .order("is_default", { ascending: false })
       .order("created_at", { ascending: true });
@@ -212,6 +245,89 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     }
   };
 
+  // V32.8 Persona Studio handlers
+  const openPersonaStudio = (row: CharacterRow) => {
+    if (expandedPersonaId === row.id) {
+      setExpandedPersonaId(null);
+      setPersonaForm(null);
+      return;
+    }
+    const sm = row.style_matrix ?? {};
+    setPersonaForm({
+      characterId: row.id,
+      aestheticUrl: sm.aesthetic?.url ?? "",
+      aestheticPrompt: sm.aesthetic?.prompt ?? "",
+      artPrompt: sm.art?.prompt ?? "",
+      clothesPrompt: sm.clothes?.prompt ?? "",
+      architecturePrompt: sm.architecture?.prompt ?? "",
+      decorPrompt: sm.decor?.prompt ?? "",
+      makeupPrompt: sm.makeup?.prompt ?? "",
+      positiveAnchors: (sm.positive_anchors ?? []).join(", "),
+      negativeAnchors: (sm.negative_anchors ?? []).join(", "),
+    });
+    setExpandedPersonaId(row.id);
+  };
+
+  const tagsFromString = (s: string): string[] =>
+    s.split(/[,\n]/).map((t) => t.trim()).filter(Boolean).slice(0, ANCHORS_MAX_TAGS);
+
+  const savePersona = async () => {
+    if (!personaForm) return;
+    setBusyId(personaForm.characterId);
+    try {
+      const styleMatrix: StyleMatrix = {
+        aesthetic: { url: personaForm.aestheticUrl || null, prompt: personaForm.aestheticPrompt || null },
+        art: { prompt: personaForm.artPrompt || null },
+        clothes: { prompt: personaForm.clothesPrompt || null },
+        architecture: { prompt: personaForm.architecturePrompt || null },
+        decor: { prompt: personaForm.decorPrompt || null },
+        makeup: { prompt: personaForm.makeupPrompt || null },
+        positive_anchors: tagsFromString(personaForm.positiveAnchors),
+        negative_anchors: tagsFromString(personaForm.negativeAnchors),
+      };
+      const { data, error } = await supabase.functions.invoke("manage-character", {
+        body: { action: "update_style_matrix", characterId: personaForm.characterId, styleMatrix },
+      });
+      if (error || !data?.success) {
+        toast.error(t("charactersManager.persona.errors.saveFailed"));
+        return;
+      }
+      const conflicts: string[] = (data?.conflicts as string[]) ?? [];
+      if (conflicts.length > 0) {
+        toast.warning(t("charactersManager.persona.conflicts").replace("{tags}", conflicts.join(", ")));
+      } else {
+        toast.success(t("charactersManager.persona.toasts.saved"));
+      }
+      setExpandedPersonaId(null);
+      setPersonaForm(null);
+      await reload();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDuplicate = async (row: CharacterRow) => {
+    setBusyId(row.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("manage-character", {
+        body: { action: "duplicate_character", characterId: row.id, newName: `${row.name} (variant)` },
+      });
+      if (error || !data?.success) {
+        const code = (data && typeof data === "object" && "error" in data) ? String(data.error) : "unknown";
+        if (code === "CHARACTERS_LIMIT_EXCEEDED") {
+          toast.error(t("charactersManager.errors.limitReached"));
+        } else {
+          toast.error(t("charactersManager.errors.duplicateFailed"));
+        }
+        return;
+      }
+      toast.success(t("charactersManager.toasts.duplicated"));
+      await reload();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className={cn("space-y-2", className)}>
@@ -248,17 +364,26 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
         const hasReference = !!row.reference_photo_storage_path;
         const isBusy = busyId === row.id;
         const isEditing = editingId === row.id;
-        // C7 LOT 6: EUREKA E2 — surface drift state explicitly so the user knows
-        // why CL went quiet (auto-disabled at >= 3 consecutive blocks).
         const driftCount = row.consecutive_drift_blocks ?? 0;
         const autoDisabled = !row.character_lock_enabled && driftCount >= 3;
         const driftWarning = driftCount > 0 && driftCount < 3;
+        // V32.8 Persona Sovereignty
+        const saturated = isCharacterSaturated(row.total_photos_analyzed);
+        const personaOpen = expandedPersonaId === row.id;
+        const sm = row.style_matrix ?? {};
+        const hasPersona = !!(
+          sm.aesthetic?.prompt || sm.art?.prompt || sm.clothes?.prompt ||
+          sm.architecture?.prompt || sm.decor?.prompt || sm.makeup?.prompt ||
+          (sm.positive_anchors && sm.positive_anchors.length > 0) ||
+          (sm.negative_anchors && sm.negative_anchors.length > 0)
+        );
 
         return (
           <div
             key={row.id}
-            className="rounded-xl border border-border bg-card p-3 flex items-center gap-3"
+            className="rounded-xl border border-border bg-card p-3 flex flex-col gap-3"
           >
+          <div className="flex items-center gap-3">
             <div
               className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 relative"
               style={{ backgroundColor: `hsl(${avatarColor})`, color: "white" }}
@@ -303,8 +428,16 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                       </span>
                     )}
                     {isExpert && <Sparkles className="w-3 h-3 text-accent" aria-hidden="true" />}
+                    {saturated && (
+                      <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent/20 text-accent">
+                        {t("charactersManager.saturatedBadge")}
+                      </span>
+                    )}
+                    {hasPersona && (
+                      <Palette className="w-3 h-3 text-primary" aria-hidden="true" />
+                    )}
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
+                  <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     <span className={cn("text-[11px] font-medium", level.colorClass)}>{levelName}</span>
                     <span className="text-[11px] text-muted-foreground">·</span>
                     <span className="text-[11px] text-muted-foreground tabular-nums">
@@ -353,10 +486,28 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                       variant="ghost"
                       className="h-8 w-8"
                       onClick={() => triggerPhotoUpload(row.id)}
-                      disabled={!row.character_lock_enabled}
+                      disabled={!row.character_lock_enabled || saturated}
                       aria-label={t("charactersManager.actions.setPhoto")}
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className={cn("h-8 w-8", personaOpen && "bg-primary/10 text-primary")}
+                      onClick={() => openPersonaStudio(row)}
+                      aria-label={t("charactersManager.actions.editPersona")}
+                    >
+                      <Palette className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8"
+                      onClick={() => handleDuplicate(row)}
+                      aria-label={t("charactersManager.actions.duplicate")}
+                    >
+                      <Copy className="w-3.5 h-3.5" />
                     </Button>
                     <Button
                       size="icon"
@@ -380,6 +531,105 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                 )}
               </div>
             )}
+          </div>
+
+          {/* V32.8 Persona Studio collapsible — multi-champ formulaire */}
+          {personaOpen && personaForm && (
+            <div className="border-t border-border pt-3 space-y-2">
+              <div className="rounded-lg bg-warning-bg dark:bg-warning/10 border border-warning/30 p-2 flex items-start gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-[11px] text-foreground leading-tight">
+                  {t("charactersManager.persona.creativeOnlyWarning")}
+                </p>
+              </div>
+
+              <PersonaField
+                label={t("charactersManager.persona.aestheticLabel")}
+                placeholder={t("charactersManager.persona.aestheticPromptPlaceholder")}
+                value={personaForm.aestheticPrompt}
+                onChange={(v) => setPersonaForm({ ...personaForm, aestheticPrompt: v })}
+                max={PROMPT_MAX}
+              />
+              <Input
+                placeholder={t("charactersManager.persona.aestheticUrlPlaceholder")}
+                value={personaForm.aestheticUrl}
+                onChange={(e) => setPersonaForm({ ...personaForm, aestheticUrl: e.target.value })}
+                className="h-8 text-xs"
+                maxLength={2000}
+              />
+
+              <PersonaField
+                label={t("charactersManager.persona.artLabel")}
+                placeholder={t("charactersManager.persona.artPlaceholder")}
+                value={personaForm.artPrompt}
+                onChange={(v) => setPersonaForm({ ...personaForm, artPrompt: v })}
+                max={PROMPT_MAX}
+              />
+              <PersonaField
+                label={t("charactersManager.persona.clothesLabel")}
+                placeholder={t("charactersManager.persona.clothesPlaceholder")}
+                value={personaForm.clothesPrompt}
+                onChange={(v) => setPersonaForm({ ...personaForm, clothesPrompt: v })}
+                max={PROMPT_MAX}
+              />
+              <PersonaField
+                label={t("charactersManager.persona.architectureLabel")}
+                placeholder={t("charactersManager.persona.architecturePlaceholder")}
+                value={personaForm.architecturePrompt}
+                onChange={(v) => setPersonaForm({ ...personaForm, architecturePrompt: v })}
+                max={PROMPT_MAX}
+              />
+              <PersonaField
+                label={t("charactersManager.persona.decorLabel")}
+                placeholder={t("charactersManager.persona.decorPlaceholder")}
+                value={personaForm.decorPrompt}
+                onChange={(v) => setPersonaForm({ ...personaForm, decorPrompt: v })}
+                max={PROMPT_MAX}
+              />
+              <PersonaField
+                label={t("charactersManager.persona.makeupLabel")}
+                placeholder={t("charactersManager.persona.makeupPlaceholder")}
+                value={personaForm.makeupPrompt}
+                onChange={(v) => setPersonaForm({ ...personaForm, makeupPrompt: v })}
+                max={PROMPT_MAX}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {t("charactersManager.persona.positiveAnchorsLabel")}
+                  </label>
+                  <Input
+                    placeholder={t("charactersManager.persona.anchorsPlaceholder")}
+                    value={personaForm.positiveAnchors}
+                    onChange={(e) => setPersonaForm({ ...personaForm, positiveAnchors: e.target.value })}
+                    className="h-8 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {t("charactersManager.persona.negativeAnchorsLabel")}
+                  </label>
+                  <Input
+                    placeholder={t("charactersManager.persona.anchorsPlaceholder")}
+                    value={personaForm.negativeAnchors}
+                    onChange={(e) => setPersonaForm({ ...personaForm, negativeAnchors: e.target.value })}
+                    className="h-8 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <Button variant="ghost" size="sm" onClick={() => { setExpandedPersonaId(null); setPersonaForm(null); }}>
+                  {t("common.cancel")}
+                </Button>
+                <Button size="sm" onClick={savePersona} disabled={isBusy}>
+                  {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("charactersManager.persona.saveCta")}
+                </Button>
+              </div>
+            </div>
+          )}
+
           </div>
         );
       })}
@@ -425,6 +675,36 @@ function computeAvatarColor(id: string): string {
   const hue = Math.abs(hash) % 360;
   return `${hue} 65% 55%`;
 }
+
+const PersonaField = ({
+  label,
+  placeholder,
+  value,
+  onChange,
+  max,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (v: string) => void;
+  max: number;
+}) => {
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <label className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</label>
+        <span className="text-[9px] text-muted-foreground tabular-nums">{value.length}/{max}</span>
+      </div>
+      <Textarea
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value.slice(0, max))}
+        className="min-h-[40px] text-xs resize-none"
+        maxLength={max}
+      />
+    </div>
+  );
+};
 
 export default CharactersManager;
 export type { CharacterLockLevel };

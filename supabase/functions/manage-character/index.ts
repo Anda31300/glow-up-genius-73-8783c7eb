@@ -38,7 +38,15 @@ const STORAGE_BUCKET = 'character-photos';
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
-type Action = 'update_name' | 'reset_profile' | 'delete' | 'set_reference_photo';
+type Action =
+  | 'update_name'
+  | 'reset_profile'
+  | 'delete'
+  | 'set_reference_photo'
+  // V32.8 Persona Sovereignty actions
+  | 'update_style_matrix'
+  | 'duplicate_character'
+  | 'deactivate_and_purge';
 
 interface BaseBody {
   characterId?: string;
@@ -94,7 +102,16 @@ serve(async (req) => {
     const action = body?.action;
     const characterId = body?.characterId;
 
-    if (!action || !['update_name', 'reset_profile', 'delete', 'set_reference_photo'].includes(action)) {
+    const validActions = [
+      'update_name',
+      'reset_profile',
+      'delete',
+      'set_reference_photo',
+      'update_style_matrix',
+      'duplicate_character',
+      'deactivate_and_purge',
+    ];
+    if (!action || !validActions.includes(action)) {
       return new Response(JSON.stringify({ error: 'INVALID_ACTION', correlationId }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -123,7 +140,7 @@ serve(async (req) => {
 
     const { data: row, error: rowError } = await supabase
       .from('characters')
-      .select('id, user_id, name, is_default, character_lock_enabled, gdpr_consent_given, reference_photo_storage_path')
+      .select('id, user_id, name, is_default, character_lock_enabled, gdpr_consent_given, reference_photo_storage_path, markers_jsonb, style_matrix, reference_photos, total_photos_analyzed, confidence_score, quality_score, avg_identity_score, recent_detections, detected_skin_tone, detected_gender, detected_age_group')
       .eq('id', characterId)
       .maybeSingle();
 
@@ -340,6 +357,179 @@ serve(async (req) => {
 
       console.log(`[manage-character][${correlationId}] set_reference_photo OK character=${characterId} path=${newPath}`);
       return new Response(JSON.stringify({ success: true, action, storagePath: newPath, correlationId }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // V32.8 Persona Sovereignty — update_style_matrix
+    // ════════════════════════════════════════════════════════════════════════
+    if (action === 'update_style_matrix') {
+      const incoming = (body as { styleMatrix?: unknown }).styleMatrix;
+      if (!incoming || typeof incoming !== 'object') {
+        return new Response(JSON.stringify({ error: 'INVALID_STYLE_MATRIX', correlationId }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const { sanitizePromptField, sanitizeTags, resolveAnchorConflicts } = await import('../_shared/personaEngine.ts');
+      const sm = incoming as Record<string, unknown>;
+      const aestheticUrl = typeof sm.aesthetic === 'object' && sm.aesthetic !== null ? (sm.aesthetic as { url?: unknown }).url : undefined;
+      const aestheticPrompt = typeof sm.aesthetic === 'object' && sm.aesthetic !== null ? (sm.aesthetic as { prompt?: unknown }).prompt : undefined;
+      // SSRF guard on aesthetic URL — HTTPS only, no localhost / private IPs.
+      let safeUrl: string | null = null;
+      if (typeof aestheticUrl === 'string' && aestheticUrl.length > 0) {
+        if (!/^https:\/\//i.test(aestheticUrl) || /(localhost|127\.0\.0\.1|0\.0\.0\.0|\b10\.|\b192\.168\.|\b172\.(1[6-9]|2\d|3[01])\.)/i.test(aestheticUrl)) {
+          return new Response(JSON.stringify({ error: 'INVALID_URL', correlationId }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        if (aestheticUrl.length > 2000) {
+          return new Response(JSON.stringify({ error: 'URL_TOO_LONG', correlationId }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        safeUrl = aestheticUrl;
+      }
+      const { positive, negative, conflicts } = resolveAnchorConflicts(sm.positive_anchors, sm.negative_anchors);
+      const cleanMatrix = {
+        aesthetic: { url: safeUrl, prompt: sanitizePromptField(aestheticPrompt as string) || null },
+        art: { prompt: sanitizePromptField((sm.art as { prompt?: string } | undefined)?.prompt) || null },
+        clothes: { prompt: sanitizePromptField((sm.clothes as { prompt?: string } | undefined)?.prompt) || null },
+        architecture: { prompt: sanitizePromptField((sm.architecture as { prompt?: string } | undefined)?.prompt) || null },
+        decor: { prompt: sanitizePromptField((sm.decor as { prompt?: string } | undefined)?.prompt) || null },
+        makeup: { prompt: sanitizePromptField((sm.makeup as { prompt?: string } | undefined)?.prompt) || null },
+        positive_anchors: positive,
+        negative_anchors: negative,
+      };
+
+      const { error } = await supabase.from('characters').update({ style_matrix: cleanMatrix }).eq('id', characterId);
+      if (error) {
+        console.error(`[manage-character][${correlationId}] update_style_matrix error`, error);
+        return new Response(JSON.stringify({ error: 'UPDATE_FAILED', correlationId }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      console.log(`[manage-character][${correlationId}] update_style_matrix OK character=${characterId} conflicts=${conflicts.length}`);
+      return new Response(JSON.stringify({ success: true, action, conflicts, styleMatrix: cleanMatrix, correlationId }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // V32.8 Persona Sovereignty — duplicate_character
+    // Copies identity (markers + photos) but resets name and styles. Honors
+    // the 5-character-per-user limit (enforced by trigger).
+    // ════════════════════════════════════════════════════════════════════════
+    if (action === 'duplicate_character') {
+      const newName = ((body as { newName?: string }).newName ?? `${row.name} (copy)`).trim();
+      if (newName.length < 1 || newName.length > 50) {
+        return new Response(JSON.stringify({ error: 'INVALID_NAME', correlationId }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const insertPayload: Record<string, unknown> = {
+        user_id: user.id,
+        name: newName,
+        is_default: false, // duplicate is never default
+        // V32.8: copy biometric identity (DNA), reset styles
+        markers_jsonb: row.markers_jsonb ?? {},
+        recent_detections: row.recent_detections ?? [],
+        detected_skin_tone: row.detected_skin_tone ?? null,
+        detected_gender: row.detected_gender ?? null,
+        detected_age_group: row.detected_age_group ?? null,
+        total_photos_analyzed: row.total_photos_analyzed ?? 0,
+        confidence_score: row.confidence_score ?? 0,
+        quality_score: row.quality_score ?? 0,
+        avg_identity_score: row.avg_identity_score ?? 0,
+        // Reset : style matrix, reference photos, drift counters
+        style_matrix: {},
+        reference_photos: [],
+        consecutive_drift_blocks: 0,
+        character_lock_enabled: row.character_lock_enabled,
+        gdpr_consent_given: row.gdpr_consent_given,
+      };
+      const { data: inserted, error: insertErr } = await supabase
+        .from('characters')
+        .insert(insertPayload)
+        .select('id, name')
+        .single();
+      if (insertErr) {
+        console.error(`[manage-character][${correlationId}] duplicate_character error`, insertErr);
+        // Trigger raises CHARACTERS_LIMIT_EXCEEDED if user already has 5
+        const code = insertErr.message?.includes('CHARACTERS_LIMIT_EXCEEDED') ? 'CHARACTERS_LIMIT_EXCEEDED' : 'DUPLICATE_FAILED';
+        return new Response(JSON.stringify({ error: code, correlationId }), {
+          status: 422,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      console.log(`[manage-character][${correlationId}] duplicate_character OK source=${characterId} new=${inserted?.id}`);
+      return new Response(JSON.stringify({ success: true, action, newCharacter: inserted, correlationId }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // V32.8 Persona Sovereignty — deactivate_and_purge
+    // Toggle Character Lock OFF + immediate cascade purge of biometric data.
+    // RGPD Art. 17 (right to erasure) + Lei 58/2019 PT executed in real time.
+    // The character row REMAINS (preserves multi-character invariant) but all
+    // biometric fields are nullified and Storage cascade-purged.
+    // ════════════════════════════════════════════════════════════════════════
+    if (action === 'deactivate_and_purge') {
+      // Cascade Storage purge under {user_id}/{character_id}/...
+      const prefix = `${user.id}/${characterId}`;
+      const { data: files, error: listErr } = await supabase.storage.from(STORAGE_BUCKET).list(prefix, { limit: 1000 });
+      let purgedCount = 0;
+      if (!listErr && files && files.length > 0) {
+        const paths = files.map((f) => `${prefix}/${f.name}`);
+        const { error: removeErr } = await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        if (removeErr) console.warn(`[manage-character][${correlationId}] deactivate_and_purge storage warn`, removeErr);
+        else purgedCount = paths.length;
+      }
+
+      // Nullify all biometric fields. Row remains for multi-character invariant.
+      const { error: updateErr } = await supabase
+        .from('characters')
+        .update({
+          character_lock_enabled: false,
+          gdpr_consent_given: false,
+          gdpr_consent_date: null,
+          markers_jsonb: {},
+          style_matrix: {},
+          reference_photos: [],
+          quality_metrics: {},
+          recent_detections: [],
+          detected_skin_tone: null,
+          detected_gender: null,
+          detected_age_group: null,
+          reference_photo_storage_path: null,
+          reference_photo_url: null,
+          reference_photo_uploaded_at: null,
+          reference_photo_source: null,
+          style_reference_url: null,
+          style_reference_prompt: null,
+          style_reference_updated_at: null,
+          total_photos_analyzed: 0,
+          confidence_score: 0,
+          quality_score: 0,
+          avg_identity_score: 0,
+          consecutive_drift_blocks: 0,
+        })
+        .eq('id', characterId);
+      if (updateErr) {
+        console.error(`[manage-character][${correlationId}] deactivate_and_purge update error`, updateErr);
+        return new Response(JSON.stringify({ error: 'PURGE_FAILED', correlationId }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      console.log(`[manage-character][${correlationId}] deactivate_and_purge OK character=${characterId} files=${purgedCount} (RGPD Art. 17 executed)`);
+      return new Response(JSON.stringify({ success: true, action, purgedFiles: purgedCount, correlationId }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

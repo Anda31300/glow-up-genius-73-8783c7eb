@@ -7,6 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   getLevelFromPhotos,
   isCharacterUnlockedForGeneration,
+  isCharacterSaturated,
+  isCharacterUsableInSynergy,
+  getProgressToNextLevel,
+  getGlobalSaturation,
   UNLOCK_GENERATION_PHOTOS,
   type CharacterLockLevel,
 } from "@/lib/characterLockLevels";
@@ -43,9 +47,17 @@ export interface CharacterSelectorProps {
   /** Optional currently selected id (for active highlight). */
   selectedId?: string;
   className?: string;
+  /**
+   * V32.8 Persona Sovereignty — mode determines the unlock threshold :
+   *  - 'character': character-only generation (no source image) requires
+   *     UNLOCK_GENERATION_PHOTOS (15 photos / Niveau 4 Solide minimum)
+   *  - 'synergy': image + character requires only UNLOCK_SYNERGY_PHOTOS (2)
+   *     so the user can use sub-100% characters and watch fidelity grow.
+   */
+  mode?: 'character' | 'synergy';
 }
 
-const CharacterSelector = ({ onSelect, selectedId, className = "" }: CharacterSelectorProps) => {
+const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'character' }: CharacterSelectorProps) => {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [rows, setRows] = useState<CharacterRow[]>([]);
@@ -82,15 +94,20 @@ const CharacterSelector = ({ onSelect, selectedId, className = "" }: CharacterSe
     const u: CharacterRow[] = [];
     const l: CharacterRow[] = [];
     for (const r of rows) {
-      const eligible =
-        r.character_lock_enabled &&
-        r.gdpr_consent_given &&
-        isCharacterUnlockedForGeneration(r.total_photos_analyzed);
+      const baseEligible = r.character_lock_enabled && r.gdpr_consent_given;
+      // V32.8 Persona Sovereignty — different thresholds per mode :
+      //   - 'synergy' : Niveau 2 minimum (2 photos), user sees fidelity grow
+      //   - 'character' : Niveau 4 (15 photos) — anchor needed for no-image gen
+      const eligible = baseEligible && (
+        mode === 'synergy'
+          ? isCharacterUsableInSynergy(r.total_photos_analyzed)
+          : isCharacterUnlockedForGeneration(r.total_photos_analyzed)
+      );
       if (eligible) u.push(r);
       else l.push(r);
     }
     return { unlocked: u, locked: l };
-  }, [rows]);
+  }, [rows, mode]);
 
   if (loading) {
     return (
@@ -143,6 +160,12 @@ const CharacterSelector = ({ onSelect, selectedId, className = "" }: CharacterSe
           />
         ))}
       </div>
+      {/* V32.8 — global synergy hint shown when synergy mode unlocks sub-100% characters */}
+      {mode === 'synergy' && unlocked.length > 0 && (
+        <p className="text-[11px] text-muted-foreground leading-relaxed px-1">
+          {t("characterSelector.synergyHint")}
+        </p>
+      )}
       {locked.length > 0 && (
         <details className="group">
           <summary className="text-[11px] text-muted-foreground cursor-pointer flex items-center gap-1 select-none">
@@ -173,6 +196,9 @@ const CharacterCard = ({
   const levelName = t(`characterLockLevels.name.${level.key}`);
   const avatarColor = row.avatar_color || computeAvatarColor(row.id);
   const isExpert = level.id === 5;
+  const saturated = isCharacterSaturated(row.total_photos_analyzed);
+  // V32.8 — visible progress bar per character (directive utilisateur)
+  const globalSaturation = Math.round(getGlobalSaturation(row.total_photos_analyzed) * 100);
 
   return (
     <button
@@ -181,12 +207,13 @@ const CharacterCard = ({
       aria-checked={isSelected}
       onClick={() => onSelect(row.id, row.name)}
       className={cn(
-        "w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left btn-interactive",
+        "w-full flex flex-col gap-2 p-3 rounded-xl border transition-all text-left btn-interactive",
         isSelected
           ? "border-primary bg-primary/10 shadow-lg shadow-primary/10"
           : "border-border bg-card hover:border-primary/50 hover:bg-muted/30"
       )}
     >
+      <div className="flex items-center gap-3 w-full">
       <div
         className="w-10 h-10 rounded-full flex items-center justify-center text-base font-bold shrink-0"
         style={{ backgroundColor: `hsl(${avatarColor})`, color: "white" }}
@@ -214,6 +241,29 @@ const CharacterCard = ({
       {isSelected && (
         <div className="shrink-0 w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
       )}
+      </div>
+
+      {/* V32.8 — visible progress bar + microcopy per character */}
+      <div className="space-y-1 w-full">
+        <div className="relative h-1 bg-muted rounded-full overflow-hidden">
+          <div
+            className={cn(
+              "h-full rounded-full transition-all duration-500 ease-out",
+              saturated ? "bg-accent" : "bg-primary"
+            )}
+            style={{ width: `${globalSaturation}%` }}
+            role="progressbar"
+            aria-valuenow={globalSaturation}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          />
+        </div>
+        <p className="text-[10px] text-muted-foreground leading-tight">
+          {saturated
+            ? t("characterSelector.saturated")
+            : t("characterSelector.synergyCardHint")}
+        </p>
+      </div>
     </button>
   );
 };

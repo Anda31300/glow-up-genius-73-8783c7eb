@@ -1,7 +1,7 @@
 # Privacy Policy — GlowRate
 
 **Last updated: April 27, 2026**
-**Version: 1.2 — Portugal jurisdiction + Multi-Character with reference photo (B.2)**
+**Version: 1.3 — Persona Sovereignty (V32.8) — Detailed categorical phenotypic profile + Soft-cap data minimization + Per-character aesthetic empreinte + Immediate cascade GDPR Art. 17 deactivation**
 
 ---
 
@@ -39,12 +39,51 @@ The data controller within the meaning of the GDPR (Regulation (EU) 2016/679) an
 If you enable the **Character Lock** feature, you can create up to **5 distinct characters** (e.g. "Me", "Marie", "Dad"). Each character is an independent biometric profile, managed and consented separately.
 
 #### Aggregated biometric markers (per character, table `characters`)
+
+**All categorical — ZERO embedding nor reversible biometric template.**
+
 - Skin-tone category (`detected_skin_tone`: "light", "medium", "dark")
 - Detected gender (`detected_gender`)
 - Detected age group (`detected_age_group`)
 - Average identity score (`avg_identity_score`)
 - Confidence score (`confidence_score`) reflecting profile maturity
 - Rolling window of the last 5 detections (`recent_detections`) for the majority-vote learning algorithm
+
+**Starting from v1.3 (Persona Sovereignty V32.8), a detailed categorical phenotypic profile is persisted per character** (`markers_jsonb` column), promoting the forensic biometric arsenal already computed by the system:
+
+- **Facial phenotype (12 dimensions)**: face shape (oval / round / square / oblong / heart / diamond / triangular), forehead (height + width), eyebrows (shape + density), eyes (shape + color hex), nose (shape + width + tip), lips (fullness + shape), cheekbones (low / medium / high), chin (shape), jawline (defined / soft / square / rounded), skin (Fitzpatrick I-VI + ITA + warm/cool/neutral undertone), hair (color hex + Walker class 1A-4C + hairline), facial hair (density + style)
+- **Cephalometric anthropometry (6-8 categorical indices)**: facial thirds, bigonial relative, IPD relative, canthal tilt, nasal index, mandibular plane — always categorical (never pixel coordinates)
+- **Distinctive marks (max 10 entries)**: moles, freckles, scars, birthmarks, vitiligo, tattoos, piercings — each described by type + relative position (face region: forehead, left/right cheek, nose, chin, jaw, neck + precision top/center/bottom) + size small/medium/large
+- **Body morphology**: Sheldon somatotype (ectomorph/mesomorph/endomorph 1-7 ratio), shoulder/hip ratio, general build
+
+> These data are entirely **categorical, pseudo-anonymized** (never pixel coordinates nor 512D embeddings). They allow the generation engine to respect your identity forensically without ever enabling automatic biometric recognition.
+
+#### Soft-cap data minimization (GDPR Art. 5(1)(c))
+
+**V32.8-specific procedural guarantee**: the system **automatically stops collecting new data** as soon as your character reaches **20 photos analyzed** (`SATURATION_PHOTOS = 20`). At this stage:
+- ❌ No new categorical markers are persisted
+- ❌ No new photos are uploaded to Storage
+- ❌ The `total_photos_analyzed` counter is frozen at 20
+- ✅ The character continues to be used for generation (existing data is consulted normally)
+
+This measure strictly honors the **data minimization principle** of Article 5(1)(c) of GDPR: we collect only what is strictly necessary to achieve the purpose (maximum character fidelity), and we stop when that purpose is reached.
+
+#### Per-character aesthetic empreinte (Style Matrix — non-biometric)
+
+**New in v1.3**: each character can be equipped with an optional **modular aesthetic empreinte** (`style_matrix` column), distinct from its biometric identity. It expresses your stylistic preference for that character and **is in no way biometric data**:
+
+- General aesthetic (reference URL + textual prompt)
+- Art style (Renaissance painting, manga, film photo...)
+- Preferred clothing ("three-piece suit", "viking armor"...)
+- Architecture / Decor / Makeup — each a free-form prompt
+- **Positive anchors** (max 10 tags, required elements)
+- **Negative anchors** (max 10 tags, forbidden elements — e.g. "glasses" to never generate them)
+
+> ⚠️ **Creative-only gating**: these stylistic preferences are injected **strictly and only** into "Magic Transform" (Creative) mode. "Studio Restore" (Faithful) mode remains hermetic to these settings — your original photo is never altered by styles. This gating is guaranteed by an automated conformance test (`personaEngine_test.ts`).
+
+#### Character duplication (stylistic variants)
+
+Starting from v1.3, you can **duplicate a character with one click** from the Manager: the new variant inherits your biometric identity (markers + photos) but starts with a blank aesthetic empreinte. Ideal for managing several "personas": "Me Pro", "Me Weekend", "Me Viking", etc., all grounded in your real identity.
 
 #### Reference photo (1 per character, optional)
 

@@ -263,30 +263,10 @@ const Settings = () => {
             </div>
           )}
 
-          {/* v14.5 D.7: Style Reference */}
-          {characterLockEnabled && (
-            <div className="space-y-3 pt-4 border-t">
-              <Label className="flex items-center gap-2">
-                <Palette className="w-4 h-4" />
-                Style Reference
-              </Label>
-              <p className="text-sm text-muted-foreground">
-                Define your preferred aesthetic style. The AI will match this reference during enhancements.
-              </p>
-              <div className="space-y-2">
-                <Input
-                  value={styleReferenceUrl}
-                  onChange={(e) => setStyleReferenceUrl(e.target.value)}
-                  placeholder="Reference image URL (optional)"
-                />
-                <Input
-                  value={styleReferencePrompt}
-                  onChange={(e) => setStyleReferencePrompt(e.target.value)}
-                  placeholder="Describe your preferred style (e.g., warm tones, soft lighting)"
-                />
-              </div>
-            </div>
-          )}
+          {/* V32.8 Persona Sovereignty: Style Reference relocated per-character.
+              The global Settings block is removed — each character now has its own
+              empreinte (aesthetic + art + clothes + architecture + decor + makeup +
+              positive/negative anchors) editable in CharactersManager below. */}
 
           <Button
             onClick={handleSave}

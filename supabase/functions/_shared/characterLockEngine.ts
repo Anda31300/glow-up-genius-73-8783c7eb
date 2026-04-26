@@ -29,6 +29,15 @@ export const MEMORY_WINDOW = 5;
 /** Threshold confidence above which Character Lock activates (AXE 5 alignment). */
 export const CONFIDENCE_ACTIVATION_THRESHOLD = 0.3;
 
+/**
+ * V32.8 Persona Sovereignty — saturation soft-cap (RGPD Art. 5(1)(c)).
+ * Once total_photos_analyzed >= SATURATION_PHOTOS, the engine stops persisting
+ * new markers/photos for this character. The character is still used for
+ * generation but no longer learns.
+ * Mirrors src/lib/characterLockLevels.ts SATURATION_PHOTOS — KEEP IN SYNC.
+ */
+export const SATURATION_PHOTOS = 20;
+
 /** Anti-Drift counters thresholds (EUREKA E2 + E5). */
 export const DRIFT_AUTO_DISABLE_THRESHOLD = 3; // E2 : auto-disable temporaire
 export const DRIFT_RESET_THRESHOLD = 5;        // E5 : reset profil complet
@@ -95,6 +104,11 @@ export interface CharacterRow extends CharacterMarkers {
   consecutive_drift_blocks: number;
   character_lock_enabled: boolean;
   gdpr_consent_given: boolean;
+  // V32.8 Persona Sovereignty — JSONB columns added by migration 20260428.
+  markers_jsonb?: Record<string, unknown> | null;
+  style_matrix?: Record<string, unknown> | null;
+  reference_photos?: Array<Record<string, unknown>> | null;
+  quality_metrics?: Record<string, unknown> | null;
 }
 
 export interface AntiDriftResult {
@@ -261,16 +275,28 @@ export function applyMajorityVote(
 // ─── Confidence score computation ───────────────────────────────────────────
 
 /**
- * computeConfidence — kept aligned with the formula in audit (AXE 1).
- * confidence = min(1, max(1/n, 1/MEMORY_WINDOW) × n × 0.2)
- * Atteint 0.3 vers n=8, 1.0 vers n=25. Aligned with both analyze-image
- * (threshold > 0.3) and enhance-image (now also > 0.3 — AXE 5 P0.1).
+ * computeConfidence — V32.8 Persona Sovereignty linear formula.
+ * confidence = min(1, n × 0.05). Saturates at n=20 (SATURATION_PHOTOS).
+ *
+ * Reaches 0.3 at n=6 (analyze activation), 0.4 at n=8 (Niveau Opérationnel),
+ * 0.75 at n=15 (Niveau Solide unlock generation), 1.0 at n=20 (Niveau Expert
+ * + soft-cap saturation enforced).
+ *
+ * Replaces the v1 plateau formula `min(1, max(1/n, 1/MEMORY_WINDOW) × n × 0.2)`
+ * which trapped the user at 0.20 for n=1..5 (cognitive trap, audit AXE A).
  */
 export function computeConfidence(totalPhotos: number): number {
   const n = Math.max(0, totalPhotos);
-  if (n === 0) return 0;
-  const bufferWeight = Math.max(1 / n, 1 / MEMORY_WINDOW);
-  return Math.min(1, bufferWeight * n * 0.2);
+  return Math.min(1, n * 0.05);
+}
+
+/**
+ * V32.8 Persona Sovereignty — soft-cap saturation check.
+ * Returns true when the character has reached SATURATION_PHOTOS and the engine
+ * MUST stop persisting new markers/photos (RGPD Art. 5(1)(c) data minimization).
+ */
+export function isSaturated(totalPhotos: number): boolean {
+  return totalPhotos >= SATURATION_PHOTOS;
 }
 
 // ─── Character loading with fallback chain ──────────────────────────────────
@@ -312,7 +338,7 @@ export async function loadCharacter(
   try {
     const baseQuery = supabase
       .from('characters')
-      .select('id, user_id, name, is_default, detected_skin_tone, detected_gender, detected_age_group, recent_detections, reference_photo_url, reference_photo_storage_path, style_reference_url, style_reference_prompt, total_photos_analyzed, confidence_score, quality_score, consecutive_drift_blocks, character_lock_enabled, gdpr_consent_given');
+      .select('id, user_id, name, is_default, detected_skin_tone, detected_gender, detected_age_group, recent_detections, reference_photo_url, reference_photo_storage_path, style_reference_url, style_reference_prompt, total_photos_analyzed, confidence_score, quality_score, consecutive_drift_blocks, character_lock_enabled, gdpr_consent_given, markers_jsonb, style_matrix, reference_photos, quality_metrics');
 
     let result: { data: unknown; error: { message: string } | null } | null = null;
 
@@ -363,6 +389,18 @@ export interface UpdateAfterAnalysisResult {
   driftResult: AntiDriftResult;
   /** For caller logging / SSE event. */
   appliedSource: MajorityVoteResult['appliedSource'];
+  /**
+   * V32.8 Persona Sovereignty — soft-cap flag (RGPD Art. 5(1)(c)).
+   * When true, the engine has reached SATURATION_PHOTOS and the caller MUST
+   * skip all DB writes / Storage uploads. The character is still usable for
+   * generation but no longer learns. `persistCharacterUpdate` honors this flag.
+   */
+  saturated: boolean;
+  /**
+   * V32.8 Persona Sovereignty — explicit signal that the caller can skip
+   * persistence even when result is computed (e.g. soft-cap reached).
+   */
+  persistUpdate: boolean;
 }
 
 /**
@@ -382,6 +420,32 @@ export function computeUpdateAfterAnalysis(
 ): UpdateAfterAnalysisResult {
   const { character, geminiDetection } = input;
 
+  // V32.8 Persona Sovereignty — soft-cap data minimization (RGPD Art. 5(1)(c)).
+  // Once the character has reached SATURATION_PHOTOS, the engine stops persisting
+  // any new biometric data. The character continues to be USED for generation
+  // (its existing markers + reference photos are read normally), but no new
+  // learning happens. This is the data-minimization-by-design principle.
+  if (isSaturated(character.total_photos_analyzed ?? 0)) {
+    const noopDrift = checkAntiDrift(character, geminiDetection);
+    return {
+      resolvedMarkers: {
+        detected_skin_tone: character.detected_skin_tone ?? null,
+        detected_gender: character.detected_gender ?? null,
+        detected_age_group: character.detected_age_group ?? null,
+      },
+      newRecentDetections: character.recent_detections ?? [],
+      newTotalPhotos: character.total_photos_analyzed,
+      newConfidence: 1.0,
+      newConsecutiveDriftBlocks: character.consecutive_drift_blocks ?? 0,
+      shouldAutoDisable: false,
+      shouldReset: false,
+      driftResult: noopDrift,
+      appliedSource: 'profile_fallback',
+      saturated: true,
+      persistUpdate: false,
+    };
+  }
+
   const driftResult = checkAntiDrift(character, geminiDetection);
 
   if (driftResult.blocked) {
@@ -400,6 +464,8 @@ export function computeUpdateAfterAnalysis(
       shouldReset: newCounter >= DRIFT_RESET_THRESHOLD,
       driftResult,
       appliedSource: 'profile_fallback',
+      saturated: false,
+      persistUpdate: true, // drift counter must be persisted
     };
   }
 
@@ -420,6 +486,8 @@ export function computeUpdateAfterAnalysis(
     shouldReset: false,
     driftResult,
     appliedSource: vote.appliedSource,
+    saturated: false,
+    persistUpdate: true,
   };
 }
 
@@ -430,6 +498,13 @@ export async function persistCharacterUpdate(
   characterId: string,
   result: UpdateAfterAnalysisResult,
 ): Promise<{ ok: boolean; error?: string }> {
+  // V32.8 Persona Sovereignty — soft-cap honoré : si saturé OU persistUpdate=false,
+  // on n'écrit RIEN en DB (data minimization RGPD Art. 5(1)(c)).
+  if (result.saturated || !result.persistUpdate) {
+    console.log(`[CharacterLock] 🔒 Saturated or no-persist — skipping DB write for character ${characterId}`);
+    return { ok: true };
+  }
+
   try {
     const updates: Record<string, unknown> = {
       detected_skin_tone: result.resolvedMarkers.detected_skin_tone,

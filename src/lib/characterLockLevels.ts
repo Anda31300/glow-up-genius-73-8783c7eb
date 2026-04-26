@@ -51,7 +51,7 @@ export const CHARACTER_LOCK_LEVELS: ReadonlyArray<CharacterLockLevel> = [
     id: 1,
     key: 'creation',
     minPhotos: 1,
-    expectedConfidence: 0.2,
+    expectedConfidence: 0.05, // V32.8: aligned with n × 0.05 formula
     colorClass: 'text-muted-foreground',
     ordinal: 1,
   },
@@ -59,7 +59,7 @@ export const CHARACTER_LOCK_LEVELS: ReadonlyArray<CharacterLockLevel> = [
     id: 2,
     key: 'learning',
     minPhotos: 2,
-    expectedConfidence: 0.2,
+    expectedConfidence: 0.10,
     colorClass: 'text-primary/70',
     ordinal: 2,
   },
@@ -67,7 +67,7 @@ export const CHARACTER_LOCK_LEVELS: ReadonlyArray<CharacterLockLevel> = [
     id: 3,
     key: 'operational',
     minPhotos: 8,
-    expectedConfidence: 0.32,
+    expectedConfidence: 0.40,
     colorClass: 'text-primary',
     ordinal: 3,
   },
@@ -75,22 +75,29 @@ export const CHARACTER_LOCK_LEVELS: ReadonlyArray<CharacterLockLevel> = [
     id: 4,
     key: 'solid',
     minPhotos: 15,
-    expectedConfidence: 0.6,
+    expectedConfidence: 0.75,
     colorClass: 'text-primary',
     ordinal: 4,
   },
   {
     id: 5,
     key: 'expert',
-    minPhotos: 25,
+    minPhotos: 20,
     expectedConfidence: 1.0,
     colorClass: 'text-accent',
     ordinal: 5,
   },
 ] as const;
 
-/** Total saturation photos count — aligned with computeConfidence formula reaching 1.0 at n=25. */
-export const SATURATION_PHOTOS = 25;
+/**
+ * Total saturation photos count — Phase 8.7 Persona Sovereignty (V32.8).
+ * Aligned with new formula confidence = min(1, n × 0.05) — reaches 1.0 at n=20.
+ *
+ * Soft-cap data minimization (RGPD Art. 5(1)(c)): once total_photos_analyzed >= 20,
+ * the engine stops persisting new markers/photos for this character. The character
+ * is still used for generation but no longer learns. The "potential" is reached.
+ */
+export const SATURATION_PHOTOS = 20;
 
 /**
  * Threshold for unlocking the "generate from character" feature in the Upload
@@ -102,6 +109,14 @@ export const UNLOCK_GENERATION_PHOTOS = 15;
 
 /** Threshold for activating the analysis pipeline (alignment AXE 5 with backend). */
 export const UNLOCK_ANALYSIS_PHOTOS = 8;
+
+/**
+ * V32.8 Persona Sovereignty: minimum photos for a character to be selectable
+ * in Synergy mode. Below 2 photos, a character provides no learning yet —
+ * including it in the selector creates user confusion. Mode Character-only
+ * keeps the stricter UNLOCK_GENERATION_PHOTOS threshold.
+ */
+export const UNLOCK_SYNERGY_PHOTOS = 2;
 
 /**
  * Determines the current level given the total photos analyzed.
@@ -172,4 +187,24 @@ export function isCharacterAnalysisActive(totalPhotos: number): boolean {
  */
 export function getGlobalSaturation(totalPhotos: number): number {
   return Math.min(1, Math.max(0, totalPhotos / SATURATION_PHOTOS));
+}
+
+/**
+ * V32.8 Persona Sovereignty — soft-cap saturation indicator.
+ * Returns true when the character has reached SATURATION_PHOTOS and the engine
+ * MUST stop persisting new biometric data (RGPD Art. 5(1)(c) data minimization).
+ * The character is still used for generation, just not learning anymore.
+ */
+export function isCharacterSaturated(totalPhotos: number): boolean {
+  return totalPhotos >= SATURATION_PHOTOS;
+}
+
+/**
+ * V32.8 Persona Sovereignty — synergy mode availability gate.
+ * In Synergy (image + character), a character is usable as soon as it has at
+ * least UNLOCK_SYNERGY_PHOTOS photos analyzed. Below that, the selector hides
+ * it (avoid user confusion with empty-profile characters).
+ */
+export function isCharacterUsableInSynergy(totalPhotos: number): boolean {
+  return totalPhotos >= UNLOCK_SYNERGY_PHOTOS;
 }
