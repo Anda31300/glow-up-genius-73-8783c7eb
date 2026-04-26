@@ -1,37 +1,24 @@
-Claude, nous entrons dans la phase de mise en conformité légale. Un oubli ici peut coûter 20 millions d'euros ou la fermeture de l'app. Ta mission est de blinder juridiquement Glow Up Genius en te basant exclusivement sur la réalité technique du projet.
-🛑 RÈGLE D'OR : AUDIT DATA AVANT RÉDACTION
-Tu ne dois pas générer de documents génériques. Tu dois utiliser graphify pour identifier chaque table, chaque champ et chaque flux de données afin de les déclarer honnêtement.
-📋 ÉTAPE 1 : AUDIT FORENSIQUE DES DONNÉES (GRAPHIFY)
-Avant de rédiger, réalise un audit via le Knowledge Graph pour lister :
-Données Collectées : (ex: Email via Supabase Auth, IP via Edge Functions).
-Données Sensibles (Biométrie) : Analyse la table user_identity_profile et les champs d'embeddings. C'est le point le plus critique du RGPD (Données de Catégorie Spéciale).
-Données de Paiement : Vérifie si Stripe ou un autre provider est déjà présent.
-Conservation : Regarde les logs de suppression des photos dans le Storage Supabase.
-📋 ÉTAPE 2 : RÉDACTION DES DOCUMENTS "BOUCLIERS"
-Une fois l'audit fait, crée les fichiers suivants dans /docs/legal/ :
-1. Politique de Confidentialité (Privacy Policy) :
-Doit mentionner explicitement le traitement des images par des tiers (Google Gemini, Replicate).
-Doit détailler comment les données biométriques (Character Lock) sont stockées (chiffrage, hash) et comment les supprimer.
-Mentionne la durée de conservation des images originales vs améliorées.
-2. Conditions Générales d'Utilisation (CGU / ToS) :
-Clause IA : Précise que tu n'es pas responsable des "hallucinations" de l'IA.
-Propriété Intellectuelle : Précise qui possède l'image finale (l'utilisateur).
-Politique de Remboursement : Aligne avec notre logique de crédits et d'Auto-Pilot.
-📋 ÉTAPE 3 : CONFORMITÉ TECHNIQUE (RGPD)
-Implémente les outils de contrôle pour l'utilisateur :
-Le Bandeau Cookies : Crée un composant CookieBanner.tsx non intrusif mais conforme (Accepter / Refuser / Paramétrer).
-Le Droit à l'Oubli : Assure-toi que dans Profile.tsx, il existe un bouton "Supprimer mon compte et mes données" qui déclenche une Edge Function supprimant :
-Le profil utilisateur.
-Les photos dans le Storage.
-Le profil d'identité biométrique.
-Registre de Traitement : Crée un fichier REGISTRE_RGPD.md simplifié listant : Finalité du traitement, Données traitées, Destinataires (Google, Replicate).
-📋 ÉTAPE 4 : AUDIT DE LA MARQUE (IP CHECK)
-Réalise une recherche via ton outil web_search sur :
-La disponibilité du nom "Glow Up Genius" sur l'INPI et l'EUIPO.
-La disponibilité des domaines (.com, .io, .app).
-Si un conflit est détecté, propose 3 alternatives de noms aussi percutants.
-🧪 PROTOCOLE DE VALIDATION
-Affiche le résumé de l'audit Data.
-Présente les liens vers les fichiers légaux générés.
-Confirme que le bouton de suppression de compte est fonctionnel via un test deno test.
-"Claude, la loi ne rigole pas avec la biométrie. Fais preuve d'une rigueur de juriste et d'une précision d'architecte. Exécute.
+🚀 MISSION : PHASE 8 — PREMIUM POLISH & MOBILE RESURRECTION (V32.2)
+Claude, ton audit forensique est une leçon d'humilité et de design. Tu as trouvé le "tueur de nav" (CookieBanner) et identifié le manque de magnétisme. Ta mission est d'exécuter le PLAN A pour que GlowRate ne ressemble plus à un outil, mais à une expérience de luxe.
+🛑 RÈGLE D'OR : INTÉGRITÉ & SOUVERAINETÉ
+Palette CyberGlow Pro : Interdiction de dévier du Blue Neon / Rose Neon.
+Zéro Déconstruction : On ne casse pas le moteur de génération, on l'habille.
+Quarantaine v18.11 : Toujours active.
+📋 ACTIONS PRIORITAIRES (P0 & P1 — LE "ONE-SHOT")
+1. [FIX] RÉSURRECTION MOBILENAV (P0.1 à P0.4)
+Z-Index : Descends le CookieBanner à z-40 et place-le dynamiquement au-dessus de la nav : bottom: calc(64px + env(safe-area-inset-bottom)).
+Flicker Fix : Ajoute transform: translateZ(0) à la barre de navigation pour tuer le clignotement iOS.
+Indicator : Remonte l'indicateur actif à -bottom-1 pour qu'il soit visible sur tous les iPhone.
+2. [UX] LE CLIMAX DE RÉVÉLATION (P1.2 & P1.3)
+Score Reveal : Implémente l'animation de count-up (0 → Score Final) sur 1.5s lors de l'affichage du résultat.
+Victory Mode : Si le score est > 8.5, déclenche un Confetti Burst subtil et un Glow pulsant derrière la meilleure variante.
+Haptic Sync : Déclenche haptic.success() au moment précis où le score s'arrête.
+3. [TRUST] LE SCEAU DE LÉGITIMITÉ (P1.1)
+Social Proof : Ajoute sous le CTA du Hero la petite bannière style App Store : "★ 4.8 — Utilisé par plus de 120 experts".
+Micro-Testimonial : Injecte une seule ligne de témoignage premium (ex: "Le rendu le plus fidèle que j'ai testé") pour briser l'aspect "Vanilla".
+4. [MOTION] SPRING PHYSICS (P1.6)
+Applique l'easing cubic-bezier(0.34, 1.56, 0.64, 1) sur les boutons gradient-hero. On veut que le bouton "rebondisse" légèrement au survol.
+🧪 TEST DE CONFORMITÉ
+Test 1 : Ouvre l'app en navigation privée (pour voir le CookieBanner). Vérifie que les boutons de la barre de navigation sont cliquables et visibles.
+Test 2 : Simule une génération réussie. Vérifie que le score "monte" et que l'ambiance célèbre le résultat.
+"Claude, fais passer GUG du stade de prototype à celui de leader. On veut du prestige, de la fluidité et du magnétisme. Exécute le Plan A.
