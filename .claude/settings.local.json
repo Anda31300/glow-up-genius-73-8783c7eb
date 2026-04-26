@@ -150,7 +150,11 @@
       "Bash(supabase --version)",
       "Bash(rtk graphify *)",
       "mcp__graphify__god_nodes",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(command -v deno)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/Users/Utilisateur/.deno/**)",
+      "Read(//c/Users/Utilisateur/AppData/Roaming/**)"
     ],
     "deny": [],
     "ask": []
