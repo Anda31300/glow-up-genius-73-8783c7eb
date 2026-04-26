@@ -149,13 +149,55 @@ const Upload = () => {
         const { data, error } = await supabase.functions.invoke('generate-from-character', {
           body: { characterId },
         });
+
+        // V32.9 — extract the actual error code from Supabase invoke.
+        // On non-2xx, `data` is typically null and the body is in
+        // `error.context` (a Response object in browser). Try both paths.
+        let code = 'unknown';
+        if (data && typeof data === 'object' && 'error' in data && (data as { error?: string }).error) {
+          code = String((data as { error: string }).error);
+        } else if (error) {
+          try {
+            const ctx = (error as unknown as { context?: Response }).context;
+            if (ctx && typeof ctx.json === 'function') {
+              // Clone first because Response body can only be read once
+              const cloned = typeof ctx.clone === 'function' ? ctx.clone() : ctx;
+              const body = await cloned.json();
+              if (body?.error) code = String(body.error);
+            }
+          } catch { /* fallthrough */ }
+          if (code === 'unknown' && error.message) {
+            const m = error.message.match(/"error":"([A-Z_]+)"/);
+            if (m) code = m[1];
+          }
+        }
+        if (import.meta.env.DEV) console.log('[Upload] generate-from-character', { code, error, data });
+
         if (error || !data?.signedUrl) {
-          const code = (data && typeof data === 'object' && 'error' in data) ? String(data.error) : 'unknown';
-          toast.error(
-            language === 'fr'
+          // V32.9 — friendly per-code messages instead of cryptic toast
+          let message: string;
+          if (code === 'REFERENCE_PHOTO_MISSING') {
+            message = language === 'fr'
+              ? `${characterName} n'a pas encore de photo de référence. Définis-en une dans Réglages, ou utilise le mode Synergie en uploadant une photo.`
+              : `${characterName} has no reference photo yet. Set one in Settings, or use Synergy mode by uploading a photo.`;
+          } else if (code === 'CHARACTER_LOCK_DISABLED') {
+            message = language === 'fr'
+              ? `Character Lock est désactivé pour ${characterName}.`
+              : `Character Lock is disabled for ${characterName}.`;
+          } else if (code === 'GDPR_CONSENT_MISSING') {
+            message = language === 'fr'
+              ? `Consentement RGPD manquant pour ${characterName}. Active-le dans Réglages.`
+              : `GDPR consent missing for ${characterName}. Enable it in Settings.`;
+          } else if (code === 'STORAGE_SIGN_FAILED') {
+            message = language === 'fr'
+              ? `Erreur Storage. Réessaie dans un instant.`
+              : `Storage error. Please retry shortly.`;
+          } else {
+            message = language === 'fr'
               ? `Impossible d'utiliser ${characterName} (${code})`
-              : `Cannot use ${characterName} (${code})`
-          );
+              : `Cannot use ${characterName} (${code})`;
+          }
+          toast.error(message);
           setSelectedCharacterId(null);
           return;
         }

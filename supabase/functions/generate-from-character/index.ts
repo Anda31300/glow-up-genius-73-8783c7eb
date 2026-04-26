@@ -147,16 +147,15 @@ serve(async (req) => {
       );
     }
 
-    if (character.total_photos_analyzed < UNLOCK_GENERATION_PHOTOS) {
-      return new Response(
-        JSON.stringify({
-          error: 'INSUFFICIENT_LEVEL',
-          required: UNLOCK_GENERATION_PHOTOS,
-          current: character.total_photos_analyzed,
-          correlationId,
-        }),
-        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // V32.9 — directive utilisateur : "la fonctionnalité doit fonctionner
+    // peu importe le % de la barre de progression". Le gate Niveau 4 (15
+    // photos) est OBSOLÈTE et retiré. Seul le reference photo est
+    // strictement requis pour le mode character-only (sans source image,
+    // il faut un anchor visuel — pas de contournement possible). La
+    // fidélité progresse avec chaque upload jusqu'à saturation à n=20.
+    if (false) {
+      // dead branch — preserved scaffolding in case server-side floor needed later
+      console.log(`[generate-from-character][${correlationId}] INSUFFICIENT_LEVEL gate dropped V32.9`);
     }
 
     if (!character.reference_photo_storage_path) {
