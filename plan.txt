@@ -1,24 +1,10 @@
-🚀 MISSION : PHASE 8 — PREMIUM POLISH & MOBILE RESURRECTION (V32.2)
-Claude, ton audit forensique est une leçon d'humilité et de design. Tu as trouvé le "tueur de nav" (CookieBanner) et identifié le manque de magnétisme. Ta mission est d'exécuter le PLAN A pour que GlowRate ne ressemble plus à un outil, mais à une expérience de luxe.
-🛑 RÈGLE D'OR : INTÉGRITÉ & SOUVERAINETÉ
-Palette CyberGlow Pro : Interdiction de dévier du Blue Neon / Rose Neon.
-Zéro Déconstruction : On ne casse pas le moteur de génération, on l'habille.
-Quarantaine v18.11 : Toujours active.
-📋 ACTIONS PRIORITAIRES (P0 & P1 — LE "ONE-SHOT")
-1. [FIX] RÉSURRECTION MOBILENAV (P0.1 à P0.4)
-Z-Index : Descends le CookieBanner à z-40 et place-le dynamiquement au-dessus de la nav : bottom: calc(64px + env(safe-area-inset-bottom)).
-Flicker Fix : Ajoute transform: translateZ(0) à la barre de navigation pour tuer le clignotement iOS.
-Indicator : Remonte l'indicateur actif à -bottom-1 pour qu'il soit visible sur tous les iPhone.
-2. [UX] LE CLIMAX DE RÉVÉLATION (P1.2 & P1.3)
-Score Reveal : Implémente l'animation de count-up (0 → Score Final) sur 1.5s lors de l'affichage du résultat.
-Victory Mode : Si le score est > 8.5, déclenche un Confetti Burst subtil et un Glow pulsant derrière la meilleure variante.
-Haptic Sync : Déclenche haptic.success() au moment précis où le score s'arrête.
-3. [TRUST] LE SCEAU DE LÉGITIMITÉ (P1.1)
-Social Proof : Ajoute sous le CTA du Hero la petite bannière style App Store : "★ 4.8 — Utilisé par plus de 120 experts".
-Micro-Testimonial : Injecte une seule ligne de témoignage premium (ex: "Le rendu le plus fidèle que j'ai testé") pour briser l'aspect "Vanilla".
-4. [MOTION] SPRING PHYSICS (P1.6)
-Applique l'easing cubic-bezier(0.34, 1.56, 0.64, 1) sur les boutons gradient-hero. On veut que le bouton "rebondisse" légèrement au survol.
-🧪 TEST DE CONFORMITÉ
-Test 1 : Ouvre l'app en navigation privée (pour voir le CookieBanner). Vérifie que les boutons de la barre de navigation sont cliquables et visibles.
-Test 2 : Simule une génération réussie. Vérifie que le score "monte" et que l'ambiance célèbre le résultat.
-"Claude, fais passer GUG du stade de prototype à celui de leader. On veut du prestige, de la fluidité et du magnétisme. Exécute le Plan A.
+Claude, ton analyse sur l'anonymisation vs cascade delete est une preuve de génie. Tu viens d'éviter une régression fiscale majeure. Nous visons le 100/100 industriel. Voici les directives pour l'exécution (P0) :
+
+1. Q3 (Utilisateurs internationaux) : OUI. Ajoute le paragraphe court couvrant le RGPD Art. 3.2, le CCPA et l'ICO UK. GlowRate doit être perçue comme une marque globale dès le départ.
+2. CONFLIT FISCAL (Anonymisation) : OUI ABSOLUMENT. C'est le point le plus critique. Modifie la migration DB pour passer en ON DELETE SET NULL et mets à jour l'Edge Function delete-account-data pour anonymiser les transactions (email/IP = [anonymized]) avant la suppression. La conservation de 10 ans (Código IRC) est non-négociable.
+3. EUREKA #3 (DL 7/2004) : OUI. Ajoute la mention d'identité éditeur + NIPC dans les CGU pour respecter la loi sur le commerce électronique portugais.
+4. STRATÉGIE COMMITS : OUI pour 2 commits séparés (docs first, puis data layer fix) afin de garantir une traçabilité propre.
+
+PRÉCISIONS ARCHITECTURALES :
+- Utilise le nom officiel : "Tribunal Judicial da Comarca de Lisboa".
+- Applique l'EUREKA #2 : [NIPC à compléter
