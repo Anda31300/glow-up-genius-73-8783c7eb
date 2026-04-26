@@ -1531,8 +1531,16 @@ All colors MUST be HSL.
     }
   }
 
+  /* P1.6 — Spring physics intégrée à .gradient-hero (cubic-bezier overshoot 56% subtil).
+     Couvre tous les boutons gradient-hero du repo (20+ usages) sans toucher aux JSX.
+     scale(1.05) hover, scale(0.97) active (80ms tap response). */
   .gradient-hero {
     background: var(--gradient-hero);
+    transition: transform 220ms var(--ease-bounce), box-shadow 220ms var(--ease-out);
+  }
+  .gradient-hero:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
   }
 
   .gradient-card {
