@@ -238,6 +238,9 @@ export const fr = {
     },
     characterSelector: {
       ariaLabel: 'Sélectionner un personnage',
+      emptyCta: 'Tu n\'as encore aucun personnage. Crée-en un {link}.',
+      emptyCtaLink: 'ici',
+      createNewCta: 'Crée un nouveau personnage {link}.',
       empty: {
         title: 'Aucun personnage encore',
         subtitle: 'Activez Character Lock dans les Réglages pour créer votre premier profil.',

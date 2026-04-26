@@ -244,6 +244,9 @@ export const es = {
     },
     characterSelector: {
       ariaLabel: 'Select a character',
+      emptyCta: 'You don\'t have any character yet. Create one {link}.',
+      emptyCtaLink: 'here',
+      createNewCta: 'Create a new character {link}.',
       empty: {
         title: 'No characters yet',
         subtitle: 'Enable Character Lock in Settings to create your first profile.',

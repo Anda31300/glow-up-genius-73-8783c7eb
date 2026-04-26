@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Lock, Sparkles, User, AlertCircle, ChevronRight } from "lucide-react";
+import { Lock, Sparkles, User, AlertCircle, ChevronRight, UserPlus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -58,6 +59,8 @@ export interface CharacterSelectorProps {
 }
 
 const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'character' }: CharacterSelectorProps) => {
+  const navigate = useNavigate();
+  const goToCreate = () => navigate('/settings#characters-manager');
   const { t } = useLanguage();
   const { user } = useAuth();
   const [rows, setRows] = useState<CharacterRow[]>([]);
@@ -119,11 +122,25 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
   }
 
   if (rows.length === 0) {
+    // V32.8 wire-up — directive utilisateur : "You don't have any character yet, create one [here]"
+    // with `here` clickable -> redirects to Settings characters manager.
+    const emptyMsg = t("characterSelector.emptyCta");
+    const linkLabel = t("characterSelector.emptyCtaLink");
+    const parts = emptyMsg.split("{link}");
     return (
       <div className={cn("rounded-xl border border-dashed border-border p-4 text-center", className)}>
         <User className="w-6 h-6 text-muted-foreground mx-auto mb-2" aria-hidden="true" />
-        <p className="text-sm text-muted-foreground">{t("characterSelector.empty.title")}</p>
-        <p className="text-xs text-muted-foreground mt-1">{t("characterSelector.empty.subtitle")}</p>
+        <p className="text-sm text-muted-foreground">
+          {parts[0]}
+          <button
+            type="button"
+            onClick={goToCreate}
+            className="underline underline-offset-2 text-primary hover:text-primary/80 font-medium"
+          >
+            {linkLabel}
+          </button>
+          {parts[1] ?? ""}
+        </p>
       </div>
     );
   }
@@ -143,6 +160,7 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
         {locked.length > 0 && (
           <LockedList rows={locked} t={t} />
         )}
+        <CreateNewLink onGo={goToCreate} t={t} />
       </div>
     );
   }
@@ -177,7 +195,35 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
           </div>
         </details>
       )}
+      <CreateNewLink onGo={goToCreate} t={t} />
     </div>
+  );
+};
+
+/**
+ * V32.8 wire-up — inline "Create a new character here" CTA.
+ * Used at the bottom of the selector when at least one character exists,
+ * and inside the noneReady branch. Redirects to Settings characters manager.
+ */
+const CreateNewLink = ({ onGo, t }: { onGo: () => void; t: (key: string) => string }) => {
+  const msg = t("characterSelector.createNewCta");
+  const linkLabel = t("characterSelector.emptyCtaLink");
+  const parts = msg.split("{link}");
+  return (
+    <p className="text-[11px] text-muted-foreground text-center px-1 flex items-center justify-center gap-1">
+      <UserPlus className="w-3 h-3" aria-hidden="true" />
+      <span>
+        {parts[0]}
+        <button
+          type="button"
+          onClick={onGo}
+          className="underline underline-offset-2 text-primary hover:text-primary/80 font-medium ml-0.5"
+        >
+          {linkLabel}
+        </button>
+        {parts[1] ?? ""}
+      </span>
+    </p>
   );
 };
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import type { Language } from "@/lib/translations";
 
 const Settings = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const { t, setLanguage } = useLanguage();
   // Theme is managed by ThemeSelector component
@@ -45,6 +46,18 @@ const Settings = () => {
     language: "en" as Language,
     country: ""
   });
+
+  // V32.8 wire-up — auto-scroll to anchored section (e.g. /settings#characters-manager
+  // from CharacterSelector empty/create-new CTAs).
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.replace(/^#/, "");
+    const el = document.getElementById(id);
+    if (el) {
+      // Defer one frame so the layout is mounted.
+      requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }, [location.hash]);
 
   useEffect(() => {
     if (user) {
@@ -285,7 +298,7 @@ const Settings = () => {
 
           {/* C6 LOT 5: Multi-character manager (rename, reset, delete, set reference photo) */}
           {characterLockEnabled && (
-            <div className="space-y-3 pt-4 border-t">
+            <div id="characters-manager" className="space-y-3 pt-4 border-t scroll-mt-24">
               <Label className="text-base font-semibold">
                 {t('settings.charactersManagerTitle') || 'My characters'}
               </Label>
