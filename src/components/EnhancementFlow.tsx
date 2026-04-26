@@ -241,10 +241,19 @@ export const EnhancementFlow = ({
   }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, dynamicStrategies]);
 
   useEffect(() => {
-    const scoresReady = enhancedImages.length > 0 && (hasInlineScores || hasVariantScores);
+    // V32.9 — recompute scoresReady inline. We CANNOT reference
+    // `hasInlineScores` / `hasVariantScores` here because they are declared
+    // later in the function body (TDZ : `Cannot access 'at' before
+    // initialization` at runtime when the deps array is synchronously
+    // evaluated during render).
+    const inline = enhancedImages.length > 0 &&
+      enhancedImages.every(img => typeof (img.scores?.final_score ?? img.scores?.score) === 'number');
+    const fromScoresMap = variantScores.size >= enhancedImages.length ||
+      (variantScores.size > 0 && Array.from(variantScores.values()).some(s => s && typeof (s.final_score ?? s.score) === 'number'));
+    const scoresReady = enhancedImages.length > 0 && (inline || fromScoresMap);
 
-    // V32.9 — when scoresReady transitions back to false (e.g. new generation
-    // round, refinement, reset), allow scroll again on next ready transition.
+    // When scoresReady drops (new generation round, refinement, reset),
+    // re-arm the one-shot guard for the next transition.
     if (!scoresReady) {
       variantsScrolledOnceRef.current = false;
       return;
@@ -270,7 +279,7 @@ export const EnhancementFlow = ({
       humanEnhancementRegisteredRef.current = true;
       characterLockIntro.registerHumanEnhancement(category);
     }
-  }, [enhancedImages.length, variantScores.size, hasInlineScores, hasVariantScores, characterLockIntro, category]);
+  }, [enhancedImages, variantScores, characterLockIntro, category]);
 
   // === Handlers (thin wrappers delegating to extracted functions) ===
 
