@@ -154,7 +154,10 @@
       "Bash(command -v deno)",
       "Read(//c/Program Files/**)",
       "Read(//c/Users/Utilisateur/.deno/**)",
-      "Read(//c/Users/Utilisateur/AppData/Roaming/**)"
+      "Read(//c/Users/Utilisateur/AppData/Roaming/**)",
+      "Bash(git branch *)",
+      "Bash(git reset *)",
+      "Bash(git cherry-pick *)"
     ],
     "deny": [],
     "ask": []
