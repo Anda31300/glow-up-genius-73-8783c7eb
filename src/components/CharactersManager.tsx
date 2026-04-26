@@ -356,10 +356,10 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
           toast.error(t("charactersManager.errors.invalidName"));
         } else if (code === "42501" || msg.toLowerCase().includes("row-level security")) {
           toast.error(`${t("charactersManager.errors.createFailed")} — RLS (auth: ${user.id.slice(0, 8)}…)`);
-        } else if (code === "42P01") {
-          toast.error(`${t("charactersManager.errors.createFailed")} — table 'characters' missing (run C1 migration)`);
-        } else if (code === "42703") {
-          toast.error(`${t("charactersManager.errors.createFailed")} — column missing (run V32.8 migration)`);
+        } else if (code === "42P01" || code === "PGRST205" || msg.includes("Could not find the table")) {
+          toast.error(`${t("charactersManager.errors.createFailed")} — table 'characters' missing. Run C1 migration (20260427_characters_multi_v1.sql) on Supabase.`);
+        } else if (code === "42703" || code === "PGRST204" || msg.includes("Could not find the column")) {
+          toast.error(`${t("charactersManager.errors.createFailed")} — column missing. Run V32.8 migration (20260428_persona_sovereignty.sql) on Supabase.`);
         } else {
           // Surface the precise PG message + code so the user can paste it back.
           toast.error(`${t("charactersManager.errors.createFailed")} — [${code || "?"}] ${msg.slice(0, 120)}`);
