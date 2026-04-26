@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
+import CharacterLockProgress from "@/components/CharacterLockProgress";
 import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
@@ -240,24 +241,10 @@ const Settings = () => {
                 onCheckedChange={handleCharacterLockToggle}
               />
             </div>
-            {/* A2: Character Lock confidence indicator */}
-            {characterLockEnabled && clPhotosAnalyzed > 0 && (
-              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                <div className="flex-1">
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-muted-foreground">{t('settings.characterLock.confidence')}</span>
-                    <span className="font-semibold">{Math.round(clConfidence * 100)}%</span>
-                  </div>
-                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-primary rounded-full transition-all"
-                      style={{ width: `${Math.min(100, clConfidence * 100)}%` }}
-                    />
-                  </div>
-                </div>
-                <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  {clPhotosAnalyzed} {t('settings.characterLock.photos')}
-                </span>
+            {/* C4 LOT 3: Named-level progress (replaces opaque % bar from AXE 7-8) */}
+            {characterLockEnabled && (
+              <div className="p-3 bg-muted/50 rounded-lg">
+                <CharacterLockProgress />
               </div>
             )}
           </div>
