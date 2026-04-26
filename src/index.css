@@ -115,17 +115,20 @@ input[type="reset"] {
 }
 
 /* Bottom Navigation Bar - Universal positioning rules for all themes */
-/* P0.2 — Anti-flicker iOS Safari : translateZ(0) force un GPU compositing layer
-   dédié. Sans ça, backdrop-filter + scroll élastique iOS = repaint partiel
-   = boutons "qui se masquent à moitié" rapporté par utilisateur 2026-04-26. */
+/* P0.2 — Anti-flicker iOS Safari : on force un GPU compositing layer SANS toucher
+   à la propriété transform (qui est utilisée par Tailwind -translate-x-1/2 sur
+   MobileNav pour le centrage). On utilise backface-visibility + will-change qui
+   suffit à promouvoir un compositing layer sur Safari/iOS et Chrome.
+   Hotfix 2026-04-26 : translateZ(0) ÉCRASAIT -translate-x-1/2 → boutons décalés. */
 .depth-bottom-bar,
 .glass-bottom-bar {
   height: auto !important;
   min-height: 64px !important;
   max-height: none !important;
-  transform: translateZ(0);
   will-change: transform;
-  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-perspective: 1000;
 }
 
 /* P1.6 — Spring physics est intégrée directement dans .gradient-hero (cf ligne 1538+).

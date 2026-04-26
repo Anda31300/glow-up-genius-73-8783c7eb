@@ -153,17 +153,23 @@ const CookieBanner = () => {
     <>
       {visible && (
         <div
-          role="dialog"
-          aria-live="polite"
-          aria-labelledby="cookie-banner-title"
-          className="fixed inset-x-0 z-40 p-4 sm:p-6 backdrop-blur-md bg-background/95 border-t border-border shadow-2xl animate-in slide-in-from-bottom-4 fade-in duration-300"
+          // Wrapper de centrage : 480px max, centré sur le viewport (même pattern que MobileNav).
+          // Le centrage statique (-translate-x-1/2) est isolé du child animé (slide-in-from-bottom)
+          // pour éviter le conflit Tailwind transform.
+          className="fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 px-3 pointer-events-none"
           style={{
             bottom: hasMobileNav
-              ? "calc(64px + env(safe-area-inset-bottom, 0px))"
-              : "0",
+              ? "calc(64px + env(safe-area-inset-bottom, 0px) + 8px)"
+              : "calc(env(safe-area-inset-bottom, 0px) + 8px)",
           }}
         >
-          <div className="max-w-[480px] mx-auto space-y-3">
+          <div
+            role="dialog"
+            aria-live="polite"
+            aria-labelledby="cookie-banner-title"
+            className="pointer-events-auto p-4 backdrop-blur-md bg-background/95 border border-border rounded-2xl shadow-2xl animate-in slide-in-from-bottom-4 fade-in duration-300"
+          >
+            <div className="space-y-3">
             <div className="flex items-start gap-3">
               <Cookie className="w-5 h-5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
               <div className="flex-1 space-y-1">
@@ -199,6 +205,7 @@ const CookieBanner = () => {
                 {t.accept}
               </Button>
             </div>
+          </div>
           </div>
         </div>
       )}
