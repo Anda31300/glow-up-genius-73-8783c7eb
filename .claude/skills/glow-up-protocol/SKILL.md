@@ -397,3 +397,24 @@ After every session with significant work — **MANDATORY, including micro-sessi
    - Confirmer explicitement "enrichissement OK / nouveau skill créé / aucun changement nécessaire" avant de passer à l'étape suivante
 5. Update MEMORY.md with session learnings
 6. Commit with descriptive message
+
+---
+
+## Post-Resolution Verification Pattern (V32.10 lesson — MANDATORY for any architectural change)
+
+After completing a sprint with multi-file changes (≥3 files OR FE↔BE contract change OR rename touching types/i18n), apply MASTER_MISSION_PROTOCOL Étape 1 with **4 PARALLEL AGENTS** (not sequential, not 1) :
+
+| Agent | Mission | What it catches |
+|---|---|---|
+| **Audit-Source** | Verify each task item is EFFECTIVELY in code (file:line evidence, grep) | Missing implementations, claims-without-proof |
+| **Regression** | Verify no existing functionality broken (cascade check) | Side effects, breaking changes to legacy paths |
+| **Type-Safety** | tsc --noEmit + verify new interfaces/types coherent with existing | Drift, unused fields, optional vs required |
+| **Cross-Module** | Verify inter-module connections (SSE, props, state, DB queries, FE↔BE wiring) | **Latent bugs where one agent claims OK but the other side never receives the data** |
+
+**Why mandatory** : a single Audit-Source agent verifies the BACKEND change is in place but NOT that the FRONTEND actually sends the new field. The Cross-Module agent runs the inter-side connection check that catches gaps invisible to the per-module audit.
+
+**V32.10 incident** : Phase 3.8 (analyze-image extraction gating) was verified EFFECTIF by Audit-Source agent. Cross-Module agent then discovered `useImageAnalysis.ts` was NOT propagating `sourceMode` to backend → extraction would always silently skip in production. Single-agent verification would have shipped the bug.
+
+**Trigger** : ANY task with ≥3 modified files OR rename touching FE+BE+i18n OR new type contract. NEVER skip — sequential agents miss what parallel agents catch.
+
+**Reference implementation** : `docs/audits/VERIFICATION_PHASE_3_PLAN_A_V3_2026-04-27.md` (5 agents, 3 waves, caught 1 critical + 1 medium privacy issue).
