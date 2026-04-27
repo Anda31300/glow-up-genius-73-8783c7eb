@@ -158,7 +158,13 @@
       "Bash(git branch *)",
       "Bash(git reset *)",
       "Bash(git cherry-pick *)",
-      "Bash(rtk node_modules/.bin/tsc --noEmit)"
+      "Bash(rtk node_modules/.bin/tsc --noEmit)",
+      "mcp__graphify__query_graph",
+      "Bash(git -C /c/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb diff HEAD -- supabase/functions/analyze-image/index.ts)",
+      "Bash(git *)",
+      "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 30)",
+      "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 10)",
+      "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 15)"
     ],
     "deny": [],
     "ask": []

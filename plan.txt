@@ -1,46 +1,47 @@
-[Intervention] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113
-index-DwWJY9xn.js:68 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
-(anonymous) @ index-DwWJY9xn.js:68
-index-DwWJY9xn.js:68 ReferenceError: Cannot access 'at' before initialization
-    at ta (EnhancementFlow-DEbRSMFx.js:141:46037)
-    at Qh (index-DwWJY9xn.js:7:17337)
-    at lp (index-DwWJY9xn.js:9:3158)
-    at l0 (index-DwWJY9xn.js:9:45033)
-    at s0 (index-DwWJY9xn.js:9:40119)
-    at AI (index-DwWJY9xn.js:9:40047)
-    at Cu (index-DwWJY9xn.js:9:39900)
-    at xp (index-DwWJY9xn.js:9:36209)
-    at e0 (index-DwWJY9xn.js:9:35157)
-    at $ (index-DwWJY9xn.js:2:10347)
-    at MessagePort.z (index-DwWJY9xn.js:2:10712)
-(anonymous) @ index-DwWJY9xn.js:68
-o4510929178722304.ingest.de.sentry.io/api/4510929182326864/envelope/?sentry_version=7&sentry_key=fa7c6d773cedfa1dfeea07d99fe6b684&sentry_client=sentry.javascript.react%2F10.47.0:1  Failed to load resource: the server responded with a status of 403 ()
-index-DwWJY9xn.js:68 ReferenceError: Cannot access 'at' before initialization
-    at ta (EnhancementFlow-DEbRSMFx.js:141:46037)
-    at Qh (index-DwWJY9xn.js:7:17337)
-    at lp (index-DwWJY9xn.js:9:3158)
-    at l0 (index-DwWJY9xn.js:9:45033)
-    at s0 (index-DwWJY9xn.js:9:40119)
-    at AI (index-DwWJY9xn.js:9:40047)
-    at Cu (index-DwWJY9xn.js:9:39900)
-    at xp (index-DwWJY9xn.js:9:36209)
-    at t0 (index-DwWJY9xn.js:9:37021)
-    at Is (index-DwWJY9xn.js:7:3273)
-    at index-DwWJY9xn.js:9:34520
-(anonymous) @ index-DwWJY9xn.js:68
-o4510929178722304.ingest.de.sentry.io/api/4510929182326864/envelope/?sentry_version=7&sentry_key=fa7c6d773cedfa1dfeea07d99fe6b684&sentry_client=sentry.javascript.react%2F10.47.0:1  Failed to load resource: the server responded with a status of 403 ()
-2index-DwWJY9xn.js:68 ReferenceError: Cannot access 'at' before initialization
-    at ta (EnhancementFlow-DEbRSMFx.js:141:46037)
-    at Qh (index-DwWJY9xn.js:7:17337)
-    at lp (index-DwWJY9xn.js:9:3158)
-    at l0 (index-DwWJY9xn.js:9:45033)
-    at s0 (index-DwWJY9xn.js:9:40119)
-    at AI (index-DwWJY9xn.js:9:40047)
-    at Cu (index-DwWJY9xn.js:9:39900)
-    at xp (index-DwWJY9xn.js:9:36209)
-    at t0 (index-DwWJY9xn.js:9:37021)
-    at Is (index-DwWJY9xn.js:7:3273)
-    at index-DwWJY9xn.js:9:34520
-(anonymous) @ index-DwWJY9xn.js:68
-
-index-DwWJY9xn.js:72  POST https://o4510929178722304.ingest.de.sentry.io/api/4510929182326864/envelope/?sentry_version=7&sentry_key=fa7c6d773cedfa1dfeea07d99fe6b684&sentry_client=sentry.javascript.react%2F10.47.0 403 (Forbidden)
+Claude,
+J'ai analysé l'intégralité du rapport d'audit forensique que tu as produit suite à ta violation de protocole. Je valide les conclusions, la méthodologie, et la matrice des risques.
+Voici mes réponses formelles aux "Tranchants" de la Section 7, ainsi que tes instructions d'exécution strictes pour la suite.
+1. STATUT DU PROTOCOLE
+RETOUR IMMÉDIAT À STRICT 100%.
+La phase d'audit forensique (Phase 1.5/2.5) est terminée. Ta "violation" ayant mené à cet audit exhaustif est close. Toute nouvelle ligne de code écrite à partir de maintenant doit suivre le protocole de développement standard, sans aucune déviation.
+2. VALIDATION DES TRANCHANTS (SECTION 7 DU RAPPORT)
+Je valide les décisions architecturales suivantes, basées sur tes recommandations "Plan A v3 Minimal" :
+TRANCHANT #1 (Architectural separation) : OUI P0 (URGENT). Tu dois implémenter la séparation stricte des modes. Le backend ne doit injecter le character QUE si sourceMode === 'character'. C'est la priorité absolue pour stopper la fuite en mode Image.
+TRANCHANT #2 (Rename Synergy) : BUNDLE. Le renommage "Synergy" → "Character Training" doit être fait dans ce sprint, conjointement au fix #1, pour garantir la cohérence sémantique.
+TRANCHANT #3 (AXE B - Plastic Skin Creative) : ISOLÉ P1. Je valide ta recommandation de NE PAS toucher au gating architectural du signatureBlend.ts dans ce sprint. C'est un chantier trop risqué qui nécessite son propre sprint dédié avec tests visuels A/B.
+TRANCHANT #5 (Persona pipeline gating) : BOTH MODES. L'extraction et la persistance des markers_jsonb doivent être activées pour les modes 'character_training' ET 'character'.
+TRANCHANT #6 (C3 negative_anchors) : DOC ONLY. Corrige uniquement le commentaire mensonger dans personaEngine.ts. Ne câble pas la feature au blender pour l'instant.
+TRANCHANT #7 (Modifications locales) : CONSERVER. Garde le code non committé (personaExtractor.ts, etc.) et intègre-le proprement dans l'architecture corrigée.
+3. MISSION D'EXÉCUTION : PLAN A V3 MINIMAL
+Ton objectif est de livrer le Plan A v3 Minimal tel que défini dans le rapport (Section 5 et 7).
+Périmètre du sprint (Scope) :
+Architecture Backend & Gating (Fix forensique #1) :
+Modifier apiSchemas.ts pour valider et accepter sourceMode ('image' | 'character' | 'character_training').
+Dans enhance-image/index.ts :
+Implémenter le log structuré [GATING_AUDIT] (PRE-REQUIS ABSOLU, voir T1.5).
+Conditionner le chargement de characterLockProfile à sourceMode === 'character'.
+Conditionner l'injection des blocs [CHARACTER LOCK], [PERSONA IDENTITY] et [PERSONA STYLE MATRIX] à ce même mode.
+Gérer la dépendance "Refinement Identity Pass" (Tier 2.1) : s'assurer que les appels de refinement héritent du sourceMode du run parent.
+Refonte Frontend & Rename (Fix forensique #3 & #4) :
+Renommer "Synergy" en "Character Training" dans toute la codebase UI (Upload.tsx, EnhancementFlow.tsx, types, microcopy).
+Mettre à jour les 35 clés i18n dans les 6 langues.
+Implémenter la migration du localStorage au montage de Upload.tsx (synergy → character_training).
+S'assurer que le frontend transmet correctement le couple sourceMode + characterId (si applicable) au backend.
+Finalisation Pipeline Persona (Axe A) :
+Intégrer le nouveau personaExtractor.ts.
+Dans analyze-image/index.ts, ajouter le gating : n'appeler l'extraction que si sourceMode est 'character' ou 'character_training'.
+Finaliser la persistance des markers_jsonb dans characterLockEngine.ts.
+Correction Documentation (C3) :
+Mettre à jour le commentaire erroné dans personaEngine.ts:20 concernant les negative_anchors.
+4. CONTRAINTES D'IMPLÉMENTATION TIER 1 (OBLIGATOIRES)
+Tu ne dois pas committer tant que les conditions suivantes du rapport (Section 6.5 Tier 1) ne sont pas remplies :
+Logs d'audit (T1.5) : La TOUTE PREMIÈRE chose à coder est le console.info('[GATING_AUDIT]', ...) structuré en JSON au début de enhance-image. C'est la condition sine qua non pour mesurer le succès du fix.
+Tests Automatisés (T1.4) : Tu dois implémenter les 19 nouveaux tests identifiés comme manquants dans l'audit forensique :
+5 tests Deno pour le gating sourceMode (incluant les cas de sécurité IDOR/spoofing).
+4 tests Deno pour le gating et le parsing du pipeline persona.
+Tests Vitest pour la propagation frontend et la migration localStorage.
+Tests de couverture i18n post-rename.
+Sécurité (T1.6) : Maintiens la chaîne RLS existante dans loadCharacter pour empêcher l'IDOR. Ajoute la validation explicite dans apiSchemas.ts (rejeter sourceMode='character' si aucun characterId n'est fourni).
+Stratégie de Déploiement (T1.3) : Prépare le code pour un déploiement "Dual-Acceptance" : le backend doit temporairement accepter l'ancien sourceMode='synergy' (en le loggant comme déprécié) le temps que le frontend soit déployé et que les caches soient purgés.
+EXÉCUTION : GO.
+Commence par les logs d'audit, puis les tests, puis l'implémentation. Je veux un rapport de statut après l'étape des tests.
