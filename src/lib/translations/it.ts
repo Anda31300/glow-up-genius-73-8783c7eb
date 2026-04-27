@@ -344,6 +344,7 @@ export const it = {
       characterTrainingBadge: 'Character Training',
       characterOnlyBadge: 'Character only',
       driftAutoDisabled: 'Character Lock disabled for this character — reset learning in Settings',
+      characterNotUsedInImageMode: 'Character non usato in questa modalità — la tua foto caricata è la fonte.',
     },
     history: {
       title: 'Cronologia',

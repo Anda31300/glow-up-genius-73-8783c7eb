@@ -96,7 +96,9 @@ export const EnhancementFlow = ({
   // scroll a one-shot per "scoresReady" transition.
   const variantsScrolledOnceRef = useRef<boolean>(false);
   // C7 LOT 6: Character context for EUREKA E1 (mini-gauge) + M-2 (header) + E2/E5 (drift banner)
-  const { context: characterContext } = useCharacterContext(characterId);
+  // V33.0 PERSONA SOVEREIGNTY — propagate sourceMode so the hook returns null
+  // when sourceMode !== 'character' (Image / Character Training UI cleanliness).
+  const { context: characterContext } = useCharacterContext(characterId, sourceMode);
 
   const hasRequiredProps = historyId && originalImageUrl && category;
 
@@ -321,6 +323,10 @@ export const EnhancementFlow = ({
       originalPreservation, originalScore, originalImageUrl, category, subCategory,
       derivatives, derivativeWeights, currentAdvice, currentExplanation, historyId, bananaModel,
       renderMode: renderMode as 'faithful' | 'creative' | undefined,
+      // V33.0 PERSONA SOVEREIGNTY (T5) — propagate sourceMode + characterId so
+      // refinement honours the same gating as the initial generation.
+      sourceMode,
+      characterId,
       t, setIsRefining, setLastRefinementResult, setEnhancedImages, setRefinedVariants,
     }, variantIndex);
   };
@@ -521,6 +527,20 @@ export const EnhancementFlow = ({
       <div className="space-y-6">
         {/* Mode Selection Banner */}
         <ModeBanner />
+
+        {/* V33.0 PERSONA SOVEREIGNTY (T7) — educational badge in Image mode. The
+            character context banner just below is gated by sourceMode='character'
+            via useCharacterContext (T4 root-cause fix), so this badge fills the
+            UX gap by reassuring the user that their character is intentionally
+            NOT used in Image mode. Inconditional in 'image' mode (no DB query). */}
+        {sourceMode === 'image' && (
+          <div className="rounded-lg border border-border/40 bg-muted/30 px-3 py-2 flex items-center gap-2">
+            <Sparkles className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+            <span className="text-xs text-muted-foreground leading-relaxed">
+              {t('enhancementFlow.characterNotUsedInImageMode')}
+            </span>
+          </div>
+        )}
 
         {/* C7 LOT 6: Character context banner (EUREKA M-2 header + E1 mini-gauge + E2/E5 drift). */}
         {characterContext && characterContext.totalPhotosAnalyzed > 0 && (

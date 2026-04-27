@@ -1614,6 +1614,7 @@ export async function callNanoBananaImageGeneration(
     detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
     seed?: number;  // 🌱 A2 Seed Bridge: Deterministic seed for Sandbox Replay
     technicianNegativePrompts?: string[];  // v18.10: Filtered technician-specific exclusions (Faithful mode)
+    personaNegativeAnchors?: string[];  // 🛡️ V33.0 PERSONA SOVEREIGNTY: pre-expanded persona forbidden anchors (synonyms-merged via personaOverride.expandAnchorSynonyms). Caller is responsible for expansion + dedupe; aiClient simply appends to negative_prompt.
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -1955,6 +1956,25 @@ export async function callNanoBananaImageGeneration(
       if (options?.technicianNegativePrompts && options.technicianNegativePrompts.length > 0) {
         negativePromptParts.push(...options.technicianNegativePrompts);
         console.log(`[aiClient] 🔧 Technician negatives injected: ${options.technicianNegativePrompts.length} terms`);
+      }
+
+      // 🛡️ V33.0 PERSONA SOVEREIGNTY — append persona forbidden anchors (already
+      // expanded via SYNONYM_MAP by personaOverride.applyPersonaOverride).
+      // Pure additive — never overwrite existing negatives. Dedupe via Set.
+      if (options?.personaNegativeAnchors && options.personaNegativeAnchors.length > 0) {
+        const before = negativePromptParts.length;
+        const seen = new Set(negativePromptParts.map(s => s.toLowerCase()));
+        for (const anchor of options.personaNegativeAnchors) {
+          const lc = anchor.trim().toLowerCase();
+          if (lc && !seen.has(lc)) {
+            negativePromptParts.push(anchor);
+            seen.add(lc);
+          }
+        }
+        const added = negativePromptParts.length - before;
+        if (added > 0) {
+          console.log(`[aiClient] 🛡️ V33.0 Persona negative anchors injected: +${added} terms (deduped from ${options.personaNegativeAnchors.length} candidates)`);
+        }
       }
 
       input.negative_prompt = negativePromptParts.join(", ");
@@ -2646,6 +2666,11 @@ export async function callFlux2MaxGeneration(
     renderMode?: 'faithful' | 'creative';
     detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
     seed?: number;  // 🌱 A2 Seed Bridge: Deterministic seed for Sandbox Replay
+    // 🛡️ V33.0 PERSONA SOVEREIGNTY (Cross-Module agent fix) — caller-supplied
+    // forbidden anchors. Without these, the FLUX premium path silently
+    // discarded persona negatives (V32.10 latent gap, surfaced by V33.0).
+    technicianNegativePrompts?: string[];
+    personaNegativeAnchors?: string[];
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -2745,6 +2770,33 @@ export async function callFlux2MaxGeneration(
         seed: generationSeed  // 🌱 A2: Reproducible generation
       };
       console.log(`[aiClient] 🌲🌲 🌱 Seed: ${generationSeed}`);
+
+      // 🛡️ V33.0 PERSONA SOVEREIGNTY (Cross-Module agent fix) — assemble
+      // negative_prompt for FLUX 2 MAX. Same 3-source pattern as Nano Banana
+      // (lines 1955-1978) but condensed because FLUX rarely needed negatives
+      // pre-V33.0. Sources merged + deduped via Set:
+      //   1. technicianNegativePrompts (Faithful mode, technician-specific)
+      //   2. personaNegativeAnchors (V33.0 — already SYNONYM_MAP-expanded)
+      const fluxNegParts: string[] = [];
+      const fluxNegSeen = new Set<string>();
+      const pushNeg = (s: string | null | undefined) => {
+        if (!s) return;
+        const lc = s.trim().toLowerCase();
+        if (lc && !fluxNegSeen.has(lc)) {
+          fluxNegParts.push(s);
+          fluxNegSeen.add(lc);
+        }
+      };
+      if (options?.technicianNegativePrompts) {
+        for (const t of options.technicianNegativePrompts) pushNeg(t);
+      }
+      if (options?.personaNegativeAnchors) {
+        for (const a of options.personaNegativeAnchors) pushNeg(a);
+      }
+      if (fluxNegParts.length > 0) {
+        input.negative_prompt = fluxNegParts.join(", ");
+        console.log(`[aiClient] 🌲🌲 🛡️ V33.0 FLUX negative_prompt assembled (${fluxNegParts.length} terms: ${options?.technicianNegativePrompts?.length ?? 0} technician + ${options?.personaNegativeAnchors?.length ?? 0} persona, deduped)`);
+      }
 
       // 🎯 Phase 3 M7: FLUX 4K — megapixels parameter for resolution control
       if (options?.detailLevel === 'high' || options?.detailLevel === 'ultra') {
@@ -5009,6 +5061,7 @@ export async function callHiggsfieldWebBridge(
     detailLevel?: 'standard' | 'high' | 'ultra';
     seed?: number;
     technicianNegativePrompts?: string[];
+    personaNegativeAnchors?: string[];  // 🛡️ V33.0 PERSONA SOVEREIGNTY (forwarded from caller; consumed by underlying generation pipeline if applicable).
   }
 ): Promise<string | null> {
   // ══════ STEP 1: Get JWT (existing session OR fresh sign-in) ══════

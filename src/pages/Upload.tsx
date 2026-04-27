@@ -128,10 +128,24 @@ const Upload = () => {
   };
 
   // V32.10: Source mode change → reset state to avoid stale combinations.
+  // V33.0 PERSONA SOVEREIGNTY — Faille D "Ghost Derivative" fix : when the user
+  // switches to Character mode, any derivativeWeights / derivatives chosen
+  // previously must be cleared, otherwise the backend applies them silently
+  // (e.g. Wedding 80% leaks into a Character mode generation that was meant
+  // to be standalone). Same logic when switching FROM Character — the stale
+  // derivative selection of a previous Image session must not bleed across.
   const handleSourceModeChange = (mode: 'image' | 'character' | 'character_training') => {
-    setSourceMode(mode);
+    // Order matters : clear identifiers FIRST so that any in-flight queries
+    // (useCharacterContext useEffect) re-fire with the new sourceMode AFTER
+    // the related state has been nulled. Avoids a transient flash.
     setSelectedCharacterId(null);
     setImageData('');
+    // V33.0 Ghost Derivative fix
+    setDerivatives([]);
+    setDerivativeWeights(undefined);
+    setCategory('');
+    setSubCategory('');
+    setSourceMode(mode);
     if (mode === 'character') {
       // V32.10 UX edge case T2.3 — Faithful unavailable in Character mode (no source image to restore).
       setRenderMode('creative');

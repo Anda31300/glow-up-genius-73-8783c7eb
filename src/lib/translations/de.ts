@@ -359,6 +359,7 @@ export const de = {
       characterTrainingBadge: 'Character Training',
       characterOnlyBadge: 'Character only',
       driftAutoDisabled: 'Character Lock disabled for this character — reset learning in Settings',
+      characterNotUsedInImageMode: 'Character wird in diesem Modus nicht verwendet — dein hochgeladenes Foto ist die Quelle.',
     },
     history: {
       title: 'Verlauf',

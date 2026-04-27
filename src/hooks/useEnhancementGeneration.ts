@@ -884,6 +884,11 @@ export interface RefinementContext {
   historyId: string;
   bananaModel: 'banana' | 'banana-pro';
   renderMode?: 'faithful' | 'creative';
+  // V33.0 PERSONA SOVEREIGNTY (T5) — refinement contract clarity. Forwarded to
+  // enhance-image so the backend gates persona/character feature injection
+  // identically to the initial generation. Backward compat: undefined → 'image'.
+  sourceMode?: 'image' | 'character' | 'character_training';
+  characterId?: string | null;
 
   t: (key: string) => string;
   setIsRefining: (v: boolean) => void;
@@ -1028,7 +1033,16 @@ export async function executeRefinement(
           shouldReinforceIdentity: refinementResult.needsOriginalReference || false,
           originalImageBase64: originalBase64,
           isFirstIteration: false,
-          asyncMode: false
+          asyncMode: false,
+          // V33.0 (T5) — sourceMode + characterId propagation for refinement.
+          // Mirrors the initial generation contract (line 314). Without this,
+          // refinement would fall back to 'image' on the backend even when
+          // the original generation was Character mode — breaking persona
+          // continuity across cycles.
+          ...buildSourceModePayload({
+            sourceMode: migrateLegacySourceMode((ctx.sourceMode as string | undefined) ?? 'image') as FESourceMode,
+            characterId: ctx.characterId ?? null,
+          }),
         })
       }
     );

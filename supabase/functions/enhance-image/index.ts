@@ -40,6 +40,10 @@ import { generateContextualDerivativePrompt, buildContextPreamble, type ImageCon
 // v16.1: API boundary validation
 import { validateEnhanceRequest } from "../_shared/apiSchemas.ts";
 import { normalizeSourceMode, shouldInjectCharacterFeatures } from "../_shared/sourceModeGating.ts";
+// 🛡️ V33.0 PERSONA SOVEREIGNTY — wraps engine.fullDirective post V30 fusion (Précaution P1)
+//   Strip derivative directives conflicting with persona, append TAIL CAPS block
+//   (V29 REINFORCEMENT END pattern reuse — E4), expose negativeAnchors for aiClient.
+import { applyPersonaOverride, isPersonaOverrideEnabled, isPersonaOverrideDebug } from "../_shared/personaOverride.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 // 🔀 v19.0: Smart Derivative Blending — fuses multiple derivatives intelligently
@@ -2274,6 +2278,51 @@ serve(async (req) => {
             // 🌱 A2 Seed Bridge: Generate deterministic seed per variant
             const variantSeed = Math.floor(Math.random() * 2147483647);
 
+            // ═════════════════════════════════════════════════════════════════
+            // 🛡️ V33.0 PERSONA SOVEREIGNTY — apply override (Creative-only, gated)
+            // Wraps engine.fullDirective POST-fusion V30 (Précaution P1 :
+            // multi-blend wrap, not isolated derivatives). TAIL injected as
+            // last creative block, before safety/biometric locks.
+            // EUREKA F1 fast-path : early-return on empty persona inside the fn.
+            // QUARANTAINE v18.11 : faithful mode → no-op inside the fn.
+            // ═════════════════════════════════════════════════════════════════
+            let personaOverrideNegatives: string[] = [];
+            let personaOverrideStripped: string[] = [];
+            let personaOverrideKept: string[] = [];
+            const personaOverrideActive =
+              isPersonaOverrideEnabled() &&
+              renderMode === 'creative' &&
+              characterFeaturesEnabled &&
+              !!humanContext.characterLockProfile &&
+              !!humanContext.characterLockProfile.style_matrix;
+            if (personaOverrideActive && humanContext.characterLockProfile) {
+              const overrideResult = applyPersonaOverride(
+                variantPrompt,
+                {
+                  characterId: activeCharacterId ?? 'default',
+                  characterName: humanContext.characterLockProfile.characterName ?? 'Subject',
+                  styleMatrix: humanContext.characterLockProfile.style_matrix as never,
+                },
+                {
+                  renderMode: 'creative',
+                  derivative: derivative ?? null,
+                  masterCanvasContext: { active: !!requiresMasterCanvas },
+                },
+              );
+              if (overrideResult.applied) {
+                variantPrompt = overrideResult.overriddenPrompt;
+                personaOverrideNegatives = overrideResult.negativePromptAdditions;
+                personaOverrideStripped = overrideResult.stripped;
+                personaOverrideKept = overrideResult.kept;
+                console.log(`[Variant ${i}] 🛡️ V33.0 PERSONA OVERRIDE applied — derivative="${derivative ?? 'default'}" stripped=${overrideResult.stripped.length} kept=[${overrideResult.kept.join(',')}] negatives+${overrideResult.negativePromptAdditions.length}`);
+                if (isPersonaOverrideDebug()) {
+                  console.log(`[PERSONA_OVERRIDE_DEBUG] stripped terms: ${overrideResult.stripped.join(' | ')}`);
+                  console.log(`[PERSONA_OVERRIDE_DEBUG] negative additions: ${overrideResult.negativePromptAdditions.join(' | ')}`);
+                  console.log(`[PERSONA_OVERRIDE_DEBUG] tail length: ${overrideResult.tail.length} chars`);
+                }
+              }
+            }
+
             try {
               // v16.5: Routing Matrix — Web-Bridge→Gemini ($0) for Banana, Replicate (Quality Lock) for FLUX
               // v18.10: Technician negative prompts (Faithful mode only)
@@ -2297,7 +2346,10 @@ serve(async (req) => {
                   aspectRatio: targetAspectRatio,
                   renderMode,
                   detailLevel,
-                  seed: variantSeed
+                  seed: variantSeed,
+                  // 🛡️ V33.0 PERSONA SOVEREIGNTY — forward expanded negative anchors
+                  technicianNegativePrompts: technicianNegatives,
+                  personaNegativeAnchors: personaOverrideNegatives,
                 });
                 generatedImageUrl = fluxResult || '';
               } else {
@@ -2315,6 +2367,8 @@ serve(async (req) => {
                   detailLevel,
                   seed: variantSeed,
                   technicianNegativePrompts: technicianNegatives,
+                  // 🛡️ V33.0 PERSONA SOVEREIGNTY — forward expanded negative anchors
+                  personaNegativeAnchors: personaOverrideNegatives,
                 };
 
                 console.log(`[Variant ${i}] 🔵 Routing to Web-Bridge (nano-banana)...`);

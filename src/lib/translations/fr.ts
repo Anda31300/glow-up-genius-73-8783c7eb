@@ -390,6 +390,7 @@ export const fr = {
       characterTrainingBadge: 'Entraînement Personnage',
       characterOnlyBadge: 'Personnage seul',
       driftAutoDisabled: 'Character Lock désactivé pour ce personnage — réinitialisez l\'apprentissage dans les Réglages',
+      characterNotUsedInImageMode: 'Character non utilisé dans ce mode — ta photo uploadée est la source.',
     },
     history: {
       title: 'Historique',
