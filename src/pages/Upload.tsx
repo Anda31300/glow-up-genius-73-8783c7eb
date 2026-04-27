@@ -745,7 +745,16 @@ const Upload = () => {
         </LocalErrorBoundary>
 
         <LocalErrorBoundary name="Results">
-        {step === 'result' && result && (
+        {step === 'result' && result && sourceMode === 'character' && (
+          // V32.10 — render-level gate to suppress the brief flash of the ref photo
+          // before the auto-skip useEffect fires. In Character mode, show only a
+          // discreet loader (the navigation will fire on the same render cycle).
+          <div className="max-w-2xl mx-auto p-8 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">{t('upload.source.character.loading') || 'Préparation...'}</p>
+          </div>
+        )}
+        {step === 'result' && result && sourceMode !== 'character' && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
             <Card className="p-6">
               <Tabs defaultValue="summary" className="w-full">

@@ -126,7 +126,10 @@ export default function Enhance() {
   }, [id, location.state]);
 
   const handleComplete = () => {
-    navigate(`/before-after?id=${id}`);
+    // V32.10 — propagate sourceMode so BeforeAfter can hide the Before image in Character mode
+    navigate(`/before-after?id=${id}`, {
+      state: { sourceMode: location.state?.sourceMode },
+    });
   };
 
   if (loading) {

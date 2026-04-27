@@ -23,6 +23,11 @@ const BeforeAfter = () => {
   const { vibrate } = useHaptic();
   
   const historyId = searchParams.get("id");
+  // V32.10 — sourceMode propagated from Upload→Enhance→BeforeAfter to hide
+  // the "Before" image in Character mode (it's the character's reference photo,
+  // never a user-uploaded source).
+  const sourceMode = (location.state as { sourceMode?: string } | null)?.sourceMode;
+  const isCharacterMode = sourceMode === 'character';
   const fallbackDataFromNav = (location.state as Record<string, unknown> | null)?.fallbackData as Record<string, unknown> | undefined;
   const fallbackDataFromSession = (() => {
     try {
@@ -190,26 +195,31 @@ const BeforeAfter = () => {
           </div>
 
           <Card className="p-4 md:p-8" id="before-after-content">
-            <div className="grid md:grid-cols-2 gap-4 md:gap-6">
-              <div className="space-y-4">
-                <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
-                  <div className="relative aspect-square">
-                    <img
-                      src={historyData.image_url}
-                      alt="Original"
-                      className="w-full h-full object-cover rounded-lg border-2 border-border"
-                    />
-                    <div className="absolute top-2 md:top-4 left-2 md:left-4 bg-background/95 backdrop-blur-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full shadow-lg">
-                      <span className="text-xl md:text-2xl font-bold">{historyData.score_original.toFixed(1)}/10</span>
+            <div className={isCharacterMode ? "max-w-md mx-auto" : "grid md:grid-cols-2 gap-4 md:gap-6"}>
+              {/* V32.10 — In Character mode, the "Before" side is the character's
+                  reference photo (internal anchor only) and must NOT be displayed.
+                  Layout collapses to single column showing only the generated result. */}
+              {!isCharacterMode && (
+                <div className="space-y-4">
+                  <div className="text-center">
+                    <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
+                    <div className="relative aspect-square">
+                      <img
+                        src={historyData.image_url}
+                        alt="Original"
+                        className="w-full h-full object-cover rounded-lg border-2 border-border"
+                      />
+                      <div className="absolute top-2 md:top-4 left-2 md:left-4 bg-background/95 backdrop-blur-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full shadow-lg">
+                        <span className="text-xl md:text-2xl font-bold">{historyData.score_original.toFixed(1)}/10</span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               <div className="space-y-4">
                 <div className="text-center">
-                  <p className="text-sm text-primary font-medium mb-2">{t('beforeAfter.after')}</p>
+                  <p className="text-sm text-primary font-medium mb-2">{isCharacterMode ? t('beforeAfter.result') || 'Result' : t('beforeAfter.after')}</p>
                   <div className="relative aspect-square">
                     {enhancedUrl ? (
                       <img
