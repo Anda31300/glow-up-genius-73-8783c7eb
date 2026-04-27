@@ -1,10 +1,22 @@
 /**
  * v16.1: Zod validation schemas for API boundaries
  * Ensures type safety at the edge function entry points.
+ *
+ * V32.10 (Plan A v3 Minimal) :
+ *   - Added sourceMode + characterId fields with strict enum validation
+ *   - IDOR guard: sourceMode='character' requires characterId
+ *   - Dual-acceptance: legacy 'synergy' value tolerated 30j (deprecation log)
  */
 
 // Use a simple validation approach compatible with Deno without npm imports
 // since Zod may not be available in the Deno edge function runtime.
+
+import {
+  SOURCE_MODES,
+  LEGACY_SYNERGY_ALIAS,
+  validateSourceModeRequest,
+  type SourceMode,
+} from "./sourceModeGating.ts";
 
 export interface EnhanceImageRequest {
   image: string;
@@ -22,6 +34,8 @@ export interface EnhanceImageRequest {
   targetAspectRatio?: string;
   resumeFromVariant?: number;
   detailLevel?: 'standard' | 'high' | 'ultra';
+  sourceMode?: SourceMode;
+  characterId?: string;
 }
 
 export interface AnalyzeImageRequest {
@@ -37,6 +51,9 @@ export interface AnalyzeImageRequest {
   renderMode?: 'faithful' | 'creative';
   targetAspectRatio?: string;
   removalPoints?: Array<{ x: number; y: number; id: string }>;
+  // V32.10 (Plan A v3) — sourceMode + characterId propagated from FE for persona extraction gating.
+  sourceMode?: SourceMode;
+  characterId?: string;
 }
 
 /**
@@ -92,6 +109,40 @@ export function validateEnhanceRequest(body: Record<string, unknown>): {
   const detailLevel = body.detailLevel;
   if (detailLevel && !['standard', 'high', 'ultra'].includes(String(detailLevel))) {
     errors.push(`detailLevel: must be standard|high|ultra, got "${detailLevel}"`);
+  }
+
+  // V32.10 sourceMode validation + IDOR guard + dual-acceptance synergy → character_training
+  const rawSourceMode = body.sourceMode;
+  if (rawSourceMode !== undefined && rawSourceMode !== null) {
+    if (typeof rawSourceMode !== 'string') {
+      errors.push('sourceMode: must be a string');
+    } else {
+      const isLegacy = rawSourceMode === LEGACY_SYNERGY_ALIAS;
+      const isValid = (SOURCE_MODES as readonly string[]).includes(rawSourceMode);
+      if (!isLegacy && !isValid) {
+        errors.push(
+          `sourceMode: must be one of ${SOURCE_MODES.join('|')} (legacy '${LEGACY_SYNERGY_ALIAS}' tolerated 30j), got "${rawSourceMode}"`,
+        );
+      } else if (isLegacy) {
+        // Dual-acceptance transition window — log deprecation, treat as character_training
+        console.warn(
+          `[apiSchemas] [DEPRECATION] sourceMode='synergy' received — migrate to 'character_training' (V32.10 rename). Treating as character_training for now.`,
+        );
+      } else {
+        // Valid SourceMode — apply IDOR guard
+        const normalized = rawSourceMode as SourceMode;
+        const characterId = typeof body.characterId === 'string' ? body.characterId : null;
+        const guardResult = validateSourceModeRequest({ sourceMode: normalized, characterId });
+        if (!guardResult.valid) {
+          errors.push(`sourceMode: ${guardResult.error}`);
+        }
+      }
+    }
+  }
+
+  // characterId type guard (when provided)
+  if (body.characterId !== undefined && body.characterId !== null && typeof body.characterId !== 'string') {
+    errors.push('characterId: must be a string when provided');
   }
 
   return { valid: errors.length === 0, errors };

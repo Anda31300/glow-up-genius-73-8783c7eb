@@ -64,10 +64,12 @@ const Upload = () => {
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // C5 LOT 4: Source mode (B.2 hybrid). 'image' = traditional flow,
-  // 'character' = generate from character without uploading,
-  // 'synergy' = upload + character (max fidelity via triple anchoring).
-  const [sourceMode, setSourceMode] = useState<'image' | 'character' | 'synergy'>('image');
+  // V32.10 (Plan A v3) — Source mode strict gating :
+  //  - 'image' = pure photo upload, character NOT used at generation
+  //  - 'character' = character profile + reference photo as anchor (Creative-only)
+  //  - 'character_training' (was 'synergy') = photo + character — markers training only,
+  //     character NOT injected at generation. User trains character upload after upload.
+  const [sourceMode, setSourceMode] = useState<'image' | 'character' | 'character_training'>('image');
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
   const [characterLoading, setCharacterLoading] = useState(false);
   const isFaithfulLocked = sourceMode === 'character'; // No source image to "restore" → lock Studio Restore
@@ -118,28 +120,27 @@ const Upload = () => {
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
-    // C5 LOT 4: in synergy mode we wait for character selection before advancing
-    if (sourceMode === 'synergy' && !selectedCharacterId) {
+    // V32.10: in character_training mode we wait for character selection before advancing
+    if (sourceMode === 'character_training' && !selectedCharacterId) {
       return;
     }
     setStep('mode'); // v16.3: Mode/Style first, then Category/Zone
   };
 
-  // C5 LOT 4: Source mode change → reset state to avoid stale combinations.
-  const handleSourceModeChange = (mode: 'image' | 'character' | 'synergy') => {
+  // V32.10: Source mode change → reset state to avoid stale combinations.
+  const handleSourceModeChange = (mode: 'image' | 'character' | 'character_training') => {
     setSourceMode(mode);
     setSelectedCharacterId(null);
     setImageData('');
     if (mode === 'character') {
-      // Faithful needs a source image; character-only mode forces creative.
+      // V32.10 UX edge case T2.3 — Faithful unavailable in Character mode (no source image to restore).
       setRenderMode('creative');
     }
   };
 
-  // C5 LOT 4: Character selection (used by 'character' and 'synergy' modes).
-  // For character-only: fetches the reference photo via signed URL and
-  // proceeds to step='mode' with isFaithfulLocked.
-  // For synergy: just stores the id; advancement waits for both image + character.
+  // V32.10: Character selection (used by 'character' and 'character_training' modes).
+  // For character-only: fetches the reference photo via signed URL and proceeds with isFaithfulLocked.
+  // For character_training: just stores the id; advancement waits for both image + character.
   const handleCharacterSelect = async (characterId: string, characterName: string) => {
     setSelectedCharacterId(characterId);
 
@@ -223,7 +224,7 @@ const Upload = () => {
       } finally {
         setCharacterLoading(false);
       }
-    } else if (sourceMode === 'synergy' && imageData) {
+    } else if (sourceMode === 'character_training' && imageData) {
       setStep('mode');
     }
   };
@@ -262,8 +263,10 @@ const Upload = () => {
       derivs,
       mode: enhancementMode,
       derivativeWeights: weights,
-      // C5 LOT 4: pivot analyze-image to specific character (synergy mode or character-only)
+      // V32.10: pivot analyze-image to specific character (character-training or character-only)
       characterId: selectedCharacterId,
+      // V32.10 (Plan A v3) — sourceMode strict gating ; backend uses it to gate persona extraction
+      sourceMode,
     });
   };
 
@@ -477,13 +480,13 @@ const Upload = () => {
         <LocalErrorBoundary name="UploadZone">
         {step === 'upload' && (
           <div className="animate-fade-in space-y-4 max-w-2xl mx-auto">
-            {/* C5 LOT 4: Source mode toggle (Image / Character / Synergy) */}
+            {/* V32.10: Source mode toggle (Image / Character / Character Training) */}
             <div className="rounded-2xl border border-border bg-card p-1.5 shadow-sm">
               <div className="grid grid-cols-3 gap-1">
                 {([
                   { id: 'image' as const, icon: ImageIconLucide, labelKey: 'upload.source.image.label', descKey: 'upload.source.image.desc' },
                   { id: 'character' as const, icon: UserIcon, labelKey: 'upload.source.character.label', descKey: 'upload.source.character.desc' },
-                  { id: 'synergy' as const, icon: Layers, labelKey: 'upload.source.synergy.label', descKey: 'upload.source.synergy.desc' },
+                  { id: 'character_training' as const, icon: Layers, labelKey: 'upload.source.characterTraining.label', descKey: 'upload.source.characterTraining.desc' },
                 ]).map(({ id, icon: Icon, labelKey, descKey }) => (
                   <button
                     key={id}
@@ -526,25 +529,25 @@ const Upload = () => {
                   <CharacterSelector
                     onSelect={handleCharacterSelect}
                     selectedId={selectedCharacterId ?? undefined}
-                    mode={sourceMode === 'synergy' ? 'synergy' : 'character'}
+                    mode={sourceMode === 'character_training' ? 'character_training' : 'character'}
                   />
                 )}
               </div>
             )}
 
-            {sourceMode === 'synergy' && (
+            {sourceMode === 'character_training' && (
               <div className="space-y-4">
                 <p className="text-xs text-muted-foreground text-center">
-                  {t('upload.source.synergy.hint')}
+                  {t('upload.source.characterTraining.hint')}
                 </p>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
-                    {t('upload.source.synergy.step1')}
+                    {t('upload.source.characterTraining.step1')}
                   </span>
                   {imageData ? (
                     <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 flex items-center gap-3">
                       <img src={imageData} alt="" className="w-12 h-12 object-cover rounded-lg" />
-                      <span className="text-sm text-foreground flex-1">{t('upload.source.synergy.imageReady')}</span>
+                      <span className="text-sm text-foreground flex-1">{t('upload.source.characterTraining.imageReady')}</span>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -560,12 +563,12 @@ const Upload = () => {
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
-                    {t('upload.source.synergy.step2')}
+                    {t('upload.source.characterTraining.step2')}
                   </span>
                   <CharacterSelector
                     onSelect={handleCharacterSelect}
                     selectedId={selectedCharacterId ?? undefined}
-                    mode={sourceMode === 'synergy' ? 'synergy' : 'character'}
+                    mode={sourceMode === 'character_training' ? 'character_training' : 'character'}
                   />
                 </div>
                 <div className="flex justify-center">

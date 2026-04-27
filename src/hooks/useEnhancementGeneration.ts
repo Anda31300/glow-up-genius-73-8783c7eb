@@ -19,6 +19,7 @@ import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/
 import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
+import { buildSourceModePayload, migrateLegacySourceMode, type FESourceMode } from "@/lib/sourceModeFE";
 import type {
   EvaluationScores,
   RefinementGoal,
@@ -113,6 +114,12 @@ export interface GenerationContext {
   revertDeduct?: (amount: number) => void;
   // v15.1 BU3: Continuation params to resume from startFromIndex
   continuationParams?: Record<string, unknown> | null;
+
+  // V32.10 — sourceMode strict gating (Plan A v3 Découverte forensique #1 fix)
+  // sourceMode propagated FE→BE so backend gates character feature injection.
+  // characterId only included by buildSourceModePayload when sourceMode === 'character'.
+  sourceMode?: 'image' | 'character' | 'character_training';
+  characterId?: string | null;
 }
 
 /** Auto-Pilot savings data from backend */
@@ -302,6 +309,12 @@ export async function executeGeneration(
       ...(ctx.continuationParams ? ctx.continuationParams : {}),
       // 🧪 Admin mock mode — bypasses Replicate
       ...(ctx.mockMode ? { mockMode: true } : {}),
+      // V32.10 — sourceMode strict gating (Plan A v3 Découverte #1 fix)
+      // buildSourceModePayload includes characterId ONLY when sourceMode === 'character' (security boundary)
+      ...buildSourceModePayload({
+        sourceMode: migrateLegacySourceMode((ctx.sourceMode as string | undefined) ?? 'image') as FESourceMode,
+        characterId: ctx.characterId ?? null,
+      }),
     };
 
     // Phase 7: Capture SSE request body for feedback replay (minus imageBase64 for size)

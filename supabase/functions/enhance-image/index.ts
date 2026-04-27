@@ -39,6 +39,7 @@ import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
 import { generateContextualDerivativePrompt, buildContextPreamble, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // v16.1: API boundary validation
 import { validateEnhanceRequest } from "../_shared/apiSchemas.ts";
+import { normalizeSourceMode, shouldInjectCharacterFeatures } from "../_shared/sourceModeGating.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 // 🔀 v19.0: Smart Derivative Blending — fuses multiple derivatives intelligently
@@ -529,7 +530,14 @@ serve(async (req) => {
     let activeCharacterId: string | null = null;
     const bodyCharacterId = (body as { characterId?: string }).characterId;
 
-    if (authenticatedUserId) {
+    // V32.10 — sourceMode strict gating (Plan A v3 Découverte forensique #1 fix)
+    // Character features (CHARACTER LOCK + PERSONA IDENTITY + PERSONA STYLE MATRIX) load
+    // ONLY when sourceMode === 'character'. Prevents leak in Image / Character Training modes.
+    const rawSourceModeForGate = (body as { sourceMode?: string }).sourceMode;
+    const resolvedSourceMode = normalizeSourceMode(rawSourceModeForGate);
+    const characterFeaturesEnabled = shouldInjectCharacterFeatures(resolvedSourceMode);
+
+    if (authenticatedUserId && characterFeaturesEnabled) {
       try {
         const supabaseAdmin = createClient(
           Deno.env.get('SUPABASE_URL')!,
@@ -608,6 +616,26 @@ serve(async (req) => {
     if (!isHumanCategoryScope) {
       console.log(`[enhance-image] 🧬 v16.2 BIOMETRIC SCOPE: NON-HUMAN category "${category}" — Character Lock DISABLED, skinTone will be null`);
     }
+
+    // =========================================================
+    // 📊 V32.10 [GATING_AUDIT] — Structured telemetry log (T1.5)
+    // Pre-condition baseline + post-fix observability for sourceMode gating.
+    // Captures every request's gating decision for SQL-queryable analytics.
+    // =========================================================
+    console.info('[GATING_AUDIT]', JSON.stringify({
+      ts: Date.now(),
+      userId: authenticatedUserId ? authenticatedUserId.substring(0, 8) : null,
+      sourceModeRaw: rawSourceModeForGate ?? null,
+      sourceModeResolved: resolvedSourceMode,
+      sourceModeProvided: !!rawSourceModeForGate,
+      characterFeaturesEnabled,
+      characterIdSent: !!bodyCharacterId,
+      characterLockActiveResolved: characterLockActive,
+      renderMode,
+      category,
+      isHumanCategoryScope,
+      isRefinement,
+    }));
 
     // =========================================================
     // 🛑 v14 ABORT LOGIC: Track client disconnection

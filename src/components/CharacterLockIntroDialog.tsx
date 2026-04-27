@@ -108,12 +108,12 @@ const CharacterLockIntroDialog = ({ open, onClose }: CharacterLockIntroDialogPro
               </div>
             </div>
 
-            {/* Card 3 — Synergie premium */}
+            {/* Card 3 — Character Training premium (V32.10 rename) */}
             <div className="relative flex items-start gap-3 p-3 rounded-xl bg-gradient-to-br from-primary/10 via-accent/10 to-primary/5 border border-primary/30 shadow-lg shadow-primary/5">
               <div className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40">
                 <Flame className="w-2.5 h-2.5 text-primary" aria-hidden="true" />
                 <span className="text-[9px] font-bold tracking-wider uppercase text-primary">
-                  {t('characterLockIntro.synergyBadge')}
+                  {t('characterLockIntro.characterTrainingBadge')}
                 </span>
               </div>
               <div className="shrink-0 w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
@@ -121,10 +121,10 @@ const CharacterLockIntroDialog = ({ open, onClose }: CharacterLockIntroDialogPro
               </div>
               <div className="flex-1 min-w-0 pr-12">
                 <h3 className="text-sm font-semibold leading-tight">
-                  {t('characterLockIntro.modeSynergyTitle')}
+                  {t('characterLockIntro.modeCharacterTrainingTitle')}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                  {t('characterLockIntro.modeSynergyDesc')}
+                  {t('characterLockIntro.modeCharacterTrainingDesc')}
                 </p>
               </div>
             </div>

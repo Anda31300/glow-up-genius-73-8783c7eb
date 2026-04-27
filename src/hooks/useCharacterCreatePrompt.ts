@@ -25,7 +25,7 @@ export function useCharacterCreatePrompt() {
   const [open, setOpen] = useState(false);
 
   /** Caller invokes after analyze SUCCESS. Returns whether the dialog actually opened. */
-  const maybeShow = async (sourceMode: 'image' | 'character' | 'synergy' | undefined): Promise<boolean> => {
+  const maybeShow = async (sourceMode: 'image' | 'character' | 'character_training' | undefined): Promise<boolean> => {
     if (!user) return false;
     if (sourceMode !== 'image') return false;
     try {

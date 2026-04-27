@@ -307,6 +307,9 @@ export const EnhancementFlow = ({
       setAutoPilotSavings,  // v15.1 BU3
       setContinuationParams,  // v15.1 BU3
       mockMode,
+      // V32.10 — sourceMode strict gating propagation (Plan A v3)
+      sourceMode,
+      characterId,
     }, modeOverride);
   };
 
@@ -370,6 +373,9 @@ export const EnhancementFlow = ({
       setContinuationParams,
       continuationParams, // v15.1 BU3: includes autoPilotContinue, continuationStartFrom, etc.
       mockMode,
+      // V32.10 — sourceMode strict gating propagation (Plan A v3)
+      sourceMode,
+      characterId,
     }, enhancementMode || undefined).finally(() => setIsGeneratingRemaining(false));
   };
 
@@ -525,9 +531,9 @@ export const EnhancementFlow = ({
                 <span className="text-sm font-semibold text-foreground truncate">
                   {t('enhancementFlow.improving').replace('{name}', characterContext.name)}
                 </span>
-                {sourceMode === 'synergy' && (
+                {sourceMode === 'character_training' && (
                   <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent/10 text-accent">
-                    {t('enhancementFlow.synergyBadge')}
+                    {t('enhancementFlow.characterTrainingBadge')}
                   </span>
                 )}
                 {sourceMode === 'character' && (

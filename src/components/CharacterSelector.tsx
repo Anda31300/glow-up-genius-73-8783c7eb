@@ -48,13 +48,12 @@ export interface CharacterSelectorProps {
   selectedId?: string;
   className?: string;
   /**
-   * V32.8 Persona Sovereignty — mode determines the unlock threshold :
-   *  - 'character': character-only generation (no source image) requires
-   *     UNLOCK_GENERATION_PHOTOS (15 photos / Niveau 4 Solide minimum)
-   *  - 'synergy': image + character requires only UNLOCK_SYNERGY_PHOTOS (2)
-   *     so the user can use sub-100% characters and watch fidelity grow.
+   * V32.10 Plan A v3 — mode reflects the architectural separation :
+   *  - 'character': character-only generation (no source image, Creative-only).
+   *  - 'character_training' (was 'synergy'): image + character — markers training,
+   *     character NOT injected at generation. User watches fidelity grow upload after upload.
    */
-  mode?: 'character' | 'synergy';
+  mode?: 'character' | 'character_training';
 }
 
 const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'character' }: CharacterSelectorProps) => {
@@ -189,10 +188,10 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
           />
         ))}
       </div>
-      {/* V32.8 — global synergy hint shown when synergy mode unlocks sub-100% characters */}
-      {mode === 'synergy' && unlocked.length > 0 && (
+      {/* V32.10 — global character training hint shown when training mode unlocks sub-100% characters */}
+      {mode === 'character_training' && unlocked.length > 0 && (
         <p className="text-[11px] text-muted-foreground leading-relaxed px-1">
-          {t("characterSelector.synergyHint")}
+          {t("characterSelector.characterTrainingHint")}
         </p>
       )}
       {locked.length > 0 && (
@@ -322,7 +321,7 @@ const CharacterCard = ({
         <p className="text-[10px] text-muted-foreground leading-tight">
           {saturated
             ? t("characterSelector.saturated")
-            : t("characterSelector.synergyCardHint")}
+            : t("characterSelector.characterTrainingCardHint")}
         </p>
       </div>
     </button>

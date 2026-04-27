@@ -80,6 +80,8 @@ interface AnalyzeImageParams {
   derivativeWeights?: Record<string, number>;
   /** C5 LOT 4: Character Lock multi-character — pivot analyze-image to a specific character row. */
   characterId?: string | null;
+  /** V32.10 (Plan A v3) — sourceMode strict gating ; backend uses it to gate persona extraction. */
+  sourceMode?: 'image' | 'character' | 'character_training';
 }
 
 interface RemovalPoint {
@@ -132,7 +134,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [loadingStrategies, setLoadingStrategies] = useState(false);
 
-  const analyzeImage = async ({ cat, subCat, derivs, mode, derivativeWeights, characterId }: AnalyzeImageParams) => {
+  const analyzeImage = async ({ cat, subCat, derivs, mode, derivativeWeights, characterId, sourceMode }: AnalyzeImageParams) => {
     const { user, imageData, renderMode, targetAspectRatio, removalPoints, language,
             backendUp, credits, creditsLoading, isAdmin, compressImage, navigate, t,
             setStep, setOriginalImageUrl, setEnhancementMode, setImageData } = deps;
@@ -236,6 +238,8 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             derivativeWeights: derivativeWeights,
             // C5 LOT 4: optional character pivot (multi-character architecture from C1)
             characterId: characterId ?? undefined,
+            // V32.10 (Plan A v3) — sourceMode strict gating (backend gates persona extraction)
+            sourceMode: sourceMode ?? 'image',
           },
         });
 

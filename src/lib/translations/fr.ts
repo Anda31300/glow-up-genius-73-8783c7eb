@@ -115,10 +115,10 @@ export const fr = {
           hint: 'Génère depuis un personnage entraîné (Niveau Solide minimum). Magic Transform uniquement.',
           loading: 'Préparation de votre personnage...',
         },
-        synergy: {
-          label: 'Synergie',
+        characterTraining: {
+          label: 'Entraînement Personnage',
           desc: 'Photo + Personnage',
-          hint: 'Fidélité maximale : votre photo + le profil du personnage + sa photo de référence.',
+          hint: 'Entraîne ton personnage : chaque photo enrichit son profil. Le personnage n\'est PAS utilisé pour la génération — ta photo reste la source.',
           step1: 'Étape 1 — Photo',
           step2: 'Étape 2 — Personnage',
           imageReady: 'Photo prête',
@@ -210,9 +210,9 @@ export const fr = {
       modeImageDesc: 'Améliorations classiques : Studio Restore préserve, Magic Transform réinvente.',
       modeCharTitle: 'Un personnage seul',
       modeCharDesc: 'Génération AI depuis le profil d\'un personnage (Magic Transform).',
-      synergyBadge: 'Synergie',
-      modeSynergyTitle: 'Photo + Personnage',
-      modeSynergyDesc: 'Fidélité maximale grâce au triple ancrage (image + profil + photo de référence).',
+      characterTrainingBadge: 'Entraînement Personnage',
+      modeCharacterTrainingTitle: 'Photo + Personnage (Entraînement)',
+      modeCharacterTrainingDesc: 'Entraîne ton personnage à chaque upload. Le personnage n\'est PAS utilisé en génération — ta photo reste la source. La ressemblance s\'améliore au fil du temps.',
       learnMore: 'En savoir plus sur la confidentialité',
       activate: 'Activer maintenant',
       later: 'Plus tard',
@@ -222,7 +222,7 @@ export const fr = {
       tooltipLabel: 'Niveau actuel',
       progressAriaLabel: 'Progression vers le niveau suivant',
       untilNext: 'Encore {count} photos pour atteindre {level}',
-      expertReached: 'Niveau Expert atteint — fidélité maximale en synergie',
+      expertReached: 'Niveau Expert atteint — fidélité maximale en mode Entraînement Personnage',
       name: {
         inactive: 'Inactif',
         creation: 'Création',
@@ -237,7 +237,7 @@ export const fr = {
         learning: 'L\'IA observe. Continuez d\'analyser pour atteindre le niveau Opérationnel (8 photos).',
         operational: 'À partir de ce niveau, l\'IA prend en compte votre profil pour préserver votre identité dans les retouches.',
         solid: 'Ce personnage peut maintenant être utilisé pour générer de nouvelles images depuis son profil (Magic Transform).',
-        expert: 'Niveau maximal — fidélité optimale dans les synergies image + personnage.',
+        expert: 'Niveau maximal — fidélité optimale en Entraînement Personnage (image + personnage).',
       },
     },
     characterSelector: {
@@ -255,8 +255,8 @@ export const fr = {
       },
       lockedSection: '{count} personnage(s) en cours d\'apprentissage',
       expertBadge: 'Niveau Expert',
-      synergyHint: 'En Synergie, tu peux utiliser n\'importe quel personnage dès la création — la ressemblance s\'améliore au fil de tes uploads.',
-      synergyCardHint: 'Plus tu uploades en Synergie, plus ce personnage apprend ton visage et ton corps.',
+      characterTrainingHint: 'En Entraînement Personnage, tu peux utiliser n\'importe quel personnage dès la création — la ressemblance s\'améliore au fil de tes uploads.',
+      characterTrainingCardHint: 'Plus tu uploades en Entraînement Personnage, plus ce personnage apprend ton visage et ton corps.',
       saturated: 'Fidélité maximale atteinte — ce personnage est saturé. Aucune nouvelle donnée ne sera collectée.',
       locked: {
         reason: {
@@ -387,7 +387,7 @@ export const fr = {
     },
     enhancementFlow: {
       improving: 'Amélioration pour {name}',
-      synergyBadge: 'Synergie',
+      characterTrainingBadge: 'Entraînement Personnage',
       characterOnlyBadge: 'Personnage seul',
       driftAutoDisabled: 'Character Lock désactivé pour ce personnage — réinitialisez l\'apprentissage dans les Réglages',
     },
@@ -1005,7 +1005,7 @@ export const fr = {
       faithful: 'Fidèle',
       creative: 'Créatif',
       creativeLocked: 'Le mode Créatif est indisponible avec l\'option "Supprimer quelqu\'un/quelque chose"',
-      faithfulLocked: 'Le mode Fidèle nécessite une photo source — utilisez la Synergie pour le combiner avec un personnage',
+      faithfulLocked: 'Le mode Fidèle nécessite une photo source — utilisez l\'Entraînement Personnage pour le combiner avec un personnage',
       faithfulDescription: 'Lieu préservé — le dérivé adapte seulement l\'ambiance lumineuse sur place',
       creativeDescription: 'Vous transporte dans l\'univers du dérivé — fond et atmosphère transformés',
     },

@@ -17,7 +17,14 @@
  *   3. Persona Identity (markers_jsonb.phenotypic + distinctive_marks + body)
  *   4. Persona Style Matrix (aesthetic / art / clothes / architecture / decor / makeup)
  *   5. Anchors (positive = ADD ; negative = REMOVE)
- *   6. Derivatives (existing system, modulated by negative_anchors via Blender)
+ *   6. Derivatives (existing system).
+ *
+ * ⚠️ V32.10 audit correction (C3) : negative_anchors are PERSISTED via the persona
+ *     editor and stripped from the recipe-coherent prompt at render time
+ *     (sanitizePromptField), but they are NOT YET propagated to BlendDerivativesInput.
+ *     Wiring negative_anchors into the derivativeBlender is a V33 candidate — until
+ *     then, derivatives may produce content the user explicitly forbade. Mitigation
+ *     today : strict sanitization at the prompt level catches most leaks.
  */
 
 // ─── Types ──────────────────────────────────────────────────────────────────

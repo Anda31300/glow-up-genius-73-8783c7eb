@@ -248,8 +248,13 @@ export interface EnhancementFlowProps {
   /** C7 LOT 6: Multi-character context — surface mini-gauge + "Improving [Name]" header. */
   characterId?: string | null;
   characterName?: string | null;
-  /** C5 LOT 4: Source mode (image / character / synergy) — informational. */
-  sourceMode?: 'image' | 'character' | 'synergy';
+  /** V32.10 (Plan A v3): Source mode strict gating.
+   *  - 'image': pure photo upload, no character involvement.
+   *  - 'character': character profile + reference photo as anchor (Creative-only).
+   *  - 'character_training' (was 'synergy'): photo + character selected — markers extraction
+   *    enriches the character but character is NOT injected at generation time.
+   */
+  sourceMode?: 'image' | 'character' | 'character_training';
 }
 
 export interface EnhancementStrategy {

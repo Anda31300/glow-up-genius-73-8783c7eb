@@ -4,6 +4,7 @@ import { getRenderIntensityWeights } from "../_shared/renderIntensityMatrix.ts";
 import { validateGeminiRecipes } from "../_shared/types/gemini.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
+import { normalizeSourceMode, shouldExtractPersonaMarkers } from "../_shared/sourceModeGating.ts";
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // 📊 MONITORING: Sentry error tracking
@@ -1221,6 +1222,8 @@ serve(async (req) => {
       derivativeWeights: rawDerivativeWeights,
       // C2 LOT 1: optional character selection for multi-character architecture
       characterId: bodyCharacterId,
+      // V32.10 — sourceMode strict gating (Plan A v3 — extraction limited to character + character_training)
+      sourceMode: bodySourceMode,
     } = await req.json();
 
     // Assign to outer-scope variables for catch block access
@@ -1468,6 +1471,8 @@ serve(async (req) => {
     // Backward compat: falls back to legacy table if no character row exists for the user.
     let identityProfile: { detected_skin_tone?: string; detected_gender?: string; detected_age_group?: string; confidence_score?: number; style_reference_prompt?: string } | undefined;
     let activeCharacterId: string | null = null; // Tracked for the post-analysis update flow.
+    // V32.10 — track lock_enabled status for persona extraction gating (T2.3 UX edge case)
+    let activeCharacterLockEnabled: boolean | null = null;
 
     if (user) {
       try {
@@ -1476,6 +1481,7 @@ serve(async (req) => {
 
         if (characterRow) {
           activeCharacterId = characterRow.id;
+          activeCharacterLockEnabled = characterRow.character_lock_enabled ?? null;
           const isActive =
             characterRow.character_lock_enabled === true &&
             characterRow.gdpr_consent_given === true &&
@@ -1539,6 +1545,34 @@ serve(async (req) => {
     }
 
     console.log(`[AI] 🎯 Golden Master Prompt built for ${mode} mode (${finalPrompt.length} chars)`);
+
+    // ========================================
+    // V32.10 PHASE 8.7 — append Persona Profile extraction request to the
+    // Gemini prompt. Asks for structured phenotypic + cephalometric +
+    // distinctive_marks + body_morphology fields alongside the existing
+    // analysis output. Categorical-only (RGPD-safe), validated client-side.
+    //
+    // V32.10 Plan A v3 — gating strict :
+    //  - Only human categories (Biometric Scope Controller alignment)
+    //  - Only sourceMode in ['character', 'character_training'] (extraction is paid for
+    //    only when training enriches a character or character mode generates from one)
+    //  - Skip if user has toggled character_lock_enabled=false (respect intent — UX T2.3)
+    // ========================================
+    const catLowerForPersona = (category || '').toLowerCase();
+    const isHumanCategoryForPersona = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+      .some((h) => catLowerForPersona.includes(h));
+    const resolvedSourceModeForPersona = normalizeSourceMode(bodySourceMode as string | undefined);
+    const personaExtractionAllowed = shouldExtractPersonaMarkers(
+      resolvedSourceModeForPersona,
+      activeCharacterLockEnabled ?? undefined,
+    );
+    if (isHumanCategoryForPersona && personaExtractionAllowed) {
+      const { buildPersonaExtractionPrompt } = await import('../_shared/personaExtractor.ts');
+      finalPrompt = `${finalPrompt}\n\n${buildPersonaExtractionPrompt()}`;
+      console.log(`[AI] 🧬 V32.10 Persona Profile extraction appended (sourceMode=${resolvedSourceModeForPersona}, lock_enabled=${activeCharacterLockEnabled})`);
+    } else if (isHumanCategoryForPersona) {
+      console.log(`[AI] 🧬 V32.10 Persona extraction SKIPPED (sourceMode=${resolvedSourceModeForPersona}, lock_enabled=${activeCharacterLockEnabled}) — gating respected`);
+    }
 
     // ========================================
     // 🧠 GOLDEN MASTER v2.5.1 - PROMPT VERIFICATION
@@ -1645,6 +1679,24 @@ serve(async (req) => {
           await import('../_shared/characterLockEngine.ts');
         const characterRow = await loadCharacter(supabase, user.id, bodyCharacterId);
 
+        // V32.10 — extract persona profile from Gemini result (categorical
+        // phenotypic + cephalometric + distinctive_marks + body_morphology).
+        // Returns null for non-human or missing fields ; computeUpdateAfterAnalysis
+        // tolerates null and merges only what's present.
+        //
+        // V32.10 Plan A v3 — gating mirror of Phase 1 (above) :
+        //  - Skip parsing if the extraction prompt was not appended (saves CPU + matches intent)
+        //  - This guard also catches the case where the persona block was injected upstream
+        //    but should not be persisted (e.g., gating switched mid-request).
+        let freshMarkersJsonb: Awaited<ReturnType<typeof import('../_shared/personaExtractor.ts').parsePersonaFromAnalysis>> = null;
+        if (personaExtractionAllowed) {
+          const { parsePersonaFromAnalysis } = await import('../_shared/personaExtractor.ts');
+          freshMarkersJsonb = parsePersonaFromAnalysis(rawResult);
+          if (freshMarkersJsonb && import.meta.env?.DEV !== false) {
+            console.log(`[CharacterLock] 🧬 V32.10 Persona Profile extracted from Gemini : phenotypic=${freshMarkersJsonb.phenotypic ? 'yes' : 'no'}, cephalometric=${freshMarkersJsonb.cephalometric ? 'yes' : 'no'}, distinctive_marks=${freshMarkersJsonb.distinctive_marks?.length ?? 0}, body=${freshMarkersJsonb.body_morphology ? 'yes' : 'no'}`);
+          }
+        }
+
         if (characterRow && characterRow.character_lock_enabled && characterRow.gdpr_consent_given) {
           const updateResult = computeUpdateAfterAnalysis({
             character: characterRow,
@@ -1653,6 +1705,7 @@ serve(async (req) => {
               detected_gender: geminiGender ?? undefined,
               detected_age_group: geminiAgeGroup ?? undefined,
             },
+            freshMarkersJsonb: freshMarkersJsonb as Record<string, unknown> | null,
           });
 
           // Override result.detected_skin_tone to the resolved (post-Anti-Drift + post-majority) value.

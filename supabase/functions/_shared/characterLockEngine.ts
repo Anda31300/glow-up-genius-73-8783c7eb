@@ -369,6 +369,13 @@ export async function loadCharacter(
 export interface UpdateAfterAnalysisInput {
   character: CharacterRow;
   geminiDetection: CharacterMarkers;
+  /**
+   * V32.10 — extracted phenotypic / cephalometric / distinctive_marks /
+   * body_morphology from the latest Gemini analysis. Optional : when not
+   * provided, only legacy markers (skin/gender/age) are updated, preserving
+   * backward compat with C2 LOT 1 callers.
+   */
+  freshMarkersJsonb?: Record<string, unknown> | null;
 }
 
 export interface UpdateAfterAnalysisResult {
@@ -401,6 +408,13 @@ export interface UpdateAfterAnalysisResult {
    * persistence even when result is computed (e.g. soft-cap reached).
    */
   persistUpdate: boolean;
+  /**
+   * V32.10 — merged markers_jsonb to write to DB. Combines existing
+   * persisted markers with the freshly-extracted ones (last-write-wins
+   * per scalar field, distinctive_marks union). Null when not human or
+   * no fresh markers provided.
+   */
+  newMarkersJsonb?: Record<string, unknown> | null;
 }
 
 /**
@@ -418,7 +432,35 @@ export interface UpdateAfterAnalysisResult {
 export function computeUpdateAfterAnalysis(
   input: UpdateAfterAnalysisInput,
 ): UpdateAfterAnalysisResult {
-  const { character, geminiDetection } = input;
+  const { character, geminiDetection, freshMarkersJsonb } = input;
+
+  // V32.10 — merge freshly-extracted persona markers with previously
+  // persisted markers_jsonb. Strategy : last-write-wins per scalar field +
+  // distinctive_marks union by (type+region+precision). Future iteration
+  // can add majority-vote per dim over a 5-window.
+  const mergedMarkersJsonb: Record<string, unknown> | null = (() => {
+    const existing = character.markers_jsonb as Record<string, unknown> | null | undefined;
+    if (!freshMarkersJsonb) return existing ?? null;
+    const fresh = freshMarkersJsonb;
+    const existingMarks = (existing?.distinctive_marks ?? []) as Array<Record<string, unknown>>;
+    const freshMarks = (fresh.distinctive_marks ?? []) as Array<Record<string, unknown>>;
+    const seen = new Set<string>();
+    const mergedMarks: Array<Record<string, unknown>> = [];
+    for (const m of [...existingMarks, ...freshMarks]) {
+      const pos = (m.position ?? {}) as Record<string, unknown>;
+      const key = `${m.type ?? ''}|${pos.region ?? ''}|${pos.precision ?? ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      mergedMarks.push(m);
+      if (mergedMarks.length >= 10) break;
+    }
+    return {
+      phenotypic: fresh.phenotypic ?? existing?.phenotypic ?? null,
+      cephalometric: fresh.cephalometric ?? existing?.cephalometric ?? null,
+      distinctive_marks: mergedMarks,
+      body_morphology: fresh.body_morphology ?? existing?.body_morphology ?? null,
+    };
+  })();
 
   // V32.8 Persona Sovereignty — soft-cap data minimization (RGPD Art. 5(1)(c)).
   // Once the character has reached SATURATION_PHOTOS, the engine stops persisting
@@ -443,6 +485,7 @@ export function computeUpdateAfterAnalysis(
       appliedSource: 'profile_fallback',
       saturated: true,
       persistUpdate: false,
+      newMarkersJsonb: mergedMarkersJsonb, // saturated: keep merged for read consistency but persistUpdate=false skips write
     };
   }
 
@@ -466,6 +509,7 @@ export function computeUpdateAfterAnalysis(
       appliedSource: 'profile_fallback',
       saturated: false,
       persistUpdate: true, // drift counter must be persisted
+      newMarkersJsonb: character.markers_jsonb as Record<string, unknown> | null ?? null, // drift blocked: keep existing markers
     };
   }
 
@@ -488,6 +532,7 @@ export function computeUpdateAfterAnalysis(
     appliedSource: vote.appliedSource,
     saturated: false,
     persistUpdate: true,
+    newMarkersJsonb: mergedMarkersJsonb, // V32.10 — write merged markers (last-write-wins + dedup)
   };
 }
 
@@ -515,6 +560,14 @@ export async function persistCharacterUpdate(
       confidence_score: result.newConfidence,
       consecutive_drift_blocks: result.newConsecutiveDriftBlocks,
     };
+
+    // V32.10 — write the merged markers_jsonb (phenotypic / cephalometric /
+    // distinctive_marks / body_morphology). Only when fresh markers were
+    // provided AND the merger produced a non-null result. Closes the gap
+    // V32.8 left open : the column was created but never populated.
+    if (result.newMarkersJsonb !== undefined && result.newMarkersJsonb !== null) {
+      updates.markers_jsonb = result.newMarkersJsonb;
+    }
 
     // EUREKA E2 : auto-disable temporaire si counter > seuil
     if (result.shouldAutoDisable) {

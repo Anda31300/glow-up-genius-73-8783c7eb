@@ -115,10 +115,10 @@ export const en = {
           hint: 'Generate from a trained character (Solid level minimum). Magic Transform only.',
           loading: 'Preparing your character...',
         },
-        synergy: {
-          label: 'Synergy',
+        characterTraining: {
+          label: 'Character Training',
           desc: 'Photo + Character',
-          hint: 'Maximum fidelity: your photo + the character profile + its reference photo.',
+          hint: 'Train your character: each photo enriches its profile. The character is NOT used at generation — your photo stays the source.',
           step1: 'Step 1 — Photo',
           step2: 'Step 2 — Character',
           imageReady: 'Photo ready',
@@ -218,9 +218,9 @@ export const en = {
       modeImageDesc: 'Standard enhancements: Studio Restore preserves, Magic Transform reinvents.',
       modeCharTitle: 'A character alone',
       modeCharDesc: 'AI generation from a character profile (Magic Transform only).',
-      synergyBadge: 'Synergy',
-      modeSynergyTitle: 'Photo + Character',
-      modeSynergyDesc: 'Maximum fidelity through triple anchoring (image + profile + reference photo).',
+      characterTrainingBadge: 'Character Training',
+      modeCharacterTrainingTitle: 'Photo + Character (Training)',
+      modeCharacterTrainingDesc: 'Train your character with every upload. The character is NOT used at generation — your photo stays the source. Resemblance grows over time.',
       learnMore: 'Learn more about privacy',
       activate: 'Activate now',
       later: 'Later',
@@ -230,7 +230,7 @@ export const en = {
       tooltipLabel: 'Current level',
       progressAriaLabel: 'Progress toward the next level',
       untilNext: '{count} more photos to reach {level}',
-      expertReached: 'Expert level reached — maximum fidelity in synergy mode',
+      expertReached: 'Expert level reached — maximum fidelity in Character Training mode',
       name: {
         inactive: 'Inactive',
         creation: 'Creation',
@@ -245,7 +245,7 @@ export const en = {
         learning: 'The AI is observing. Keep analyzing to reach the Operational level (8 photos).',
         operational: 'From this level on, the AI factors your profile to preserve your identity across enhancements.',
         solid: 'You can now use this character to generate new images from its profile (Magic Transform).',
-        expert: 'Maximum level — optimal fidelity in image + character synergies.',
+        expert: 'Maximum level — optimal fidelity in Character Training (image + character).',
       },
     },
     characterSelector: {
@@ -263,8 +263,8 @@ export const en = {
       },
       lockedSection: '{count} character(s) still learning',
       expertBadge: 'Expert level',
-      synergyHint: 'In Synergy, you can use any character right after creation — resemblance grows with each upload.',
-      synergyCardHint: 'The more you upload in Synergy, the more this character learns your face and body.',
+      characterTrainingHint: 'In Character Training, you can use any character right after creation — resemblance grows with each upload.',
+      characterTrainingCardHint: 'The more you upload in Character Training, the more this character learns your face and body.',
       saturated: 'Maximum fidelity reached — this character is saturated. No new data will be collected.',
       locked: {
         reason: {
@@ -395,7 +395,7 @@ export const en = {
     },
     enhancementFlow: {
       improving: 'Improving for {name}',
-      synergyBadge: 'Synergy',
+      characterTrainingBadge: 'Character Training',
       characterOnlyBadge: 'Character only',
       driftAutoDisabled: 'Character Lock disabled for this character — reset learning in Settings',
     },
@@ -1010,7 +1010,7 @@ export const en = {
       faithful: 'Faithful',
       creative: 'Creative',
       creativeLocked: 'Creative mode is unavailable with the "Remove anything/anyone" option',
-      faithfulLocked: 'Faithful mode requires a source photo — use Synergy to combine with a character',
+      faithfulLocked: 'Faithful mode requires a source photo — use Character Training to combine with a character',
       faithfulDescription: 'Location preserved — derivative tunes lighting & mood only',
       creativeDescription: 'Transports you into the derivative\'s world — background & atmosphere fully transformed',
     },
