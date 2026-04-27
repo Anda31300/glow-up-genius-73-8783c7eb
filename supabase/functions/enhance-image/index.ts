@@ -1652,6 +1652,35 @@ serve(async (req) => {
             let signatureBlend: SignatureBlendResult | null = null; // v8.0.7: Declared outside for SSE access
             let faithfulDescription = ''; // v24.1: Derivative-aware description for SSE events
 
+            // ═════════════════════════════════════════════════════════════════
+            // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — compute creativeSkinPolicy
+            // Computed once per variant (here, where humanContext + renderMode +
+            // isHumanCategoryScope + persona.art are all accessible). Forwarded
+            // to both buildCreativeEngine (Creative path) and getSignatureBlend
+            // (Faithful path — no-op effect there but contract clarity).
+            // Anti-régression : skipped on stylized art (anime / cartoon / illustration)
+            // to avoid contradictory directives (preserve pores vs cel-shaded look).
+            // CYBERPUNK is NOT blacklisted — can be photoreal (Blade Runner) OR
+            // stylized (cyberpunk anime); only explicit non-photo art keywords trigger skip.
+            // ═════════════════════════════════════════════════════════════════
+            const V34_STYLIZED_ART_BLACKLIST = [
+              'anime', 'manga', 'cartoon', 'illustration', 'cel-shaded', 'cel shaded',
+              '2d', 'drawing', 'comic', 'pixar', 'disney', 'ghibli', 'chibi',
+              'vector art', 'flat illustration',
+            ];
+            const v34PersonaArtPrompt = ((humanContext.characterLockProfile?.style_matrix as { art?: { prompt?: string } } | null | undefined)?.art?.prompt ?? '').toLowerCase();
+            const v34IsStylizedArt = v34PersonaArtPrompt
+              ? V34_STYLIZED_ART_BLACKLIST.some(t => v34PersonaArtPrompt.includes(t))
+              : false;
+            const creativeSkinPolicy: { enabled: boolean } = {
+              enabled: renderMode === 'creative' && isHumanCategoryScope && !v34IsStylizedArt,
+            };
+            if (creativeSkinPolicy.enabled) {
+              console.log(`[Variant ${i}] 🛡️ V34.0 CREATIVE SKIN POLICY enabled — derivative="${derivative ?? 'default'}" persona.art="${v34PersonaArtPrompt || '(none)'}"`);
+            } else if (renderMode === 'creative' && isHumanCategoryScope && v34IsStylizedArt) {
+              console.log(`[Variant ${i}] 🎨 V34.0 CREATIVE SKIN POLICY skipped — stylized art detected ("${v34PersonaArtPrompt}")`);
+            }
+
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
               // V29 QUANTUM LOCK FOCUS: build top-3 targets from refinementGoal + secondaryGoals when refinement.
@@ -1665,7 +1694,7 @@ serve(async (req) => {
                 : undefined;
               // V30 SEMANTIC WEIGHT PROPAGATION: forward normalized weights so secondary/tertiary accents
               // are injected proportionally into the signature blend philosophy (weight-tier + char budget).
-              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized);
+              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized, creativeSkinPolicy);
 
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
@@ -1761,6 +1790,8 @@ serve(async (req) => {
                 blendedProfile: blendedProfile,
                 // 🎯 V30.0: Forward normalized weights so motor vocabs append weight-aware accents
                 derivativeWeights: derivativeWeightsNormalized,
+                // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — gates dzp.creativeSkinGoal injection in EXPRESSION_ANCHOR
+                creativeSkinPolicy,
               });
 
               variantPrompt = engine.fullDirective;
@@ -2320,6 +2351,32 @@ serve(async (req) => {
                   console.log(`[PERSONA_OVERRIDE_DEBUG] negative additions: ${overrideResult.negativePromptAdditions.join(' | ')}`);
                   console.log(`[PERSONA_OVERRIDE_DEBUG] tail length: ${overrideResult.tail.length} chars`);
                 }
+              }
+            }
+
+            // ═════════════════════════════════════════════════════════════════
+            // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — append anti-plastic skin
+            // negatives to personaOverrideNegatives. The merge/dedupe pattern of
+            // V33.0 (aiClient.mergeNegativePrompts) takes care of duplicates and
+            // forwards them as Replicate negative_prompt (FLUX) and inline AVOID
+            // suffix (Gemini Direct, T4). Skipped on stylized art (policy.enabled=false).
+            // ═════════════════════════════════════════════════════════════════
+            if (creativeSkinPolicy.enabled) {
+              const V34_CREATIVE_SKIN_NEGATIVES = [
+                'plastic skin', 'poreless skin', 'waxy skin', 'airbrushed face',
+                'doll-like skin', 'over-smoothed epidermis', 'excessive skin smoothing',
+              ];
+              const v34Before = personaOverrideNegatives.length;
+              const v34Seen = new Set(personaOverrideNegatives.map(s => s.toLowerCase()));
+              for (const neg of V34_CREATIVE_SKIN_NEGATIVES) {
+                if (!v34Seen.has(neg.toLowerCase())) {
+                  personaOverrideNegatives.push(neg);
+                  v34Seen.add(neg.toLowerCase());
+                }
+              }
+              const v34Added = personaOverrideNegatives.length - v34Before;
+              if (v34Added > 0) {
+                console.log(`[Variant ${i}] 🛡️ V34.0 CREATIVE SKIN NEGATIVES appended: +${v34Added}/${V34_CREATIVE_SKIN_NEGATIVES.length} (deduped vs persona)`);
               }
             }
 

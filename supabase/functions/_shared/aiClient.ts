@@ -5178,6 +5178,14 @@ export async function callGeminiImageGeneration(
     detailLevel?: 'standard' | 'high' | 'ultra';
     seed?: number;
     technicianNegativePrompts?: string[];
+    // 🛡️ V34.0 CREATIVE DERMAL RESTORATION (Phase 2.6 Check 5 fix) — Gemini Image API
+    // does NOT support a native negative_prompt field (unlike Replicate FLUX). To honour
+    // the persona/skin forbidden anchors AND the V32.10/V33.0 technician negatives in
+    // the dominant Nano path, the caller forwards both arrays here and we inject them
+    // inline into the prompt as a final "AVOID" suffix (the only mechanism the model
+    // actually consumes). Backward compat: when both arrays are empty/undefined,
+    // behaviour is byte-identical to V33.0 (no suffix appended).
+    personaNegativeAnchors?: string[];
   }
 ): Promise<string | null> {
   const apiKey = getGeminiKey();
@@ -5193,9 +5201,34 @@ export async function callGeminiImageGeneration(
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`;
 
+  // 🛡️ V34.0 — assemble inline AVOID suffix from negatives (Gemini Image API has no
+  // native negative_prompt). 3-source merge dedupé via Set: technician + persona/V34 skin.
+  // Sources :
+  //   1. options.technicianNegativePrompts (faithful technician negatives — was already
+  //      forwarded but never reached the model in the Nano path)
+  //   2. options.personaNegativeAnchors (V33.0 persona forbidden + V34.0 creativeSkin)
+  let geminiFinalPrompt = prompt;
+  const geminiNegSet = new Set<string>();
+  const pushGeminiNeg = (s: string | null | undefined) => {
+    if (!s) return;
+    const lc = s.trim().toLowerCase();
+    if (lc) geminiNegSet.add(lc);
+  };
+  if (options?.technicianNegativePrompts) {
+    for (const t of options.technicianNegativePrompts) pushGeminiNeg(t);
+  }
+  if (options?.personaNegativeAnchors) {
+    for (const a of options.personaNegativeAnchors) pushGeminiNeg(a);
+  }
+  if (geminiNegSet.size > 0) {
+    const avoidList = Array.from(geminiNegSet).join(', ');
+    geminiFinalPrompt = `${prompt}\n\n[AVOID — must NOT appear in the generated image]: ${avoidList}.`;
+    console.log(`[aiClient] 🟢 🛡️ V34.0 Gemini AVOID suffix injected (${geminiNegSet.size} terms: ${options?.technicianNegativePrompts?.length ?? 0} technician + ${options?.personaNegativeAnchors?.length ?? 0} persona/skin, deduped)`);
+  }
+
   // Build content parts: text prompt + optional source image (for image-to-image editing)
   const parts: Array<Record<string, unknown>> = [];
-  parts.push({ text: prompt });
+  parts.push({ text: geminiFinalPrompt });
 
   if (imageBase64) {
     const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;

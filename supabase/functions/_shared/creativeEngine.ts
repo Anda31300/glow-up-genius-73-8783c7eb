@@ -82,10 +82,11 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 
   // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (SUBTLE = light volume)
   // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (v15.9: added to Subtle motor)
+  // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — append per-derivative skin physics precision when policy enabled
   const EXPRESSION_ANCHOR_SUBTLE = `
 EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
 FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
-SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.${params.creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? `\nSKIN PHYSICS PRECISION (V34.0): ${dzp.creativeSkinGoal}` : ''}
 BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
 
   const motorDirective = isHumanCategory ? `
@@ -219,10 +220,11 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const satTag = quantumFusion.saturationDelta > 5 ? 'Colors enhanced.' : quantumFusion.saturationDelta < -5 ? 'Colors refined.' : 'True colors.';
 
   // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (replaces DYNAMIC EXPRESSION)
+  // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — append per-derivative skin physics precision when policy enabled
   const EXPRESSION_ANCHOR = `
 EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
 FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
-SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.${params.creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? `\nSKIN PHYSICS PRECISION (V34.0): ${dzp.creativeSkinGoal}` : ''}
 BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
 
   // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (BALANCED = commercial volume)
@@ -354,10 +356,11 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const satTag = quantumFusion.saturationDelta > 5 ? 'Vibrant colors.' : quantumFusion.saturationDelta < -5 ? 'Moody tones.' : 'Rich colors.';
 
   // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (replaces DYNAMIC EXPRESSION)
+  // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — append per-derivative skin physics precision when policy enabled
   const EXPRESSION_ANCHOR = `
 EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
 FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
-SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.${params.creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? `\nSKIN PHYSICS PRECISION (V34.0): ${dzp.creativeSkinGoal}` : ''}
 BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
 
   // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (INTENSE = hero shot dramatic)
@@ -476,6 +479,12 @@ export interface CreativeEngineParams {
   blendedProfile?: BlendedProfile | null;
   // 🎯 V30.0 SEMANTIC WEIGHT PROPAGATION — proportional accents for secondary/tertiary derivatives
   derivativeWeights?: Array<{ derivative: string; weight: number }>;
+  // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — gate dzp.creativeSkinGoal injection in EXPRESSION_ANCHOR.
+  // Computed in enhance-image (where humanContext + persona.art are accessible). When enabled=true,
+  // the per-derivative skin physics directive is appended to the existing SKIN PHYSICS line of each
+  // motor's EXPRESSION_ANCHOR (Subtle/Balanced/Intense). When undefined or enabled=false, V33.0
+  // behaviour preserved (the existing generic SKIN PHYSICS line stays in place, no extra spec).
+  creativeSkinPolicy?: { enabled: boolean };
 }
 
 

@@ -121,6 +121,14 @@ export interface DerivativeZonePriority {
     v3: string;  // Optician (diffraction, deconvolution, edge acuity)
     v4: string;  // Restorer (dermal texture, surface micro-detail, grain)
   };
+  // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — Creative-only skin physics directive.
+  // Injected ALONGSIDE qualityGoal in the 4 technician ternaries when
+  // creativeSkinPolicy?.enabled === true (photoreal humans only, anime skipped).
+  // Loi "Copy don't invent" : extract condensed skin/hair tech from faithfulGoals.v4
+  // (e.g. "Preserve pore microstructure... Kajiya-Kay hair strands. Matte finish.")
+  // Format Creative (no Kajiya-Kay jargon) : ~120 chars max, lexique "Natural"
+  // (anti-overshoot in subtle mode). Optional → backward compat with V33.0 behaviour.
+  creativeSkinGoal?: string;
 }
 
 /**
@@ -798,6 +806,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // Emphasis on clean highlights
       mood: 'authoritative confident professional trustworthy',
       qualityGoal: 'recruiter-ready executive presence',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'sharp executive focus, professional skin integrity, neutral authority',
       faithfulGoals: {
         v1: 'Reinforce mandibular definition via +0.3 EV dodge on jawline plane. Bigonial symmetry lock — 1-stop shadow lift on zygomatic arch. Highlight/shadow ratio 3:1 for corporate bone authority.',
@@ -826,6 +835,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'midtones',   // Skin lives in midtones
       mood: 'approachable warm inviting genuine healthy',
       qualityGoal: 'attractive genuine connection-worthy',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'subtle facial radiance, flattering subcutaneous depth, warm midtone volume',
       faithfulGoals: {
         v1: 'Soften zygomatic prominence via -0.2 EV burn on cheekbone ridge. Gentle mandibular contour — 0.5-stop fill on jaw shadow. Highlight/shadow ratio 2:1 for approachable warmth.',
@@ -854,6 +864,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'balanced',   // Full dynamic range
       mood: 'adventurous joyful carefree vibrant',
       qualityGoal: 'instagram-worthy travel memory',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'natural sun-kissed luminance, vivid environmental color separation, outdoor clarity',
       faithfulGoals: {
         v1: 'Preserve natural posture geometry — 0 EV correction on body planes. Shoulder-to-hip ratio locked at source value ±0%. No artificial straightening — 0.3-stop ambient fill for outdoor volume.',
@@ -882,6 +893,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'midtones',   // Skin perfection
       mood: 'romantic elegant timeless graceful',
       qualityGoal: 'heirloom-quality wedding portrait',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'timeless highlights, luminous ethereal balance, soft diffused skin rendering',
       faithfulGoals: {
         v1: 'Symmetry enhancement — +0.15 EV dodge on shadow-side facial third. Chin-to-forehead alignment via 0.5-stop graduated fill. Highlight/shadow ratio 2.5:1 for bridal bone elegance.',
@@ -910,6 +922,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'shadows',    // Deep shadows = definition
       mood: 'powerful dynamic strong athletic',
       qualityGoal: 'fitness influencer quality',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'high-definition muscle topography, dramatic shadow separation, athletic skin texture',
       faithfulGoals: {
         v1: 'Maximize muscle insertion visibility — +0.5 EV dodge on deltoid/trapezius highlight planes. 2-stop shadow crush on muscle separation lines. Clavicle-to-shoulder highlight/shadow ratio 4:1 for athletic definition.',
@@ -938,6 +951,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'balanced',
       mood: 'trendy polished aspirational authentic',
       qualityGoal: 'viral-worthy scroll-stopping',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'even skin luminance, balanced tonal punch, clean highlight-to-shadow transition',
       faithfulGoals: {
         v1: 'Balanced facial geometry — +0.1 EV uniform dodge across all three facial thirds. Highlight/shadow ratio 2:1 neutral. Zero aggressive sculpting — max 0.2-stop deviation from source luminance.',
@@ -967,6 +981,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // Neon pops in highlights
       mood: 'futuristic edgy bold dramatic hyper-real',
       qualityGoal: 'cinematic cyberpunk aesthetic with hyper-real skin texture',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'hyper-real pore definition, neon-edge chromatic separation, crushed black cinema grade',
       faithfulGoals: {
         v1: 'Accentuate angular geometry — +0.7 EV dodge on jawline + cheekbone ridges. 3-stop shadow crush on orbital sockets and sub-mandibular zone. Highlight/shadow ratio 5:1 for dramatic bone-sculpted harshness.',
@@ -995,6 +1010,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights',
       mood: 'high-fashion editorial polished sophisticated',
       qualityGoal: 'magazine-cover ready',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'precise textile fiber resolution, fashion-grade matte skin, controlled specular falloff',
       faithfulGoals: {
         v1: 'Elongate neck-to-shoulder line — +0.4 EV dodge on trapezius-to-clavicle gradient. 1.5-stop burn on shoulder drop shadow. Fashion vertical posture: highlight/shadow ratio 3.5:1 on torso silhouette.',
@@ -1023,6 +1039,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'midtones',
       mood: 'warm loving authentic genuine joyful',
       qualityGoal: 'cherished family memory',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'warm tonal cohesion across multiple skin tones, soft inter-subject light bridging',
       faithfulGoals: {
         v1: 'Harmonize inter-subject volumes — +0.2 EV uniform dodge across all faces. Head-size ratio locked ±5% from source. 1-stop fill on rear subjects to compensate depth falloff. Zero individual face distortion.',
@@ -1052,6 +1069,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // Metallic reflections
       mood: 'luxurious powerful prestigious exclusive razor-sharp',
       qualityGoal: 'automotive magazine quality with premium sharpness',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'razor metallic edge definition, premium surface reflection control, cool gradient precision',
       faithfulGoals: {
         v1: 'Maximize product edge geometry — +0.6 EV dodge on contour highlight lines. 2-stop burn on surface shadow channels. Dimensional accuracy ±0% — zero perspective distortion. Specular/diffuse ratio 4:1 on metallic surfaces.',
@@ -1081,6 +1099,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       zonePriority: 'highlights', // 🔧 User spec: Preserve sparkle in highlights
       mood: 'festive joyful energetic celebratory flash-friendly',
       qualityGoal: 'party-ready memorable with preserved highlight sparkle',
+      creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
       faithfulGoal: 'flash recovery skin normalization, highlight sparkle preservation, mixed-light color stability',
       faithfulGoals: {
         v1: 'Preserve dynamic pose geometry — 0 EV correction on body planes. Lock arm/hand positions ±0%. 0.5-stop ambient fill on underexposed faces from flash falloff. No artificial pose correction on candid shots.',
@@ -1112,6 +1131,7 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
     zonePriority: 'balanced',
     mood: `polished professional natural ${safeName.toLowerCase()}`,
     qualityGoal: `high-quality enhanced ${safeName.toLowerCase()} portrait`,
+    creativeSkinGoal: 'Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.',
     faithfulGoal: `${safeName} aesthetic signature with clean balanced retouching, neutral skin rendering, natural tonal range`,
     faithfulGoals: {
       v1: `Preserve natural facial geometry — +0.1 EV uniform dodge across all zones (${safeName} baseline). Highlight/shadow ratio 2:1 balanced neutral. Max 0.2-stop deviation from source. Zero aggressive sculpting.`,
@@ -1621,7 +1641,8 @@ export function getSignatureBlend(
   category?: string,  // 🛡️ v10.3: Category for anatomical safety
   renderMode?: string,  // v18.12: Pass to builders to neutralize qualityGoal in faithful mode
   refinementTargets?: string[],  // V29 QUANTUM LOCK FOCUS: top-3 weakness keys (OSTEOLOGICAL, ...) when isRefinement
-  derivativeWeights?: Array<{ derivative: string; weight: number }>  // V30 SEMANTIC WEIGHT PROPAGATION: proportional accents for secondary/tertiary derivatives
+  derivativeWeights?: Array<{ derivative: string; weight: number }>,  // V30 SEMANTIC WEIGHT PROPAGATION: proportional accents for secondary/tertiary derivatives
+  creativeSkinPolicy?: { enabled: boolean }  // 🛡️ V34.0 CREATIVE DERMAL RESTORATION: gate per-derivative creativeSkinGoal injection. Computed in enhance-image (where humanContext exists) — TRUE only if Creative + photoreal human + non-stylized art. When undefined or enabled=false, V33.0 behaviour preserved (qualityGoal only).
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
   const blendIndex = Math.max(0, Math.min(3, variantIndex));
@@ -1643,19 +1664,19 @@ export function getSignatureBlend(
   let result: SignatureBlendResult;
   switch (blendIndex) {
     case 0:
-      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
       break;
     case 1:
-      result = buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      result = buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
       break;
     case 2:
-      result = buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower, renderMode);
+      result = buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
       break;
     case 3:
-      result = buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode);
+      result = buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
       break;
     default:
-      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode);
+      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
       break;
   }
 
@@ -1714,7 +1735,8 @@ function buildPuristBlend(
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
   isHumanCategory: boolean = true,  // 🛡️ v10.3: Default to human for backward compatibility
-  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
+  renderMode?: string,  // v18.12: qualityGoal silenced in faithful mode
+  creativeSkinPolicy?: { enabled: boolean }  // 🛡️ V34.0: gate creativeSkinGoal injection (photoreal-only)
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
@@ -1837,7 +1859,7 @@ ${sculptTag}
 ${skinTag} ${depthTag}`,
     technicalDirectives: `V1: Dodge and burn mastery.
 ${dzp.blackPointMod > 0 ? 'Crushed blacks, cinematic.' : dzp.blackPointMod < 0 ? 'Lifted shadows, airy.' : 'Balanced depth.'}
-Full dynamic range. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Studio quality.') : (dzp.faithfulGoals?.v1 || dzp.faithfulGoal || '')}`,
+Full dynamic range. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Studio quality.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v1 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -1866,7 +1888,8 @@ function buildSculptorBlend(
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
   isHumanCategory: boolean = true,  // 🛡️ v10.3: Default to human for backward compatibility
-  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
+  renderMode?: string,  // v18.12: qualityGoal silenced in faithful mode
+  creativeSkinPolicy?: { enabled: boolean }  // 🛡️ V34.0: gate creativeSkinGoal injection (photoreal-only)
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
@@ -2027,7 +2050,7 @@ ${depthTag} ${contrastTag}`,
     technicalDirectives: `V2: Split toning mastery.
 ${dzp.warmthShift >= 200 ? 'Warm palette, golden.' : dzp.warmthShift <= -100 ? 'Cool palette, teal.' : 'Balanced tones.'}
 ${dzp.saturationMod > 0 ? 'Vibrant colors.' : dzp.saturationMod < 0 ? 'Refined desaturation.' : 'True colors.'}
-${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Cinematic quality.') : (dzp.faithfulGoals?.v2 || dzp.faithfulGoal || '')}`,
+${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Cinematic quality.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v2 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -2059,7 +2082,8 @@ function buildEditorialBlend(
   removalPoints?: Array<{ x: number; y: number; id: string }>,  // 🎯 v9.6: Magic Eraser support
   isHumanCategory: boolean = true,  // 🛡️ v10.2: POLYMORPHIC category adaptation
   catLower: string = '',  // 🛡️ v10.2: Full category string for fine-grained detection
-  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
+  renderMode?: string,  // v18.12: qualityGoal silenced in faithful mode
+  creativeSkinPolicy?: { enabled: boolean }  // 🛡️ V34.0: gate creativeSkinGoal injection (photoreal-only)
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
@@ -2246,7 +2270,7 @@ Dehaze applied. High definition. Vibrant colors.
 ${rolloffTag} Leica quality.`,
     technicalDirectives: `V3: Optical precision mastery.
 ${wbTag} Chromatic aberration removed. Lens distortion corrected.
-85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Optical excellence.') : (dzp.faithfulGoals?.v3 || dzp.faithfulGoal || '')}`,
+85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Optical excellence.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v3 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -2281,7 +2305,8 @@ function buildCorrectorBlend(
   intensity: 'subtle' | 'balanced' | 'intense',
   isHumanCategory: boolean = true,  // 🛡️ v10.2: POLYMORPHIC category adaptation
   catLower: string = '',  // 🛡️ v10.2: Full category string for fine-grained detection
-  renderMode?: string  // v18.12: qualityGoal silenced in faithful mode
+  renderMode?: string,  // v18.12: qualityGoal silenced in faithful mode
+  creativeSkinPolicy?: { enabled: boolean }  // 🛡️ V34.0: gate creativeSkinGoal injection (photoreal-only)
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
@@ -2412,7 +2437,7 @@ Tone transitions smoothed. ${skinTag} ${blackTag}
 ${corrTag} Same photo, better quality.`,
     technicalDirectives: `V4: Frequency separation mastery.
 Pores and grain untouched. Noise reduced. White balance neutral.
-No color grading. No artistic effects. ${renderMode !== 'faithful' ? (dzp.qualityGoal || 'Technical excellence.') : (dzp.faithfulGoals?.v4 || dzp.faithfulGoal || '')}`,
+No color grading. No artistic effects. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Technical excellence.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v4 || dzp.faithfulGoal || '')}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,

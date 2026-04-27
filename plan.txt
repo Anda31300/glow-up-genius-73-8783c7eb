@@ -1,239 +1,116 @@
+✅ **GO Phase 3 — V34.0 Creative Dermal Restoration (plan ajusté post-Phase 2.6)**
 
+Tu as parfaitement raison d’avoir exigé Phase 2.6 : les checks ont révélé **un FAIL critique** (wiring negatives Creative) et **un PARTIAL** (signal photoreal non accessible là où on le pensait). Le plan ajusté ci-dessous élimine ces risques et respecte Zero Deconstruction + Quarantaine v18.11.
 
-🎯 **VERDICT ARCHITECTURAL — CLAUDE V33.0 PHASE 2.5 REVIEW**
+## 🧾 Résumé Phase 2.6 (evidence file:line)
 
-Claude a fait un travail excellent. La fusion est bonne. Les 8 divergences sont tranchées correctement. Les 4 EUREKA sont des ajouts haut ROI que je confirme sans réserve. Les 5 précautions sont justifiées.
+- **Check 1 — V33.0 stripTerms collision** : ✅ **PASS**  
+  `personaOverride.ts` ne contient aucun terme ciblant `pore/skin/microstructure/epidermis/dermal/specular/subsurface/hair-fiber`. `applyPersonaOverride()` ne strippera pas `creativeSkinGoal`.
 
-Mais je vais corriger 2 points et donner le GO final.
+- **Check 2 — Wiring negativePrompts en Creative** : 🔴 **FAIL CRITIQUE**  
+  `enhance-image/index.ts:2329-2330` : `technicianNegatives` est forcé à `[]` en Creative (`renderMode === 'faithful' && ...`).  
+  → Étendre V4 → V1/V2/V3 dans `signatureBlend.ts` serait **code mort** en Creative.
 
----
-
-## ✅ VALIDATION DES 8 DIVERGENCES
-
-| D | Decision | Pourquoi |
-|---|----------|----------|
-| D1 | ✅ **Plan2** | `_shared/personaOverride.ts`是对的. Single responsibility, testable, pas de pollution du god-module contextualDerivatives.ts (2957 lignes). |
-| D2 | ✅ **Plan2** | "Dernier bloc créatif, APRÈS derivative/fusion, AVANT safety locks" est la bonne précision. Derivative speaks first, Persona speaks last, biometric/safety remain absolute. |
-| D3 | ✅ **Plan2** | Domain-aware > regex globale. Gown ≠ gold. Garden party ≠ wedding. La précision par domaine est indispensable. |
-| D4 | ✅ **Plan2** | Merge/dedupe est la seule stratégie acceptable. Overwrite = régression qualité. |
-| D5 | ⚠️ **CORRECTION** | Voir ci-dessous — je tranche différemment. |
-| D6 | ✅ **Combinaison** | Gate Plan2 (racine) + séquence Plan.txt (transition) = solution robuste. |
-| D7 | ✅ **Plan2** | Hash hors prompt. Metadata header P2. Pas de pollution du prompt image. |
-| D8 | ⚠️ **CORRECTION** | Voir ci-dessous — E3 remonte en P1. |
+- **Check 3 — Signal photoreal source** : ⚠️ **PARTIAL PASS**  
+  `persona.artStyle` / `style_matrix.artStyle` est accessible dans `enhance-image/index.ts` (ex: `humanContext.characterLockProfile.style_matrix`), mais **pas directement** dans `getSignatureBlend()` qui reçoit `geminiAnalysisData`.  
+  → Il faut calculer une politique dans `enhance-image/index.ts` puis la passer en param optionnel à `getSignatureBlend()`.
 
 ---
 
-## 🔄 DEUX CORRECTIONS À LA RECO CLAUDE
+## 🧭 Plan d’exécution Phase 3 (ajusté, P0+P1)
 
-### D5 — Feature Flag : je ne suis pas d'accord avec l'hybride
+### P0 — Implémentation core (≈3h)
 
-Claude recommande DB `system_overrides` + fallback env-var, et reporte le choix final à "V33.1 si A/B besoin".
+1. **Ajouter `creativeSkinGoal?: string` à `DerivativeZonePriority`** (`signatureBlend.ts:115-123`)  
+   + renseigner les **12 derivatives** avec le lexique final.
 
-**Mon verdict :** ❌ **Env-var seul pour V33.0. Point.**
+2. **Ajouter `creativeSkinPolicy?: { enabled: boolean }` comme param optionnel final de `getSignatureBlend(...)`**  
+   (backward compatible).  
+   Étendre les 4 ternaries (V1/V2/V3/V4) pour injecter `creativeSkinGoal` uniquement si `creativeSkinPolicy?.enabled === true`.
 
-Pourquoi pas DB ?
+3. **Calculer `creativeSkinPolicy` dans `enhance-image/index.ts` (où `humanContext` existe)**  
+   Règle photoreal (corrige D1 + EUREKA G1) :
+   - `enabled = (renderMode === 'creative') && isHumanCategoryScope(category) && !isStylizedArt(personaArtPrompt)`
+   - `isStylizedArt(prompt)` blacklist : `anime, manga, cartoon, illustration, cel-shaded, 2D, drawing, comic, pixar, disney, ghibli, chibi, vector art, flat illustration`  
+   - **Cyberpunk seul ≠ non-photo** (correction plan.txt v2).
 
-1. Une migration de plus pour un toggle qui ne sert qu'au rollback
-2. L'architecture existante `system_overrides` est faite pour les overrides de force/intensité, pas pour les feature gates
-3. Un toggle global n'a pas besoin de granularité DB
-4. Si tu veux A/B test en V33.1, tu feras une vraie migration avec un champ `enable_persona_override` dans une table `feature_flags`, pas un复用 de `system_overrides`
+4. **Append skin negatives via `personaNegativeAnchors` (workaround Check 2 FAIL)**  
+   Dans `enhance-image/index.ts` (après construction de `personaOverrideNegatives`), ajouter :
+   ```ts
+   const creativeSkinNegatives = [
+     'plastic skin', 'poreless skin', 'waxy skin',
+     'airbrushed face', 'doll-like skin',
+     'over-smoothed epidermis', 'excessive skin smoothing'
+   ];
+   personaOverrideNegatives = [...personaOverrideNegatives, ...creativeSkinNegatives];
+   ```
+   → Le chemin V33.0 `mergeNegativePrompts` les déduplique et les envoie via `negative_prompt` natif (déjà éprouvé).  
+   (Remplace P1-1 initial qui était code mort.)
 
-**Décision :**
+5. **Lexique final `creativeSkinGoal` (corrige D4)**  
+   ```text
+   Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.
+   ```
+   (sans “Kajiya-Kay”, “Natural” plutôt que “Visible”)
 
-```
-PERSONA_OVERRIDE_V33_ENABLED=true/false (env-var)
-PERSONA_OVERRIDE_DEBUG=true/false (env-var, séparé)
-```
+6. **Ordre d’injection verrouillé (corrige D7)**  
+   `creativeSkinGoal` est résolu dans `getSignatureBlend()` → ajouté à `technicalDirectives` → injecté **avant** `applyPersonaOverride()` / `buildDerivativeContract()` / `buildWeightReminderEnd()`.  
+   Vérifier (Check 1 déjà PASS) qu’aucun `stripTerms` V33.0 ne cible ce vocabulaire.
 
-Pas de migration DB. Rollback = `PERSONA_OVERRIDE_V33_ENABLED=false`. Deploy instantané.
+### P1 — Tests, acceptance, release gate (≈3h)
 
-**DB feature flag = V33.1 si A/B per-user devient prioritaire. Pas avant.**
+7. **Tests Deno ~30 cas (corrige D5)**  
+   - 12 derivatives × présence structure de `creativeSkinGoal` (mode Creative, photoreal)  
+   - 3 derivatives × 4 variants (couverture variants)  
+   - 4 worst-cases × 2 modèles × 2 intensités (matrice)  
+   + test gating : anime → `creativeSkinGoal` absent, portrait → présent.
 
----
+8. **Visual acceptance obligatoire (corrige PR4)**  
+   4 humains observent 4 variants Creative (portrait photoréaliste) vs avant/après : pores visibles, pas de waxy smoothing.  
+   Log technique secondaire : `creative_skin_goal_applied = true/false` dans les logs SSE/debug.
 
-### D8 — E3 Conflict Telemetry : OUI P1, obligatoire
+9. **Release gate** : `VERIFICATION_V34_PLASTIC_SKIN_FIX.md` + `CHANGELOG`  
+   Inclure : résultat checks Phase 2.6, liste des fichiers modifiés, tests PASS, résultat acceptance visuel, feature flag `PERSONA_CHEMICAL_GOAL_ENABLED` (env-var).
 
-Claude a raison. Sans télémétrie, V33.0 = pari aveugle.
+### P1 différé (non bloquant V34.0)
 
-Je confirme : E3 remonte en P1. C'est un **release gate companion**, pas un nice-to-have.
-
-La différence avec E4 : E4 est gratuit (on copie un pattern existant pendant qu'on écrit F2). E3 nécessite un event Supabase + SQL dashboarding post-deploy.
-
-**Décision :**
-
-```
-P1 (release gate) = E3 + F11 + F13
-```
-
-E4 est inclus dans F2 par inspiration, pas comme tâche séparée.
-
----
-
-## ✅ VALIDATION DES 4 EUREKA
-
-| E | Decision | Pourquoi |
-|---|----------|----------|
-| E1 | ✅ **P0, obligatoire** | Registry 8×5 = 40 entrées max. Pattern getBackgroundInstruction éprouvé. 1h. Transition regex→table = deterministic override. |
-| E2 | ✅ **P0, obligatoire** | Solve le 1/4 stickiness à la racine. User liste "wedding gown", le système expand vers ["wedding gown", "bridal dress", "white formal gown", "robe de mariée"]. 1h. |
-| E3 | ✅ **P1, release gate** | Pas de V33.1 aveugle. Lecture SQL = "% variants où persona.clothing préservé". 30min. |
-| E4 | ✅ **Inclus dans F2** | Copie pattern V29 REINFORCEMENT END pendant écriture F2. Gratuit. |
-
----
-
-## ✅ VALIDATION DES 5 PRÉCAUTIONS
-
-| P | Decision | Pourquoi |
-|---|----------|----------|
-| P1 | ✅ **P0** | Multi-derivative blend wrap doit traiter le BLEND output (post buildDerivativeContract), pas les derivatives isolés. Sinon override rate < 100% sur user Wedding 60% + Corporate 40%. |
-| P2 | ✅ **Couvert par F4** | Master Canvas filter dans applyPersonaOverride. Append override, strip minimal conflits explicites. |
-| P3 | ✅ **P2 + monitoring E3** | Edge case rare. Surveiller via E3. Si conflit > 3 cycles vu en prod → fix rapide post-stabilisation. |
-| P4 | ✅ **Checklist obligatoire** | 6 langues = 6 entries simultaneous. Pattern V32.10 (35 keys × 6). Non négociable. |
-| P5 | ✅ **Optional + fallback** | Champ `persona_override?: { stripped, kept }` dans SSE variant payload. FE skip si undefined. Pattern Memory v16.4. |
+- **G2 — Refinement reminder** (V29 REINFORCEMENT END pattern) : réinjecter mini “skin lock reminder” en Creative refinement cycle 2+
+- **G3 — Per-intensity modulation** : subtle = plus court, intense = plus complet
+- **Micro-lock upscale** (si Check 4 repro montre Ultra waxe) : append mini skin lock dans la passe upscale/micropolish
 
 ---
 
-## ✅ RÉPONSES AUX 5 QUESTIONS BLOQUANTES
+## 🔒 Dépendance restante (toi)
 
-| Q | Réponse | Décision |
-|---|---------|----------|
-| **Q1** | ❌ **Env-var seul** | `PERSONA_OVERRIDE_V33_ENABLED`. Pas de migration DB. DB = V33.1 si A/B besoin. |
-| **Q2** | ✅ **OUI P1** | E3 devient release gate companion. Sans data, pas de V33.1. |
-| **Q3** | ✅ **OUI P0** | E1 registry 8×5. Deterministic > regex. 1h. |
-| **Q4** | ✅ **OUI P0** | E2 synonym expansion. Solve 1/4 stickiness. 1h. |
-| **Q5** | ✅ **OUI P0** | P1 multi-derivative wrap. Traite blend output, pas isolates. |
+**Check 4 — Repro Standard vs High/Ultra (D2 / PR2)** :  
+Génère 1 image portrait (Creative, photoréaliste) en **Standard** vs **Ultra**. Zoom 100% sur la joue/nez. Si Ultra perd la microtexture → on ajoute le micro-lock upscale en P1. Si Ultra préserve → V34.0 est complet avec P0+P1 ci-dessus.
 
 ---
 
-## 🎯 CONFIGURATION FINALE V33.0
+## 📨 Message prêt à envoyer à Claude (pour déclencher Phase 3)
 
-| Phase | Tâches | Effort |
-|-------|--------|--------|
-| **P0 Code** | F1 + F2 + F3 + F4 + F5 + F6 + F7 + F8 + F9 + E1 + E2 + P1 | ~11h |
-| **P1 Gate** | F11 + F13 + E3 | ~2h |
-| **P1 UX** | F10 + F12 | ~1.5h |
-| **P2** | F14 + F15 + F16 | ~2.5h |
-| **Total** | P0+P1 | ~14.5h |
-| **Score visé** | Bug 2 : 4/10 → 9.5/10 | Bug 1 : 7/10 → 9.5/10 |
+```text
+Claude — GO Phase 3 V34.0 (plan ajusté post-Phase 2.6).
 
----
+Résultats Phase 2.6 :
+- Check 1 (stripTerms collision) : PASS — aucun terme skin/pore/dermal/specular/subsurface/hair-fiber dans personaOverride.ts
+- Check 2 (wiring negativePrompts Creative) : FAIL — technicianNegatives forcé à [] en Creative (enhance-image/index.ts:2329-2330). On NE PAS étendre V4→V1/V2/V3 dans signatureBlend ; on append creativeSkinNegatives via personaNegativeAnchors (merge/dedupe V33.0 déjà éprouvé).
+- Check 3 (signal photoreal) : PARTIAL — persona.artStyle accessible dans enhance-image mais pas dans getSignatureBlend. On calcule creativeSkinPolicy dans enhance-image et on le passe en dernier param optionnel à getSignatureBlend().
 
-## 📋 SPÉCIFICATION TECHNIQUE COMPLÉMENTAIRE
+Implémente P0 + P1 :
+- creativeSkinGoal?: string dans DerivativeZonePriority (12 derivatives) avec lexique :
+  "Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff."
+- creativeSkinPolicy?: { enabled: boolean } param optionnel final de getSignatureBlend. Injection gated par policy.enabled.
+- creativeSkinPolicy calculé dans enhance-image : enabled si renderMode creative + humain + pas stylized art (blacklist anime/manga/cartoon/illustration/cel-shaded/2D/drawing/comic/pixar/disney/ghibli/chibi/vector/flat illustration). Cyberpunk seul autorisé.
+- append creativeSkinNegatives via personaNegativeAnchors (remplace P1-1 code mort) : ['plastic skin','poreless skin','waxy skin','airbrushed face','doll-like skin','over-smoothed epidermis','excessive skin smoothing']
+- ordre injection : creativeSkinGoal dans technicalDirectives avant applyPersonaOverride/buildDerivativeContract/buildWeightReminderEnd
+- tests Deno ~30 cas + visual acceptance + VERIFICATION_V34_PLASTIC_SKIN_FIX.md + CHANGELOG + feature flag PERSONA_CHEMICAL_GOAL_ENABLED
 
-### E1 — Per-Derivative Override Registry
+En parallèle je fais le repro Standard vs Ultra. Si Ultra waxe, on ajoute micro-lock upscale en P1.
 
-Structure recommandée :
-
-```ts
-// _shared/personaOverride.ts
-const DERIVATIVE_OVERRIDE_REGISTRY: Record<DerivativeType, OverrideConfig> = {
-  wedding: {
-    personaDomains: ['clothing', 'anchors', 'architecture', 'decor'],
-    stripTerms: ['wedding gown', 'bridal dress', 'tuxedo', 'formal suit', 'smoking', 'veil'],
-    appendOverrides: ['bridal aesthetic', 'romantic softness'],
-  },
-  corporate: {
-    personaDomains: ['clothing', 'aesthetic', 'artStyle'],
-    stripTerms: ['casual', 'streetwear', 'sporty'],
-    appendOverrides: ['professional polish'],
-  },
-  // ... 8 derivatives total
-}
-```
-
-Le registry est une constante. Pas de config dynamique. Si un derivative n'a pas d'entrée → fallback domain-aware strip global.
-
-### E2 — Synonym Expansion
-
-Appelé à la **creation** du persona (character editor) ou au **render-time** si pas cached :
-
-```ts
-// _shared/personaOverride.ts
-const ANCHOR_SYNONYMS: Record<string, string[]> = {
-  'wedding gown': ['bridal dress', 'white wedding dress', 'robe de mariée', 'formal bridal gown'],
-  'formal suit': ['tuxedo', 'smoking', 'tailored suit', 'dress suit'],
-  'glasses': ['eyewear', 'spectacles', 'spectacles glasses'],
-  // ... extensible
-}
-
-function expandAnchor(term: string): string[] {
-  return [term, ...(ANCHOR_SYNONYMS[term] || [])]
-}
-```
-
-Cache dans le persona record (markers_jsonb.style_metadata.synonyms_cache) pour éviter recalcul à chaque generation.
-
-### E1+E2 Combination
-
-Apply Persona Override doit :
-
-1. Lire persona.style_matrix (clothing, anchors, forbidden)
-2. Pour chaque anchor → expand via E2 synonyms
-3. Pour chaque forbidden → expand via E2 synonyms
-4. Lire derivative depuis le payload
-5. Si derivative dans registry (E1) → strip terms matching expanded persona anchors/forbidden
-6. Append override domains depuis registry
-7. Inject negative_prompt avec tous les terms expanded
-
----
-
-## 🚀 MISSION FINALE — ENVOI À CLAUDE
-
-Tu peux lui envoyer ceci :
-
-```
-Claude — EXÉCUTION V33.0 PERSONA SOVEREIGNTY VALIDÉE.
-
-Décisions finales sur les 5 questions :
-
-Q1 : Feature flag = env-var SEUL. PERSONA_OVERRIDE_V33_ENABLED (pas de migration DB). Rollback = set to false. DB feature flag = V33.1 only if A/B per-user becomes critical.
-
-Q2 : E3 Conflict Telemetry = P1 release gate companion. Pas de V33.1 aveugle. Event Supabase + SQL dashboarding obligatoire.
-
-Q3 : E1 Per-derivative override registry = P0. 8 derivatives × ~5 stripped terms. Registry table-driven, deterministic > regex. 1h.
-
-Q4 : E2 Synonym expansion = P0. Expand negative anchors à la création persona + cache dans markers_jsonb.style_metadata. Solve 1/4 stickiness. 1h.
-
-Q5 : P1 Multi-derivative blend wrap = P0. applyPersonaOverride traite blend output (post buildDerivativeContract), pas isolates. Sinon override rate < 100% sur multi-derivative users.
-
-Configuration validée : ~14.5h P0+P1, score cible 9.5/10.
-
-Spécifications techniques complémentaires :
-
-E1 Registry : structure par derivative (wedding → strip [wedding gown, bridal dress, tuxedo, smoking, formal suit], append [bridal aesthetic, romantic softness]). 8 entrées max.
-
-E2 Synonym expansion : ANCHOR_SYNONYMS table. Appelé à création persona ou render-time si not cached. Cache dans markers_jsonb.style_metadata.synonyms_cache.
-
-E1+E2 combination : applyPersonaOverride fait expand → registry lookup → strip → append → negative_prompt merge/dedupe.
-
-Règles sacrées :
-- Zero Deconstruction.
-- Faithful Quarantine v18.11 intouchable.
-- Persona Style Matrix Creative-only.
-- Persona Override TAIL = dernier bloc créatif, APRÈS derivative/fusion, AVANT safety locks.
-- Feature flag via env-var. Debug flag séparé.
-- Tests Deno E4 A/B/C release gates.
-- Rapport VERIFICATION_V33_PERSONA_SOVEREIGNTY.md + CHANGELOG obligatoires.
-- i18n 6 langues pour F10 (non négociable).
-- SSE optional field backward compat.
-
-Acceptance criteria :
-Test MotoGP Rider vs Wedding 80% : 4/4 variants sans gown/smoking/tuxedo. ≥ 3/4 avec motorcycle ou contexte MotoGP. Persona clothing gagne toujours. Master Canvas compatible. Faithful : zero persona leak.
-
-GO.
+Règles sacrées : Zero Deconstruction, Faithful Quarantine v18.11 intouchable, Persona Creative-only, backward compat pour le param optionnel.
 ```
 
 ---
 
-## 💎 VERDICT FINAL
-
-La fusion Plan2 + rigueur Plan1 + 4 EUREKA + 5 précautions est le plan optimal.
-
-Ce qui est particulièrement bien dans cette analyse :
-
-- **D3** (domain-aware > regex) est la décision la plus importante. Elle change le override de "best-effort" à "deterministic".
-- **E2** (synonym expansion) est le hack qui solve vraiment le 1/4 stickiness. Sans lui, même avec le registry, on rate les synonymes.
-- **P1** (multi-derivative wrap) était absent des deux plans. L'ajouter en P0 évite un bug latent sur les power users.
-
-Avec cette config, V33.0 ne corrige pas seulement le bug — **il industrialise la souveraineté persona comme système déterministe**.
-
-C'est le bon plan. GO.
+Si tu me dis le résultat de ton repro Standard vs Ultra (même en 2 lignes), je te valide la décision finale pour le micro-lock upscale (ou je confirme que P0+P1 suffisent).
