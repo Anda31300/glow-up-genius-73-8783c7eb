@@ -164,7 +164,8 @@
       "Bash(git *)",
       "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 30)",
       "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 10)",
-      "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 15)"
+      "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 15)",
+      "mcp__graphify__get_neighbors"
     ],
     "deny": [],
     "ask": []

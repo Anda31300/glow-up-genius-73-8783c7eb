@@ -1,47 +1,239 @@
-Claude,
-J'ai analysé l'intégralité du rapport d'audit forensique que tu as produit suite à ta violation de protocole. Je valide les conclusions, la méthodologie, et la matrice des risques.
-Voici mes réponses formelles aux "Tranchants" de la Section 7, ainsi que tes instructions d'exécution strictes pour la suite.
-1. STATUT DU PROTOCOLE
-RETOUR IMMÉDIAT À STRICT 100%.
-La phase d'audit forensique (Phase 1.5/2.5) est terminée. Ta "violation" ayant mené à cet audit exhaustif est close. Toute nouvelle ligne de code écrite à partir de maintenant doit suivre le protocole de développement standard, sans aucune déviation.
-2. VALIDATION DES TRANCHANTS (SECTION 7 DU RAPPORT)
-Je valide les décisions architecturales suivantes, basées sur tes recommandations "Plan A v3 Minimal" :
-TRANCHANT #1 (Architectural separation) : OUI P0 (URGENT). Tu dois implémenter la séparation stricte des modes. Le backend ne doit injecter le character QUE si sourceMode === 'character'. C'est la priorité absolue pour stopper la fuite en mode Image.
-TRANCHANT #2 (Rename Synergy) : BUNDLE. Le renommage "Synergy" → "Character Training" doit être fait dans ce sprint, conjointement au fix #1, pour garantir la cohérence sémantique.
-TRANCHANT #3 (AXE B - Plastic Skin Creative) : ISOLÉ P1. Je valide ta recommandation de NE PAS toucher au gating architectural du signatureBlend.ts dans ce sprint. C'est un chantier trop risqué qui nécessite son propre sprint dédié avec tests visuels A/B.
-TRANCHANT #5 (Persona pipeline gating) : BOTH MODES. L'extraction et la persistance des markers_jsonb doivent être activées pour les modes 'character_training' ET 'character'.
-TRANCHANT #6 (C3 negative_anchors) : DOC ONLY. Corrige uniquement le commentaire mensonger dans personaEngine.ts. Ne câble pas la feature au blender pour l'instant.
-TRANCHANT #7 (Modifications locales) : CONSERVER. Garde le code non committé (personaExtractor.ts, etc.) et intègre-le proprement dans l'architecture corrigée.
-3. MISSION D'EXÉCUTION : PLAN A V3 MINIMAL
-Ton objectif est de livrer le Plan A v3 Minimal tel que défini dans le rapport (Section 5 et 7).
-Périmètre du sprint (Scope) :
-Architecture Backend & Gating (Fix forensique #1) :
-Modifier apiSchemas.ts pour valider et accepter sourceMode ('image' | 'character' | 'character_training').
-Dans enhance-image/index.ts :
-Implémenter le log structuré [GATING_AUDIT] (PRE-REQUIS ABSOLU, voir T1.5).
-Conditionner le chargement de characterLockProfile à sourceMode === 'character'.
-Conditionner l'injection des blocs [CHARACTER LOCK], [PERSONA IDENTITY] et [PERSONA STYLE MATRIX] à ce même mode.
-Gérer la dépendance "Refinement Identity Pass" (Tier 2.1) : s'assurer que les appels de refinement héritent du sourceMode du run parent.
-Refonte Frontend & Rename (Fix forensique #3 & #4) :
-Renommer "Synergy" en "Character Training" dans toute la codebase UI (Upload.tsx, EnhancementFlow.tsx, types, microcopy).
-Mettre à jour les 35 clés i18n dans les 6 langues.
-Implémenter la migration du localStorage au montage de Upload.tsx (synergy → character_training).
-S'assurer que le frontend transmet correctement le couple sourceMode + characterId (si applicable) au backend.
-Finalisation Pipeline Persona (Axe A) :
-Intégrer le nouveau personaExtractor.ts.
-Dans analyze-image/index.ts, ajouter le gating : n'appeler l'extraction que si sourceMode est 'character' ou 'character_training'.
-Finaliser la persistance des markers_jsonb dans characterLockEngine.ts.
-Correction Documentation (C3) :
-Mettre à jour le commentaire erroné dans personaEngine.ts:20 concernant les negative_anchors.
-4. CONTRAINTES D'IMPLÉMENTATION TIER 1 (OBLIGATOIRES)
-Tu ne dois pas committer tant que les conditions suivantes du rapport (Section 6.5 Tier 1) ne sont pas remplies :
-Logs d'audit (T1.5) : La TOUTE PREMIÈRE chose à coder est le console.info('[GATING_AUDIT]', ...) structuré en JSON au début de enhance-image. C'est la condition sine qua non pour mesurer le succès du fix.
-Tests Automatisés (T1.4) : Tu dois implémenter les 19 nouveaux tests identifiés comme manquants dans l'audit forensique :
-5 tests Deno pour le gating sourceMode (incluant les cas de sécurité IDOR/spoofing).
-4 tests Deno pour le gating et le parsing du pipeline persona.
-Tests Vitest pour la propagation frontend et la migration localStorage.
-Tests de couverture i18n post-rename.
-Sécurité (T1.6) : Maintiens la chaîne RLS existante dans loadCharacter pour empêcher l'IDOR. Ajoute la validation explicite dans apiSchemas.ts (rejeter sourceMode='character' si aucun characterId n'est fourni).
-Stratégie de Déploiement (T1.3) : Prépare le code pour un déploiement "Dual-Acceptance" : le backend doit temporairement accepter l'ancien sourceMode='synergy' (en le loggant comme déprécié) le temps que le frontend soit déployé et que les caches soient purgés.
-EXÉCUTION : GO.
-Commence par les logs d'audit, puis les tests, puis l'implémentation. Je veux un rapport de statut après l'étape des tests.
+
+
+🎯 **VERDICT ARCHITECTURAL — CLAUDE V33.0 PHASE 2.5 REVIEW**
+
+Claude a fait un travail excellent. La fusion est bonne. Les 8 divergences sont tranchées correctement. Les 4 EUREKA sont des ajouts haut ROI que je confirme sans réserve. Les 5 précautions sont justifiées.
+
+Mais je vais corriger 2 points et donner le GO final.
+
+---
+
+## ✅ VALIDATION DES 8 DIVERGENCES
+
+| D | Decision | Pourquoi |
+|---|----------|----------|
+| D1 | ✅ **Plan2** | `_shared/personaOverride.ts`是对的. Single responsibility, testable, pas de pollution du god-module contextualDerivatives.ts (2957 lignes). |
+| D2 | ✅ **Plan2** | "Dernier bloc créatif, APRÈS derivative/fusion, AVANT safety locks" est la bonne précision. Derivative speaks first, Persona speaks last, biometric/safety remain absolute. |
+| D3 | ✅ **Plan2** | Domain-aware > regex globale. Gown ≠ gold. Garden party ≠ wedding. La précision par domaine est indispensable. |
+| D4 | ✅ **Plan2** | Merge/dedupe est la seule stratégie acceptable. Overwrite = régression qualité. |
+| D5 | ⚠️ **CORRECTION** | Voir ci-dessous — je tranche différemment. |
+| D6 | ✅ **Combinaison** | Gate Plan2 (racine) + séquence Plan.txt (transition) = solution robuste. |
+| D7 | ✅ **Plan2** | Hash hors prompt. Metadata header P2. Pas de pollution du prompt image. |
+| D8 | ⚠️ **CORRECTION** | Voir ci-dessous — E3 remonte en P1. |
+
+---
+
+## 🔄 DEUX CORRECTIONS À LA RECO CLAUDE
+
+### D5 — Feature Flag : je ne suis pas d'accord avec l'hybride
+
+Claude recommande DB `system_overrides` + fallback env-var, et reporte le choix final à "V33.1 si A/B besoin".
+
+**Mon verdict :** ❌ **Env-var seul pour V33.0. Point.**
+
+Pourquoi pas DB ?
+
+1. Une migration de plus pour un toggle qui ne sert qu'au rollback
+2. L'architecture existante `system_overrides` est faite pour les overrides de force/intensité, pas pour les feature gates
+3. Un toggle global n'a pas besoin de granularité DB
+4. Si tu veux A/B test en V33.1, tu feras une vraie migration avec un champ `enable_persona_override` dans une table `feature_flags`, pas un复用 de `system_overrides`
+
+**Décision :**
+
+```
+PERSONA_OVERRIDE_V33_ENABLED=true/false (env-var)
+PERSONA_OVERRIDE_DEBUG=true/false (env-var, séparé)
+```
+
+Pas de migration DB. Rollback = `PERSONA_OVERRIDE_V33_ENABLED=false`. Deploy instantané.
+
+**DB feature flag = V33.1 si A/B per-user devient prioritaire. Pas avant.**
+
+---
+
+### D8 — E3 Conflict Telemetry : OUI P1, obligatoire
+
+Claude a raison. Sans télémétrie, V33.0 = pari aveugle.
+
+Je confirme : E3 remonte en P1. C'est un **release gate companion**, pas un nice-to-have.
+
+La différence avec E4 : E4 est gratuit (on copie un pattern existant pendant qu'on écrit F2). E3 nécessite un event Supabase + SQL dashboarding post-deploy.
+
+**Décision :**
+
+```
+P1 (release gate) = E3 + F11 + F13
+```
+
+E4 est inclus dans F2 par inspiration, pas comme tâche séparée.
+
+---
+
+## ✅ VALIDATION DES 4 EUREKA
+
+| E | Decision | Pourquoi |
+|---|----------|----------|
+| E1 | ✅ **P0, obligatoire** | Registry 8×5 = 40 entrées max. Pattern getBackgroundInstruction éprouvé. 1h. Transition regex→table = deterministic override. |
+| E2 | ✅ **P0, obligatoire** | Solve le 1/4 stickiness à la racine. User liste "wedding gown", le système expand vers ["wedding gown", "bridal dress", "white formal gown", "robe de mariée"]. 1h. |
+| E3 | ✅ **P1, release gate** | Pas de V33.1 aveugle. Lecture SQL = "% variants où persona.clothing préservé". 30min. |
+| E4 | ✅ **Inclus dans F2** | Copie pattern V29 REINFORCEMENT END pendant écriture F2. Gratuit. |
+
+---
+
+## ✅ VALIDATION DES 5 PRÉCAUTIONS
+
+| P | Decision | Pourquoi |
+|---|----------|----------|
+| P1 | ✅ **P0** | Multi-derivative blend wrap doit traiter le BLEND output (post buildDerivativeContract), pas les derivatives isolés. Sinon override rate < 100% sur user Wedding 60% + Corporate 40%. |
+| P2 | ✅ **Couvert par F4** | Master Canvas filter dans applyPersonaOverride. Append override, strip minimal conflits explicites. |
+| P3 | ✅ **P2 + monitoring E3** | Edge case rare. Surveiller via E3. Si conflit > 3 cycles vu en prod → fix rapide post-stabilisation. |
+| P4 | ✅ **Checklist obligatoire** | 6 langues = 6 entries simultaneous. Pattern V32.10 (35 keys × 6). Non négociable. |
+| P5 | ✅ **Optional + fallback** | Champ `persona_override?: { stripped, kept }` dans SSE variant payload. FE skip si undefined. Pattern Memory v16.4. |
+
+---
+
+## ✅ RÉPONSES AUX 5 QUESTIONS BLOQUANTES
+
+| Q | Réponse | Décision |
+|---|---------|----------|
+| **Q1** | ❌ **Env-var seul** | `PERSONA_OVERRIDE_V33_ENABLED`. Pas de migration DB. DB = V33.1 si A/B besoin. |
+| **Q2** | ✅ **OUI P1** | E3 devient release gate companion. Sans data, pas de V33.1. |
+| **Q3** | ✅ **OUI P0** | E1 registry 8×5. Deterministic > regex. 1h. |
+| **Q4** | ✅ **OUI P0** | E2 synonym expansion. Solve 1/4 stickiness. 1h. |
+| **Q5** | ✅ **OUI P0** | P1 multi-derivative wrap. Traite blend output, pas isolates. |
+
+---
+
+## 🎯 CONFIGURATION FINALE V33.0
+
+| Phase | Tâches | Effort |
+|-------|--------|--------|
+| **P0 Code** | F1 + F2 + F3 + F4 + F5 + F6 + F7 + F8 + F9 + E1 + E2 + P1 | ~11h |
+| **P1 Gate** | F11 + F13 + E3 | ~2h |
+| **P1 UX** | F10 + F12 | ~1.5h |
+| **P2** | F14 + F15 + F16 | ~2.5h |
+| **Total** | P0+P1 | ~14.5h |
+| **Score visé** | Bug 2 : 4/10 → 9.5/10 | Bug 1 : 7/10 → 9.5/10 |
+
+---
+
+## 📋 SPÉCIFICATION TECHNIQUE COMPLÉMENTAIRE
+
+### E1 — Per-Derivative Override Registry
+
+Structure recommandée :
+
+```ts
+// _shared/personaOverride.ts
+const DERIVATIVE_OVERRIDE_REGISTRY: Record<DerivativeType, OverrideConfig> = {
+  wedding: {
+    personaDomains: ['clothing', 'anchors', 'architecture', 'decor'],
+    stripTerms: ['wedding gown', 'bridal dress', 'tuxedo', 'formal suit', 'smoking', 'veil'],
+    appendOverrides: ['bridal aesthetic', 'romantic softness'],
+  },
+  corporate: {
+    personaDomains: ['clothing', 'aesthetic', 'artStyle'],
+    stripTerms: ['casual', 'streetwear', 'sporty'],
+    appendOverrides: ['professional polish'],
+  },
+  // ... 8 derivatives total
+}
+```
+
+Le registry est une constante. Pas de config dynamique. Si un derivative n'a pas d'entrée → fallback domain-aware strip global.
+
+### E2 — Synonym Expansion
+
+Appelé à la **creation** du persona (character editor) ou au **render-time** si pas cached :
+
+```ts
+// _shared/personaOverride.ts
+const ANCHOR_SYNONYMS: Record<string, string[]> = {
+  'wedding gown': ['bridal dress', 'white wedding dress', 'robe de mariée', 'formal bridal gown'],
+  'formal suit': ['tuxedo', 'smoking', 'tailored suit', 'dress suit'],
+  'glasses': ['eyewear', 'spectacles', 'spectacles glasses'],
+  // ... extensible
+}
+
+function expandAnchor(term: string): string[] {
+  return [term, ...(ANCHOR_SYNONYMS[term] || [])]
+}
+```
+
+Cache dans le persona record (markers_jsonb.style_metadata.synonyms_cache) pour éviter recalcul à chaque generation.
+
+### E1+E2 Combination
+
+Apply Persona Override doit :
+
+1. Lire persona.style_matrix (clothing, anchors, forbidden)
+2. Pour chaque anchor → expand via E2 synonyms
+3. Pour chaque forbidden → expand via E2 synonyms
+4. Lire derivative depuis le payload
+5. Si derivative dans registry (E1) → strip terms matching expanded persona anchors/forbidden
+6. Append override domains depuis registry
+7. Inject negative_prompt avec tous les terms expanded
+
+---
+
+## 🚀 MISSION FINALE — ENVOI À CLAUDE
+
+Tu peux lui envoyer ceci :
+
+```
+Claude — EXÉCUTION V33.0 PERSONA SOVEREIGNTY VALIDÉE.
+
+Décisions finales sur les 5 questions :
+
+Q1 : Feature flag = env-var SEUL. PERSONA_OVERRIDE_V33_ENABLED (pas de migration DB). Rollback = set to false. DB feature flag = V33.1 only if A/B per-user becomes critical.
+
+Q2 : E3 Conflict Telemetry = P1 release gate companion. Pas de V33.1 aveugle. Event Supabase + SQL dashboarding obligatoire.
+
+Q3 : E1 Per-derivative override registry = P0. 8 derivatives × ~5 stripped terms. Registry table-driven, deterministic > regex. 1h.
+
+Q4 : E2 Synonym expansion = P0. Expand negative anchors à la création persona + cache dans markers_jsonb.style_metadata. Solve 1/4 stickiness. 1h.
+
+Q5 : P1 Multi-derivative blend wrap = P0. applyPersonaOverride traite blend output (post buildDerivativeContract), pas isolates. Sinon override rate < 100% sur multi-derivative users.
+
+Configuration validée : ~14.5h P0+P1, score cible 9.5/10.
+
+Spécifications techniques complémentaires :
+
+E1 Registry : structure par derivative (wedding → strip [wedding gown, bridal dress, tuxedo, smoking, formal suit], append [bridal aesthetic, romantic softness]). 8 entrées max.
+
+E2 Synonym expansion : ANCHOR_SYNONYMS table. Appelé à création persona ou render-time si not cached. Cache dans markers_jsonb.style_metadata.synonyms_cache.
+
+E1+E2 combination : applyPersonaOverride fait expand → registry lookup → strip → append → negative_prompt merge/dedupe.
+
+Règles sacrées :
+- Zero Deconstruction.
+- Faithful Quarantine v18.11 intouchable.
+- Persona Style Matrix Creative-only.
+- Persona Override TAIL = dernier bloc créatif, APRÈS derivative/fusion, AVANT safety locks.
+- Feature flag via env-var. Debug flag séparé.
+- Tests Deno E4 A/B/C release gates.
+- Rapport VERIFICATION_V33_PERSONA_SOVEREIGNTY.md + CHANGELOG obligatoires.
+- i18n 6 langues pour F10 (non négociable).
+- SSE optional field backward compat.
+
+Acceptance criteria :
+Test MotoGP Rider vs Wedding 80% : 4/4 variants sans gown/smoking/tuxedo. ≥ 3/4 avec motorcycle ou contexte MotoGP. Persona clothing gagne toujours. Master Canvas compatible. Faithful : zero persona leak.
+
+GO.
+```
+
+---
+
+## 💎 VERDICT FINAL
+
+La fusion Plan2 + rigueur Plan1 + 4 EUREKA + 5 précautions est le plan optimal.
+
+Ce qui est particulièrement bien dans cette analyse :
+
+- **D3** (domain-aware > regex) est la décision la plus importante. Elle change le override de "best-effort" à "deterministic".
+- **E2** (synonym expansion) est le hack qui solve vraiment le 1/4 stickiness. Sans lui, même avec le registry, on rate les synonymes.
+- **P1** (multi-derivative wrap) était absent des deux plans. L'ajouter en P0 évite un bug latent sur les power users.
+
+Avec cette config, V33.0 ne corrige pas seulement le bug — **il industrialise la souveraineté persona comme système déterministe**.
+
+C'est le bon plan. GO.
