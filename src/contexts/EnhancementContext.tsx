@@ -35,6 +35,10 @@ export interface EnhancementContextValue {
   originalPreservation?: number;
   initialExplanation?: string;
   advice: string;
+  /** V32.10 (Plan A v3) — sourceMode strict gating ; UI components should hide
+   *  the "before" image when sourceMode === 'character' (it's the character's
+   *  reference photo, never to be displayed during variant generation). */
+  sourceMode?: 'image' | 'character' | 'character_training';
 
   // --- Generation state ---
   enhancing: boolean;

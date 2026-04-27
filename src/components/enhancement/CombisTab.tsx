@@ -18,8 +18,12 @@ export const CombisTab = memo(() => {
     MAX_ITERATIONS, selectedImage, originalScore, enhancementMode,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
     autoPilotSavings, handleGenerateRemaining, isGeneratingRemaining,
-    initialQuantumScores,
+    initialQuantumScores, sourceMode,
   } = useEnhancement();
+
+  // V32.10 — in Character mode, the "original" is the character's reference photo,
+  // which must NEVER appear in the variant generation UI. Pass null instead.
+  const displayOriginalUrl = sourceMode === 'character' ? null : originalImageUrl;
 
   if (iterationCount === 0) {
     return (
@@ -83,7 +87,7 @@ export const CombisTab = memo(() => {
               isAnalyzing={analyzing}
               highlight={newVariantsHighlight}
               strategies={currentStrategies}
-              originalImageUrl={originalImageUrl}
+              originalImageUrl={displayOriginalUrl ?? undefined}
               onRefine={handleRefine}
               refinedVariants={refinedVariants}
               isRefining={isRefining}

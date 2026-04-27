@@ -19,8 +19,14 @@ export const OverviewTab = memo(() => {
     refinedVariants, isRefining, lastRefinementResult,
     generateEnhancements, validateImage, selectImage, handleRefine,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
-    initialQuantumScores,
+    initialQuantumScores, sourceMode,
   } = useEnhancement();
+
+  // V32.10 — in Character mode, the "original" is the character's reference photo,
+  // which must NEVER appear in the variant generation UI. Pass null instead so
+  // BeforeAfterSlider and the iteration-0 preview render only the variant.
+  const displayOriginalUrl = sourceMode === 'character' ? null : originalImageUrl;
+  const showOriginalPreview = sourceMode !== 'character';
 
   return (
     <>
@@ -36,17 +42,20 @@ export const OverviewTab = memo(() => {
         </div>
       </div>
 
-      {/* Selected image */}
-      <div>
-        <h4 className="text-sm font-semibold mb-2 text-center">
-          {iterationCount === 0 ? t('upload.result.originalImage') : t('enhancement.selectedImage')}
-        </h4>
-        <img
-          src={iterationCount === 0 ? originalImageUrl : selectedImage}
-          alt="Selected"
-          className="w-full rounded-lg border-2 border-primary"
-        />
-      </div>
+      {/* Selected image — hidden in Character mode at iterationCount=0
+           (the "original" would be the ref photo, which must not appear). */}
+      {!(iterationCount === 0 && !showOriginalPreview) && (
+        <div>
+          <h4 className="text-sm font-semibold mb-2 text-center">
+            {iterationCount === 0 ? t('upload.result.originalImage') : t('enhancement.selectedImage')}
+          </h4>
+          <img
+            src={iterationCount === 0 ? originalImageUrl : selectedImage}
+            alt="Selected"
+            className="w-full rounded-lg border-2 border-primary"
+          />
+        </div>
+      )}
 
       {/* New variants (iteration 2+) */}
       {iterationCount > 0 && scoresReady && enhancedImages.length > 0 && (
@@ -62,7 +71,7 @@ export const OverviewTab = memo(() => {
             isAnalyzing={analyzing}
             highlight={newVariantsHighlight}
             strategies={currentStrategies}
-            originalImageUrl={originalImageUrl}
+            originalImageUrl={displayOriginalUrl ?? undefined}
             onRefine={handleRefine}
             refinedVariants={refinedVariants}
             isRefining={isRefining}

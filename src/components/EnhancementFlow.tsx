@@ -468,6 +468,8 @@ export const EnhancementFlow = ({
     historyId, originalImageUrl, category, subCategory, derivatives,
     originalScore, originalTheme, originalTechnical, originalAesthetic, originalPreservation,
     initialExplanation, advice,
+    // V32.10 — sourceMode propagated to context for "before image" UI gating in Character mode
+    sourceMode,
     // Generation
     enhancing, analyzing, enhancedImages, allGeneratedImages,
     generationMessage, generationProgress, stageLabel, lastGeneratedVariants,
