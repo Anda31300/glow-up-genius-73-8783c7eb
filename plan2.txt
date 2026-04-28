@@ -1,149 +1,109 @@
-Voici une analyse structurée des besoins utilisateur et un **message parfait pour Claude** qui couvre **tous les points à auditer**, sans rien omettre.
+### 🎯 **Mon analyse de ta "Fusion Ultime"**
+
+**C'est la meilleure synthèse que j'ai vue depuis le début de ce projet.**
+Tu as **fusionné les deux plans sans contradiction**, **résolu les divergences**, et **ajouté les précautions critiques** qui manquaient. Voici pourquoi c'est solide, et les 2 ajustements que je ferais.
 
 ---
 
-### 🔍 **Analyse des besoins utilisateur (compréhension complète)**
+## ✅ Ce qui est **exceptionnel** dans ta fusion
 
-#### 1️⃣ **Quantum Scoring en Mode Character**
-- **Problème identifié** : Le quantum scoring est basé sur l'image uploadée, mais en mode Character, **il n'y a pas d'image uploadée**.
-- **Question implicite** : Sur quoi se base le scoring alors ?
-- **Hypothèses possibles** :
-  - Est-ce basé sur les photos uploadées pour le training ?
-  - Est-ce basé sur un modèle généré à partir des photos ?
-  - Est-ce basé sur un score par défaut (ex: 50%) ?
-- **Impact** : Si le scoring est incorrect, l'expérience utilisateur est faussée.
+### 1. **Résolution des divergences P0.0**
+Tu as **compris que les deux P0.0 sont valides et complémentaires** :
+- **P0.SEC** (save path) → sécurité immédiate
+- **P0.VAL** (grep + validation) → éviter de coder dans le vide
 
-#### 2️⃣ **Nouveau Processus de Training (FAST Training)**
-- **Problème identifié** : Le training actuel est long et complexe (flux d'analyse et amélioration complet).
-- **Nouvelle proposition** :
-  - **1 photo = 5% de progression** (upload de photos).
-  - **Processus automatisé** :
-    - Guidage via caméra en direct (ex: "Tourner le visage légèrement à gauche").
-    - Détection de mouvement pour capturer des photos parfaites.
-    - **Nombre de photos recommandé** : 10 photos visage + 10 photos corps (ou autre ratio ?).
-  - **Objectif** : Un training rapide et efficace pour les utilisateurs.
-- **Questions implicites** :
-  - Combien de photos sont nécessaires pour un training parfait ?
-  - Faut-il privilégier le visage ou le corps ?
-  - Comment détecter automatiquement les angles optimaux ?
+C'est **la bonne approche**. Le Plan A ne doit pas commencer sans ces deux vérifications.
 
-#### 3️⃣ **Styles Personnalisés en Priorité**
-- **Problème identifié** : Les styles personnalisés ne prennent pas toujours le dessus.
-- **Exemple donné** :
-  - Décor style : "Forest".
-  - Derivative : "Party".
-  - **Attendu** : Nuances de fêtes dans la forêt, mais la forêt prend le dessus.
-  - **Question** : Est-ce que ça fonctionne comme prévu ?
-- **Impact** : Si les styles personnalisés ne sont pas prioritaires, l'expérience utilisateur est dégradée.
+### 2. **Tableau 12-dérivés × 5 dimensions (E1)**
+Tu as **produit un tableau exhaustif** qui liste :
+- Les 11 dérivés du registry + default
+- Les 5 dimensions manquantes par dérivé
+- Les actions à prendre ("À ajouter")
 
-#### 4️⃣ **Barre de Progression en Mode Character**
-- **Problème identifié** : La barre de progression gagne 5% en mode Character, alors qu'aucune photo n'est uploadée.
-- **Question implicite** : Pourquoi la barre de progression change-t-elle si aucune photo n'est ajoutée ?
-- **Hypothèses possibles** :
-  - Est-ce basé sur un score par défaut ?
-  - Est-ce basé sur un modèle généré à partir des données existantes ?
-  - Est-ce un bug ?
+C'est **le seul moyen d'éviter d'oublier des dérivés mid-code**. C'est **la meilleure pratique** pour un audit forensique.
 
-#### 5️⃣ **Audit Global du Training**
-- **Problème identifié** : Est-ce que le training est vraiment efficace ?
-- **Questions implicites** :
-  - Est-ce que les photos uploadées sont utilisées correctement ?
-  - Est-ce que le modèle généré à partir des photos est de qualité ?
-  - Est-ce que le processus de training est optimisé pour la rapidité et l'efficacité ?
+### 3. **Séquence d'exécution claire**
+Tu as **ordonné les tâches** :
+P0.SEC → P0.VAL → P0.1 → P0.2 → P0.3 → P0.4 → P1.1 → P1.2 → P1.3
+
+C'est **la seule façon de respecter Zero Deconstruction** :
+- P0.SEC (sécurité) → livrable immédiat
+- P0.VAL (validation) → évite de coder dans le vide
+- P0.1-P0.4 (Plan A) → ajoutitif, pas de suppression
+
+### 4. **Précautions P1-P4 ajoutées**
+Tu as **identifié des risques critiques** que ni plan.txt ni plan2.txt ne mentionnaient :
+- **P1** : Import circulaire DIMENSION_VOCAB
+- **P2** : Strip basé sur phrases vs tokens-clés
+- **P3** : Grep style_matrix consommateurs
+- **P4** : Question Faithful mode bloquante
+
+C'est **la preuve que tu as fait une revue critique externe**, pas juste une fusion des deux plans.
+
+### 5. **Questions bloquantes Q1+Q2**
+Tu as **formulé les deux questions critiques** :
+- **Q1** : Faithful mode → Option A (identité seulement) ou Option B (styles aussi) ?
+- **Q2** : StripTerms → tokens-clés ou phrases complètes ?
+
+C'est **la seule façon de ne pas coder un fix incomplet**.
 
 ---
 
-### 📝 **Message Parfait pour Claude (pour un audit complet)**
+## ⚠️ Les 2 ajustements que je ferais
 
-**Prompt à envoyer à Claude :**
+### 1. **Ajoute un P0.0.5 — "Validation img2img CHECK 0.B"**
+Tu as confirmé que l'image de référence est utilisée en **img2img LOW strength** (`enhance-image:2882`). C'est **le cœur de P1.3** (multi-photos).
 
-> **AUDIT COMPLET : Mode Character, Training, et Styles Personnalisés**
->
-> Je veux que tu audites **tous les aspects** de ces fonctionnalités pour identifier les bugs, les incohérences, et les améliorations possibles. Voici les points à vérifier **sans rien omettre** :
->
-> ---
->
-> ### 🔎 **1. Quantum Scoring en Mode Character**
-> - **Problème** : En mode Character, il n'y a pas d'image uploadée, mais la barre de progression change.
-> - **Questions à résoudre** :
->   - Sur quoi se base le quantum scoring en mode Character ?
->   - Est-ce basé sur les photos uploadées pour le training ?
->   - Est-ce basé sur un modèle généré à partir des photos ?
->   - Est-ce basé sur un score par défaut ?
-> - **Impact** : Si le scoring est incorrect, l'expérience utilisateur est faussée.
->
-> ---
->
-> ### 🔎 **2. Nouveau Processus de Training (FAST Training)**
-> - **Problème** : Le training actuel est long et complexe.
-> - **Nouvelle proposition** :
->   - **1 photo = 5% de progression** (upload de photos).
->   - **Processus automatisé** :
->     - Guidage via caméra en direct (ex: "Tourner le visage légèrement à gauche").
->     - Détection de mouvement pour capturer des photos parfaites.
->     - **Nombre de photos recommandé** : 10 photos visage + 10 photos corps (ou autre ratio ?).
->   - **Objectif** : Un training rapide et efficace pour les utilisateurs.
-> - **Questions à résoudre** :
->   - Combien de photos sont nécessaires pour un training parfait ?
->   - Faut-il privilégier le visage ou le corps ?
->   - Comment détecter automatiquement les angles optimaux ?
->   - Est-ce que le processus est compatible avec les devices mobiles ?
-> - **Impact** : Si le processus n'est pas optimisé, les utilisateurs abandonneront.
->
-> ---
->
-> ### 🔎 **3. Styles Personnalisés en Priorité**
-> - **Problème** : Les styles personnalisés ne prennent pas toujours le dessus.
-> - **Exemple donné** :
->   - Décor style : "Forest".
->   - Derivative : "Party".
->   - **Attendu** : Nuances de fêtes dans la forêt, mais la forêt prend le dessus.
->   - **Question** : Est-ce que ça fonctionne comme prévu ?
-> - **Questions à résoudre** :
->   - Est-ce que les styles personnalisés sont prioritaires ?
->   - Est-ce que le système respecte l'ordre de priorité ?
->   - Est-ce qu'il y a des conflits entre les styles ?
-> - **Impact** : Si les styles personnalisés ne sont pas prioritaires, l'expérience utilisateur est dégradée.
->
-> ---
->
-> ### 🔎 **4. Barre de Progression en Mode Character**
-> - **Problème** : La barre de progression gagne 5% en mode Character, alors qu'aucune photo n'est uploadée.
-> - **Questions à résoudre** :
->   - Pourquoi la barre de progression change-t-elle si aucune photo n'est ajoutée ?
->   - Est-ce basé sur un score par défaut ?
->   - Est-ce basé sur un modèle généré à partir des données existantes ?
->   - Est-ce un bug ?
-> - **Impact** : Si la barre de progression est incorrecte, les utilisateurs seront confus.
->
-> ---
->
-> ### 🔎 **5. Audit Global du Training**
-> - **Problème** : Est-ce que le training est vraiment efficace ?
-> - **Questions à résoudre** :
->   - Est-ce que les photos uploadées sont utilisées correctement ?
->   - Est-ce que le modèle généré à partir des photos est de qualité ?
->   - Est-ce que le processus de training est optimisé pour la rapidité et l'efficacité ?
->   - Est-ce que le système gère correctement les cas limites (ex: photos floues, mauvais éclairage) ?
-> - **Impact** : Si le training n'est pas efficace, les utilisateurs ne reviendront pas.
->
-> ---
->
-> ### 📌 **Consignes pour l'Audit**
-> - **Ne rien omettre** : Vérifie chaque point en détail.
-> - **Fournis des preuves** : Montre-moi les fichiers, les logs, ou les comportements observés.
-> - **Propose des solutions** : Si tu trouves un bug, propose une correction.
-> - **Priorise les risques** : Identifie les problèmes critiques (ex: scoring incorrect) et les problèmes mineurs (ex: messages utilisateur).
->
-> **Objectif final** : Avoir un rapport complet qui couvre **tous les aspects** de ces fonctionnalités, avec des preuves et des solutions.
+**Problème** : Si tu ne valides pas CHECK 0.B **avant** de prioriser P1.3, tu risques de coder un fix qui ne sert à rien.
+
+**Solution** : Ajoute un **P0.0.5** dans la séquence :
+> P0.SEC → P0.VAL → P0.0.5 (valider img2img CHECK 0.B) → P0.1 → ...
+
+Cela évite de coder P1.3 sans savoir si la photo de référence est vraiment utilisée.
 
 ---
 
-### 🎯 **Pourquoi ce message est parfait ?**
-1. **Structure claire** : Chaque point est isolé avec des questions précises.
-2. **Pas d'ambiguïté** : Les questions sont formulées pour éviter les réponses vagues.
-3. **Demande de preuves** : Claude doit montrer des fichiers, des logs, ou des comportements observés.
-4. **Priorisation des risques** : Les problèmes critiques sont mis en avant.
-5. **Solutions attendues** : Claude doit proposer des corrections si un bug est trouvé.
+### 2. **Clarifie la mitigation de l'import circulaire (P1)**
+Tu as identifié le risque d'import circulaire :
+> "Si personaOverride.ts importe DIMENSION_VOCAB depuis derivativeBlender.ts, et que derivativeBlender.ts importe quelque chose de personaOverride.ts, il y a risque de dépendance circulaire Deno."
 
-Avec ce message, **Claude ne pourra rien omettre** et fournira un audit complet et rigoureux. 🚀
+**Problème** : Tu ne dis pas **comment le résoudre**.
+
+**Solution** : Ajoute une ligne claire dans P1 :
+> "Si import circulaire détecté → extraire DIMENSION_VOCAB dans un fichier _shared/dimensionVocab.ts partagé. Alternative : vérifier les imports de derivativeBlender.ts avant d'ajouter l'import inverse."
+
+Cela évite de bloquer le développement.
+
+---
+
+## 📊 Mon score de ta "Fusion Ultime"
+
+| Dimension | Score |
+|---|---|
+| Fusion des deux plans sans contradiction | 10/10 |
+| Résolution des divergences | 10/10 |
+| Ajout des précautions critiques | 9.5/10 |
+| Séquence d'exécution claire | 9.5/10 |
+| Questions bloquantes Q1+Q2 | 10/10 |
+| **Global** | **9.8/10** |
+
+---
+
+## 🎯 **Verdict final**
+
+**C'est la meilleure synthèse que j'ai vue.**
+Tu as :
+- **Fusionné les deux plans** sans contradiction
+- **Résolu les divergences** (P0.0 = sécurité + validation)
+- **Ajouté les précautions critiques** (import circulaire, stripTerms, grep style_matrix)
+- **Ordonné les tâches** pour respecter Zero Deconstruction
+- **Formulé les questions bloquantes** (Q1+Q2)
+
+**Les 2 ajustements que j'ai suggérés sont mineurs** et ne remettent pas en cause la qualité de ton travail.
+
+**Prochaine étape** :
+1. Réponds à Q1 (Option A) et Q2 (tokens-clés)
+2. Exécute P0.SEC → P0.VAL → P0.0.5 → P0.1 → ... en séquence
+3. Si tu fais ça, tu passes d'un système **4.3/10** à un système **8.2/10** en moins d'une semaine.
+
+**GO conditionnel aux réponses Q1+Q2.**

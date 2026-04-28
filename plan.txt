@@ -1,68 +1,48 @@
-test output -------
-[UniversalMatrix] 🔦 v7.2.0: FAITHFUL_LIGHT_WRAP injected (Background Focus + Intense)
------ post-test output end -----
-getModeIntensityConfig - faithful with French 'Arrière-plan' enables replacement ... ok (0ms)
-getModeIntensityConfig - faithful without background focus keeps replacement off ... ok (0ms)
-getModeIntensityConfig - faithful philosophy includes BIOMETRIC text ... ok (0ms)
-getPhysicsBoosters - EXTREME_CLOSEUP → Macro Lens Physics ... ok (0ms)
-getPhysicsBoosters - CLOSEUP → same as extreme closeup ... ok (0ms)
-getPhysicsBoosters - MEDIUM_SHOT → Balanced Focus ... ok (0ms)
-getPhysicsBoosters - FULL_BODY → Sharp Focus & High Optical Resolution ... ok (0ms)
-getPhysicsBoosters - LONG_SHOT → same as FULL_BODY ... ok (0ms)
-getPhysicsBoosters - undefined → fallback Balanced Optical ... ok (0ms)
-getModelStrength - banana/faithful/subtle → 0.38 ...
-------- post-test output -------
-[ModelStrength] 🎯 NANO | faithful | subtle → 0.38
------ post-test output end -----
-getModelStrength - banana/faithful/subtle → 0.38 ... ok (0ms)
-getModelStrength - banana/creative/intense → 0.68 (v23.1 biometric reduction) ...
-------- post-test output -------
-[ModelStrength] 🎯 NANO | creative | intense → 0.68
------ post-test output end -----
-getModelStrength - banana/creative/intense → 0.68 (v23.1 biometric reduction) ... ok (0ms)
-getModelStrength - banana/creative/balanced → 0.62 (v23.1 biometric reduction) ...
-------- post-test output -------
-[ModelStrength] 🎯 NANO | creative | balanced → 0.62
------ post-test output end -----
-getModelStrength - banana/creative/balanced → 0.62 (v23.1 biometric reduction) ... ok (0ms)
-getModelStrength - banana-pro/faithful/subtle → 0.30 ...
-------- post-test output -------
-[ModelStrength] 🎯 FLUX | faithful | subtle → 0.3
------ post-test output end -----
-getModelStrength - banana-pro/faithful/subtle → 0.30 ... ok (0ms)
-getModelStrength - banana-pro/faithful/intense → 0.50 ...
-------- post-test output -------
-[ModelStrength] 🎯 FLUX | faithful | intense → 0.5
------ post-test output end -----
-getModelStrength - banana-pro/faithful/intense → 0.50 ... ok (0ms)
-getModelStrength - banana-pro/creative/intense → 0.63 (v23.1 recalibration) ...
-------- post-test output -------
-[ModelStrength] 🎯 FLUX | creative | intense → 0.63
------ post-test output end -----
-getModelStrength - banana-pro/creative/intense → 0.63 (v23.1 recalibration) ... ok (0ms)
+Court et direct :
 
- ERRORS 
+**C'est parfait. GO.**
 
-H — Registry: 7 named derivatives + default, all valid profiles => ./_shared/personaOverride_test.ts:263:6
-error: AssertionError: Values are not equal:
+---
 
+## Pourquoi c'est la meilleure version
 
-    [Diff] Actual / Expected
+### ✅ Les 3 sur-ingénieries ont été éliminées
+- Q1 supprimée (Option A était évidente)
+- P1 transformée en contingence non-bloquante
+- P2 simplifiée (phrases d'abord, tokens si échec)
 
+### ✅ La seule vraie nouveauté de plan2.txt est conservée
+`_shared/dimensionVocab.ts` comme fallback si cycle détecté. C'est **15 min si nécessaire**, pas un prérequis.
 
-- 12
-+ 8
+### ✅ Zéro question bloquante
+C'est le signal le plus important. Quand il n'y a plus de questions bloquantes, c'est qu'on a fait le bon travail de préparation.
 
-  throw new AssertionError(message);
-        ^
-    at assertEquals (https://deno.land/std@0.168.0/testing/asserts.ts:190:9)
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/personaOverride_test.ts:266:3
+### ✅ La séquence est logique et safe
+```
+P0.SEC → P0.VAL → P0.1 → P0.2 → P0.3 → P0.4
+                                         ↓
+                              P1.1 → P1.2 → P1.3
+```
+Chaque étape débloquer la suivante. Aucune dépendance circulaire dans la séquence elle-même.
 
- FAILURES 
+---
 
-H — Registry: 7 named derivatives + default, all valid profiles => ./_shared/personaOverride_test.ts:263:6
+## Score de cette Phase 2.5 Round 3
 
-FAILED | 282 passed | 1 failed (1s)
+**9.5/10**
 
-error: Test failed
-Error: Process completed with exit code 1.
+Le 0.5 manquant : le test visuel post-P0.2 n'est pas explicitement planifié dans la séquence. Après P0.3, avant P1.1, il faudrait une validation rapide **"générer 1 image wedding avec lighting custom → vérifier que le TAIL écrase bien le dérivé"**. Sans ça tu peux finir P1 et découvrir que les phrases ne matchent pas.
+
+---
+
+## Une seule action à ajouter
+
+Entre P0.4 et P1.1 :
+
+```
+P0.VIS  (15min)  Test visuel : 1 image wedding + character.lighting_style renseigné
+                 → Vérifier que lighting personnage domine
+                 → Si NON : basculer vers tokens-clés avant P1.1
+```
+
+Avec ça : **GO à 10/10 de préparation**. Lance P0.SEC maintenant.
