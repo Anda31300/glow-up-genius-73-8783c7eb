@@ -66,14 +66,18 @@ export type OverrideDomain =
   | 'aesthetic'
   | 'art_style'
   | 'makeup'
-  // V35.0 — mood + pose style override domains
+  // V35.0 — mood + pose | V35.1 — lighting + atmosphere style override domains
   | 'mood'
-  | 'pose';
+  | 'pose'
+  | 'lighting'
+  | 'atmosphere';
 
 /** Maps new override domains to their BlendDimension counterpart for vocab-based strip. */
 const DOMAIN_TO_BLEND_DIM: Partial<Record<OverrideDomain, BlendDimension>> = {
-  mood: 'atmosphere',  // mood targets atmosphere vocab in derivatives
-  pose: 'framing',     // pose targets framing vocab in derivatives
+  mood: 'atmosphere',        // mood targets atmosphere vocab in derivatives
+  pose: 'framing',           // pose targets framing vocab in derivatives
+  lighting: 'lighting',      // direct 1:1 mapping
+  atmosphere: 'atmosphere',  // direct 1:1 mapping
 };
 
 interface DerivativeOverrideProfile {
@@ -95,7 +99,7 @@ interface DerivativeOverrideProfile {
  */
 const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = {
   wedding: {
-    personaDomains: ['clothing', 'anchors', 'architecture', 'decor', 'mood', 'pose'],
+    personaDomains: ['clothing', 'anchors', 'architecture', 'decor', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'wedding gown', 'bridal gown', 'bridal dress', 'tuxedo', 'smoking', 'tailored suit',
       'formal suit', 'wedding attire', 'gown details', 'bridal magazine', 'gown',
@@ -112,7 +116,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
     ],
   },
   corporate: {
-    personaDomains: ['clothing', 'aesthetic', 'art_style', 'mood', 'pose'],
+    personaDomains: ['clothing', 'aesthetic', 'art_style', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'casual streetwear', 'sportswear', 'tracksuit', 'athletic wear', 'gym outfit',
       'corporate suit',
@@ -122,7 +126,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
     ],
   },
   dating: {
-    personaDomains: ['clothing', 'aesthetic', 'decor', 'makeup', 'mood', 'pose'],
+    personaDomains: ['clothing', 'aesthetic', 'decor', 'makeup', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'romantic dress', 'cocktail dress', 'date outfit', 'evening dress',
     ],
@@ -131,7 +135,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
     ],
   },
   vacation: {
-    personaDomains: ['clothing', 'architecture', 'decor', 'mood', 'pose'],
+    personaDomains: ['clothing', 'architecture', 'decor', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'beach attire', 'tourist outfit', 'resort wear', 'swimwear', 'vacation outfit',
     ],
@@ -140,7 +144,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
     ],
   },
   supercars: {
-    personaDomains: ['clothing', 'aesthetic', 'mood', 'pose'],
+    personaDomains: ['clothing', 'aesthetic', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'racing suit', 'driver uniform', 'F1 outfit', 'racing jacket', 'pit crew',
     ],
@@ -149,7 +153,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
     ],
   },
   social: {
-    personaDomains: ['clothing', 'aesthetic', 'makeup', 'mood', 'pose'],
+    personaDomains: ['clothing', 'aesthetic', 'makeup', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'party dress', 'club outfit', 'instagram outfit', 'nightclub attire',
     ],
@@ -158,7 +162,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
     ],
   },
   editorial: {
-    personaDomains: ['clothing', 'aesthetic', 'art_style', 'makeup', 'mood', 'pose'],
+    personaDomains: ['clothing', 'aesthetic', 'art_style', 'makeup', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'editorial outfit', 'magazine attire', 'haute couture', 'runway look',
     ],
@@ -168,7 +172,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
   },
   // P0.3a (V34.1) — Cyberpunk : neon/scifi scene domains, persona keeps clothing identity.
   cyberpunk: {
-    personaDomains: ['clothing', 'decor', 'art_style', 'anchors', 'mood', 'pose'],
+    personaDomains: ['clothing', 'decor', 'art_style', 'anchors', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'cyberpunk outfit', 'futuristic suit', 'neon attire', 'cyber jacket', 'corporate suit',
     ],
@@ -178,7 +182,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
   },
   // P0.3b (V34.1) — Family : warm-tone group scene, persona keeps clothing identity.
   family: {
-    personaDomains: ['clothing', 'anchors', 'mood', 'pose'],
+    personaDomains: ['clothing', 'anchors', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'family portrait outfit', 'matching family attire', 'coordinated outfits',
     ],
@@ -189,7 +193,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
   // P0.3c (V34.1) — Fitness : gym/active scene, persona keeps clothing identity.
   // stripTerms hardened against formal-attire derivative bleed (per plan v3).
   fitness: {
-    personaDomains: ['clothing', 'anchors', 'mood', 'pose'],
+    personaDomains: ['clothing', 'anchors', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'tuxedo', 'formal', 'suit', 'gown', 'evening dress', 'business attire',
     ],
@@ -199,7 +203,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
   },
   // P0.3d (V34.1) — Party : club/celebration scene, persona keeps clothing identity.
   party: {
-    personaDomains: ['clothing', 'decor', 'anchors', 'mood', 'pose'],
+    personaDomains: ['clothing', 'decor', 'anchors', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [
       'party dress', 'club outfit', 'rave attire', 'cocktail dress',
     ],
@@ -210,7 +214,7 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
   // P0.4 (V34.1) — fallback domain-aware basique. NOT a no-op.
   // Added 'decor' so generic derivatives still respect persona scene-decor anchors.
   default: {
-    personaDomains: ['clothing', 'anchors', 'decor', 'mood', 'pose'],
+    personaDomains: ['clothing', 'anchors', 'decor', 'mood', 'pose', 'lighting', 'atmosphere'],
     stripTerms: [],
     appendOverrides: [
       'persona styles override generic derivative directives',
@@ -395,9 +399,11 @@ function buildPersonaOverrideTail(input: TailBuildInput): string {
   const architecturePrompt = sanitizePromptField(sm.architecture?.prompt);
   const decorPrompt = sanitizePromptField(sm.decor?.prompt);
   const makeupPrompt = sanitizePromptField(sm.makeup?.prompt);
-  // V35.0
+  // V35.0 + V35.1
   const moodPrompt = sanitizePromptField(sm.mood_style?.prompt);
   const posePrompt = sanitizePromptField(sm.pose_style?.prompt);
+  const lightingPrompt = sanitizePromptField(sm.lighting_style?.prompt);
+  const atmospherePrompt = sanitizePromptField(sm.atmosphere_style?.prompt);
 
   if (clothesPrompt) lines.push(`• CLOTHING IS ${clothesPrompt.toUpperCase()} — DISREGARD ANY OTHER ATTIRE DIRECTIVE`);
   if (architecturePrompt) lines.push(`• ARCHITECTURE IS ${architecturePrompt.toUpperCase()}`);
@@ -405,6 +411,8 @@ function buildPersonaOverrideTail(input: TailBuildInput): string {
   if (aestheticPrompt) lines.push(`• AESTHETIC IS ${aestheticPrompt.toUpperCase()}`);
   if (artPrompt) lines.push(`• ART STYLE IS ${artPrompt.toUpperCase()}`);
   if (makeupPrompt) lines.push(`• MAKEUP IS ${makeupPrompt.toUpperCase()}`);
+  if (lightingPrompt) lines.push(`• LIGHTING IS ${lightingPrompt.toUpperCase()} — DISREGARD ANY OTHER LIGHTING DIRECTIVE`);
+  if (atmospherePrompt) lines.push(`• ATMOSPHERE IS ${atmospherePrompt.toUpperCase()} — DISREGARD ANY OTHER ATMOSPHERE DIRECTIVE`);
   if (moodPrompt) lines.push(`• MOOD IS ${moodPrompt.toUpperCase()} — DISREGARD ANY OTHER MOOD DIRECTIVE`);
   if (posePrompt) lines.push(`• POSE IS ${posePrompt.toUpperCase()} — DISREGARD ANY OTHER POSE DIRECTIVE`);
 
@@ -423,7 +431,7 @@ function buildPersonaOverrideTail(input: TailBuildInput): string {
   return [
     `⚡ PERSONA OVERRIDE END [v35.0 SOVEREIGNTY DUAL INJECTION] — character "${input.personaName}":`,
     ...lines,
-    `Persona Style Matrix is ABSOLUTE on surface (clothing, mood, pose, decor, aesthetic, art, makeup). Biometric (DNA LOCK, IPD, bigonial, canthal tilt, nasal index) and safety (SCENE COHERENCE, IDENTITY) locks remain ABSOLUTE — never override those. Derivative aesthetic blends UNDERNEATH persona, never above.`,
+    `Persona Style Matrix is ABSOLUTE on surface (clothing, lighting, atmosphere, mood, pose, decor, aesthetic, art, makeup). Biometric (DNA LOCK, IPD, bigonial, canthal tilt, nasal index) and safety (SCENE COHERENCE, IDENTITY) locks remain ABSOLUTE — never override those. Derivative aesthetic blends UNDERNEATH persona, never above.`,
   ].join('\n');
 }
 
@@ -517,6 +525,8 @@ export function applyPersonaOverride(
     !!sm.makeup?.prompt ||
     !!sm.mood_style?.prompt ||
     !!sm.pose_style?.prompt ||
+    !!sm.lighting_style?.prompt ||
+    !!sm.atmosphere_style?.prompt ||
     (Array.isArray(sm.positive_anchors) && sm.positive_anchors.length > 0) ||
     (Array.isArray(sm.negative_anchors) && sm.negative_anchors.length > 0);
   if (!hasAnyField) return emptyResult(blendedDirective);
@@ -528,9 +538,11 @@ export function applyPersonaOverride(
   const personaAesthetic = sanitizePromptField(sm.aesthetic?.prompt);
   const personaArt = sanitizePromptField(sm.art?.prompt);
   const personaMakeup = sanitizePromptField(sm.makeup?.prompt);
-  // V35.0 — mood + pose style fields
+  // V35.0 — mood + pose | V35.1 — lighting + atmosphere
   const personaMood = sanitizePromptField(sm.mood_style?.prompt);
   const personaPose = sanitizePromptField(sm.pose_style?.prompt);
+  const personaLighting = sanitizePromptField(sm.lighting_style?.prompt);
+  const personaAtmosphere = sanitizePromptField(sm.atmosphere_style?.prompt);
 
   // Step 2-3 — Expand positive + negative via SYNONYM_MAP (E2) + optional dynamic cache (EUREKA F2)
   const positiveSeeds = sanitizeTags(sm.positive_anchors);
@@ -557,6 +569,8 @@ export function applyPersonaOverride(
     makeup: !!personaMakeup,
     mood: !!personaMood,
     pose: !!personaPose,
+    lighting: !!personaLighting,
+    atmosphere: !!personaAtmosphere,
   };
   const activeDomains = profile.personaDomains.filter(d => domainHasContent[d]);
 
@@ -575,7 +589,9 @@ export function applyPersonaOverride(
   }
 
   // Step 5b — V35.0 : mood + pose dimension-phrase strip (replaces derivative vocab)
-  const NEW_DIMS: Array<{ domain: 'mood' | 'pose'; value: string }> = [
+  const NEW_DIMS: Array<{ domain: 'mood' | 'pose' | 'lighting' | 'atmosphere'; value: string }> = [
+    { domain: 'lighting', value: personaLighting },
+    { domain: 'atmosphere', value: personaAtmosphere },
     { domain: 'mood', value: personaMood },
     { domain: 'pose', value: personaPose },
   ];
@@ -626,6 +642,8 @@ export function applyPersonaOverride(
   if (personaMakeup) kept.push('makeup');
   if (personaMood) kept.push('mood');
   if (personaPose) kept.push('pose');
+  if (personaLighting) kept.push('lighting');
+  if (personaAtmosphere) kept.push('atmosphere');
 
   if (isPersonaOverrideDebug()) {
     console.log(`[PERSONA_OVERRIDE] derivative=${derivativeKey} stripped=${stripped.length} kept=[${kept.join(',')}] negatives+${expandedNegative.length}`);

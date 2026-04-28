@@ -44,6 +44,7 @@ import { normalizeSourceMode, shouldInjectCharacterFeatures } from "../_shared/s
 //   Strip derivative directives conflicting with persona, append TAIL CAPS block
 //   (V29 REINFORCEMENT END pattern reuse — E4), expose negativeAnchors for aiClient.
 import { applyPersonaOverride, isPersonaOverrideEnabled, isPersonaOverrideDebug } from "../_shared/personaOverride.ts";
+import type { StyleMatrix } from "../_shared/personaEngine.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 // 🔀 v19.0: Smart Derivative Blending — fuses multiple derivatives intelligently
@@ -1609,7 +1610,7 @@ serve(async (req) => {
                 const personaStyleBlock = buildPersonaBlock({
                   characterId: activeCharacterId ?? 'default',
                   characterName: humanContext.characterLockProfile.characterName ?? 'Subject',
-                  styleMatrix: humanContext.characterLockProfile.style_matrix as never,
+                  styleMatrix: humanContext.characterLockProfile.style_matrix as StyleMatrix | null,
                   markers: humanContext.characterLockProfile.markers_jsonb as never,
                 });
                 if (personaStyleBlock) {
@@ -2332,7 +2333,7 @@ serve(async (req) => {
                 {
                   characterId: activeCharacterId ?? 'default',
                   characterName: humanContext.characterLockProfile.characterName ?? 'Subject',
-                  styleMatrix: humanContext.characterLockProfile.style_matrix as never,
+                  styleMatrix: humanContext.characterLockProfile.style_matrix as StyleMatrix | null,
                 },
                 {
                   renderMode: 'creative',

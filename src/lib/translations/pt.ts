@@ -303,6 +303,8 @@ export const pt = {
         architectureLabel: 'Architecture', architecturePlaceholder: 'e.g. gothic cathedral, industrial loft',
         decorLabel: 'Decor', decorPlaceholder: 'e.g. victorian library, cyberpunk lab',
         makeupLabel: 'Makeup', makeupPlaceholder: 'e.g. dark smoky eye, matte red lips',
+        lighting_styleLabel: 'Estilo de iluminação', lighting_stylePlaceholder: 'ex. hora dourada quente, brilho neon intenso, difuso suave estúdio, chiaroscuro dramático',
+        atmosphere_styleLabel: 'Atmosfera', atmosphere_stylePlaceholder: 'ex. paraíso ensolarado, paisagem urbana futurista neon, interior acolhedor íntimo',
         mood_styleLabel: 'Humor / Mood', mood_stylePlaceholder: 'ex. misterioso e sombrio, eufórico e vibrante, sereno e minimalista',
         pose_styleLabel: 'Estilo de pose', pose_stylePlaceholder: 'ex. pose dinâmica de ação, de pé elegante, sentado casual, postura de poder',
         positiveAnchorsLabel: 'Required elements (max 10)', negativeAnchorsLabel: 'Forbidden elements (max 10)', anchorsPlaceholder: 'comma separated, e.g. vintage watch',

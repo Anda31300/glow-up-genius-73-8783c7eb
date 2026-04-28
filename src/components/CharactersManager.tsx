@@ -42,9 +42,11 @@ interface StyleMatrix {
   architecture?: { url?: string | null; prompt?: string | null };
   decor?: { url?: string | null; prompt?: string | null };
   makeup?: { url?: string | null; prompt?: string | null };
-  // V35.0 — mood + pose style dimensions
+  // V35.0 — mood + pose | V35.1 — lighting + atmosphere
   mood_style?: { prompt?: string | null };
   pose_style?: { prompt?: string | null };
+  lighting_style?: { prompt?: string | null };
+  atmosphere_style?: { prompt?: string | null };
   positive_anchors?: string[];
   negative_anchors?: string[];
 }
@@ -70,8 +72,8 @@ interface ConfirmState {
   kind: 'reset' | 'delete';
 }
 
-type StyleDim = 'aesthetic' | 'art' | 'clothes' | 'architecture' | 'decor' | 'makeup' | 'mood_style' | 'pose_style';
-const STYLE_DIMS: StyleDim[] = ['aesthetic', 'art', 'clothes', 'architecture', 'decor', 'makeup', 'mood_style', 'pose_style'];
+type StyleDim = 'aesthetic' | 'art' | 'clothes' | 'architecture' | 'decor' | 'makeup' | 'mood_style' | 'pose_style' | 'lighting_style' | 'atmosphere_style';
+const STYLE_DIMS: StyleDim[] = ['aesthetic', 'art', 'clothes', 'architecture', 'decor', 'makeup', 'lighting_style', 'atmosphere_style', 'mood_style', 'pose_style'];
 
 interface PersonaDimState { url: string; prompt: string; }
 
@@ -290,9 +292,11 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
       architecture: { url: sm.architecture?.url ?? "", prompt: sm.architecture?.prompt ?? "" },
       decor: { url: sm.decor?.url ?? "", prompt: sm.decor?.prompt ?? "" },
       makeup: { url: sm.makeup?.url ?? "", prompt: sm.makeup?.prompt ?? "" },
-      // V35.0 — mood + pose (no url, prompt only)
+      // V35.0 + V35.1 — mood/pose/lighting/atmosphere (no url, prompt only)
       mood_style: { url: "", prompt: sm.mood_style?.prompt ?? "" },
       pose_style: { url: "", prompt: sm.pose_style?.prompt ?? "" },
+      lighting_style: { url: "", prompt: sm.lighting_style?.prompt ?? "" },
+      atmosphere_style: { url: "", prompt: sm.atmosphere_style?.prompt ?? "" },
     };
     setPersonaForm({
       characterId: row.id,
@@ -378,6 +382,8 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
         makeup: { url: personaForm.fields.makeup.url || null, prompt: truncate(personaForm.fields.makeup.prompt) },
         mood_style: { prompt: truncate(personaForm.fields.mood_style?.prompt) },
         pose_style: { prompt: truncate(personaForm.fields.pose_style?.prompt) },
+        lighting_style: { prompt: truncate(personaForm.fields.lighting_style?.prompt) },
+        atmosphere_style: { prompt: truncate(personaForm.fields.atmosphere_style?.prompt) },
         positive_anchors: tagsFromString(personaForm.positiveAnchors),
         negative_anchors: tagsFromString(personaForm.negativeAnchors),
       };
@@ -791,7 +797,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                   onUploadClick={() => triggerStyleUpload(personaForm.characterId, dim)}
                   uploading={styleUploading === dim}
                   promptMax={PROMPT_MAX}
-                  showUrl={dim !== 'mood_style' && dim !== 'pose_style'}
+                  showUrl={!['mood_style', 'pose_style', 'lighting_style', 'atmosphere_style'].includes(dim)}
                 />
               ))}
 
