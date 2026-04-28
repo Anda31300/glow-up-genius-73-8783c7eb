@@ -602,7 +602,7 @@ export function applyPersonaOverride(
     const vocabPhrase = getDimensionVocab(derivativeKey, blendDim);
     if (!vocabPhrase) continue;
     const escaped = vocabPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(escaped, 'gi');
+    const re = new RegExp(`\\b${escaped}\\b`, 'gi');
     if (re.test(modifiedPrompt)) {
       stripped.push(vocabPhrase);
       modifiedPrompt = modifiedPrompt.replace(re, '[OVERRIDDEN BY PERSONA]');
