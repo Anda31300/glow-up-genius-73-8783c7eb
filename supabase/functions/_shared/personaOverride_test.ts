@@ -260,10 +260,10 @@ for (const deriv of derivativeKeys) {
 
 // ─── H — Registry integrity ─────────────────────────────────────────────────
 
-Deno.test("H — Registry: 7 named derivatives + default, all valid profiles", () => {
+Deno.test("H — Registry: 11 named derivatives + default, all valid profiles", () => {
   const keys = Object.keys(__TEST_ONLY__.DERIVATIVE_OVERRIDE_REGISTRY);
-  // 7 named (wedding/corporate/dating/vacation/supercars/social/editorial) + default = 8
-  assertEquals(keys.length, 8);
+  // 11 named (wedding/corporate/dating/vacation/supercars/social/editorial/cyberpunk/family/fitness/party) + default = 12
+  assertEquals(keys.length, 12);
   assert(keys.includes("default"));
   for (const k of keys) {
     const profile = __TEST_ONLY__.DERIVATIVE_OVERRIDE_REGISTRY[k];
