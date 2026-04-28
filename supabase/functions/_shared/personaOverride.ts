@@ -609,6 +609,20 @@ export function applyPersonaOverride(
     }
   }
 
+  // Step 5c — V35.1 : negative_anchors strip from derivative vocabulary.
+  // Terms forbidden by the persona are also purged from the blended prompt,
+  // not just forwarded to negative_prompt. Mirrors Step 5 word-boundary pattern.
+  if (expandedNegative.length > 0) {
+    for (const neg of expandedNegative) {
+      const escaped = neg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`\\b${escaped}\\b`, 'gi');
+      if (re.test(modifiedPrompt)) {
+        stripped.push(neg);
+        modifiedPrompt = modifiedPrompt.replace(re, '[OVERRIDDEN BY PERSONA]');
+      }
+    }
+  }
+
   // Master Canvas (P2 / F4) — append override into outpainting zones, no destructive strip
   if (options.masterCanvasContext?.active) {
     const mcLines: string[] = [];

@@ -19,12 +19,9 @@
  *   5. Anchors (positive = ADD ; negative = REMOVE)
  *   6. Derivatives (existing system).
  *
- * ⚠️ V32.10 audit correction (C3) : negative_anchors are PERSISTED via the persona
- *     editor and stripped from the recipe-coherent prompt at render time
- *     (sanitizePromptField), but they are NOT YET propagated to BlendDerivativesInput.
- *     Wiring negative_anchors into the derivativeBlender is a V33 candidate — until
- *     then, derivatives may produce content the user explicitly forbade. Mitigation
- *     today : strict sanitization at the prompt level catches most leaks.
+ * V35.1 : negative_anchors are now stripped from the blended derivative prompt via
+ *     Step 5c in personaOverride.ts (word-boundary regex, same pattern as stripTerms).
+ *     They also reach negative_prompt assembly (V33.0 path). Full coverage achieved.
  */
 
 // ─── Types ──────────────────────────────────────────────────────────────────
