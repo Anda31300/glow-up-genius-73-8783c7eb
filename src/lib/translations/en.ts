@@ -236,6 +236,7 @@ export const en = {
       trainingReadinessAriaLabel: 'Training quality readiness',
       bannerR1: 'Your photos enrich the markers. Generation uses your best reference photo.',
       recommendNeedAngle: 'Add a {framing} angle for better diversity',
+      angularDiversity: 'Angle coverage',
       framing: {
         CLOSEUP: 'closeup',
         MEDIUM_SHOT: 'medium shot',

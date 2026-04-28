@@ -253,6 +253,48 @@ const CharacterLockProgress = ({
           </div>
         </div>
 
+        {/* P2.3 — Angle diversity heatmap: 2x2 grid showing framing coverage */}
+        {!compact && data.totalPhotos > 0 && (
+          <div className="space-y-1">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              {t('characterLockLevels.angularDiversity')}
+            </span>
+            <div className="grid grid-cols-4 gap-1">
+              {P17_TARGET_FRAMINGS.map((framing) => {
+                const count = data.angleCoverage[framing] ?? 0;
+                const covered = count > 0;
+                return (
+                  <Tooltip key={framing}>
+                    <TooltipTrigger asChild>
+                      <div
+                        className={`flex flex-col items-center justify-center rounded px-1 py-1.5 text-center cursor-default transition-colors ${
+                          covered
+                            ? 'bg-emerald-500/15 text-emerald-400'
+                            : 'bg-muted/40 text-muted-foreground/50'
+                        }`}
+                      >
+                        <span className="text-[10px] leading-tight font-medium">
+                          {t(`characterLockLevels.framing.${framing}`)}
+                        </span>
+                        <span className="text-[9px] tabular-nums mt-0.5">
+                          {covered ? `×${count}` : '—'}
+                        </span>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      <p className="text-xs">
+                        {covered
+                          ? `${count} photo${count > 1 ? 's' : ''} — ${t(`characterLockLevels.framing.${framing}`)}`
+                          : t('characterLockLevels.recommendNeedAngle').replace('{framing}', t(`characterLockLevels.framing.${framing}`))}
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* P1.12 — Banner R1 : explain photos vs reference photo split */}
         {showHint && data.totalPhotos > 0 && (
           <p className="text-[11px] text-muted-foreground/90 leading-relaxed border-l-2 border-accent/40 pl-2">

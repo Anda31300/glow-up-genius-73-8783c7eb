@@ -233,6 +233,7 @@ export const es = {
       trainingReadiness: 'Training Readiness',
       trainingReadinessAriaLabel: 'Training quality readiness',
       bannerR1: 'Your photos enrich the markers. Generation uses your best reference photo.',
+      angularDiversity: 'Cobertura angular',
       recommendNeedAngle: 'Add a {framing} angle for better diversity',
       framing: {
         CLOSEUP: 'closeup',

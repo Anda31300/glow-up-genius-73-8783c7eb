@@ -227,6 +227,7 @@ export const fr = {
       trainingReadiness: 'Qualité d\'entraînement',
       trainingReadinessAriaLabel: 'Qualité du training en cours',
       bannerR1: 'Tes photos enrichissent les markers. La génération utilise ta meilleure photo de référence.',
+      angularDiversity: 'Couverture angulaire',
       recommendNeedAngle: 'Ajoute un angle {framing} pour plus de diversité',
       framing: {
         CLOSEUP: 'gros plan',
