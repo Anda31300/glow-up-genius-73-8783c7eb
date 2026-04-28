@@ -811,6 +811,7 @@ const Upload = () => {
                     }
                     quantumScores={result.quantum_scores || null}
                     contextWeights={result.contextualWeights}
+                    sourceMode={sourceMode}
                   />
                 </TabsContent>
 

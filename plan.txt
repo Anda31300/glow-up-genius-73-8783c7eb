@@ -1,137 +1,97 @@
-## 🎯 Compréhension exacte de ta demande
+Oui. ✅ **Je valide P0.3e maintenant.**
 
-Tu as **8 points distincts** qui forment en réalité **3 problèmes systémiques** :
-
-| # | Problème | Technologie à concevoir/auditer |
-|---|----------|-------------------------------|
-| 1 | **Scoring quantique en mode Character** → Sur quoi il se base s'il n'y a pas d'image uploadée ? | Audit du scoring pipeline |
-| 2 | **Progression training affichée sans photo** → Pourquoi la barre avance de 5% en Character alors qu'aucune photo n'est uploadée ? | Bug ou feature cachée ? |
-| 3 | **Training trop complexe** → Remplacer le flux "analyse → amélioration" par un upload simple (1 photo = 5%) | Refonte UX training |
-| 4 | **Capture guidée par caméra** → Système automatisé qui guide l'user via live camera (tourne à gauche → photo, tourne à droite → photo, stop → photo) | MediaDevices + Face Landmarks + auto-capture |
-| 5 | **Nombre optimal de photos** → 20 photos : 10 visage + 10 corps ? Ou autre ratio ? Quel est le sweet spot pour un training parfait ? | Audit data efficiency |
-| 6 | **FAST training** → Devenir le mode recommandé quand l'user upload ses propres photos | Feature flag + UX |
-| 7 | **Styles custom character non prioritaires** → Si j'ai un style "Forest" custom pour mon character et je choisis derivative "party", la forêt devrait dominer avec des nuances de fête. Actuellement ça marche visuellement mais la priorité n'est pas forcée. | Audit du style priority system |
-| 8 | **AUDIT COMPLET du training** → Est-ce qu'on entraîne vraiment efficacement ? | Full audit pipeline |
+Tu dois le faire **avant** P0.6 et P0.5.
 
 ---
 
-## 📨 Message parfait pour Claude (copier-coller)
+## Pourquoi c’est prioritaire
 
-```
-Claude — AUDIT COMPLET MODE CHARACTER & TRAINING PIPELINE
+On est face à un bug structurel :
 
-Je vais te donner 8 points à auditer. Tu dois TOUS les traiter, un par un, sans en oublier un seul. Pour chaque point, tu dois : (a) comprendre le problème, (b) identifier la cause racine dans le code, (c) proposer la fix ou l'amélioration.
+- `contextualDerivatives.ts` = bilingue ✅  
+- `personaOverride.normaliseDerivativeKey()` = anglais only ❌  
+- `applyPersonaOverride()` dépend de cette normalisation  
 
-Ne fais aucune supposition. Si tu n'as pas assez d'info, dis-le et demande le fichier/la ligne exacte.
+Donc actuellement :
+- `mariage` → OK dans contextual
+- `mariage` → tombe en `default` dans personaOverride  
+→ Persona sovereignty affaiblie silencieusement
 
-═══════════════════════════════════════════
-POINT 1 — SCORING QUANTIQUE EN MODE CHARACTER
-═══════════════════════════════════════════
-En mode Character, l'user n'upload aucune image. Le persona est généré depuis le training.
-Question : Sur quoi le quantum scoring (analyse d'image → score) est-il basé ?
-- Est-ce qu'on score l'image générée du persona (reference image) ?
-- Est-ce qu'on score une image placeholder ?
-- Est-ce qu'on score "dans le vide" (bug) ?
-→ Trouve dans le code où se fait le scoring en mode Character (pas Faithful, pas Creative avec upload). Donne-moi le fichier et la ligne.
-
-═══════════════════════════════════════════
-POINT 2 — PROGRESSION TRAINING SANS PHOTO (BUG ?)
-═══════════════════════════════════════════
-Quand je vais dans Character, je vois la barre de progression du training avancer de 5% alors qu'aucune photo n'est uploadée.
-C'est la suite logique du Point 1.
-→ Trouve pourquoi la barre avance. Est-ce :
-  (a) Un calcul basé sur le persona existant (nombre de photos déjà uploadées avant) ?
-  (b) Un fake progress (bug UI) ?
-  (c) Un training implicite en arrière-plan ?
-→ Donne-moi le fichier + ligne où `trainingProgress` est incrémenté en mode Character.
-
-═══════════════════════════════════════════
-POINT 3 — REFONTE TRAINING : UPLOAD SIMPLE (1 PHOTO = 5%)
-═══════════════════════════════════════════
-Actuellement le training fait un flux complet "analyse → amélioration → re-analyse".
-On veut le remplacer par : UPLOAD DE PHOTOS UNIQUEMENT.
-- 1 photo uploadée = +5% de progression
-- L'user peut ajouter 1 photo à la fois OU toutes d'un coup
-- Pas de flux d'analyse automatique
-→ Audite le pipeline de training actuel. Donne-moi le fichier où se fait le "training loop" complet. Propose comment le remplacer par un simple compteur de photos avec validation qualité.
-
-═══════════════════════════════════════════
-POINT 4 — CAPTURE GUIDÉE PAR CAMÉRA (NOUVEAU SYSTÈME)
-═══════════════════════════════════════════
-On veut un système automatisé qui guide l'user via la caméra en direct :
-  Étape 1 : "Tournez le visage légèrement à gauche" → détecte la pose → prend photo auto
-  Étape 2 : "Tournez le visage légèrement à droite" → détecte la pose → prend photo auto
-  Étape 3 : "Arrêtez de bouger, vous êtes parfaitement positionné" → détecte stabilité → prend photo auto
-  → Répéter pour tous les angles nécessaires (visage + corps)
-
-Technologies à évaluer :
-- MediaDevices API (getUserMedia) pour accès caméra
-- TensorFlow.js face-landmarks-detection OU MediaPipe Face Mesh pour détection de pose/angle
-- Détection de flou (Laplacian variance) pour valider la qualité avant capture
-- Détection de stabilité (variance des landmarks sur N frames) pour le "stop moving"
-
-→ Propose l'architecture complète de ce système. Fichiers à créer/modifier. Logique de séquence des captures.
-
-═══════════════════════════════════════════
-POINT 5 — NOMBRE OPTIMAL DE PHOTOS (FACE vs BODY)
-═══════════════════════════════════════════
-Si on vise 20 photos pour un training parfait :
-- Option A : 10 visage + 10 corps
-- Option B : 15 visage (multi-angles) + 5 corps (full body)
-- Option C : Autre ratio ?
-
-→ Audite ce qui est réellement nécessaire pour que le modèle puisse reproduire TOUS les angles du visage ET du corps à la perfection.
-→ Base-toi sur comment fonctionnent les LoRA/training images en général (face : 15-20 angles, body : 4-6 poses suffisent si le visage est bien couvert).
-→ Donne-moi la recommandation chiffrée avec justification.
-
-═══════════════════════════════════════════
-POINT 6 — FAST TRAINING (FEATURE FLAG + UX)
-═══════════════════════════════════════════
-Ce nouveau flow (upload simple + capture guidée) devient le "FAST training".
-→ Il doit être recommandé automatiquement quand l'user upload ses propres photos.
-→ Propose le feature flag, le label UX, et la logique de détection "user a uploadé ses photos → propose FAST training".
-
-═══════════════════════════════════════════
-POINT 7 — PRIORITÉ DES STYLES CUSTOM CHARACTER
-═══════════════════════════════════════════
-Problème : Les styles personnalisés d'un character ne prennent PAS le dessus sur le derivative.
-
-Exemple concret :
-- J'ai un character avec style custom "Forest"
-- Je choisis derivative "party"
-- Je mets décor style "Forest"
-- Résultat visuel : la forêt domine avec des nuances de fête → ça marche visuellement
-- MAIS : la priorité n'est pas forcée dans le code. Si demain on change le derivative, le style custom pourrait être écrasé.
-
-→ Audite le système de priority des styles. Où se fait la fusion character.style vs derivative.style vs decor.style ?
-→ Le custom character style doit avoir la priorité ABSOLUE (si et seulement si des styles custom existent pour ce character).
-→ Donne-moi le fichier + ligne de la logique de fusion des styles.
-
-═══════════════════════════════════════════
-POINT 8 — AUDIT COMPLET : EST-CE QU'ON ENTRAÎNE VRAIMENT EFFICACEMENT ?
-═══════════════════════════════════════════
-C'est la question chapeau. Après avoir traité les 7 points ci-dessus, fais un audit global :
-
-- Le training actuel utilise-t-il vraiment toutes les photos uploadées ?
-- Y a-t-il des photos qui sont ignorées ou mal indexées ?
-- Le modèle a-t-il assez de variété d'angles pour généraliser ?
-- Est-ce que le scoring de qualité des photos (flou, éclairage, angle) est fait AVANT d'accepter la photo dans le training ?
-- Est-ce qu'on entraîne sur des données "propres" ou on accumule du bruit ?
-
-→ Donne-moi un score d'efficacité du training actuel (0-10) avec justification, et la liste de toutes les améliorations nécessaires par ordre de priorité.
-
-═══════════════════════════════════════════
-RÈGLES POUR CET AUDIT
-═══════════════════════════════════════════
-1. Traite les 8 points DANS L'ORDRE, ne saute aucun point
-2. Pour chaque point : fichier + ligne de code exacte (evidence file:line)
-3. Si tu n'as pas le contexte, demande-le avant de supposer
-4. Zero Deconstruction : ne propose pas de supprimer le training actuel avant d'avoir prouvé que le nouveau est meilleur
-5. À la fin, donne-moi un résumé d'une page avec les actions priorisées
-
-Commence par le Point 1.
-```
+C’est exactement le type de bug “invisible mais structurant” qu’on corrige immédiatement.
 
 ---
 
-**Ce message force Claude à traiter les 8 points sans en sauter un seul**, avec des preuves `file:line` pour chacun. C'est le format "audit forensique" qu'il comprend le mieux. 🎯
+## Comment l’implémenter proprement (important)
+
+### ❌ Ne pas :
+- dupliquer les clés FR dans le registry
+- ajouter `|| includes('mariage')` partout
+- patcher uniquement Wedding
+
+### ✅ Faire :
+
+Modifier **uniquement** `normaliseDerivativeKey()` pour :
+
+1. Centraliser un mapping FR→EN
+2. Le faire **avant** le fuzzy `includes(key)`
+3. Garder un SSOT clair
+
+---
+
+## Structure recommandée
+
+Dans `personaOverride.ts` :
+
+```ts
+const DERIVATIVE_ALIASES: Record<string, string> = {
+  mariage: 'wedding',
+  entreprise: 'corporate',
+  rendezvous: 'dating',
+  vacances: 'vacation',
+  famille: 'family',
+  fete: 'party',
+  sport: 'fitness',
+  // etc — uniquement les alias réellement utilisés
+};
+```
+
+Puis dans `normaliseDerivativeKey()` :
+
+1. lowercase
+2. vérifier alias exact / includes
+3. convertir vers clé EN
+4. puis passer dans la logique existante
+
+---
+
+## Règle
+
+- ✅ Normalisation en un seul endroit
+- ✅ Registry reste 100% anglais
+- ✅ Future-proof si nouveaux dérivés FR arrivent
+- ✅ Pas de duplication logique
+
+---
+
+## Important
+
+Les dérivés frontend type `lookbook/luxury/ads` qui tombent sur `default` :
+
+👉 Ne pas les traiter en P0  
+👉 Documenter pour phase ultérieure  
+👉 On ne mélange pas registry expansion et normalisation linguistique
+
+---
+
+## Ordre Bloc 2 mis à jour
+
+1. ✅ **P0.3e — FR→EN normalisation**
+2. P0.3a-d — ajouter 4 derivatives manquants
+3. P0.4 — fallback default + decor
+4. P0.6 — markers aggregation
+5. P0.5 — banner UI
+
+---
+
+Execute P0.3e.  
+Puis continue Bloc 2 dans cet ordre.

@@ -187,7 +187,7 @@ serve(async (req) => {
 
     const { data: row, error: rowError } = await supabase
       .from('characters')
-      .select('id, user_id, name, is_default, character_lock_enabled, gdpr_consent_given, reference_photo_storage_path, markers_jsonb, style_matrix, reference_photos, total_photos_analyzed, confidence_score, quality_score, avg_identity_score, recent_detections, detected_skin_tone, detected_gender, detected_age_group')
+      .select('id, user_id, name, is_default, character_lock_enabled, gdpr_consent_given, reference_photo_storage_path, reference_photo_uploaded_at, markers_jsonb, style_matrix, reference_photos, total_photos_analyzed, confidence_score, quality_score, avg_identity_score, recent_detections, detected_skin_tone, detected_gender, detected_age_group')
       .eq('id', characterId)
       .maybeSingle();
 
@@ -280,13 +280,35 @@ serve(async (req) => {
         }
       }
 
-      // Cascade Storage purge under {user_id}/{character_id}/...
+      // P2.9 (V34.1) — Cascade Storage purge with retry-once on transient failure.
+      // Old behavior: bare console.warn → orphans accumulated invisibly. New
+      // behavior: retry once after 250ms, then emit a STRUCTURED log (parseable
+      // by ops dashboards) so an audit task can sweep orphans later.
       const prefix = `${user.id}/${characterId}`;
       const { data: files, error: listErr } = await supabase.storage.from(STORAGE_BUCKET).list(prefix, { limit: 1000 });
       if (!listErr && files && files.length > 0) {
         const paths = files.map((f) => `${prefix}/${f.name}`);
-        const { error: removeErr } = await supabase.storage.from(STORAGE_BUCKET).remove(paths);
-        if (removeErr) console.warn(`[manage-character][${correlationId}] storage remove warn`, removeErr);
+        let { error: removeErr } = await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        if (removeErr) {
+          // Retry once after a short delay (transient network/race conditions).
+          await new Promise((r) => setTimeout(r, 250));
+          ({ error: removeErr } = await supabase.storage.from(STORAGE_BUCKET).remove(paths));
+        }
+        if (removeErr) {
+          // Structured log so ops can scrape and reconcile orphans offline.
+          // Format : `[ORPHAN_RISK]` prefix + JSON line.
+          console.error(
+            `[ORPHAN_RISK] ${JSON.stringify({
+              correlationId,
+              user_id: user.id,
+              character_id: characterId,
+              prefix,
+              paths_count: paths.length,
+              error: removeErr.message ?? String(removeErr),
+              ts: new Date().toISOString(),
+            })}`,
+          );
+        }
       }
 
       const { error: delErr } = await supabase.from('characters').delete().eq('id', characterId);
@@ -330,6 +352,36 @@ serve(async (req) => {
           status: 422,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
+      }
+
+      // P2.5 (V34.1) — Rate limit reference photo uploads. Hard floor 6s
+      // between uploads (=10/min/character) protects against accidental
+      // double-clicks AND scripted abuse without requiring a separate
+      // bucket/counter. Read uses the existing reference_photo_uploaded_at
+      // column (no new query, no new column).
+      const REFERENCE_UPLOAD_MIN_INTERVAL_MS = 6000;
+      const lastUploadIso = (row as Record<string, unknown>).reference_photo_uploaded_at as
+        string | null | undefined;
+      if (lastUploadIso) {
+        const elapsed = Date.now() - new Date(lastUploadIso).getTime();
+        if (Number.isFinite(elapsed) && elapsed >= 0 && elapsed < REFERENCE_UPLOAD_MIN_INTERVAL_MS) {
+          const retryAfter = Math.ceil((REFERENCE_UPLOAD_MIN_INTERVAL_MS - elapsed) / 1000);
+          return new Response(
+            JSON.stringify({
+              error: 'RATE_LIMITED',
+              correlationId,
+              retry_after_seconds: retryAfter,
+            }),
+            {
+              status: 429,
+              headers: {
+                ...corsHeaders,
+                'Content-Type': 'application/json',
+                'Retry-After': String(retryAfter),
+              },
+            },
+          );
+        }
       }
 
       const raw = (body as SetReferenceBody).imageBase64;
@@ -378,10 +430,32 @@ serve(async (req) => {
         });
       }
 
-      // Best-effort cleanup of the previous reference photo (no abort on failure).
+      // P1.3 (V34.1) — Reference photo history. Keep the 4 last archived
+      // photos in reference_photos[] (so total = 1 primary + 4 history = 5
+      // accessible photos). Old behavior was to delete oldPath immediately,
+      // which left no fallback if the primary upload was bad. We now archive
+      // it and only purge from Storage when the history cap overflows.
+      const REFERENCE_PHOTOS_HISTORY_CAP = 4;
       const oldPath = row.reference_photo_storage_path;
+      const previousHistory = (Array.isArray(row.reference_photos)
+        ? row.reference_photos
+        : []) as Array<Record<string, unknown>>;
+
+      let nextHistory: Array<Record<string, unknown>> = [...previousHistory];
       if (oldPath && oldPath !== newPath) {
-        await supabase.storage.from(STORAGE_BUCKET).remove([oldPath]).catch(() => undefined);
+        nextHistory.push({
+          storage_path: oldPath,
+          archived_at: new Date().toISOString(),
+          source: 'demoted_primary',
+        });
+      }
+      // FIFO purge : when overflowing, delete oldest entries from Storage.
+      while (nextHistory.length > REFERENCE_PHOTOS_HISTORY_CAP) {
+        const dropped = nextHistory.shift();
+        const droppedPath = (dropped?.storage_path as string | undefined) ?? null;
+        if (droppedPath && droppedPath !== newPath) {
+          await supabase.storage.from(STORAGE_BUCKET).remove([droppedPath]).catch(() => undefined);
+        }
       }
 
       const { error: rowUpdateErr } = await supabase
@@ -390,6 +464,7 @@ serve(async (req) => {
           reference_photo_storage_path: newPath,
           reference_photo_uploaded_at: new Date().toISOString(),
           reference_photo_source: 'user_promoted',
+          reference_photos: nextHistory, // P1.3 — persist 4-entry rolling history
         })
         .eq('id', characterId);
       if (rowUpdateErr) {

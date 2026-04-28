@@ -77,7 +77,8 @@ interface DerivativeOverrideProfile {
 }
 
 /**
- * Registry of 8 derivatives + default fallback.
+ * Registry of 11 named derivatives + default fallback (P0.3a-d V34.1 promotion :
+ * cyberpunk, family, fitness, party added).
  * Pattern : mirrors getBackgroundInstruction() in contextualDerivatives.ts.
  * Add a new derivative → add a new entry; missing derivatives fall back to `default`.
  */
@@ -154,9 +155,51 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
       'styling polish only — clothing from persona',
     ],
   },
-  // PR2 — fallback domain-aware basique. NOT a no-op.
-  default: {
+  // P0.3a (V34.1) — Cyberpunk : neon/scifi scene domains, persona keeps clothing identity.
+  cyberpunk: {
+    personaDomains: ['clothing', 'decor', 'art_style', 'anchors'],
+    stripTerms: [
+      'cyberpunk outfit', 'futuristic suit', 'neon attire', 'cyber jacket', 'corporate suit',
+    ],
+    appendOverrides: [
+      'art aesthetic only — clothing from persona',
+    ],
+  },
+  // P0.3b (V34.1) — Family : warm-tone group scene, persona keeps clothing identity.
+  family: {
     personaDomains: ['clothing', 'anchors'],
+    stripTerms: [
+      'family portrait outfit', 'matching family attire', 'coordinated outfits',
+    ],
+    appendOverrides: [
+      'ambiance only — clothing from persona',
+    ],
+  },
+  // P0.3c (V34.1) — Fitness : gym/active scene, persona keeps clothing identity.
+  // stripTerms hardened against formal-attire derivative bleed (per plan v3).
+  fitness: {
+    personaDomains: ['clothing', 'anchors'],
+    stripTerms: [
+      'tuxedo', 'formal', 'suit', 'gown', 'evening dress', 'business attire',
+    ],
+    appendOverrides: [
+      'scene only — clothing from persona',
+    ],
+  },
+  // P0.3d (V34.1) — Party : club/celebration scene, persona keeps clothing identity.
+  party: {
+    personaDomains: ['clothing', 'decor', 'anchors'],
+    stripTerms: [
+      'party dress', 'club outfit', 'rave attire', 'cocktail dress',
+    ],
+    appendOverrides: [
+      'scene only — clothing from persona',
+    ],
+  },
+  // P0.4 (V34.1) — fallback domain-aware basique. NOT a no-op.
+  // Added 'decor' so generic derivatives still respect persona scene-decor anchors.
+  default: {
+    personaDomains: ['clothing', 'anchors', 'decor'],
     stripTerms: [],
     appendOverrides: [
       'persona styles override generic derivative directives',
@@ -164,16 +207,51 @@ const DERIVATIVE_OVERRIDE_REGISTRY: Record<string, DerivativeOverrideProfile> = 
   },
 };
 
-/** Derivative key normaliser (case + accents tolerant). */
+/**
+ * P0.3e (V34.1) — FR→EN derivative aliases. SSOT for the personaOverride
+ * module : registry entries stay 100% English, so the frontend's normalised
+ * French keys (`Mariage`, `Fête`, `Famille`, `Réseaux sociaux`, etc.) need an
+ * explicit alias map to resolve to the correct registry entry. Without this
+ * step, all FR derivatives would silently fall to the default fallback,
+ * weakening Persona Sovereignty (V33.0) in production.
+ *
+ * Keys are stored in lowercase + accent-stripped form so a single entry
+ * matches every diacritic variant (`Fête` / `fête` / `fete`).
+ *
+ * Mirrors the bilingual pattern used by `contextualDerivatives.ts:112` and
+ * `derivativeBlender.ts:197-203` — but kept LOCAL on purpose : the alias set
+ * needed for persona conflict resolution is a small, audited subset of all
+ * derivatives. Coverage gaps (lookbook / luxury / ads / ...) are intentional
+ * and fall through to the post-P0.4 default fallback.
+ */
+const DERIVATIVE_ALIASES: Record<string, string> = {
+  mariage: 'wedding',
+  professionnel: 'corporate',
+  rencontres: 'dating',
+  'applications de rencontre': 'dating',
+  vacances: 'vacation',
+  fete: 'party',
+  famille: 'family',
+  'reseaux sociaux': 'social',
+  sport: 'fitness',
+};
+
+/** Strip diacritics (NFD + remove combining marks) so `Fête` matches `fete`. */
+const stripDiacritics = (s: string): string =>
+  s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+/** Derivative key normaliser (case + accents tolerant + FR→EN aliasing). */
 function normaliseDerivativeKey(d: string | null | undefined): string {
   if (!d) return 'default';
-  const lc = d.trim().toLowerCase();
+  const lc = stripDiacritics(d.trim().toLowerCase());
+  // P0.3e — FR→EN alias resolution BEFORE registry lookup.
+  const resolved = DERIVATIVE_ALIASES[lc] ?? lc;
   // Direct hit
-  if (DERIVATIVE_OVERRIDE_REGISTRY[lc]) return lc;
+  if (DERIVATIVE_OVERRIDE_REGISTRY[resolved]) return resolved;
   // Light fuzzy : matches "wedding-portrait" → "wedding"
   for (const key of Object.keys(DERIVATIVE_OVERRIDE_REGISTRY)) {
     if (key === 'default') continue;
-    if (lc.includes(key)) return key;
+    if (resolved.includes(key)) return key;
   }
   return 'default';
 }

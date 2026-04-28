@@ -72,6 +72,24 @@ export function shouldExtractPersonaMarkers(
 }
 
 /**
+ * P0.0 (V34.1) — Should the analyze-image pipeline persist character training
+ * updates (increment total_photos_analyzed, merge markers_jsonb, run anti-drift
+ * resolution) ?
+ *
+ * Returns true ONLY when sourceMode === 'character_training'. In 'character'
+ * mode (generation), the input photo scoring must NOT corrupt the training
+ * counter or pollute the persisted persona profile. Image mode is excluded by
+ * design (no character context).
+ *
+ * SSOT for the Bloc 1 Phase 3 fix : analyze-image/index.ts:1700 uses this
+ * predicate instead of inlining the comparison, keeping the gating policy in
+ * one auditable place.
+ */
+export function shouldPersistCharacterTrainingUpdate(sourceMode: SourceMode): boolean {
+  return sourceMode === 'character_training';
+}
+
+/**
  * Validate the (sourceMode, characterId) pair at the API boundary.
  *
  * Threat model (T1.6):

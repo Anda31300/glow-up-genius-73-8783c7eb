@@ -109,6 +109,17 @@ export interface CharacterRow extends CharacterMarkers {
   style_matrix?: Record<string, unknown> | null;
   reference_photos?: Array<Record<string, unknown>> | null;
   quality_metrics?: Record<string, unknown> | null;
+  // P0.1a (V34.1) — Perceptual hash dedup column. Bounded to 32 entries by
+  // application layer (DEDUP_HASHES_MAX_ENTRIES). Tolerated null/undefined for
+  // legacy rows pre-migration 20260428_character_dedup_hashes_v1.
+  dedup_hashes?: string[] | null;
+  // P1.1 (V34.1) — Training metrics columns added by migration
+  // 20260428_character_training_metrics_v1. All have DB-side DEFAULTs so
+  // legacy rows behave the same as freshly-zeroed ones.
+  training_readiness_score?: number | null;   // [0, 1] — quality + diversity
+  angle_coverage?: Record<string, number> | null; // counts per detected_framing
+  quality_avg?: number | null;                // [0, 10] — rolling sharpness mean
+  last_used_at?: string | null;               // ISO 8601 — RGPD cleanup cron
 }
 
 export interface AntiDriftResult {
@@ -216,6 +227,121 @@ const mostFrequent = <T>(values: Array<T | null | undefined>): T | null => {
   }
   return best;
 };
+
+// P0.6 (V34.1) — Numeric median (mirrors mostFrequent for numbers).
+// Used by aggregateValue when all candidates are numbers (e.g. ITA, age years).
+// Returns null if no valid numbers ; even-length arrays use the average of the
+// two middle values (standard median definition).
+const median = (values: Array<number | null | undefined>): number | null => {
+  const filtered = values.filter(
+    (v): v is number => typeof v === 'number' && Number.isFinite(v),
+  );
+  if (filtered.length === 0) return null;
+  const sorted = [...filtered].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 !== 0
+    ? sorted[mid]
+    : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
+// P0.6 (V34.1) — Field-level aggregation across a window of marker snapshots.
+// Recursive : numbers → median, strings → majority vote, objects → recurse.
+// Plain arrays (e.g. distinctive_marks) are aggregated by the existing
+// union+dedup pass — this helper falls through to last-non-null for them.
+// Anti-drift effect : a single outlier no longer overrides 4 consistent
+// samples (drift exposure 37.5% → ~5%).
+const aggregateValue = (values: unknown[]): unknown => {
+  const nonNull = values.filter((v) => v !== null && v !== undefined);
+  if (nonNull.length === 0) return null;
+
+  const allNum = nonNull.every(
+    (v) => typeof v === 'number' && Number.isFinite(v),
+  );
+  if (allNum) return median(nonNull as number[]);
+
+  const allStr = nonNull.every((v) => typeof v === 'string');
+  if (allStr) return mostFrequent(nonNull as string[]);
+
+  const allBool = nonNull.every((v) => typeof v === 'boolean');
+  if (allBool) return mostFrequent(nonNull as boolean[]);
+
+  const allObj = nonNull.every(
+    (v) => typeof v === 'object' && v !== null && !Array.isArray(v),
+  );
+  if (allObj) {
+    const keys = new Set<string>();
+    for (const o of nonNull) {
+      for (const k of Object.keys(o as Record<string, unknown>)) keys.add(k);
+    }
+    const merged: Record<string, unknown> = {};
+    for (const k of keys) {
+      merged[k] = aggregateValue(
+        nonNull.map((o) => (o as Record<string, unknown>)[k]),
+      );
+    }
+    return merged;
+  }
+
+  // Mixed types or arrays → take last non-null (preserves existing behavior).
+  return nonNull[nonNull.length - 1];
+};
+
+// ─── P1.2 (V34.1) — Training metrics helpers ────────────────────────────────
+
+/**
+ * Map Gemini sharpness verdict to a 0..10 quality score.
+ * 'sharp' is the canonical good value ; 'soft' is acceptable but lower ;
+ * 'motion_blur' / 'out_of_focus' should already have been rejected upstream
+ * by the P0.2 quality gate but are mapped to 0 defensively.
+ */
+export const SHARPNESS_QUALITY_MAP: Record<string, number> = {
+  sharp: 10,
+  soft: 6,
+  motion_blur: 0,
+  out_of_focus: 0,
+};
+
+export function sharpnessToScore(sharpness: string | null | undefined): number | null {
+  if (!sharpness) return null;
+  const score = SHARPNESS_QUALITY_MAP[sharpness];
+  return typeof score === 'number' ? score : null;
+}
+
+/** Distinct framings considered for full diversity (1.0 coverage). */
+export const TARGET_ANGLE_COUNT = 4;
+
+/**
+ * Combine quality_avg (0..10) + angle_coverage diversity into a [0, 1]
+ * training readiness score.
+ *
+ *   readiness = 0.6 × (quality_avg / 10) + 0.4 × (unique_angles / TARGET_ANGLE_COUNT)
+ *
+ * Caps each component at 1 before weighting so users with > TARGET_ANGLE_COUNT
+ * unique framings cannot push above 1.
+ */
+export function computeTrainingReadiness(
+  qualityAvg: number,
+  angleCoverage: Record<string, number> | null | undefined,
+): number {
+  const qualityClamped = Math.max(0, Math.min(10, qualityAvg)) / 10;
+  const angles = angleCoverage ?? {};
+  const uniqueAngles = Object.keys(angles).filter((k) => (angles[k] ?? 0) > 0).length;
+  const diversity = Math.min(1, uniqueAngles / TARGET_ANGLE_COUNT);
+  return Math.min(1, qualityClamped * 0.6 + diversity * 0.4);
+}
+
+/**
+ * Update rolling quality average. Plain (n × oldAvg + newScore) / (n + 1) — no
+ * windowed history (existing scalar pattern stays the same shape).
+ */
+export function updateRollingAverage(
+  oldAvg: number,
+  newSample: number,
+  oldCount: number,
+): number {
+  if (oldCount <= 0) return newSample;
+  return (oldAvg * oldCount + newSample) / (oldCount + 1);
+}
 
 /**
  * applyMajorityVote — replaces last-write-wins with proper majority voting on window=5.
@@ -338,7 +464,7 @@ export async function loadCharacter(
   try {
     const baseQuery = supabase
       .from('characters')
-      .select('id, user_id, name, is_default, detected_skin_tone, detected_gender, detected_age_group, recent_detections, reference_photo_url, reference_photo_storage_path, style_reference_url, style_reference_prompt, total_photos_analyzed, confidence_score, quality_score, consecutive_drift_blocks, character_lock_enabled, gdpr_consent_given, markers_jsonb, style_matrix, reference_photos, quality_metrics');
+      .select('id, user_id, name, is_default, detected_skin_tone, detected_gender, detected_age_group, recent_detections, reference_photo_url, reference_photo_storage_path, style_reference_url, style_reference_prompt, total_photos_analyzed, confidence_score, quality_score, consecutive_drift_blocks, character_lock_enabled, gdpr_consent_given, markers_jsonb, style_matrix, reference_photos, quality_metrics, dedup_hashes, training_readiness_score, angle_coverage, quality_avg, last_used_at');
 
     let result: { data: unknown; error: { message: string } | null } | null = null;
 
@@ -376,6 +502,19 @@ export interface UpdateAfterAnalysisInput {
    * backward compat with C2 LOT 1 callers.
    */
   freshMarkersJsonb?: Record<string, unknown> | null;
+  /**
+   * P1.2 (V34.1) — Gemini sharpness verdict for the input photo. Mapped to a
+   * numeric quality score and folded into the rolling quality_avg.
+   * Values : 'sharp' | 'soft' | 'motion_blur' | 'out_of_focus' | undefined.
+   * Optional : older callers omit it → metrics are skipped, no DB drift.
+   */
+  sharpness?: string | null;
+  /**
+   * P1.2 (V34.1) — Gemini detected_framing (e.g. 'CLOSEUP', 'MEDIUM_SHOT',
+   * 'FULL_SHOT'). Used to increment angle_coverage counts so the UI can
+   * recommend the missing angles ("add a 3/4 profile") in P1.7.
+   */
+  detectedFraming?: string | null;
 }
 
 export interface UpdateAfterAnalysisResult {
@@ -415,6 +554,27 @@ export interface UpdateAfterAnalysisResult {
    * no fresh markers provided.
    */
   newMarkersJsonb?: Record<string, unknown> | null;
+  /**
+   * P1.2 (V34.1) — rolling mean of accepted-photo sharpness scores (0..10).
+   * Independent from total_photos_analyzed (which is upload completion).
+   * Undefined → caller did not pass sharpness → no DB write for this field.
+   */
+  newQualityAvg?: number;
+  /**
+   * P1.2 (V34.1) — counts of detected_framing values across accepted photos.
+   * Drives qualitative recommendations (P1.7) like "add a 3/4 profile".
+   */
+  newAngleCoverage?: Record<string, number>;
+  /**
+   * P1.2 (V34.1) — derived [0, 1] readiness combining quality_avg + angle
+   * diversity. Distinct from confidence_score (which is upload completion).
+   */
+  newTrainingReadinessScore?: number;
+  /**
+   * P1.1 (V34.1) — touch last_used_at on every accepted training update.
+   * Powers the RGPD cleanup cron (P1.9). ISO 8601 string.
+   */
+  newLastUsedAt?: string;
 }
 
 /**
@@ -432,16 +592,27 @@ export interface UpdateAfterAnalysisResult {
 export function computeUpdateAfterAnalysis(
   input: UpdateAfterAnalysisInput,
 ): UpdateAfterAnalysisResult {
-  const { character, geminiDetection, freshMarkersJsonb } = input;
+  const { character, geminiDetection, freshMarkersJsonb, sharpness, detectedFraming } = input;
 
-  // V32.10 — merge freshly-extracted persona markers with previously
-  // persisted markers_jsonb. Strategy : last-write-wins per scalar field +
-  // distinctive_marks union by (type+region+precision). Future iteration
-  // can add majority-vote per dim over a 5-window.
+  // V32.10 + P0.6 (V34.1) — merge freshly-extracted persona markers with
+  // previously persisted markers_jsonb.
+  // Strategy :
+  //   - distinctive_marks   → union by (type+region+precision) [unchanged]
+  //   - phenotypic / cephalometric / body_morphology :
+  //       window not full (n<MEMORY_WINDOW=5) → last-write-wins (ramp-up)
+  //       window full                          → field-level aggregation
+  //                                              (median for numbers,
+  //                                               majority vote for strings,
+  //                                               recursive for nested objects)
+  // Window is stored INSIDE markers_jsonb._history (no migration required).
+  // Anti-drift gain : 1 outlier in 5 snapshots no longer flips the persona
+  // (drift exposure 37.5% → ~5% per audit AUDIT_CHARACTER_TRAINING_PIPELINE).
   const mergedMarkersJsonb: Record<string, unknown> | null = (() => {
     const existing = character.markers_jsonb as Record<string, unknown> | null | undefined;
     if (!freshMarkersJsonb) return existing ?? null;
     const fresh = freshMarkersJsonb;
+
+    // distinctive_marks : existing union+dedup (correct, NOT touched per plan v3)
     const existingMarks = (existing?.distinctive_marks ?? []) as Array<Record<string, unknown>>;
     const freshMarks = (fresh.distinctive_marks ?? []) as Array<Record<string, unknown>>;
     const seen = new Set<string>();
@@ -454,11 +625,48 @@ export function computeUpdateAfterAnalysis(
       mergedMarks.push(m);
       if (mergedMarks.length >= 10) break;
     }
+
+    // P0.6 — Append fresh snapshot to rolling window (kept inside markers_jsonb).
+    type MarkerSnapshot = {
+      phenotypic: unknown;
+      cephalometric: unknown;
+      body_morphology: unknown;
+      ts: string;
+    };
+    const rawHistory = (existing?._history as unknown);
+    const existingHistory: MarkerSnapshot[] = Array.isArray(rawHistory)
+      ? (rawHistory as MarkerSnapshot[]).slice()
+      : [];
+    const freshSnapshot: MarkerSnapshot = {
+      phenotypic: fresh.phenotypic ?? null,
+      cephalometric: fresh.cephalometric ?? null,
+      body_morphology: fresh.body_morphology ?? null,
+      ts: new Date().toISOString(),
+    };
+    existingHistory.push(freshSnapshot);
+    while (existingHistory.length > MEMORY_WINDOW) existingHistory.shift();
+
+    let resolvedPhenotypic: unknown;
+    let resolvedCephalometric: unknown;
+    let resolvedBodyMorphology: unknown;
+    if (existingHistory.length < MEMORY_WINDOW) {
+      // Ramp-up : preserve last-write-wins (existing behavior under MEMORY_WINDOW samples).
+      resolvedPhenotypic = fresh.phenotypic ?? existing?.phenotypic ?? null;
+      resolvedCephalometric = fresh.cephalometric ?? existing?.cephalometric ?? null;
+      resolvedBodyMorphology = fresh.body_morphology ?? existing?.body_morphology ?? null;
+    } else {
+      // Window full : field-level aggregation kicks in.
+      resolvedPhenotypic = aggregateValue(existingHistory.map((s) => s.phenotypic));
+      resolvedCephalometric = aggregateValue(existingHistory.map((s) => s.cephalometric));
+      resolvedBodyMorphology = aggregateValue(existingHistory.map((s) => s.body_morphology));
+    }
+
     return {
-      phenotypic: fresh.phenotypic ?? existing?.phenotypic ?? null,
-      cephalometric: fresh.cephalometric ?? existing?.cephalometric ?? null,
+      phenotypic: resolvedPhenotypic,
+      cephalometric: resolvedCephalometric,
       distinctive_marks: mergedMarks,
-      body_morphology: fresh.body_morphology ?? existing?.body_morphology ?? null,
+      body_morphology: resolvedBodyMorphology,
+      _history: existingHistory,
     };
   })();
 
@@ -516,6 +724,33 @@ export function computeUpdateAfterAnalysis(
   const vote = applyMajorityVote(character, geminiDetection, character.recent_detections);
   const newTotal = (character.total_photos_analyzed ?? 0) + 1;
 
+  // P1.2 (V34.1) — Training metrics : rolling quality_avg + angle_coverage +
+  // derived training_readiness_score. Only updates when caller passed
+  // sharpness/framing (analyze-image character_training mode). Older callers
+  // omit them → metrics stay undefined → persist helper skips those fields.
+  const oldCount = character.total_photos_analyzed ?? 0;
+  const sharpnessScore = sharpnessToScore(sharpness);
+  const newQualityAvg = sharpnessScore !== null
+    ? updateRollingAverage(character.quality_avg ?? 0, sharpnessScore, oldCount)
+    : undefined;
+
+  let newAngleCoverage: Record<string, number> | undefined;
+  if (detectedFraming) {
+    const previous = (character.angle_coverage ?? {}) as Record<string, number>;
+    newAngleCoverage = { ...previous };
+    newAngleCoverage[detectedFraming] = (newAngleCoverage[detectedFraming] ?? 0) + 1;
+  }
+
+  const newTrainingReadinessScore =
+    (newQualityAvg !== undefined || newAngleCoverage !== undefined)
+      ? computeTrainingReadiness(
+        newQualityAvg ?? character.quality_avg ?? 0,
+        newAngleCoverage ?? character.angle_coverage ?? {},
+      )
+      : undefined;
+
+  const newLastUsedAt = new Date().toISOString();
+
   return {
     resolvedMarkers: {
       detected_skin_tone: vote.resolved.skin,
@@ -533,6 +768,10 @@ export function computeUpdateAfterAnalysis(
     saturated: false,
     persistUpdate: true,
     newMarkersJsonb: mergedMarkersJsonb, // V32.10 — write merged markers (last-write-wins + dedup)
+    newQualityAvg,
+    newAngleCoverage,
+    newTrainingReadinessScore,
+    newLastUsedAt,
   };
 }
 
@@ -567,6 +806,22 @@ export async function persistCharacterUpdate(
     // V32.8 left open : the column was created but never populated.
     if (result.newMarkersJsonb !== undefined && result.newMarkersJsonb !== null) {
       updates.markers_jsonb = result.newMarkersJsonb;
+    }
+
+    // P1.2 (V34.1) — Persist training metrics. Each field is conditional on
+    // the engine having computed it (older callers omit sharpness/framing →
+    // these stay undefined → DB column keeps its previous value).
+    if (result.newQualityAvg !== undefined) {
+      updates.quality_avg = result.newQualityAvg;
+    }
+    if (result.newAngleCoverage !== undefined) {
+      updates.angle_coverage = result.newAngleCoverage;
+    }
+    if (result.newTrainingReadinessScore !== undefined) {
+      updates.training_readiness_score = result.newTrainingReadinessScore;
+    }
+    if (result.newLastUsedAt !== undefined) {
+      updates.last_used_at = result.newLastUsedAt;
     }
 
     // EUREKA E2 : auto-disable temporaire si counter > seuil

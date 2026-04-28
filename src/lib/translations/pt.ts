@@ -229,6 +229,17 @@ export const pt = {
       progressAriaLabel: 'Progress toward the next level',
       untilNext: '{count} more photos to reach {level}',
       expertReached: 'Expert level reached — maximum fidelity in Character Training mode',
+      uploadCompletion: 'Upload Completion',
+      trainingReadiness: 'Training Readiness',
+      trainingReadinessAriaLabel: 'Training quality readiness',
+      bannerR1: 'Your photos enrich the markers. Generation uses your best reference photo.',
+      recommendNeedAngle: 'Add a {framing} angle for better diversity',
+      framing: {
+        CLOSEUP: 'closeup',
+        MEDIUM_SHOT: 'medium shot',
+        FULL_SHOT: 'full body',
+        THREE_QUARTER: '3/4 profile',
+      },
       name: {
         inactive: 'Inactive',
         creation: 'Creation',
@@ -754,6 +765,7 @@ export const pt = {
       weightedFormula: '(Tema × 15%) + (Téc × 20%) + (Estética × 25%) + (Preserv × 40%)',
       weightContribution: 'Este fator representa {weight}% da pontuacao final',
       totalScore: 'Pontuação Total',
+      characterBaselineBanner: 'Pontuação reflete a baseline do personagem — não a foto que enviaste',
       short: {
         theme: 'T',
         technical: 'Téc',

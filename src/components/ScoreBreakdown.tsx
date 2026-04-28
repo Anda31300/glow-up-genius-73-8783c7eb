@@ -55,6 +55,15 @@ interface ScoreBreakdownProps {
   };
   /** Full 16-criteria quantum scores — shows expandable section when provided */
   quantumScores?: EvaluationScores | null;
+  /**
+   * P0.5 (V34.1) — sourceMode awareness for the "character baseline" banner.
+   * When 'character' (generation from a trained character), the displayed
+   * score is the persisted character baseline, NOT a fresh evaluation of
+   * the input photo. The banner makes this explicit so users do not mistake
+   * it for personalised scoring. 'character_training' and 'image' modes
+   * both score the actual uploaded photo, so no banner is shown.
+   */
+  sourceMode?: 'image' | 'character' | 'character_training';
 }
 
 /**
@@ -70,11 +79,27 @@ export const ScoreBreakdown = ({
   showLegacyScore = false,
   isComparative = false,
   contextWeights,
-  quantumScores
+  quantumScores,
+  sourceMode,
 }: ScoreBreakdownProps) => {
   const { language } = useLanguage();
   const t = translations[language].scores;
   const [quantumOpen, setQuantumOpen] = useState(true);
+
+  // P0.5 (V34.1) — Character-mode baseline banner. Only fires for
+  // sourceMode='character' (generation), NOT for 'character_training' (upload
+  // for learning, where the score IS based on the user's photo).
+  const showCharacterBaselineBanner = sourceMode === 'character';
+  const characterBaselineBannerNode = showCharacterBaselineBanner ? (
+    <div
+      role="note"
+      className="mb-4 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/90"
+    >
+      <span className="font-semibold">⚠️ </span>
+      {(t as { characterBaselineBanner?: string }).characterBaselineBanner ??
+        'Score reflects the character baseline — not the photo you uploaded'}
+    </div>
+  ) : null;
 
   // 🎯 v24.1: When quantum scores exist, use their final_score as SSOT
   const effectiveScore = quantumScores?.final_score != null
@@ -98,6 +123,7 @@ export const ScoreBreakdown = ({
   if (showLegacyScore || themeScore === undefined) {
     return (
       <div className="space-y-6">
+        {characterBaselineBannerNode}
         {/* Animated ring — same as full-path final score */}
         <div className="
           rounded-2xl p-6 ambient-orb
@@ -223,6 +249,7 @@ export const ScoreBreakdown = ({
 
   return (
     <div className="space-y-6">
+      {characterBaselineBannerNode}
       {/* Individual Dimension Scores */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 card-stagger">
         {scores.map((score) => (

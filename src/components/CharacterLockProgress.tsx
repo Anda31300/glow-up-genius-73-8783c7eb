@@ -47,7 +47,16 @@ interface ProgressData {
   totalPhotos: number;
   characterName: string;
   isLockEnabled: boolean;
+  // P1.1/P1.2 (V34.1) — Training quality metrics. Default 0/empty for legacy
+  // rows pre-migration 20260428_character_training_metrics_v1.
+  trainingReadinessScore: number;          // [0, 1]
+  qualityAvg: number;                      // [0, 10]
+  angleCoverage: Record<string, number>;   // counts per detected_framing
 }
+
+// P1.7 (V34.1) — Target framings for qualitative recommendations. When a
+// framing has 0 count in angle_coverage, the UI suggests adding it.
+const P17_TARGET_FRAMINGS = ['CLOSEUP', 'MEDIUM_SHOT', 'FULL_SHOT', 'THREE_QUARTER'] as const;
 
 const CharacterLockProgress = ({
   characterId,
@@ -71,7 +80,9 @@ const CharacterLockProgress = ({
       try {
         const query = supabase
           .from("characters")
-          .select("name, total_photos_analyzed, character_lock_enabled")
+          .select(
+            "name, total_photos_analyzed, character_lock_enabled, training_readiness_score, quality_avg, angle_coverage",
+          )
           .eq("user_id", user.id);
 
         const { data: rows, error } = characterId
@@ -85,11 +96,21 @@ const CharacterLockProgress = ({
           return;
         }
 
-        const row = rows as { name: string; total_photos_analyzed: number; character_lock_enabled: boolean };
+        const row = rows as {
+          name: string;
+          total_photos_analyzed: number;
+          character_lock_enabled: boolean;
+          training_readiness_score: number | null;
+          quality_avg: number | null;
+          angle_coverage: Record<string, number> | null;
+        };
         setData({
           totalPhotos: row.total_photos_analyzed ?? 0,
           characterName: row.name,
           isLockEnabled: row.character_lock_enabled,
+          trainingReadinessScore: row.training_readiness_score ?? 0,
+          qualityAvg: row.quality_avg ?? 0,
+          angleCoverage: row.angle_coverage ?? {},
         });
         setLoading(false);
       } catch {
@@ -118,6 +139,22 @@ const CharacterLockProgress = ({
     compact ? targetSaturationPercent : targetSaturationPercent,
     compact ? 0 : 1000,
   );
+
+  // P1.6 (V34.1) — Training Readiness gauge target (coral). Distinct from the
+  // upload completion gauge above (blue), which only counts photos uploaded.
+  const targetReadinessPercent = Math.round((data?.trainingReadinessScore ?? 0) * 100);
+  const { displayValue: animatedReadinessPercent } = useCountUp(
+    compact ? targetReadinessPercent : targetReadinessPercent,
+    compact ? 0 : 1000,
+  );
+
+  // P1.7 (V34.1) — Compute missing framings to suggest. Only fires when the
+  // user has uploaded at least 3 photos (otherwise it's noise on a fresh char).
+  const missingFramings = useMemo(() => {
+    if ((data?.totalPhotos ?? 0) < 3) return [];
+    const coverage = data?.angleCoverage ?? {};
+    return P17_TARGET_FRAMINGS.filter((f) => (coverage[f] ?? 0) === 0);
+  }, [data]);
 
   if (loading) {
     return (
@@ -175,18 +212,70 @@ const CharacterLockProgress = ({
           </span>
         </div>
 
-        {/* Progress bar to next level */}
-        <div className="relative h-1.5 bg-muted rounded-full overflow-hidden">
-          <div
-            className="h-full bg-primary rounded-full transition-all duration-700 ease-out"
-            style={{ width: `${Math.round(computed.progressToNext * 100)}%` }}
-            role="progressbar"
-            aria-valuenow={Math.round(computed.progressToNext * 100)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={t('characterLockLevels.progressAriaLabel')}
-          />
+        {/* P1.6 — Two gauges : Upload Completion (blue) + Training Readiness (coral) */}
+        <div className="space-y-2.5">
+          {/* Upload completion (blue) — existing meaning, unchanged */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-muted-foreground">{t('characterLockLevels.uploadCompletion')}</span>
+              <span className="text-muted-foreground tabular-nums">{Math.round(animatedPercent)}%</span>
+            </div>
+            <div className="relative h-1.5 bg-muted rounded-full overflow-hidden">
+              <div
+                className="h-full bg-primary rounded-full transition-all duration-700 ease-out"
+                style={{ width: `${Math.round(computed.progressToNext * 100)}%` }}
+                role="progressbar"
+                aria-valuenow={Math.round(computed.progressToNext * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={t('characterLockLevels.progressAriaLabel')}
+              />
+            </div>
+          </div>
+
+          {/* P1.6 — Training Readiness (coral) — quality + angle diversity */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-muted-foreground">{t('characterLockLevels.trainingReadiness')}</span>
+              <span className="text-muted-foreground tabular-nums">{Math.round(animatedReadinessPercent)}%</span>
+            </div>
+            <div className="relative h-1.5 bg-muted rounded-full overflow-hidden">
+              <div
+                className="h-full bg-accent rounded-full transition-all duration-700 ease-out"
+                style={{ width: `${targetReadinessPercent}%` }}
+                role="progressbar"
+                aria-valuenow={targetReadinessPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={t('characterLockLevels.trainingReadinessAriaLabel')}
+              />
+            </div>
+          </div>
         </div>
+
+        {/* P1.12 — Banner R1 : explain photos vs reference photo split */}
+        {showHint && data.totalPhotos > 0 && (
+          <p className="text-[11px] text-muted-foreground/90 leading-relaxed border-l-2 border-accent/40 pl-2">
+            {t('characterLockLevels.bannerR1')}
+          </p>
+        )}
+
+        {/* P1.7 — Qualitative angle recommendations (only when >= 3 photos) */}
+        {showHint && missingFramings.length > 0 && (
+          <ul className="text-[11px] text-amber-100/80 space-y-0.5">
+            {missingFramings.slice(0, 2).map((framing) => (
+              <li key={framing} className="flex items-center gap-1">
+                <Camera className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>
+                  {t('characterLockLevels.recommendNeedAngle').replace(
+                    '{framing}',
+                    t(`characterLockLevels.framing.${framing}`),
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {/* Pedagogical hint: photos until next level */}
         {showHint && nextLevelName && computed.photosUntilNext > 0 && (

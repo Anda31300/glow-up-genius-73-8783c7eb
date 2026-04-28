@@ -22,6 +22,7 @@ import {
   normalizeSourceMode,
   shouldInjectCharacterFeatures,
   shouldExtractPersonaMarkers,
+  shouldPersistCharacterTrainingUpdate,
   validateSourceModeRequest,
   SOURCE_MODES,
   LEGACY_SYNERGY_ALIAS,
@@ -126,6 +127,31 @@ Deno.test("T5c: normalizeSourceMode defaults to 'image' for undefined/null/unkno
   assertEquals(normalizeSourceMode(null), 'image');
   assertEquals(normalizeSourceMode('bogus_mode'), 'image');
   assertEquals(normalizeSourceMode(''), 'image');
+});
+
+// ─── Test 6 (P0.0 V34.1): shouldPersistCharacterTrainingUpdate gating ──────
+
+Deno.test("P0.0 T6a: shouldPersistCharacterTrainingUpdate true ONLY for 'character_training'", () => {
+  assert(shouldPersistCharacterTrainingUpdate('character_training'));
+});
+
+Deno.test("P0.0 T6b: shouldPersistCharacterTrainingUpdate false for 'character' (generation must NOT increment counter)", () => {
+  assertFalse(shouldPersistCharacterTrainingUpdate('character'));
+});
+
+Deno.test("P0.0 T6c: shouldPersistCharacterTrainingUpdate false for 'image' (no character context)", () => {
+  assertFalse(shouldPersistCharacterTrainingUpdate('image'));
+});
+
+Deno.test("P0.0 T6d: shouldPersistCharacterTrainingUpdate covers all 3 SOURCE_MODES exhaustively", () => {
+  // Future-proof: if a new SourceMode is added, this test forces a conscious decision
+  const results = SOURCE_MODES.map((mode) => ({
+    mode,
+    persists: shouldPersistCharacterTrainingUpdate(mode),
+  }));
+  const persistingModes = results.filter((r) => r.persists).map((r) => r.mode);
+  assertEquals(persistingModes.length, 1, `Exactly 1 mode must persist training updates, got: [${persistingModes.join(', ')}]`);
+  assertEquals(persistingModes[0], 'character_training');
 });
 
 // ─── Type safety verification ────────────────────────────────────────────────

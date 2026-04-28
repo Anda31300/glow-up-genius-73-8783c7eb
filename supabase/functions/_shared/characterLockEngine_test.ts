@@ -335,3 +335,149 @@ Deno.test("Successful (non-blocked) update resets consecutive_drift_blocks to 0"
   assertEquals(r.driftResult.blocked, false);
   assertEquals(r.newConsecutiveDriftBlocks, 0); // reset!
 });
+
+// ─── P0.6 (V34.1) — Markers aggregation : last-write-wins → median + majority ──
+
+const baselinePhenotypic = {
+  face_shape: 'oval',
+  jawline: 'defined',
+  skin: { fitzpatrick: 'III', ita: 30, undertone: 'warm' },
+};
+
+const outlierPhenotypic = {
+  face_shape: 'square',
+  jawline: 'soft',
+  skin: { fitzpatrick: 'V', ita: 10, undertone: 'cool' },
+};
+
+const baseCharForMarkers = (history: Array<Record<string, unknown>> = []): CharacterRow => ({
+  id: "test-markers",
+  user_id: "test-user-markers",
+  name: "Markers Test",
+  is_default: true,
+  detected_skin_tone: "medium",
+  detected_gender: "female",
+  detected_age_group: "adult",
+  recent_detections: [
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-01T00:00:00Z" },
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-02T00:00:00Z" },
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-03T00:00:00Z" },
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-04T00:00:00Z" },
+    { skin: "medium", gender: "female", age: "adult", ts: "2026-01-05T00:00:00Z" },
+  ],
+  total_photos_analyzed: 5,
+  confidence_score: 0.25,
+  quality_score: 0,
+  consecutive_drift_blocks: 0,
+  character_lock_enabled: true,
+  gdpr_consent_given: true,
+  markers_jsonb: history.length > 0 ? { _history: history } : null,
+});
+
+Deno.test("P0.6 T1 — Window not full (n<MEMORY_WINDOW): preserves last-write-wins (ramp-up)", () => {
+  // Empty history → snapshot 1 of 5 → fresh wins
+  const r = computeUpdateAfterAnalysis({
+    character: baseCharForMarkers([]),
+    geminiDetection: {
+      detected_skin_tone: "medium",
+      detected_gender: "female",
+      detected_age_group: "adult",
+    },
+    freshMarkersJsonb: { phenotypic: baselinePhenotypic },
+  });
+  const merged = r.newMarkersJsonb as Record<string, unknown>;
+  assertEquals(merged.phenotypic, baselinePhenotypic, "Ramp-up: fresh wins");
+  const history = merged._history as Array<Record<string, unknown>>;
+  assertEquals(history.length, 1, "History grows by 1");
+});
+
+Deno.test("P0.6 T2 (plan critical) — Window full + 1 outlier diluted (drift 37.5% → ~5%)", () => {
+  // Pre-fill history with 4 baseline snapshots ; outlier becomes the 5th
+  const fourBaseline = Array(4).fill(null).map((_, i) => ({
+    phenotypic: baselinePhenotypic,
+    cephalometric: null,
+    body_morphology: null,
+    ts: `2026-01-0${i + 1}T00:00:00Z`,
+  }));
+  const r = computeUpdateAfterAnalysis({
+    character: baseCharForMarkers(fourBaseline),
+    geminiDetection: {
+      detected_skin_tone: "medium",
+      detected_gender: "female",
+      detected_age_group: "adult",
+    },
+    freshMarkersJsonb: { phenotypic: outlierPhenotypic }, // ← the outlier
+  });
+  const merged = r.newMarkersJsonb as Record<string, unknown>;
+  const phen = merged.phenotypic as Record<string, unknown>;
+
+  // P0.6 acceptance : majority vote on strings — baseline wins 4 vs outlier 1
+  assertEquals(phen.face_shape, "oval", "Majority face_shape must be baseline (4/5)");
+  assertEquals(phen.jawline, "defined", "Majority jawline must be baseline (4/5)");
+
+  // P0.6 acceptance : median on numbers — 4× ITA=30 + 1× ITA=10 → median = 30
+  const skin = phen.skin as Record<string, unknown>;
+  assertEquals(skin.ita, 30, "Median ITA must be baseline (30, not outlier 10)");
+  assertEquals(skin.fitzpatrick, "III", "Majority fitzpatrick must be baseline");
+  assertEquals(skin.undertone, "warm", "Majority undertone must be baseline");
+
+  // History must be capped at MEMORY_WINDOW
+  const history = merged._history as Array<Record<string, unknown>>;
+  assertEquals(history.length, MEMORY_WINDOW, `History must be capped at ${MEMORY_WINDOW}`);
+});
+
+Deno.test("P0.6 T3 — History bounded : oldest snapshot dropped (FIFO)", () => {
+  // Pre-fill with MEMORY_WINDOW snapshots, marker A=oldest. Adding fresh A=youngest.
+  const oldestMarker = { tag: "OLDEST" };
+  const otherMarker = { tag: "RECENT" };
+  const history = [
+    { phenotypic: oldestMarker, cephalometric: null, body_morphology: null, ts: "2026-01-01" },
+    { phenotypic: otherMarker, cephalometric: null, body_morphology: null, ts: "2026-01-02" },
+    { phenotypic: otherMarker, cephalometric: null, body_morphology: null, ts: "2026-01-03" },
+    { phenotypic: otherMarker, cephalometric: null, body_morphology: null, ts: "2026-01-04" },
+    { phenotypic: otherMarker, cephalometric: null, body_morphology: null, ts: "2026-01-05" },
+  ];
+  const r = computeUpdateAfterAnalysis({
+    character: baseCharForMarkers(history),
+    geminiDetection: {
+      detected_skin_tone: "medium",
+      detected_gender: "female",
+      detected_age_group: "adult",
+    },
+    freshMarkersJsonb: { phenotypic: { tag: "NEWEST" } },
+  });
+  const merged = r.newMarkersJsonb as Record<string, unknown>;
+  const newHistory = merged._history as Array<Record<string, unknown>>;
+  assertEquals(newHistory.length, MEMORY_WINDOW);
+  // OLDEST must have been dropped
+  const tags = newHistory.map((s) => (s.phenotypic as Record<string, unknown>).tag);
+  assert(!tags.includes("OLDEST"), `Oldest snapshot must be dropped (FIFO). Got tags: ${tags.join(",")}`);
+  assert(tags.includes("NEWEST"), `Newest snapshot must be in history. Got tags: ${tags.join(",")}`);
+});
+
+Deno.test("P0.6 T4 — distinctive_marks union+dedup unchanged (per plan v3 'NOT touched')", () => {
+  const r = computeUpdateAfterAnalysis({
+    character: {
+      ...baseCharForMarkers([]),
+      markers_jsonb: {
+        distinctive_marks: [
+          { type: 'mole', position: { region: 'left_cheek', precision: 'center' } },
+        ],
+      },
+    },
+    geminiDetection: {
+      detected_skin_tone: "medium",
+      detected_gender: "female",
+      detected_age_group: "adult",
+    },
+    freshMarkersJsonb: {
+      distinctive_marks: [
+        { type: 'mole', position: { region: 'left_cheek', precision: 'center' } }, // duplicate
+        { type: 'scar', position: { region: 'forehead', precision: 'left' } },     // new
+      ],
+    },
+  });
+  const merged = r.newMarkersJsonb as Record<string, unknown>;
+  const marks = merged.distinctive_marks as Array<Record<string, unknown>>;
+  assertEquals(marks.length, 2, "Union+dedup: 1 old + 1 new (duplicate removed)");
+});

@@ -4,7 +4,8 @@ import { getRenderIntensityWeights } from "../_shared/renderIntensityMatrix.ts";
 import { validateGeminiRecipes } from "../_shared/types/gemini.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
-import { normalizeSourceMode, shouldExtractPersonaMarkers } from "../_shared/sourceModeGating.ts";
+import { normalizeSourceMode, shouldExtractPersonaMarkers, shouldPersistCharacterTrainingUpdate } from "../_shared/sourceModeGating.ts";
+import { isBlurReject, checkDedupAndAppend } from "../_shared/perceptualHashGate.ts";
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // 📊 MONITORING: Sentry error tracking
@@ -1697,36 +1698,92 @@ serve(async (req) => {
           }
         }
 
-        if (characterRow && characterRow.character_lock_enabled && characterRow.gdpr_consent_given) {
-          const updateResult = computeUpdateAfterAnalysis({
-            character: characterRow,
-            geminiDetection: {
-              detected_skin_tone: geminiSkinTone ?? undefined,
-              detected_gender: geminiGender ?? undefined,
-              detected_age_group: geminiAgeGroup ?? undefined,
-            },
-            freshMarkersJsonb: freshMarkersJsonb as Record<string, unknown> | null,
-          });
+        // P0.0 (V34.1) — Filter increment to `character_training` mode only.
+        // In `character` mode (generation), analyze-image scores the input photo
+        // but MUST NOT increment total_photos_analyzed nor merge markers — those
+        // belong to the training pipeline only. Helper = SSOT in sourceModeGating.
+        const trainingPersistenceAllowed = shouldPersistCharacterTrainingUpdate(
+          normalizeSourceMode(bodySourceMode as string | undefined)
+        );
+        if (
+          characterRow &&
+          characterRow.character_lock_enabled &&
+          characterRow.gdpr_consent_given &&
+          trainingPersistenceAllowed
+        ) {
+          // P0.2 (V34.1) — Quality preflight : Gemini sharpness reject (motion_blur,
+          // out_of_focus). Runs BEFORE dedup so we never persist a hash for a photo
+          // that would be rejected anyway. 'soft' is intentionally tolerated.
+          const sharpnessVerdict = (result as Record<string, unknown>).technical_diagnosis as
+            { sharpness?: string } | undefined;
+          const blurReject = isBlurReject(sharpnessVerdict?.sharpness);
 
-          // Override result.detected_skin_tone to the resolved (post-Anti-Drift + post-majority) value.
-          (result as Record<string, unknown>).detected_skin_tone = updateResult.resolvedMarkers.detected_skin_tone;
-
-          if (updateResult.driftResult.blocked) {
-            console.warn(`[AntiDrift] 🛡️ ${updateResult.driftResult.reason} BLOCKED: from="${updateResult.driftResult.fromValue}" → to="${updateResult.driftResult.toValue}" (counter=${updateResult.newConsecutiveDriftBlocks}/${5})`);
+          if (blurReject) {
+            console.warn(`[CharacterLock] 🚫 P0.2 BLUR REJECT (sharpness="${sharpnessVerdict?.sharpness}") — counter unchanged for character ${characterRow.id}`);
           } else {
-            console.log(`[CharacterLock] ✅ Update applied via "${updateResult.appliedSource}" — photos=${updateResult.newTotalPhotos}, confidence=${(updateResult.newConfidence * 100).toFixed(0)}%`);
-          }
+            // P0.1b (V34.1) — Dedup preflight : compute perceptual hash of the input
+            // image, compare against characterRow.dedup_hashes (Hamming < 5 = dup).
+            // Legacy compat : `?? []` for rows pre-P0.1a migration.
+            const existingDedupHashes = characterRow.dedup_hashes ?? [];
+            const dedupCheck = await checkDedupAndAppend({
+              imageBase64,
+              existingHashes: existingDedupHashes,
+            });
 
-          if (updateResult.shouldAutoDisable) {
-            console.warn(`[CharacterLock] 🚨 EUREKA E2: auto-disabling Character Lock for character ${characterRow.id} (${updateResult.newConsecutiveDriftBlocks} consecutive drift blocks)`);
-          }
-          if (updateResult.shouldReset) {
-            console.warn(`[CharacterLock] 🔄 EUREKA E5: resetting profile for character ${characterRow.id} (${updateResult.newConsecutiveDriftBlocks} consecutive drift blocks)`);
-          }
+            if (dedupCheck.duplicate) {
+              console.warn(`[CharacterLock] 🚫 P0.1b DEDUP REJECT (Hamming=${dedupCheck.distance}) — counter unchanged for character ${characterRow.id}`);
+            } else {
+              // P1.2 (V34.1) — Persist sharpness verdict + detected_framing on
+              // accepted training photos (already passed the P0.2 quality gate
+              // above + the P0.1b dedup gate). Powers the 2-gauge UI (P1.6) and
+              // qualitative recommendations (P1.7) downstream.
+              const detectedFramingForMetrics =
+                ((result as Record<string, unknown>).detected_framing as string | null | undefined) ?? null;
 
-          const persisted = await persistCharacterUpdate(supabase, characterRow.id, updateResult);
-          if (!persisted.ok) {
-            console.warn(`[CharacterLock] ⚠️ Persist update failed: ${persisted.error}`);
+              const updateResult = computeUpdateAfterAnalysis({
+                character: characterRow,
+                geminiDetection: {
+                  detected_skin_tone: geminiSkinTone ?? undefined,
+                  detected_gender: geminiGender ?? undefined,
+                  detected_age_group: geminiAgeGroup ?? undefined,
+                },
+                freshMarkersJsonb: freshMarkersJsonb as Record<string, unknown> | null,
+                sharpness: sharpnessVerdict?.sharpness ?? null,
+                detectedFraming: detectedFramingForMetrics,
+              });
+
+              // Override result.detected_skin_tone to the resolved (post-Anti-Drift + post-majority) value.
+              (result as Record<string, unknown>).detected_skin_tone = updateResult.resolvedMarkers.detected_skin_tone;
+
+              if (updateResult.driftResult.blocked) {
+                console.warn(`[AntiDrift] 🛡️ ${updateResult.driftResult.reason} BLOCKED: from="${updateResult.driftResult.fromValue}" → to="${updateResult.driftResult.toValue}" (counter=${updateResult.newConsecutiveDriftBlocks}/${5})`);
+              } else {
+                console.log(`[CharacterLock] ✅ Update applied via "${updateResult.appliedSource}" — photos=${updateResult.newTotalPhotos}, confidence=${(updateResult.newConfidence * 100).toFixed(0)}%`);
+              }
+
+              if (updateResult.shouldAutoDisable) {
+                console.warn(`[CharacterLock] 🚨 EUREKA E2: auto-disabling Character Lock for character ${characterRow.id} (${updateResult.newConsecutiveDriftBlocks} consecutive drift blocks)`);
+              }
+              if (updateResult.shouldReset) {
+                console.warn(`[CharacterLock] 🔄 EUREKA E5: resetting profile for character ${characterRow.id} (${updateResult.newConsecutiveDriftBlocks} consecutive drift blocks)`);
+              }
+
+              const persisted = await persistCharacterUpdate(supabase, characterRow.id, updateResult);
+              if (!persisted.ok) {
+                console.warn(`[CharacterLock] ⚠️ Persist update failed: ${persisted.error}`);
+              } else {
+                // P0.1b — Persist new dedup_hashes only after the main persist succeeded.
+                // Best-effort : a failure here does not break the user-facing flow,
+                // worst case is one duplicate photo getting through next time.
+                const { error: dedupError } = await supabase
+                  .from('characters')
+                  .update({ dedup_hashes: dedupCheck.newHashes })
+                  .eq('id', characterRow.id);
+                if (dedupError) {
+                  console.warn(`[CharacterLock] ⚠️ Dedup hash persist failed: ${dedupError.message}`);
+                }
+              }
+            }
           }
         } else if (!characterRow) {
           // Legacy fallback: pre-migration users (no character row yet).
