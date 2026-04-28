@@ -1361,6 +1361,7 @@ export const fr = {
       diagnosis: 'Diagnostic',
       improvementAdvice: 'Conseils d\'amélioration',
       variantAnalysis: 'Variante sélectionnée — Analyse 16 critères',
+      characterBaselineBanner: 'Ce score devient la référence de ton personnage actif.',
     },
     overview: {
       newVariants: '{count} nouvelles variantes',

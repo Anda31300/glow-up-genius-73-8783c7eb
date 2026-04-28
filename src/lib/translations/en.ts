@@ -1366,6 +1366,7 @@ export const en = {
       diagnosis: 'Diagnosis',
       improvementAdvice: 'Improvement Advice',
       variantAnalysis: 'Selected Variant — 16-criteria Analysis',
+      characterBaselineBanner: 'This score serves as your active character\'s reference baseline.',
     },
     overview: {
       newVariants: '{count} new variants',

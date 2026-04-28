@@ -1296,6 +1296,7 @@ export const de = {
       diagnosis: 'Diagnose',
       improvementAdvice: 'Verbesserungshinweise',
       variantAnalysis: 'Ausgewählte Variante — 16-Kriterien-Analyse',
+      characterBaselineBanner: 'Dieser Score wird zur Referenz deines aktiven Charakters.',
     },
     overview: {
       newVariants: '{count} neue Varianten',

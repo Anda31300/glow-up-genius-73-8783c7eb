@@ -278,8 +278,10 @@ export const DetailsTab = memo(() => {
     previousTheme, previousTechnical, previousAesthetic, previousPreservation,
     contextWeights, initialExplanation, advice, currentAdvice,
     initialQuantumScores, enhancedImages, selectedImage, currentScore,
-    renderMode, enhancementMode, lastRefinementResult,
+    renderMode, enhancementMode, lastRefinementResult, sourceMode,
   } = useEnhancement();
+
+  const isCharacterMode = sourceMode === 'character';
 
   const selectedVariantData = enhancedImages.find(img => img.url === selectedImage);
   const selectedVariantQuantum = selectedVariantData?.scores?.quantum ?? null;
@@ -310,6 +312,13 @@ export const DetailsTab = memo(() => {
           ═══════════════════════════════════════════════════════ */}
       {showVariantQuantum ? (
         <div className="space-y-3">
+          {/* P0.5 — Character mode baseline banner */}
+          {isCharacterMode && (
+            <div className="flex items-center gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-primary">
+              <span>📊</span>
+              <span>{t('details.characterBaselineBanner')}</span>
+            </div>
+          )}
           {/* Section header */}
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold text-foreground">

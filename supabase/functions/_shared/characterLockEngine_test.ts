@@ -20,6 +20,11 @@ import {
   checkAntiDrift,
   computeConfidence,
   computeUpdateAfterAnalysis,
+  sharpnessToScore,
+  updateRollingAverage,
+  computeTrainingReadiness,
+  SHARPNESS_QUALITY_MAP,
+  TARGET_ANGLE_COUNT,
   RADICAL_PAIRS_SKIN,
   GENDER_FLIP_BLOCKED,
   MEMORY_WINDOW,
@@ -480,4 +485,133 @@ Deno.test("P0.6 T4 — distinctive_marks union+dedup unchanged (per plan v3 'NOT
   const merged = r.newMarkersJsonb as Record<string, unknown>;
   const marks = merged.distinctive_marks as Array<Record<string, unknown>>;
   assertEquals(marks.length, 2, "Union+dedup: 1 old + 1 new (duplicate removed)");
+});
+
+// ─── P1.8 — Training metrics (sharpnessToScore / updateRollingAverage / computeTrainingReadiness) ───
+
+Deno.test("P1.8 sharpnessToScore — sharp → 10", () => {
+  assertEquals(sharpnessToScore("sharp"), 10);
+});
+
+Deno.test("P1.8 sharpnessToScore — soft → 6", () => {
+  assertEquals(sharpnessToScore("soft"), 6);
+});
+
+Deno.test("P1.8 sharpnessToScore — motion_blur → 0", () => {
+  assertEquals(sharpnessToScore("motion_blur"), 0);
+});
+
+Deno.test("P1.8 sharpnessToScore — out_of_focus → 0", () => {
+  assertEquals(sharpnessToScore("out_of_focus"), 0);
+});
+
+Deno.test("P1.8 sharpnessToScore — null → null", () => {
+  assertEquals(sharpnessToScore(null), null);
+});
+
+Deno.test("P1.8 sharpnessToScore — undefined → null", () => {
+  assertEquals(sharpnessToScore(undefined), null);
+});
+
+Deno.test("P1.8 sharpnessToScore — SHARPNESS_QUALITY_MAP covers 4 values", () => {
+  assertEquals(Object.keys(SHARPNESS_QUALITY_MAP).length, 4);
+});
+
+Deno.test("P1.8 updateRollingAverage — first sample (oldCount=0) returns sample", () => {
+  assertEquals(updateRollingAverage(0, 8, 0), 8);
+});
+
+Deno.test("P1.8 updateRollingAverage — standard case (avg=6, sample=10, n=4) → 6.8", () => {
+  const result = updateRollingAverage(6, 10, 4);
+  assertEquals(Math.round(result * 10) / 10, 6.8);
+});
+
+Deno.test("P1.8 updateRollingAverage — converges correctly over 3 samples", () => {
+  let avg = updateRollingAverage(0, 10, 0); // 10
+  avg = updateRollingAverage(avg, 6, 1);    // 8
+  avg = updateRollingAverage(avg, 6, 2);    // 22/3 ≈ 7.33
+  assertEquals(Math.round(avg * 100) / 100, 7.33);
+});
+
+Deno.test("P1.8 computeTrainingReadiness — perfect quality + 4 angles = 1.0", () => {
+  const coverage = { CLOSEUP: 3, MEDIUM_SHOT: 2, FULL_SHOT: 2, THREE_QUARTER: 1 };
+  assertEquals(computeTrainingReadiness(10, coverage), 1.0);
+});
+
+Deno.test("P1.8 computeTrainingReadiness — zero quality + 4 angles = 0.4", () => {
+  const coverage = { CLOSEUP: 1, MEDIUM_SHOT: 1, FULL_SHOT: 1, THREE_QUARTER: 1 };
+  assertEquals(computeTrainingReadiness(0, coverage), 0.4);
+});
+
+Deno.test("P1.8 computeTrainingReadiness — perfect quality + 0 angles = 0.6", () => {
+  assertEquals(computeTrainingReadiness(10, {}), 0.6);
+});
+
+Deno.test("P1.8 computeTrainingReadiness — null coverage treated as empty", () => {
+  assertEquals(computeTrainingReadiness(10, null), 0.6);
+});
+
+Deno.test("P1.8 computeTrainingReadiness — TARGET_ANGLE_COUNT is 4", () => {
+  assertEquals(TARGET_ANGLE_COUNT, 4);
+});
+
+Deno.test("P1.8 computeTrainingReadiness — >4 unique angles still caps diversity at 1.0", () => {
+  const coverage = { A: 1, B: 1, C: 1, D: 1, E: 1, F: 1 };
+  assertEquals(computeTrainingReadiness(10, coverage), 1.0);
+});
+
+Deno.test("P1.8 computeUpdateAfterAnalysis — motion_blur sharpness degrades quality_avg (score=0)", () => {
+  const base: CharacterRow = {
+    id: 'c1', user_id: 'u1', name: 'Test', is_default: false,
+    total_photos_analyzed: 4,
+    confidence_score: 0.5,
+    quality_score: 0,
+    character_lock_enabled: true,
+    gdpr_consent_given: true,
+    quality_avg: 10,          // perfect average before motion_blur photo
+    training_readiness_score: 0.9,
+    angle_coverage: { CLOSEUP: 2 },
+    dedup_hashes: [],
+    consecutive_drift_blocks: 0,
+    recent_detections: null,
+    markers_jsonb: null,
+    style_matrix: null,
+    reference_photo_url: null,
+    reference_photo_storage_path: null,
+    reference_photos: [],
+  };
+  const r = computeUpdateAfterAnalysis({
+    character: base,
+    geminiDetection: { detected_skin_tone: 'medium', detected_gender: 'female', detected_age_group: 'adult' },
+    sharpness: 'motion_blur',  // score = 0 → degrades avg
+    detectedFraming: 'CLOSEUP',
+  });
+  // (10×4 + 0) / 5 = 8
+  assert(r.newQualityAvg !== undefined, "newQualityAvg should be computed");
+  assertEquals(Math.round((r.newQualityAvg ?? 0) * 10) / 10, 8.0);
+});
+
+Deno.test("P1.8 computeUpdateAfterAnalysis — undefined sharpness → newQualityAvg undefined (no DB write)", () => {
+  const base: CharacterRow = {
+    id: 'c2', user_id: 'u1', name: 'Test2', is_default: false,
+    total_photos_analyzed: 3,
+    confidence_score: 0.4,
+    quality_score: 0,
+    character_lock_enabled: true,
+    gdpr_consent_given: true,
+    quality_avg: 7,
+    consecutive_drift_blocks: 0,
+    recent_detections: null,
+    markers_jsonb: null,
+    style_matrix: null,
+    reference_photo_url: null,
+    reference_photo_storage_path: null,
+    reference_photos: [],
+  };
+  const r = computeUpdateAfterAnalysis({
+    character: base,
+    geminiDetection: { detected_skin_tone: null, detected_gender: null, detected_age_group: null },
+    // sharpness omitted → metrics not updated
+  });
+  assertEquals(r.newQualityAvg, undefined, "no sharpness → newQualityAvg undefined");
 });
