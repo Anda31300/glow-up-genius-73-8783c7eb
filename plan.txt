@@ -1,97 +1,68 @@
-Oui. ✅ **Je valide P0.3e maintenant.**
+test output -------
+[UniversalMatrix] 🔦 v7.2.0: FAITHFUL_LIGHT_WRAP injected (Background Focus + Intense)
+----- post-test output end -----
+getModeIntensityConfig - faithful with French 'Arrière-plan' enables replacement ... ok (0ms)
+getModeIntensityConfig - faithful without background focus keeps replacement off ... ok (0ms)
+getModeIntensityConfig - faithful philosophy includes BIOMETRIC text ... ok (0ms)
+getPhysicsBoosters - EXTREME_CLOSEUP → Macro Lens Physics ... ok (0ms)
+getPhysicsBoosters - CLOSEUP → same as extreme closeup ... ok (0ms)
+getPhysicsBoosters - MEDIUM_SHOT → Balanced Focus ... ok (0ms)
+getPhysicsBoosters - FULL_BODY → Sharp Focus & High Optical Resolution ... ok (0ms)
+getPhysicsBoosters - LONG_SHOT → same as FULL_BODY ... ok (0ms)
+getPhysicsBoosters - undefined → fallback Balanced Optical ... ok (0ms)
+getModelStrength - banana/faithful/subtle → 0.38 ...
+------- post-test output -------
+[ModelStrength] 🎯 NANO | faithful | subtle → 0.38
+----- post-test output end -----
+getModelStrength - banana/faithful/subtle → 0.38 ... ok (0ms)
+getModelStrength - banana/creative/intense → 0.68 (v23.1 biometric reduction) ...
+------- post-test output -------
+[ModelStrength] 🎯 NANO | creative | intense → 0.68
+----- post-test output end -----
+getModelStrength - banana/creative/intense → 0.68 (v23.1 biometric reduction) ... ok (0ms)
+getModelStrength - banana/creative/balanced → 0.62 (v23.1 biometric reduction) ...
+------- post-test output -------
+[ModelStrength] 🎯 NANO | creative | balanced → 0.62
+----- post-test output end -----
+getModelStrength - banana/creative/balanced → 0.62 (v23.1 biometric reduction) ... ok (0ms)
+getModelStrength - banana-pro/faithful/subtle → 0.30 ...
+------- post-test output -------
+[ModelStrength] 🎯 FLUX | faithful | subtle → 0.3
+----- post-test output end -----
+getModelStrength - banana-pro/faithful/subtle → 0.30 ... ok (0ms)
+getModelStrength - banana-pro/faithful/intense → 0.50 ...
+------- post-test output -------
+[ModelStrength] 🎯 FLUX | faithful | intense → 0.5
+----- post-test output end -----
+getModelStrength - banana-pro/faithful/intense → 0.50 ... ok (0ms)
+getModelStrength - banana-pro/creative/intense → 0.63 (v23.1 recalibration) ...
+------- post-test output -------
+[ModelStrength] 🎯 FLUX | creative | intense → 0.63
+----- post-test output end -----
+getModelStrength - banana-pro/creative/intense → 0.63 (v23.1 recalibration) ... ok (0ms)
 
-Tu dois le faire **avant** P0.6 et P0.5.
+ ERRORS 
 
----
+H — Registry: 7 named derivatives + default, all valid profiles => ./_shared/personaOverride_test.ts:263:6
+error: AssertionError: Values are not equal:
 
-## Pourquoi c’est prioritaire
 
-On est face à un bug structurel :
+    [Diff] Actual / Expected
 
-- `contextualDerivatives.ts` = bilingue ✅  
-- `personaOverride.normaliseDerivativeKey()` = anglais only ❌  
-- `applyPersonaOverride()` dépend de cette normalisation  
 
-Donc actuellement :
-- `mariage` → OK dans contextual
-- `mariage` → tombe en `default` dans personaOverride  
-→ Persona sovereignty affaiblie silencieusement
+- 12
++ 8
 
-C’est exactement le type de bug “invisible mais structurant” qu’on corrige immédiatement.
+  throw new AssertionError(message);
+        ^
+    at assertEquals (https://deno.land/std@0.168.0/testing/asserts.ts:190:9)
+    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/personaOverride_test.ts:266:3
 
----
+ FAILURES 
 
-## Comment l’implémenter proprement (important)
+H — Registry: 7 named derivatives + default, all valid profiles => ./_shared/personaOverride_test.ts:263:6
 
-### ❌ Ne pas :
-- dupliquer les clés FR dans le registry
-- ajouter `|| includes('mariage')` partout
-- patcher uniquement Wedding
+FAILED | 282 passed | 1 failed (1s)
 
-### ✅ Faire :
-
-Modifier **uniquement** `normaliseDerivativeKey()` pour :
-
-1. Centraliser un mapping FR→EN
-2. Le faire **avant** le fuzzy `includes(key)`
-3. Garder un SSOT clair
-
----
-
-## Structure recommandée
-
-Dans `personaOverride.ts` :
-
-```ts
-const DERIVATIVE_ALIASES: Record<string, string> = {
-  mariage: 'wedding',
-  entreprise: 'corporate',
-  rendezvous: 'dating',
-  vacances: 'vacation',
-  famille: 'family',
-  fete: 'party',
-  sport: 'fitness',
-  // etc — uniquement les alias réellement utilisés
-};
-```
-
-Puis dans `normaliseDerivativeKey()` :
-
-1. lowercase
-2. vérifier alias exact / includes
-3. convertir vers clé EN
-4. puis passer dans la logique existante
-
----
-
-## Règle
-
-- ✅ Normalisation en un seul endroit
-- ✅ Registry reste 100% anglais
-- ✅ Future-proof si nouveaux dérivés FR arrivent
-- ✅ Pas de duplication logique
-
----
-
-## Important
-
-Les dérivés frontend type `lookbook/luxury/ads` qui tombent sur `default` :
-
-👉 Ne pas les traiter en P0  
-👉 Documenter pour phase ultérieure  
-👉 On ne mélange pas registry expansion et normalisation linguistique
-
----
-
-## Ordre Bloc 2 mis à jour
-
-1. ✅ **P0.3e — FR→EN normalisation**
-2. P0.3a-d — ajouter 4 derivatives manquants
-3. P0.4 — fallback default + decor
-4. P0.6 — markers aggregation
-5. P0.5 — banner UI
-
----
-
-Execute P0.3e.  
-Puis continue Bloc 2 dans cet ordre.
+error: Test failed
+Error: Process completed with exit code 1.
