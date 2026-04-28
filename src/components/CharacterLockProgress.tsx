@@ -304,7 +304,7 @@ const CharacterLockProgress = ({
 
         {/* P1.7 — Qualitative angle recommendations (only when >= 3 photos) */}
         {showHint && missingFramings.length > 0 && (
-          <ul className="text-[11px] text-amber-100/80 space-y-0.5">
+          <ul className="text-[11px] text-primary/80 space-y-0.5">
             {missingFramings.slice(0, 2).map((framing) => (
               <li key={framing} className="flex items-center gap-1">
                 <Camera className="w-3 h-3 shrink-0" aria-hidden="true" />
