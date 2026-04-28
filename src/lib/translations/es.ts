@@ -303,6 +303,8 @@ export const es = {
         architectureLabel: 'Architecture', architecturePlaceholder: 'e.g. gothic cathedral, industrial loft',
         decorLabel: 'Decor', decorPlaceholder: 'e.g. victorian library, cyberpunk lab',
         makeupLabel: 'Makeup', makeupPlaceholder: 'e.g. dark smoky eye, matte red lips',
+        mood_styleLabel: 'Ambiente / Mood', mood_stylePlaceholder: 'ej. misterioso y sombrío, eufórico y vibrante, sereno y minimalista',
+        pose_styleLabel: 'Estilo de pose', pose_stylePlaceholder: 'ej. pose dinámica de acción, de pie elegante, sentado casual, postura de poder',
         positiveAnchorsLabel: 'Required elements (max 10)', negativeAnchorsLabel: 'Forbidden elements (max 10)', anchorsPlaceholder: 'comma separated, e.g. vintage watch',
         saveCta: 'Save empreinte', conflicts: 'Conflict detected ({tags}) — kept in forbidden list',
         toasts: { saved: 'Aesthetic empreinte saved', uploaded: 'Reference image uploaded' }, errors: { saveFailed: 'Failed to save empreinte' },

@@ -42,6 +42,9 @@ interface StyleMatrix {
   architecture?: { url?: string | null; prompt?: string | null };
   decor?: { url?: string | null; prompt?: string | null };
   makeup?: { url?: string | null; prompt?: string | null };
+  // V35.0 — mood + pose style dimensions
+  mood_style?: { prompt?: string | null };
+  pose_style?: { prompt?: string | null };
   positive_anchors?: string[];
   negative_anchors?: string[];
 }
@@ -67,8 +70,8 @@ interface ConfirmState {
   kind: 'reset' | 'delete';
 }
 
-type StyleDim = 'aesthetic' | 'art' | 'clothes' | 'architecture' | 'decor' | 'makeup';
-const STYLE_DIMS: StyleDim[] = ['aesthetic', 'art', 'clothes', 'architecture', 'decor', 'makeup'];
+type StyleDim = 'aesthetic' | 'art' | 'clothes' | 'architecture' | 'decor' | 'makeup' | 'mood_style' | 'pose_style';
+const STYLE_DIMS: StyleDim[] = ['aesthetic', 'art', 'clothes', 'architecture', 'decor', 'makeup', 'mood_style', 'pose_style'];
 
 interface PersonaDimState { url: string; prompt: string; }
 
@@ -287,6 +290,9 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
       architecture: { url: sm.architecture?.url ?? "", prompt: sm.architecture?.prompt ?? "" },
       decor: { url: sm.decor?.url ?? "", prompt: sm.decor?.prompt ?? "" },
       makeup: { url: sm.makeup?.url ?? "", prompt: sm.makeup?.prompt ?? "" },
+      // V35.0 — mood + pose (no url, prompt only)
+      mood_style: { url: "", prompt: sm.mood_style?.prompt ?? "" },
+      pose_style: { url: "", prompt: sm.pose_style?.prompt ?? "" },
     };
     setPersonaForm({
       characterId: row.id,
@@ -360,14 +366,18 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     if (!personaForm) return;
     setBusyId(personaForm.characterId);
     try {
-      // V32.9 — each dimension carries optional url + optional prompt.
+      // P0.SEC — client-side truncation guard (server sanitization runs in applyPersonaOverride).
+      const truncate = (s: string | null | undefined) => (s ? s.slice(0, PROMPT_MAX) : null);
+      // V32.9 / V35.0 — each dimension carries optional url + optional prompt.
       const styleMatrix: StyleMatrix = {
-        aesthetic: { url: personaForm.fields.aesthetic.url || null, prompt: personaForm.fields.aesthetic.prompt || null },
-        art: { url: personaForm.fields.art.url || null, prompt: personaForm.fields.art.prompt || null },
-        clothes: { url: personaForm.fields.clothes.url || null, prompt: personaForm.fields.clothes.prompt || null },
-        architecture: { url: personaForm.fields.architecture.url || null, prompt: personaForm.fields.architecture.prompt || null },
-        decor: { url: personaForm.fields.decor.url || null, prompt: personaForm.fields.decor.prompt || null },
-        makeup: { url: personaForm.fields.makeup.url || null, prompt: personaForm.fields.makeup.prompt || null },
+        aesthetic: { url: personaForm.fields.aesthetic.url || null, prompt: truncate(personaForm.fields.aesthetic.prompt) },
+        art: { url: personaForm.fields.art.url || null, prompt: truncate(personaForm.fields.art.prompt) },
+        clothes: { url: personaForm.fields.clothes.url || null, prompt: truncate(personaForm.fields.clothes.prompt) },
+        architecture: { url: personaForm.fields.architecture.url || null, prompt: truncate(personaForm.fields.architecture.prompt) },
+        decor: { url: personaForm.fields.decor.url || null, prompt: truncate(personaForm.fields.decor.prompt) },
+        makeup: { url: personaForm.fields.makeup.url || null, prompt: truncate(personaForm.fields.makeup.prompt) },
+        mood_style: { prompt: truncate(personaForm.fields.mood_style?.prompt) },
+        pose_style: { prompt: truncate(personaForm.fields.pose_style?.prompt) },
         positive_anchors: tagsFromString(personaForm.positiveAnchors),
         negative_anchors: tagsFromString(personaForm.negativeAnchors),
       };
@@ -781,6 +791,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                   onUploadClick={() => triggerStyleUpload(personaForm.characterId, dim)}
                   uploading={styleUploading === dim}
                   promptMax={PROMPT_MAX}
+                  showUrl={dim !== 'mood_style' && dim !== 'pose_style'}
                 />
               ))}
 
@@ -883,6 +894,7 @@ const PersonaDimBlock = ({
   onUploadClick,
   uploading,
   promptMax,
+  showUrl = true,
 }: {
   label: string;
   promptPlaceholder: string;
@@ -893,6 +905,7 @@ const PersonaDimBlock = ({
   onUploadClick: () => void;
   uploading: boolean;
   promptMax: number;
+  showUrl?: boolean;
 }) => {
   return (
     <div className="space-y-1">
@@ -907,26 +920,28 @@ const PersonaDimBlock = ({
         className="min-h-[40px] text-xs resize-none"
         maxLength={promptMax}
       />
-      <div className="flex items-center gap-1">
-        <Input
-          placeholder={urlPlaceholder}
-          value={state.url}
-          onChange={(e) => onChange('url', e.target.value)}
-          className="h-8 text-xs flex-1"
-          maxLength={2000}
-        />
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          className="h-8 w-8 shrink-0"
-          onClick={onUploadClick}
-          disabled={uploading}
-          aria-label={uploadAriaLabel}
-        >
-          {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
-        </Button>
-      </div>
+      {showUrl && (
+        <div className="flex items-center gap-1">
+          <Input
+            placeholder={urlPlaceholder}
+            value={state.url}
+            onChange={(e) => onChange('url', e.target.value)}
+            className="h-8 text-xs flex-1"
+            maxLength={2000}
+          />
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className="h-8 w-8 shrink-0"
+            onClick={onUploadClick}
+            disabled={uploading}
+            aria-label={uploadAriaLabel}
+          >
+            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

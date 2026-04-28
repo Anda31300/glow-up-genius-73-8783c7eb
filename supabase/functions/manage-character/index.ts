@@ -523,6 +523,9 @@ serve(async (req) => {
         architecture: { prompt: sanitizePromptField((sm.architecture as { prompt?: string } | undefined)?.prompt) || null },
         decor: { prompt: sanitizePromptField((sm.decor as { prompt?: string } | undefined)?.prompt) || null },
         makeup: { prompt: sanitizePromptField((sm.makeup as { prompt?: string } | undefined)?.prompt) || null },
+        // V35.0 — mood + pose style dimensions
+        mood_style: { prompt: sanitizePromptField((sm.mood_style as { prompt?: string } | undefined)?.prompt) || null },
+        pose_style: { prompt: sanitizePromptField((sm.pose_style as { prompt?: string } | undefined)?.prompt) || null },
         positive_anchors: positive,
         negative_anchors: negative,
       };

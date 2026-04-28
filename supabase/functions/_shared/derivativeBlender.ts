@@ -347,7 +347,7 @@ const DIMENSION_VOCAB: Record<string, Record<BlendDimension, string>> = {
   },
 };
 
-function getDimensionVocab(derivative: string, dim: BlendDimension): string {
+export function getDimensionVocab(derivative: string, dim: BlendDimension): string {
   const normalized = normalizeDerivativeName(derivative);
   const vocab = DIMENSION_VOCAB[normalized];
   if (vocab?.[dim]) return vocab[dim];

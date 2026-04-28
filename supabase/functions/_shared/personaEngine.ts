@@ -36,6 +36,9 @@ export interface StyleMatrix {
   architecture?: { prompt?: string | null };
   decor?: { prompt?: string | null };
   makeup?: { prompt?: string | null };
+  // V35.0 — 2 new style dimensions (mood + pose)
+  mood_style?: { prompt?: string | null };
+  pose_style?: { prompt?: string | null };
   positive_anchors?: string[];
   negative_anchors?: string[];
 }
