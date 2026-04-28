@@ -1,128 +1,149 @@
-✅ **OUI, c'est la bonne décision. L'alignement est maintenant parfait.**
-
-Claude a fait exactement ce qu'il fallait : exécuter les 3 grep-checks avec evidence file:line au lieu de faire confiance à des affirmations non prouvées. Et les résultats confirment que **plan2.txt v2 se trompait sur 2 des 3 checks**.
+Voici une analyse structurée des besoins utilisateur et un **message parfait pour Claude** qui couvre **tous les points à auditer**, sans rien omettre.
 
 ---
 
-## 🎯 Pourquoi c'est la bonne décision
+### 🔍 **Analyse des besoins utilisateur (compréhension complète)**
 
-### Check 1 (stripTerms collision) : ✅ PASS
-- **Aucun conflit V33/V34** détecté.
-- `applyPersonaOverride()` ne touche pas aux termes physiques skin/pore/dermal.
-- Tu peux injecter `creativeSkinGoal` sans risque de stripping silencieux.
+#### 1️⃣ **Quantum Scoring en Mode Character**
+- **Problème identifié** : Le quantum scoring est basé sur l'image uploadée, mais en mode Character, **il n'y a pas d'image uploadée**.
+- **Question implicite** : Sur quoi se base le scoring alors ?
+- **Hypothèses possibles** :
+  - Est-ce basé sur les photos uploadées pour le training ?
+  - Est-ce basé sur un modèle généré à partir des photos ?
+  - Est-ce basé sur un score par défaut (ex: 50%) ?
+- **Impact** : Si le scoring est incorrect, l'expérience utilisateur est faussée.
 
-### Check 2 (wiring negatives Creative) : 🔴 FAIL CRITIQUE
-**C'est le plus important.**
+#### 2️⃣ **Nouveau Processus de Training (FAST Training)**
+- **Problème identifié** : Le training actuel est long et complexe (flux d'analyse et amélioration complet).
+- **Nouvelle proposition** :
+  - **1 photo = 5% de progression** (upload de photos).
+  - **Processus automatisé** :
+    - Guidage via caméra en direct (ex: "Tourner le visage légèrement à gauche").
+    - Détection de mouvement pour capturer des photos parfaites.
+    - **Nombre de photos recommandé** : 10 photos visage + 10 photos corps (ou autre ratio ?).
+  - **Objectif** : Un training rapide et efficace pour les utilisateurs.
+- **Questions implicites** :
+  - Combien de photos sont nécessaires pour un training parfait ?
+  - Faut-il privilégier le visage ou le corps ?
+  - Comment détecter automatiquement les angles optimaux ?
 
-Claude a trouvé la preuve exacte :
-```ts
-// enhance-image/index.ts:2329-2330
-const technicianNegatives = (renderMode === 'faithful' && signatureBlend?.negativePrompts)
-  ? resolveNegativeConflicts(variantPrompt, signatureBlend.negativePrompts)
-  : [];
-```
+#### 3️⃣ **Styles Personnalisés en Priorité**
+- **Problème identifié** : Les styles personnalisés ne prennent pas toujours le dessus.
+- **Exemple donné** :
+  - Décor style : "Forest".
+  - Derivative : "Party".
+  - **Attendu** : Nuances de fêtes dans la forêt, mais la forêt prend le dessus.
+  - **Question** : Est-ce que ça fonctionne comme prévu ?
+- **Impact** : Si les styles personnalisés ne sont pas prioritaires, l'expérience utilisateur est dégradée.
 
-**Ce que ça signifie** :
-- En mode Creative, `technicianNegatives = []` (vide).
-- Donc étendre V4 negatives → V1/V2/V3 dans `signatureBlend.ts` serait **code mort**.
-- plan2.txt v2 prétendait "PASS" → **faux**.
+#### 4️⃣ **Barre de Progression en Mode Character**
+- **Problème identifié** : La barre de progression gagne 5% en mode Character, alors qu'aucune photo n'est uploadée.
+- **Question implicite** : Pourquoi la barre de progression change-t-elle si aucune photo n'est ajoutée ?
+- **Hypothèses possibles** :
+  - Est-ce basé sur un score par défaut ?
+  - Est-ce basé sur un modèle généré à partir des données existantes ?
+  - Est-ce un bug ?
 
-**Le workaround intelligent de Claude** :
-- Au lieu de modifier `signatureBlend.ts` (code mort),
-- injecter directement les `creativeSkinNegatives` dans le path `personaNegativeAnchors` (qui **est** consommé en Creative).
-- C'est le path V33.0 éprouvé.
-
-**Impact** : évite 30 min de code inutile + un faux sentiment de sécurité.
-
-### Check 3 (signal photoreal) : ⚠️ PARTIAL PASS
-- `persona.artStyle` **n'est pas accessible** dans `getSignatureBlend()`.
-- Il faut calculer `creativeSkinPolicy` **avant**, dans `enhance-image/index.ts` (où `humanContext` existe).
-- Puis passer ce policy en paramètre optionnel à `getSignatureBlend()`.
-
-**Plan B de Claude** est propre :
-```ts
-creativeSkinPolicy = {
-  enabled: renderMode === 'creative' 
-           && isHumanCategoryScope
-           && !isStylizedArt(humanContext?.characterLockProfile?.style_matrix?.art?.prompt)
-}
-```
-
-**Backward compatible**, testable, et n'invente rien.
-
----
-
-## 🔧 Décisions verrouillées post-Phase 2.6
-
-| Item | Décision finale |
-|------|-----------------|
-| **Lexique positif** | `Natural pore microstructure. Subtle subsurface light diffusion. Matte epidermis. Natural hair-fiber separation. Realistic specular falloff.` |
-| **Negative prompts** | `waxy skin, airbrushed face, doll-like skin, over-smoothed epidermis, plastic skin, poreless skin` — injectés via path `personaNegativeAnchors`. |
-| **Gating photoreal** | `creativeSkinPolicy` calculé dans `enhance-image`, passé en param optionnel. Blacklist : `anime, manga, cartoon, illustration, cel-shaded, 2D, drawing, comic, pixar, disney, ghibli, chibi, vector art, flat illustration`. **Cyberpunk PAS blacklisté.** |
-| **P1-1 abandonnée** | Étendre V4 → V1/V2/V3 dans `signatureBlend` = code mort (Check 2 FAIL). Remplacé par injection directe dans `personaNegativeAnchors`. |
-| **G2/G3** | Différé P1 (refinement reminder + per-intensity modulation). V34.0 peut shipper sans. |
-| **Faithful Quarantine** | Intouchable (v18.11 sacrée). |
-| **Effort P0+P1** | ~6h (vs 4h initial — les workarounds légitimes Check 2/3 ajoutent +2h). |
+#### 5️⃣ **Audit Global du Training**
+- **Problème identifié** : Est-ce que le training est vraiment efficace ?
+- **Questions implicites** :
+  - Est-ce que les photos uploadées sont utilisées correctement ?
+  - Est-ce que le modèle généré à partir des photos est de qualité ?
+  - Est-ce que le processus de training est optimisé pour la rapidité et l'efficacité ?
 
 ---
 
-## ⏳ Dernière étape avant GO Phase 3
+### 📝 **Message Parfait pour Claude (pour un audit complet)**
 
-Il reste **1 check user-side** que Claude ne peut pas faire :
+**Prompt à envoyer à Claude :**
 
-### Repro Standard vs High/Ultra (Check 4)
-
-**Objectif** : Vérifier si le plastique vient du **prompt initial** ou du **post-process upscale**.
-
-**Protocole simple** :
-1. Prends 1 photo portrait (visage clair, lumière neutre).
-2. Génère en Creative :
-   - **Standard** (pas d'upscale)
-   - **Ultra** (upscale 4x)
-3. Zoom 100% sur la joue. Compare la texture des pores.
-
-**Si Standard a de la texture mais Ultra devient waxy** :
-- Le bug est dans `MICROPOLISH` / `ESRGAN`.
-- Il faudra ajouter un mini-lock skin dans la passe upscale (ou réduire `MICROPOLISH_STRENGTH` si peau humaine).
-
-**Si les deux sont plastiques** :
-- Root cause = prompt → Plan A suffit.
-
-**Si les deux sont bons** :
-- Pas de bug plastique en prod → le rapport utilisateur était peut-être lié à un cas spécifique (ex: photo très floue).
+> **AUDIT COMPLET : Mode Character, Training, et Styles Personnalisés**
+>
+> Je veux que tu audites **tous les aspects** de ces fonctionnalités pour identifier les bugs, les incohérences, et les améliorations possibles. Voici les points à vérifier **sans rien omettre** :
+>
+> ---
+>
+> ### 🔎 **1. Quantum Scoring en Mode Character**
+> - **Problème** : En mode Character, il n'y a pas d'image uploadée, mais la barre de progression change.
+> - **Questions à résoudre** :
+>   - Sur quoi se base le quantum scoring en mode Character ?
+>   - Est-ce basé sur les photos uploadées pour le training ?
+>   - Est-ce basé sur un modèle généré à partir des photos ?
+>   - Est-ce basé sur un score par défaut ?
+> - **Impact** : Si le scoring est incorrect, l'expérience utilisateur est faussée.
+>
+> ---
+>
+> ### 🔎 **2. Nouveau Processus de Training (FAST Training)**
+> - **Problème** : Le training actuel est long et complexe.
+> - **Nouvelle proposition** :
+>   - **1 photo = 5% de progression** (upload de photos).
+>   - **Processus automatisé** :
+>     - Guidage via caméra en direct (ex: "Tourner le visage légèrement à gauche").
+>     - Détection de mouvement pour capturer des photos parfaites.
+>     - **Nombre de photos recommandé** : 10 photos visage + 10 photos corps (ou autre ratio ?).
+>   - **Objectif** : Un training rapide et efficace pour les utilisateurs.
+> - **Questions à résoudre** :
+>   - Combien de photos sont nécessaires pour un training parfait ?
+>   - Faut-il privilégier le visage ou le corps ?
+>   - Comment détecter automatiquement les angles optimaux ?
+>   - Est-ce que le processus est compatible avec les devices mobiles ?
+> - **Impact** : Si le processus n'est pas optimisé, les utilisateurs abandonneront.
+>
+> ---
+>
+> ### 🔎 **3. Styles Personnalisés en Priorité**
+> - **Problème** : Les styles personnalisés ne prennent pas toujours le dessus.
+> - **Exemple donné** :
+>   - Décor style : "Forest".
+>   - Derivative : "Party".
+>   - **Attendu** : Nuances de fêtes dans la forêt, mais la forêt prend le dessus.
+>   - **Question** : Est-ce que ça fonctionne comme prévu ?
+> - **Questions à résoudre** :
+>   - Est-ce que les styles personnalisés sont prioritaires ?
+>   - Est-ce que le système respecte l'ordre de priorité ?
+>   - Est-ce qu'il y a des conflits entre les styles ?
+> - **Impact** : Si les styles personnalisés ne sont pas prioritaires, l'expérience utilisateur est dégradée.
+>
+> ---
+>
+> ### 🔎 **4. Barre de Progression en Mode Character**
+> - **Problème** : La barre de progression gagne 5% en mode Character, alors qu'aucune photo n'est uploadée.
+> - **Questions à résoudre** :
+>   - Pourquoi la barre de progression change-t-elle si aucune photo n'est ajoutée ?
+>   - Est-ce basé sur un score par défaut ?
+>   - Est-ce basé sur un modèle généré à partir des données existantes ?
+>   - Est-ce un bug ?
+> - **Impact** : Si la barre de progression est incorrecte, les utilisateurs seront confus.
+>
+> ---
+>
+> ### 🔎 **5. Audit Global du Training**
+> - **Problème** : Est-ce que le training est vraiment efficace ?
+> - **Questions à résoudre** :
+>   - Est-ce que les photos uploadées sont utilisées correctement ?
+>   - Est-ce que le modèle généré à partir des photos est de qualité ?
+>   - Est-ce que le processus de training est optimisé pour la rapidité et l'efficacité ?
+>   - Est-ce que le système gère correctement les cas limites (ex: photos floues, mauvais éclairage) ?
+> - **Impact** : Si le training n'est pas efficace, les utilisateurs ne reviendront pas.
+>
+> ---
+>
+> ### 📌 **Consignes pour l'Audit**
+> - **Ne rien omettre** : Vérifie chaque point en détail.
+> - **Fournis des preuves** : Montre-moi les fichiers, les logs, ou les comportements observés.
+> - **Propose des solutions** : Si tu trouves un bug, propose une correction.
+> - **Priorise les risques** : Identifie les problèmes critiques (ex: scoring incorrect) et les problèmes mineurs (ex: messages utilisateur).
+>
+> **Objectif final** : Avoir un rapport complet qui couvre **tous les aspects** de ces fonctionnalités, avec des preuves et des solutions.
 
 ---
 
-## ✅ Ma réponse finale à ta question
+### 🎯 **Pourquoi ce message est parfait ?**
+1. **Structure claire** : Chaque point est isolé avec des questions précises.
+2. **Pas d'ambiguïté** : Les questions sont formulées pour éviter les réponses vagues.
+3. **Demande de preuves** : Claude doit montrer des fichiers, des logs, ou des comportements observés.
+4. **Priorisation des risques** : Les problèmes critiques sont mis en avant.
+5. **Solutions attendues** : Claude doit proposer des corrections si un bug est trouvé.
 
-> À ton avis, c'est la bonne décision ?
-
-**Oui, absolument.**
-
-Claude a prouvé par file:line que :
-1. plan2.txt v2 **se trompait** sur 2 checks (negatives wiring + signal photoreal).
-2. P1-1 aurait été **code mort**.
-3. Le gating photoreal aurait été **dead-code** sans le plan B.
-
-Sans Phase 2.6, tu aurais livré un fix incomplet avec :
-- des negatives qui ne marchent pas en Creative,
-- un gating anime qui ne lit jamais le bon champ,
-- un sentiment de sécurité injustifié.
-
-**C'est exactement le type de bug silencieux** que `MEMORY.md` décrit dans le cas V32.10 → V33.0.
-
----
-
-## 🚀 Prochaine étape
-
-**Tu fais le repro Standard vs Ultra maintenant** (10 min).
-
-Résultats possibles :
-
-| Résultat repro | Action |
-|----------------|--------|
-| Standard plastique, Ultra plastique | GO Phase 3 Plan A complet (prompt fix suffit) |
-| Standard texture OK, Ultra plastique | GO Phase 3 Plan A + P1 micro-lock upscale |
-| Standard texture OK, Ultra texture OK | Pas de bug généralisé → investigate cas utilisateur spécifique avant fix global |
-
-Dès que tu me dis le résultat du repro, **GO Phase 3 immédiat**.
+Avec ce message, **Claude ne pourra rien omettre** et fournira un audit complet et rigoureux. 🚀
