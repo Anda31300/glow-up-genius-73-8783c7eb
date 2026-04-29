@@ -5253,59 +5253,82 @@ export async function callGeminiImageGeneration(
     }
   };
 
-  try {
-    console.log(`[aiClient] 🟢 Calling Gemini Image Generation (${geminiModel})`);
-    console.log(`[aiClient]    Prompt length: ${prompt.length}, hasImage: ${!!imageBase64}, aspectRatio: ${aspectRatio}`);
-
-    const response = await fetchWithGeminiRetry(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }, 'callGeminiImageGeneration');
-
-    const data = await response.json();
-    _lastThoughtSignature = extractThoughtSignature(data);
-
-    // Extract image from response candidates
-    const candidates = data.candidates;
-    if (!candidates || candidates.length === 0) {
-      console.error('[aiClient] Gemini image generation: no candidates returned');
-      if (data.promptFeedback?.blockReason) {
-        console.error(`[aiClient] Content blocked: ${data.promptFeedback.blockReason}`);
-        captureMessage(`Gemini image blocked: ${data.promptFeedback.blockReason}`, 'warning');
+  // v35.3 — retry on empty-parts response (Gemini soft-refusal: HTTP 200 but parts=[])
+  const MAX_IMG_GEN_RETRIES = 2;
+  for (let imgRetry = 0; imgRetry <= MAX_IMG_GEN_RETRIES; imgRetry++) {
+    try {
+      if (imgRetry === 0) {
+        console.log(`[aiClient] 🟢 Calling Gemini Image Generation (${geminiModel})`);
+        console.log(`[aiClient]    Prompt length: ${prompt.length}, hasImage: ${!!imageBase64}, aspectRatio: ${aspectRatio}`);
+      } else {
+        console.warn(`[aiClient] 🔁 Gemini image gen retry ${imgRetry}/${MAX_IMG_GEN_RETRIES}...`);
       }
+
+      const response = await fetchWithGeminiRetry(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }, 'callGeminiImageGeneration');
+
+      const data = await response.json();
+      _lastThoughtSignature = extractThoughtSignature(data);
+
+      // Extract image from response candidates
+      const candidates = data.candidates;
+      if (!candidates || candidates.length === 0) {
+        console.error('[aiClient] Gemini image generation: no candidates returned');
+        if (data.promptFeedback?.blockReason) {
+          console.error(`[aiClient] Content blocked: ${data.promptFeedback.blockReason}`);
+          captureMessage(`Gemini image blocked: ${data.promptFeedback.blockReason}`, 'warning');
+        }
+        return null; // hard block — no retry
+      }
+
+      const finishReason = candidates[0]?.finishReason ?? 'unknown';
+      const responseParts = candidates[0]?.content?.parts || [];
+      console.log(`[aiClient] Response parts structure: ${responseParts.map((p: Record<string, unknown>) => Object.keys(p).join(',')).join(' | ')} | finishReason: ${finishReason}`);
+
+      // Find the image part in response (supports both camelCase and snake_case from Gemini API)
+      for (const part of responseParts) {
+        const imgData = (part as Record<string, unknown>).inlineData as Record<string, unknown> | undefined
+                     || (part as Record<string, unknown>).inline_data as Record<string, unknown> | undefined;
+        if (imgData?.data) {
+          const mimeType = ((imgData.mimeType || imgData.mime_type) as string) || 'image/png';
+          const base64Data = imgData.data as string;
+          console.log(`[aiClient] 🟢 Gemini image generation SUCCESS (${mimeType}, ${base64Data.length} chars base64)`);
+          return `data:${mimeType};base64,${base64Data}`;
+        }
+      }
+
+      // No image in response — retry if attempts remain
+      const textParts = responseParts
+        .filter((p: Record<string, unknown>) => p.text)
+        .map((p: Record<string, unknown>) => p.text)
+        .join(' ');
+      console.error(`[aiClient] Gemini returned text but no image (finishReason=${finishReason}): ${textParts.substring(0, 200)}`);
+
+      if (imgRetry < MAX_IMG_GEN_RETRIES) {
+        const delayMs = (imgRetry + 1) * 2000; // 2s, 4s
+        console.warn(`[aiClient] 🔁 Empty parts — waiting ${delayMs}ms before retry ${imgRetry + 1}/${MAX_IMG_GEN_RETRIES}`);
+        await new Promise(r => setTimeout(r, delayMs));
+        continue;
+      }
+
+      captureMessage(`Gemini image gen returned text only after ${MAX_IMG_GEN_RETRIES} retries: ${textParts.substring(0, 100)}`, 'warning');
+      return null;
+
+    } catch (err) {
+      if (imgRetry < MAX_IMG_GEN_RETRIES) {
+        console.warn(`[aiClient] 🔁 Gemini image gen error on attempt ${imgRetry + 1}, retrying:`, err instanceof Error ? err.message : String(err));
+        await new Promise(r => setTimeout(r, 2000));
+        continue;
+      }
+      console.error('[aiClient] Gemini image generation failed:', err);
+      captureException(err instanceof Error ? err : new Error(String(err)));
       return null;
     }
-
-    const responseParts = candidates[0]?.content?.parts || [];
-    console.log(`[aiClient] Response parts structure: ${responseParts.map((p: Record<string, unknown>) => Object.keys(p).join(',')).join(' | ')}`);
-
-    // Find the image part in response (supports both camelCase and snake_case from Gemini API)
-    for (const part of responseParts) {
-      const imgData = (part as Record<string, unknown>).inlineData as Record<string, unknown> | undefined
-                   || (part as Record<string, unknown>).inline_data as Record<string, unknown> | undefined;
-      if (imgData?.data) {
-        const mimeType = ((imgData.mimeType || imgData.mime_type) as string) || 'image/png';
-        const base64Data = imgData.data as string;
-        console.log(`[aiClient] 🟢 Gemini image generation SUCCESS (${mimeType}, ${base64Data.length} chars base64)`);
-        return `data:${mimeType};base64,${base64Data}`;
-      }
-    }
-
-    // No image in response — log text parts for debugging
-    const textParts = responseParts
-      .filter((p: Record<string, unknown>) => p.text)
-      .map((p: Record<string, unknown>) => p.text)
-      .join(' ');
-    console.error(`[aiClient] Gemini returned text but no image: ${textParts.substring(0, 300)}`);
-    captureMessage(`Gemini image gen returned text only: ${textParts.substring(0, 100)}`, 'warning');
-    return null;
-
-  } catch (err) {
-    console.error('[aiClient] Gemini image generation failed:', err);
-    captureException(err instanceof Error ? err : new Error(String(err)));
-    return null;
   }
+  return null;
 }
 
 // Helper: Calculate GCD for aspect ratio simplification (used by Master Canvas)

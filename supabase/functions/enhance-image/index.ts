@@ -2458,8 +2458,9 @@ serve(async (req) => {
                 generatedImageUrl = fluxResult || '';
               } else {
                 // ═══════════════════════════════════════════════════════════
-                // 🟢 v35.3: Nano Banana → Gemini Direct (PRIMARY, no Browserless)
-                // Browserless/WebBridge removed: free plan exhausted + Clerk 2FA blocker.
+                // 🟢 v35.3: Nano Banana → Gemini Direct (PRIMARY) → Replicate (fallback)
+                // Hierarchy: 1) Gemini Direct + retry×2 on empty-parts  2) Replicate Nano Banana
+                // Browserless/WebBridge removed: free plan + Clerk 2FA blocker.
                 // FLUX stays on Replicate (Quality Lock). Sovereignty maintained.
                 // ═══════════════════════════════════════════════════════════
                 const bananaOptions = {
@@ -2476,15 +2477,32 @@ serve(async (req) => {
                 };
 
                 console.log(`[Variant ${i}] 🟢 Routing to Gemini Direct (nano-banana, v35.3)...`);
-                const bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
+                let bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
 
                 if (bananaResult) {
                   generatedImageUrl = bananaResult;
                   console.log(`[Variant ${i}] 🟢 Gemini Direct SUCCESS`);
                 } else {
-                  console.error(`[Variant ${i}] 🛑 Gemini Direct failed — no fallback`);
-                  captureMessage(`Gemini Direct failed for variant ${i}`, 'error');
-                  generatedImageUrl = '';
+                  // Fallback: Replicate Nano Banana (the native API, no UI automation)
+                  console.warn(`[Variant ${i}] ⚠️ Gemini failed — fallback to Replicate Nano Banana...`);
+                  bananaResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
+                    mode: intensityMode,
+                    strength: finalStrength,
+                    aspectRatio: targetAspectRatio,
+                    renderMode,
+                    detailLevel,
+                    seed: variantSeed,
+                    technicianNegativePrompts: technicianNegatives,
+                    personaNegativeAnchors: personaOverrideNegatives,
+                  });
+                  if (bananaResult) {
+                    generatedImageUrl = bananaResult;
+                    console.log(`[Variant ${i}] 🟠 Replicate Nano Banana fallback SUCCESS`);
+                  } else {
+                    console.error(`[Variant ${i}] 🛑 Both Gemini + Replicate failed`);
+                    captureMessage(`Gemini + Replicate both failed for variant ${i}`, 'error');
+                    generatedImageUrl = '';
+                  }
                 }
               }
 
