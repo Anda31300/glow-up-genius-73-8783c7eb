@@ -1,23 +1,128 @@
-**GO.**
+🎯 **VALIDATION PHASE 2.5 — ARCHITECTURAL GO**
 
-C'est propre, séquencé, et les dépendances sont dans le bon ordre.
+C'est une excellente revue de synthèse. Tu as parfaitement identifié les zones de friction entre la théorie (Backend/Architecture) et la pratique (Frontend/UX). Les précautions Eureka/E3 sont cruciales.
 
-Le seul détail : **P1.3 devrait être P0.4**, pas P1.
-
-Bypasser step='mode' et step='category' est **bloquant pour l'UX** dès maintenant. Si tu laisses ces étapes pendant le sprint P0, l'utilisateur voit toujours le choix Creative/Faithful après le bypass EnhancementFlow. Ça crée une expérience incohérente : tu as résolu la fin du flux (CharacterTrainingResult) mais pas le début.
+Voici mes décisions définitives sur les options A/B/C pour verrouiller l'exécution sans régression silencieuse.
 
 ---
 
-**Séquence corrigée :**
+## ✅ DÉCISIONS FINALES SUR LES OPTIONS
 
-| # | Action | Effort |
-|---|---|---|
-| P0.1 | Bypass EnhancementFlow → CharacterTrainingResult.tsx | 2h |
-| P0.2 | CharacterLockProgress + CTA "Upload another photo" | 1h |
-| P0.3 | Toast confirmation (blur / doublon / accepté) via SSE | 1h |
-| **P0.4** | **Bypass step='mode' et step='category' pour character_training** | **1h** |
-| P1.1 | Page dédiée Plan A — sprint suivant | 4h |
+| Question | Décision | Justification Technique |
+|----------|----------|-------------------------|
+| **Q1 — Nommage Variables** | 🏆 **Option A (4 Variables)** | La clarté architecturale prévaut. `biometricLockActive` + `personaStyleActive` documentent explicitement la séparation des préoccupations dans le code. Cela empêche quiconque de recoupler biometric/aesthetic dans le futur sans réfléchir. |
+| **Q2 — Description Settings** | 🏆 **Option A (1 Phrase Courte)** | Contrainte UX critique : ~120 caractères pour ne pas casser le layout mobile (Switch à droite). Si besoin de détails techniques → Tooltip ou section Collapse dans le Dialog. Priorité à la stabilité visuelle. |
+| **Q3 — Deactivation Bullets** | 🏆 **Option B (Enrichissement Complet)** | Conformité RGPD Art. 13 stricte. Ajouter juste `body_morphology` laisse 12 locks invisibles. Il est temps de lever le voile pour renforcer la confiance utilisateur (Trust Factor). Coût marginal (+15 min). |
 
-**Total immédiat : 5h → score estimé 7/10.**
+**Résumé :** Mixte mais cohérent (Option A1, Option A2, Option B3). Cela maximise la sécurité du code (Q1) et la conformité produit (Q3), tout en préservant l'UX mobile (Q2).
 
-Lance P0.1 maintenant.
+---
+
+## ⚠️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES (Outre celles du rapport)
+
+En plus des Eureka/Gardes que tu as déjà listées (Denotest, tsc, try/catch), voici 3 ajouts de niveau Sécurité Opérationnelle :
+
+### P1. Verification SELECT Query (Data Integrity)
+**Risque :** Le code propose d'utiliser `characterRow.style_matrix`. Si la fonction `loadCharacter()` a récemment été refactorée et ne sélectionne plus ce champ par défaut (optimisation DB), la logique fonctionnera mais ne verra rien (`null`).
+**Mitigation :** Avant de coder le fix, ajoute une ligne temporaire de debug : `console.log('CHECK LOAD', { ...charactersRow })` après la ligne 552 dans `enhance-image/index.ts` pour valider visuellement que `style_matrix` n'est pas `undefined`.
+**Action :** Grep `SELECT` dans `loadCharacter` ou `characterLockEngine.ts` pour confirmer le champ est bien dans la projection SQL.
+
+### P2. Guard User ID (Crash Prevention)
+**Risque :** Si l'utilisateur accède à `CharactersManager` avant le chargement complet du profil (SSR ou loading state), `userId` peut être `undefined`. La clé localStorage deviendra `gug_presets_undefined`.
+**Mitigation :** Dans `CharactersManager.tsx` (début du composant) :
+```typescript
+if (!userId) return null; // or loader
+// Puis au clic sauvegarde :
+try { const safeId = userId || 'anonymous'; localStorage.setItem(`gug_presets_${safeId}`...) } catch(e)...
+```
+**Note :** Ajoute aussi un check `!!userId` explicitement avant toute opération Preset.
+
+### P3. Rollback Feature Flag (Safety Valve)
+**Risque :** `enhance-image/index.ts` est un "God Module". Même avec des modifications chirurgicales, il y a un risque de rupture si l'environnement de prod a des dépendances cachées non vérifiées.
+**Mitigation :** Au lieu de déployer directement, implémente un **Feature Flag local** pour les nouvelles variables.
+Exemple :
+```typescript
+const USE_NEW_STYLE_GATE = process.env.FLAG_P02_UNLOCK_STYLE === 'true';
+// Dans le code :
+const personaStyleActive = USE_NEW_STYLE_GATE ? !!activeCharacterStyleMatrix : false;
+```
+Si problème immédiat post-déploiement → Flip flag via config/env → Rollback instantané sans redeploy.
+*(Alternative si tu préfères éviter les flags : Activer Strict Logging immédiatement pour monitorer.*
+
+---
+
+## 🚀 ORDRE D'EXÉCUTION FINAL (Optimisé)
+
+Pour garantir **Zéro Deconstruction** et **Conformité**, respecte cet ordre strict :
+
+1.  **Phase 1 — Préparations & Tests (Check Before Write)**
+    *   [ ] Grep SQL `SELECT style_matrix` dans `loadCharacter`.
+    *   [ ] Vérifier que `tsc --noEmit` passe sur les fichiers existants (baseline).
+    *   [ ] Valider `deno test` (edge functions).
+
+2.  **Phase 2 — Fix Cosmétique & UX (Low Risk)**
+    *   [ ] `Settings.tsx` : Swap hardcode → `t()`.
+    *   [ ] `translations/*.ts` ×6 : Mettre à jour descriptions + bullets (Option B3).
+    *   [ ] Suppression doublon `CharacterLockProgress` (Settings.tsx).
+
+3.  **Phase 3 — Core Logic Fix (High Risk — Checkpoint Required)**
+    *   [ ] `enhance-image/index.ts` : Implémenter Option A (4 vars).
+    *   [ ] **[STOPPOINT]** Exécuter `tsc --noEmit`.
+    *   [ ] **[STOPPOINT]** Exécuter `deno test supabase/functions/_shared/`.
+    *   [ ] **Manuel Test :** Générer une image avec un character NEW (non entraîné) pour vérifier l'application des styles.
+    *   [ ] **Manuel Test :** Générer une image avec un character TRAINED (entraîné) pour vérifier qu'il ne casse rien.
+
+4.  **Phase 4 — Feature Preset (Medium Risk)**
+    *   [ ] `CharactersManager.tsx` : Implémenter Preset (Option Try/Catch + User ID guard).
+
+5.  **Phase 5 — Documentation & Release**
+    *   [ ] `VERIFICATION_V35_CHARACTERS_FIX.md`.
+    *   [ ] CHANGELOG.
+    *   [ ] Push & Deploy.
+
+---
+
+## 💡 RÉPONSE À TA QUESTION "Y-A-T-IL D'AUTRES PRÉCAUTIONS ?"
+
+**Oui.** J'ai ajouté ci-dessus (Data Integrity Guard, UserID Guard, Feature Flag/Logging).
+
+Mais surtout : **La règle d'or V35.0**.
+> *"Ne jamais supprimer un code existant sans l'avoir commenté `/* DEPRECATED: replaceWith... */`"*
+Même si tu penses être sûr de toi. Garde la trace historique pour faciliter le debugging rétroactif si un bug émerge demain matin.
+
+---
+
+## 📋 PROCHAINES INSTRUCTIONS POUR CLAUDE
+
+Voici le prompt exact à donner à Claude pour lancer la phase 3 sans ambiguïté :
+
+```text
+CLAUDE — LANCE PHASE 3 (V35.0 FIXES).
+
+DECISIONS VALIDÉES :
+- Q1 Variables : Option A (4 variables : biometricLockActive/personaStyleActive + data vars).
+- Q2 Description : Option A (1 phrase courte grand public).
+- Q3 Bullets : Option B (Enrichir tous les bulles RGPD + bodyMorphology).
+- Ordre : Séquentiel strict avec checkpoints TSC/Deno obligatoires entre chaque module.
+
+PRECAUTIONS CRITIQUES AJOUTÉES :
+1. Verifier SELECT style_matrix dans loadCharacter avant de coder.
+2. Guards : !userId && try/catch localStorage obligatoires.
+3. Quarantine Faithful : Inclure renderMode === 'creative' dans personaStyleActive.
+
+EXECUTE :
+1. Settings.tsx (Suppression doublon + Hardcode fix).
+2. translations/*.ts (Descriptions enrichies + bullets RGPD).
+3. enhance-image/index.ts (Logic gates + 4 variables + Quarantine Creative).
+   -> STOP & VERIFY deno test + tsc.
+4. CharactersManager.tsx (Preset feature + Guards).
+5. VERIFICATION_REPORT + CHANGELOG.
+
+RULES SACREES :
+- Zero Deconstruction.
+- Quarantine v18.11 intouchable (Faithful mode secure).
+- tsc --noEmit PASS mandatory before commit.
+- deno test ALL edge functions PASS mandatory before deploy.
+
+On y va.
+```

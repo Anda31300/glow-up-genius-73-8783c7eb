@@ -165,7 +165,10 @@
       "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 30)",
       "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 10)",
       "PowerShell(node_modules\\\\.bin\\\\tsc.cmd --noEmit 2>&1 | Select-Object -Last 15)",
-      "mcp__graphify__get_neighbors"
+      "mcp__graphify__get_neighbors",
+      "Bash(rtk read *)",
+      "Bash(~/.deno/bin/deno --version)",
+      "PowerShell(Test-Path *)"
     ],
     "deny": [],
     "ask": []
