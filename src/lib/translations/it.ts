@@ -122,6 +122,12 @@ export const it = {
           step1: 'Step 1 — Photo',
           step2: 'Step 2 — Character',
           imageReady: 'Photo ready',
+          cta: 'Avvia il training',
+          result: {
+            title: 'Foto analizzata ✓',
+            subtitle: 'Il tuo personaggio ha imparato da questa foto. Carica altre foto per migliorare la fedeltà.',
+            trainMore: "Carica un'altra foto",
+          },
         },
       },
       analyzing: {

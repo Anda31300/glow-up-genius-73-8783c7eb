@@ -40,6 +40,7 @@ import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 import CharacterSelector from "@/components/CharacterSelector";
 import CharacterCreatePromptDialog from "@/components/CharacterCreatePromptDialog";
 import { useCharacterCreatePrompt } from "@/hooks/useCharacterCreatePrompt";
+import CharacterTrainingResult from "@/components/CharacterTrainingResult";
 import { cn } from "@/lib/utils";
 
 const Upload = () => {
@@ -239,8 +240,25 @@ const Upload = () => {
         setCharacterLoading(false);
       }
     } else if (sourceMode === 'character_training' && imageData) {
-      setStep('mode');
+      // P0.4 — bypass mode+category for training: go straight to analyzing
+      handleCharacterTrainingStart(imageData, characterId);
     }
+  };
+
+  // P0.4 — Direct training submit: skip mode/category, call analyzeImage with defaults.
+  // character_training only needs biometric extraction — Creative/Faithful is irrelevant.
+  const handleCharacterTrainingStart = async (imgData: string, charId: string) => {
+    if (!imgData || !charId) return;
+    setStep('analyzing');
+    await analyzeImage({
+      cat: 'Selfie/Portrait',
+      subCat: 'Solo',
+      derivs: [],
+      mode: 'balanced',
+      derivativeWeights: undefined,
+      characterId: charId,
+      sourceMode: 'character_training',
+    });
   };
 
   // v16.3: Category is now the LAST step before analysis (after mode selection)
@@ -308,6 +326,26 @@ const Upload = () => {
     promptCheckedRef.current = false;
     resetAnalysis();
   };
+
+  // P0.1 — "Upload another photo" loop: reset image only, keep character selected
+  const handleTrainMore = () => {
+    setStep('upload');
+    setImageData("");
+    resetAnalysis();
+    // Keep sourceMode + selectedCharacterId so the user doesn't re-select
+  };
+
+  // P0.3 — Toast confirmation when character training analysis completes
+  useEffect(() => {
+    if (step !== 'result') return;
+    if (sourceMode !== 'character_training') return;
+    toast.success(
+      language === 'fr'
+        ? '✓ Photo analysée — ton personnage progresse !'
+        : '✓ Photo analysed — your character is improving!',
+      { duration: 4000 }
+    );
+  }, [step, sourceMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // V32.8 wire-up — Post-analyze nudge : after a successful image-only
   // analyze-image, propose to create a character from this photo if user
@@ -587,12 +625,12 @@ const Upload = () => {
                 </div>
                 <div className="flex justify-center">
                   <Button
-                    onClick={() => imageData && selectedCharacterId && setStep('mode')}
+                    onClick={() => imageData && selectedCharacterId && handleCharacterTrainingStart(imageData, selectedCharacterId)}
                     disabled={!imageData || !selectedCharacterId}
                     size="lg"
                     className="gradient-hero text-white font-semibold min-w-[200px]"
                   >
-                    {t('upload.continue')}
+                    {t('upload.source.characterTraining.cta')}
                   </Button>
                 </div>
               </div>
@@ -768,7 +806,13 @@ const Upload = () => {
             <p className="text-sm text-muted-foreground">{t('upload.source.character.loading') || 'Préparation...'}</p>
           </div>
         )}
-        {step === 'result' && result && sourceMode !== 'character' && (
+        {step === 'result' && result && sourceMode === 'character_training' && selectedCharacterId && (
+          <CharacterTrainingResult
+            characterId={selectedCharacterId}
+            onTrainMore={handleTrainMore}
+          />
+        )}
+        {step === 'result' && result && sourceMode !== 'character' && sourceMode !== 'character_training' && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
             <Card className="p-6">
               <Tabs defaultValue="summary" className="w-full">

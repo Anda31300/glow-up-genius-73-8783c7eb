@@ -122,6 +122,12 @@ export const de = {
           step1: 'Step 1 — Photo',
           step2: 'Step 2 — Character',
           imageReady: 'Photo ready',
+          cta: 'Training starten',
+          result: {
+            title: 'Foto analysiert ✓',
+            subtitle: 'Ihr Charakter hat von diesem Foto gelernt. Laden Sie weitere hoch, um die Treue zu verbessern.',
+            trainMore: 'Weiteres Foto hochladen',
+          },
         },
       },
       analyzing: {
