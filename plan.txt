@@ -1,128 +1,210 @@
-🎯 **VALIDATION PHASE 2.5 — ARCHITECTURAL GO**
-
-C'est une excellente revue de synthèse. Tu as parfaitement identifié les zones de friction entre la théorie (Backend/Architecture) et la pratique (Frontend/UX). Les précautions Eureka/E3 sont cruciales.
-
-Voici mes décisions définitives sur les options A/B/C pour verrouiller l'exécution sans régression silencieuse.
-
----
-
-## ✅ DÉCISIONS FINALES SUR LES OPTIONS
-
-| Question | Décision | Justification Technique |
-|----------|----------|-------------------------|
-| **Q1 — Nommage Variables** | 🏆 **Option A (4 Variables)** | La clarté architecturale prévaut. `biometricLockActive` + `personaStyleActive` documentent explicitement la séparation des préoccupations dans le code. Cela empêche quiconque de recoupler biometric/aesthetic dans le futur sans réfléchir. |
-| **Q2 — Description Settings** | 🏆 **Option A (1 Phrase Courte)** | Contrainte UX critique : ~120 caractères pour ne pas casser le layout mobile (Switch à droite). Si besoin de détails techniques → Tooltip ou section Collapse dans le Dialog. Priorité à la stabilité visuelle. |
-| **Q3 — Deactivation Bullets** | 🏆 **Option B (Enrichissement Complet)** | Conformité RGPD Art. 13 stricte. Ajouter juste `body_morphology` laisse 12 locks invisibles. Il est temps de lever le voile pour renforcer la confiance utilisateur (Trust Factor). Coût marginal (+15 min). |
-
-**Résumé :** Mixte mais cohérent (Option A1, Option A2, Option B3). Cela maximise la sécurité du code (Q1) et la conformité produit (Q3), tout en préservant l'UX mobile (Q2).
-
----
-
-## ⚠️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES (Outre celles du rapport)
-
-En plus des Eureka/Gardes que tu as déjà listées (Denotest, tsc, try/catch), voici 3 ajouts de niveau Sécurité Opérationnelle :
-
-### P1. Verification SELECT Query (Data Integrity)
-**Risque :** Le code propose d'utiliser `characterRow.style_matrix`. Si la fonction `loadCharacter()` a récemment été refactorée et ne sélectionne plus ce champ par défaut (optimisation DB), la logique fonctionnera mais ne verra rien (`null`).
-**Mitigation :** Avant de coder le fix, ajoute une ligne temporaire de debug : `console.log('CHECK LOAD', { ...charactersRow })` après la ligne 552 dans `enhance-image/index.ts` pour valider visuellement que `style_matrix` n'est pas `undefined`.
-**Action :** Grep `SELECT` dans `loadCharacter` ou `characterLockEngine.ts` pour confirmer le champ est bien dans la projection SQL.
-
-### P2. Guard User ID (Crash Prevention)
-**Risque :** Si l'utilisateur accède à `CharactersManager` avant le chargement complet du profil (SSR ou loading state), `userId` peut être `undefined`. La clé localStorage deviendra `gug_presets_undefined`.
-**Mitigation :** Dans `CharactersManager.tsx` (début du composant) :
-```typescript
-if (!userId) return null; // or loader
-// Puis au clic sauvegarde :
-try { const safeId = userId || 'anonymous'; localStorage.setItem(`gug_presets_${safeId}`...) } catch(e)...
-```
-**Note :** Ajoute aussi un check `!!userId` explicitement avant toute opération Preset.
-
-### P3. Rollback Feature Flag (Safety Valve)
-**Risque :** `enhance-image/index.ts` est un "God Module". Même avec des modifications chirurgicales, il y a un risque de rupture si l'environnement de prod a des dépendances cachées non vérifiées.
-**Mitigation :** Au lieu de déployer directement, implémente un **Feature Flag local** pour les nouvelles variables.
-Exemple :
-```typescript
-const USE_NEW_STYLE_GATE = process.env.FLAG_P02_UNLOCK_STYLE === 'true';
-// Dans le code :
-const personaStyleActive = USE_NEW_STYLE_GATE ? !!activeCharacterStyleMatrix : false;
-```
-Si problème immédiat post-déploiement → Flip flag via config/env → Rollback instantané sans redeploy.
-*(Alternative si tu préfères éviter les flags : Activer Strict Logging immédiatement pour monitorer.*
-
----
-
-## 🚀 ORDRE D'EXÉCUTION FINAL (Optimisé)
-
-Pour garantir **Zéro Deconstruction** et **Conformité**, respecte cet ordre strict :
-
-1.  **Phase 1 — Préparations & Tests (Check Before Write)**
-    *   [ ] Grep SQL `SELECT style_matrix` dans `loadCharacter`.
-    *   [ ] Vérifier que `tsc --noEmit` passe sur les fichiers existants (baseline).
-    *   [ ] Valider `deno test` (edge functions).
-
-2.  **Phase 2 — Fix Cosmétique & UX (Low Risk)**
-    *   [ ] `Settings.tsx` : Swap hardcode → `t()`.
-    *   [ ] `translations/*.ts` ×6 : Mettre à jour descriptions + bullets (Option B3).
-    *   [ ] Suppression doublon `CharacterLockProgress` (Settings.tsx).
-
-3.  **Phase 3 — Core Logic Fix (High Risk — Checkpoint Required)**
-    *   [ ] `enhance-image/index.ts` : Implémenter Option A (4 vars).
-    *   [ ] **[STOPPOINT]** Exécuter `tsc --noEmit`.
-    *   [ ] **[STOPPOINT]** Exécuter `deno test supabase/functions/_shared/`.
-    *   [ ] **Manuel Test :** Générer une image avec un character NEW (non entraîné) pour vérifier l'application des styles.
-    *   [ ] **Manuel Test :** Générer une image avec un character TRAINED (entraîné) pour vérifier qu'il ne casse rien.
-
-4.  **Phase 4 — Feature Preset (Medium Risk)**
-    *   [ ] `CharactersManager.tsx` : Implémenter Preset (Option Try/Catch + User ID guard).
-
-5.  **Phase 5 — Documentation & Release**
-    *   [ ] `VERIFICATION_V35_CHARACTERS_FIX.md`.
-    *   [ ] CHANGELOG.
-    *   [ ] Push & Deploy.
-
----
-
-## 💡 RÉPONSE À TA QUESTION "Y-A-T-IL D'AUTRES PRÉCAUTIONS ?"
-
-**Oui.** J'ai ajouté ci-dessus (Data Integrity Guard, UserID Guard, Feature Flag/Logging).
-
-Mais surtout : **La règle d'or V35.0**.
-> *"Ne jamais supprimer un code existant sans l'avoir commenté `/* DEPRECATED: replaceWith... */`"*
-Même si tu penses être sûr de toi. Garde la trace historique pour faciliter le debugging rétroactif si un bug émerge demain matin.
-
----
-
-## 📋 PROCHAINES INSTRUCTIONS POUR CLAUDE
-
-Voici le prompt exact à donner à Claude pour lancer la phase 3 sans ambiguïté :
-
-```text
-CLAUDE — LANCE PHASE 3 (V35.0 FIXES).
-
-DECISIONS VALIDÉES :
-- Q1 Variables : Option A (4 variables : biometricLockActive/personaStyleActive + data vars).
-- Q2 Description : Option A (1 phrase courte grand public).
-- Q3 Bullets : Option B (Enrichir tous les bulles RGPD + bodyMorphology).
-- Ordre : Séquentiel strict avec checkpoints TSC/Deno obligatoires entre chaque module.
-
-PRECAUTIONS CRITIQUES AJOUTÉES :
-1. Verifier SELECT style_matrix dans loadCharacter avant de coder.
-2. Guards : !userId && try/catch localStorage obligatoires.
-3. Quarantine Faithful : Inclure renderMode === 'creative' dans personaStyleActive.
-
-EXECUTE :
-1. Settings.tsx (Suppression doublon + Hardcode fix).
-2. translations/*.ts (Descriptions enrichies + bullets RGPD).
-3. enhance-image/index.ts (Logic gates + 4 variables + Quarantine Creative).
-   -> STOP & VERIFY deno test + tsc.
-4. CharactersManager.tsx (Preset feature + Guards).
-5. VERIFICATION_REPORT + CHANGELOG.
-
-RULES SACREES :
-- Zero Deconstruction.
-- Quarantine v18.11 intouchable (Faithful mode secure).
-- tsc --noEmit PASS mandatory before commit.
-- deno test ALL edge functions PASS mandatory before deploy.
-
-On y va.
-```
+| event_message                                                                                                                                                                                                                                                                                                                                          | event_type | execution_id                         | function_id                          | id                                   | level | timestamp        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------ | ------------------------------------ | ------------------------------------ | ----- | ---------------- |
+| [aiClient] Gemini returned text but no image: 
+                                                                                                                                                                                                                                                                                                        | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | be5be421-8740-4c78-81a9-fe285244237c | error | 1777497737074000 |
+| [Variant 3] 🛑 Gemini Direct failed — no fallback
+                                                                                                                                                                                                                                                                                                     | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | d5f5a4e2-7b7c-4b00-b93a-0b05fd97622f | error | 1777497737074000 |
+| [enhance-image] 🏆 RANKING: best=#0 (0.0/10), order=[]
+                                                                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | de162dcc-01cf-4413-bee5-620d01d64bd8 | info  | 1777497737074000 |
+| [enhance-image] ✅ All variants complete, closing stream
+                                                                                                                                                                                                                                                                                               | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | bc6c9877-32db-4f9e-91e5-f0fb32e846bc | info  | 1777497737074000 |
+| [Variant 3] ❌ Generation FAILED: Error: No image URL returned from generation
+    at generateVariant (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:2467:23)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async Object.start (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:3273:13)
+ | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 5428e62f-7252-4120-879f-49600f0b2a60 | error | 1777497737074000 |
+| [enhance-image] 📊 Results: 4 generated, 0 skipped
+                                                                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | b12eff8c-0efd-4a21-a13f-da23d8540bc9 | info  | 1777497737074000 |
+| [Variant 3] 🛑 [Generation Error] Gemini Direct failed — no Replicate fallback (sovereignty, v35.3)
+                                                                                                                                                                                                                                                   | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | bd8915a8-8987-4b3c-8339-455497a699b2 | error | 1777497737074000 |
+| [aiClient] Response parts structure: 
+                                                                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 529642d1-8ed4-494b-8353-7a5af015a74c | info  | 1777497737074000 |
+| [PERSONA_OVERRIDE_DEBUG] stripped terms: 
+                                                                                                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 99798a2b-fdf5-40b6-9439-e841498bce70 | info  | 1777497729284000 |
+| [PERSONA_OVERRIDE_DEBUG] negative additions: 
+                                                                                                                                                                                                                                                                                                         | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | b33a472b-026a-4484-9e59-5b59f80094ff | info  | 1777497729284000 |
+| [PERSONA_OVERRIDE_DEBUG] tail length: 588 chars
+                                                                                                                                                                                                                                                                                                       | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 65e8fab7-fca8-4bd5-82ce-3d8ba22f4d8b | info  | 1777497729284000 |
+| [PERSONA_OVERRIDE] derivative=dating stripped=0 kept=[clothing,decor,aesthetic] negatives+0
+                                                                                                                                                                                                                                                           | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 1102829e-d588-4370-a0f9-14e17576df2b | info  | 1777497729284000 |
+| [Variant 3] 🛡️ V33.0 PERSONA OVERRIDE applied — derivative="Applications de rencontre" stripped=0 kept=[clothing,decor,aesthetic] negatives+0
+                                                                                                                                                                                                        | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | b0ea6245-72df-4d72-a1b3-87cd7be8f107 | info  | 1777497729284000 |
+| [aiClient] 🟢 🛡️ V34.0 Gemini AVOID suffix injected (7 terms: 0 technician + 7 persona/skin, deduped)
+                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 0e7498e5-508d-4c53-af71-a84bb37f64f5 | info  | 1777497729284000 |
+| [aiClient]    Prompt length: 14541, hasImage: true, aspectRatio: 1:1
+                                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | d66912ef-1276-48db-8848-f592859ba39b | info  | 1777497729284000 |
+| [Variant 3] 🟢 Routing to Gemini Direct (nano-banana, v35.3)...
+                                                                                                                                                                                                                                                                                       | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 05f56ac7-97d1-4eeb-b820-f9e8598b2d98 | info  | 1777497729284000 |
+| [aiClient] 🟢 Calling Gemini Image Generation (gemini-2.5-flash-image)
+                                                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 352e3e3b-79fa-4e37-83c2-4f66f4f9da4c | info  | 1777497729284000 |
+| [Variant 3] 🛡️ V34.0 CREATIVE SKIN NEGATIVES appended: +7/7 (deduped vs persona)
+                                                                                                                                                                                                                                                                     | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 06f71884-9fd5-4f84-9cf6-7b6208c94eae | info  | 1777497729284000 |
+| [Variant 3] 📋 CM4 STRENGTH TRACE: base=0.62 → blur=+BLUR → group= → outpaint= → eraser= → MC= → subtle= → bioCAP=  → compound= → FINAL=0.75
+                                                                                                                                                                                                          | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | b390ae94-7b30-4f79-aa45-bcced638dcce | info  | 1777497729283000 |
+| [Sanitizer] 🛡️ v7.12.1: Pose leaks and syntax bugs cleaned
+                                                                                                                                                                                                                                                                                           | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | dfef8861-b444-4d95-b5c3-b1184571e862 | info  | 1777497729283000 |
+| [ModelStrength] 🎯 NANO | creative | balanced → 0.62
+                                                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | f79e5d9e-fdf1-4e83-a5ce-798b762b9e18 | info  | 1777497729283000 |
+| [Sanitizer] CLEANED: 14609 → 13951 chars (5% reduction)
+                                                                                                                                                                                                                                                                                               | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 22cb7e23-34ae-408c-86ed-c18ef4a7e9c8 | info  | 1777497729283000 |
+| [Sanitizer] 🧹 v9.0.11: Orphan syntax cleaned
+                                                                                                                                                                                                                                                                                                         | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 44d17091-9931-4fbd-8ceb-a3225245d616 | info  | 1777497729283000 |
+| [Variant 3] 🔬 BLUR BOOST ACTIVATED: sharpness="soft" → strength 0.62 → 0.75 (+0.15)
+                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | bb00e255-a2ce-4bac-ac94-e603fd0316c1 | info  | 1777497729283000 |
+| [Sanitizer] 🧹 v9.8.1: FAITHFUL LEAK KILLER active (Creative mode)
+                                                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 04ec3c72-6103-4b79-ae64-139b7608dc01 | info  | 1777497729278000 |
+| [Sanitizer] 💀 v9.0.11: bagRED extermination check passed
+                                                                                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 8f6f9816-8f15-4c42-a728-e6b88f998a7e | info  | 1777497729277000 |
+| [Variant 3] 🧠 Creative contextual injected: "Applications de rencontre" (env: unknown)
+                                                                                                                                                                                                                                                               | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 3ba133ae-628f-4c05-89fb-c3dee93b9f96 | info  | 1777497729277000 |
+| [Variant 3] 📡 SSE variant_start sent: Studio Professional
+                                                                                                                                                                                                                                                                                            | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 57489d68-4634-420e-b87e-9e1e995f4737 | info  | 1777497729277000 |
+| [Variant 3] 🎨 CREATIVE prompt built (13451 chars)
+                                                                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | ffad96d2-2d20-437c-8a4d-b2760ee1def6 | info  | 1777497729277000 |
+| [CreativeEngine] 🧹 v16.0 PARASITE NEUTRALIZER: 6 identity-parasitic terms sanitized
+                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 33851e20-4f6d-485f-96df-c65b476606cb | info  | 1777497729277000 |
+| [ColorPalette] 💕 Dating + Neutral Skin → Golden Hour
+                                                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | d4ec5cfa-f935-4d24-9678-82a4501a5aae | info  | 1777497729276000 |
+| [BLUR-QUANTUM] 📊 Final: multiplier=0.95, deblurBoost=0.00, noiseProtection=true
+                                                                                                                                                                                                                                                                      | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | e2e4deae-1615-4b21-a08d-8469b12aa588 | info  | 1777497729276000 |
+| [CreativeEngine] 🚫 AVOID_SECTION v8.0.21: Cleaned (toxic words in negativePrompts only)
+                                                                                                                                                                                                                                                              | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 83e9d2fe-661c-4953-8ff2-8038c45f9764 | info  | 1777497729276000 |
+| [ColorDirective] 📝 Built directive for "Golden Hour Romance" (analogous/warm)
+                                                                                                                                                                                                                                                                        | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | b87fe483-d26e-4934-be08-6ffca162cfaf | info  | 1777497729276000 |
+| [MotorBalanced] 🚀 V10.0 QUANTUM BUILD for: Applications de rencontre
+                                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | b235eec8-c1f3-4585-af26-773f909c65e2 | info  | 1777497729276000 |
+| [ModulatedScope] 📦 Category type: human
+                                                                                                                                                                                                                                                                                                              | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 208ee542-b6f5-46af-8e17-bfdb85b2dd10 | info  | 1777497729276000 |
+| [Variant 2] ❌ Generation FAILED: Error: No image URL returned from generation
+    at generateVariant (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:2467:23)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async Object.start (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:3273:13)
+ | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 58214783-1bfb-4a81-919c-a676a18035dc | error | 1777497729276000 |
+| [CreativeEngine] 👗 v11.1 STYLING: Handled by scene archetype — skipping generic OUTFIT + GLAMOUR
+                                                                                                                                                                                                                                                     | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 0d48a210-121f-4b13-95fc-28db61f0ecf4 | info  | 1777497729276000 |
+| [SMART-LIGHTING] 💡 V4 | Profile=NEUTRAL | Enabled=false
+                                                                                                                                                                                                                                                                                              | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 52827c22-50d5-4449-b989-94075209b517 | info  | 1777497729276000 |
+| [Variant 2] 🛑 [Generation Error] Gemini Direct failed — no Replicate fallback (sovereignty, v35.3)
+                                                                                                                                                                                                                                                   | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 235bbfa6-0335-4f1f-9d3b-0b735cf0e283 | error | 1777497729276000 |
+| [BLUR-QUANTUM] 🌙 Low light detected → -0.05 penalty
+                                                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 73d08b0b-daa4-4507-928a-77ba1b772adc | info  | 1777497729276000 |
+| [CreativeEngine] 🎯 GEMINI GUIDANCE v8.0.9: 131 chars prepared (WILL BE PREFIXED)
+                                                                                                                                                                                                                                                                     | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | d5ce006d-5815-42b7-bdc7-05049b4cd5d7 | info  | 1777497729276000 |
+| [IntensityMod] 📰 BALANCED UPGRADE: Variant 3 → POSE/ANGLE UNLOCKED (moderate)
+                                                                                                                                                                                                                                                                        | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 71834903-cece-457e-941f-d499c891bb38 | info  | 1777497729276000 |
+| [ModulatedScope] ✅ Final: BG:true CLOTHING:true EXPRESSION:true POSE:true
+                                                                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 7dd6ddd9-06ed-44c9-b251-bafc7b519979 | info  | 1777497729276000 |
+| 
+[Variant 3] ========== STARTING ==========
+                                                                                                                                                                                                                                                                                                           | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 32417c74-0198-4b86-bbc8-ca47ab7b2738 | info  | 1777497729276000 |
+| [KELVIN-SPECTRUM] ℹ️ No derivative override - using lighting keywords
+                                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 20dcc7d7-53e7-4eeb-a0af-739fc446614c | info  | 1777497729276000 |
+| [KELVIN-SPECTRUM] 🌡️ Analyzing lighting: "low_light" | Derivative: "applications de rencontre"
+                                                                                                                                                                                                                                                       | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 6ee7475e-5aeb-408f-9551-5cf1a4e7f899 | info  | 1777497729276000 |
+| [QUANTUM-FUSION] 🔮 NEUTRAL: Standard processing
+                                                                                                                                                                                                                                                                                                      | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 87f410b2-cfaf-4ea3-95e4-81250ed0b029 | info  | 1777497729276000 |
+| [CreativeEngine] 📸 CONTEXT v8.0.9: 824 chars prepared (WILL BE PREFIXED)
+                                                                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 1d14b162-184a-4645-ba58-2103e93cea38 | info  | 1777497729276000 |
+| [CreativeEngine] 🚀 Building Motor for: BALANCED / Applications de rencontre
+                                                                                                                                                                                                                                                                          | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 67a08fb6-455c-4f92-bf8f-98398876accc | info  | 1777497729276000 |
+| [ModulatedScope] 🎯 Calculating scope: variant=3, intensity=balanced, category="Selfie/Portrait", framing="full-body"
+                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 73027d74-d218-4e08-b4e1-1255f4ce610d | info  | 1777497729276000 |
+| [Variant 3] 🔬 E.2: Blurry image (soft) → PRESERVING sharpening terms in creative mode
+                                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | f6fe17cf-9a5d-48b0-bc15-d996c8a800e5 | info  | 1777497729276000 |
+| [CreativeZone] 🎲 Atmosphere signature: PORTRAIT_DATING_V4_A:The Golden Hour Walk_9276
+                                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | a786b2fc-d88b-46ff-9d2a-37dbedf7cea8 | info  | 1777497729276000 |
+| [MotorBalanced] 🌡️ Thermal=NEUTRAL | 🔬 BlurMult=0.95 | 💡 Relight=false
+                                                                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | f78bbc8a-53ef-4dc3-b89e-828ed671e70e | info  | 1777497729276000 |
+| [CreativeEngine] 📰 BALANCED PATH: "THE EDITORIAL" (The Editorial)
+                                                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | c98fa851-e251-4a14-8654-3a091ab6e906 | info  | 1777497729276000 |
+| [Variant 3] 🛡️ V34.0 CREATIVE SKIN POLICY enabled — derivative="Applications de rencontre" persona.art="(none)"
+                                                                                                                                                                                                                                      | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 965fb30f-cd83-485c-983d-50b46b1d3ed2 | info  | 1777497729276000 |
+| [CreativeEngine] 🧠 GEMINI PRIORITY v8.0.9: 1039 chars PREFIXED (now at HEAD of prompt)
+                                                                                                                                                                                                                                                               | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | bc857d85-82b4-4505-8567-f95fd2580e18 | info  | 1777497729276000 |
+| [CreativeEngine] v15.9 FORENSIC BIOMETRIC SUFFIX: 4571 chars appended at FINAL AUTHORITY position
+                                                                                                                                                                                                                                                     | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 9587e1a0-0794-4ac9-9c39-95b67b8aedf6 | info  | 1777497729276000 |
+| [CreativeEngine] 🎯 Final directive: 7686 chars | Variant: 3
+                                                                                                                                                                                                                                                                                          | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 2e77b97f-8f7e-4f1d-a117-9fc4e631442d | info  | 1777497729276000 |
+| [KELVIN-SPECTRUM] 🔄 NO MATCH - Defaulting to NEUTRAL → Inject subtle warmth for life
+                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 7bbe0313-e9c2-4539-a683-40c1ee1c1a29 | info  | 1777497729276000 |
+| [ModulatedScope] 📊 Modulations: intensity=false, category=false, framing=false
+                                                                                                                                                                                                                                                                       | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 75770cb1-7f63-4249-af24-3e08aa151a7b | info  | 1777497729276000 |
+| [CreativeEngine] 📐 PORTRAIT FRAMING v9.10.1: full-body
+                                                                                                                                                                                                                                                                                               | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 0957df9a-ba1a-4874-95f3-d25c90d0589c | info  | 1777497729276000 |
+| [ColorPalette] 🎨 Calculating: derivative="Applications de rencontre", category="human", skin="neutral", intensity="balanced"
+                                                                                                                                                                                                                         | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | dc929fad-a2ea-40c4-82b0-38f7483bfd64 | info  | 1777497729276000 |
+| [Variant 3] 🎨 V35.2 Persona Style Matrix injected (style-only path, no biometric lock, 423 chars)
+                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 895cde4b-3459-4ad6-a426-d8826e187f6a | info  | 1777497729276000 |
+| [CreativeScope] 🎨 Variant 3: "Composition Exploration" - BG:true Clothes:true Expression:true Pose:true Composition:true
+                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 5b1ee2d0-2e11-46cd-b6de-649ba4d11506 | info  | 1777497729276000 |
+| [getCreativeAtmosphere] 🎬 v11.0 Archetype: "The Golden Hour Walk" for PORTRAIT/DATING V4 [full-body]
+                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 4ad962db-c304-4848-910d-06aad9fd8b99 | info  | 1777497729276000 |
+| [aiClient] Gemini returned text but no image: 
+                                                                                                                                                                                                                                                                                                        | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | f921d219-5067-4f60-b53e-f7e8a8308425 | error | 1777497729275000 |
+| [Variant 2] 🛑 Gemini Direct failed — no fallback
+                                                                                                                                                                                                                                                                                                     | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 31711984-89b8-4847-8081-28d304e7727c | error | 1777497729275000 |
+| [aiClient] Response parts structure: 
+                                                                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 9b530fb2-0fd7-4800-b8f4-9342fc002afa | info  | 1777497729275000 |
+| [aiClient]    Prompt length: 14711, hasImage: true, aspectRatio: 1:1
+                                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | a667d714-f98b-4699-b932-5a38565aa056 | info  | 1777497721699000 |
+| [Variant 2] 🟢 Routing to Gemini Direct (nano-banana, v35.3)...
+                                                                                                                                                                                                                                                                                       | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | e340ea11-88aa-4856-9bae-ce9cc44a8937 | info  | 1777497721699000 |
+| [PERSONA_OVERRIDE_DEBUG] tail length: 588 chars
+                                                                                                                                                                                                                                                                                                       | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 3efd430f-00c8-453f-b0bd-3ce5b60af35e | info  | 1777497721699000 |
+| [PERSONA_OVERRIDE_DEBUG] negative additions: 
+                                                                                                                                                                                                                                                                                                         | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 1970a8f4-7988-4104-8c48-86a1f9109339 | info  | 1777497721699000 |
+| [aiClient] 🟢 Calling Gemini Image Generation (gemini-2.5-flash-image)
+                                                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 7155665d-5cc6-4543-8168-3dc0856570aa | info  | 1777497721699000 |
+| [Variant 2] 🛡️ V34.0 CREATIVE SKIN NEGATIVES appended: +7/7 (deduped vs persona)
+                                                                                                                                                                                                                                                                     | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 1e1b71f5-8db5-4157-bfb3-93e7daa4035c | info  | 1777497721699000 |
+| [aiClient] 🟢 🛡️ V34.0 Gemini AVOID suffix injected (7 terms: 0 technician + 7 persona/skin, deduped)
+                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 992e3c59-b927-472b-bf51-5c763b549c3c | info  | 1777497721699000 |
+| [Variant 2] 🔬 BLUR BOOST ACTIVATED: sharpness="soft" → strength 0.62 → 0.75 (+0.15)
+                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 0c0c41fa-2e74-4222-98d1-fe6c109fe2f8 | info  | 1777497721698000 |
+| [PERSONA_OVERRIDE] derivative=dating stripped=0 kept=[clothing,decor,aesthetic] negatives+0
+                                                                                                                                                                                                                                                           | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | d172db07-a2dc-47ca-a8ae-c7051e65cb31 | info  | 1777497721698000 |
+| [Sanitizer] 🧹 v9.0.11: Orphan syntax cleaned
+                                                                                                                                                                                                                                                                                                         | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 1bd819a4-a63b-4155-9cf5-5e6111dc093a | info  | 1777497721698000 |
+| [ModelStrength] 🎯 NANO | creative | balanced → 0.62
+                                                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | ac306263-ff20-4895-91bf-d9becb403873 | info  | 1777497721698000 |
+| [PERSONA_OVERRIDE_DEBUG] stripped terms: 
+                                                                                                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | ce51d63b-c4b7-4b92-a08c-97c3f4cbdd14 | info  | 1777497721698000 |
+| [Variant 2] 📋 CM4 STRENGTH TRACE: base=0.62 → blur=+BLUR → group= → outpaint= → eraser= → MC= → subtle= → bioCAP=  → compound= → FINAL=0.75
+                                                                                                                                                                                                          | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 411da20c-31a1-4067-8663-84380b7411bf | info  | 1777497721698000 |
+| [Sanitizer] CLEANED: 14795 → 14121 chars (5% reduction)
+                                                                                                                                                                                                                                                                                               | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 3214dcb0-e187-41d3-8afb-5ead9ddc3967 | info  | 1777497721698000 |
+| [Variant 2] 🛡️ V33.0 PERSONA OVERRIDE applied — derivative="Applications de rencontre" stripped=0 kept=[clothing,decor,aesthetic] negatives+0
+                                                                                                                                                                                                        | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 82467894-3ec5-494d-9a05-08e8fd9a3d65 | info  | 1777497721698000 |
+| [Sanitizer] 🛡️ v7.12.1: Pose leaks and syntax bugs cleaned
+                                                                                                                                                                                                                                                                                           | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 997531a8-51a1-4d34-ba42-18e26784b641 | info  | 1777497721697000 |
+| [Sanitizer] 💀 v9.0.11: bagRED extermination check passed
+                                                                                                                                                                                                                                                                                             | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 0d147848-b4f6-4c50-9d4f-a75a438f6c89 | info  | 1777497721692000 |
+| [Sanitizer] 🧹 v9.8.1: FAITHFUL LEAK KILLER active (Creative mode)
+                                                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 3b74068c-a047-46e1-9f31-9d912b03161b | info  | 1777497721692000 |
+| [Variant 2] 🧠 Creative contextual injected: "Applications de rencontre" (env: unknown)
+                                                                                                                                                                                                                                                               | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | a8f76f39-1d7e-46bc-b618-70a7464d1952 | info  | 1777497721691000 |
+| [Variant 2] 📡 SSE variant_start sent: Urban Chic Portrait
+                                                                                                                                                                                                                                                                                            | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | e16019fd-1515-4ce4-8676-2e371f47c1f2 | info  | 1777497721691000 |
+| [CreativeEngine] 🧹 v16.0 PARASITE NEUTRALIZER: 7 identity-parasitic terms sanitized
+                                                                                                                                                                                                                                                                  | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | c2fec72f-9ae7-4aeb-abf1-f2c749ca420d | info  | 1777497721691000 |
+| [Variant 2] 🎨 CREATIVE prompt built (13637 chars)
+                                                                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | f77b94fa-52b4-4f46-9950-e97fbce8e84b | info  | 1777497721691000 |
+| [CreativeEngine] 🚀 Building Motor for: BALANCED / Applications de rencontre
+                                                                                                                                                                                                                                                                          | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 64451e1c-3f20-40d8-87f6-57927814ecbe | info  | 1777497721690000 |
+| [Variant 2] 🔬 E.2: Blurry image (soft) → PRESERVING sharpening terms in creative mode
+                                                                                                                                                                                                                                                                | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | de37e5b1-584a-44a9-ac98-0e77a46d10e6 | info  | 1777497721690000 |
+| [IntensityMod] 📰 BALANCED UPGRADE: Variant 2 → POSE/ANGLE UNLOCKED (moderate)
+                                                                                                                                                                                                                                                                        | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | ae9a08e3-af5a-43cc-aae8-a8a50f4045fa | info  | 1777497721690000 |
+| 
+[Variant 2] ========== STARTING ==========
+                                                                                                                                                                                                                                                                                                           | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 6cbae812-985f-40bd-8d8f-23623b2b3b3b | info  | 1777497721690000 |
+| [KELVIN-SPECTRUM] ℹ️ No derivative override - using lighting keywords
+                                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | ce236008-8f11-4c8f-aef1-12ddde3296ff | info  | 1777497721690000 |
+| [ModulatedScope] 🎯 Calculating scope: variant=2, intensity=balanced, category="Selfie/Portrait", framing="full-body"
+                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 0991d43e-bd1e-43b8-b535-3ba83c98105b | info  | 1777497721690000 |
+| [Variant 2] 🎨 V35.2 Persona Style Matrix injected (style-only path, no biometric lock, 423 chars)
+                                                                                                                                                                                                                                                    | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 70be9620-4789-4094-b6f1-fb527ec9b96d | info  | 1777497721690000 |
+| [MotorBalanced] 🌡️ Thermal=NEUTRAL | 🔬 BlurMult=1 | 💡 Relight=true
+                                                                                                                                                                                                                                                                                 | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 5e28a2aa-6240-4c96-89dd-e7aa77e039d2 | info  | 1777497721690000 |
+| [ColorPalette] 🎨 Calculating: derivative="Applications de rencontre", category="human", skin="neutral", intensity="balanced"
+                                                                                                                                                                                                                         | Log        | 12af1f67-357d-4dc5-83ef-4777748aba04 | d475a1a2-1a98-495b-9c4b-58ee9ec02c5b | 6264ca35-4648-4637-8ce3-cc61ab3b5d9d | info  | 1777497721690000 |
