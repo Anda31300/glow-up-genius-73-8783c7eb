@@ -2472,11 +2472,8 @@ serve(async (req) => {
               const errMsg = genErr instanceof Error ? genErr.message : 'Generation failed';
               console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
 
-              // =========================================================
-              // 🛑 SOVEREIGNTY: No Replicate shadow retry for Banana models
-              // v35.3: Gemini Direct is the EXCLUSIVE engine for Nano Banana. Error surfaces to user.
-              // =========================================================
-              console.error(`[Variant ${i}] 🛑 [Generation Error] Gemini Direct failed — no Replicate fallback (sovereignty, v35.3)`);
+              // v35.4: Gemini Direct is the EXCLUSIVE engine — error surfaces to user.
+              console.error(`[Variant ${i}] 🛑 [Generation Error] Gemini Direct failed — no fallback (v35.4)`);
               await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 1 });
               return;
             }
