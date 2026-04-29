@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import CharactersManager from "@/components/CharactersManager";
 import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
-import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import type { Language } from "@/lib/translations";
@@ -37,6 +37,8 @@ const Settings = () => {
   // V32.8 wire-up — Deactivation cascade dialog state
   const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
   const [deactivating, setDeactivating] = useState(false);
+  // P1.2 — collapsible protections list in Character Lock section
+  const [showProtections, setShowProtections] = useState(false);
   // v14.5 D.7: Style Reference
   const [styleReferenceUrl, setStyleReferenceUrl] = useState("");
   const [styleReferencePrompt, setStyleReferencePrompt] = useState("");
@@ -301,6 +303,25 @@ const Settings = () => {
                 onCheckedChange={handleCharacterLockToggle}
               />
             </div>
+            {/* P1.2 — Collapsible "Ce qui est protégé ▾" */}
+            <button
+              type="button"
+              onClick={() => setShowProtections(v => !v)}
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ChevronDown className={`w-3 h-3 transition-transform ${showProtections ? 'rotate-180' : ''}`} />
+              {t('settings.characterLock.protectionsToggle')}
+            </button>
+            {showProtections && (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 pt-0.5">
+                {(['osseous', 'iris', 'skin', 'marks', 'body', 'antidrift'] as const).map((key) => (
+                  <span key={key} className="flex items-start gap-1 text-[11px] text-muted-foreground leading-tight">
+                    <Shield className="w-2.5 h-2.5 shrink-0 mt-0.5 text-primary/60" aria-hidden="true" />
+                    {t(`settings.characterLock.protections.${key}`)}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* C6 LOT 5: Multi-character manager (rename, reset, delete, set reference photo) */}

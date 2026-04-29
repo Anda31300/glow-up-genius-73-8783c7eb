@@ -206,6 +206,8 @@ export const pt = {
         disabled: 'Character Lock disabled',
         enableError: 'Failed to enable Character Lock',
         disableError: 'Failed to update Character Lock',
+        protectionsToggle: 'O que está protegido',
+        protections: { osseous: 'Estrutura facial imutável (ângulos, arcadas, ponte nasal)', iris: 'Íris & cobertura capilar (cor, calvície preservada)', skin: 'Tom de pele, textura & mapeamento cutâneo (marcas permanentes preservadas)', marks: 'Marcadores biométricos permanentes (sinais, cicatrizes)', body: 'Morfologia corporal (somatótipo, estrutura)', antidrift: 'Anti-deriva IA (tom · género · idade)' },
       },
       styleReference: {
         label: 'Style Reference',
@@ -352,7 +354,7 @@ export const pt = {
     deactivationDialog: {
       fallbackName: 'this character', title: 'Deactivate Character Lock for {name}?',
       intro: 'This action triggers IMMEDIATE and DEFINITIVE deletion of all biometric data attached to this character:',
-      bullet: { phenotypic: 'Perfil fenotípico (forma do rosto, tom de pele, textura, cor dos olhos, cabelo)', cephalometric: 'Geometria facial forense (IPD, largura mandibular, proporções faciais, inclinação cantal)', distinctiveMarks: 'Marcas distintivas permanentes (sinais, sardas, cicatrizes)', bodyMorphology: 'Morfologia corporal (somatótipo, estrutura e densidade capilar)', referencePhotos: 'Fotos de referência no armazenamento cloud', driftHistory: 'Histórico de aprendizagem e deteção Anti-Deriva (tom, género, idade)', styleMatrix: 'Impressão estética (estilos aesthetic / roupas / etc.)' },
+      bullet: { phenotypic: 'Perfil fenotípico (forma do rosto, tom de pele, textura, cor dos olhos, cobertura capilar e calvície preservadas)', cephalometric: 'Geometria facial forense (IPD, largura mandibular, proporções faciais, inclinação cantal) — imutáveis (DNA Lock estrutural)', distinctiveMarks: 'Marcadores cutâneos: sinais, sardas, cicatrizes (coordenadas pixel-exact, imutáveis); imperfeições temporárias apenas atenuadas', bodyMorphology: 'Morfologia corporal (somatótipo, estrutura e densidade capilar)', referencePhotos: 'Fotos de referência no armazenamento cloud', driftHistory: 'Histórico de aprendizagem e deteção Anti-Deriva (tom, género, idade)', styleMatrix: 'Impressão estética (estilos aesthetic / roupas / etc.)' },
       legal: 'Per GDPR Art. 17 (right to erasure) and Lei n.º 58/2019 (Portugal).',
       irreversible: 'The deactivation is INSTANTANEOUS and IRREVERSIBLE.',
       confirmCta: 'Confirm deletion', toastSuccess: 'Biometric data deleted (GDPR Art. 17 executed)', toastError: 'Deletion failed — please retry',

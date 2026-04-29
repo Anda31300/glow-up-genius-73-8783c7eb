@@ -208,6 +208,15 @@ export const en = {
         disabled: 'Character Lock disabled',
         enableError: 'Failed to enable Character Lock',
         disableError: 'Failed to update Character Lock',
+        protectionsToggle: 'What is protected',
+        protections: {
+          osseous: 'Immutable facial structure (angles, arches, nasal bridge)',
+          iris: 'Iris & hair coverage (colour, baldness preserved)',
+          skin: 'Complexion, skin texture & cutaneous mapping (permanent marks preserved)',
+          marks: 'Permanent biometric markers (moles, scars)',
+          body: 'Body morphology (somatotype, structure)',
+          antidrift: 'AI anti-drift (complexion · gender · age)',
+        },
       },
       styleReference: {
         label: 'Style Reference',
@@ -403,9 +412,9 @@ export const en = {
       title: 'Deactivate Character Lock for {name}?',
       intro: 'This action triggers IMMEDIATE and DEFINITIVE deletion of all biometric data attached to this character:',
       bullet: {
-        phenotypic: 'Phenotypic profile (face shape, complexion, skin texture, eye colour, hair)',
-        cephalometric: 'Forensic facial geometry (IPD, jaw width, facial proportions, canthal tilt)',
-        distinctiveMarks: 'Permanent distinctive marks (moles, freckles, scars)',
+        phenotypic: 'Phenotypic profile (face shape, complexion, skin texture, eye colour, hair coverage and baldness preserved)',
+        cephalometric: 'Forensic facial geometry (IPD, jaw width, facial proportions, canthal tilt) — immutable (structural DNA Lock)',
+        distinctiveMarks: 'Skin markers: moles, freckles, scars (pixel-exact coordinates, immutable); temporary blemishes attenuated only',
         bodyMorphology: 'Body morphology (somatotype, structure and hair density)',
         referencePhotos: 'Reference photos in cloud storage',
         driftHistory: 'Learning history and Anti-Drift detection (complexion, gender, age)',

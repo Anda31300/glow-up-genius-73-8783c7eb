@@ -200,6 +200,15 @@ export const fr = {
         disabled: 'Character Lock désactivé',
         enableError: 'Échec de l\'activation du Character Lock',
         disableError: 'Échec de la mise à jour du Character Lock',
+        protectionsToggle: 'Ce qui est protégé',
+        protections: {
+          osseous: 'Ossature faciale immutable (angles, arcades, ponts nasaux)',
+          iris: 'Iris & couverture capillaire (couleur, calvitie préservée)',
+          skin: 'Teint, texture & mapping cutané (marques permanentes préservées)',
+          marks: 'Marqueurs biométriques permanents (grains de beauté, cicatrices)',
+          body: 'Morphologie corporelle (somatotype, structure)',
+          antidrift: 'Anti-dérive IA (teint · genre · âge)',
+        },
       },
       styleReference: {
         label: 'Référence de style',
@@ -395,9 +404,9 @@ export const fr = {
       title: 'Désactiver Character Lock pour {name} ?',
       intro: 'Cette action déclenche la suppression IMMÉDIATE et DÉFINITIVE de toutes les données biométriques attachées à ce personnage :',
       bullet: {
-        phenotypic: 'Profil phénotypique (forme du visage, teint, texture de peau, couleur des yeux, cheveux)',
-        cephalometric: 'Géométrie faciale forensique (IPD, largeur mâchoire, proportions du visage, tilt canthal)',
-        distinctiveMarks: 'Marques distinctives permanentes (grains de beauté, taches de rousseur, cicatrices)',
+        phenotypic: 'Profil phénotypique (forme du visage, teint, texture de peau, couleur des yeux, couverture capillaire et calvitie préservées)',
+        cephalometric: 'Géométrie faciale forensique (IPD, largeur mâchoire, proportions du visage, tilt canthal) — immutables (DNA Lock structurel)',
+        distinctiveMarks: 'Marqueurs cutanés : grains de beauté, taches de rousseur, cicatrices (coordonnées pixel-exact, immuables) ; imperfections temporaires atténuées uniquement',
         bodyMorphology: 'Morphologie corporelle (somatotype, structure et densité pilaire)',
         referencePhotos: 'Photos de référence dans le stockage cloud',
         driftHistory: 'Historique d\'apprentissage et détection Anti-Drift (teint, genre, âge)',

@@ -206,6 +206,15 @@ export const de = {
         disabled: 'Character Lock disabled',
         enableError: 'Failed to enable Character Lock',
         disableError: 'Failed to update Character Lock',
+        protectionsToggle: 'Was wird geschützt',
+        protections: {
+          osseous: 'Unveränderliche Gesichtsstruktur (Winkel, Bögen, Nasenbrücke)',
+          iris: 'Iris & Haarabdeckung (Farbe, Glatze bewahrt)',
+          skin: 'Teint, Hauttextur & Hautmapping (bleibende Merkmale bewahrt)',
+          marks: 'Bleibende biometrische Merkmale (Muttermale, Narben)',
+          body: 'Körpermorphologie (Somatotyp, Struktur)',
+          antidrift: 'KI Anti-Drift (Teint · Geschlecht · Alter)',
+        },
       },
       styleReference: {
         label: 'Style Reference',
@@ -354,9 +363,9 @@ export const de = {
       title: 'Deactivate Character Lock for {name}?',
       intro: 'This action triggers IMMEDIATE and DEFINITIVE deletion of all biometric data attached to this character:',
       bullet: {
-        phenotypic: 'Phänotypisches Profil (Gesichtsform, Teint, Hauttextur, Augenfarbe, Haare)',
-        cephalometric: 'Forensische Gesichtsgeometrie (IPD, Kieferbreite, Gesichtsanteile, Kanthalneigung)',
-        distinctiveMarks: 'Bleibende Merkmale (Muttermale, Sommersprossen, Narben)',
+        phenotypic: 'Phänotypisches Profil (Gesichtsform, Teint, Hauttextur, Augenfarbe, Haar- und Glatzenabdeckung bewahrt)',
+        cephalometric: 'Forensische Gesichtsgeometrie (IPD, Kieferbreite, Gesichtsanteile, Kanthalneigung) — unveränderlich (struktureller DNA-Lock)',
+        distinctiveMarks: 'Hautmerkmale: Muttermale, Sommersprossen, Narben (pixelgenaue Koordinaten, unveränderlich); vorübergehende Unreinheiten nur abgemildert',
         bodyMorphology: 'Körpermorphologie (Somatotyp, Körperbau und Haardichte)',
         referencePhotos: 'Referenzfotos im Cloud-Speicher',
         driftHistory: 'Lernhistorie und Anti-Drift-Erkennung (Teint, Geschlecht, Alter)',
