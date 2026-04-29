@@ -195,7 +195,7 @@ export const es = {
       appearance: 'Appearance',
       characterLock: {
         label: 'Character Lock',
-        description: 'Preserve your identity across enhancement sessions. Prevents AI from changing your skin tone, gender, or age group.',
+        description: 'Estabiliza tu identidad entre sesiones (tez, rasgos, proporciones) y reduce las derivas de la IA.',
         confidence: 'Confidence',
         photos: 'photos analyzed',
         enabled: 'Character Lock enabled',
@@ -311,8 +311,9 @@ export const es = {
         mood_styleLabel: 'Ambiente / Mood', mood_stylePlaceholder: 'ej. misterioso y sombrío, eufórico y vibrante, sereno y minimalista',
         pose_styleLabel: 'Estilo de pose', pose_stylePlaceholder: 'ej. pose dinámica de acción, de pie elegante, sentado casual, postura de poder',
         positiveAnchorsLabel: 'Required elements (max 10)', negativeAnchorsLabel: 'Forbidden elements (max 10)', anchorsPlaceholder: 'comma separated, e.g. vintage watch',
-        saveCta: 'Save empreinte', conflicts: 'Conflict detected ({tags}) — kept in forbidden list',
-        toasts: { saved: 'Aesthetic empreinte saved', uploaded: 'Reference image uploaded' }, errors: { saveFailed: 'Failed to save empreinte' },
+        saveCta: 'Guardar huella', conflicts: 'Conflicto detectado ({tags}) — guardados en prohibidos',
+        saveAsPreset: 'Guardar como preset', loadPreset: 'Cargar un preset…', noPresets: 'Sin presets guardados', presetNamePlaceholder: 'Nombre del preset (ej. Retro 70s)',
+        toasts: { saved: 'Huella estética guardada', uploaded: 'Imagen de referencia subida', presetSaved: 'Preset guardado', presetApplied: 'Preset aplicado', presetDeleted: 'Preset eliminado' }, errors: { saveFailed: 'Error al guardar la huella' },
       },
       drift: { warning: '{count} drift(s) detected — Anti-Drift watching', autoDisabled: 'Character Lock auto-disabled (too many drifts) — reset learning to re-activate' },
       confirm: {
@@ -347,7 +348,7 @@ export const es = {
     deactivationDialog: {
       fallbackName: 'this character', title: 'Deactivate Character Lock for {name}?',
       intro: 'This action triggers IMMEDIATE and DEFINITIVE deletion of all biometric data attached to this character:',
-      bullet: { phenotypic: 'Phenotypic profile (face shape, features, pigmentation, hair)', cephalometric: 'Cephalometric anchors (IPD, forensic indices)', distinctiveMarks: 'Distinctive marks (moles, scars, etc.)', referencePhotos: 'Reference photos in cloud storage', driftHistory: 'Learning history and Anti-Drift counters', styleMatrix: 'Aesthetic empreinte (aesthetic / clothes / etc. styles)' },
+      bullet: { phenotypic: 'Perfil fenotípico (forma del rostro, tez, textura de piel, color de ojos, cabello)', cephalometric: 'Geometría facial forense (IPD, anchura mandibular, proporciones faciales, inclinación cantal)', distinctiveMarks: 'Marcas distintivas permanentes (lunares, pecas, cicatrices)', bodyMorphology: 'Morfología corporal (somatotipo, estructura y densidad capilar)', referencePhotos: 'Fotos de referencia en almacenamiento cloud', driftHistory: 'Historial de aprendizaje y detección Anti-Deriva (tez, género, edad)', styleMatrix: 'Huella estética (estilos aesthetic / ropa / etc.)' },
       legal: 'Per GDPR Art. 17 (right to erasure) and Lei n.º 58/2019 (Portugal).',
       irreversible: 'The deactivation is INSTANTANEOUS and IRREVERSIBLE.',
       confirmCta: 'Confirm deletion', toastSuccess: 'Biometric data deleted (GDPR Art. 17 executed)', toastError: 'Deletion failed — please retry',

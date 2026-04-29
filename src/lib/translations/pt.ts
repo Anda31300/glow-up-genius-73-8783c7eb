@@ -199,7 +199,7 @@ export const pt = {
       appearance: 'Appearance',
       characterLock: {
         label: 'Character Lock',
-        description: 'Preserve your identity across enhancement sessions. Prevents AI from changing your skin tone, gender, or age group.',
+        description: 'Estabiliza a sua identidade entre sessões (tom de pele, traços, proporções) e reduz desvios da IA.',
         confidence: 'Confidence',
         photos: 'photos analyzed',
         enabled: 'Character Lock enabled',
@@ -315,8 +315,9 @@ export const pt = {
         mood_styleLabel: 'Humor / Mood', mood_stylePlaceholder: 'ex. misterioso e sombrio, eufórico e vibrante, sereno e minimalista',
         pose_styleLabel: 'Estilo de pose', pose_stylePlaceholder: 'ex. pose dinâmica de ação, de pé elegante, sentado casual, postura de poder',
         positiveAnchorsLabel: 'Required elements (max 10)', negativeAnchorsLabel: 'Forbidden elements (max 10)', anchorsPlaceholder: 'comma separated, e.g. vintage watch',
-        saveCta: 'Save empreinte', conflicts: 'Conflict detected ({tags}) — kept in forbidden list',
-        toasts: { saved: 'Aesthetic empreinte saved', uploaded: 'Reference image uploaded' }, errors: { saveFailed: 'Failed to save empreinte' },
+        saveCta: 'Salvar impressão', conflicts: 'Conflito detetado ({tags}) — mantidos em proibidos',
+        saveAsPreset: 'Guardar como preset', loadPreset: 'Carregar um preset…', noPresets: 'Sem presets guardados', presetNamePlaceholder: 'Nome do preset (ex. Retro 70s)',
+        toasts: { saved: 'Impressão estética guardada', uploaded: 'Imagem de referência carregada', presetSaved: 'Preset guardado', presetApplied: 'Preset aplicado', presetDeleted: 'Preset eliminado' }, errors: { saveFailed: 'Erro ao guardar a impressão' },
       },
       drift: { warning: '{count} drift(s) detected — Anti-Drift watching', autoDisabled: 'Character Lock auto-disabled (too many drifts) — reset learning to re-activate' },
       confirm: {
@@ -351,7 +352,7 @@ export const pt = {
     deactivationDialog: {
       fallbackName: 'this character', title: 'Deactivate Character Lock for {name}?',
       intro: 'This action triggers IMMEDIATE and DEFINITIVE deletion of all biometric data attached to this character:',
-      bullet: { phenotypic: 'Phenotypic profile (face shape, features, pigmentation, hair)', cephalometric: 'Cephalometric anchors (IPD, forensic indices)', distinctiveMarks: 'Distinctive marks (moles, scars, etc.)', referencePhotos: 'Reference photos in cloud storage', driftHistory: 'Learning history and Anti-Drift counters', styleMatrix: 'Aesthetic empreinte (aesthetic / clothes / etc. styles)' },
+      bullet: { phenotypic: 'Perfil fenotípico (forma do rosto, tom de pele, textura, cor dos olhos, cabelo)', cephalometric: 'Geometria facial forense (IPD, largura mandibular, proporções faciais, inclinação cantal)', distinctiveMarks: 'Marcas distintivas permanentes (sinais, sardas, cicatrizes)', bodyMorphology: 'Morfologia corporal (somatótipo, estrutura e densidade capilar)', referencePhotos: 'Fotos de referência no armazenamento cloud', driftHistory: 'Histórico de aprendizagem e deteção Anti-Deriva (tom, género, idade)', styleMatrix: 'Impressão estética (estilos aesthetic / roupas / etc.)' },
       legal: 'Per GDPR Art. 17 (right to erasure) and Lei n.º 58/2019 (Portugal).',
       irreversible: 'The deactivation is INSTANTANEOUS and IRREVERSIBLE.',
       confirmCta: 'Confirm deletion', toastSuccess: 'Biometric data deleted (GDPR Art. 17 executed)', toastError: 'Deletion failed — please retry',

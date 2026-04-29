@@ -15,7 +15,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
-import CharacterLockProgress from "@/components/CharacterLockProgress";
 import CharactersManager from "@/components/CharactersManager";
 import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
 import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight } from "lucide-react";
@@ -294,7 +293,7 @@ const Settings = () => {
                   Character Lock
                 </Label>
                 <p className="text-sm text-muted-foreground">
-                  Preserve your identity across enhancement sessions. Prevents AI from changing your skin tone, gender, or age group.
+                  {t('settings.characterLock.description')}
                 </p>
               </div>
               <Switch
@@ -302,12 +301,6 @@ const Settings = () => {
                 onCheckedChange={handleCharacterLockToggle}
               />
             </div>
-            {/* C4 LOT 3: Named-level progress (replaces opaque % bar from AXE 7-8) */}
-            {characterLockEnabled && (
-              <div className="p-3 bg-muted/50 rounded-lg">
-                <CharacterLockProgress />
-              </div>
-            )}
           </div>
 
           {/* C6 LOT 5: Multi-character manager (rename, reset, delete, set reference photo) */}

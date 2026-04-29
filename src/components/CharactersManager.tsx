@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle, Copy, Palette, ChevronDown, ChevronUp, UserPlus } from "lucide-react";
+import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle, Copy, Palette, ChevronDown, ChevronUp, UserPlus, BookmarkPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -85,6 +85,45 @@ interface PersonaFormState {
   negativeAnchors: string;
 }
 
+// V35.2 — Style Presets (localStorage, versioned, max 10 per user)
+interface StylePreset {
+  id: string;
+  name: string;
+  fields: Record<StyleDim, PersonaDimState>;
+  positiveAnchors: string;
+  negativeAnchors: string;
+  createdAt: string;
+}
+interface PresetsStore { v: 1; presets: StylePreset[]; }
+const PRESET_MAX = 10;
+const getPresetsKey = (userId: string) => `gug_presets_${userId}`;
+
+function loadPresetsFromStorage(userId: string | undefined): StylePreset[] {
+  if (!userId) return [];
+  try {
+    const raw = localStorage.getItem(getPresetsKey(userId));
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    // Auto-migrate legacy plain array to versioned store
+    if (Array.isArray(parsed)) return parsed as StylePreset[];
+    const store = parsed as PresetsStore;
+    if (store?.v === 1 && Array.isArray(store.presets)) return store.presets;
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+function savePresetsToStorage(userId: string | undefined, presets: StylePreset[]): void {
+  if (!userId) return;
+  try {
+    const store: PresetsStore = { v: 1, presets };
+    localStorage.setItem(getPresetsKey(userId), JSON.stringify(store));
+  } catch {
+    // Silent fail (Safari strict mode / storage full)
+  }
+}
+
 const PROMPT_MAX = 500;
 const ANCHORS_MAX_TAGS = 10;
 const STORAGE_BUCKET = 'character-photos';
@@ -114,6 +153,48 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
   const styleFileInputRef = useRef<HTMLInputElement>(null);
   const [styleUploadTarget, setStyleUploadTarget] = useState<{ characterId: string; dim: StyleDim } | null>(null);
   const [styleUploading, setStyleUploading] = useState<StyleDim | null>(null);
+  // V35.2 — Style Presets state
+  const [presets, setPresets] = useState<StylePreset[]>([]);
+  const [showPresetInput, setShowPresetInput] = useState(false);
+  const [presetNameInput, setPresetNameInput] = useState("");
+
+  useEffect(() => {
+    setPresets(loadPresetsFromStorage(user?.id));
+  }, [user?.id]);
+
+  const handleSavePreset = () => {
+    if (!personaForm || !user?.id) return;
+    const name = presetNameInput.trim();
+    if (!name) return;
+    const preset: StylePreset = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name,
+      fields: { ...personaForm.fields },
+      positiveAnchors: personaForm.positiveAnchors,
+      negativeAnchors: personaForm.negativeAnchors,
+      createdAt: new Date().toISOString(),
+    };
+    const updated = [preset, ...presets].slice(0, PRESET_MAX);
+    savePresetsToStorage(user.id, updated);
+    setPresets(updated);
+    setPresetNameInput("");
+    setShowPresetInput(false);
+    toast.success(t("charactersManager.persona.toasts.presetSaved"));
+  };
+
+  const handleApplyPreset = (preset: StylePreset) => {
+    if (!personaForm) return;
+    setPersonaForm({ ...personaForm, fields: { ...preset.fields }, positiveAnchors: preset.positiveAnchors, negativeAnchors: preset.negativeAnchors });
+    toast.success(t("charactersManager.persona.toasts.presetApplied"));
+  };
+
+  const handleDeletePreset = (id: string) => {
+    if (!user?.id) return;
+    const updated = presets.filter(p => p.id !== id);
+    savePresetsToStorage(user.id, updated);
+    setPresets(updated);
+    toast.success(t("charactersManager.persona.toasts.presetDeleted"));
+  };
 
   const reload = async () => {
     if (!user) {
@@ -783,6 +864,31 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
           {/* V32.8/9 Persona Studio collapsible — multi-champ formulaire */}
           {personaOpen && personaForm && (
             <div className="border-t border-border pt-3 space-y-3">
+              {/* V35.2 — Preset chips (compact, 1 line) */}
+              {presets.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {presets.map((preset) => (
+                    <div key={preset.id} className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-full bg-muted border border-border text-[11px] text-foreground max-w-[140px]">
+                      <button
+                        type="button"
+                        className="truncate hover:text-primary transition-colors"
+                        onClick={() => handleApplyPreset(preset)}
+                        title={preset.name}
+                      >
+                        {preset.name}
+                      </button>
+                      <button
+                        type="button"
+                        className="shrink-0 text-muted-foreground hover:text-destructive transition-colors ml-0.5"
+                        onClick={() => handleDeletePreset(preset.id)}
+                        aria-label={`Delete preset ${preset.name}`}
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="rounded-lg bg-warning-bg dark:bg-warning/10 border border-warning/30 p-2 flex items-start gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-[11px] text-foreground leading-tight">
@@ -834,10 +940,43 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                 </div>
               </div>
 
+              {/* V35.2 — Save as preset inline input */}
+              {showPresetInput && (
+                <div className="flex items-center gap-1.5 pt-1">
+                  <Input
+                    value={presetNameInput}
+                    onChange={(e) => setPresetNameInput(e.target.value)}
+                    placeholder={t("charactersManager.persona.presetNamePlaceholder")}
+                    className="h-7 text-xs flex-1"
+                    maxLength={40}
+                    autoFocus
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleSavePreset();
+                      if (e.key === "Escape") { setShowPresetInput(false); setPresetNameInput(""); }
+                    }}
+                  />
+                  <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={handleSavePreset} disabled={!presetNameInput.trim()}>
+                    <Check className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={() => { setShowPresetInput(false); setPresetNameInput(""); }}>
+                    <X className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              )}
               <div className="flex justify-end gap-2 pt-1">
-                <Button variant="ghost" size="sm" onClick={() => { setExpandedPersonaId(null); setPersonaForm(null); }}>
+                <Button variant="ghost" size="sm" onClick={() => { setExpandedPersonaId(null); setPersonaForm(null); setShowPresetInput(false); setPresetNameInput(""); }}>
                   {t("common.cancel")}
                 </Button>
+                {!showPresetInput && presets.length < PRESET_MAX && (
+                  <Button
+                    size="sm"
+                    className="bg-black text-[hsl(5,100%,69%)] hover:bg-black/90 border-0"
+                    onClick={() => setShowPresetInput(true)}
+                  >
+                    <BookmarkPlus className="w-3.5 h-3.5 mr-1.5" />
+                    {t("charactersManager.persona.saveAsPreset")}
+                  </Button>
+                )}
                 <Button size="sm" onClick={savePersona} disabled={isBusy}>
                   {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("charactersManager.persona.saveCta")}
                 </Button>

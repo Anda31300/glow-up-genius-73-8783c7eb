@@ -534,6 +534,11 @@ serve(async (req) => {
     let characterLockActive = false;
     let activeCharacterId: string | null = null;
     const bodyCharacterId = (body as { characterId?: string }).characterId;
+    // V35.2 — Aesthetic style data decoupled from biometric confidence gate.
+    // styleMatrix applies even for characters below the 0.3 confidence threshold.
+    // Guard: only populated when an explicit characterId was provided in the request.
+    let activeCharacterStyleMatrix: Record<string, unknown> | null = null;
+    let activeCharacterNameForStyle: string | null = null;
 
     // V32.10 — sourceMode strict gating (Plan A v3 Découverte forensique #1 fix)
     // Character features (CHARACTER LOCK + PERSONA IDENTITY + PERSONA STYLE MATRIX) load
@@ -553,6 +558,15 @@ serve(async (req) => {
 
         if (characterRow) {
           activeCharacterId = characterRow.id;
+          // V35.2: style_matrix loaded for all characters regardless of confidence threshold.
+          // biometricLockActive (below) still requires confidence > 0.3 for identity locks.
+          if (bodyCharacterId && characterRow.style_matrix) {
+            activeCharacterStyleMatrix = characterRow.style_matrix;
+            activeCharacterNameForStyle = characterRow.name ?? null;
+            console.log(`[enhance-image] 🎨 V35.2 Style matrix loaded for "${characterRow.name}" (characterId supplied)`);
+          } else if (!bodyCharacterId) {
+            console.log(`[enhance-image] 🎨 V35.2 STYLE_MATRIX skip — no characterId in request body`);
+          }
           // AXE 5 P0.1: same threshold as analyze-image to avoid toxic constraints on early uploads.
           if (
             characterRow.character_lock_enabled === true &&
@@ -617,6 +631,10 @@ serve(async (req) => {
       characterLockActive: false,
       characterLockProfile: null,
     };
+    // V35.2 — Semantic gate aliases for clarity in variant loop below.
+    // biometricLockActive: identity locks (skin tone/gender/age) — requires confidence > 0.3.
+    // personaStyleActive: aesthetic style injection — requires only style_matrix to be present.
+    const biometricLockActive = humanContext.characterLockActive;
 
     if (!isHumanCategoryScope) {
       console.log(`[enhance-image] 🧬 v16.2 BIOMETRIC SCOPE: NON-HUMAN category "${category}" — Character Lock DISABLED, skinTone will be null`);
@@ -1623,6 +1641,33 @@ serve(async (req) => {
               }
             }
 
+            // ═════════════════════════════════════════════════════════════════
+            // V35.2 PERSONA STYLE MATRIX — Style-only path (no biometric lock required)
+            // Applies style_matrix even for untrained characters (confidence < 0.3).
+            // Quarantaine v18.11: Creative-only. Faithful mode NEVER receives this block.
+            // Guard: skipped if biometricLockActive (already handled in the block above).
+            // ═════════════════════════════════════════════════════════════════
+            const personaStyleActive =
+              !biometricLockActive &&
+              renderMode === 'creative' &&
+              characterFeaturesEnabled &&
+              !!activeCharacterStyleMatrix;
+            if (personaStyleActive) {
+              const { buildPersonaBlock: buildPersonaBlockStyleOnly } = await import('../_shared/personaEngine.ts');
+              const personaStyleOnlyBlock = buildPersonaBlockStyleOnly({
+                characterId: activeCharacterId ?? 'default',
+                characterName: activeCharacterNameForStyle ?? 'Subject',
+                styleMatrix: activeCharacterStyleMatrix as StyleMatrix | null,
+                markers: null,
+              });
+              if (personaStyleOnlyBlock) {
+                recipeCoherentPrompt = `\n${personaStyleOnlyBlock}\n[END PERSONA STYLE MATRIX]\n` + recipeCoherentPrompt;
+                console.log(`[Variant ${i}] 🎨 V35.2 Persona Style Matrix injected (style-only path, no biometric lock, ${personaStyleOnlyBlock.length} chars)`);
+              }
+            } else if (!biometricLockActive && renderMode === 'faithful' && !!activeCharacterStyleMatrix) {
+              console.log(`[Variant ${i}] 🔒 V35.2 QUARANTAINE: renderMode=faithful — Style-only Persona Matrix BLOCKED`);
+            }
+
             // =========================================================
             // 👥 v16.0 W2.2: FACE LOCK INJECTION from Gemini face_descriptions
             // S7: Validate face_descriptions schema before injection
@@ -2321,19 +2366,21 @@ serve(async (req) => {
             let personaOverrideNegatives: string[] = [];
             let personaOverrideStripped: string[] = [];
             let personaOverrideKept: string[] = [];
+            // V35.2: personaOverrideActive now uses activeCharacterStyleMatrix (decoupled from
+            // biometric confidence gate). Backward compatible: when characterLockActive=true,
+            // activeCharacterStyleMatrix === humanContext.characterLockProfile.style_matrix.
             const personaOverrideActive =
               isPersonaOverrideEnabled() &&
               renderMode === 'creative' &&
               characterFeaturesEnabled &&
-              !!humanContext.characterLockProfile &&
-              !!humanContext.characterLockProfile.style_matrix;
-            if (personaOverrideActive && humanContext.characterLockProfile) {
+              !!activeCharacterStyleMatrix;
+            if (personaOverrideActive) {
               const overrideResult = applyPersonaOverride(
                 variantPrompt,
                 {
                   characterId: activeCharacterId ?? 'default',
-                  characterName: humanContext.characterLockProfile.characterName ?? 'Subject',
-                  styleMatrix: humanContext.characterLockProfile.style_matrix as StyleMatrix | null,
+                  characterName: activeCharacterNameForStyle ?? humanContext.characterLockProfile?.characterName ?? 'Subject',
+                  styleMatrix: activeCharacterStyleMatrix as StyleMatrix | null,
                 },
                 {
                   renderMode: 'creative',

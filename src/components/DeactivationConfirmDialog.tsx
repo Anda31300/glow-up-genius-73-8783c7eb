@@ -56,6 +56,7 @@ const DeactivationConfirmDialog = ({
                 <li>{t("deactivationDialog.bullet.phenotypic")}</li>
                 <li>{t("deactivationDialog.bullet.cephalometric")}</li>
                 <li>{t("deactivationDialog.bullet.distinctiveMarks")}</li>
+                <li>{t("deactivationDialog.bullet.bodyMorphology")}</li>
                 <li>{t("deactivationDialog.bullet.referencePhotos")}</li>
                 <li>{t("deactivationDialog.bullet.driftHistory")}</li>
                 <li>{t("deactivationDialog.bullet.styleMatrix")}</li>
