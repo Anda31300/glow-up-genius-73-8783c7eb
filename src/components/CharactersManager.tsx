@@ -158,11 +158,31 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
   const [showPresetInput, setShowPresetInput] = useState(false);
   const [presetNameInput, setPresetNameInput] = useState("");
 
+  // V35.2 P2→P1 — Load presets: DB primary (cross-device), localStorage optimistic cache.
   useEffect(() => {
-    setPresets(loadPresetsFromStorage(user?.id));
+    if (!user?.id) { setPresets([]); return; }
+    setPresets(loadPresetsFromStorage(user.id)); // optimistic while DB loads
+    supabase
+      .from('profiles')
+      .select('style_presets')
+      .eq('id', user.id)
+      .single()
+      .then(({ data }) => {
+        if (!data?.style_presets) return;
+        const raw = data.style_presets as unknown;
+        let dbPresets: StylePreset[] = [];
+        if (Array.isArray(raw)) {
+          dbPresets = raw as StylePreset[];
+        } else {
+          const store = raw as PresetsStore;
+          if (store?.v === 1 && Array.isArray(store.presets)) dbPresets = store.presets;
+        }
+        setPresets(dbPresets);
+        savePresetsToStorage(user.id!, dbPresets); // sync localStorage cache
+      });
   }, [user?.id]);
 
-  const handleSavePreset = () => {
+  const handleSavePreset = async () => {
     if (!personaForm || !user?.id) return;
     const name = presetNameInput.trim();
     if (!name) return;
@@ -175,10 +195,11 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
       createdAt: new Date().toISOString(),
     };
     const updated = [preset, ...presets].slice(0, PRESET_MAX);
-    savePresetsToStorage(user.id, updated);
-    setPresets(updated);
+    setPresets(updated); // optimistic UI
+    savePresetsToStorage(user.id, updated); // localStorage cache
     setPresetNameInput("");
     setShowPresetInput(false);
+    await supabase.from('profiles').update({ style_presets: { v: 1, presets: updated } }).eq('id', user.id);
     toast.success(t("charactersManager.persona.toasts.presetSaved"));
   };
 
@@ -188,11 +209,12 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
     toast.success(t("charactersManager.persona.toasts.presetApplied"));
   };
 
-  const handleDeletePreset = (id: string) => {
+  const handleDeletePreset = async (id: string) => {
     if (!user?.id) return;
     const updated = presets.filter(p => p.id !== id);
-    savePresetsToStorage(user.id, updated);
-    setPresets(updated);
+    setPresets(updated); // optimistic UI
+    savePresetsToStorage(user.id, updated); // localStorage cache
+    await supabase.from('profiles').update({ style_presets: { v: 1, presets: updated } }).eq('id', user.id);
     toast.success(t("charactersManager.persona.toasts.presetDeleted"));
   };
 
