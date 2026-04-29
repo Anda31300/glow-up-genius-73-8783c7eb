@@ -7,9 +7,7 @@ import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 // 📊 MONITORING: Sentry error tracking
 import { initSentry, captureException, captureMessage, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 import {
-  callNanoBananaImageGeneration,
-  callFlux2MaxGeneration,
-  callGeminiImageGeneration,    // 🟢 v35.3: Gemini Native — PRIMARY path for Nano Banana (Browserless removed)
+  callGeminiImageGeneration,    // 🟢 v35.4: Gemini Native — only generation path (Replicate removed)
   scoreImageWithGemini,
   scoreImageSmart,
   callGeminiVisionForAnalysis,
@@ -17,7 +15,6 @@ import {
   detectImageDimensions,  // 🎨 v12.2: For Master Canvas dimension calculations
   prepareMasterCanvas,  // 🎨 v12.2: Master Canvas pre-processing for outpainting
   detectOverProcessingWithGemini,  // 🛡️ v14: Over-processing safety guard
-  callRealEsrganUpscale  // 🔬 Phase 3 M6: Real-ESRGAN upscaling
 } from "../_shared/aiClient.ts";
 import {
   buildFaithfulPrompt,
@@ -2335,8 +2332,8 @@ serve(async (req) => {
             // v14.5 CM4: Full strength trace log
             console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → eraser=${hasVariantEraserActive?'+ERASER':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → bioCAP=${renderMode==='creative'&&intensityMode==='intense'?'+BIO':''}  → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
 
-            // v24.0: Symmetrical Routing — corrective passes use the same model family as primary generation
-            const correctiveGenerator = bananaModel === 'banana-pro' ? callFlux2MaxGeneration : callNanoBananaImageGeneration;
+            // v35.4: Corrective passes use Gemini (Replicate removed)
+            const correctiveGenerator = callGeminiImageGeneration;
 
             // =========================================================
             // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)
@@ -2438,72 +2435,28 @@ serve(async (req) => {
                 console.log(`[Variant ${i}] 🔒 Technician [${techId}] — ${technicianNegatives.length} negative prompts injected`);
               }
 
-              if (bananaModel === 'banana-pro') {
-                // ═══════════════════════════════════════════════════════════
-                // 🔵 FLUX 2 MAX — Premium model, STAYS on Replicate (Quality Lock)
-                // NOT routed to Higgsfield — FLUX is a separate model, not Nano Banana
-                // ═══════════════════════════════════════════════════════════
-                console.log(`[Variant ${i}] 🌲🌲 Routing to Replicate (Quality Lock) — FLUX 2 MAX`);
-                const fluxResult = await callFlux2MaxGeneration(variantPrompt, workingImage, {
-                  mode: intensityMode,
-                  strength: finalStrength,
-                  aspectRatio: targetAspectRatio,
-                  renderMode,
-                  detailLevel,
-                  seed: variantSeed,
-                  // 🛡️ V33.0 PERSONA SOVEREIGNTY — forward expanded negative anchors
-                  technicianNegativePrompts: technicianNegatives,
-                  personaNegativeAnchors: personaOverrideNegatives,
-                });
-                generatedImageUrl = fluxResult || '';
+              // ═══════════════════════════════════════════════════════════
+              // 🟢 v35.4: Gemini Direct only (Replicate removed)
+              // ═══════════════════════════════════════════════════════════
+              console.log(`[Variant ${i}] 🟢 Routing to Gemini Direct (v35.4)...`);
+              const genResult = await callGeminiImageGeneration(variantPrompt, workingImage, {
+                model: bananaModel as 'nano-banana' | 'nano-banana-pro',
+                mode: intensityMode,
+                strength: finalStrength,
+                aspectRatio: targetAspectRatio,
+                renderMode,
+                detailLevel,
+                seed: variantSeed,
+                technicianNegativePrompts: technicianNegatives,
+                personaNegativeAnchors: personaOverrideNegatives,
+              });
+              if (genResult) {
+                generatedImageUrl = genResult;
+                console.log(`[Variant ${i}] 🟢 Gemini Direct SUCCESS`);
               } else {
-                // ═══════════════════════════════════════════════════════════
-                // 🟢 v35.3: Nano Banana → Gemini Direct (PRIMARY) → Replicate (fallback)
-                // Hierarchy: 1) Gemini Direct + retry×2 on empty-parts  2) Replicate Nano Banana
-                // Browserless/WebBridge removed: free plan + Clerk 2FA blocker.
-                // FLUX stays on Replicate (Quality Lock). Sovereignty maintained.
-                // ═══════════════════════════════════════════════════════════
-                const bananaOptions = {
-                  model: 'nano-banana' as const,
-                  mode: intensityMode,
-                  strength: finalStrength,
-                  aspectRatio: targetAspectRatio,
-                  renderMode,
-                  detailLevel,
-                  seed: variantSeed,
-                  technicianNegativePrompts: technicianNegatives,
-                  // 🛡️ V33.0 PERSONA SOVEREIGNTY — forward expanded negative anchors
-                  personaNegativeAnchors: personaOverrideNegatives,
-                };
-
-                console.log(`[Variant ${i}] 🟢 Routing to Gemini Direct (nano-banana, v35.3)...`);
-                let bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
-
-                if (bananaResult) {
-                  generatedImageUrl = bananaResult;
-                  console.log(`[Variant ${i}] 🟢 Gemini Direct SUCCESS`);
-                } else {
-                  // Fallback: Replicate Nano Banana (the native API, no UI automation)
-                  console.warn(`[Variant ${i}] ⚠️ Gemini failed — fallback to Replicate Nano Banana...`);
-                  bananaResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
-                    mode: intensityMode,
-                    strength: finalStrength,
-                    aspectRatio: targetAspectRatio,
-                    renderMode,
-                    detailLevel,
-                    seed: variantSeed,
-                    technicianNegativePrompts: technicianNegatives,
-                    personaNegativeAnchors: personaOverrideNegatives,
-                  });
-                  if (bananaResult) {
-                    generatedImageUrl = bananaResult;
-                    console.log(`[Variant ${i}] 🟠 Replicate Nano Banana fallback SUCCESS`);
-                  } else {
-                    console.error(`[Variant ${i}] 🛑 Both Gemini + Replicate failed`);
-                    captureMessage(`Gemini + Replicate both failed for variant ${i}`, 'error');
-                    generatedImageUrl = '';
-                  }
-                }
+                console.error(`[Variant ${i}] 🛑 Gemini failed — no fallback available`);
+                captureMessage(`Gemini generation failed for variant ${i}`, 'error');
+                generatedImageUrl = '';
               }
 
               if (!generatedImageUrl) {
@@ -2512,49 +2465,8 @@ serve(async (req) => {
 
               console.log(`[Variant ${i}] ✅ Generation SUCCESS`);
 
-              // =========================================================
-              // 🔬 Phase 3 M6: ULTRA DETAIL PIPELINE (ESRGAN + Polish)
-              // v14.5 E.7: Save pre-upscale URL for identity rejection fallback
-              // =========================================================
+              // v35.4: ESRGAN upscaling removed (Replicate removed)
               const preUpscaleUrl = generatedImageUrl;
-              if (detailLevel !== 'standard' && generatedImageUrl) {
-                try {
-                  currentStage = 'upscaling';
-                  await sendEvent({ type: 'status', message: `Upscaling variant ${i + 1}...` });
-                  const esrganScale = detailLevel === 'ultra' ? 4 : 2;
-                  const upscaledUrl = await callRealEsrganUpscale(generatedImageUrl, {
-                    scale: esrganScale as 2 | 4,
-                    faceEnhance: true
-                  });
-                  if (upscaledUrl) {
-                    generatedImageUrl = upscaledUrl;
-                    console.log(`[Variant ${i}] 🔬 ESRGAN ${esrganScale}x SUCCESS`);
-
-                    // 🔬 MICRO-TEXTURE PASS (Kajiya-Kay): High-frequency detail re-injection
-                    // Post-ESRGAN pass at MICROPOLISH_STRENGTH for pore/follicle restoration.
-                    // Applied for both 'high' and 'ultra' detail levels.
-                    const microTexturePrompt = [
-                      "High-frequency micro-texture restoration only.",
-                      "Re-inject skin pore detail at epidermis level.",
-                      "Restore individual hair follicle rendering (Kajiya-Kay shading model).",
-                      "Enhance fine fabric weave and surface micro-roughness.",
-                      "Preserve identity EXACTLY — zero facial geometry change.",
-                      "No color shift, no contrast change, no compositional modification.",
-                    ].join(' ');
-                    const polished = await correctiveGenerator(microTexturePrompt, upscaledUrl, {
-                      strength: MICROPOLISH_STRENGTH,
-                      renderMode: 'faithful'
-                    });
-                    if (polished) {
-                      generatedImageUrl = polished;
-                      console.log(`[Variant ${i}] 🔬 Micro-Texture Pass SUCCESS (Kajiya-Kay, strength=${MICROPOLISH_STRENGTH})`);
-                    }
-                  }
-                } catch (upscaleErr) {
-                  console.warn(`[Variant ${i}] ⚠️ Upscale failed (non-fatal):`, upscaleErr);
-                  // Continue with non-upscaled image (graceful degradation)
-                }
-              }
 
             } catch (genErr: unknown) {
               const errMsg = genErr instanceof Error ? genErr.message : 'Generation failed';

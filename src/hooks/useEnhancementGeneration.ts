@@ -52,7 +52,7 @@ export interface GenerationContext {
   targetAspectRatio: string;
   detailLevel: 'standard' | 'high' | 'ultra';
 
-  // Admin mock mode — bypasses Replicate, no credits used
+  // Admin mock mode — bypasses generation API, no credits used
   mockMode?: boolean;
 
   // State reads
@@ -307,7 +307,7 @@ export async function executeGeneration(
       detailLevel: ctx.detailLevel || 'standard',
       // v15.1 BU3: Auto-Pilot continuation — only generate remaining variants
       ...(ctx.continuationParams ? ctx.continuationParams : {}),
-      // 🧪 Admin mock mode — bypasses Replicate
+      // 🧪 Admin mock mode — bypasses generation API
       ...(ctx.mockMode ? { mockMode: true } : {}),
       // V32.10 — sourceMode strict gating (Plan A v3 Découverte #1 fix)
       // buildSourceModePayload includes characterId ONLY when sourceMode === 'character' (security boundary)

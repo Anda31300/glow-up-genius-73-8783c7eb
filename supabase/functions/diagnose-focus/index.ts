@@ -705,10 +705,10 @@ serve(async (req) => {
               
               console.log(`[diagnose-focus] 📝 Generated contextual prompt (${fullPrompt.length} chars)`);
               
-              // Call Nano Banana directly
-              const { callNanoBananaImageGeneration } = await import('../_shared/aiClient.ts');
+              // v35.4: Gemini Direct (Replicate removed)
+              const { callGeminiImageGeneration } = await import('../_shared/aiClient.ts');
 
-              const generatedImageUrl = await callNanoBananaImageGeneration(fullPrompt, `data:image/jpeg;base64,${currentImageBase64}`);
+              const generatedImageUrl = await callGeminiImageGeneration(fullPrompt, `data:image/jpeg;base64,${currentImageBase64}`);
               
               if (!generatedImageUrl) {
                 throw new Error('No image generated');
