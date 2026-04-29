@@ -9,8 +9,7 @@ import { initSentry, captureException, captureMessage, flush as sentryFlush } fr
 import {
   callNanoBananaImageGeneration,
   callFlux2MaxGeneration,
-  callHiggsfieldWebBridge,      // 🔵 v16.5: Web-Bridge $0 (primary — fnf.higgsfield.ai, blocked by DataDome)
-  callGeminiImageGeneration,    // 🟢 v16.5: Gemini Native (last resort — Google API, paid)
+  callGeminiImageGeneration,    // 🟢 v35.3: Gemini Native — PRIMARY path for Nano Banana (Browserless removed)
   scoreImageWithGemini,
   scoreImageSmart,
   callGeminiVisionForAnalysis,
@@ -2459,8 +2458,8 @@ serve(async (req) => {
                 generatedImageUrl = fluxResult || '';
               } else {
                 // ═══════════════════════════════════════════════════════════
-                // 🔵 v16.6: Nano Banana → WebBridge ($0) → PlatformBearer ($0) → Gemini (paid) → ZERO Replicate
-                // Hierarchy: 1) WebBridge (fnf., fastest), 2) PlatformBearer (platform., no DataDome), 3) Gemini (paid)
+                // 🟢 v35.3: Nano Banana → Gemini Direct (PRIMARY, no Browserless)
+                // Browserless/WebBridge removed: free plan exhausted + Clerk 2FA blocker.
                 // FLUX stays on Replicate (Quality Lock). Sovereignty maintained.
                 // ═══════════════════════════════════════════════════════════
                 const bananaOptions = {
@@ -2476,25 +2475,16 @@ serve(async (req) => {
                   personaNegativeAnchors: personaOverrideNegatives,
                 };
 
-                console.log(`[Variant ${i}] 🔵 Routing to Web-Bridge (nano-banana)...`);
-                let bananaResult = await callHiggsfieldWebBridge(variantPrompt, workingImage, bananaOptions);
+                console.log(`[Variant ${i}] 🟢 Routing to Gemini Direct (nano-banana, v35.3)...`);
+                const bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
 
                 if (bananaResult) {
                   generatedImageUrl = bananaResult;
-                  console.log(`[Variant ${i}] 🔵 Browserless generation SUCCESS ($0)`);
+                  console.log(`[Variant ${i}] 🟢 Gemini Direct SUCCESS`);
                 } else {
-                  // Fallback: Gemini Direct (Google API — paid)
-                  console.warn(`[Variant ${i}] ⚠️ Browserless failed — trying Gemini fallback (paid)...`);
-                  bananaResult = await callGeminiImageGeneration(variantPrompt, workingImage, bananaOptions);
-
-                  if (bananaResult) {
-                    generatedImageUrl = bananaResult;
-                    console.log(`[Variant ${i}] 🟢 Gemini fallback SUCCESS (paid)`);
-                  } else {
-                    console.error(`[Variant ${i}] 🛑 Both paths failed (Browserless + Gemini)`);
-                    captureMessage(`Both generation paths failed for variant ${i}`, 'error');
-                    generatedImageUrl = '';
-                  }
+                  console.error(`[Variant ${i}] 🛑 Gemini Direct failed — no fallback`);
+                  captureMessage(`Gemini Direct failed for variant ${i}`, 'error');
+                  generatedImageUrl = '';
                 }
               }
 
@@ -2554,9 +2544,9 @@ serve(async (req) => {
 
               // =========================================================
               // 🛑 SOVEREIGNTY: No Replicate shadow retry for Banana models
-              // WebBridge + PlatformBearer + Gemini are the EXCLUSIVE engines. Error surfaces to user.
+              // v35.3: Gemini Direct is the EXCLUSIVE engine for Nano Banana. Error surfaces to user.
               // =========================================================
-              console.error(`[Variant ${i}] 🛑 [Generation Error] All 3 paths failed (WebBridge + PlatformBearer + Gemini) — no Replicate fallback (sovereignty)`);
+              console.error(`[Variant ${i}] 🛑 [Generation Error] Gemini Direct failed — no Replicate fallback (sovereignty, v35.3)`);
               await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 1 });
               return;
             }
