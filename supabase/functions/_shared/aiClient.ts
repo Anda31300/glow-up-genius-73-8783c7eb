@@ -5300,21 +5300,30 @@ export async function callGeminiImageGeneration(
         }
       }
 
-      // No image in response — retry if attempts remain
+      // No image in response
       const textParts = responseParts
         .filter((p: Record<string, unknown>) => p.text)
         .map((p: Record<string, unknown>) => p.text)
         .join(' ');
       console.error(`[aiClient] Gemini returned text but no image (finishReason=${finishReason}): ${textParts.substring(0, 200)}`);
 
+      // Fast-fail on definitive safety blocks — retrying is pointless, same prompt = same refusal.
+      // IMAGE_SAFETY / SAFETY / PROHIBITED_CONTENT are hard blocks, not transient errors.
+      const SAFETY_FAST_FAIL = ['IMAGE_SAFETY', 'SAFETY', 'PROHIBITED_CONTENT'];
+      if (SAFETY_FAST_FAIL.includes(finishReason)) {
+        console.warn(`[aiClient] ⚡ Fast-fail on ${finishReason} — skipping retries, caller should use fallback`);
+        captureMessage(`Gemini image blocked by ${finishReason} — fast-fail to fallback`, 'warning');
+        return null;
+      }
+
       if (imgRetry < MAX_IMG_GEN_RETRIES) {
         const delayMs = (imgRetry + 1) * 2000; // 2s, 4s
-        console.warn(`[aiClient] 🔁 Empty parts — waiting ${delayMs}ms before retry ${imgRetry + 1}/${MAX_IMG_GEN_RETRIES}`);
+        console.warn(`[aiClient] 🔁 Empty parts (${finishReason}) — waiting ${delayMs}ms before retry ${imgRetry + 1}/${MAX_IMG_GEN_RETRIES}`);
         await new Promise(r => setTimeout(r, delayMs));
         continue;
       }
 
-      captureMessage(`Gemini image gen returned text only after ${MAX_IMG_GEN_RETRIES} retries: ${textParts.substring(0, 100)}`, 'warning');
+      captureMessage(`Gemini image gen returned text only after ${MAX_IMG_GEN_RETRIES} retries (${finishReason}): ${textParts.substring(0, 100)}`, 'warning');
       return null;
 
     } catch (err) {
