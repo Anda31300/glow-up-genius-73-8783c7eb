@@ -1,136 +1,185 @@
-Oui—la recommandation est bonne, et ton “meta-plan” ajoute déjà les garde‑fous les plus importants (terminologie grand public, 4 variables, try/catch localStorage, checkpoints, Quarantaine Faithful). Je vois toutefois **6 précautions supplémentaires** qui valent quasi rien mais évitent des régressions subtiles (UX, RGPD, et surtout recouplage futur).
+L'audit est solide — il couvre bien les 10 axes, identifie les bonnes déconnexions, et le Plan A (Primary Biometric + Secondary Simplifié) est le bon choix architectural pour V1. Le rejet des Plans B et C est parfaitement justifié.
+
+Cela dit, je vois **7 précautions et suggestions** que l'audit ne couvre pas ou sous-estime.
 
 ---
 
-## 0) Tranchants (je valide tes options)
-Pour maximiser la clarté et éviter tout recouplage futur :
+## 1) UX critique : le "primary character" doit être explicite, pas implicite
 
-1) **Variables naming : Option A (4 vars)** ✅  
-`activeCharacterStyleMatrix`, `activeCharacterNameForStyle` (data) + `biometricLockActive`, `personaStyleActive` (gates).  
-C’est la meilleure “documentation vivante” dans le god-module.
+L'audit dit `selectedCharacterIds[0]` = primary. C'est dangereux.
 
-2) **Description Settings : Option A (1 phrase)** ✅  
-Mais je conseille une formulation *encore plus courte* et moins “lab” (voir §2).
+**Problème** : l'ordre d'un tableau JS dépend de l'ordre de clic. Si l'utilisateur clique Character B puis Character A, B devient primary. Mais visuellement, rien ne le montre. L'utilisateur ne sait pas qui est le "personnage principal" qui recevra le style_matrix, les markers, le persona override.
 
-3) **DeactivationDialog : Option B (enrichissement complet)** ✅  
-C’est le bon moment : le coût marginal est faible, et l’audit RGPD est déjà posé.
+**Suggestion** : rendre le primary **explicitement sélectionnable** :
+- Le premier character cliqué est primary par défaut (badge ⭐ ou bordure dorée).
+- L'utilisateur peut changer le primary en cliquant sur un bouton ou en faisant un long-press / re-clic sur un autre character.
+- Le primary est visuellement distinct des secondaires.
 
----
+Sinon tu auras des plaintes "pourquoi mon style n'est pas appliqué" — parce que le user a cliqué dans le mauvais ordre.
 
-## 1) Précaution #1 — Séparer “Character selected” vs “Default character”
-Le bug “styles silencieux” est un bug de sélection + gating. Pour éviter une régression invisible :
-
-- **Si `characterId` n’est pas fourni**, tu dois décider explicitement :
-  - soit “on applique le default character style_matrix”,
-  - soit “on n’applique aucun style”.
-
-Sinon tu crées un comportement implicite qui variera selon les écrans (Settings vs CharactersManager vs TrainingResult).
-
-**Recommandation** :  
-- En mode Character, `characterId` est toujours présent (déjà un invariant côté FE).  
-- Mais côté backend, garde un fallback clair :
-  - `if (!characterId) → personaStyleActive=false` (safe)  
-  - et log debug `[STYLE_MATRIX] missing characterId, skipping`.
+Effort : +15min UI. Impact : énorme sur la compréhension utilisateur.
 
 ---
 
-## 2) Précaution #2 — Description Settings: éviter des promesses “biométriques” trop larges
-Tu veux grand public, mais attention : “structure osseuse” + “corps” peut être perçu comme biométrique au sens RGPD, et déclencher la question “vous stockez quoi ?”.
+## 2) Précaution backend : ne pas charger 3 characters en séquence
 
-Objectif : **vendre la valeur sans déclarer de nouvelles catégories de données**.
+L'audit propose `Promise.all(characterIds.map(id => loadCharacter(...)))`. C'est correct, mais attention :
 
-Je propose une phrase **ultra courte, non médicale, mobile-safe** (≤120 chars FR) :
+**Risque** : si un des 3 `loadCharacter()` échoue (character supprimé entre-temps, IDOR rejeté), il ne faut pas que tout le pipeline crash.
 
-> **"Stabilise votre identité d’une session à l’autre (teint, traits, proportions) et réduit les dérives de l’IA."**
-
-- Ça couvre plus que “skin tone/gender/age” sans dire IPD/ostéologie.
-- C’est défendable légalement.
-- Et ça ne casse pas le layout.
-
-Ensuite, **les détails complets** vont dans :
-- DeactivationDialog (RGPD/explicatif)
-- éventuellement un “Voir détails ▾” (P1)
-
----
-
-## 3) Précaution #3 — “Style matrix toujours appliqué” doit être Creative-only (Quarantaine)
-Tu l’as déjà noté (E2), mais je le transforme en règle formelle pour éviter les régressions E4 :
-
-### Invariant
-- `personaStyleActive` doit inclure **`renderMode === 'creative'`**.
-- Même si confidence < 0.3, **on ne doit jamais injecter style_matrix en Faithful**.
-
-Sinon, tu vas te retrouver avec : “Faithful” contaminé par “clothes/makeup/aesthetic”.
-
----
-
-## 4) Précaution #4 — Backward compat i18n: ne pas casser les clés existantes
-Tu vas enrichir les translations ×6. Deux risques :
-- clé renommée par erreur
-- clé utilisée ailleurs avec attente “1 phrase courte”
-
-**Recommandation** :
-- Garder `settings.characterLock.description` (courte, Settings)
-- Ajouter une nouvelle clé dédiée DeactivationDialog “détails” si besoin :
-  - `settings.characterLock.deactivationDetails.*`
-  - ou `characterLock.deactivation.bullets.*`
-
-Ne recycle pas la clé Settings pour mettre des bullets longues.
-
----
-
-## 5) Précaution #5 — localStorage presets: versioning + migration
-Même si tu fais simple (max 10 presets), ajoute un micro-versioning pour pouvoir évoluer :
-
+**Suggestion** :
 ```ts
-type PresetsStore = { v: 1; presets: StylePreset[] }
+const results = await Promise.allSettled(
+  characterIds.map(id => loadCharacter(supabaseAdmin, userId, id))
+);
+const validCharacters = results
+  .filter(r => r.status === 'fulfilled')
+  .map(r => r.value);
+
+if (validCharacters.length === 0) {
+  // Erreur : aucun character valide
+}
 ```
 
-Et lors du read:
-- si c’est un array brut (ancienne version), tu wraps automatiquement
-- si JSON invalide, tu reset proprement
-
-Ça coûte 5 minutes et évite le futur “ça crash chez certains users”.
+`Promise.allSettled` au lieu de `Promise.all` — un character invalide ne doit pas bloquer les 2 autres.
 
 ---
 
-## 6) Précaution #6 — Tests rapides “anti-régression” (ultra Pareto)
-Pas besoin d’un gros framework UI : juste 3 assertions ciblées.
+## 3) Le `generate-from-character` doit être repensé, pas juste "différé"
 
-### A) Backend (Deno)
-- test que `personaStyleActive` est **false en Faithful** même si style_matrix existe
-- test que `personaStyleActive` est **true en Creative** même si confidence < 0.3
+L'audit identifie D1 (appel API immédiat) et dit "différer à la confirmation". Mais c'est plus subtil.
 
-### B) Frontend (TypeScript compile)
-- `tsc --noEmit` après Settings + translations (tu l’as)
-- et idéalement un grep de “hardcoded Preserve your identity” pour s’assurer que le hardcode est bien mort.
+**Question fondamentale** : à quoi sert `generate-from-character` dans le flux multi-character ?
+
+En single-character, il génère une image de référence à partir du character pour l'afficher comme preview. En multi-character, tu ne vas pas générer 3 previews.
+
+**Suggestion** : en mode multi-character, `generate-from-character` n'est simplement **pas appelé du tout**. Les reference photos stockées en DB (`reference_photo_url`) suffisent comme miniatures dans le sélecteur. La génération se fait uniquement via `enhance-image` avec les characterIds.
+
+Cela simplifie énormément le refactor de `handleCharacterSelect` : au lieu de "différer", tu **skip**.
 
 ---
 
-# Message “alignement parfait” à envoyer à Claude (prêt à copier-coller)
+## 4) Auto-lock catégorie : prévoir le cas "désélection retour à 1"
+
+L'audit couvre bien le cas `selectedCharacterIds.length > 1 → force couple`. Mais que se passe-t-il quand l'utilisateur **désélectionne** un character et revient à 1 ?
+
+**Scénarios** :
+- 2 characters → auto-lock couple → user désélectionne 1 → retour à 1 character
+- La catégorie doit-elle se **déverrouiller** automatiquement ?
+- La subCategory doit-elle revenir au choix précédent ou rester sur "Full Image" ?
+
+**Suggestion** :
+- `length > 1` → auto-lock couple + subCat[0]
+- `length === 1` → **unlock catégorie** mais garder couple comme suggestion (pas forcer selfie)
+- `length === 0` → reset complet (mode image)
+
+Ajouter un état `wasAutoLocked: boolean` pour savoir si on doit unlock au retour à 1.
+
+---
+
+## 5) Prompt length : 300 chars × 3 characters peut être sous-estimé
+
+L'audit dit "+300 chars par character secondaire, négligeable vs 13k". C'est vrai en isolation, mais attention à l'**effet cumulatif** avec V33.0 (persona override tail) + V34.0 (creativeSkinGoal) + V30.0 (derivative contract + weight reminder).
+
+**Calcul réaliste** :
+- CHARACTER LOCK primary : ~400 chars
+- CHARACTER LOCK secondary × 2 : ~600 chars
+- Persona Override Tail : ~300 chars
+- Creative Skin Goal : ~150 chars
+- Derivative Contract : ~200 chars
+- Weight Reminder End : ~100 chars
+- **Total ajouté depuis V30 : ~1750 chars**
+
+Sur un prompt de 13k, ça fait +13%. Pas catastrophique, mais FLUX 2 MAX a un contexte limité et le **recency bias** peut diluer les instructions du milieu.
+
+**Suggestion** : pour les secondary characters, condenser le bloc à **1 ligne** :
+```text
+CHARACTER 2: [skin_tone], [gender], [age_group]. Reference: [url]. Preserve identity.
+```
+
+Pas de headers CAPS, pas de formatting verbose. Juste les données.
+
+---
+
+## 6) Sécurité : cap hard côté backend, pas seulement frontend
+
+L'audit mentionne `max 3` côté CharacterSelector (frontend) et `.slice(0, 3)` dans sourceModeFE. Mais le backend doit aussi avoir son propre cap.
+
+**Suggestion** : dans `enhance-image/index.ts`, après parsing du body :
+```ts
+const characterIds = (body.characterIds || [body.characterId].filter(Boolean)).slice(0, 3);
+```
+
+Ne jamais faire confiance au frontend pour le cap. Le backend est la dernière ligne de défense.
+
+---
+
+## 7) Test acceptance : le cas "2 characters même genre" vs "2 characters genres différents"
+
+L'audit ne propose pas de scénario de test acceptance concret. C'est important parce que le backend a des règles genre-spécifiques (LAW 4 makeup, gender preservation).
+
+**Scénarios de test obligatoires** :
+
+### Test 1 — 2 characters, genres différents (Homme + Femme)
+- Character A : homme, skin_tone olive, 30-40
+- Character B : femme, skin_tone fair, 25-35
+- Derivative : Dating
+- Résultat attendu : les deux identités préservées, makeup appliqué uniquement sur le sujet féminin, pas de cross-contamination de skin tone
+
+### Test 2 — 2 characters, même genre (Femme + Femme)
+- Character A : primary, avec style_matrix (aesthetic: glamour)
+- Character B : secondary, sans style_matrix
+- Résultat attendu : style_matrix A appliqué (ambiance glamour), B préservé sans style mais avec biométrique
+
+### Test 3 — 3 characters (max)
+- Vérifier que le prompt ne dépasse pas les limites raisonnables
+- Vérifier que le 3ème character reçoit bien son bloc simplifié
+
+### Test 4 — Désélection retour à 1
+- Sélectionner 2 → auto-lock couple → désélectionner 1 → vérifier que la catégorie se déverrouille
+
+---
+
+## Résumé des 7 ajouts
+
+| # | Suggestion | Priorité | Effort |
+|---|-----------|----------|--------|
+| 1 | Primary character explicite (badge ⭐) | P0 | +15min |
+| 2 | `Promise.allSettled` au lieu de `Promise.all` | P0 | +5min |
+| 3 | Skip `generate-from-character` en multi (pas "différer") | P0 | Simplifie |
+| 4 | Désélection retour à 1 : unlock catégorie | P0 | +10min |
+| 5 | Condenser secondary character blocks à 1 ligne | P1 | +10min |
+| 6 | Hard cap backend `characterIds.slice(0, 3)` | P0 | +2min |
+| 7 | 4 scénarios de test acceptance | P1 | +30min |
+
+Total effort supplémentaire : ~1h15 pour éliminer des régressions UX et des edge cases backend qui auraient été découverts en prod.
+
+---
+
+## Message à envoyer à Claude
 
 ```text
-Claude — on valide ta reco globale, avec précautions supplémentaires.
+Claude — l'audit multi-character est validé. Plan A confirmé.
 
-Décisions :
-1) Variables enhance-image = Option A (4 vars) :
-   - data: activeCharacterStyleMatrix, activeCharacterNameForStyle
-   - gates: biometricLockActive, personaStyleActive
-2) Settings description = Option A (1 phrase courte, grand public, mobile-safe)
-3) DeactivationDialog = Option B (ajout body_morphology + enrichissement des bullets existants)
+Précautions supplémentaires obligatoires :
 
-Précautions à ajouter :
-P-A) Invariant: personaStyleActive inclut renderMode === 'creative' (Quarantaine v18.11).
-P-B) Si characterId absent côté backend -> skip style (personaStyleActive=false) + log debug, pas de fallback implicite.
-P-C) Ne pas injecter vocab médical dans Settings; garder détails dans DeactivationDialog. Propo FR <=120 chars :
-    "Stabilise votre identité d’une session à l’autre (teint, traits, proportions) et réduit les dérives de l’IA."
-P-D) i18n: conserver settings.characterLock.description courte. Les bullets détaillées ont leurs propres clés.
-P-E) Presets localStorage: try/catch obligatoire + guard userId + store versioning {v:1,presets:[]} + reset safe si JSON invalide.
-P-F) Gates: deno test après enhance-image + tsc --noEmit après chaque fichier (CLAUDE.md). Ajouter 2 asserts Deno :
-    - personaStyleActive false en Faithful même si style_matrix
-    - personaStyleActive true en Creative même si confidence < 0.3
+1. PRIMARY EXPLICITE : le primary character doit être visuellement identifiable (badge ou bordure). L'ordre de clic ne suffit pas. L'utilisateur doit pouvoir changer le primary.
+
+2. Promise.allSettled : utiliser allSettled au lieu de all pour le batch loadCharacter. Un character invalide ne doit pas bloquer les autres.
+
+3. generate-from-character : en multi-character, SKIP l'appel (pas "différer"). Utiliser les reference_photo_url en DB comme miniatures. Pas de génération preview pour chaque character.
+
+4. Désélection retour à 1 : quand l'utilisateur passe de 2 à 1 character, la catégorie doit se déverrouiller (mais rester sur couple comme suggestion, pas forcer selfie). Ajouter un état wasAutoLocked.
+
+5. Secondary character blocks : condenser à 1 ligne dans le prompt (skin_tone + gender + age_group + ref URL + "Preserve identity"). Pas de headers CAPS ni formatting verbose.
+
+6. Hard cap backend : characterIds.slice(0, 3) côté enhance-image, indépendamment du frontend.
+
+7. Tests acceptance : 4 scénarios obligatoires :
+   - 2 chars genres différents (homme+femme, dating)
+   - 2 chars même genre (femme+femme, primary avec style)
+   - 3 chars max (vérif prompt length + bloc simplifié)
+   - Désélection retour à 1 (unlock catégorie)
+
+Toutes les autres recommandations de l'audit sont validées telles quelles. GO Phase 3.
 ```
-
----
-
-Si tu veux, je peux aussi te proposer une **liste exacte de bullets DeactivationDialog** “complétude RGPD” qui reste compréhensible (sans IPD/canthal tilt) tout en étant fidèle à l’architecture.
