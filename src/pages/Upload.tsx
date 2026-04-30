@@ -140,7 +140,7 @@ const Upload = () => {
     // Order matters : clear identifiers FIRST so that any in-flight queries
     // (useCharacterContext useEffect) re-fire with the new sourceMode AFTER
     // the related state has been nulled. Avoids a transient flash.
-    setSelectedCharacterId(null);
+    setSelectedCharacterIds([]);
     setImageData('');
     // V33.0 Ghost Derivative fix
     setDerivatives([]);
