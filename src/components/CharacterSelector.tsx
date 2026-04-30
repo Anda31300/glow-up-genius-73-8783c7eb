@@ -195,7 +195,10 @@ const CharacterSelector = ({ onSelect, onToggle, selectedId, selectedIds, classN
           </p>
           {selectedIds!.length > 1 && (
             <div className="rounded-lg bg-primary/8 border border-primary/20 px-3 py-2 space-y-1">
-              <p className="text-[11px] text-primary/80 font-medium">{t("characterSelector.groupAutoLock")}</p>
+              <div className="flex items-center gap-2">
+                <p className="text-[11px] text-primary/80 font-medium">{t("characterSelector.groupAutoLock")}</p>
+                <span className="inline-flex items-center rounded-full bg-amber-100 border border-amber-300 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700 uppercase tracking-wide">Beta</span>
+              </div>
               <p className="text-[10px] text-muted-foreground">{t("characterSelector.primaryStylesOnly")}</p>
             </div>
           )}

@@ -2597,6 +2597,8 @@ export async function callGeminiImageGeneration(
     // actually consumes). Backward compat: when both arrays are empty/undefined,
     // behaviour is byte-identical to V33.0 (no suffix appended).
     personaNegativeAnchors?: string[];
+    // v35.6 P0.2: secondary character reference photo (base64) for group composition
+    secondaryImageBase64?: string;
   }
 ): Promise<string | null> {
   const apiKey = getGeminiKey();
@@ -2649,6 +2651,18 @@ export async function callGeminiImageGeneration(
         data: cleanBase64
       }
     });
+  }
+
+  // v35.6 P0.2: secondary reference photo for group composition (injected after primary)
+  if (options?.secondaryImageBase64) {
+    const cleanSecondary = options.secondaryImageBase64.includes(',') ? options.secondaryImageBase64.split(',')[1] : options.secondaryImageBase64;
+    parts.push({
+      inline_data: {
+        mime_type: 'image/jpeg',
+        data: cleanSecondary
+      }
+    });
+    console.log('[aiClient] 👥 v35.6 Secondary reference image injected as inline_data[2] for group composition');
   }
 
   // Map aspect ratio (already in Gemini-compatible format: "1:1", "16:9", etc.)

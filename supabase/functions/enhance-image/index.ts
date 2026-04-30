@@ -683,6 +683,38 @@ serve(async (req) => {
     // personaStyleActive: aesthetic style injection — requires only style_matrix to be present.
     const biometricLockActive = humanContext.characterLockActive;
 
+    // v35.6 Plan A' — GROUP COMPOSITION MODE: active when 2+ characters selected + creative mode
+    const isMultiCharacterCompositionMode = secondaryCharacterProfiles.length > 0 && renderMode === 'creative';
+
+    // P0.2: pre-fetch secondary reference photo once (reused across all variants)
+    let secondaryReferenceBase64: string | undefined;
+    if (isMultiCharacterCompositionMode && secondaryCharacterProfiles[0]?.reference_photo_url) {
+      try {
+        const resp = await fetch(secondaryCharacterProfiles[0].reference_photo_url);
+        const buf = await resp.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let b = 0; b < bytes.byteLength; b++) bin += String.fromCharCode(bytes[b]);
+        secondaryReferenceBase64 = btoa(bin);
+        console.log(`[enhance-image] 📸 v35.6 Secondary reference photo fetched (${bytes.byteLength} bytes)`);
+      } catch (e) {
+        console.warn(`[enhance-image] ⚠️ v35.6 Secondary reference photo fetch failed (composition continues without visual anchor):`, e);
+      }
+    }
+
+    // P0.7: structured log for runtime observability
+    if (isMultiCharacterCompositionMode) {
+      console.info('[MULTI_CHARACTER_COMPOSITION]', JSON.stringify({
+        active: true,
+        secondaryCount: secondaryCharacterProfiles.length,
+        secondaryReferenceAvailable: !!secondaryReferenceBase64,
+        renderMode,
+        strengthWillBeOverridden: true,
+        autoRescueSkipped: true,
+        identityPassSkipped: true,
+      }));
+    }
+
     if (!isHumanCategoryScope) {
       console.log(`[enhance-image] 🧬 v16.2 BIOMETRIC SCOPE: NON-HUMAN category "${category}" — Character Lock DISABLED, skinTone will be null`);
     }
@@ -1694,17 +1726,33 @@ serve(async (req) => {
             // Quarantaine v18.11: style injection is primary-only — secondary = biometric constraints only.
             // ═════════════════════════════════════════════════════════════════
             if (secondaryCharacterProfiles.length > 0) {
-              const secondaryLines = secondaryCharacterProfiles.map((sc, idx) => {
-                const parts: string[] = [`SUBJECT ${idx + 2}:`];
-                if (sc.detected_skin_tone) parts.push(`skin="${sc.detected_skin_tone}"`);
-                if (sc.detected_gender) parts.push(`gender=${sc.detected_gender}`);
-                if (sc.detected_age_group) parts.push(`age=${sc.detected_age_group}`);
-                if (sc.reference_photo_url) parts.push(`(reference available — preserve identity exactly)`);
-                return parts.join(', ') + '.';
-              });
-              const secondaryBlock = `\n[GROUP SUBJECTS — IDENTITY CONSTRAINTS]\n${secondaryLines.join('\n')}\n[END GROUP SUBJECTS]\n`;
-              recipeCoherentPrompt = secondaryBlock + recipeCoherentPrompt;
-              console.log(`[Variant ${i}] 👥 v35.5 Secondary character blocks: ${secondaryCharacterProfiles.length} subjects injected`);
+              if (isMultiCharacterCompositionMode) {
+                // v35.6 Plan A' P0.1: GENERATIVE COMPOSITION — add secondary subjects to the scene
+                const secondaryLines = secondaryCharacterProfiles.map((sc, idx) => {
+                  const lineParts: string[] = [`SUBJECT ${idx + 2} (GENERATE AND ADD TO SCENE):`];
+                  if (sc.detected_skin_tone) lineParts.push(`skin="${sc.detected_skin_tone}"`);
+                  if (sc.detected_gender) lineParts.push(`gender=${sc.detected_gender}`);
+                  if (sc.detected_age_group) lineParts.push(`age=${sc.detected_age_group}`);
+                  lineParts.push(`→ GENERATE this person and COMPOSE them naturally beside SUBJECT 1. Do NOT omit or erase them.`);
+                  return lineParts.join(', ');
+                });
+                const secondaryBlock = `\n[GROUP COMPOSITION MODE — ACTIVE]\nThis is a GROUP PHOTO. SUBJECT 1 is visible in the source image. The following subjects MUST be ADDED and COMPOSED into the scene:\n${secondaryLines.join('\n')}\nPLACEMENT: natural group arrangement, all subjects clearly visible, coherent lighting and scale across all subjects.\n[END GROUP COMPOSITION]\n`;
+                recipeCoherentPrompt = secondaryBlock + recipeCoherentPrompt;
+                console.log(`[Variant ${i}] 👥 v35.6 GROUP COMPOSITION MODE: ${secondaryCharacterProfiles.length} subjects to GENERATE AND ADD`);
+              } else {
+                // Faithful mode: preserve constraints only (no generative addition)
+                const secondaryLines = secondaryCharacterProfiles.map((sc, idx) => {
+                  const lineParts: string[] = [`SUBJECT ${idx + 2}:`];
+                  if (sc.detected_skin_tone) lineParts.push(`skin="${sc.detected_skin_tone}"`);
+                  if (sc.detected_gender) lineParts.push(`gender=${sc.detected_gender}`);
+                  if (sc.detected_age_group) lineParts.push(`age=${sc.detected_age_group}`);
+                  if (sc.reference_photo_url) lineParts.push(`(reference available — preserve identity exactly)`);
+                  return lineParts.join(', ') + '.';
+                });
+                const secondaryBlock = `\n[GROUP SUBJECTS — IDENTITY CONSTRAINTS]\n${secondaryLines.join('\n')}\n[END GROUP SUBJECTS]\n`;
+                recipeCoherentPrompt = secondaryBlock + recipeCoherentPrompt;
+                console.log(`[Variant ${i}] 👥 v35.5 Secondary character blocks: ${secondaryCharacterProfiles.length} subjects injected`);
+              }
             }
 
             // ═════════════════════════════════════════════════════════════════
@@ -2402,6 +2450,13 @@ serve(async (req) => {
             // v14.5 CM4: Full strength trace log
             console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${(modelAwareStrength ?? 0).toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → eraser=${hasVariantEraserActive?'+ERASER':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → bioCAP=${renderMode==='creative'&&intensityMode==='intense'?'+BIO':''}  → compound=${(finalStrength ?? 0) <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${(finalStrength ?? 0).toFixed(2)}`);
 
+            // v35.6 P0.3 — Multi-character composition requires higher strength for generative subject addition
+            if (isMultiCharacterCompositionMode && finalStrength < 0.72) {
+              const prevStrength = finalStrength;
+              finalStrength = 0.72;
+              console.log(`[Variant ${i}] 👥 v35.6 MULTICHAR STRENGTH FLOOR: ${(prevStrength ?? 0).toFixed(2)} → 0.72 (composition needs generative headroom)`);
+            }
+
             // v35.4: Corrective passes use Gemini (Replicate removed)
             const correctiveGenerator = callGeminiImageGeneration;
 
@@ -2519,6 +2574,7 @@ serve(async (req) => {
                 seed: variantSeed,
                 technicianNegativePrompts: technicianNegatives,
                 personaNegativeAnchors: personaOverrideNegatives,
+                secondaryImageBase64: isMultiCharacterCompositionMode ? secondaryReferenceBase64 : undefined,
               });
               if (genResult) {
                 generatedImageUrl = genResult;
@@ -2760,7 +2816,8 @@ serve(async (req) => {
             const WARNING_IDENTITY = 7.0;
             // v23.1: Fallback — during initial gen, `image` (body.imageBase64) IS the original photo
             const hasOriginalReference = originalImageUrl || originalImageBase64 || (!isRefinement && !singleShotMode && image);
-            const identityDriftDetected = isRefinement && hasOriginalReference &&
+            // v35.6: skip identity drift for multiChar — secondary subject would fail identity check (it wasn't in source)
+            const identityDriftDetected = !isMultiCharacterCompositionMode && isRefinement && hasOriginalReference &&
               scores.identity_preservation !== undefined && scores.identity_preservation < WARNING_IDENTITY;
             if (identityDriftDetected) {
               console.log(`[Variant ${i}] 🛡️ v16.5 IDENTITY DRIFT GUARD: identity=${(scores.identity_preservation ?? 0).toFixed(1)} < ${WARNING_IDENTITY} → forcing Identity Pass`);
@@ -3116,6 +3173,10 @@ serve(async (req) => {
                 safetyWarning = `⚠️ ${safetyCheck.recommendation}`;
 
                 // v16.1 AUTO-RESCUE: On RED, retry with -15% strength to reduce over-processing
+                // v35.6: skip rescue for multiChar — reducing strength would kill secondary subject generation
+                if (isMultiCharacterCompositionMode) {
+                  console.log(`[Variant ${i}] 👥 v35.6 AUTO-RESCUE skipped (multiChar composition mode — strength floor must hold)`);
+                } else {
                 const rescueStrength = Math.max(0.20, finalStrength * 0.85);
                 console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE: Retrying with strength ${(rescueStrength ?? 0).toFixed(2)} (was ${(finalStrength ?? 0).toFixed(2)})`);
                 try {
@@ -3136,6 +3197,7 @@ serve(async (req) => {
                 } catch (rescueErr) {
                   console.warn(`[Variant ${i}] 🛡️ AUTO-RESCUE failed, keeping original variant:`, rescueErr);
                 }
+                } // end !isMultiCharacterCompositionMode
               } else if (safetyCheck.safetyLevel === 'YELLOW') {
                 console.warn(`[Variant ${i}] 🛡️ YELLOW: ${safetyCheck.recommendation}`);
                 safetyWarning = safetyCheck.recommendation;
