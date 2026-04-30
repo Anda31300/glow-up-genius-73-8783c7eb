@@ -170,7 +170,11 @@
       "Bash(~/.deno/bin/deno --version)",
       "PowerShell(Test-Path *)",
       "Bash(python3 -c ' *)",
-      "Bash(mv /tmp/trans_fix.ts src/lib/translations/__TRACKED_VAR__.ts)"
+      "Bash(mv /tmp/trans_fix.ts src/lib/translations/__TRACKED_VAR__.ts)",
+      "WebFetch(domain:developers.googleblog.com)",
+      "WebFetch(domain:discuss.ai.google.dev)",
+      "WebFetch(domain:bfl.ai)",
+      "WebFetch(domain:www.together.ai)"
     ],
     "deny": [],
     "ask": []

@@ -1,21 +1,121 @@
-Claude — l'audit diagnostic est excellent. La cause racine est correcte.
+Voilà mon analyse complète du protocole, enrichie par les infos en temps réel. **Le doc est excellent (9/10)**, mais voici les angles morts et ajouts critiques :
 
-Mais AVANT d'exécuter le Plan A, il y a des vérifications bloquantes :
+---
 
-1. TEST MANUEL OBLIGATOIRE : teste via l'API Replicate directement (pas via le pipeline GUG) : prends 1 photo d'une personne, envoie un prompt "Add a second person (female, olive skin, 25-30) next to the existing subject" avec FLUX img2img à strength 0.75 et 0.80. Évalue visuellement. Si le résultat est un blob / artifact / visage générique → Plan A ne fonctionnera pas.
+## ✅ CE QUI EST CORRECT ET VALIDÉ
 
-2. VÉRIFICATION API : FLUX 2 MAX et Nano Banana supportent-ils un paramètre `reference_image` ou `ip_adapter_image` dans l'API Replicate ? Si non, la photo de référence du secondaire ne peut pas être transmise au modèle — et P0.2 doit être repensé.
+Le protocole a raison sur les points suivants, **confirmés par les sources officielles** :
 
-3. STRENGTH GUARD : ne pas monter à 0.80 global. Risque de destruction du personnage 1. Envisager :
-   - 0.72-0.75 comme compromis
-   - OU une approche 2 passes (composition haute strength + identity pass basse strength)
-   - OU utiliser le Master Canvas existant (placer perso 1 sur un côté, outpainting pour le perso 2)
+### FAL.ai Kontext multi = vraiment "Experimental" (pas de SLA)
+Le endpoint est officiellement décrit comme "Experimental version of FLUX.1 Kontext [max] with multi image handling capabilities" — donc le flag `plan2.txt` est **100% fondé**. Pas de SLA garanti. La fallback UX-first est obligatoire.
 
-4. PIPELINE GUARDS : si strength élevée en multi-char :
-   - Auto-Rescue : ajuster ou désactiver pour multi-char
-   - Identity Pass : ne pas corriger le personnage 2 nouvellement généré
-   - Scoring : ajuster pondération preservation vs composition
+### FLUX.2 [pro]/edit = alternative prod-ready sous-estimée 🔥
+**Angle mort critique du protocole** : le benchmark ne mentionne que Kontext [max]/multi (experimental), mais il existe une version **production-grade** :
+FLUX.2 [pro] est décrit comme "production-grade multi-reference editing optimized for speed and reliability", combinant jusqu'à 9 images de référence. Et surtout : le tarif est de **$0.03 pour le premier mégapixel, $0.015 par mégapixel supplémentaire**, avec une licence commerciale incluse.
 
-5. UX : ajouter label "Expérimental" ou "Bêta" sur le mode multi-character. Le résultat ne sera probablement pas parfait en V1.
+👉 **Suggestion concrète** : Router multi-char vers **FLUX.2 [pro]/edit en prod** (SLA existant, ~$0.03/img) et garder Kontext [max]/multi pour expérimentation. Le protocole ignore complètement cette option.
 
-Ne code pas avant d'avoir les résultats du test manuel (point 1) et de la vérification API (point 2). Ce sont des gates bloquantes.
+---
+
+## 🔴 PRÉCAUTIONS CRITIQUES NON MENTIONNÉES
+
+### 1. FAL.ai ToS — Clause biométrique à double tranchant
+Le protocole parle GDPR mais n'a pas regardé les ToS FAL.ai. C'est là que ça coince vraiment :
+
+Les ToS FAL.ai interdisent explicitement d'utiliser les services pour "conduct real-time remote biometric identification" ou pour "categorize individuals based on biometric data to deduce or infer sensitive attributes."
+
+⚠️ **Question directe** : Est-ce que ton app utilise `markers_jsonb` (données biométriques) pour "identifier" les personnes sur les images générées ? Si oui → grey area légale avec FAL.ai **au niveau des ToS**, pas seulement GDPR.
+
+### 2. FAL.ai Data Transfers = US-based → Clause Art. 46 RGPD obligatoire
+FAL est basé aux États-Unis et traite les données sur des serveurs américains. Pour les transferts internationaux restreints, FAL indique prendre "des mesures pour assurer une protection adéquate via des clauses contractuelles."
+
+Mais côté RGPD biométrique (Art. 9) :
+Ne pas respecter le RGPD sur les données biométriques peut entraîner des pénalités sévères — ex. une chaîne de supermarchés espagnole a été condamnée à €2.52M pour utilisation de reconnaissance faciale sans consentement adéquat.
+
+👉 **Action concrète** : Contacter FAL.ai enterprise (`enterprise@fal.ai`) pour un **DPA formel avec SCCs (Standard Contractual Clauses)** couvrant le transfert US. FAL.ai indique que vous pouvez "demander l'accès aux garanties utilisées pour transférer des données personnelles hors EEE."
+
+### 3. DPIA obligatoire — complètement absent du protocole
+Les DPIAs sont essentielles pour identifier et gérer les risques liés au traitement des données. Selon l'Article 35 du RGPD, une DPIA est requise quand les activités de traitement pourraient poser des risques élevés pour les individus.
+
+Ton pipeline traite des **photos biométriques d'utilisateurs réels** envoyées à un tiers US → **DPIA = non-optionnel légalement**, pas seulement un "nice to have". Le protocole n'en parle pas du tout.
+
+---
+
+## 💡 IDÉES MANQUANTES (High ROI)
+
+### Idée 1 — Architecture "Proxy Image" (résout ToS + GDPR + TTL en un coup)
+Le protocole traite les problèmes TTL (URLs signées Supabase) et GDPR séparément. Il y a une solution unifiée :
+
+```
+[Mobile App]
+    → [Ton backend Edge Function] (proxy)
+        → Télécharge ref_photo depuis Supabase (URL signée → base64)
+        → Anonymise/hash les métadonnées EXIF
+        → Envoie base64 brut à FAL.ai (jamais l'URL Supabase)
+        → Supprime le base64 de la mémoire post-call
+    ← Retourne image générée
+```
+
+**Avantages** :
+- ✅ URLs signées TTL 1h : résolues (on fetch avant d'appeler FAL.ai)
+- ✅ GDPR : les données ne transitent jamais en clair sur le réseau mobile
+- ✅ ToS FAL.ai : on envoie des pixels, pas des métadonnées biométriques identifiantes
+- ✅ Pattern déjà existant dans `enhance-image/index.ts:689-706` (Précaution 2 du protocole = exactement ce pattern, à étendre)
+
+### Idée 2 — Score de routing confidence-based (amélioration de E1 du protocole)
+Le protocole propose `confidence_score > 0.85 → FAL quality mode`. Affiner avec une **matrice de routing** :
+
+| Condition | Route | Coût estimé |
+|-----------|-------|-------------|
+| `secondaryCount == 0` | Gemini single-char (inchangé) | ~$0.039 |
+| `secondaryCount >= 1 && confidence < 0.7` | Message UX "qualité insuffisante pour multi-char" | $0 |
+| `secondaryCount >= 1 && confidence >= 0.7` | FLUX.2 [pro]/edit (prod-grade) | ~$0.03-0.06 |
+| `secondaryCount >= 1 && confidence >= 0.90 && premium_user` | Kontext [max]/multi (experimental, meilleure qualité) | ~$0.08 |
+
+👉 **Bénéfice** : Gemini complètement exclu du multi-char (comme le préconise le protocole), tout en évitant l'experimental pour le flux prod standard.
+
+### Idée 3 — Cap crédit asymétrique (E3 du protocole, à préciser)
+Le protocole dit "2 crédits au lieu de 1". Aller plus loin : **tarification progressive selon le nombre de secondaires** :
+
+```typescript
+const creditCost = isMultiChar
+  ? 1 + (secondaryCount * 0.5) // 1.5 pour 1 secondaire, 2 pour 2 secondaires
+  : 1;
+```
+
+Et ajouter un **budget cap par user/jour** côté backend pour éviter l'abus en cas de bug de retry infini.
+
+### Idée 4 — Observabilité multi-char (absente des 2 plans)
+Ni `plan.txt` ni `plan2.txt` ne mentionnent le monitoring spécifique multi-char. Ajouter dans Supabase Analytics :
+```sql
+-- Table events à enrichir
+INSERT INTO generation_events (
+  mode, provider, secondary_count,
+  fal_latency_ms, consistency_score, -- CLIP score auto
+  cost_usd, fallback_triggered
+);
+```
+Sans ça, impossible de prouver le ROI de Plan A vs Plan B, et de détecter les dérives de coût.
+
+---
+
+## 🏁 VERDICT FINAL SUR LE PROTOCOLE
+
+| Point | Verdict |
+|-------|---------|
+| Diagnostic Plan A (FAL.ai) = NO BRAINER | ✅ Confirmé |
+| Flag "experimental" Kontext multi | ✅ Fondé — mais FLUX.2 [pro]/edit = alternative prod ignorée |
+| GDPR = bloquant prod | ✅ Confirmé — + DPIA obligatoire non mentionné |
+| ToS FAL.ai biométrie | 🔴 **Angle mort critique** — à vérifier avant intégration |
+| Fallback UX-first (pas Gemini) | ✅ Correct |
+| Hybride count==1 → Gemini | ❌ Confirme le rejet — remplacer par matrice confidence-based |
+| TTL URL signées Supabase | ⚠️ Précaution correcte — pattern Proxy Image = solution unifiée |
+
+**Actions immédiates (dans l'ordre) :**
+1. 🔍 **Lire les ToS FAL.ai section biométrie** avant toute intégration
+2. 📧 **Contacter FAL.ai enterprise** pour DPA + SCCs (1-5 jours, pas 15 min)
+3. 🔴 **Lancer DPIA** (Data Protection Impact Assessment) — obligation légale Art. 35 RGPD
+4. ⚡ **P0 maintenant** : `markers_jsonb` secondaire (1h, orthogonal à tout)
+5. 🛠️ **Intégrer FLUX.2 [pro]/edit** comme route prod, Kontext [max]/multi en beta-flag uniquement
+
+GO sur les 4 questions du protocole ? 🚀
