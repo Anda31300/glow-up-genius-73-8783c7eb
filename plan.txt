@@ -1,156 +1,21 @@
-Run deno test _shared/ --allow-env --allow-read --allow-net
-  deno test _shared/ --allow-env --allow-read --allow-net
-  shell: /usr/bin/bash -e {0}
-Download https://deno.land/std@0.168.0/testing/asserts.ts
-Download https://deno.land/std@0.168.0/fmt/colors.ts
-Download https://deno.land/std@0.168.0/testing/_diff.ts
-Download https://deno.land/std@0.168.0/testing/_format.ts
-Download https://esm.sh/@supabase/supabase-js@2
-Download https://esm.sh/@supabase/supabase-js@2.105.1
-Download https://esm.sh/@supabase/auth-js@2.105.1/denonext/auth-js.mjs
-Download https://esm.sh/@supabase/functions-js@2.105.1/denonext/functions-js.mjs
-Download https://esm.sh/@supabase/postgrest-js@2.105.1/denonext/postgrest-js.mjs
-Download https://esm.sh/@supabase/realtime-js@2.105.1/denonext/realtime-js.mjs
-Download https://esm.sh/@supabase/storage-js@2.105.1/denonext/storage-js.mjs
-Download https://esm.sh/@supabase/supabase-js@2.105.1/denonext/supabase-js.mjs
-Download https://esm.sh/@supabase/supabase-js@2.105.1/dist/index.d.mts
-Download https://esm.sh/tslib@2.8.1/denonext/tslib.mjs
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/index.d.ts
-Download https://esm.sh/@supabase/functions-js@2.105.1/dist/module/index.d.ts
-Download https://esm.sh/@supabase/postgrest-js@2.105.1/dist/index.d.mts
-Download https://esm.sh/@supabase/phoenix@^0.4.1?target=denonext
-Download https://esm.sh/iceberg-js@^0.8.1?target=denonext
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/index.d.ts
-Download https://esm.sh/@supabase/storage-js@2.105.1/dist/index.d.mts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/GoTrueAdminApi.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/GoTrueClient.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/AuthAdminApi.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/AuthClient.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/types.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/errors.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/locks.d.ts
-Download https://esm.sh/@supabase/functions-js@2.105.1/dist/module/FunctionsClient.d.ts
-Download https://esm.sh/@supabase/functions-js@2.105.1/dist/module/types.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1?target=denonext
-Download https://esm.sh/iceberg-js@0.8.1?target=denonext
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/RealtimeClient.d.ts
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/RealtimeChannel.d.ts
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/RealtimePresence.d.ts
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/lib/websocket-factory.d.ts
-Download https://esm.sh/iceberg-js@0.8.1/dist/index.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/fetch.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/helpers.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/web3/ethereum.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/web3/solana.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/webauthn.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/webauthn.dom.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/error-codes.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/denonext/phoenix.mjs
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/index.d.ts
-Download https://esm.sh/iceberg-js@0.8.1/denonext/iceberg-js.mjs
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/lib/serializer.d.ts
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/phoenix/types.d.ts
-Download https://esm.sh/@supabase/realtime-js@2.105.1/dist/module/lib/constants.d.ts
-Download https://esm.sh/@supabase/auth-js@2.105.1/dist/module/lib/webauthn.errors.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/types.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/channel.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/longpoll.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/presence.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/push.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/serializer.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/socket.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/timer.d.ts
-Download https://esm.sh/@supabase/phoenix@0.4.1/priv/static/types/constants.d.ts
-Download https://deno.land/x/imagescript@1.2.15/mod.ts
-Download https://deno.land/x/sentry@7.109.0/index.mjs
-Download https://deno.land/x/imagescript@1.2.15/ImageScript.js
-Download https://deno.land/x/sentry@7.109.0/index.d.ts
-Download https://deno.land/x/imagescript@1.2.15/v2/framebuffer.mjs
-Download https://deno.land/x/imagescript@1.2.15/utils/png.js
-Download https://deno.land/x/imagescript@1.2.15/utils/wasm/svg.js
-Download https://deno.land/x/imagescript@1.2.15/utils/wasm/gif.js
-Download https://deno.land/x/imagescript@1.2.15/utils/wasm/png.js
-Download https://deno.land/x/imagescript@1.2.15/utils/wasm/font.js
-Download https://deno.land/x/imagescript@1.2.15/utils/wasm/jpeg.js
-Download https://deno.land/x/imagescript@1.2.15/utils/wasm/tiff.js
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/color.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/util/mem.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/index.mjs
-Download https://deno.land/x/imagescript@1.2.15/png/src/png.mjs
-Download https://deno.land/x/imagescript@1.2.15/utils/crc32.js
-Download https://deno.land/x/imagescript@1.2.15/utils/buffer.js
-Download https://deno.land/x/imagescript@1.2.15/utils/wasm/zlib.js
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/flip.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/fill.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/blur.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/crop.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/resize.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/rotate.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/overlay.mjs
-Download https://deno.land/x/imagescript@1.2.15/v2/ops/iterator.mjs
-Download https://deno.land/x/imagescript@1.2.15/png/src/crc.mjs
-Download https://deno.land/x/imagescript@1.2.15/png/src/mem.mjs
-Download https://deno.land/x/imagescript@1.2.15/png/src/zlib.mjs
-Check _shared/aiClient_test.ts
-Check _shared/characterLockEngine_test.ts
-Check _shared/creativeSkinGoal_test.ts
-Check _shared/derivativeBlender_test.ts
-Check _shared/faithfulEngine_v29_test.ts
-Check _shared/multiTargetExecution_v31_test.ts
-Check _shared/perceptualHashGate_test.ts
-Check _shared/personaEngine_test.ts
-Check _shared/personaOverride_test.ts
-Check _shared/persona_pipeline_gating_test.ts
-Check _shared/promptGenerator_sanitize_test.ts
-Check _shared/proportionalBlending_v30_test.ts
-Check _shared/signatureBlend_v29_test.ts
-Check _shared/sourceModeGating_test.ts
-Check _shared/types/gemini_test.ts
-Check _shared/universalMatrix_test.ts
-TS2304 [ERROR]: Cannot find name 'MasterCanvasResult'.
-): Promise<MasterCanvasResult | null> {
-           ~~~~~~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:1818:12
+Claude — l'audit diagnostic est excellent. La cause racine est correcte.
 
-TS2304 [ERROR]: Cannot find name 'base64ToBytes'.
-  const sourceBytes = base64ToBytes(originalImageBase64);
-                      ~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:1908:23
+Mais AVANT d'exécuter le Plan A, il y a des vérifications bloquantes :
 
-TS2304 [ERROR]: Cannot find name 'bytesToBase64DataUrl'.
-  const patchedCanvasBase64 = bytesToBase64DataUrl(patchedCanvasBytes, 'image/png');
-                              ~~~~~~~~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:2157:31
+1. TEST MANUEL OBLIGATOIRE : teste via l'API Replicate directement (pas via le pipeline GUG) : prends 1 photo d'une personne, envoie un prompt "Add a second person (female, olive skin, 25-30) next to the existing subject" avec FLUX img2img à strength 0.75 et 0.80. Évalue visuellement. Si le résultat est un blob / artifact / visage générique → Plan A ne fonctionnera pas.
 
-TS2304 [ERROR]: Cannot find name 'bytesToBase64DataUrl'.
-  const preparedCanvasBase64 = bytesToBase64DataUrl(preparedCanvasBytes, 'image/png');
-                               ~~~~~~~~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:2159:32
+2. VÉRIFICATION API : FLUX 2 MAX et Nano Banana supportent-ils un paramètre `reference_image` ou `ip_adapter_image` dans l'API Replicate ? Si non, la photo de référence du secondaire ne peut pas être transmise au modèle — et P0.2 doit être repensé.
 
-TS2304 [ERROR]: Cannot find name 'bytesToBase64DataUrl'.
-  const preparedMaskBase64 = bytesToBase64DataUrl(preparedMaskBytes, 'image/png');
-                             ~~~~~~~~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:2161:30
+3. STRENGTH GUARD : ne pas monter à 0.80 global. Risque de destruction du personnage 1. Envisager :
+   - 0.72-0.75 comme compromis
+   - OU une approche 2 passes (composition haute strength + identity pass basse strength)
+   - OU utiliser le Master Canvas existant (placer perso 1 sur un côté, outpainting pour le perso 2)
 
-TS2304 [ERROR]: Cannot find name 'getMasterCanvasInstructions'.
-  const instructions = getMasterCanvasInstructions(category);
-                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:2167:24
+4. PIPELINE GUARDS : si strength élevée en multi-char :
+   - Auto-Rescue : ajuster ou désactiver pour multi-char
+   - Identity Pass : ne pas corriger le personnage 2 nouvellement généré
+   - Scoring : ajuster pondération preservation vs composition
 
-TS2304 [ERROR]: Cannot find name 'base64ToBytes'.
-    const overlaySourceBytes = base64ToBytes(finalImageBase64);
-                               ~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:2363:32
+5. UX : ajouter label "Expérimental" ou "Bêta" sur le mode multi-character. Le résultat ne sera probablement pas parfait en V1.
 
-TS2304 [ERROR]: Cannot find name 'bytesToBase64DataUrl'.
-    finalImageBase64 = bytesToBase64DataUrl(overlaidBytes, 'image/png');
-                       ~~~~~~~~~~~~~~~~~~~~
-    at file:///home/runner/work/glow-up-genius-73-8783c7eb/glow-up-genius-73-8783c7eb/supabase/functions/_shared/aiClient.ts:2428:24
-
-Found 8 errors.
-
-error: Type checking failed.
-
-  info: The program failed type-checking, but it still might work correctly.
-  hint: Re-run with --no-check to skip type-checking.
-Error: Process completed with exit code 1.
+Ne code pas avant d'avoir les résultats du test manuel (point 1) et de la vérification API (point 2). Ce sont des gates bloquantes.
