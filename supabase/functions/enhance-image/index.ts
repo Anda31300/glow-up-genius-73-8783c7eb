@@ -687,18 +687,21 @@ serve(async (req) => {
     const isMultiCharacterCompositionMode = secondaryCharacterProfiles.length > 0 && renderMode === 'creative';
 
     // P0.2: pre-fetch secondary reference photo once (reused across all variants)
+    // Data URI prefixed so aiClient can detect correct mime type
     let secondaryReferenceBase64: string | undefined;
     if (isMultiCharacterCompositionMode && secondaryCharacterProfiles[0]?.reference_photo_url) {
       try {
         const resp = await fetch(secondaryCharacterProfiles[0].reference_photo_url);
+        const contentType = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
         const buf = await resp.arrayBuffer();
         const bytes = new Uint8Array(buf);
         let bin = '';
         for (let b = 0; b < bytes.byteLength; b++) bin += String.fromCharCode(bytes[b]);
-        secondaryReferenceBase64 = btoa(bin);
-        console.log(`[enhance-image] 📸 v35.6 Secondary reference photo fetched (${bytes.byteLength} bytes)`);
+        // Include data URI prefix so mime type survives into aiClient
+        secondaryReferenceBase64 = `data:${contentType};base64,${btoa(bin)}`;
+        console.log(`[enhance-image] 📸 v35.7 Secondary reference photo fetched (${bytes.byteLength} bytes, ${contentType})`);
       } catch (e) {
-        console.warn(`[enhance-image] ⚠️ v35.6 Secondary reference photo fetch failed (composition continues without visual anchor):`, e);
+        console.warn(`[enhance-image] ⚠️ v35.7 Secondary reference photo fetch failed (composition continues without visual anchor):`, e);
       }
     }
 
@@ -1727,18 +1730,22 @@ serve(async (req) => {
             // ═════════════════════════════════════════════════════════════════
             if (secondaryCharacterProfiles.length > 0) {
               if (isMultiCharacterCompositionMode) {
-                // v35.6 Plan A' P0.1: GENERATIVE COMPOSITION — add secondary subjects to the scene
+                // v35.7: Explicit multi-image labeling so Gemini knows which image is source vs reference
+                const hasSecondaryRef = !!secondaryReferenceBase64;
+                const imageStructureNote = hasSecondaryRef
+                  ? `INPUT IMAGES: Image 1 = PRIMARY SOURCE (Subject 1's scene to enhance). Image 2 = APPEARANCE REFERENCE for Subject 2 only — do NOT copy its background or composition.`
+                  : `INPUT IMAGES: Image 1 = PRIMARY SOURCE (Subject 1's scene to enhance).`;
                 const secondaryLines = secondaryCharacterProfiles.map((sc, idx) => {
-                  const lineParts: string[] = [`SUBJECT ${idx + 2} (GENERATE AND ADD TO SCENE):`];
-                  if (sc.detected_skin_tone) lineParts.push(`skin="${sc.detected_skin_tone}"`);
-                  if (sc.detected_gender) lineParts.push(`gender=${sc.detected_gender}`);
-                  if (sc.detected_age_group) lineParts.push(`age=${sc.detected_age_group}`);
-                  lineParts.push(`→ GENERATE this person and COMPOSE them naturally beside SUBJECT 1. Do NOT omit or erase them.`);
-                  return lineParts.join(', ');
+                  const desc: string[] = [];
+                  if (sc.detected_gender) desc.push(sc.detected_gender);
+                  if (sc.detected_age_group) desc.push(sc.detected_age_group);
+                  if (sc.detected_skin_tone) desc.push(`skin tone: ${sc.detected_skin_tone}`);
+                  const refNote = hasSecondaryRef ? ` Match their appearance to Image 2.` : '';
+                  return `SUBJECT ${idx + 2} (ADD TO SCENE): ${desc.join(', ')}.${refNote} Compose naturally beside Subject 1, matching scene lighting and scale.`;
                 });
-                const secondaryBlock = `\n[GROUP COMPOSITION MODE — ACTIVE]\nThis is a GROUP PHOTO. SUBJECT 1 is visible in the source image. The following subjects MUST be ADDED and COMPOSED into the scene:\n${secondaryLines.join('\n')}\nPLACEMENT: natural group arrangement, all subjects clearly visible, coherent lighting and scale across all subjects.\n[END GROUP COMPOSITION]\n`;
+                const secondaryBlock = `\n[GROUP COMPOSITION]\n${imageStructureNote}\nSUBJECT 1 (PRIMARY — PRESERVE IDENTITY): Already in Image 1. Keep their face, skin, and position intact — this is the priority.\n${secondaryLines.join('\n')}\nPLACEMENT: Side-by-side or natural group arrangement. Both subjects fully visible.\n[END GROUP COMPOSITION]\n`;
                 recipeCoherentPrompt = secondaryBlock + recipeCoherentPrompt;
-                console.log(`[Variant ${i}] 👥 v35.6 GROUP COMPOSITION MODE: ${secondaryCharacterProfiles.length} subjects to GENERATE AND ADD`);
+                console.log(`[Variant ${i}] 👥 v35.7 GROUP COMPOSITION: ${secondaryCharacterProfiles.length} subject(s) to add, ref=${hasSecondaryRef}`);
               } else {
                 // Faithful mode: preserve constraints only (no generative addition)
                 const secondaryLines = secondaryCharacterProfiles.map((sc, idx) => {

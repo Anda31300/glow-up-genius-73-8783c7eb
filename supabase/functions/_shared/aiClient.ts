@@ -2656,13 +2656,18 @@ export async function callGeminiImageGeneration(
   // v35.6 P0.2: secondary reference photo for group composition (injected after primary)
   if (options?.secondaryImageBase64) {
     const cleanSecondary = options.secondaryImageBase64.includes(',') ? options.secondaryImageBase64.split(',')[1] : options.secondaryImageBase64;
+    // Detect mime type from data URI prefix or default to jpeg
+    const secondaryMime = options.secondaryImageBase64.startsWith('data:image/png') ? 'image/png'
+      : options.secondaryImageBase64.startsWith('data:image/webp') ? 'image/webp'
+      : options.secondaryImageBase64.startsWith('data:image/gif') ? 'image/gif'
+      : 'image/jpeg';
     parts.push({
       inline_data: {
-        mime_type: 'image/jpeg',
+        mime_type: secondaryMime,
         data: cleanSecondary
       }
     });
-    console.log('[aiClient] 👥 v35.6 Secondary reference image injected as inline_data[2] for group composition');
+    console.log(`[aiClient] 👥 v35.7 Secondary reference image injected as inline_data[2] (${secondaryMime}) for group composition`);
   }
 
   // Map aspect ratio (already in Gemini-compatible format: "1:1", "16:9", etc.)
