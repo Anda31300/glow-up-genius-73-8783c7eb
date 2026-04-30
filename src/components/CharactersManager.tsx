@@ -876,13 +876,6 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
             )}
           </div>
 
-          {/* P2.3 — Per-character training progress (gauges + heatmap + recommendations) */}
-          {row.character_lock_enabled && (
-            <div className="border-t border-border pt-2">
-              <CharacterLockProgress characterId={row.id} showHint compact={false} />
-            </div>
-          )}
-
           {/* V32.8/9 Persona Studio collapsible — multi-champ formulaire */}
           {personaOpen && personaForm && (
             <div className="border-t border-border pt-3 space-y-3">
