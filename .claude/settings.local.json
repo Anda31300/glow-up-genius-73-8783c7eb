@@ -168,7 +168,9 @@
       "mcp__graphify__get_neighbors",
       "Bash(rtk read *)",
       "Bash(~/.deno/bin/deno --version)",
-      "PowerShell(Test-Path *)"
+      "PowerShell(Test-Path *)",
+      "Bash(python3 -c ' *)",
+      "Bash(mv /tmp/trans_fix.ts src/lib/translations/__TRACKED_VAR__.ts)"
     ],
     "deny": [],
     "ask": []
