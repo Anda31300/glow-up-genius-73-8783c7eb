@@ -114,6 +114,8 @@ export const de = {
           desc: 'AI generation',
           hint: 'Generate from a trained character (Solid level minimum). Magic Transform only.',
           loading: 'Preparing your character...',
+          cta: 'Continue with this character',
+          ctaGroup: 'Continue with {{count}} characters',
         },
         characterTraining: {
           label: 'Character Training',

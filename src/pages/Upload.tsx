@@ -265,7 +265,8 @@ const Upload = () => {
         reader.readAsDataURL(blob);
       });
       setImageData(base64);
-      setStep('mode');
+      // v35.5: Don't auto-advance — user must confirm character selection via CTA button
+      // (allows adding 2nd/3rd character before proceeding)
     } catch (err) {
       toast.error(
         language === 'fr'
@@ -620,6 +621,20 @@ const Upload = () => {
                     selectedIds={selectedCharacterIds}
                     mode="character"
                   />
+                )}
+                {/* v35.5 — Explicit CTA to confirm selection and proceed */}
+                {selectedCharacterIds.length > 0 && imageData && !characterLoading && (
+                  <div className="flex justify-center pt-1">
+                    <Button
+                      onClick={() => setStep('mode')}
+                      size="lg"
+                      className="gradient-hero text-white font-semibold min-w-[220px]"
+                    >
+                      {selectedCharacterIds.length > 1
+                        ? t('upload.source.character.ctaGroup').replace('{{count}}', String(selectedCharacterIds.length))
+                        : t('upload.source.character.cta')}
+                    </Button>
+                  </div>
                 )}
               </div>
             )}

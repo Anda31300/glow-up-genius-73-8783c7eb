@@ -114,6 +114,8 @@ export const fr = {
           desc: 'Génération IA',
           hint: 'Génère depuis un personnage entraîné (Niveau Solide minimum). Magic Transform uniquement.',
           loading: 'Préparation de votre personnage...',
+          cta: 'Continuer avec ce personnage',
+          ctaGroup: 'Continuer avec {{count}} personnages',
         },
         characterTraining: {
           label: 'Entraînement Personnage',
