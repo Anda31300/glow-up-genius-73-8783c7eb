@@ -54,6 +54,23 @@ const Upload = () => {
   const [step, setStep] = useState<'upload' | 'category' | 'mode' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
   const [imageConsentChecked, setImageConsentChecked] = useState(false);
+
+  // Per-character consent — persisted in localStorage, asked only once per character
+  const CHAR_CONSENT_KEY = 'gug_character_consents_v1';
+  const [characterConsentGiven, setCharacterConsentGiven] = useState<Set<string>>(() => {
+    try { return new Set(JSON.parse(localStorage.getItem(CHAR_CONSENT_KEY) || '[]')); } catch { return new Set(); }
+  });
+  const [pendingCharacterConsentChecked, setPendingCharacterConsentChecked] = useState(false);
+
+  const saveCharacterConsents = (ids: string[]) => {
+    const next = new Set([...characterConsentGiven, ...ids]);
+    setCharacterConsentGiven(next);
+    try { localStorage.setItem(CHAR_CONSENT_KEY, JSON.stringify([...next])); } catch {}
+  };
+
+  // Characters selected but not yet persisted in localStorage
+  const characterIdsNeedingConsent = selectedCharacterIds.filter(id => !characterConsentGiven.has(id));
+  const allSelectedCharactersConsented = characterIdsNeedingConsent.length === 0 || pendingCharacterConsentChecked;
   const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
@@ -166,6 +183,7 @@ const Upload = () => {
   //   - Deselect: removes from array; if primary removed, next char becomes primary → re-fetch.
   //   - Deselect all: clears source image.
   const handleCharacterSelect = async (characterId: string, characterName: string) => {
+    setPendingCharacterConsentChecked(false); // reset pending consent on any selection change
     if (sourceMode === 'character_training') {
       // Training mode: single-select — update state FIRST so CharacterLockProgress + CharacterTrainingResult conditions pass
       setSelectedCharacterIds([characterId]);
@@ -655,24 +673,26 @@ const Upload = () => {
                     mode="character"
                   />
                 )}
-                {/* v35.5 — Explicit CTA + consent gate */}
+                {/* v35.5 — Explicit CTA + per-character consent (once per character, localStorage) */}
                 {selectedCharacterIds.length > 0 && imageData && !characterLoading && (
                   <div className="space-y-2 pt-1">
-                    <label className="flex items-start gap-2 cursor-pointer group">
-                      <input
-                        type="checkbox"
-                        checked={imageConsentChecked}
-                        onChange={e => setImageConsentChecked(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
-                      />
-                      <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
-                        {t('upload.source.imageConsent')}
-                      </span>
-                    </label>
+                    {characterIdsNeedingConsent.length > 0 && (
+                      <label className="flex items-start gap-2 cursor-pointer group">
+                        <input
+                          type="checkbox"
+                          checked={pendingCharacterConsentChecked}
+                          onChange={e => setPendingCharacterConsentChecked(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                        />
+                        <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                          {t('upload.source.characterConsent')}
+                        </span>
+                      </label>
+                    )}
                     <div className="flex justify-center">
                       <Button
-                        onClick={() => setStep('mode')}
-                        disabled={!imageConsentChecked}
+                        onClick={() => { saveCharacterConsents(selectedCharacterIds); setStep('mode'); }}
+                        disabled={!allSelectedCharactersConsented}
                         size="lg"
                         className="gradient-hero text-white font-semibold min-w-[220px] disabled:opacity-40"
                       >
@@ -730,23 +750,27 @@ const Upload = () => {
                   )}
                 </div>
                 <div className="space-y-2">
-                  {imageData && (
+                  {imageData && characterIdsNeedingConsent.length > 0 && (
                     <label className="flex items-start gap-2 cursor-pointer group">
                       <input
                         type="checkbox"
-                        checked={imageConsentChecked}
-                        onChange={e => setImageConsentChecked(e.target.checked)}
+                        checked={pendingCharacterConsentChecked}
+                        onChange={e => setPendingCharacterConsentChecked(e.target.checked)}
                         className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
                       />
                       <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
-                        {t('upload.source.imageConsent')}
+                        {t('upload.source.characterConsent')}
                       </span>
                     </label>
                   )}
                   <div className="flex justify-center">
                     <Button
-                      onClick={() => imageData && selectedCharacterIds[0] && handleCharacterTrainingStart(imageData, selectedCharacterIds[0])}
-                      disabled={!imageData || selectedCharacterIds.length === 0 || !imageConsentChecked}
+                      onClick={() => {
+                        if (!imageData || !selectedCharacterIds[0]) return;
+                        saveCharacterConsents(selectedCharacterIds);
+                        handleCharacterTrainingStart(imageData, selectedCharacterIds[0]);
+                      }}
+                      disabled={!imageData || selectedCharacterIds.length === 0 || !allSelectedCharactersConsented}
                       size="lg"
                       className="gradient-hero text-white font-semibold min-w-[200px] disabled:opacity-40"
                     >

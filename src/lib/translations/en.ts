@@ -134,6 +134,7 @@ export const en = {
           },
         },
         imageConsent: 'I confirm I have the rights to this photo and the consent of all people appearing in it.',
+        characterConsent: 'I confirm I have consent from this character to use their reference photos for AI generation.',
       },
       analyzing: {
         title: 'AI Analysis in Progress',

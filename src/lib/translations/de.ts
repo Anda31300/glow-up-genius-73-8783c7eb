@@ -134,6 +134,7 @@ export const de = {
           },
         },
         imageConsent: 'Ich bestätige, dass ich die Rechte an diesem Foto und das Einverständnis aller abgebildeten Personen habe.',
+        characterConsent: 'Ich bestätige, dass ich die Zustimmung dieser Person habe, ihre Referenzfotos für die KI-Generierung zu verwenden.',
       },
       analyzing: {
         title: 'KI-Analyse Läuft',

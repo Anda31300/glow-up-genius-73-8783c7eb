@@ -134,6 +134,7 @@ export const it = {
           },
         },
         imageConsent: 'Confermo di avere i diritti su questa foto e il consenso di tutte le persone che vi compaiono.',
+        characterConsent: 'Confermo di avere il consenso di questo personaggio per utilizzare le sue foto di riferimento per la generazione IA.',
       },
       analyzing: {
         title: 'Analisi IA in Corso',

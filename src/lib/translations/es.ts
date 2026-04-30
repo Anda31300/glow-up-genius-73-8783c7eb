@@ -129,6 +129,7 @@ export const es = {
           result: { title: 'Photo analysed ✓', subtitle: 'Your character learned from this photo. Upload more to improve fidelity.', trainMore: 'Upload another photo', done: 'Listo' },
         },
         imageConsent: 'Confirmo que tengo los derechos sobre esta foto y el consentimiento de todas las personas que aparecen en ella.',
+        characterConsent: 'Confirmo que tengo el consentimiento de este personaje para usar sus fotos de referencia en la generación de IA.',
       },
       analyzing: {
         title: 'Análisis IA en Progreso',
