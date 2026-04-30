@@ -366,7 +366,7 @@ const Upload = () => {
     setStep('upload');
     setImageData("");
     resetAnalysis();
-    // Keep sourceMode + selectedCharacterId so the user doesn't re-select
+    // Keep sourceMode + selectedCharacterIds so the user doesn't re-select
   };
 
   // P0.3 — Toast confirmation when character training analysis completes
@@ -964,7 +964,8 @@ const Upload = () => {
                       removalPoints: removalPoints,
                       // C5 LOT 4: Character Lock B.2 hybrid context
                       sourceMode: sourceMode,
-                      selectedCharacterId: selectedCharacterId,
+                      characterId: selectedCharacterIds[0] ?? undefined,
+                      characterIds: selectedCharacterIds.length > 1 ? selectedCharacterIds : undefined,
                       autoStart: true
                     }
                   });
