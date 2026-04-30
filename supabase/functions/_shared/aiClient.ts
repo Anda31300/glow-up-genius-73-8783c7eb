@@ -1805,6 +1805,126 @@ Return JSON with severity score and flags.`;
 }
 
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 🛠️ MASTER CANVAS UTILITIES — Helper functions for prepareMasterCanvas
+// Restored after Replicate removal (were co-located with deleted Replicate fns)
+// ═══════════════════════════════════════════════════════════════════════════
+
+function base64ToBytes(base64DataUrl: string): Uint8Array {
+  const base64Clean = base64DataUrl.replace(/^data:image\/\w+;base64,/, '');
+  const binaryString = atob(base64Clean);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function bytesToBase64DataUrl(bytes: Uint8Array, mimeType: string = 'image/png'): string {
+  let binary = '';
+  const chunkSize = 8192;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+    binary += String.fromCharCode(...chunk);
+  }
+  return `data:${mimeType};base64,${btoa(binary)}`;
+}
+
+export interface MasterCanvasResult {
+  image: string;
+  width: number;
+  height: number;
+}
+
+interface MasterCanvasInstructions {
+  subjectDescriptor: string;
+  extensionType: string;
+  preservationRules: string;
+  forbiddenActions: string;
+  sacredAnchors?: string;
+  textureDirective?: string;
+}
+
+function getMasterCanvasInstructions(category: string): MasterCanvasInstructions {
+  const catLower = (category || '').toLowerCase();
+  if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot') || catLower.includes('beauty')) {
+    return {
+      subjectDescriptor: 'person (face, body, skin, clothing)',
+      extensionType: 'SAME ENVIRONMENT TYPE as original',
+      preservationRules: 'Restore epidermal translucency and subsurface scattering (SSS). Preserve vellus hair and unique skin topology. NO smoothing. NO plastic skin.',
+      forbiddenActions: 'Do NOT alter facial features, smooth skin, modify clothing, or change pose.',
+      sacredAnchors: 'SUBJECT INTEGRITY: The visible subject is part of a unified body. Extensions MUST connect anatomically. No floating parts.',
+      textureDirective: 'OPTICAL RESTORATION: Use deconvolution to recover skin micro-texture from original pixels.'
+    };
+  }
+  if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
+    return {
+      subjectDescriptor: 'group of people (all faces, bodies, relative positions)',
+      extensionType: 'SAME ENVIRONMENT TYPE as original',
+      preservationRules: 'All faces pixel-perfect, relative distances between people, all clothing',
+      forbiddenActions: 'Do NOT move any person, change any face, or alter group composition',
+      sacredAnchors: 'SUBJECT INTEGRITY: Each person is a unified body. ANTI-FUSION: Members cannot merge or overlap. POSITION LOCK: Physical contact points are IMMUTABLE.'
+    };
+  }
+  if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
+    return {
+      subjectDescriptor: 'clothing and outfit (fabric texture, seams, colors, patterns)',
+      extensionType: 'surface underneath for flat lay, or studio backdrop for worn clothing',
+      preservationRules: 'Fabric weave texture, stitching details, exact color hues, pattern alignment',
+      forbiddenActions: 'Do NOT alter fabric texture, change colors, modify garment shape, or add wrinkles'
+    };
+  }
+  if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
+    return {
+      subjectDescriptor: 'dish and beverage (food items, garnishes, steam, liquid surface)',
+      extensionType: 'table surface, tablecloth, plate edges, surrounding props and cutlery',
+      preservationRules: 'Maillard reaction accuracy and liquid surface tension. NO plastic look.',
+      forbiddenActions: 'Do NOT modify food appearance, remove garnishes, alter plating composition, or change food colors.',
+      textureDirective: 'OPTICAL RESTORATION: Preserve ingredient freshness indicators - water droplets, steam physics, sauce viscosity.'
+    };
+  }
+  if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('object')) {
+    return {
+      subjectDescriptor: 'product (packaging, labels, reflections, cast shadows)',
+      extensionType: 'studio surface continuation, neutral or contextual background',
+      preservationRules: 'Maintain Glass IOR and Metal Fresnel reflections. Protect OCR text areas.',
+      forbiddenActions: 'Do NOT alter product shape, blur labels, change reflection angles, or modify shadow direction.'
+    };
+  }
+  if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat') || catLower.includes('bird')) {
+    return {
+      subjectDescriptor: 'animal (fur/feathers texture, eyes, snout, ears, breed-specific markings)',
+      extensionType: 'SAME ENVIRONMENT TYPE as original',
+      preservationRules: 'Restore individual hair follicle definition using Kajiya-Kay shading. Preserve whisker roots.',
+      forbiddenActions: 'Do NOT change fur pattern, alter breed appearance, modify eye color, or reposition limbs.',
+      sacredAnchors: 'EAR PROTECTION: Ear tips and edges are SACRED. IRIS LOCK: Iris pigmentation is IMMUTABLE.',
+      textureDirective: 'OPTICAL RESTORATION: Use Kajiya-Kay anisotropic shading for fur.'
+    };
+  }
+  if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building') || catLower.includes('room')) {
+    return {
+      subjectDescriptor: 'building or room (architectural lines, windows, doors, furniture)',
+      extensionType: 'sky continuation, surrounding environment, floor or ground extension',
+      preservationRules: 'Preserve vanishing points and material-correct patina. Maintain structural line integrity.',
+      forbiddenActions: 'Do NOT bend straight lines, alter perspective, change window reflections, or move furniture.'
+    };
+  }
+  if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
+    return {
+      subjectDescriptor: 'landscape or nature scene (terrain, vegetation, sky, water)',
+      extensionType: 'sky continuation, horizon extension, terrain and vegetation continuation',
+      preservationRules: 'Horizon line, sky gradient, vegetation patterns, water reflections',
+      forbiddenActions: 'Do NOT alter the horizon level, change weather conditions, or modify main landscape features'
+    };
+  }
+  return {
+    subjectDescriptor: 'main subject in the center of the image',
+    extensionType: 'surrounding background and environment',
+    preservationRules: 'Central subject appearance, colors, textures, and position',
+    forbiddenActions: 'Do NOT alter the central subject in any way'
+  };
+}
+
 export async function prepareMasterCanvas(
   originalImageBase64: string,
   targetWidth_input: number,
