@@ -120,6 +120,8 @@ export interface GenerationContext {
   // characterId only included by buildSourceModePayload when sourceMode === 'character'.
   sourceMode?: 'image' | 'character' | 'character_training';
   characterId?: string | null;
+  // v35.5 — multi-character group photo (max 3). characterIds[] takes priority over characterId.
+  characterIds?: string[] | null;
 }
 
 /** Auto-Pilot savings data from backend */
@@ -309,11 +311,11 @@ export async function executeGeneration(
       ...(ctx.continuationParams ? ctx.continuationParams : {}),
       // 🧪 Admin mock mode — bypasses generation API
       ...(ctx.mockMode ? { mockMode: true } : {}),
-      // V32.10 — sourceMode strict gating (Plan A v3 Découverte #1 fix)
-      // buildSourceModePayload includes characterId ONLY when sourceMode === 'character' (security boundary)
+      // V32.10 — sourceMode strict gating. V35.5: characterIds[] for multi-character group photos.
       ...buildSourceModePayload({
         sourceMode: migrateLegacySourceMode((ctx.sourceMode as string | undefined) ?? 'image') as FESourceMode,
         characterId: ctx.characterId ?? null,
+        characterIds: ctx.characterIds ?? null,
       }),
     };
 
@@ -889,6 +891,7 @@ export interface RefinementContext {
   // identically to the initial generation. Backward compat: undefined → 'image'.
   sourceMode?: 'image' | 'character' | 'character_training';
   characterId?: string | null;
+  characterIds?: string[] | null; // v35.5 multi-character
 
   t: (key: string) => string;
   setIsRefining: (v: boolean) => void;
@@ -1042,6 +1045,7 @@ export async function executeRefinement(
           ...buildSourceModePayload({
             sourceMode: migrateLegacySourceMode((ctx.sourceMode as string | undefined) ?? 'image') as FESourceMode,
             characterId: ctx.characterId ?? null,
+            characterIds: ctx.characterIds ?? null,
           }),
         })
       }

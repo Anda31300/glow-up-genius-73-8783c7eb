@@ -71,7 +71,8 @@ const Upload = () => {
   //  - 'character_training' (was 'synergy') = photo + character — markers training only,
   //     character NOT injected at generation. User trains character upload after upload.
   const [sourceMode, setSourceMode] = useState<'image' | 'character' | 'character_training'>('image');
-  const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
+  // v35.5: ordered array — [0] is primary (receives full biometric + style injection)
+  const [selectedCharacterIds, setSelectedCharacterIds] = useState<string[]>([]);
   const [characterLoading, setCharacterLoading] = useState(false);
   const isFaithfulLocked = sourceMode === 'character'; // No source image to "restore" → lock Studio Restore
   // V32.8 wire-up — post-analyze onboarding nudge
@@ -122,7 +123,7 @@ const Upload = () => {
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
     // V32.10: in character_training mode we wait for character selection before advancing
-    if (sourceMode === 'character_training' && !selectedCharacterId) {
+    if (sourceMode === 'character_training' && selectedCharacterIds.length === 0) {
       return;
     }
     setStep('mode'); // v16.3: Mode/Style first, then Category/Zone
@@ -153,95 +154,128 @@ const Upload = () => {
     }
   };
 
-  // V32.10: Character selection (used by 'character' and 'character_training' modes).
-  // For character-only: fetches the reference photo via signed URL and proceeds with isFaithfulLocked.
-  // For character_training: just stores the id; advancement waits for both image + character.
+  // V32.10 / v35.5: Character toggle handler.
+  // Single-character mode (character_training): just stores the id.
+  // Multi-character mode (character, max 3):
+  //   - Primary (first added): fetches reference photo via signed URL → sets source image.
+  //   - Secondary (2nd/3rd): added to array without API call (ref URLs loaded by CharacterSelector).
+  //   - Deselect: removes from array; if primary removed, next char becomes primary → re-fetch.
+  //   - Deselect all: clears source image.
   const handleCharacterSelect = async (characterId: string, characterName: string) => {
-    setSelectedCharacterId(characterId);
+    if (sourceMode === 'character_training') {
+      // Training mode: single-select, unchanged behavior
+      if (imageData) handleCharacterTrainingStart(imageData, characterId);
+      return;
+    }
 
-    if (sourceMode === 'character') {
-      setCharacterLoading(true);
-      try {
-        const { data, error } = await supabase.functions.invoke('generate-from-character', {
-          body: { characterId },
-        });
+    // character mode: multi-select toggle
+    const currentIds = selectedCharacterIds;
+    const isAlreadySelected = currentIds.includes(characterId);
 
-        // V32.9 — extract the actual error code from Supabase invoke.
-        // On non-2xx, `data` is typically null and the body is in
-        // `error.context` (a Response object in browser). Try both paths.
-        let code = 'unknown';
-        if (data && typeof data === 'object' && 'error' in data && (data as { error?: string }).error) {
-          code = String((data as { error: string }).error);
-        } else if (error) {
-          try {
-            const ctx = (error as unknown as { context?: Response }).context;
-            if (ctx && typeof ctx.json === 'function') {
-              // Clone first because Response body can only be read once
-              const cloned = typeof ctx.clone === 'function' ? ctx.clone() : ctx;
-              const body = await cloned.json();
-              if (body?.error) code = String(body.error);
-            }
-          } catch { /* fallthrough */ }
-          if (code === 'unknown' && error.message) {
-            const m = error.message.match(/"error":"([A-Z_]+)"/);
-            if (m) code = m[1];
-          }
-        }
-        if (import.meta.env.DEV) console.log('[Upload] generate-from-character', { code, error, data });
-
-        if (error || !data?.signedUrl) {
-          // V32.9 — friendly per-code messages instead of cryptic toast
-          let message: string;
-          if (code === 'REFERENCE_PHOTO_MISSING') {
-            message = language === 'fr'
-              ? `${characterName} n'a pas encore de photo de référence. Définis-en une dans Réglages, ou utilise le mode Synergie en uploadant une photo.`
-              : `${characterName} has no reference photo yet. Set one in Settings, or use Synergy mode by uploading a photo.`;
-          } else if (code === 'CHARACTER_LOCK_DISABLED') {
-            message = language === 'fr'
-              ? `Character Lock est désactivé pour ${characterName}.`
-              : `Character Lock is disabled for ${characterName}.`;
-          } else if (code === 'GDPR_CONSENT_MISSING') {
-            message = language === 'fr'
-              ? `Consentement RGPD manquant pour ${characterName}. Active-le dans Réglages.`
-              : `GDPR consent missing for ${characterName}. Enable it in Settings.`;
-          } else if (code === 'STORAGE_SIGN_FAILED') {
-            message = language === 'fr'
-              ? `Erreur Storage. Réessaie dans un instant.`
-              : `Storage error. Please retry shortly.`;
-          } else {
-            message = language === 'fr'
-              ? `Impossible d'utiliser ${characterName} (${code})`
-              : `Cannot use ${characterName} (${code})`;
-          }
-          toast.error(message);
-          setSelectedCharacterId(null);
-          return;
-        }
-        const resp = await fetch(data.signedUrl);
-        if (!resp.ok) throw new Error(`fetch_${resp.status}`);
-        const blob = await resp.blob();
-        const base64 = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = () => reject(new Error('reader_failed'));
-          reader.readAsDataURL(blob);
-        });
-        setImageData(base64);
-        setStep('mode');
-      } catch (err) {
-        toast.error(
-          language === 'fr'
-            ? 'Erreur lors du chargement du personnage'
-            : 'Error loading character reference photo'
-        );
-        if (import.meta.env.DEV) console.error('[Upload] character select error', err);
-        setSelectedCharacterId(null);
-      } finally {
-        setCharacterLoading(false);
+    if (isAlreadySelected) {
+      // Deselect: remove from array
+      const newIds = currentIds.filter(id => id !== characterId);
+      setSelectedCharacterIds(newIds);
+      if (newIds.length === 0) {
+        // All deselected → clear source image
+        setImageData('');
+      } else if (currentIds[0] === characterId) {
+        // Primary was removed → new primary = newIds[0], reload reference photo
+        await loadPrimaryCharacterPhoto(newIds[0], newIds[0]);
       }
-    } else if (sourceMode === 'character_training' && imageData) {
-      // P0.4 — bypass mode+category for training: go straight to analyzing
-      handleCharacterTrainingStart(imageData, characterId);
+      return;
+    }
+
+    if (currentIds.length >= 3) return; // hard cap (UI also disables, defense in depth)
+
+    const newIds = [...currentIds, characterId];
+    setSelectedCharacterIds(newIds);
+
+    // Only primary (first ever selected) triggers generate-from-character
+    if (currentIds.length === 0) {
+      await loadPrimaryCharacterPhoto(characterId, characterName);
+    }
+    // Secondary characters: their reference photo is displayed in CharacterSelector
+    // but not loaded as source image — the primary's ref photo is the source.
+  };
+
+  // Loads the reference photo for the primary character (index 0) as the source image.
+  const loadPrimaryCharacterPhoto = async (characterId: string, characterName: string) => {
+    setCharacterLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-from-character', {
+        body: { characterId },
+      });
+
+      // V32.9 — extract the actual error code from Supabase invoke.
+      let code = 'unknown';
+      if (data && typeof data === 'object' && 'error' in data && (data as { error?: string }).error) {
+        code = String((data as { error: string }).error);
+      } else if (error) {
+        try {
+          const ctx = (error as unknown as { context?: Response }).context;
+          if (ctx && typeof ctx.json === 'function') {
+            const cloned = typeof ctx.clone === 'function' ? ctx.clone() : ctx;
+            const body = await cloned.json();
+            if (body?.error) code = String(body.error);
+          }
+        } catch { /* fallthrough */ }
+        if (code === 'unknown' && error.message) {
+          const m = error.message.match(/"error":"([A-Z_]+)"/);
+          if (m) code = m[1];
+        }
+      }
+      if (import.meta.env.DEV) console.log('[Upload] generate-from-character', { code, error, data });
+
+      if (error || !data?.signedUrl) {
+        let message: string;
+        if (code === 'REFERENCE_PHOTO_MISSING') {
+          message = language === 'fr'
+            ? `${characterName} n'a pas encore de photo de référence. Définis-en une dans Réglages, ou utilise le mode Synergie en uploadant une photo.`
+            : `${characterName} has no reference photo yet. Set one in Settings, or use Synergy mode by uploading a photo.`;
+        } else if (code === 'CHARACTER_LOCK_DISABLED') {
+          message = language === 'fr'
+            ? `Character Lock est désactivé pour ${characterName}.`
+            : `Character Lock is disabled for ${characterName}.`;
+        } else if (code === 'GDPR_CONSENT_MISSING') {
+          message = language === 'fr'
+            ? `Consentement RGPD manquant pour ${characterName}. Active-le dans Réglages.`
+            : `GDPR consent missing for ${characterName}. Enable it in Settings.`;
+        } else if (code === 'STORAGE_SIGN_FAILED') {
+          message = language === 'fr'
+            ? `Erreur Storage. Réessaie dans un instant.`
+            : `Storage error. Please retry shortly.`;
+        } else {
+          message = language === 'fr'
+            ? `Impossible d'utiliser ${characterName} (${code})`
+            : `Cannot use ${characterName} (${code})`;
+        }
+        toast.error(message);
+        // Remove this character from selection since reference photo failed
+        setSelectedCharacterIds(prev => prev.filter(id => id !== characterId));
+        return;
+      }
+      const resp = await fetch(data.signedUrl);
+      if (!resp.ok) throw new Error(`fetch_${resp.status}`);
+      const blob = await resp.blob();
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error('reader_failed'));
+        reader.readAsDataURL(blob);
+      });
+      setImageData(base64);
+      setStep('mode');
+    } catch (err) {
+      toast.error(
+        language === 'fr'
+          ? 'Erreur lors du chargement du personnage'
+          : 'Error loading character reference photo'
+      );
+      if (import.meta.env.DEV) console.error('[Upload] character select error', err);
+      setSelectedCharacterIds(prev => prev.filter(id => id !== characterId));
+    } finally {
+      setCharacterLoading(false);
     }
   };
 
@@ -295,8 +329,8 @@ const Upload = () => {
       derivs,
       mode: enhancementMode,
       derivativeWeights: weights,
-      // V32.10: pivot analyze-image to specific character (character-training or character-only)
-      characterId: selectedCharacterId,
+      // V32.10/v35.5: primary character for analysis (always [0] of the array)
+      characterId: selectedCharacterIds[0] ?? null,
       // V32.10 (Plan A v3) — sourceMode strict gating ; backend uses it to gate persona extraction
       sourceMode,
     });
@@ -322,7 +356,7 @@ const Upload = () => {
     setDerivatives([]);
     setDerivativeWeights(undefined);
     setSourceMode('image'); // C5 LOT 4: reset source mode
-    setSelectedCharacterId(null);
+    setSelectedCharacterIds([]);
     promptCheckedRef.current = false;
     resetAnalysis();
   };
@@ -442,7 +476,9 @@ const Upload = () => {
         }),
         enhancementMode, renderMode, bananaModel,
         targetAspectRatio, removalPoints,
-        sourceMode, selectedCharacterId,
+        sourceMode,
+        characterId: selectedCharacterIds[0] ?? undefined,
+        characterIds: selectedCharacterIds.length > 1 ? selectedCharacterIds : undefined,
         autoStart: true,
       },
     });
@@ -578,10 +614,11 @@ const Upload = () => {
                     <span className="text-sm text-muted-foreground">{t('upload.source.character.loading')}</span>
                   </div>
                 ) : (
+                  // v35.5: multi-select mode — onToggle + selectedIds
                   <CharacterSelector
-                    onSelect={handleCharacterSelect}
-                    selectedId={selectedCharacterId ?? undefined}
-                    mode={sourceMode === 'character_training' ? 'character_training' : 'character'}
+                    onToggle={handleCharacterSelect}
+                    selectedIds={selectedCharacterIds}
+                    mode="character"
                   />
                 )}
               </div>
@@ -617,16 +654,17 @@ const Upload = () => {
                   <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
                     {t('upload.source.characterTraining.step2')}
                   </span>
+                  {/* Training mode: single-select (onSelect, selectedId) — unchanged */}
                   <CharacterSelector
                     onSelect={handleCharacterSelect}
-                    selectedId={selectedCharacterId ?? undefined}
-                    mode={sourceMode === 'character_training' ? 'character_training' : 'character'}
+                    selectedId={selectedCharacterIds[0] ?? undefined}
+                    mode="character_training"
                   />
                 </div>
                 <div className="flex justify-center">
                   <Button
-                    onClick={() => imageData && selectedCharacterId && handleCharacterTrainingStart(imageData, selectedCharacterId)}
-                    disabled={!imageData || !selectedCharacterId}
+                    onClick={() => imageData && selectedCharacterIds[0] && handleCharacterTrainingStart(imageData, selectedCharacterIds[0])}
+                    disabled={!imageData || selectedCharacterIds.length === 0}
                     size="lg"
                     className="gradient-hero text-white font-semibold min-w-[200px]"
                   >
@@ -767,7 +805,7 @@ const Upload = () => {
                     {language === 'fr' ? 'Choisir une catégorie' : 'Choose a category'}
                   </DrawerTitle>
                   <ScrollArea className="h-[70vh] px-4 py-6">
-                    <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} />
+                    <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} lockedToGroup={selectedCharacterIds.length > 1} />
                   </ScrollArea>
                 </DrawerContent>
               </Drawer>
@@ -775,7 +813,7 @@ const Upload = () => {
 
             {/* CategorySelector normal sur desktop */}
             <div className="hidden">
-              <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} />
+              <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} lockedToGroup={selectedCharacterIds.length > 1} />
             </div>
           </div>
         )}
@@ -806,9 +844,9 @@ const Upload = () => {
             <p className="text-sm text-muted-foreground">{t('upload.source.character.loading') || 'Préparation...'}</p>
           </div>
         )}
-        {step === 'result' && result && sourceMode === 'character_training' && selectedCharacterId && (
+        {step === 'result' && result && sourceMode === 'character_training' && selectedCharacterIds[0] && (
           <CharacterTrainingResult
-            characterId={selectedCharacterId}
+            characterId={selectedCharacterIds[0]}
             onTrainMore={handleTrainMore}
           />
         )}

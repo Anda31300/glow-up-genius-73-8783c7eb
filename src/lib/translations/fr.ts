@@ -292,6 +292,11 @@ export const fr = {
           disabled: 'Character Lock désactivé',
         },
       },
+      multiSelectHint: 'Sélectionne jusqu\'à 3 personnages pour une photo de groupe.',
+      groupAutoLock: 'Mode groupe — catégorie verrouillée sur Couple/Groupe.',
+      maxReached: '3 personnages maximum sélectionnés.',
+      selectedCount: '{{count}} personnage(s) sélectionné(s)',
+      primaryStylesOnly: 'Les styles du personnage ⭐ s\'appliquent. Les autres contribuent leurs données biométriques uniquement.',
     },
     charactersManager: {
       empty: 'Aucun personnage à gérer.',

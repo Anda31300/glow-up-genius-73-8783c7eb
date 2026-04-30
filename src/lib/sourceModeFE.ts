@@ -36,17 +36,29 @@ export function migrateLegacySourceMode(raw: string | null | undefined): FESourc
  *
  * Rules :
  *   - sourceMode is ALWAYS included (so backend can gate properly)
- *   - characterId is ONLY included when sourceMode === 'character' (security
+ *   - characterId(s) ONLY included when sourceMode === 'character' (security
  *     boundary: image mode must NOT propagate characterId, even if state holds
  *     one — prevents accidental cross-mode leak)
+ *   - Multi-select (v35.5): characterIds[] takes priority over characterId scalar.
+ *     Backend cap enforced here (slice 0-3) AND backend-side (defense in depth).
  *
  * Returns a partial body object to spread into the main requestBodyObj.
  */
 export function buildSourceModePayload(input: {
   sourceMode: FESourceMode;
-  characterId: string | null | undefined;
-}): { sourceMode: FESourceMode; characterId?: string } {
-  if (input.sourceMode === 'character' && input.characterId) {
+  characterId?: string | null;        // backward compat — single character
+  characterIds?: string[] | null;     // v35.5 multi-character (max 3)
+}): { sourceMode: FESourceMode; characterId?: string; characterIds?: string[] } {
+  if (input.sourceMode !== 'character') return { sourceMode: input.sourceMode };
+  // Multi-character path (v35.5)
+  if (input.characterIds && input.characterIds.length > 0) {
+    const ids = input.characterIds.slice(0, 3);
+    return ids.length === 1
+      ? { sourceMode: input.sourceMode, characterId: ids[0] }  // single → scalar for compat
+      : { sourceMode: input.sourceMode, characterIds: ids };
+  }
+  // Single character — backward compat
+  if (input.characterId) {
     return { sourceMode: input.sourceMode, characterId: input.characterId };
   }
   return { sourceMode: input.sourceMode };

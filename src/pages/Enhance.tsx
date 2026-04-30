@@ -221,7 +221,8 @@ export default function Enhance() {
               removalPoints={historyData.removalPoints || location.state?.removalPoints || []}
               initialQuantumScores={historyData.initialQuantumScores || location.state?.initialQuantumScores || null}
               targetAspectRatio={historyData.targetAspectRatio || location.state?.targetAspectRatio || 'original'}
-              characterId={location.state?.selectedCharacterId ?? null}
+              characterId={location.state?.characterId ?? location.state?.selectedCharacterId ?? null}
+              characterIds={location.state?.characterIds ?? null}
               sourceMode={location.state?.sourceMode}
             />
           </Suspense>

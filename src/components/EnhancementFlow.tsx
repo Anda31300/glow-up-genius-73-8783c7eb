@@ -77,6 +77,7 @@ export const EnhancementFlow = ({
   targetAspectRatio = 'original',
   initialQuantumScores: initialQuantumScoresProp = null,
   characterId = null,
+  characterIds = null,
   sourceMode,
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
@@ -327,6 +328,7 @@ export const EnhancementFlow = ({
       // refinement honours the same gating as the initial generation.
       sourceMode,
       characterId,
+      characterIds,
       t, setIsRefining, setLastRefinementResult, setEnhancedImages, setRefinedVariants,
     }, variantIndex);
   };
@@ -379,9 +381,10 @@ export const EnhancementFlow = ({
       setContinuationParams,
       continuationParams, // v15.1 BU3: includes autoPilotContinue, continuationStartFrom, etc.
       mockMode,
-      // V32.10 — sourceMode strict gating propagation (Plan A v3)
+      // V32.10/v35.5 — sourceMode strict gating propagation
       sourceMode,
       characterId,
+      characterIds,
     }, enhancementMode || undefined).finally(() => setIsGeneratingRemaining(false));
   };
 

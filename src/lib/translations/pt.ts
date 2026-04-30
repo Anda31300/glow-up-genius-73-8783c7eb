@@ -291,6 +291,11 @@ export const pt = {
           disabled: 'Character Lock disabled',
         },
       },
+      multiSelectHint: 'Select up to 3 characters for a group photo.',
+      groupAutoLock: 'Group mode — category locked to Couple/Group.',
+      maxReached: 'Maximum 3 characters selected.',
+      selectedCount: '{{count}} character(s) selected',
+      primaryStylesOnly: 'Styles from character ⭐ apply. Others contribute biometric data only.',
     },
     charactersManager: {
       empty: 'No characters to manage.',

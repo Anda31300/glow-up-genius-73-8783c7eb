@@ -42,10 +42,14 @@ interface CharacterRow {
 }
 
 export interface CharacterSelectorProps {
-  /** Called when user picks an unlocked character. */
-  onSelect: (characterId: string, characterName: string) => void;
-  /** Optional currently selected id (for active highlight). */
+  /** Called when user picks an unlocked character (single-select / character_training mode). */
+  onSelect?: (characterId: string, characterName: string) => void;
+  /** v35.5 multi-select: called to toggle a character in/out (character mode, max 3). */
+  onToggle?: (characterId: string, characterName: string) => void;
+  /** Single-select: optional currently selected id (for active highlight). */
   selectedId?: string;
+  /** v35.5 multi-select: ordered array of selected ids ([0] = primary ⭐). */
+  selectedIds?: string[];
   className?: string;
   /**
    * V32.10 Plan A v3 — mode reflects the architectural separation :
@@ -56,7 +60,9 @@ export interface CharacterSelectorProps {
   mode?: 'character' | 'character_training';
 }
 
-const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'character' }: CharacterSelectorProps) => {
+const CharacterSelector = ({ onSelect, onToggle, selectedId, selectedIds, className = "", mode = 'character' }: CharacterSelectorProps) => {
+  // v35.5: multi-select mode when onToggle + selectedIds are provided
+  const isMultiMode = !!onToggle && !!selectedIds;
   const navigate = useNavigate();
   const goToCreate = () => navigate('/settings#characters-manager');
   const { t } = useLanguage();
@@ -177,16 +183,46 @@ const CharacterSelector = ({ onSelect, selectedId, className = "", mode = 'chara
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="space-y-2" role="radiogroup" aria-label={t("characterSelector.ariaLabel")}>
-        {unlocked.map((row) => (
-          <CharacterCard
-            key={row.id}
-            row={row}
-            isSelected={row.id === selectedId}
-            onSelect={onSelect}
-            t={t}
-          />
-        ))}
+      {/* v35.5 — multi-select header */}
+      {isMultiMode && (
+        <div className="space-y-1.5">
+          <p className="text-[11px] text-muted-foreground text-center">
+            {selectedIds!.length === 0
+              ? t("characterSelector.multiSelectHint")
+              : selectedIds!.length >= 3
+              ? t("characterSelector.maxReached")
+              : t("characterSelector.selectedCount").replace("{{count}}", String(selectedIds!.length))}
+          </p>
+          {selectedIds!.length > 1 && (
+            <div className="rounded-lg bg-primary/8 border border-primary/20 px-3 py-2 space-y-1">
+              <p className="text-[11px] text-primary/80 font-medium">{t("characterSelector.groupAutoLock")}</p>
+              <p className="text-[10px] text-muted-foreground">{t("characterSelector.primaryStylesOnly")}</p>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="space-y-2" role={isMultiMode ? "group" : "radiogroup"} aria-label={t("characterSelector.ariaLabel")}>
+        {unlocked.map((row) => {
+          const selectedIndex = isMultiMode ? (selectedIds!.indexOf(row.id)) : -1;
+          const isSelected = isMultiMode ? selectedIndex !== -1 : row.id === selectedId;
+          const isPrimary = isMultiMode && selectedIndex === 0;
+          const orderBadge = isMultiMode && selectedIndex !== -1 ? selectedIndex + 1 : null;
+          const isDisabled = isMultiMode && !isSelected && selectedIds!.length >= 3;
+          return (
+            <CharacterCard
+              key={row.id}
+              row={row}
+              isSelected={isSelected}
+              isPrimary={isPrimary}
+              orderBadge={orderBadge}
+              isDisabled={isDisabled}
+              onSelect={isMultiMode
+                ? () => !isDisabled && onToggle!(row.id, row.name)
+                : () => onSelect?.(row.id, row.name)}
+              t={t}
+            />
+          );
+        })}
       </div>
       {/* V32.10 — global character training hint shown when training mode unlocks sub-100% characters */}
       {mode === 'character_training' && unlocked.length > 0 && (
@@ -240,12 +276,18 @@ const CreateNewLink = ({ onGo, t }: { onGo: () => void; t: (key: string) => stri
 const CharacterCard = ({
   row,
   isSelected,
+  isPrimary = false,
+  orderBadge = null,
+  isDisabled = false,
   onSelect,
   t,
 }: {
   row: CharacterRow;
   isSelected: boolean;
-  onSelect: (id: string, name: string) => void;
+  isPrimary?: boolean;
+  orderBadge?: number | null;  // 1=primary, 2, 3 for multi-select
+  isDisabled?: boolean;
+  onSelect: () => void;
   t: (key: string) => string;
 }) => {
   const level = getLevelFromPhotos(row.total_photos_analyzed);
@@ -255,34 +297,62 @@ const CharacterCard = ({
   const saturated = isCharacterSaturated(row.total_photos_analyzed);
   // V32.8 — visible progress bar per character (directive utilisateur)
   const globalSaturation = Math.round(getGlobalSaturation(row.total_photos_analyzed) * 100);
+  // v35.5 — ●/○ confidence badge (trained = confidence threshold ~ 5 photos)
+  const isTrained = row.total_photos_analyzed >= 5;
 
   return (
     <button
       type="button"
-      role="radio"
+      role={orderBadge !== null ? "checkbox" : "radio"}
       aria-checked={isSelected}
-      onClick={() => onSelect(row.id, row.name)}
+      aria-disabled={isDisabled}
+      disabled={isDisabled}
+      onClick={onSelect}
       className={cn(
         "w-full flex flex-col gap-2 p-3 rounded-xl border transition-all text-left btn-interactive",
-        isSelected
+        isSelected && isPrimary
+          ? "border-yellow-400/70 bg-yellow-50/40 dark:bg-yellow-900/10 shadow-lg shadow-yellow-200/20"
+          : isSelected
           ? "border-primary bg-primary/10 shadow-lg shadow-primary/10"
+          : isDisabled
+          ? "border-border bg-muted/20 opacity-40 cursor-not-allowed"
           : "border-border bg-card hover:border-primary/50 hover:bg-muted/30"
       )}
     >
       <div className="flex items-center gap-3 w-full">
-      <div
-        className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-base font-bold shrink-0 bg-muted"
-        style={row.signed_avatar_url ? undefined : { backgroundColor: `hsl(${avatarColor})`, color: "white" }}
-        aria-hidden="true"
-      >
-        {row.signed_avatar_url ? (
-          <img src={row.signed_avatar_url} alt={row.name} className="w-full h-full object-cover" loading="lazy" />
-        ) : (
-          row.name.slice(0, 1).toUpperCase()
-        )}
+      <div className="relative shrink-0">
+        <div
+          className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-base font-bold bg-muted"
+          style={row.signed_avatar_url ? undefined : { backgroundColor: `hsl(${avatarColor})`, color: "white" }}
+          aria-hidden="true"
+        >
+          {row.signed_avatar_url ? (
+            <img src={row.signed_avatar_url} alt={row.name} className="w-full h-full object-cover" loading="lazy" />
+          ) : (
+            row.name.slice(0, 1).toUpperCase()
+          )}
+        </div>
+        {/* v35.5 — ●/○ training confidence indicator */}
+        <span
+          className={cn(
+            "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border border-background text-[6px] flex items-center justify-center",
+            isTrained ? "bg-green-500" : "bg-muted-foreground/40"
+          )}
+          title={isTrained ? "Entraîné" : "En apprentissage"}
+          aria-hidden="true"
+        />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
+          {/* v35.5 — primary ⭐ or order badge */}
+          {orderBadge !== null && (
+            <span className={cn(
+              "shrink-0 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center",
+              isPrimary ? "bg-yellow-400 text-yellow-900" : "bg-primary/20 text-primary"
+            )}>
+              {isPrimary ? "★" : orderBadge}
+            </span>
+          )}
           <span className="text-sm font-semibold text-foreground truncate">{row.name}</span>
           {isExpert && (
             <span aria-label={t("characterSelector.expertBadge")}>
@@ -298,7 +368,7 @@ const CharacterCard = ({
           </span>
         </div>
       </div>
-      {isSelected && (
+      {isSelected && orderBadge === null && (
         <div className="shrink-0 w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
       )}
       </div>

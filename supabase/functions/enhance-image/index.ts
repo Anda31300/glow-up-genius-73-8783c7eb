@@ -529,10 +529,25 @@ serve(async (req) => {
     } | null = null;
     let characterLockActive = false;
     let activeCharacterId: string | null = null;
-    const bodyCharacterId = (body as { characterId?: string }).characterId;
+    // v35.5: multi-character support. characterIds[] takes priority; backward compat with scalar characterId.
+    const bodyCharacterIdsRaw = (body as { characterIds?: string[] }).characterIds;
+    const bodyCharacterId: string | undefined = (body as { characterId?: string }).characterId
+      ?? (Array.isArray(bodyCharacterIdsRaw) && bodyCharacterIdsRaw.length > 0 ? bodyCharacterIdsRaw[0] : undefined);
+    // Backend hard cap: max 3 characters, primary = [0]
+    const allCharacterIds: string[] = Array.isArray(bodyCharacterIdsRaw) && bodyCharacterIdsRaw.length > 0
+      ? bodyCharacterIdsRaw.slice(0, 3)
+      : bodyCharacterId ? [bodyCharacterId] : [];
+    const secondaryCharacterIds: string[] = allCharacterIds.slice(1);
+    // v35.5: Secondary character profiles (simplified: skin/gender/age/refUrl only, no markers)
+    const secondaryCharacterProfiles: Array<{
+      id: string; name: string | null;
+      detected_skin_tone: string | null; detected_gender: string | null;
+      detected_age_group: string | null; reference_photo_url: string | null;
+    }> = [];
     // V35.2 — Aesthetic style data decoupled from biometric confidence gate.
-    // styleMatrix applies even for characters below the 0.3 confidence threshold.
-    // Guard: only populated when an explicit characterId was provided in the request.
+    let primaryCharacterStyleMatrix: Record<string, unknown> | null = null;
+    let primaryCharacterName: string | null = null;
+    // Backward compat aliases (used in existing code below)
     let activeCharacterStyleMatrix: Record<string, unknown> | null = null;
     let activeCharacterNameForStyle: string | null = null;
 
@@ -557,8 +572,10 @@ serve(async (req) => {
           // V35.2: style_matrix loaded for all characters regardless of confidence threshold.
           // biometricLockActive (below) still requires confidence > 0.3 for identity locks.
           if (bodyCharacterId && characterRow.style_matrix) {
-            activeCharacterStyleMatrix = characterRow.style_matrix;
-            activeCharacterNameForStyle = characterRow.name ?? null;
+            primaryCharacterStyleMatrix = characterRow.style_matrix;
+            primaryCharacterName = characterRow.name ?? null;
+            activeCharacterStyleMatrix = primaryCharacterStyleMatrix;  // compat alias
+            activeCharacterNameForStyle = primaryCharacterName;        // compat alias
             console.log(`[enhance-image] 🎨 V35.2 Style matrix loaded for "${characterRow.name}" (characterId supplied)`);
           } else if (!bodyCharacterId) {
             console.log(`[enhance-image] 🎨 V35.2 STYLE_MATRIX skip — no characterId in request body`);
@@ -608,6 +625,40 @@ serve(async (req) => {
         }
       } catch {
         // No profile found — Character Lock inactive
+      }
+
+      // v35.5: Batch load secondary characters (Promise.allSettled — partial failures don't block primary)
+      if (secondaryCharacterIds.length > 0) {
+        try {
+          const { loadCharacter: loadCharacterSecondary } = await import('../_shared/characterLockEngine.ts');
+          const supabaseAdminForSecondary = createClient(
+            Deno.env.get('SUPABASE_URL')!,
+            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+          );
+          const secondaryResults = await Promise.allSettled(
+            secondaryCharacterIds.map(id => loadCharacterSecondary(supabaseAdminForSecondary, authenticatedUserId, id))
+          );
+          for (let si = 0; si < secondaryResults.length; si++) {
+            const r = secondaryResults[si];
+            if (r.status === 'fulfilled' && r.value) {
+              const sc = r.value;
+              if (sc.character_lock_enabled && sc.gdpr_consent_given) {
+                secondaryCharacterProfiles.push({
+                  id: sc.id, name: sc.name ?? null,
+                  detected_skin_tone: sc.detected_skin_tone ?? null,
+                  detected_gender: sc.detected_gender ?? null,
+                  detected_age_group: sc.detected_age_group ?? null,
+                  reference_photo_url: sc.reference_photo_url ?? null,
+                });
+              }
+            } else if (r.status === 'rejected') {
+              console.warn(`[enhance-image] ⚠️ v35.5 Secondary character ${secondaryCharacterIds[si]} load failed (ignored)`);
+            }
+          }
+          console.log(`[enhance-image] 👥 v35.5 Secondary characters: ${secondaryCharacterProfiles.length}/${secondaryCharacterIds.length} loaded`);
+        } catch {
+          // Secondary character loading failure is non-fatal
+        }
       }
     }
 
@@ -1635,6 +1686,25 @@ serve(async (req) => {
                 // Diagnostic log to confirm hermetic seal (E4 conformance evidence in prod logs)
                 console.log(`[Variant ${i}] 🔒 V32.8 QUARANTAINE: renderMode=faithful — Persona Style Matrix BLOCKED (zero leak)`);
               }
+            }
+
+            // ═════════════════════════════════════════════════════════════════
+            // v35.5 SECONDARY CHARACTER BLOCKS (Group Photo — Couple/Group category)
+            // Compact 1-line format: skin+gender+age+refUrl. No markers_jsonb (no positional mapping).
+            // Quarantaine v18.11: style injection is primary-only — secondary = biometric constraints only.
+            // ═════════════════════════════════════════════════════════════════
+            if (secondaryCharacterProfiles.length > 0) {
+              const secondaryLines = secondaryCharacterProfiles.map((sc, idx) => {
+                const parts: string[] = [`SUBJECT ${idx + 2}:`];
+                if (sc.detected_skin_tone) parts.push(`skin="${sc.detected_skin_tone}"`);
+                if (sc.detected_gender) parts.push(`gender=${sc.detected_gender}`);
+                if (sc.detected_age_group) parts.push(`age=${sc.detected_age_group}`);
+                if (sc.reference_photo_url) parts.push(`(reference available — preserve identity exactly)`);
+                return parts.join(', ') + '.';
+              });
+              const secondaryBlock = `\n[GROUP SUBJECTS — IDENTITY CONSTRAINTS]\n${secondaryLines.join('\n')}\n[END GROUP SUBJECTS]\n`;
+              recipeCoherentPrompt = secondaryBlock + recipeCoherentPrompt;
+              console.log(`[Variant ${i}] 👥 v35.5 Secondary character blocks: ${secondaryCharacterProfiles.length} subjects injected`);
             }
 
             // ═════════════════════════════════════════════════════════════════

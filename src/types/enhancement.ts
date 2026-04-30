@@ -248,6 +248,8 @@ export interface EnhancementFlowProps {
   /** C7 LOT 6: Multi-character context — surface mini-gauge + "Improving [Name]" header. */
   characterId?: string | null;
   characterName?: string | null;
+  /** v35.5: ordered array of selected character IDs for group photos ([0] = primary). */
+  characterIds?: string[] | null;
   /** V32.10 (Plan A v3): Source mode strict gating.
    *  - 'image': pure photo upload, no character involvement.
    *  - 'character': character profile + reference photo as anchor (Creative-only).

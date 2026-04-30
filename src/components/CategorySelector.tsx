@@ -53,11 +53,13 @@ const MAX_DERIVATIVES = 3;
 interface CategorySelectorProps {
   onSelect: (category: string, subCategory: string, derivatives: string[], derivativeWeights?: Record<string, number>) => void;
   renderMode?: 'faithful' | 'creative';
+  /** v35.5 — when true, category is locked to 'couple' (multi-character group mode). */
+  lockedToGroup?: boolean;
 }
 
-const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelectorProps) => {
+const CategorySelector = ({ onSelect, renderMode = 'faithful', lockedToGroup = false }: CategorySelectorProps) => {
   const { t } = useLanguage();
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>(() => lockedToGroup ? "couple" : "");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("");
   const [selectedDerivatives, setSelectedDerivatives] = useState<string[]>([]);
   const [derivativeWeights, setDerivativeWeights] = useState<Record<string, number>>({});
@@ -65,6 +67,19 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
   const [hoveredFocus, setHoveredFocus] = useState<string | null>(null);
   const subCategoryRef = useRef<HTMLDivElement>(null);
   const derivativesRef = useRef<HTMLDivElement>(null);
+
+  // v35.5 — group lock: atomic setState when lockedToGroup changes (debounced 100ms for race-condition safety)
+  useEffect(() => {
+    if (!lockedToGroup) return;
+    const timer = setTimeout(() => {
+      const subCats = (t('category.subCategories.couple') as unknown as string[]) || [];
+      setSelectedCategory("couple");
+      setSelectedSubCategory(subCats[0] ?? "");
+      setSelectedDerivatives([]);
+      setDerivativeWeights({});
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [lockedToGroup, t]);
 
   // Auto-scroll to subcategory section when category is selected
   useEffect(() => {
@@ -162,15 +177,18 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful' }: CategorySelecto
           {categoryKeys.map((key) => {
             const Icon = categoryIcons[key];
             const isSelected = selectedCategory === key;
+            // v35.5 — group lock: only 'couple' is clickable when locked
+            const isLockedOut = lockedToGroup && key !== "couple";
 
             return (
               <Button
                 key={key}
                 variant={isSelected ? "default" : "outline"}
+                disabled={isLockedOut}
                 className={`h-auto py-4 flex flex-col gap-2 transition-smooth ${
                   isSelected ? "gradient-hero text-white" : ""
-                }`}
-                onClick={() => handleCategorySelect(key)}
+                } ${isLockedOut ? "opacity-35 cursor-not-allowed" : ""}`}
+                onClick={() => !isLockedOut && handleCategorySelect(key)}
               >
                 <Icon className="w-6 h-6" />
                 <span className="text-xs text-center">{t(`category.categories.${key}`)}</span>
