@@ -689,31 +689,37 @@ serve(async (req) => {
     // v35.6 Plan A' — GROUP COMPOSITION MODE: active when 2+ characters selected + creative mode
     const isMultiCharacterCompositionMode = secondaryCharacterProfiles.length > 0 && renderMode === 'creative';
 
-    // P0.2: pre-fetch secondary reference photo once (reused across all variants)
-    // Data URI prefixed so aiClient can detect correct mime type
-    let secondaryReferenceBase64: string | undefined;
-    if (isMultiCharacterCompositionMode && secondaryCharacterProfiles[0]?.reference_photo_url) {
-      try {
-        const resp = await fetch(secondaryCharacterProfiles[0].reference_photo_url);
-        const contentType = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
-        const buf = await resp.arrayBuffer();
-        const bytes = new Uint8Array(buf);
-        let bin = '';
-        for (let b = 0; b < bytes.byteLength; b++) bin += String.fromCharCode(bytes[b]);
-        // Include data URI prefix so mime type survives into aiClient
-        secondaryReferenceBase64 = `data:${contentType};base64,${btoa(bin)}`;
-        console.log(`[enhance-image] 📸 v35.7 Secondary reference photo fetched (${bytes.byteLength} bytes, ${contentType})`);
-      } catch (e) {
-        console.warn(`[enhance-image] ⚠️ v35.7 Secondary reference photo fetch failed (composition continues without visual anchor):`, e);
+    // v35.8: pre-fetch ALL secondary reference photos as array (1 per secondary character)
+    // Data URI prefixed so mime type survives into callGeminiImageGeneration
+    type SecondaryRef = { base64: string; profile: typeof secondaryCharacterProfiles[0] };
+    const secondaryReferenceImages: SecondaryRef[] = [];
+    if (isMultiCharacterCompositionMode) {
+      for (const sc of secondaryCharacterProfiles) {
+        if (!sc.reference_photo_url) continue;
+        try {
+          const resp = await fetch(sc.reference_photo_url);
+          const contentType = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+          const buf = await resp.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let bin = '';
+          for (let b = 0; b < bytes.byteLength; b++) bin += String.fromCharCode(bytes[b]);
+          secondaryReferenceImages.push({ base64: `data:${contentType};base64,${btoa(bin)}`, profile: sc });
+          console.log(`[enhance-image] 📸 v35.8 Secondary ref fetched: ${sc.name ?? sc.id} (${bytes.byteLength} bytes, ${contentType})`);
+        } catch (e) {
+          console.warn(`[enhance-image] ⚠️ v35.8 Secondary ref fetch failed for ${sc.id} (pass skipped):`, e);
+        }
       }
     }
+    // Backward compat: keep scalar alias for aiClient option (used only in single-pass fallback below)
+    const secondaryReferenceBase64 = secondaryReferenceImages[0]?.base64;
 
     // P0.7: structured log for runtime observability
     if (isMultiCharacterCompositionMode) {
       console.info('[MULTI_CHARACTER_COMPOSITION]', JSON.stringify({
         active: true,
         secondaryCount: secondaryCharacterProfiles.length,
-        secondaryReferenceAvailable: !!secondaryReferenceBase64,
+        secondaryRefsLoaded: secondaryReferenceImages.length,
+        twoPassMode: secondaryReferenceImages.length > 0,
         renderMode,
         strengthWillBeOverridden: true,
         autoRescueSkipped: true,
@@ -1732,9 +1738,9 @@ serve(async (req) => {
             // Quarantaine v18.11: style injection is primary-only — secondary = biometric constraints only.
             // ═════════════════════════════════════════════════════════════════
             if (secondaryCharacterProfiles.length > 0) {
-              if (isMultiCharacterCompositionMode) {
-                // v35.7: Explicit multi-image labeling so Gemini knows which image is source vs reference
-                const hasSecondaryRef = !!secondaryReferenceBase64;
+              if (isMultiCharacterCompositionMode && secondaryReferenceImages.length === 0) {
+                // Fallback: no reference photos available → single-pass with text description only
+                const hasSecondaryRef = false;
                 const imageStructureNote = hasSecondaryRef
                   ? `INPUT IMAGES: Image 1 = PRIMARY SOURCE (Subject 1's scene to enhance). Image 2 = APPEARANCE REFERENCE for Subject 2 only — do NOT copy its background or composition.`
                   : `INPUT IMAGES: Image 1 = PRIMARY SOURCE (Subject 1's scene to enhance).`;
@@ -2584,7 +2590,7 @@ serve(async (req) => {
                 seed: variantSeed,
                 technicianNegativePrompts: technicianNegatives,
                 personaNegativeAnchors: personaOverrideNegatives,
-                secondaryImageBase64: isMultiCharacterCompositionMode ? secondaryReferenceBase64 : undefined,
+                // v35.8: pass 1 = person 1 only — secondary ref injected in composition passes below
               });
               if (genResult) {
                 generatedImageUrl = genResult;
@@ -2600,6 +2606,51 @@ serve(async (req) => {
               }
 
               console.log(`[Variant ${i}] ✅ Generation SUCCESS`);
+
+              // ═════════════════════════════════════════════════════════════════
+              // v35.8 — 2-PASS COMPOSITION: add secondary characters sequentially
+              // Pass 1 = perso 1 enhanced (above). Each subsequent pass adds 1 perso.
+              // Uses the data URL output directly — no re-fetch needed.
+              // ═════════════════════════════════════════════════════════════════
+              if (isMultiCharacterCompositionMode && secondaryReferenceImages.length > 0) {
+                let compositionSource = generatedImageUrl; // data URL from pass 1
+                for (let pass = 0; pass < secondaryReferenceImages.length; pass++) {
+                  const { base64: secondaryRef, profile: sc } = secondaryReferenceImages[pass];
+                  const desc: string[] = [];
+                  if (sc.detected_gender) desc.push(sc.detected_gender);
+                  if (sc.detected_age_group) desc.push(sc.detected_age_group);
+                  if (sc.detected_skin_tone) desc.push(`skin: ${sc.detected_skin_tone}`);
+                  const compositionPrompt = [
+                    '[COMPOSITION TASK]',
+                    'You receive 2 images:',
+                    'Image 1 (SOURCE — DO NOT ALTER): The person already in this photo. Preserve their identity, face, and position exactly.',
+                    `Image 2 (REFERENCE): The person to add (${desc.join(', ')}).`,
+                    'Task: Add the person from Image 2 naturally beside the existing person in Image 1.',
+                    'Placement: Natural side-by-side group arrangement. Match scene lighting, scale, and perspective. Both subjects fully visible.',
+                    '[END COMPOSITION]',
+                  ].join('\n');
+                  console.log(`[Variant ${i}] 👥 v35.8 COMPOSITION PASS ${pass + 1}/${secondaryReferenceImages.length}: adding ${sc.name ?? sc.id}`);
+                  try {
+                    const passResult = await callGeminiImageGeneration(compositionPrompt, compositionSource, {
+                      model: bananaModel as 'nano-banana' | 'nano-banana-pro',
+                      strength: 0.80,
+                      aspectRatio: targetAspectRatio,
+                      renderMode: 'creative',
+                      seed: variantSeed + pass + 1,
+                      secondaryImageBase64: secondaryRef,
+                    });
+                    if (passResult) {
+                      compositionSource = passResult;
+                      generatedImageUrl = passResult;
+                      console.log(`[Variant ${i}] 👥 v35.8 COMPOSITION PASS ${pass + 1} SUCCESS`);
+                    } else {
+                      console.warn(`[Variant ${i}] 👥 v35.8 COMPOSITION PASS ${pass + 1} returned null — keeping previous result`);
+                    }
+                  } catch (passErr) {
+                    console.warn(`[Variant ${i}] 👥 v35.8 COMPOSITION PASS ${pass + 1} error — keeping previous result:`, passErr);
+                  }
+                }
+              }
 
               // v35.4: ESRGAN upscaling removed (Replicate removed)
               const preUpscaleUrl = generatedImageUrl;
