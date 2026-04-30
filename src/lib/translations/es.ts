@@ -9,6 +9,7 @@ export const es = {
       error: 'Error',
       success: 'Éxito',
       change: 'Change',
+      continue: 'Continuar',
     },
     errors: {
       rateLimitExceeded: 'Demasiadas solicitudes. Por favor, espere un momento.',
@@ -127,6 +128,7 @@ export const es = {
           cta: 'Start training',
           result: { title: 'Photo analysed ✓', subtitle: 'Your character learned from this photo. Upload more to improve fidelity.', trainMore: 'Upload another photo', done: 'Listo' },
         },
+        imageConsent: 'Confirmo que tengo los derechos sobre esta foto y el consentimiento de todas las personas que aparecen en ella.',
       },
       analyzing: {
         title: 'Análisis IA en Progreso',

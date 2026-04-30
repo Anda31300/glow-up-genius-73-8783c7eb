@@ -9,6 +9,7 @@ export const pt = {
       error: 'Erro',
       success: 'Sucesso',
       change: 'Change',
+      continue: 'Continuar',
     },
     errors: {
       rateLimitExceeded: 'Muitas solicitações. Por favor, aguarde um momento.',
@@ -132,6 +133,7 @@ export const pt = {
             done: 'Concluído',
           },
         },
+        imageConsent: 'Confirmo que tenho os direitos sobre esta foto e o consentimento de todas as pessoas que aparecem nela.',
       },
       analyzing: {
         title: 'Análise IA em Progresso',

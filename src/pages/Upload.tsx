@@ -53,6 +53,7 @@ const Upload = () => {
   const { compressImage } = useImageCompression();
   const [step, setStep] = useState<'upload' | 'category' | 'mode' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
+  const [imageConsentChecked, setImageConsentChecked] = useState(false);
   const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
@@ -123,11 +124,13 @@ const Upload = () => {
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
-    // V32.10: in character_training mode we wait for character selection before advancing
-    if (sourceMode === 'character_training' && selectedCharacterIds.length === 0) {
-      return;
-    }
-    setStep('mode'); // v16.3: Mode/Style first, then Category/Zone
+    setImageConsentChecked(false); // reset consent on every new photo
+    // image mode: wait for consent checkbox before advancing (see consent gate below)
+    // character_training mode: wait for character selection
+    // character mode: CTA button handles the advance
+    if (sourceMode === 'image') return;
+    if (sourceMode === 'character_training' && selectedCharacterIds.length === 0) return;
+    setStep('mode');
   };
 
   // V32.10: Source mode change → reset state to avoid stale combinations.
@@ -603,7 +606,34 @@ const Upload = () => {
 
             {/* Mode-specific content */}
             {sourceMode === 'image' && (
-              <UploadZone onUpload={handleImageUpload} />
+              <div className="space-y-3">
+                <UploadZone onUpload={handleImageUpload} />
+                {imageData && (
+                  <>
+                    <label className="flex items-start gap-2 cursor-pointer group">
+                      <input
+                        type="checkbox"
+                        checked={imageConsentChecked}
+                        onChange={e => setImageConsentChecked(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                      />
+                      <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                        {t('upload.source.imageConsent')}
+                      </span>
+                    </label>
+                    <div className="flex justify-center">
+                      <Button
+                        onClick={() => setStep('mode')}
+                        disabled={!imageConsentChecked}
+                        size="lg"
+                        className="gradient-hero text-white font-semibold min-w-[200px] disabled:opacity-40"
+                      >
+                        {t('common.continue')}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
             )}
 
             {sourceMode === 'character' && (
@@ -624,18 +654,32 @@ const Upload = () => {
                     mode="character"
                   />
                 )}
-                {/* v35.5 — Explicit CTA to confirm selection and proceed */}
+                {/* v35.5 — Explicit CTA + consent gate */}
                 {selectedCharacterIds.length > 0 && imageData && !characterLoading && (
-                  <div className="flex justify-center pt-1">
-                    <Button
-                      onClick={() => setStep('mode')}
-                      size="lg"
-                      className="gradient-hero text-white font-semibold min-w-[220px]"
-                    >
-                      {selectedCharacterIds.length > 1
-                        ? t('upload.source.character.ctaGroup').replace('{{count}}', String(selectedCharacterIds.length))
-                        : t('upload.source.character.cta')}
-                    </Button>
+                  <div className="space-y-2 pt-1">
+                    <label className="flex items-start gap-2 cursor-pointer group">
+                      <input
+                        type="checkbox"
+                        checked={imageConsentChecked}
+                        onChange={e => setImageConsentChecked(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                      />
+                      <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                        {t('upload.source.imageConsent')}
+                      </span>
+                    </label>
+                    <div className="flex justify-center">
+                      <Button
+                        onClick={() => setStep('mode')}
+                        disabled={!imageConsentChecked}
+                        size="lg"
+                        className="gradient-hero text-white font-semibold min-w-[220px] disabled:opacity-40"
+                      >
+                        {selectedCharacterIds.length > 1
+                          ? t('upload.source.character.ctaGroup').replace('{{count}}', String(selectedCharacterIds.length))
+                          : t('upload.source.character.cta')}
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -684,15 +728,30 @@ const Upload = () => {
                     </div>
                   )}
                 </div>
-                <div className="flex justify-center">
-                  <Button
-                    onClick={() => imageData && selectedCharacterIds[0] && handleCharacterTrainingStart(imageData, selectedCharacterIds[0])}
-                    disabled={!imageData || selectedCharacterIds.length === 0}
-                    size="lg"
-                    className="gradient-hero text-white font-semibold min-w-[200px]"
-                  >
-                    {t('upload.source.characterTraining.cta')}
-                  </Button>
+                <div className="space-y-2">
+                  {imageData && (
+                    <label className="flex items-start gap-2 cursor-pointer group">
+                      <input
+                        type="checkbox"
+                        checked={imageConsentChecked}
+                        onChange={e => setImageConsentChecked(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                      />
+                      <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                        {t('upload.source.imageConsent')}
+                      </span>
+                    </label>
+                  )}
+                  <div className="flex justify-center">
+                    <Button
+                      onClick={() => imageData && selectedCharacterIds[0] && handleCharacterTrainingStart(imageData, selectedCharacterIds[0])}
+                      disabled={!imageData || selectedCharacterIds.length === 0 || !imageConsentChecked}
+                      size="lg"
+                      className="gradient-hero text-white font-semibold min-w-[200px] disabled:opacity-40"
+                    >
+                      {t('upload.source.characterTraining.cta')}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}

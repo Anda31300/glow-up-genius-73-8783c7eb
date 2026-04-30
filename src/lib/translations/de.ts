@@ -9,6 +9,7 @@ export const de = {
       error: 'Fehler',
       success: 'Erfolg',
       change: 'Change',
+      continue: 'Weiter',
     },
     errors: {
       rateLimitExceeded: 'Zu viele Anfragen. Bitte warten Sie einen Moment.',
@@ -132,6 +133,7 @@ export const de = {
             done: 'Fertig',
           },
         },
+        imageConsent: 'Ich bestätige, dass ich die Rechte an diesem Foto und das Einverständnis aller abgebildeten Personen habe.',
       },
       analyzing: {
         title: 'KI-Analyse Läuft',

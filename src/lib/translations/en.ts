@@ -9,6 +9,7 @@ export const en = {
       error: 'Error',
       success: 'Success',
       change: 'Change',
+      continue: 'Continue',
     },
     errors: {
       rateLimitExceeded: 'Too many requests. Please wait a moment.',
@@ -132,6 +133,7 @@ export const en = {
             done: 'Done',
           },
         },
+        imageConsent: 'I confirm I have the rights to this photo and the consent of all people appearing in it.',
       },
       analyzing: {
         title: 'AI Analysis in Progress',
