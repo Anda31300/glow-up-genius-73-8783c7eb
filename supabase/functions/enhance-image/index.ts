@@ -2626,10 +2626,11 @@ serve(async (req) => {
                   const compositionPrompt = [
                     '[COMPOSITION TASK]',
                     'You receive 2 images:',
-                    'Image 1 (SOURCE — DO NOT ALTER): The person already in this photo. Preserve their identity, face, and position exactly.',
-                    `Image 2 (REFERENCE): The person to add (${desc.join(', ')}).`,
-                    'Task: Add the person from Image 2 naturally beside the existing person in Image 1.',
-                    'Placement: Natural side-by-side group arrangement. Match scene lighting, scale, and perspective. Both subjects fully visible.',
+                    'Image 1 (SCENE — PRESERVE AS-IS): Contains the primary person. Their face, body, clothes, and position must remain UNCHANGED.',
+                    `Image 2 (IDENTITY REFERENCE): Shows exactly how the person to add looks (${desc.join(', ')}). Copy their facial features, skin tone, hair, and distinctive characteristics from this image.`,
+                    'Task: Generate a natural group photo where the person from Image 2 is standing beside the person in Image 1.',
+                    'Placement: Natural side-by-side arrangement, both subjects fully visible, matching scene lighting and scale.',
+                    'CRITICAL: The added person must visually match Image 2 — do not generate a generic face. Use Image 2 as their identity reference.',
                     '[END COMPOSITION]',
                   ].join('\n');
                   console.log(`[Variant ${i}] 👥 v35.8 COMPOSITION PASS ${pass + 1}/${secondaryReferenceImages.length}: adding ${sc.name ?? sc.id}`);

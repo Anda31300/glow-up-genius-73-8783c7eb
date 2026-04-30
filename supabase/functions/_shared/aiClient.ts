@@ -2645,9 +2645,12 @@ export async function callGeminiImageGeneration(
 
   if (imageBase64) {
     const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+    // Extract actual mime type from data URI prefix (never hardcode — pass 2 source may be JPEG)
+    const mimeMatch = imageBase64.match(/^data:([^;]+);base64,/);
+    const sourceMime = mimeMatch ? mimeMatch[1] : 'image/png';
     parts.push({
       inline_data: {
-        mime_type: 'image/png',
+        mime_type: sourceMime,
         data: cleanBase64
       }
     });
