@@ -74,3 +74,21 @@
 ---
 
 *Rapport produit le 2026-04-30 | Mode : EXECUTION → VERIFICATION | Score : 5.2 → 7.3/10*
+
+---
+
+## Mise à jour v35.9 — 2026-04-30
+
+### Items P1 résolus
+
+| Item | Preuve | Score delta |
+|------|--------|-------------|
+| `markers_jsonb` secondaire chargé + injecté | `index.ts:552,660,697-728,2684` | +1 fidélité perso 2 |
+| `reference_photos[]` 2ème photo signée + fetchée | `index.ts:761-770` | +1 ancrage visuel |
+| Prompt composition enrichi (25+ biometric dims) | `index.ts:2694-2695` | +1 identité |
+| `additionalSecondaryImageBase64` (3ème image Gemini) | `aiClient.ts:2603,2679-2684` | +1 fidélité |
+
+**Score estimé après v35.9 : 7.3 → 8.5/10**
+
+### Reste en P2
+- GPT Image 2 benchmark (latence 2min — évaluer séparément)
