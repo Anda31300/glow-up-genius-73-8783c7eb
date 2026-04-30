@@ -41,8 +41,9 @@ export const ANOMALY_SIGMA_MULTIPLIER = 1.5;    // threshold = mean - N*σ
 // v21: Credit cost constants (SSOT — single source of truth)
 // Frontend mirror: src/lib/scoringConstants.ts (keep in sync)
 // ════════════════════════════════════════════════════════════════
-export const ENHANCEMENT_CREDIT_COST = 20; // 4 variants × 5 credits each
-export const REFINEMENT_CREDIT_COST = 5;   // 1 variant refinement
+export const ENHANCEMENT_CREDIT_COST = 20;            // 4 variants × 5 credits each
+export const MULTI_CHAR_ENHANCEMENT_CREDIT_COST = 40; // 4 variants × 10 credits (2-pass generation)
+export const REFINEMENT_CREDIT_COST = 5;              // 1 variant refinement
 export const ANALYSIS_CREDIT_COST = 1;     // Gemini analysis
 
 // v18: Dynamic Thresholds — blurry sources get more tolerant scoring

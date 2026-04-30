@@ -16,7 +16,7 @@ import {
   imageSourceToBase64,
 } from "@/lib/enhancementUtils";
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
-import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
+import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, MULTI_CHAR_ENHANCEMENT_CREDIT_COST, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
 import { buildSourceModePayload, migrateLegacySourceMode, type FESourceMode } from "@/lib/sourceModeFE";
@@ -176,11 +176,14 @@ export async function executeGeneration(
     });
 
     const userCreditsAvailable = profile?.credits || 0;
-    if (!isUserAdmin && userCreditsAvailable < ENHANCEMENT_CREDIT_COST) {
+    const requiredCredits = (ctx.characterIds && ctx.characterIds.length > 1)
+      ? MULTI_CHAR_ENHANCEMENT_CREDIT_COST
+      : ENHANCEMENT_CREDIT_COST;
+    if (!isUserAdmin && userCreditsAvailable < requiredCredits) {
       toast.error(ctx.t('enhancement.toasts.insufficientCredits'), {
         description: ctx.language === 'fr'
-          ? `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}. ${ENHANCEMENT_CREDIT_COST} requis.`
-          : `You have ${userCreditsAvailable} credit${userCreditsAvailable !== 1 ? 's' : ''}. ${ENHANCEMENT_CREDIT_COST} required.`,
+          ? `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}. ${requiredCredits} requis.`
+          : `You have ${userCreditsAvailable} credit${userCreditsAvailable !== 1 ? 's' : ''}. ${requiredCredits} required.`,
         action: { label: ctx.t('enhancement.toasts.insufficientCreditsAction'), onClick: () => window.location.href = '/plans' }
       });
       return;
