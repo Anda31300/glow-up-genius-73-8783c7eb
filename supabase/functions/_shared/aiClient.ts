@@ -2599,6 +2599,8 @@ export async function callGeminiImageGeneration(
     personaNegativeAnchors?: string[];
     // v35.6 P0.2: secondary character reference photo (base64) for group composition
     secondaryImageBase64?: string;
+    // v35.9: optional 3rd image — 2nd angle of secondary character for better identity anchoring
+    additionalSecondaryImageBase64?: string;
   }
 ): Promise<string | null> {
   const apiKey = getGeminiKey();
@@ -2671,6 +2673,16 @@ export async function callGeminiImageGeneration(
       }
     });
     console.log(`[aiClient] 👥 v35.7 Secondary reference image injected as inline_data[2] (${secondaryMime}) for group composition`);
+  }
+
+  // v35.9: 3rd image — 2nd angle of secondary for stronger identity anchoring
+  if (options?.additionalSecondaryImageBase64) {
+    const cleanAlt = options.additionalSecondaryImageBase64.includes(',') ? options.additionalSecondaryImageBase64.split(',')[1] : options.additionalSecondaryImageBase64;
+    const altMime = options.additionalSecondaryImageBase64.startsWith('data:image/png') ? 'image/png'
+      : options.additionalSecondaryImageBase64.startsWith('data:image/webp') ? 'image/webp'
+      : 'image/jpeg';
+    parts.push({ inline_data: { mime_type: altMime, data: cleanAlt } });
+    console.log(`[aiClient] 👥 v35.9 Alt reference image injected as inline_data[3] (${altMime})`);
   }
 
   // Map aspect ratio (already in Gemini-compatible format: "1:1", "16:9", etc.)

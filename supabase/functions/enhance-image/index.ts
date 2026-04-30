@@ -544,11 +544,13 @@ serve(async (req) => {
       ? bodyCharacterIdsRaw.slice(0, 3)
       : bodyCharacterId ? [bodyCharacterId] : [];
     const secondaryCharacterIds: string[] = allCharacterIds.slice(1);
-    // v35.5: Secondary character profiles (simplified: skin/gender/age/refUrl only, no markers)
+    // v35.9: Secondary character profiles — full biometric data (markers_jsonb + reference_photos)
     const secondaryCharacterProfiles: Array<{
       id: string; name: string | null;
       detected_skin_tone: string | null; detected_gender: string | null;
       detected_age_group: string | null; reference_photo_url: string | null;
+      markers_jsonb: Record<string, unknown> | null;
+      reference_photos: Array<{ storage_path: string; quality_score?: number }> | null;
     }> = [];
     // V35.2 — Aesthetic style data decoupled from biometric confidence gate.
     let primaryCharacterStyleMatrix: Record<string, unknown> | null = null;
@@ -655,6 +657,8 @@ serve(async (req) => {
                   detected_gender: sc.detected_gender ?? null,
                   detected_age_group: sc.detected_age_group ?? null,
                   reference_photo_url: sc.reference_photo_url ?? null,
+                  markers_jsonb: (sc.markers_jsonb as Record<string, unknown> | null) ?? null,
+                  reference_photos: (sc.reference_photos as Array<{storage_path: string; quality_score?: number}> | null) ?? null,
                 });
               }
             } else if (r.status === 'rejected') {
@@ -689,28 +693,86 @@ serve(async (req) => {
     // personaStyleActive: aesthetic style injection — requires only style_matrix to be present.
     const biometricLockActive = humanContext.characterLockActive;
 
+    // v35.9: Build rich biometric description from markers_jsonb for composition prompt
+    const buildSecondaryBiometricDescription = (
+      markers: Record<string, unknown> | null,
+      fallback: { gender?: string | null; age?: string | null; skin?: string | null }
+    ): string => {
+      const lines: string[] = [];
+      if (fallback.gender) lines.push(fallback.gender);
+      if (fallback.age) lines.push(fallback.age);
+      if (!markers) {
+        if (fallback.skin) lines.push(`skin: ${fallback.skin}`);
+        return lines.join(', ');
+      }
+      const ph = markers.phenotypic as Record<string, unknown> | undefined;
+      const ce = markers.cephalometric as Record<string, unknown> | undefined;
+      const skin = ph?.skin as Record<string, unknown> | undefined;
+      const eyes = ph?.eyes as Record<string, unknown> | undefined;
+      const nose = ph?.nose as Record<string, unknown> | undefined;
+      const lips = ph?.lips as Record<string, unknown> | undefined;
+      const hair = ph?.hair as Record<string, unknown> | undefined;
+      if (ph?.face_shape) lines.push(`face shape: ${ph.face_shape}`);
+      if (eyes?.shape) lines.push(`eyes: ${eyes.shape}${eyes?.color_hex ? ` (${eyes.color_hex})` : ''}`);
+      if (nose?.shape) lines.push(`nose: ${nose.shape}`);
+      if (lips?.fullness) lines.push(`lips: ${lips.fullness}${lips?.shape ? ` ${lips.shape}` : ''}`);
+      if (ph?.jawline) lines.push(`jawline: ${ph.jawline}`);
+      if (ph?.cheekbones) lines.push(`cheekbones: ${ph.cheekbones}`);
+      if (skin?.fitzpatrick) lines.push(`Fitzpatrick ${skin.fitzpatrick}${skin?.undertone ? `, ${skin.undertone} undertone` : ''}`);
+      else if (fallback.skin) lines.push(`skin: ${fallback.skin}`);
+      if (hair?.walker_class || hair?.color_hex) lines.push(`hair: ${[hair?.walker_class, hair?.color_hex].filter(Boolean).join(' ')}`);
+      if (ce?.ipd_relative) lines.push(`IPD: ${ce.ipd_relative}`);
+      if (ce?.bigonial_relative) lines.push(`jaw width: ${ce.bigonial_relative}`);
+      if (ce?.canthal_tilt) lines.push(`canthal tilt: ${ce.canthal_tilt}`);
+      return lines.join('. ');
+    };
+
     // v35.6 Plan A' — GROUP COMPOSITION MODE: active when 2+ characters selected + creative mode
     const isMultiCharacterCompositionMode = secondaryCharacterProfiles.length > 0 && renderMode === 'creative';
 
-    // v35.8: pre-fetch ALL secondary reference photos as array (1 per secondary character)
-    // Data URI prefixed so mime type survives into callGeminiImageGeneration
-    type SecondaryRef = { base64: string; profile: typeof secondaryCharacterProfiles[0] };
+    // v35.9: pre-fetch secondary reference photos — primary + optional 2nd from reference_photos[]
+    type SecondaryRef = { base64: string; base64Alt?: string; profile: typeof secondaryCharacterProfiles[0] };
     const secondaryReferenceImages: SecondaryRef[] = [];
+
+    const fetchPhotoAsDataUri = async (url: string): Promise<string | null> => {
+      try {
+        const resp = await fetch(url);
+        const ct = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+        const buf = await resp.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let b = 0; b < bytes.byteLength; b++) bin += String.fromCharCode(bytes[b]);
+        return `data:${ct};base64,${btoa(bin)}`;
+      } catch { return null; }
+    };
+
     if (isMultiCharacterCompositionMode) {
       for (const sc of secondaryCharacterProfiles) {
         if (!sc.reference_photo_url) continue;
-        try {
-          const resp = await fetch(sc.reference_photo_url);
-          const contentType = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
-          const buf = await resp.arrayBuffer();
-          const bytes = new Uint8Array(buf);
-          let bin = '';
-          for (let b = 0; b < bytes.byteLength; b++) bin += String.fromCharCode(bytes[b]);
-          secondaryReferenceImages.push({ base64: `data:${contentType};base64,${btoa(bin)}`, profile: sc });
-          console.log(`[enhance-image] 📸 v35.8 Secondary ref fetched: ${sc.name ?? sc.id} (${bytes.byteLength} bytes, ${contentType})`);
-        } catch (e) {
-          console.warn(`[enhance-image] ⚠️ v35.8 Secondary ref fetch failed for ${sc.id} (pass skipped):`, e);
+        const primaryB64 = await fetchPhotoAsDataUri(sc.reference_photo_url);
+        if (!primaryB64) {
+          console.warn(`[enhance-image] ⚠️ v35.9 Primary ref fetch failed for ${sc.id}`);
+          continue;
         }
+        console.log(`[enhance-image] 📸 v35.9 Primary ref fetched: ${sc.name ?? sc.id}`);
+
+        // Try to get a 2nd reference photo from reference_photos[] (different angle → better identity anchoring)
+        let altB64: string | undefined;
+        if (sc.reference_photos && sc.reference_photos.length > 0) {
+          const sorted = [...sc.reference_photos].sort((a, b) => (b.quality_score ?? 0) - (a.quality_score ?? 0));
+          for (const rp of sorted.slice(0, 3)) {
+            try {
+              const { data: signed } = await supabaseAdmin.storage.from('character-photos').createSignedUrl(rp.storage_path, 3600);
+              if (signed?.signedUrl) {
+                const b64 = await fetchPhotoAsDataUri(signed.signedUrl);
+                if (b64) { altB64 = b64; break; }
+              }
+            } catch { /* non-fatal */ }
+          }
+          if (altB64) console.log(`[enhance-image] 📸 v35.9 Alt ref fetched for ${sc.name ?? sc.id}`);
+        }
+
+        secondaryReferenceImages.push({ base64: primaryB64, base64Alt: altB64, profile: sc });
       }
     }
     // Backward compat: keep scalar alias for aiClient option (used only in single-pass fallback below)
@@ -2618,30 +2680,33 @@ serve(async (req) => {
               if (isMultiCharacterCompositionMode && secondaryReferenceImages.length > 0) {
                 let compositionSource = generatedImageUrl; // data URL from pass 1
                 for (let pass = 0; pass < secondaryReferenceImages.length; pass++) {
-                  const { base64: secondaryRef, profile: sc } = secondaryReferenceImages[pass];
-                  const desc: string[] = [];
-                  if (sc.detected_gender) desc.push(sc.detected_gender);
-                  if (sc.detected_age_group) desc.push(sc.detected_age_group);
-                  if (sc.detected_skin_tone) desc.push(`skin: ${sc.detected_skin_tone}`);
+                  const { base64: secondaryRef, base64Alt, profile: sc } = secondaryReferenceImages[pass];
+                  const biometricDesc = buildSecondaryBiometricDescription(sc.markers_jsonb, {
+                    gender: sc.detected_gender,
+                    age: sc.detected_age_group,
+                    skin: sc.detected_skin_tone,
+                  });
+                  const imgCount = base64Alt ? 3 : 2;
                   const compositionPrompt = [
                     '[COMPOSITION TASK]',
-                    'You receive 2 images:',
+                    `You receive ${imgCount} images:`,
                     'Image 1 (SCENE — PRESERVE AS-IS): Contains the primary person. Their face, body, clothes, and position must remain UNCHANGED.',
-                    `Image 2 (IDENTITY REFERENCE): Shows exactly how the person to add looks (${desc.join(', ')}). Copy their facial features, skin tone, hair, and distinctive characteristics from this image.`,
-                    'Task: Generate a natural group photo where the person from Image 2 is standing beside the person in Image 1.',
+                    `Image 2 (IDENTITY REFERENCE — PRIMARY): Shows the face and appearance of the person to add. Biometric profile: ${biometricDesc}.`,
+                    ...(base64Alt ? ['Image 3 (IDENTITY REFERENCE — SECONDARY ANGLE): Same person as Image 2, different angle. Use both Image 2 and Image 3 together for accurate facial reconstruction.'] : []),
+                    'Task: Generate a natural group photo where this person is standing beside the person in Image 1.',
                     'Placement: Natural side-by-side arrangement, both subjects fully visible, matching scene lighting and scale.',
-                    'CRITICAL: The added person must visually match Image 2 — do not generate a generic face. Use Image 2 as their identity reference.',
+                    'CRITICAL: Reconstruct the added person\'s face faithfully from the identity reference image(s). Do NOT invent a generic face — use the biometric profile and reference images to match their exact appearance.',
                     '[END COMPOSITION]',
                   ].join('\n');
-                  console.log(`[Variant ${i}] 👥 v35.8 COMPOSITION PASS ${pass + 1}/${secondaryReferenceImages.length}: adding ${sc.name ?? sc.id}`);
+                  console.log(`[Variant ${i}] 👥 v35.9 COMPOSITION PASS ${pass + 1}/${secondaryReferenceImages.length}: ${sc.name ?? sc.id} (${imgCount} imgs, markers=${!!sc.markers_jsonb})`);
                   try {
                     const passResult = await callGeminiImageGeneration(compositionPrompt, compositionSource, {
                       model: bananaModel as 'nano-banana' | 'nano-banana-pro',
-                      strength: 0.80,
                       aspectRatio: targetAspectRatio,
                       renderMode: 'creative',
                       seed: variantSeed + pass + 1,
                       secondaryImageBase64: secondaryRef,
+                      additionalSecondaryImageBase64: base64Alt,
                     });
                     if (passResult) {
                       compositionSource = passResult;
