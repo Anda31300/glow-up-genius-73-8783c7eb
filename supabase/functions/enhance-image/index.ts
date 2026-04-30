@@ -296,7 +296,10 @@ serve(async (req) => {
     // v35.8: N characters = N passes = N×20 credits — detected server-side, unforgeable
     // 1 char=20, 2 chars=40, 3 chars=60
     const charCount = Array.isArray(body.characterIds) ? body.characterIds.length : (body.characterId ? 1 : 1);
-    const creditCost = body.creditCost || getEnhancementCreditCost(charCount);
+    const baseCreditCost = getEnhancementCreditCost(charCount);
+    // Multi-char: enforce server-side minimum (body.creditCost cannot reduce it — security guard)
+    // Single-char: body.creditCost allowed for autopilot savings overrides (legacy pattern)
+    const creditCost = charCount > 1 ? baseCreditCost : (body.creditCost || baseCreditCost);
 
     // 🔄 v16.1 SSE RESILIENCE: Resume after mid-stream disconnection
     const resumeFromVariant = typeof body.resumeFromVariant === 'number' ? body.resumeFromVariant : 0;
