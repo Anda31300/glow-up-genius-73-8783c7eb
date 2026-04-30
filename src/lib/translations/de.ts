@@ -129,6 +129,7 @@ export const de = {
             title: 'Foto analysiert ✓',
             subtitle: 'Ihr Charakter hat von diesem Foto gelernt. Laden Sie weitere hoch, um die Treue zu verbessern.',
             trainMore: 'Weiteres Foto hochladen',
+            done: 'Fertig',
           },
         },
       },

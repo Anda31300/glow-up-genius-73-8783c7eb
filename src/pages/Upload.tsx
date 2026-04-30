@@ -164,7 +164,8 @@ const Upload = () => {
   //   - Deselect all: clears source image.
   const handleCharacterSelect = async (characterId: string, characterName: string) => {
     if (sourceMode === 'character_training') {
-      // Training mode: single-select, unchanged behavior
+      // Training mode: single-select — update state FIRST so CharacterLockProgress + CharacterTrainingResult conditions pass
+      setSelectedCharacterIds([characterId]);
       if (imageData) handleCharacterTrainingStart(imageData, characterId);
       return;
     }
@@ -563,7 +564,7 @@ const Upload = () => {
             {step === 'mode' && t('upload.subtitle.style')}
             {step === 'category' && t('upload.subtitle.zone')}
             {step === 'analyzing' && <span role="status" aria-live="polite">{t('upload.subtitle.analyzing')}</span>}
-            {step === 'result' && `${t('upload.result.score') || 'Score'}: ${((result?.final_score ?? result?.score) ?? 0).toFixed(1)}/10`}
+            {step === 'result' && sourceMode !== 'character_training' && `${t('upload.result.score') || 'Score'}: ${((result?.final_score ?? result?.score) ?? 0).toFixed(1)}/10`}
           </p>
         </div>
 
@@ -870,6 +871,7 @@ const Upload = () => {
           <CharacterTrainingResult
             characterId={selectedCharacterIds[0]}
             onTrainMore={handleTrainMore}
+            onDone={handleReset}
           />
         )}
         {step === 'result' && result && sourceMode !== 'character' && sourceMode !== 'character_training' && (

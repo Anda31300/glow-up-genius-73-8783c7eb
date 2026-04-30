@@ -129,6 +129,7 @@ export const it = {
             title: 'Foto analizzata ✓',
             subtitle: 'Il tuo personaggio ha imparato da questa foto. Carica altre foto per migliorare la fedeltà.',
             trainMore: "Carica un'altra foto",
+            done: 'Fine',
           },
         },
       },

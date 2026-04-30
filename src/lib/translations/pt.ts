@@ -129,6 +129,7 @@ export const pt = {
             title: 'Foto analisada ✓',
             subtitle: 'O seu personagem aprendeu com esta foto. Carregue mais fotos para melhorar a fidelidade.',
             trainMore: 'Carregar outra foto',
+            done: 'Concluído',
           },
         },
       },

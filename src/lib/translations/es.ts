@@ -125,7 +125,7 @@ export const es = {
           step2: 'Step 2 — Character',
           imageReady: 'Photo ready',
           cta: 'Start training',
-          result: { title: 'Photo analysed ✓', subtitle: 'Your character learned from this photo. Upload more to improve fidelity.', trainMore: 'Upload another photo' },
+          result: { title: 'Photo analysed ✓', subtitle: 'Your character learned from this photo. Upload more to improve fidelity.', trainMore: 'Upload another photo', done: 'Listo' },
         },
       },
       analyzing: {

@@ -1,4 +1,4 @@
-import { CheckCircle2, RefreshCw } from "lucide-react";
+import { CheckCircle2, RefreshCw, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CharacterLockProgress from "@/components/CharacterLockProgress";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -6,9 +6,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 interface CharacterTrainingResultProps {
   characterId: string;
   onTrainMore: () => void;
+  onDone: () => void;
 }
 
-const CharacterTrainingResult = ({ characterId, onTrainMore }: CharacterTrainingResultProps) => {
+const CharacterTrainingResult = ({ characterId, onTrainMore, onDone }: CharacterTrainingResultProps) => {
   const { t } = useLanguage();
 
   return (
@@ -33,11 +34,17 @@ const CharacterTrainingResult = ({ characterId, onTrainMore }: CharacterTraining
         <CharacterLockProgress characterId={characterId} showHint compact={false} />
       </div>
 
-      {/* Loop CTA — train more photos without going back to home */}
-      <Button onClick={onTrainMore} className="w-full" size="lg">
-        <RefreshCw className="w-4 h-4 mr-2" />
-        {t('upload.source.characterTraining.result.trainMore')}
-      </Button>
+      {/* Actions */}
+      <div className="flex flex-col gap-2">
+        <Button onClick={onTrainMore} className="w-full" size="lg">
+          <RefreshCw className="w-4 h-4 mr-2" />
+          {t('upload.source.characterTraining.result.trainMore')}
+        </Button>
+        <Button onClick={onDone} variant="outline" className="w-full" size="lg">
+          <Home className="w-4 h-4 mr-2" />
+          {t('upload.source.characterTraining.result.done')}
+        </Button>
+      </div>
     </div>
   );
 };

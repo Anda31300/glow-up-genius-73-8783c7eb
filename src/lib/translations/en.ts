@@ -129,6 +129,7 @@ export const en = {
             title: 'Photo analysed ✓',
             subtitle: 'Your character has learned from this photo. Upload more to improve fidelity.',
             trainMore: 'Upload another photo',
+            done: 'Done',
           },
         },
       },

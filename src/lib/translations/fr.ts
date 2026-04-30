@@ -129,6 +129,7 @@ export const fr = {
             title: 'Photo analysée ✓',
             subtitle: 'Ton personnage a appris de cette photo. Upload-en d\'autres pour améliorer la fidélité.',
             trainMore: 'Uploader une autre photo',
+            done: 'Terminé',
           },
         },
       },
