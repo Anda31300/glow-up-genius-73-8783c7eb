@@ -38,6 +38,7 @@ import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
 import { DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 import CharacterSelector from "@/components/CharacterSelector";
+import CharacterLockProgress from "@/components/CharacterLockProgress";
 import CharacterCreatePromptDialog from "@/components/CharacterCreatePromptDialog";
 import { useCharacterCreatePrompt } from "@/hooks/useCharacterCreatePrompt";
 import CharacterTrainingResult from "@/components/CharacterTrainingResult";
@@ -675,6 +676,12 @@ const Upload = () => {
                     selectedId={selectedCharacterIds[0] ?? undefined}
                     mode="character_training"
                   />
+                  {/* Progress gauge for selected character */}
+                  {selectedCharacterIds[0] && (
+                    <div className="mt-2">
+                      <CharacterLockProgress characterId={selectedCharacterIds[0]} showHint compact={false} />
+                    </div>
+                  )}
                 </div>
                 <div className="flex justify-center">
                   <Button
