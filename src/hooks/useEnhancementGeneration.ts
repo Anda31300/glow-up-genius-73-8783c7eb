@@ -16,7 +16,7 @@ import {
   imageSourceToBase64,
 } from "@/lib/enhancementUtils";
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
-import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, MULTI_CHAR_ENHANCEMENT_CREDIT_COST, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
+import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, getEnhancementCreditCost, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
 import { buildSourceModePayload, migrateLegacySourceMode, type FESourceMode } from "@/lib/sourceModeFE";
@@ -176,9 +176,7 @@ export async function executeGeneration(
     });
 
     const userCreditsAvailable = profile?.credits || 0;
-    const requiredCredits = (ctx.characterIds && ctx.characterIds.length > 1)
-      ? MULTI_CHAR_ENHANCEMENT_CREDIT_COST
-      : ENHANCEMENT_CREDIT_COST;
+    const requiredCredits = getEnhancementCreditCost(ctx.characterIds?.length ?? 1);
     if (!isUserAdmin && userCreditsAvailable < requiredCredits) {
       toast.error(ctx.t('enhancement.toasts.insufficientCredits'), {
         description: ctx.language === 'fr'

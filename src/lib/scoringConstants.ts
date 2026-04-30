@@ -61,8 +61,11 @@ export function classifyTargetOutcome(delta: number): TargetOutcomeStatus {
 // v21: Credit cost constants (SSOT — single source of truth)
 // ⚠️ MIRROR — keep in sync with supabase/functions/_shared/scoringConstants.ts
 // ════════════════════════════════════════════════════════════════
-export const ENHANCEMENT_CREDIT_COST = 20;            // 4 variants × 5 credits each
-export const MULTI_CHAR_ENHANCEMENT_CREDIT_COST = 40; // 4 variants × 10 credits (2-pass generation)
+export const ENHANCEMENT_CREDIT_COST = 20; // 4 variants × 5 credits each
+// v35.8: multi-char uses N passes (1 per character) → N × 20 credits
+// 1 char=20, 2 chars=40, 3 chars=60
+export const getEnhancementCreditCost = (characterCount: number): number =>
+  Math.max(1, characterCount) * ENHANCEMENT_CREDIT_COST;
 export const REFINEMENT_CREDIT_COST = 5;              // 1 variant refinement
 export const ANALYSIS_CREDIT_COST = 1;     // Gemini analysis
 

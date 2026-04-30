@@ -35,7 +35,7 @@ import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioS
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 import { PrestigeLoader } from "@/components/PrestigeLoader";
 import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
-import { DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, MULTI_CHAR_ENHANCEMENT_CREDIT_COST } from "@/lib/scoringConstants";
+import { DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, getEnhancementCreditCost } from "@/lib/scoringConstants";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 import CharacterSelector from "@/components/CharacterSelector";
 import CharacterLockProgress from "@/components/CharacterLockProgress";
@@ -307,7 +307,7 @@ const Upload = () => {
     // Checks ENHANCEMENT_CREDIT_COST (20) because the user's intent is the full glow-up, not just analysis.
     // useEnhancementGeneration re-checks at generation step as a defense in depth.
     const userCredits = credits ?? 0;
-    const requiredCredits = selectedCharacterIds.length > 1 ? MULTI_CHAR_ENHANCEMENT_CREDIT_COST : ENHANCEMENT_CREDIT_COST;
+    const requiredCredits = getEnhancementCreditCost(selectedCharacterIds.length || 1);
     if (!isAdmin && userCredits < requiredCredits) {
       toast.error(
         language === 'fr'

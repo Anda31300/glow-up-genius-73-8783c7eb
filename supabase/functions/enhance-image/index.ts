@@ -25,7 +25,7 @@ import {
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK, selectMultiGoalStrength } from "../_shared/universalMatrix.ts";
-import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER, ENHANCEMENT_CREDIT_COST, MULTI_CHAR_ENHANCEMENT_CREDIT_COST } from "../_shared/scoringConstants.ts";
+import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER, ENHANCEMENT_CREDIT_COST, getEnhancementCreditCost } from "../_shared/scoringConstants.ts";
 // V29 QUANTUM LOCK FOCUS — target outcome status classification (mirror of src/lib/scoringConstants.ts)
 import { classifyTargetOutcome, type TargetOutcomeStatus } from "../_shared/types/gemini.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
@@ -293,9 +293,10 @@ serve(async (req) => {
     const continuationRecipes = body.continuationRecipes || null;
     const continuationStartFrom = body.continuationStartFrom || 0;
     const continuationVariantsCount = body.continuationVariantsCount || 0;
-    // v35.8: multi-char 2-pass costs 10 credits/variant (40 total) — detected server-side, unforgeable
-    const isMultiCharRequest = Array.isArray(body.characterIds) && body.characterIds.length > 1;
-    const creditCost = body.creditCost || (isMultiCharRequest ? MULTI_CHAR_ENHANCEMENT_CREDIT_COST : ENHANCEMENT_CREDIT_COST);
+    // v35.8: N characters = N passes = N×20 credits — detected server-side, unforgeable
+    // 1 char=20, 2 chars=40, 3 chars=60
+    const charCount = Array.isArray(body.characterIds) ? body.characterIds.length : (body.characterId ? 1 : 1);
+    const creditCost = body.creditCost || getEnhancementCreditCost(charCount);
 
     // 🔄 v16.1 SSE RESILIENCE: Resume after mid-stream disconnection
     const resumeFromVariant = typeof body.resumeFromVariant === 'number' ? body.resumeFromVariant : 0;
