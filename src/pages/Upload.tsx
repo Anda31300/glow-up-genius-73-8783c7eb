@@ -68,9 +68,6 @@ const Upload = () => {
     try { localStorage.setItem(CHAR_CONSENT_KEY, JSON.stringify([...next])); } catch {}
   };
 
-  // Characters selected but not yet persisted in localStorage
-  const characterIdsNeedingConsent = selectedCharacterIds.filter(id => !characterConsentGiven.has(id));
-  const allSelectedCharactersConsented = characterIdsNeedingConsent.length === 0 || pendingCharacterConsentChecked;
   const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
@@ -94,6 +91,10 @@ const Upload = () => {
   const [selectedCharacterIds, setSelectedCharacterIds] = useState<string[]>([]);
   const [characterLoading, setCharacterLoading] = useState(false);
   const isFaithfulLocked = sourceMode === 'character'; // No source image to "restore" → lock Studio Restore
+
+  // Characters selected but not yet consented (must be AFTER selectedCharacterIds declaration)
+  const characterIdsNeedingConsent = selectedCharacterIds.filter(id => !characterConsentGiven.has(id));
+  const allSelectedCharactersConsented = characterIdsNeedingConsent.length === 0 || pendingCharacterConsentChecked;
   // V32.8 wire-up — post-analyze onboarding nudge
   const characterCreatePrompt = useCharacterCreatePrompt();
   const promptCheckedRef = useRef<boolean>(false);
