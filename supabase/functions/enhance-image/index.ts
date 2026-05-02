@@ -3610,8 +3610,9 @@ serve(async (req) => {
             await generateVariant(i);
             generatedCount++;
 
-            // 🤖 Auto-Pilot check: score >= 8.5 → stop early (not on last variant, not in continuation mode)
-            if (!singleShotMode && !autoPilotContinue && effectiveIterations > 1 && i < startIndex + effectiveIterations - 1) {
+            // 🤖 Auto-Pilot check (P1-15): score >= 8.5 → stop early
+            // Requires: ≥2 variants generated, not last variant, not continuation mode
+            if (!singleShotMode && !autoPilotContinue && effectiveIterations > 1 && i < startIndex + effectiveIterations - 1 && generatedCount >= 2) {
               const latestScore = variantScoresCollector.find(v => v.index === i)?.final_score || 0;
               if (latestScore >= AUTOPILOT_THRESHOLD) {
                 autoPilotTriggered = true;
