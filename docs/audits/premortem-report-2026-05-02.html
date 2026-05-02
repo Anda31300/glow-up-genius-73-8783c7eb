@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowRate — Premortem Lancement 2026-05-02</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2234;
+    --border: #1e2d45;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --text-muted: #94a3b8;
+    --primary: #6366f1;
+    --red: #ef4444;
+    --orange: #f97316;
+    --yellow: #eab308;
+    --green: #22c55e;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+    --pink: #ec4899;
+    --teal: #14b8a6;
+    --blue: #3b82f6;
+    --lime: #84cc16;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  /* Header */
+  .header { text-align: center; padding: 60px 0 40px; border-bottom: 1px solid var(--border); }
+  .badge { display: inline-block; background: #1e1b4b; color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; border: 1px solid var(--primary)/20; }
+  .header h1 { font-size: 2.4rem; font-weight: 800; background: linear-gradient(135deg, #ef4444, #f97316, #eab308); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 12px; }
+  .header-meta { color: var(--text-dim); font-size: 14px; }
+  .frame-box { margin: 32px auto; max-width: 700px; background: linear-gradient(135deg, #1c1017, #180b0b); border: 1px solid #3f1515; border-radius: 12px; padding: 24px; text-align: center; }
+  .frame-box p { color: #fca5a5; font-style: italic; font-size: 1.05rem; line-height: 1.7; }
+
+  /* Agent counter */
+  .agents-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 32px 0; }
+  .agent-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; }
+  .agents-label { color: var(--text-dim); font-size: 13px; }
+
+  /* Synthesis */
+  .synthesis { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 36px; margin: 40px 0; }
+  .synthesis h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 28px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .synth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  @media (max-width: 700px) { .synth-grid { grid-template-columns: 1fr; } }
+  .synth-card { background: var(--bg3); border-radius: 12px; padding: 20px; border-left: 4px solid; }
+  .synth-card.likely { border-color: var(--red); }
+  .synth-card.dangerous { border-color: var(--purple); }
+  .synth-card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 10px; }
+  .synth-card.likely h3 { color: var(--red); }
+  .synth-card.dangerous h3 { color: var(--purple); }
+  .synth-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .assumption-box { background: linear-gradient(135deg, #0f1a2e, #0a1628); border: 1px solid var(--cyan); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+  .assumption-box h3 { color: var(--cyan); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .assumption-box p { font-size: 15px; font-style: italic; color: var(--text); }
+
+  /* Checklist */
+  .checklist { background: var(--bg3); border-radius: 12px; padding: 20px; }
+  .checklist h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 14px; font-weight: 600; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .check-item:last-child { border-bottom: none; }
+  .check-box { width: 18px; height: 18px; border: 2px solid var(--green); border-radius: 4px; flex-shrink: 0; margin-top: 2px; }
+
+  /* Revised plan */
+  .revised-plan { margin-top: 24px; }
+  .revised-plan h3 { color: var(--yellow); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; font-weight: 600; }
+  .plan-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; align-items: flex-start; }
+  .plan-item:last-child { border-bottom: none; }
+  .plan-num { background: var(--yellow); color: #000; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .plan-item p { color: var(--text-muted); }
+  .plan-item strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  /* Scorecard */
+  .scorecard { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 36px; margin: 40px 0; }
+  .scorecard h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; }
+  .score-table { width: 100%; border-collapse: collapse; }
+  .score-table th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); border-bottom: 1px solid var(--border); }
+  .score-table td { padding: 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .score-table tr:last-child td { border-bottom: none; }
+  .score-num { font-size: 20px; font-weight: 700; }
+  .s-red { color: var(--red); }
+  .s-orange { color: var(--orange); }
+  .s-yellow { color: var(--yellow); }
+  .s-green { color: var(--green); }
+
+  /* Failure cards */
+  .failures-section h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 28px; color: var(--text); }
+  .failures-grid { display: grid; gap: 24px; }
+  .failure-card { background: var(--bg2); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+  .failure-header { padding: 20px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .failure-header-left { display: flex; align-items: flex-start; gap: 14px; }
+  .failure-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; flex-shrink: 0; }
+  .failure-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .failure-subtitle { font-size: 12px; color: var(--text-dim); }
+  .severity-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .sev-critical { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .sev-high { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+  .sev-medium { background: rgba(234,179,8,0.15); color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); }
+  .sev-fixed { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+  .failure-body { padding: 0 24px 24px; }
+  .failure-story { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 16px; }
+  .failure-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .failure-meta { grid-template-columns: 1fr; } }
+  .meta-box { background: var(--bg3); border-radius: 8px; padding: 14px; }
+  .meta-box h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; font-weight: 600; }
+  .meta-box p, .meta-box li { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .meta-box ul { list-style: none; padding: 0; }
+  .meta-box li::before { content: "→ "; color: var(--text-dim); }
+
+  /* Footer */
+  .footer { text-align: center; padding: 48px 0 24px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Premortem Analysis</div>
+    <h1>GlowRate — Autopsy du Lancement</h1>
+    <p class="header-meta">Il est dans 6 mois. GlowRate a échoué. Voici pourquoi.</p>
+    <div class="frame-box">
+      <p>🪦 Nous nous plaçons 6 mois dans le futur. Le lancement de GlowRate a échoué. Ce rapport analyse rétrospectivement chaque raison pour laquelle il est mort — pour que vous puissiez le tuer avant que la réalité ne le fasse.</p>
+    </div>
+
+    <!-- Agent counter -->
+    <div class="agents-bar">
+      <span class="agents-label">5 agents parallèles ·</span>
+      <div class="agent-dot" style="background:#ef4444">A1</div>
+      <div class="agent-dot" style="background:#f97316">A2</div>
+      <div class="agent-dot" style="background:#eab308">A3</div>
+      <div class="agent-dot" style="background:#22c55e">A4</div>
+      <div class="agent-dot" style="background:#6366f1">A5</div>
+      <span class="agents-label">· 10 modes d'échec</span>
+    </div>
+  </div>
+
+  <!-- SYNTHESIS (top — most important) -->
+  <div class="synthesis">
+    <h2>⚡ Synthèse — Les Vrais Risques</h2>
+
+    <div class="synth-grid">
+      <div class="synth-card likely">
+        <h3>🔴 Échec le plus probable</h3>
+        <p><strong>AXE 7 + AXE 1 combinés.</strong> L'app est invisible (zéro acquisition) ET sans revenu possible (RevenueCat bloqué par actions humaines non exécutées). Double-zéro J1 : 0 utilisateurs organiques × 0€ de revenu. Sans ARR ni données de croissance, le projet s'arrête avant la semaine 4.</p>
+      </div>
+      <div class="synth-card dangerous">
+        <h3>💀 Échec le plus dangereux</h3>
+        <p><strong>AXE 2 — Dark mode VariantCarousel.</strong> VariantCarousel.tsx a 0 classes dark:. L'Apple reviewer utilise le dark mode. Rejection garantie sous Guideline 2.1. Délai : 12–19 jours. La fenêtre marketing (influenceurs, presse, Product Hunt) se ferme pendant que l'app attend un re-review. Ce capital de lancement ne se reconstruit pas.</p>
+      </div>
+    </div>
+
+    <div class="assumption-box">
+      <h3>🔍 Hypothèse Cachée — La plus dangereuse</h3>
+      <p>"La qualité du produit génère sa propre distribution." — L'équipe a construit 65 000 lignes d'excellence IA et zéro ligne d'acquisition. Cette hypothèse n'a jamais été questionnée. C'est elle qui tue le lancement.</p>
+    </div>
+
+    <div class="revised-plan">
+      <h3>🛠 Plan Révisé — Actions Concrètes</h3>
+      <div class="plan-item">
+        <div class="plan-num">1</div>
+        <div><strong>Fix dark mode VariantCarousel.tsx (4h)</strong> <p>Ajouter dark: classes sur tous les bg/text hardcodés. Tester sur dark mode iOS avant toute soumission App Store. C'est la condition sine qua non d'une review réussie.</p></div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-num">2</div>
+        <div><strong>Supprimer TrustBadge fictif MAINTENANT (30min)</strong> <p>Remplacer "★ 4.8 · 120 users" par "Sois parmi les premiers" ou retirer complètement. Les chiffres fictifs exposent à la DGCCRF et à l'App Store rejection — un fix de 30 minutes élimine deux risques critiques.</p></div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-num">3</div>
+        <div><strong>Créer Apple Developer account AUJOURD'HUI (humain)</strong> <p>Chaque jour de retard = 1 jour de retard au lancement iOS. L'enrollment prend 1–3 jours de processing côté Apple. Il ne peut pas être fait "demain".</p></div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-num">4</div>
+        <div><strong>Alerte Replicate $50/jour (1h)</strong> <p>Configurer dans Replicate Dashboard → Billing → Alerts. Un spike viral sans alerte = facture $3 000+ en 48h non détectée. 1 heure de setup, protection permanente.</p></div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-num">5</div>
+        <div><strong>History pagination loadMore (2h)</strong> <p>La limite 50 items coupe le principal mécanisme de rétention à la semaine 6 pour les power users — exactement ceux avec le LTV le plus élevé.</p></div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-num">6</div>
+        <div><strong>Démarrer la pre-launch audience MAINTENANT</strong> <p>Ajouter un email capture sur la landing, créer un compte TikTok/Instagram @glowrateapp, publier le premier contenu. L'acquisition se construit avant le lancement, pas après.</p></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div class="checklist">
+        <h3>✅ Pre-Launch Checklist</h3>
+        <div class="check-item"><div class="check-box"></div><span><code>grep -c "dark:" src/components/VariantCarousel.tsx</code> retourne > 0</span></div>
+        <div class="check-item"><div class="check-box"></div><span>TrustBadge.tsx : "4.8 · 120 users" remplacé ou supprimé</span></div>
+        <div class="check-item"><div class="check-box"></div><span>Apple Developer account enrollé + email de confirmation reçu</span></div>
+        <div class="check-item"><div class="check-box"></div><span>Alerte Replicate $50/jour configurée et testée</span></div>
+        <div class="check-item"><div class="check-box"></div><span>rc-webhook EXPIRATION vérifie billing_grace_period_until (✅ corrigé)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORECARD -->
+  <div class="scorecard">
+    <h2>📊 Scorecard des Risques Résiduels</h2>
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th>Axe</th>
+          <th>Score</th>
+          <th>Status</th>
+          <th>Commentaire clé</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>AXE 1 — Paiement RevenueCat</td><td><span class="score-num s-red">2/10</span></td><td>🔴 BLOQUANT</td><td>Aucun revenu J1 possible — actions humaines non exécutées</td></tr>
+        <tr><td>AXE 2 — Dark Mode</td><td><span class="score-num s-red">1/10</span></td><td>🔴 REJECTION</td><td>VariantCarousel 0 dark: classes — echec review Apple garanti</td></tr>
+        <tr><td>AXE 3 — TrustBadge fictif</td><td><span class="score-num s-red">2/10</span></td><td>🔴 LEGAL+Apple</td><td>"4.8 · 120 users" hardcodé → DGCCRF + Guideline 4.1</td></tr>
+        <tr><td>AXE 4 — FLUX Cost Explosion</td><td><span class="score-num s-red">3/10</span></td><td>🔴 OPS RISK</td><td>Aucune alerte → spike non détecté → $3K+ en 48h</td></tr>
+        <tr><td>AXE 5 — Google Play 14-day</td><td><span class="score-num s-orange">4/10</span></td><td>🟠 DÉLAI</td><td>Android J+16 minimum si closed testing pas démarré J0</td></tr>
+        <tr><td>AXE 6 — Apple Biometrics</td><td><span class="score-num s-orange">5/10</span></td><td>🟠 RISQUE</td><td>Age rating 12+ discutable, privacy label vide</td></tr>
+        <tr><td>AXE 7 — Organic Discovery</td><td><span class="score-num s-red">1/10</span></td><td>🔴 CRITIQUE</td><td>Zéro stratégie acquisition — app invisible au lancement</td></tr>
+        <tr><td>AXE 8 — Credits Confusion</td><td><span class="score-num s-orange">4/10</span></td><td>🟠 1-STAR</td><td>Pas d'historique dépenses → "l'app a volé mes crédits"</td></tr>
+        <tr><td>AXE 9 — Webhook Race</td><td><span class="score-num s-green">7/10</span></td><td>✅ CORRIGÉ</td><td>EXPIRATION vérifie désormais billing_grace_period_until</td></tr>
+        <tr><td>AXE 10 — History Cliff</td><td><span class="score-num s-red">3/10</span></td><td>🔴 CHURN</td><td>Mur 50 items → churn power users à la semaine 6</td></tr>
+        <tr style="border-top:2px solid #334155"><td><strong>Score moyen pondéré</strong></td><td><span class="score-num s-red">3.2/10</span></td><td>🔴</td><td>Audit 05-01 était 5.4/10 — le premortem pèse différemment</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FAILURE CARDS -->
+  <div class="failures-section">
+    <h2>🧩 Analyses par Mode d'Échec (10 agents)</h2>
+    <div class="failures-grid">
+
+      <!-- FM1 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#ef4444">1</div>
+            <div>
+              <div class="failure-title">Payment System Delay Spiral</div>
+              <div class="failure-subtitle">AXE 1 — RevenueCat · Plans.tsx</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-critical">CRITIQUE</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">Le compte Apple Developer n'est pas créé J+1. Apple nécessite une vérification complémentaire. Délai total : 8 jours. RevenueCat ne peut pas être configuré sans les deux store accounts. Le sprint de 3 semaines expire. Plans.tsx affiche encore "coming soon". GlowRate lance en mode purement freemium. Zero ARR. Burn rate sans validation revenue.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #ef4444">
+              <h4 style="color:#ef4444">Hypothèse sous-jacente</h4>
+              <p>La création de comptes stores est un détail administratif parallèle, pas un prérequis bloquant avec délais institutionnels.</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #ef4444">
+              <h4 style="color:#ef4444">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>J+2 sans confirmation Apple Developer → délai anormal</li>
+                <li>Plans.tsx toast "coming soon" toujours visible à J+10</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM2 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#8b5cf6">2</div>
+            <div>
+              <div class="failure-title">Dark Mode → App Store Rejection</div>
+              <div class="failure-subtitle">AXE 2 — VariantCarousel.tsx (0 dark: classes)</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-critical">CRITIQUE</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">L'Apple reviewer ouvre GlowRate — dark mode activé par défaut. VariantCarousel affiche des cartes blanches sur fond noir. Texte illisible. Boutons invisibles. Rejection Guideline 2.1 dans les 48h. Re-soumission : 5–7 jours. Fix dark mode + History + BeforeAfterSlider = 3 corrections séparées, une re-soumission. Deuxième review : approuvée — mais 12 jours de délai. La fenêtre marketing (influenceurs, Product Hunt) a tiré à blanc.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #8b5cf6">
+              <h4 style="color:#8b5cf6">Hypothèse sous-jacente</h4>
+              <p>Apple review devices utilisent le light mode — les cartes blanches passeront la review visuelle.</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #8b5cf6">
+              <h4 style="color:#8b5cf6">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>grep dark: VariantCarousel.tsx retourne 0 → flag immédiat</li>
+                <li>Aucun dev n'a testé dark mode dans la QA pre-submission</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM3 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#f97316">3</div>
+            <div>
+              <div class="failure-title">TrustBadge Fictif → DGCCRF + Apple</div>
+              <div class="failure-subtitle">AXE 3 — TrustBadge.tsx:7 hardcoded "4.8 · 120 users"</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-critical">CRITIQUE</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">Un blogger tech français screenshot la landing page : "★ 4.8 · 120 utilisateurs" sans source. Signalement DGCCRF (Art. L121-1 — pratique commerciale trompeuse). Simultanément, Apple Guideline 4.1 (misleading content) bloque la submission. Fix = 30 minutes. Dommages = exposition légale + délai review.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #f97316">
+              <h4 style="color:#f97316">Hypothèse sous-jacente</h4>
+              <p>"Personne ne vérifiera un badge placeholder avant qu'on ait de vrais utilisateurs."</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #f97316">
+              <h4 style="color:#f97316">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>Journaliste cite "120 utilisateurs" sans demander de source</li>
+                <li>Premier bounce Apple review mentionne "misleading claims"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM4 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#dc2626">4</div>
+            <div>
+              <div class="failure-title">FLUX Cost Explosion</div>
+              <div class="failure-subtitle">AXE 4 — Replicate unmonitored · system_flags sans alerting</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-critical">CRITIQUE</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">Un influenceur poste une reel. 600 elite users arrivent en 48h. Chacun fait 3–4 sessions FLUX. Replicate log : 72 000 générations FLUX. Facture : ~$3 600 en 48h. Le kill switch system_flags existe mais personne ne le surveille. Lundi matin : facture Replicate. Margin sur elite plan = $0 pour le mois entier × tous les users.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #dc2626">
+              <h4 style="color:#dc2626">Hypothèse sous-jacente</h4>
+              <p>"Les utilisateurs elite ne génèreront pas tous simultanément au maximum de leurs capacités."</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #dc2626">
+              <h4 style="color:#dc2626">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>Replicate daily spend > €200 un jour quelconque du premier mois</li>
+                <li>Aucune alerte Slack/email ne fire quand system_flags devrait se déclencher</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM5 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#16a34a">5</div>
+            <div>
+              <div class="failure-title">Google Play 14-Day Closed Testing Wall</div>
+              <div class="failure-subtitle">AXE 5 — Android delayed J+16 minimum</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-high">ÉLEVÉ</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">GlowRate lance iOS le 15 mai. Press coverage. Instagram posts. Chaque lien Android → "not available". Closed testing : 4 jours pour recruter 12 testeurs, 14 jours d'attente. Android en prod = 2 juin. Un concurrent lance une campagne "alternative GlowRate" sur Android pendant ces 18 jours, capture 3 000 installs des users qui cherchaient GlowRate.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #16a34a">
+              <h4 style="color:#16a34a">Hypothèse sous-jacente</h4>
+              <p>Les deux stores lancent simultanément — le 14-day Google requirement est une formalité administrative.</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #16a34a">
+              <h4 style="color:#16a34a">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>Play Console montre "closed testing only" à J0 — pas de production track disponible</li>
+                <li>Recruitment des 12 testeurs pas commencé à J+2 du lancement iOS</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM6 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#0891b2">6</div>
+            <div>
+              <div class="failure-title">Apple Biometrics / Age Rating Rejection</div>
+              <div class="failure-subtitle">AXE 6 — Guideline 1.1.6 · Privacy Nutrition Label vide</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-high">ÉLEVÉ</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">Soumission App Store. Rejection #1 : Guideline 1.1.6 (realistic AI face generation sans consent per-image). Fix + re-soumission. Rejection #2 : privacy nutrition label ne déclare pas detected_skin_tone, face_descriptions, bigonial_width (biometric-adjacent). Total délai : 19 jours. La fenêtre marketing rate complètement. Post-approval : forced upgrade age rating 12+→17+ affecte la discoverabilité chez les 13-16 ans.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #0891b2">
+              <h4 style="color:#0891b2">Hypothèse sous-jacente</h4>
+              <p>Apple traite GlowRate comme une app photo editing standard, pas comme un système IA générant des images biométriques réalistes.</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #0891b2">
+              <h4 style="color:#0891b2">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>Privacy nutrition label complété sans juriste RGPD → biometric non déclaré</li>
+                <li>Aucun consent screen per-image dans le flow → Guideline 1.1.6 exposure</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM7 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#7c3aed">7</div>
+            <div>
+              <div class="failure-title">Zero Organic Discovery</div>
+              <div class="failure-subtitle">AXE 7 — No ASO · No pre-launch audience · Competitor dominance</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-critical">CRITIQUE</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">GlowRate submits to App Store. "AI photo enhancement" keyword : Remini position 1 (50M downloads, 847K ratings). GlowRate : position 60+. Zero scroll that far. 200 downloads week 1 — uniquement founding team + proches. Pas de reviews. Algorithm interprète low velocity = low relevance → ranking drop. 6 mois plus tard : 800 installs totaux, 60 MAU. L'app est techniquement vivante, commercialement invisible.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #7c3aed">
+              <h4 style="color:#7c3aed">Hypothèse sous-jacente</h4>
+              <p>"Construire un bon produit est suffisant pour que les utilisateurs le trouvent."</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #7c3aed">
+              <h4 style="color:#7c3aed">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>J+7 : installs organiques &lt; 30/jour sans tendance haussière</li>
+                <li>J+14 : impressions App Store Connect &lt; 500/semaine sur tous les termes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM8 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#d97706">8</div>
+            <div>
+              <div class="failure-title">Credit Confusion → 1-Star Cascade</div>
+              <div class="failure-subtitle">AXE 8 — No spend history · History 50-item limit</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-high">ÉLEVÉ</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">User arrive avec 40 trial credits. Lance FLUX 4 variants = 80cr. Credits = négatif. L'utilisateur ne savait pas que FLUX coûte 20cr/variante. Cherche ses anciennes images → History limite 50 items. "L'app a effacé mes photos." 1-star review. Rating drop → App Store penalty → compound Failure Mode 7. Le refresh mensuel se produit le 1er. Les users qui épuisent leurs crédits le 28 attendent 3 jours sans explication → churn.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #d97706">
+              <h4 style="color:#d97706">Hypothèse sous-jacente</h4>
+              <p>"Les users tolèrent une tarification opaque si la qualité de l'output est suffisamment élevée."</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #d97706">
+              <h4 style="color:#d97706">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>J+3 : support reçoit "mes crédits ont disparu" pour >10% des trial users</li>
+                <li>J+10 : 3 reviews publiques &lt; 2.5 étoiles mentionnant crédits ou photos manquantes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM9 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#22c55e">9</div>
+            <div>
+              <div class="failure-title">BILLING_ISSUE + EXPIRATION Race Condition</div>
+              <div class="failure-subtitle">AXE 9 — rc-webhook · ✅ CORRIGÉ dans cette session</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-fixed">✅ CORRIGÉ</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">Apple envoie BILLING_ISSUE puis EXPIRATION dans les minutes suivantes (hard decline). L'ancien handler EXPIRATION downgradeait immédiatement sans vérifier la grace period. L'utilisateur payant se retrouvait freemium avant même d'avoir lu l'email "vous avez 3 jours". <strong>Fix appliqué :</strong> EXPIRATION vérifie maintenant billing_grace_period_until &gt; NOW() avant downgrade.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #22c55e">
+              <h4 style="color:#22c55e">Hypothèse sous-jacente (corrigée)</h4>
+              <p>EXPIRATION n'arrive qu'après expiration naturelle de la grace period — pas dans les minutes suivant BILLING_ISSUE.</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #22c55e">
+              <h4 style="color:#22c55e">Fix appliqué</h4>
+              <ul>
+                <li>rc-webhook/index.ts:210 — check billing_grace_period_until &gt; NOW()</li>
+                <li>Si grace active → skip downgrade, laisser le cron 02:00 gérer</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FM10 -->
+      <div class="failure-card">
+        <div class="failure-header">
+          <div class="failure-header-left">
+            <div class="failure-num" style="background:#0d9488">10</div>
+            <div>
+              <div class="failure-title">History Engagement Cliff</div>
+              <div class="failure-subtitle">AXE 10 — History.tsx:69 limit 50 · No loadMore</div>
+            </div>
+          </div>
+          <span class="severity-badge sev-high">ÉLEVÉ</span>
+        </div>
+        <div class="failure-body">
+          <p class="failure-story">Power user (3-4 sessions/semaine). Semaine 7 : History stoppe à 50 items. Elle cherche une photo du mois 1 pour comparer. Disparue. Elle pense que l'app l'a effacée. Le loop de rétention — consulter le passé, être motivée, re-générer — est coupé exactement quand l'utilisateur est le plus investi. Renouvellement mois 2 : ouvre l'app, history incomplète, zéro pull. Annulation.</p>
+          <div class="failure-meta">
+            <div class="meta-box" style="border-top:2px solid #0d9488">
+              <h4 style="color:#0d9488">Hypothèse sous-jacente</h4>
+              <p>L'histoire est une archive passive. 50 items couvre l'horizon mémoire de n'importe quel utilisateur.</p>
+            </div>
+            <div class="meta-box" style="border-top:2px solid #0d9488">
+              <h4 style="color:#0d9488">Signaux d'alerte précoces</h4>
+              <ul>
+                <li>Courbe rétention : churn mois 2 plus fort chez users &gt;8 sessions vs &lt;4</li>
+                <li>Tickets support "où sont mes vieilles photos" à la semaine 6 post-launch</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Premortem GlowRate · 2026-05-02 · 5 agents parallèles · 10 modes d'échec analysés</p>
+    <p style="margin-top:8px">Rapport formel : <code>docs/audits/PREMORTEM_LAUNCH_READINESS_2026-05-02.md</code></p>
+    <p style="margin-top:8px; color:#334155">MASTER MISSION PROTOCOL v16.5 · Phase 1.5 complétée</p>
+  </div>
+
+</div>
+</body>
+</html>

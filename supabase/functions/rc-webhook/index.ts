@@ -208,7 +208,22 @@ Deno.serve(async (req) => {
     }
 
     case 'EXPIRATION': {
-      // Grace period expired OR subscription ended naturally
+      // FM9 FIX: Apple fires EXPIRATION within minutes of BILLING_ISSUE on hard declines.
+      // If a grace period is active, do NOT downgrade — let the daily cron handle it.
+      const { data: currentProfile } = await supabase
+        .from('profiles')
+        .select('billing_grace_period_until')
+        .eq('id', userId)
+        .single();
+
+      const graceActive = currentProfile?.billing_grace_period_until
+        && new Date(currentProfile.billing_grace_period_until) > new Date();
+
+      if (graceActive) {
+        console.log(`[rc-webhook] 🔚 EXPIRATION skipped — grace period active until ${currentProfile!.billing_grace_period_until}`);
+        break;
+      }
+
       await supabase.from('profiles').update({
         subscription_status: 'freemium',
         credits_included_per_month: 0,
