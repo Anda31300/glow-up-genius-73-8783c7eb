@@ -95,9 +95,24 @@ const Auth = () => {
 
       if (error) throw error;
 
-      if (data.user) {
-        toast.success("Account created successfully! Welcome to GlowRate!");
+      // When Supabase email confirmation is enabled, session is null until the
+      // user clicks the confirmation link. We must NOT navigate immediately.
+      if (data.session) {
+        // Confirmed immediately (e.g. email confirmation disabled in Supabase)
+        toast.success(
+          language === 'fr'
+            ? "Compte créé ! Bienvenue sur GlowRate."
+            : "Account created! Welcome to GlowRate."
+        );
         navigate("/upload");
+      } else if (data.user) {
+        // Email confirmation required — tell the user to check their inbox
+        toast.success(
+          language === 'fr'
+            ? "Compte créé ! Vérifiez votre boîte mail pour activer votre compte GlowRate."
+            : "Account created! Check your email to activate your GlowRate account.",
+          { duration: 8000 }
+        );
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
