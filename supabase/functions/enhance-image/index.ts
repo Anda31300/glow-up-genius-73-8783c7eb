@@ -425,7 +425,8 @@ serve(async (req) => {
 
           isAdmin = !!roleData;
           const subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
-          const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra'];
+          // P1-3: Updated tier names — essential/pro/elite (new) + basic/standard/ultra (legacy)
+          const PAID_SUBSCRIPTIONS = ['essential', 'pro', 'elite', 'basic', 'standard', 'ultra'];
           const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
           shouldApplyWatermark = !(isAdmin || isPaidSubscription);
 
@@ -2735,17 +2736,34 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // WATERMARK (Freemium users only)
+            // P1-3 FREEMIUM GATE: Blur + Watermark (freemium users only)
+            // Blur is applied FIRST so watermark sits on top of blurred image.
+            // Both are server-side — CSS blur alone is bypassable via DOM inspection.
             // =========================================================
             let finalImageUrl = generatedImageUrl;
 
             if (shouldApplyWatermark) {
+              // Step 1: Gaussian-like blur (box blur radius 20 — "frosted glass" effect)
+              try {
+                currentStage = 'blurring';
+                const imageBytes = base64ToUint8Array(finalImageUrl);
+                const blurImage = await decode(imageBytes) as Image;
+                if (blurImage) {
+                  blurImage.blur(20);
+                  finalImageUrl = uint8ArrayToBase64DataUrl(await blurImage.encode(), 'image/png');
+                  console.log(`[Variant ${i}] 🌫️ Blur applied (freemium gate)`);
+                }
+              } catch (blurErr) {
+                console.warn(`[Variant ${i}] ⚠️ Blur failed, using original`);
+              }
+
+              // Step 2: Watermark on top of blurred image
               try {
                 currentStage = 'watermarking';
-                finalImageUrl = await applyLogoWatermark(generatedImageUrl);
+                finalImageUrl = await applyLogoWatermark(finalImageUrl);
                 console.log(`[Variant ${i}] 🎨 Watermark applied`);
               } catch (wmErr) {
-                console.warn(`[Variant ${i}] ⚠️ Watermark failed, using original`);
+                console.warn(`[Variant ${i}] ⚠️ Watermark failed, using blurred`);
               }
             }
 
@@ -3381,6 +3399,8 @@ serve(async (req) => {
               quantumDirective: signatureBlend?.quantumDirective,
               // 🛡️ v16.5: Blur source flag for frontend badge "Qualité source : Basse"
               isBlurrySource: isBlurry,
+              // P1-3: Freemium gate — frontend shows paywall popup when true
+              is_blurred: shouldApplyWatermark,
               // 🔒 v22.0: Identity stabilized badge — shown when biometric pass was auto-triggered
               ...(identityPassApplied ? { identityStabilized: true } : {}),
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)

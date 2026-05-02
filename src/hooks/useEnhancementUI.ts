@@ -23,6 +23,8 @@ export function useEnhancementUI() {
   const [stageLabel, setStageLabel] = useState<string>('');
   const [autoModeInfo, setAutoModeInfo] = useState<{ chosenMode?: string; reasoning?: string } | null>(null);
   const [autoModeSelected, setAutoModeSelected] = useState(false);
+  // P1-4: Freemium paywall dialog
+  const [showPaywallDialog, setShowPaywallDialog] = useState(false);
 
   return {
     showModeDialog, setShowModeDialog,
@@ -36,5 +38,6 @@ export function useEnhancementUI() {
     stageLabel, setStageLabel,
     autoModeInfo, setAutoModeInfo,
     autoModeSelected, setAutoModeSelected,
+    showPaywallDialog, setShowPaywallDialog,
   };
 }

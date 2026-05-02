@@ -53,27 +53,24 @@ const ROUTE_TITLES: Record<string, string> = {
 
 // v18: Supported hreflang languages
 const HREFLANG_LOCALES = ['fr', 'en', 'de', 'es', 'it', 'pt'] as const;
-const BASE_URL = 'https://glowupgenius.com';
+// P0-2: canonical domain unified to glowrate.app (was glowupgenius.com)
+const BASE_URL = 'https://glowrate.app';
 
 // v18: JSON-LD structured data for SoftwareApplication
+// P0-3: aggregateRating removed (was fictitious 4.8★/120 reviews — Google penalty risk)
 const JSON_LD_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Glow Up Genius',
+  name: 'GlowRate',
   applicationCategory: 'PhotoEditingApplication',
-  operatingSystem: 'Web',
+  operatingSystem: 'Web, iOS, Android',
   description: 'AI-powered photo enhancement — reveal your best version with intelligent scoring and refinement',
   url: BASE_URL,
   offers: {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'EUR',
-    description: 'Free tier with 50 credits',
-  },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.8',
-    ratingCount: '120',
+    description: 'Free tier with 20 credits',
   },
 };
 

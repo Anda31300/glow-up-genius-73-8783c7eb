@@ -275,14 +275,10 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
         if (data && data.ok === false) {
           if (data.status === 402 || data.code === 'LOVABLE_AI_CREDITS_EXHAUSTED') {
-            console.error('[Upload] 💳 Lovable AI credits exhausted');
-            toast.error('Crédits Lovable AI épuisés', {
-              description: 'Les crédits AI du workspace sont épuisés.',
-              action: {
-                label: 'Recharger les crédits',
-                onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
-              },
-              duration: 10000
+            console.error('[Upload] 💳 AI quota exhausted');
+            toast.error('Service temporairement indisponible', {
+              description: 'Capacité IA atteinte. Réessayez dans quelques instants.',
+              duration: 8000
             });
             setStep('category');
             setAnalyzing(false);
@@ -594,13 +590,9 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         });
       }
       else if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(msg)) {
-        toast.error('💳 Crédits Lovable AI épuisés', {
-          description: 'Les crédits AI du workspace sont épuisés.',
-          action: {
-            label: 'Recharger',
-            onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
-          },
-          duration: 10000
+        toast.error('Service temporairement indisponible', {
+          description: 'Capacité IA atteinte. Réessayez dans quelques instants.',
+          duration: 8000
         });
       }
       else if (/INSUFFICIENT_CREDITS/i.test(msg)) {

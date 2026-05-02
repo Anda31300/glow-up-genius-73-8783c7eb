@@ -1,158 +1,194 @@
-Excellent protocole d'alignement ! C'est du travail sérieux. Voici mes suggestions supplémentaires — des angles que même ce document consolidé n'a pas couverts :
+claude-opus-4-7-search : 
+
+Excellent protocole. C'est du travail sérieux, lucide et opérationnel. **Je suis d'accord avec ~80% des décisions**, mais il y a 3 points où je nuancerais, et 4 angles morts à ajouter avant de figer le doc.
 
 ---
 
-## 🛡️ PRÉCAUTIONS ADDITIONNELLES
+## ✅ Ce qui est parfaitement aligné (GO sans discussion)
 
-### 🔴 P-CRIT 1 — Retention policy FAL.ai (GDPR Art. 17)
+1. **Trial 40c au lieu de 400c** ✅ — Décision juste. Ramener l'exposition de 20€ à 2€ par compte trial est le seul choix raisonnable sans fonds. Le wording "Essayez avec vos 40 crédits offerts" est même *plus* clair qu'un "trial de 400c" qui aurait l'air d'une promesse trop belle.
 
-Le document parle de DPA mais pas de **retention**. Question critique : FAL.ai conserve-t-il les images envoyées ? Pour combien de temps ?**Découverte critique :**
+2. **Eligibility check RevenueCat (10 min)** ✅ — No-brainer absolu. C'est la protection store-level la plus efficace pour le moindre effort du rapport.
 
-FAL.ai conserve les images générées sur leur CDN pendant **au moins 7 jours par défaut**. Tu peux contrôler la période de retention via le header `X-Fal-Object-Lifecycle-Preference`.
+3. **Trial heatmap (E3)** ✅ — Indispensable. Sans ça, tu navigues à l'aveugle sur l'abus et tu ne peux pas décider rationnellement si tu dois activer la vérification SMS plus tard.
 
-👉 **Précaution concrète :** Dans `callFalKontextMulti()`, **toujours envoyer** `X-Fal-Object-Lifecycle-Preference: immediate-delete` ou la valeur minimale possible. Documenter explicitement dans la Privacy Policy : *"Les photos sont supprimées immédiatement après traitement"*.
-
-Pour les users enterprise avec contrat dédié, FAL.ai agit comme "processor" et leurs données ne sont pas soumises à la Privacy Policy publique — ce qui veut dire qu'avec un contrat enterprise, tu as plus de contrôle.
+4. **Pro monthly vs Essential yearly = même crédits** 🟠 — Bonne identification du risque, bonne mitigation (features en avant-plan).
 
 ---
 
-### 🟠 P-CRIT 2 — Feature Flag absent du plan
+## ⚠️ Les 3 points où je nuancerais
 
-Le Plan A implique un changement de provider pour un use-case critique. Aucun des deux plans ne mentionne de **feature flag** pour rollout progressif.
+### Nuance 1 : "Goût du Premium" en P2 — je le passerais P1 quand même
 
-👉 **Précaution concrète :** Ajouter un feature flag `MULTI_CHAR_PROVIDER: 'gemini' | 'fal'` côté Supabase ou config. Permet de rollback instantané sans redéploiement si FAL.ai a des problèmes en prod.
+Ta reco dit "pas de données → ne pas sur-construire". C'est sage en théorie, mais je vois 2 problèmes :
 
----
+**Problème A — Le "mur" est mathématique, pas hypothétique**
+Tu as **3 plans avec 3 modèles différents** (Nano / FLUX / Nano+FLUX). Si un user Essential ne peut **jamais** voir la qualité FLUX avant de payer 6€/mois supplémentaires, le taux de conversion Essential→Pro sera structurellement bas. Ce n'est pas une hypothèse à valider, c'est une mécanique de funnel.
 
-### 🟠 P-CRIT 3 — Quality gate sur les photos secondaires
+**Problème B — Sans "Goût du Premium", ton CTA "Passer au Pro" est creux**
+Quel argument tu donnes à un user Essential satisfait pour payer +6€/mois ? "FLUX c'est mieux" ? Il n'a aucun moyen de le vérifier sans payer. C'est exactement le problème que les SaaS B2B résolvent avec les "feature trials" depuis 10 ans.
 
-Le document mentionne `confidence_score > 0.85` pour router vers FAL.ai quality mode, mais pas de **gate d'entrée**. Si le character secondaire a `confidence_score < 0.5`, on devrait peut-être **refuser** le multi-char plutôt que produire un résultat médiocre.
+**Compromis que je proposerais :**
 
-👉 **Idée concrète :** Avant d'offrir multi-char dans l'UI, vérifier :
-```typescript
-if (secondaryCharacter.confidence_score < 0.6) {
-  // Ne pas proposer multi-char, ou afficher warning
-  showWarning("La photo de référence du second personnage n'est pas assez nette pour garantir un bon résultat")
-}
+```
+P1 — "Goût du Premium" version MINIMALE (1h au lieu de 3h)
+  - Pas de UI complexe, pas de pop-up custom
+  - Juste : Pro features débloquées si user paie 100c
+  - Réutilise le système de crédits existant
+  - Pas de limit "1 par mois" au launch (à ajouter en P2 si abus)
+  
+P2 — Version complète (limites, pop-up custom, analytics)
 ```
 
+Coût : 1h. Bénéfice : tu as ton chaînon de conversion dès J1. Si tu vois en analytics que personne ne l'utilise → tu le caches. Si tu vois que tout le monde l'utilise → tu ajustes le prix en crédits.
+
+### Nuance 2 : "Désactiver trial Android" — attention à la régression marketing
+
+`plan2.txt` propose ça pour "réduire la surface d'abus Google". Je suis **plutôt contre**, et voici pourquoi :
+
+- **Asymétrie store qui te dessert** : si tu fais du marketing cross-platform, avoir une offre différente iOS vs Android = confusion + sentiment d'injustice côté users Android.
+- **Google n'est pas tellement plus laxiste qu'Apple sur les trials** : Google Play Billing applique aussi le "one trial per Google account" via leur entitlement system. Le risque d'abus Android est surestimé.
+- **Tu as déjà la protection store-level** (eligibility check) qui s'applique aux deux plateformes.
+
+**Ma reco :** garder le trial sur Android, monitorer via la trial heatmap (E3), désactiver seulement si les métriques montrent un vrai abus.
+
+### Nuance 3 : "Upgrade nudge J3 = P2" — je le passerais P3 ou je le sors
+
+Ta reco P2 sur le nudge "50% off" me semble encore trop optimiste. Pourquoi ?
+
+- **Complexité RevenueCat discount logic = 2h+** (tu l'as noté)
+- **Risque légal** : "50% off premier mois" affiché à un user en trial peut déclencher des règles "introductory offer" Apple/Google qui doivent être déclarées dans App Store Connect avec contraintes spécifiques
+- **ROI incertain** : un user qui n'a pas converti à J3 d'un trial de 7j convertira-t-il vraiment à J7 avec 50% off ? Pas sûr.
+
+**Ma reco :** sortir cet item du plan jusqu'à avoir des données réelles de churn post-trial. Si tu vois 60% de churn à J7 → tu réfléchis à un mécanisme de rétention. Pas avant.
+
 ---
 
-### 🔴 P-CRIT 4 — Audit logging pour RGPD Art. 30
+## 🔴 Les 4 angles morts à ajouter au doc
 
-Le RGPD Art. 30 exige un **registre des traitements**. Pour les données biométriques (Art. 9), c'est encore plus strict. Aucun plan ne mentionne le logging de :
-- Quelle photo a été envoyée à quel provider
-- Quand
-- Quel user a consenti
-- Résultat (succès/échec)
+### Angle mort 1 : "Restore Purchases" obligatoire
 
-👉 **Précaution concrète :** Créer une table `image_processing_logs` :
-```sql
-CREATE TABLE image_processing_logs (
-  id UUID PRIMARY KEY,
-  user_id UUID REFERENCES auth.users(id),
-  character_ids UUID[],
-  provider TEXT, -- 'gemini' | 'fal'
-  consent_timestamp TIMESTAMPTZ,
-  request_timestamp TIMESTAMPTZ,
-  success BOOLEAN,
-  retention_policy TEXT -- 'immediate-delete' etc.
-);
+**Apple Review Guideline §3.1.1** : toute app avec IAP **doit** avoir un bouton "Restore Purchases" visible et fonctionnel. Sinon → rejet automatique.
+
+C'est un classique des rejets premier launch. RevenueCat fournit `Purchases.restorePurchases()` mais il faut :
+- Un bouton dans Settings/Profile
+- Un flow de feedback ("Achat restauré ✅" / "Aucun achat trouvé")
+- Test en sandbox avec compte multiple
+
+**À ajouter :** P1-17 — Bouton Restore Purchases (1h)
+
+### Angle mort 2 : Family Sharing — décision à prendre maintenant
+
+Apple permet aux abonnements de bénéficier du **Family Sharing** (1 paiement = jusqu'à 6 personnes). Tu dois cocher OUI ou NON dans App Store Connect au moment de créer les IAP products.
+
+**Implications :**
+- **OUI** → bonus marketing ("Partagez avec votre famille") mais 1 abonné = 6 utilisateurs qui consomment des crédits API. **Catastrophique sans fonds.**
+- **NON** → tu sécurises tes coûts mais tu perds un argument de vente.
+
+**Ma reco :** **NON pour le launch**. Tu peux toujours l'activer plus tard. Le contraire est impossible (les users qui ont activé family sharing y ont droit ad vitam aeternam selon Apple).
+
+**À ajouter :** P0-13 — Family Sharing désactivé sur tous les IAP products (5 min, mais critique)
+
+### Angle mort 3 : Webhook RevenueCat — qui paie pendant l'outage ?
+
+Le doc ne couvre pas le cas suivant :
+- Apple confirme l'achat à l'utilisateur ✅
+- RevenueCat reçoit l'event ✅
+- Ton edge function `rc-webhook` est down (timeout, deploy raté, Supabase outage)
+- Résultat : user a payé mais n'a pas ses crédits → ticket support furieux
+
+**Mitigations à ajouter :**
+
+```
+P1-18 — Webhook resilience
+  - Retry policy RevenueCat (configurer 5 retries avec backoff)
+  - Endpoint /api/recover-purchase appelable depuis l'app si user signale "j'ai payé mais pas reçu"
+  - Cron quotidien : vérifier RevenueCat subscribers vs profiles → reconcilier
 ```
 
----
+Effort : 2h. Mais c'est le différentiel entre "support tickets calmes" et "1-star reviews".
 
-## 💡 IDÉES ADDITIONNELLES
+### Angle mort 4 : Modération AI-generated content — le sujet qui peut tuer le launch
 
-### 🚀 Idée 1 — A/B Test framework avant commit
+Ton doc dit "modération P1, CGU, bouton report". OK, mais Apple pousse depuis 2024 des contrôles renforcés sur les apps qui génèrent du contenu via IA, particulièrement quand des **photos d'humains** sont impliquées.
 
-Avant de commiter sur FAL.ai en prod, tu devrais avoir des **métriques objectives** sur la qualité. Le protocole d'alignement assume que FAL.ai sera meilleur, mais c'est basé sur la doc, pas sur tes données réelles.
+**Ce qui peut faire rejeter ton app :**
+1. Pas de **content filter sur les inputs** (un user upload une photo de mineur → tu ne dois pas accepter)
+2. Pas de **policy explicite** sur la génération avec photos de tiers (consentement)
+3. Pas de **report flow accessible en 2 taps** depuis n'importe quelle image générée
 
-👉 **Idée concrète :**
-1. Prendre 50 cas réels de multi-char qui ont échoué avec Gemini
-2. Les rejouer avec FAL.ai Kontext multi en staging
-3. Scorer manuellement (ou via user feedback) : perso 1 fidèle ? perso 2 présent et fidèle ?
-4. Si score FAL.ai > 70% sur ces cas, GO. Sinon, investiguer.
+**À ajouter en P1 :**
 
----
-
-### 🚀 Idée 2 — Cap crédit dynamique (mentionné mais pas implémenté)
-
-Le document mentionne E3 (cap crédit) mais ne donne pas le mécanisme. 
-
-👉 **Idée concrète :**
-```typescript
-const CREDIT_COST = {
-  single_char: 1,
-  multi_char_2: 2,
-  multi_char_3: 3
-};
-
-// Dans enhance-image
-const creditCost = CREDIT_COST[`multi_char_${characterIds.length}`] || 1;
-await deductCredits(userId, creditCost);
+```
+P1-19 — AI Safety pre-checks
+  - Detection visage mineur sur upload (Google Vision API ou local CoreML)
+  - Refus si âge estimé < 18 ans
+  - Disclaimer obligatoire "Vous confirmez avoir le consentement de la personne photographiée"
+  - Bouton report 2-tap depuis SuccessConfirmationDialog
 ```
 
----
-
-### 🚀 Idée 3 — Caching de composition templates
-
-Si le même duo de characters est utilisé plusieurs fois (e.g., un couple qui génère souvent des images ensemble), certains éléments pourraient être cachés :
-- Les prompts de description combinés
-- Les URLs pre-fetched et validées
-
-Pas le résultat final (chaque génération est unique), mais le **setup** pour réduire la latence.
+Effort : 4h. Mais sans ça, **risque de rejet App Store élevé pour une app de génération d'images d'humains en 2026**.
 
 ---
 
-### 🚀 Idée 4 — Benchmark GPT Image 2 en P2 (structuré)
+## 📋 Précautions opérationnelles que j'ajouterais
 
-Le document dit "benchmark séparé" mais ne structure pas comment. Très intéressant ! Voici ce que je découvre :
+### Précaution A : Ne pas tout coder en parallèle
 
-**GPT Image 2 est maintenant disponible et très pertinent pour ton use-case :**
+Tu as 69h de dev sur 3 semaines = ~23h/semaine. Si tu codes seul, ça veut dire **zéro buffer pour les imprévus**. Hors imprévus = certitude.
 
-"Pass one image to edit it, or pass multiple images to combine styles, subjects, or references into a single output."
+**Reco :** définir des "no-code days" J7 et J14 — uniquement tests, bug fixes, polish. Si tu dépasses, tu coupes la feature la plus dispensable (mon vote : "Goût du Premium" version complète).
 
-"Insert people into new scenes while preserving their likeness, or swap furniture in room photos without changing the camera angle. Character consistency: Build multi-page illustrations where characters look the same across different scenes."
+### Précaution B : Tester le webhook avec de vrais paiements sandbox
 
-**Point crucial pour le multi-image :**
+Le sandbox RevenueCat ne reproduit pas tous les cas réels. Avant J15 (soumission), faire **au minimum** :
+- 1 achat trial Essential complet → vérifier crédits
+- 1 annulation pendant trial → vérifier voiding
+- 1 renouvellement → vérifier reset crédits
+- 1 BILLING_ISSUE simulé → vérifier email + grace period
+- 1 REFUND → vérifier debit crédits
 
-"Reference multiple images clearly: When working with several input images, label them by number and describe how they relate. 'Apply the style from image 1 to the subject in image 2.'"
+C'est 2h de tests manuels, mais ça t'évite des cash leaks invisibles.
 
-**Limitations documentées à considérer :**
+### Précaution C : Prévoir un "shadow launch"
 
-"While capable of producing consistent imagery, the model may occasionally struggle to maintain visual consistency for recurring characters or brand elements across multiple generations."
+Plutôt que J21 = "GO public", prévoir **J21 = soft launch** :
+- App listée mais pas de marketing
+- 5-10 amis/proches utilisent l'app pendant 48h
+- Tu monitores : webhooks, coûts API, crashs, support
+- J23 = vrai launch marketing
 
-"Complex prompts may take up to 2 minutes to process." — Latence significative vs FAL.ai.
-
-**Bonus : GPT Image 2 est aussi dispo via FAL.ai !**
-
-"This allows the model to draw context from multiple sources, useful for style transfer, composition blending, or editing images that require cross-reference context."
-
----
-
-## 📋 RÉCAPITULATIF — MES AJOUTS AU PROTOCOLE
-
-| # | Précaution/Idée | Priorité | Effort | Impact |
-|---|---|---|---|---|
-| **P-CRIT 1** | Header `X-Fal-Object-Lifecycle-Preference: immediate-delete` | 🔴 P0 | 5min | GDPR compliance |
-| **P-CRIT 2** | Feature flag `MULTI_CHAR_PROVIDER` pour rollback | 🟠 P1 | 30min | Résilience prod |
-| **P-CRIT 3** | Quality gate : `confidence_score < 0.6` → refuser multi-char | 🟠 P1 | 30min | UX qualité |
-| **P-CRIT 4** | Table `image_processing_logs` pour audit RGPD Art. 30 | 🔴 P0 | 1h | Legal compliance |
-| **Idée 1** | A/B test 50 cas réels avant commit FAL.ai | 🟠 P1 | 2h | Validation empirique |
-| **Idée 2** | Credit cost dynamique `multi_char_N` | 🟠 P1 | 30min | Protection économique |
-| **Idée 3** | Caching setup (prompts + URLs) | 🟡 P2 | 2h | Performance |
-| **Idée 4** | Benchmark GPT Image 2 via FAL.ai endpoint `/edit` | 🟡 P2 | 4h | Meilleure alternative potentielle |
+Coût : 2 jours de "patience". Bénéfice : tu détectes les problèmes critiques avant que 1000 users les rencontrent.
 
 ---
 
-## 🎯 VERDICT FINAL
+## 🎯 Verdict final sur le protocole v3
 
-Le protocole d'alignement est **solide et actionnable**. Mes ajouts comblent 4 trous :
+| Aspect | Verdict |
+|---|---|
+| Trial 40c | ✅ Excellent |
+| Eligibility check | ✅ Excellent |
+| Anti-abus emailblocklist + fingerprint | ✅ Bon |
+| Trial heatmap | ✅ Excellent |
+| "Goût du Premium" P2 | 🟠 Je le passerais P1 minimal (1h) |
+| Désactiver trial Android | 🟠 Pas convaincu, monitorer plutôt |
+| Nudge J3 50% off | 🔴 Sortir du plan |
+| Restore Purchases | ❌ **Manquant — bloquant Apple** |
+| Family Sharing decision | ❌ **Manquant — risque coûts** |
+| Webhook resilience | ❌ **Manquant — risque support** |
+| AI Safety pre-checks | ❌ **Manquant — risque rejet** |
 
-1. **GDPR operational** (retention, logging) — pas juste le DPA
-2. **Rollback strategy** (feature flag) — pas mentionné
-3. **Quality gates** — éviter de produire des résultats médiocres
-4. **GPT Image 2 comme vraie alternative** — maintenant dispo via FAL.ai avec multi-image natif
+**GO révisé que je proposerais :**
 
-**Ma reco finale :** Exécuter le Plan A (FAL.ai FLUX.1 Kontext) AVEC mes P-CRIT 1-4, et en P2 benchmarker `fal.ai/openai/gpt-image-2/edit` qui pourrait être meilleur pour la fidélité faciale sur de vraies photos.
+```
+P0 (~7h actuel + 5 min Family Sharing) = ~7h
+P1 (~52h actuel + 1h Goût Premium minimal + 1h Restore + 2h Webhook + 4h AI Safety) = ~60h
+P2 (sortir Nudge J3) = inchangé
+Tests + soft launch = 12h
+
+Total : ~79h sur 3 semaines = 5.5h/jour. Tendu mais réaliste.
+```
+
+**Action immédiate :** valider Q1 (40c ✅) et Q3 (P0-12 ✅) et trancher Q2 ("Goût du Premium" P1 minimal vs P2). Pour Q2, ma conviction est P1 minimal — 1h de dev pour débloquer la conversion principale du funnel, c'est le meilleur ratio effort/impact du sprint.
+
+GO pour intégrer tout ça (incluant les 4 angles morts) dans le doc final ?

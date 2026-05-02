@@ -143,6 +143,9 @@ export async function executeGeneration(
   ctx: GenerationContext,
   modeOverride?: 'intense' | 'balanced' | 'subtle'
 ): Promise<void> {
+  // P0-9: Reset AutoPilot banner from previous generation
+  ctx.setAutoPilotSavings?.(null);
+
   let activeMode = modeOverride || ctx.enhancementMode;
 
   // AUTO MODE: Determine optimal mode if auto was selected
@@ -581,6 +584,8 @@ export async function executeGeneration(
                 identityStabilized: data.identityStabilized === true,
                 // v16.5: Blur source flag from backend for badge display
                 isBlurrySource: data.isBlurrySource === true,
+                // P1-3: Freemium gate — image is blurred+watermarked server-side
+                is_blurred: data.is_blurred === true,
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);

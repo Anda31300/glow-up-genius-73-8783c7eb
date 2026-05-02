@@ -55,9 +55,15 @@ export const RedeemCodeCard = () => {
 
     setLoadingGift(true);
     try {
+      // Live auth check — avoids stale user!.id if session expired between render and click
+      const { data: { user: liveUser } } = await supabase.auth.getUser();
+      if (!liveUser) {
+        toast.error(t('redeemCode.errors.notAuthenticated') || 'Please sign in first');
+        return;
+      }
       // v16.4: Atomic gift card redemption — single RPC call with row-level locking
       const { data: result, error: rpcError } = await supabase.rpc('redeem_gift_card_v2', {
-        p_user_id: user!.id,
+        p_user_id: liveUser.id,
         p_code: trimmedCode,
       });
 
@@ -104,41 +110,48 @@ export const RedeemCodeCard = () => {
       return;
     }
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast.error(t('redeemCode.errors.notAuthenticated') || 'Please sign in first');
+      return;
+    }
+
     setLoadingPromo(true);
     try {
-      const { data: promo, error: findError } = await supabase
-        .from('promo_codes')
-        .select('*')
-        .eq('code', trimmedCode)
-        .single();
+      // P0-4: Atomic redemption — increments current_uses + prevents double-use per user
+      const { data: result, error } = await supabase.rpc('redeem_promo_code_atomic', {
+        p_code: trimmedCode,
+        p_user_id: user.id,
+      });
 
-      if (findError || !promo) {
-        toast.error(t('redeemCode.errors.invalidPromo'));
+      if (error || !result) {
+        toast.error(t('redeemCode.errors.promoValidationError'));
         return;
       }
 
-      // Check if expired
-      if (promo.expires_at && new Date(promo.expires_at) < new Date()) {
-        toast.error(t('redeemCode.errors.promoExpired'));
+      const res = result as { success: boolean; error_code?: string; discount_percent?: number; credits_granted?: number };
+
+      if (!res.success) {
+        const msgMap: Record<string, string> = {
+          CODE_NOT_FOUND: t('redeemCode.errors.invalidPromo'),
+          CODE_EXPIRED:   t('redeemCode.errors.promoExpired'),
+          CODE_MAX_USES:  t('redeemCode.errors.promoMaxUses'),
+          ALREADY_USED:   t('redeemCode.errors.alreadyUsed') || 'You have already used this code',
+        };
+        toast.error(msgMap[res.error_code ?? ''] || t('redeemCode.errors.invalidPromo'));
         return;
       }
 
-      // Check max uses
-      if (promo.max_uses && promo.current_uses >= promo.max_uses) {
-        toast.error(t('redeemCode.errors.promoMaxUses'));
-        return;
-      }
-
-      // Store promo code for later use during payment
+      // Store for payment flow (discount applied at checkout via RevenueCat)
       localStorage.setItem('pending_promo_code', JSON.stringify({
-        code: promo.code,
-        discount_percent: promo.discount_percent
+        code: trimmedCode,
+        discount_percent: res.discount_percent ?? 0,
       }));
 
-      toast.success(t('redeemCode.success.promoApplied').replace('{discount}', String(promo.discount_percent)));
+      toast.success(t('redeemCode.success.promoApplied').replace('{discount}', String(res.discount_percent ?? 0)));
       setPromoCode("");
     } catch (error: unknown) {
-      console.error('Error validating promo code:', error);
+      console.error('Error redeeming promo code:', error);
       toast.error(t('redeemCode.errors.promoValidationError'));
     } finally {
       setLoadingPromo(false);

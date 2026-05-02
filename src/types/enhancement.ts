@@ -307,6 +307,8 @@ export interface SSEVariantData {
   identityStabilized?: boolean;
   // v16.5: Blur source flag — frontend badge "Qualité source : Basse"
   isBlurrySource?: boolean;
+  // P1-3: Freemium gate — image blurred+watermarked server-side, paywall popup triggered
+  is_blurred?: boolean;
   // v18 Refinement tracking (client-side)
   isRefinement?: boolean;
   refinedFrom?: number;

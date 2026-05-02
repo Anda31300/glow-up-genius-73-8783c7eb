@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import Logo from "@/components/Logo";
 import { LogIn, UserPlus, Mail, Lock, User, Calendar, Globe } from "lucide-react";
 import { z } from "zod";
+import { isDisposableEmail } from "@/lib/disposableEmailGuard";
 
 const LegalConsentMention = () => {
   const { language } = useLanguage();
@@ -62,9 +63,20 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     try {
       const validated = signUpSchema.parse(signUpData);
+
+      // P0-12: Block disposable/throwaway email domains
+      if (isDisposableEmail(validated.email)) {
+        toast.error(
+          language === 'fr'
+            ? 'Les adresses email temporaires ne sont pas acceptées. Veuillez utiliser votre vraie adresse email.'
+            : 'Temporary email addresses are not accepted. Please use your real email address.'
+        );
+        return;
+      }
+
       setLoading(true);
 
       const { data, error } = await supabase.auth.signUp({
