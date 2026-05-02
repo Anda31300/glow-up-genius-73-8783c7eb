@@ -117,22 +117,40 @@ const Settings = () => {
     }
   };
 
-  // P1-17: Restore Purchases — stub until RevenueCat SDK is installed (P1-1)
-  // TODO P1-1: Replace with Purchases.restorePurchases() from @revenuecat/purchases-capacitor
+  // P1-17+P1-18: Restore Purchases — calls recover-purchase edge function (web fallback)
+  // TODO P1-1: On native app, replace with Purchases.restorePurchases() first, then call this as fallback
   const [restoringPurchases, setRestoringPurchases] = useState(false);
   const handleRestorePurchases = async () => {
     setRestoringPurchases(true);
     try {
-      // P1-1: await Purchases.restorePurchases();
-      // For now: inform user this feature is coming with the payment system
-      toast.info(
-        profile.language === 'fr'
-          ? 'La restauration des achats sera disponible dès l\'activation du système de paiement.'
-          : 'Restore purchases will be available once the payment system is activated.',
-        { duration: 5000 }
-      );
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) throw new Error('Not authenticated');
+
+      const res = await supabase.functions.invoke('recover-purchase', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.error) throw res.error;
+
+      const result = res.data as { recovered: boolean; tier?: string; credits?: number; message?: string; error?: string };
+      if (result.recovered) {
+        toast.success(
+          profile.language === 'fr'
+            ? `Abonnement restauré : plan ${result.tier} — ${result.credits} crédits disponibles.`
+            : `Subscription restored: ${result.tier} plan — ${result.credits} credits available.`,
+          { duration: 6000 }
+        );
+      } else {
+        toast.info(
+          profile.language === 'fr'
+            ? 'Aucun abonnement actif trouvé. Si vous avez récemment souscrit, attendez quelques minutes et réessayez.'
+            : 'No active subscription found. If you subscribed recently, wait a few minutes and try again.',
+          { duration: 7000 }
+        );
+      }
     } catch {
-      toast.error(profile.language === 'fr' ? 'Erreur lors de la restauration.' : 'Restore failed. Please try again.');
+      toast.error(profile.language === 'fr' ? 'Erreur lors de la restauration. Contactez support@glowrate.app.' : 'Restore failed. Contact support@glowrate.app.');
     } finally {
       setRestoringPurchases(false);
     }
