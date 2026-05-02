@@ -431,6 +431,8 @@ serve(async (req) => {
     let shouldApplyWatermark = true;
     let authenticatedUserId: string | null = null;
     let isAdmin = false;
+    // P1-7: hoisted so rate limiter can apply tier-based limits
+    let subscriptionStatus = 'freemium';
 
     if (authHeader && authHeader.startsWith('Bearer ')) {
       try {
@@ -453,7 +455,7 @@ serve(async (req) => {
             .maybeSingle();
 
           isAdmin = !!roleData;
-          const subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
+          subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
           // P1-3: Updated tier names — essential/pro/elite (new) + basic/standard/ultra (legacy)
           const PAID_SUBSCRIPTIONS = ['essential', 'pro', 'elite', 'basic', 'standard', 'ultra'];
           const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
@@ -467,12 +469,21 @@ serve(async (req) => {
     }
 
     // =========================================================
-    // 🚦 v15.0 RATE LIMITING — prevent abuse before any work
+    // 🚦 P1-7 TIERED RATE LIMITING — per-plan limits
+    // freemium: 3/min | essential: 10/min | pro: 20/min | elite: unlimited (60)
     // =========================================================
-    if (authenticatedUserId) {
-      const rateLimitResult = await checkRateLimit(supabase, authenticatedUserId, DEFAULT_RATE_LIMIT);
+    if (authenticatedUserId && !isAdmin) {
+      const TIERED_LIMITS: Record<string, number> = {
+        freemium: 3,
+        essential: 10, basic: 10,
+        pro: 20, standard: 20,
+        elite: 60, ultra: 60,
+      };
+      const maxRequests = TIERED_LIMITS[subscriptionStatus] ?? 3;
+      const tierRateLimit = { ...DEFAULT_RATE_LIMIT, maxRequests };
+      const rateLimitResult = await checkRateLimit(supabase, authenticatedUserId, tierRateLimit);
       if (!rateLimitResult.isAllowed) {
-        console.warn(`[RateLimit] 🚫 User ${authenticatedUserId.substring(0, 8)}... blocked (${rateLimitResult.remaining} remaining, reset in ${rateLimitResult.resetInSeconds}s)`);
+        console.warn(`[RateLimit] 🚫 User ${authenticatedUserId.substring(0, 8)}... tier="${subscriptionStatus}" blocked (${rateLimitResult.remaining}/${maxRequests} remaining, reset in ${rateLimitResult.resetInSeconds}s)`);
         return createRateLimitResponse(rateLimitResult.remaining, rateLimitResult.resetInSeconds, corsHeaders);
       }
     }
