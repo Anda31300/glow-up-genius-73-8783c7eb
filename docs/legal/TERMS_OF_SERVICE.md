@@ -164,6 +164,37 @@ Conformément au Règlement (UE) 2024/1689 (« IA Act ») :
 
 ---
 
+## 12.1 Politique de modération du contenu
+
+### Contenus strictement interdits
+
+GlowRate interdit catégoriquement :
+
+**Mineurs (personnes de moins de 18 ans)**
+- Téléverser ou générer des images de mineurs à des fins d'amélioration esthétique ou de modification
+- Utiliser le Service pour traiter tout contenu impliquant une personne dont l'âge estimé est inférieur à 18 ans
+- En cas de détection d'un visage mineur, la génération est automatiquement refusée
+
+**Personnalités publiques et célébrités**
+- Créer des images non consenties de personnalités publiques, politiciens, artistes ou célébrités
+- Générer des deepfakes à des fins d'usurpation d'identité, de diffamation ou de manipulation politique
+- Utiliser des images de tiers sans leur consentement explicite
+
+**Contenu intime non consenti (NCII)**
+- Créer des images intimes ou sexualisées non consenties de personnes réelles (art. 226-1 C. Pén. / Loi Tugendhat 2024)
+- Modifier des photos pour représenter des personnes dans des situations sexuelles sans leur consentement
+
+### Signalement
+
+Pour signaler un contenu inapproprié :
+- **In-app** : bouton 🚩 disponible depuis les résultats de génération
+- **Email** : `support@glowrate.app` — délai de traitement : 48h ouvrées
+- **Urgence** (CSAM) : signalement immédiat aux autorités compétentes (CNCPO en Italie, INHOPE réseau international)
+
+GlowRate se réserve le droit de suspendre immédiatement tout compte en violation, sans préavis ni remboursement.
+
+---
+
 ## 13. Loi applicable & juridiction
 
 Les présentes CGU sont régies par le **droit portugais** (Direito português). Tout litige est soumis au **Tribunal Judicial da Comarca de Lisboa** (Portugal), sous réserve des dispositions impératives applicables aux consommateurs (qui peuvent saisir les juridictions de leur domicile, conformément au Règlement Bruxelles I bis 1215/2012).

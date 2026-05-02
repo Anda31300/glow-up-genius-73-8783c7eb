@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import CharactersManager from "@/components/CharactersManager";
 import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
-import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw, Flag, Mail } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import type { Language } from "@/lib/translations";
@@ -483,6 +483,33 @@ const Settings = () => {
             </Card>
           );
         })()}
+
+        {/* P1-16: Support & Content Moderation card — visible to Apple reviewers */}
+        <Card className="mt-6 p-6 glass-card space-y-3">
+          <div className="flex items-center gap-2">
+            <Flag className="w-5 h-5 text-primary" aria-hidden="true" />
+            <h2 className="text-lg font-heading font-semibold tracking-tight">
+              {profile?.language === 'fr' ? 'Support & Signalement' : 'Support & Reporting'}
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {profile?.language === 'fr'
+              ? 'Pour signaler du contenu inapproprié ou contacter le support, utilisez le bouton 🚩 sur les résultats ou écrivez-nous.'
+              : 'To report inappropriate content or contact support, use the 🚩 button on results or write to us.'}
+          </p>
+          <a
+            href="mailto:support@glowrate.app"
+            className="flex items-center gap-2 text-sm text-primary hover:underline pt-1"
+          >
+            <Mail className="w-4 h-4" aria-hidden="true" />
+            support@glowrate.app
+          </a>
+          <p className="text-[11px] text-muted-foreground/70 pt-2 border-t">
+            {profile?.language === 'fr'
+              ? 'Contenu interdit : mineurs, deepfakes non consentis, images de célébrités sans autorisation. Délai de réponse : 48h ouvrées.'
+              : 'Prohibited content: minors, non-consensual deepfakes, celebrity images without authorization. Response time: 48 business hours.'}
+          </p>
+        </Card>
       </main>
       
       <MobileNav />

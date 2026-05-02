@@ -164,6 +164,37 @@ In accordance with Regulation (EU) 2024/1689 ("AI Act"):
 
 ---
 
+## 12.1 Content Moderation Policy
+
+### Strictly Prohibited Content
+
+GlowRate categorically prohibits:
+
+**Minors (persons under 18 years of age)**
+- Uploading or generating images of minors for aesthetic enhancement or modification
+- Using the Service to process any content involving a person whose estimated age is under 18
+- If a minor's face is detected, generation is automatically refused
+
+**Public figures and celebrities**
+- Creating non-consensual images of public figures, politicians, artists or celebrities
+- Generating deepfakes for identity fraud, defamation or political manipulation
+- Using images of third parties without their explicit consent
+
+**Non-consensual intimate imagery (NCII)**
+- Creating non-consensual intimate or sexualised images of real people
+- Modifying photos to depict people in sexual situations without their consent
+
+### Reporting
+
+To report inappropriate content:
+- **In-app**: 🚩 button available from generation results
+- **Email**: `support@glowrate.app` — response within 48 business hours
+- **Emergency** (CSAM): immediate reporting to competent authorities (INHOPE international network)
+
+GlowRate reserves the right to immediately suspend any account in violation, without notice or refund.
+
+---
+
 ## 13. Governing law & jurisdiction
 
 These Terms are governed by **Portuguese law** (Direito português). Any dispute is subject to the **Tribunal Judicial da Comarca de Lisboa** (Portugal), subject to mandatory consumer-protection rules (consumers may also seise the courts of their domicile, in accordance with Brussels I bis Regulation 1215/2012).
