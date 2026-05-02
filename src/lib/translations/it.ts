@@ -133,7 +133,7 @@ export const it = {
             done: 'Fine',
           },
         },
-        imageConsent: 'Confermo di avere i diritti su questa foto e il consenso di tutte le persone che vi compaiono.',
+        imageConsent: 'Confermo di avere i diritti su questa foto, che tutte le persone mostrate sono adulte (18+) e il loro consenso al trattamento con IA.',
         characterConsent: 'Confermo di avere il consenso di questo personaggio per utilizzare le sue foto di riferimento per la generazione IA.',
       },
       analyzing: {

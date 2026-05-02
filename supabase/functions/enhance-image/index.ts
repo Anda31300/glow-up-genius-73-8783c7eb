@@ -232,6 +232,27 @@ serve(async (req) => {
       // Non-blocking: log but don't reject (backward compatibility)
     }
 
+    // P1-10: Hard validation at API boundary (security — rejects bad requests before any AI call)
+    const rawImage = body.image || body.imageBase64 || body.imageUrl;
+    if (!rawImage) {
+      return new Response(JSON.stringify({ error: 'IMAGE_REQUIRED', message: 'No image provided' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+    if (body.userHint !== undefined && body.userHint !== null) {
+      const hint = String(body.userHint).trim();
+      if (hint.length > 0 && hint.length < 2) {
+        return new Response(JSON.stringify({ error: 'HINT_TOO_SHORT', message: 'User hint must be at least 2 characters' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+      if (hint.length > 500) {
+        return new Response(JSON.stringify({ error: 'HINT_TOO_LONG', message: 'User hint cannot exceed 500 characters' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+    }
+
     // Support both old and new parameter names
     const image = body.image || body.imageBase64;
     // v16.1: Sanitize user-provided strings at boundary
@@ -3408,6 +3429,32 @@ serve(async (req) => {
             });
 
             console.log(`[Variant ${i}] 📡 SSE EVENT SENT`);
+
+            // P1-8: Audit log — fire-and-forget, never blocks the stream
+            if (authenticatedUserId) {
+              const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
+              const supabaseAudit = createClient(
+                Deno.env.get('SUPABASE_URL')!,
+                Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+              );
+              supabaseAudit.from('audit_generations').insert({
+                user_id: authenticatedUserId,
+                model_used: bananaModel || 'nano_banana',
+                credits_consumed: costPerVariant,
+                variant_index: i,
+                is_freemium: shouldApplyWatermark,
+                final_score: scores.final_score ?? null,
+                metadata: {
+                  category,
+                  mode: renderMode,
+                  derivative: derivative || null,
+                  variant_count: effectiveIterations,
+                  refinement: isRefinement,
+                },
+              }).then(({ error }) => {
+                if (error) console.warn(`[Audit] ⚠️ audit_generations insert failed:`, error.message);
+              });
+            }
 
             // v14.6 M16: Sigma-based anomaly detection (replaces hard 4.0 threshold)
             // Flags scores that are statistically anomalous for this user

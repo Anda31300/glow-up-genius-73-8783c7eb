@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -37,6 +38,8 @@ import { ReinforcementInfoCard } from "./ReinforcementInfoCard";
 import { IterationExplanation } from "./IterationExplanation";
 import CharacterLockIntroDialog from "./CharacterLockIntroDialog";
 import { useCharacterLockIntro } from "@/hooks/useCharacterLockIntro";
+import { FreemiumPaywallDialog } from "./FreemiumPaywallDialog";
+import { useOnboardingChecklist } from "@/hooks/useOnboardingChecklist";
 import CharacterLockProgress from "@/components/CharacterLockProgress";
 import { useCharacterContext } from "@/hooks/useCharacterContext";
 import { Sparkles, AlertTriangle } from "lucide-react";
@@ -160,6 +163,7 @@ export const EnhancementFlow = ({
     stageLabel, setStageLabel,
     autoModeInfo, setAutoModeInfo,
     autoModeSelected, setAutoModeSelected,
+    showPaywallDialog, setShowPaywallDialog,
   } = useEnhancementUI();
 
   // v16.1: Enhancement mode & strategies — extracted to useEnhancementMode hook
@@ -196,6 +200,10 @@ export const EnhancementFlow = ({
     iteration: number; variantIndex: number;
     renderMode: 'faithful' | 'creative'; intensityMode: 'subtle' | 'balanced' | 'intense';
   }[]>([]);
+
+  // P1-13: Onboarding checklist — auto-complete steps on real events
+  const { completeStep: completeOnboardingStep } = useOnboardingChecklist();
+  const usedModesRef = useRef<Set<string>>(new Set());
 
   // v16.1: Auto-Pilot v2 — extracted to useAutoPilot hook
   const {
@@ -282,7 +290,27 @@ export const EnhancementFlow = ({
       humanEnhancementRegisteredRef.current = true;
       characterLockIntro.registerHumanEnhancement(category);
     }
-  }, [enhancedImages, variantScores, characterLockIntro, category]);
+
+    // P1-13: Onboarding checklist — auto-complete on generation success
+    completeOnboardingStep('first_enhancement');
+    if (renderMode === 'creative') completeOnboardingStep('try_creative');
+    usedModesRef.current.add(renderMode);
+    if (usedModesRef.current.has('faithful') && usedModesRef.current.has('creative')) {
+      completeOnboardingStep('try_two_modes');
+    }
+  }, [enhancedImages, variantScores, characterLockIntro, category, renderMode, completeOnboardingStep]);
+
+  // P1-4: Show freemium paywall when generation is done and images are blurred
+  useEffect(() => {
+    if (enhancing) return;
+    if (enhancedImages.length === 0) return;
+    const hasBlurred = enhancedImages.some(img => img.is_blurred === true);
+    if (hasBlurred) {
+      // Small delay so variants render first (user sees blurred results, then paywall opens)
+      const t = setTimeout(() => setShowPaywallDialog(true), 600);
+      return () => clearTimeout(t);
+    }
+  }, [enhancing, enhancedImages, setShowPaywallDialog]);
 
   // === Handlers (thin wrappers delegating to extracted functions) ===
 
@@ -391,6 +419,7 @@ export const EnhancementFlow = ({
   const selectImage = (image: SSEVariantData, variantIndex: number) => {
     const score = image.quantum_scores?.final_score ?? image.score ?? 0;
     trackVariantSelected(variantIndex, score);
+    completeOnboardingStep('save_favorite'); // P1-13: user chose a result
     executeSelectImage({
       t, language, historyId, originalImageUrl, category, subCategory, derivatives,
       originalScore, originalTheme, originalTechnical, originalAesthetic, originalPreservation,
@@ -661,7 +690,42 @@ export const EnhancementFlow = ({
             </Card>
           )}
 
+          {/* P1-19: AI Safety — 2-tap report button (Apple UGC requirement) */}
+          {scoresReady && historyId && (
+            <div className="flex justify-center">
+              <button
+                onClick={async () => {
+                  const { data: { user } } = await supabase.auth.getUser();
+                  if (!user) return;
+                  toast(language === 'fr' ? 'Signaler ce contenu comme inapproprié ?' : 'Report this content as inappropriate?', {
+                    action: {
+                      label: language === 'fr' ? 'Signaler' : 'Report',
+                      onClick: async () => {
+                        await supabase.from('content_reports').insert({
+                          reporter_id: user.id,
+                          history_id: historyId,
+                          report_reason: 'inappropriate',
+                        });
+                        toast.success(language === 'fr' ? 'Signalement envoyé. Merci.' : 'Report submitted. Thank you.');
+                      },
+                    },
+                    duration: 8000,
+                  });
+                }}
+                className="text-[11px] text-muted-foreground/60 hover:text-muted-foreground transition-colors py-2"
+              >
+                {language === 'fr' ? '🚩 Signaler ce contenu' : '🚩 Report this content'}
+              </button>
+            </div>
+          )}
+
           <EnhancementModeDialog open={showModeDialog} onSelect={handleModeSelect} onCancel={() => setShowModeDialog(false)} category={category} isCreativeLocked={false} detailLevel={detailLevel} onDetailLevelChange={setDetailLevel} />
+
+          {/* P1-4: Freemium paywall — shown when blurred results are ready */}
+          <FreemiumPaywallDialog
+            open={showPaywallDialog}
+            onOpenChange={setShowPaywallDialog}
+          />
 
           {/* C3 LOT 2: Character Lock educational intro pop-up (triggered after 2nd human enhancement) */}
           <CharacterLockIntroDialog

@@ -133,7 +133,7 @@ export const de = {
             done: 'Fertig',
           },
         },
-        imageConsent: 'Ich bestätige, dass ich die Rechte an diesem Foto und das Einverständnis aller abgebildeten Personen habe.',
+        imageConsent: 'Ich bestätige, die Rechte an diesem Foto zu haben, dass alle abgebildeten Personen volljährig sind (18+) und ihr Einverständnis zur KI-Verarbeitung vorliegt.',
         characterConsent: 'Ich bestätige, dass ich die Zustimmung dieser Person habe, ihre Referenzfotos für die KI-Generierung zu verwenden.',
       },
       analyzing: {

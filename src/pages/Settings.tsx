@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import CharactersManager from "@/components/CharactersManager";
 import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
-import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw } from "lucide-react";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import type { Language } from "@/lib/translations";
@@ -114,6 +114,27 @@ const Settings = () => {
       }
     } catch (error: unknown) {
       console.error('Error loading profile:', error);
+    }
+  };
+
+  // P1-17: Restore Purchases — stub until RevenueCat SDK is installed (P1-1)
+  // TODO P1-1: Replace with Purchases.restorePurchases() from @revenuecat/purchases-capacitor
+  const [restoringPurchases, setRestoringPurchases] = useState(false);
+  const handleRestorePurchases = async () => {
+    setRestoringPurchases(true);
+    try {
+      // P1-1: await Purchases.restorePurchases();
+      // For now: inform user this feature is coming with the payment system
+      toast.info(
+        profile.language === 'fr'
+          ? 'La restauration des achats sera disponible dès l\'activation du système de paiement.'
+          : 'Restore purchases will be available once the payment system is activated.',
+        { duration: 5000 }
+      );
+    } catch {
+      toast.error(profile.language === 'fr' ? 'Erreur lors de la restauration.' : 'Restore failed. Please try again.');
+    } finally {
+      setRestoringPurchases(false);
     }
   };
 
@@ -362,6 +383,36 @@ const Settings = () => {
             <h2 className="text-2xl font-bold mb-4">Codes & Promos</h2>
             <RedeemCodeCard />
           </div>
+        )}
+
+        {/* P1-17: Restore Purchases — Apple §3.1.1 mandatory */}
+        {user && (
+          <Card className="mt-6 p-6 glass-card">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <p className="font-semibold text-sm">
+                  {profile.language === 'fr' ? 'Restaurer les achats' : 'Restore Purchases'}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {profile.language === 'fr'
+                    ? 'Si vous avez souscrit un abonnement et qu\'il n\'est pas actif, restaurez-le ici.'
+                    : 'If you subscribed and your plan is not active, restore it here.'}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRestorePurchases}
+                disabled={restoringPurchases}
+                className="shrink-0 ml-4"
+              >
+                {restoringPurchases
+                  ? <Loader2 className="w-4 h-4 animate-spin" />
+                  : <RefreshCw className="w-4 h-4 mr-1.5" />}
+                {!restoringPurchases && (profile.language === 'fr' ? 'Restaurer' : 'Restore')}
+              </Button>
+            </div>
+          </Card>
         )}
 
         {(() => {

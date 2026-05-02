@@ -128,7 +128,7 @@ export const es = {
           cta: 'Start training',
           result: { title: 'Photo analysed ✓', subtitle: 'Your character learned from this photo. Upload more to improve fidelity.', trainMore: 'Upload another photo', done: 'Listo' },
         },
-        imageConsent: 'Confirmo que tengo los derechos sobre esta foto y el consentimiento de todas las personas que aparecen en ella.',
+        imageConsent: 'Confirmo que tengo los derechos sobre esta foto, que todas las personas mostradas son mayores de edad (18+) y su consentimiento para el procesamiento con IA.',
         characterConsent: 'Confirmo que tengo el consentimiento de este personaje para usar sus fotos de referencia en la generación de IA.',
       },
       analyzing: {

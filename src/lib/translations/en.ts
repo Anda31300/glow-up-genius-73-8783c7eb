@@ -133,7 +133,7 @@ export const en = {
             done: 'Done',
           },
         },
-        imageConsent: 'I confirm I have the rights to this photo and the consent of all people appearing in it.',
+        imageConsent: 'I confirm I have the rights to this photo, that all people shown are adults (18+), and their consent to AI processing.',
         characterConsent: 'I confirm I have consent from this character to use their reference photos for AI generation.',
       },
       analyzing: {
