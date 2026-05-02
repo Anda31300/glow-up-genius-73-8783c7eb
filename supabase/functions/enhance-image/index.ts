@@ -304,6 +304,10 @@ serve(async (req) => {
     const refinementGoal = body.refinementGoal || null; // 16 atomic goals: fix_osteological, fix_feature_fidelity, etc.
     const refinementDiagnosis = body.refinementDiagnosis || '';
     const secondaryRefinementGoals = body.secondaryRefinementGoals || null; // v25.1: Multi-criteria top 3
+    // P1-14: user-selected variant count (1-4, default 4)
+    const requestedVariants: number = (typeof body.requestedVariants === 'number' && body.requestedVariants >= 1 && body.requestedVariants <= 4)
+      ? Math.floor(body.requestedVariants)
+      : 4;
     const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
     // v16.5: initialWeaknesses REMOVED — 1st generation lets prompting system express freely.
@@ -317,7 +321,11 @@ serve(async (req) => {
     // v35.8: N characters = N passes = N×20 credits — detected server-side, unforgeable
     // 1 char=20, 2 chars=40, 3 chars=60
     const charCount = Array.isArray(body.characterIds) ? body.characterIds.length : (body.characterId ? 1 : 1);
-    const baseCreditCost = getEnhancementCreditCost(charCount);
+    // P1-14: credit cost = requestedVariants × cost-per-variant (model-aware)
+    const costPerVariantUnit = bananaModel === 'banana-pro' ? 20 : 5;
+    const baseCreditCost = charCount > 1
+      ? getEnhancementCreditCost(charCount) // multi-char: server-side formula unchanged
+      : requestedVariants * costPerVariantUnit; // single-char: scale to requested variants
     // Multi-char: enforce server-side minimum (body.creditCost cannot reduce it — security guard)
     // Single-char: body.creditCost allowed for autopilot savings overrides (legacy pattern)
     const creditCost = charCount > 1 ? baseCreditCost : (body.creditCost || baseCreditCost);
@@ -1142,7 +1150,7 @@ serve(async (req) => {
           // ========================================
           // In Single Shot mode, we generate only 1 variant targeted at the weakest score factor
           const singleShotMode = targetFactor !== null;
-          const iterations = singleShotMode ? 1 : Math.min(recipes.length || 4, 4);
+          const iterations = singleShotMode ? 1 : Math.min(recipes.length || requestedVariants, requestedVariants);
 
           // =========================================================
           // 👥 CROWD CONTROL v9.6.9: SAFETY FALLBACK for GROUP photos
@@ -3543,7 +3551,8 @@ serve(async (req) => {
           let generatedCount = 0;
           let creditsRefunded = 0;
           // v16.2: AUTOPILOT_THRESHOLD imported from scoringConstants.ts (SSOT)
-          const COST_PER_VARIANT = 5;
+          // P1-14: model-aware cost per variant for accurate autopilot refunds
+          const COST_PER_VARIANT = costPerVariantUnit;
 
           // 🤖 v14.7: Continuation mode — skip analysis, generate remaining only
           // 🔄 v16.1: SSE Resume — start from reconnection point if client provides resumeFromVariant

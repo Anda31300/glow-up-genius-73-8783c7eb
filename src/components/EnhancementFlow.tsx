@@ -118,6 +118,16 @@ export const EnhancementFlow = ({
   const [generationProgress, setGenerationProgress] = useState<{ current: number; total: number } | null>(null);
   const [detailLevel, setDetailLevel] = useState<'standard' | 'high' | 'ultra'>('standard');
   const [lastGeneratedVariants, setLastGeneratedVariants] = useState<SSEVariantData[]>([]);
+  // P1-14: variant count selector (1-4), persisted in localStorage
+  const [requestedVariants, setRequestedVariants] = useState<number>(() => {
+    const stored = localStorage.getItem('glowrate_requested_variants');
+    const n = stored ? parseInt(stored, 10) : 4;
+    return n >= 1 && n <= 4 ? n : 4;
+  });
+  const handleRequestedVariantsChange = (n: number) => {
+    setRequestedVariants(n);
+    localStorage.setItem('glowrate_requested_variants', String(n));
+  };
 
   // === State: Hooks ===
   const {
@@ -341,6 +351,8 @@ export const EnhancementFlow = ({
       // V32.10 — sourceMode strict gating propagation (Plan A v3)
       sourceMode,
       characterId,
+      // P1-14: user-selected variant count
+      requestedVariants,
     }, modeOverride);
   };
 
@@ -413,6 +425,7 @@ export const EnhancementFlow = ({
       sourceMode,
       characterId,
       characterIds,
+      requestedVariants,
     }, enhancementMode || undefined).finally(() => setIsGeneratingRemaining(false));
   };
 
@@ -639,6 +652,39 @@ export const EnhancementFlow = ({
 
           <IterationGoalsCard />
 
+          {/* P1-14: Variant count selector — shown only before first generation */}
+          {iterationCount === 0 && !enhancing && (
+            <div className="flex flex-col items-center gap-2 py-2">
+              <p className="text-xs text-muted-foreground">
+                {language === 'fr' ? 'Nombre de variantes à générer' : 'Number of variants to generate'}
+              </p>
+              <div className="flex gap-2">
+                {([1, 2, 3, 4] as const).map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => handleRequestedVariantsChange(n)}
+                    className={`w-10 h-10 rounded-lg text-sm font-semibold border transition-colors ${
+                      requestedVariants === n
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background text-muted-foreground border-border hover:border-primary/50'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground/70">
+                {(() => {
+                  const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
+                  const total = costPerVariant * requestedVariants;
+                  return language === 'fr'
+                    ? `${total} crédits (${costPerVariant} cr/variante × ${requestedVariants})`
+                    : `${total} credits (${costPerVariant} cr/variant × ${requestedVariants})`;
+                })()}
+              </p>
+            </div>
+          )}
+
           <GenerationProgressView autoStart={autoStart} />
 
           {!scoresReady && enhancedImages.length > 0 && variantScores.size === 0 && (
@@ -658,7 +704,7 @@ export const EnhancementFlow = ({
                 <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
                   <TabsTrigger value="combis">
-                    {iterationCount === 0 ? '🪄 4 Variantes' : '🪄 Progression'}
+                    {iterationCount === 0 ? `🪄 ${requestedVariants} Variante${requestedVariants > 1 ? 's' : ''}` : '🪄 Progression'}
                   </TabsTrigger>
                   <TabsTrigger value="details">📊 {t('enhancement.tabDetails')}</TabsTrigger>
                 </TabsList>

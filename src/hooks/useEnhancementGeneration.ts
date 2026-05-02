@@ -122,6 +122,8 @@ export interface GenerationContext {
   characterId?: string | null;
   // v35.5 — multi-character group photo (max 3). characterIds[] takes priority over characterId.
   characterIds?: string[] | null;
+  // P1-14: user-selected number of variants to generate (1-4, default 4)
+  requestedVariants?: number;
 }
 
 /** Auto-Pilot savings data from backend */
@@ -311,6 +313,8 @@ export async function executeGeneration(
       removalPoints: ctx.removalPoints || [],
       targetAspectRatio: ctx.targetAspectRatio || 'original',
       detailLevel: ctx.detailLevel || 'standard',
+      // P1-14: user-selected variant count (1-4)
+      requestedVariants: ctx.requestedVariants && ctx.requestedVariants >= 1 && ctx.requestedVariants <= 4 ? ctx.requestedVariants : 4,
       // v15.1 BU3: Auto-Pilot continuation — only generate remaining variants
       ...(ctx.continuationParams ? ctx.continuationParams : {}),
       // 🧪 Admin mock mode — bypasses generation API
