@@ -443,7 +443,7 @@ serve(async (req) => {
           authenticatedUserId = user.id;
           const { data: profile } = await supabase
             .from('profiles')
-            .select('subscription_status')
+            .select('subscription_status, is_blocked')
             .eq('id', user.id)
             .single();
 
@@ -456,6 +456,14 @@ serve(async (req) => {
 
           isAdmin = !!roleData;
           subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
+          // P1-12: block enforcement
+          if (profile?.is_blocked && !isAdmin) {
+            console.warn(`[Auth] 🚫 Blocked user: ${user.id}`);
+            return new Response(JSON.stringify({ error: 'Account suspended. Contact support@glowrate.app.' }), {
+              status: 403,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
           // P1-3: Updated tier names — essential/pro/elite (new) + basic/standard/ultra (legacy)
           const PAID_SUBSCRIPTIONS = ['essential', 'pro', 'elite', 'basic', 'standard', 'ultra'];
           const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);

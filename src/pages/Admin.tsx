@@ -9,11 +9,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette } from "lucide-react";
+import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette, CreditCard } from "lucide-react";
 import UsersManagement from "@/components/admin/UsersManagement";
 import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
 import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
 import ThemeEditor from "@/components/admin/ThemeEditor";
+import CreditsManagement from "@/components/admin/CreditsManagement";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -224,7 +225,7 @@ const Admin = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="moderation" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="moderation">
               <Shield className="w-4 h-4 mr-2" />
               {t('admin.tabs.moderation')}
@@ -232,6 +233,10 @@ const Admin = () => {
             <TabsTrigger value="users">
               <Users className="w-4 h-4 mr-2" />
               {t('admin.tabs.users')}
+            </TabsTrigger>
+            <TabsTrigger value="credits">
+              <CreditCard className="w-4 h-4 mr-2" />
+              Credits
             </TabsTrigger>
             <TabsTrigger value="gifts">
               <Gift className="w-4 h-4 mr-2" />
@@ -258,6 +263,11 @@ const Admin = () => {
 
           <TabsContent value="users">
             <UsersManagement />
+          </TabsContent>
+
+          {/* P1-12: Credits dashboard — consumption, balance, block/unblock */}
+          <TabsContent value="credits">
+            <CreditsManagement />
           </TabsContent>
 
           <TabsContent value="gifts">
