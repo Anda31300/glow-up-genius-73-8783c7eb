@@ -9,6 +9,7 @@ import {
   getLevelFromPhotos,
   isCharacterSaturated,
   getGlobalSaturation,
+  UNLOCK_GENERATION_PHOTOS,
   type CharacterLockLevel,
 } from "@/lib/characterLockLevels";
 
