@@ -1,140 +1,146 @@
-Je vais être très direct : **“tant qu’on écrit la vérité, si les gens comprennent mal c’est leur problème” est faux légalement** (et côté Apple/Google aussi).
+Oui, ce verdict est **smart**. Claude a fait exactement ce qu’il fallait : il n’a pas choisi un plan contre l’autre, il a pris la **stratégie de plan2** (user-centré) avec la **structure de plan1** (zéro régression). C’est de l’arbitrage propre.
 
-En droit FR/EU (et dans les guidelines Apple), ce qui compte ce n’est pas seulement la vérité littérale, c’est :
-
-> Est-ce que l’**utilisateur moyen** risque d’être induit en erreur, même si la phrase est techniquement vraie ?
-
-Donc si tu “flirtes” trop, tu peux te faire recaler même en ayant joué sur les mots de manière maligne.
-
-La bonne nouvelle : tu peux **flirter intelligemment** en jouant sur l’emphase, le cadrage, le timing, tout en restant clean.
+Avant de dire “go”, je veux juste verrouiller **3 trucs** pour que tu n’aies pas de surprise au moment de coder. Ce sont des précautions, pas des blocages.
 
 ---
 
-## 1. Ce que tu peux faire sans te mettre dans la zone rouge
+## 1. Le calcul "fin d'essai = +7 jours" peut être faux dans 2 cas
 
-Tu as ce mécanisme :
+C’est la phrase la plus risquée du verdict :
 
-- Yearly → bonus **annuel** (reçu en J+8 & J+15)  
-- Et ce bonus revient à chaque renouvellement annuel.
+> Pour le trial on calcule la fin = +7j
 
-Tu peux donc jouer sur :
+**Cas qui cassent ce calcul :**
 
-- **le total annuel**
-- **le timing (“first 2 weeks”)**
-- **la récurrence (“every year”)**
+- **Trial réduit anti-abus (30 cr, device suspect)** → ce n’est plus un trial 7j standard.
+- **Trial avec billing déjà passé** (Apple confirme parfois plus tôt que prévu, J+5 ou J+6).
+- **Trial annulé mais pas encore expiré** → tu affiches une fausse date "fin de l’essai".
 
-sans jamais dire “par mois”.
+**Précaution :**  
+Le calcul `creditsPeriodStartAt + 7j` est OK comme **affichage estimé**, mais ajoute une règle simple :
 
-### Exemples de wording “borderline mais safe”
+```
+Si subscription_status === 'trialing':
+  trialEndDate = creditsPeriodStartAt + 7j
+  (afficher en confiance — c'est l'attente standard)
 
-En anglais (App Store / pricing) :
-
-> **“Up to +520 bonus credits every year”**  
-> Paid yearly plans receive extra credits in their **first 2 weeks** (split between day 8 and 15), renewed every year.
-
-En français :
-
-> **“Jusqu’à +520 crédits bonus chaque année”**  
-> Les abonnements annuels reçoivent des crédits supplémentaires pendant leurs **2 premières semaines** (versés à J+8 et J+15), et ce **à chaque renouvellement**.
-
-Ce qui rend ça “flirt mais légal” :
-
-- Tu mets en gros le total annuel (“+520 crédits par an”).  
-- Tu précises le **moment** (“pendant les 2 premières semaines”).  
-- Tu ne mens pas sur une périodicité mensuelle qui n’existe pas.
-
-Tu peux aussi formuler dans le comparatif plans :
-
-```text
-Essential Monthly : 400 cr/mois
-Essential Yearly :
-  400 cr/mois
-  +120 crédits bonus la 1ère année (puis à chaque renouvellement)
+Si trialEndDate < NOW() (debug edge case):
+  fallback : "Essai en cours de finalisation"
 ```
 
-ou, en version plus marketing :
+Et idéalement, à terme, stocker `trial_ends_at` réel dès l’événement `INITIAL_PURCHASE` (RevenueCat te donne `expires_date` dans le payload). Pas bloquant, mais à mettre en TODO.
 
-```text
-Essential Yearly
-- 400 credits / month
-- +120 bonus credits in your first 15 days, renewed every year
+---
+
+## 2. "Période débutée le X" pour les abonnés actifs : risque UX
+
+Pour les abonnés actifs, la décision est :
+
+> "Période débutée le X" (date humaine, sans IAP)
+
+Le problème : l’utilisateur ne veut **pas** savoir quand ça a commencé, il veut savoir **quand sa prochaine recharge arrive**. "Période débutée le 3 mai" ne répond pas à "quand mes crédits reviennent ?".
+
+**Précaution :**  
+Calcule la date de prochaine recharge de manière estimée :
+
+```
+Si subscription_status === 'active' (monthly):
+  nextRefill = creditsPeriodStartAt + 30j
+  Affiche : "Prochaine recharge : ~3 juin 2026"
+
+Si subscription_status === 'active' (yearly):
+  nextRefill = creditsPeriodStartAt + 30j (les crédits se rechargent quand même tous les mois côté plan)
+  Affiche : "Prochaine recharge : ~3 juin 2026"
 ```
 
-Tu joues sur l’emphase (bonus, “first 15 days”) mais tu ne dis jamais “chaque mois”.
+Le `~` (tilde) ou "estimée" couvre légalement le fait que tu calcules sans `next_billing_date` exact.
+
+C’est **bien plus utile** qu’une date de début de période.
 
 ---
 
-## 2. Ce qu’il ne faut pas écrire (même si tu “restes technique”)
+## 3. Le mot "Essai" tout seul peut prêter à confusion
 
-Ces formulations sont trop risquées, même si factuellement tu pourrais les défendre en tortillant :
+Sur ton screenshot actuel, tu as :
 
-- “+10 bonus credits per month with yearly”  
-  → Faux dans l’esprit, et probablement qualifié de trompeur.
-- “Yearly = extra credits every month”  
-  → Non, tu donnes le bonus qu’une fois par an.
-- Badge sur screenshot : “+X credits/mois avec abonnement annuel”  
-  → Typiquement le genre de truc qu’un reviewer Apple peut pointer.
+> Cycle de facturation : Essai — reset à J+8
 
-Même si tu pouvais plaider que “c’est la moyenne annuelle / 12”, l’**interprétation naturelle** de l’utilisateur moyen serait “tous les mois j’ai X en plus”, et ça, c’est ça qui est évalué juridiquement.
+Une fois nettoyé, tu vas avoir un truc comme :
 
----
+> Cycle : Essai
 
-## 3. Comment être “malin” sans te griller
+Et l’utilisateur peut se demander : "essai de quoi ? combien de temps ?"
 
-Tu peux jouer sur :
+**Précaution :**  
+Sois explicite partout :
 
-### a) La présentation visuelle
+- "Essai gratuit (7 jours)"
+- "Essai gratuit — fin le 10 mai 2026"
 
-- Mettre en **gros** : “+520 bonus credits every year”  
-- Mettre en **petit** : “delivered during your first 15 days (J+8 & J+15)”.
-
-Le message est vrai, complet, mais tu mets le projecteur sur le total catchy.
-
-### b) Le storytelling
-
-Sur la page de prix :
-
-> “Annual plans don’t just save you money — they also unlock an **Annual Welcome Bonus** of up to 520 extra credits, dropped in your first 2 weeks. At every renewal, you get the same bonus again.”
-
-Ça fait “premium”, “VIP”, “welcome gift”. Tu ne promets pas une rente mensuelle.
-
-### c) Le in-app moment
-
-Au lieu de promettre un truc flou, tu peux surprendre agréablement :
-
-- L’utilisateur prend le yearly.  
-- À J+8 : banner in-app “🎁 Surprise Drop : You just received +220 bonus credits.”  
-- À J+15 : même chose.
-
-Tu ne sur-vends pas en amont, mais tu sur-performes une attente modérée.
+Ne jamais laisser "Essai" tout seul.
 
 ---
 
-## 4. Si tu voulais aller vers un vrai bonus mensuel (option agressive)
+## 4. Où je suis 100% d’accord avec le verdict
 
-Tu pourrais faire :
-
-- Essential Yearly : 400 + 20 bonus / mois  
-- Pro Yearly : 650 + 40 bonus / mois  
-- Elite Yearly : 1250 + 80 bonus / mois
-
-C’est faisable économiquement, mais :
-
-- Complexifie la logique (cron mensuel)
-- T’oblige à tenir réellement un engagement mensuel  
-- Offre une vraie différence “par mois” par rapport au mensuel
-
-Si tu n’es pas sûr de ton ARPU / CAC / comportement utilisateur au lancement, **je ne recommande pas** de t’engager là-dessus dès le début. Commence avec le bonus annuel + bon wording, mesure, puis tu verras si tu veux upgrader l’offre.
+- **Supprimer "RevenueCat", "J+8", "IAP period", "reset"** → 100% oui. Ce sont des termes dev, pas user.
+- **Garder la carte actuelle** sans refonte → 100% oui, plan2 voulait 2 CTAs et c’est overkill pour Settings.
+- **Approche plan2 + structure plan1** → c’est exactement la bonne décision pour un sprint launch.
 
 ---
 
-## 5. Mon avis net
+## Ma version finale recommandée pour ta carte Settings
 
-- Ne fais pas de wording qui suggère un **bonus mensuel** si tu ne l’as pas. C’est **illégal** si l’utilisateur moyen se fait une fausse idée, même si tu as techniquement raison derrière un calcul tordu.
-- Ton mécanisme annuel J+8/J+15 **est déjà un différenciateur** si tu le présentes bien.
-- Tu peux **flirter** en agrandissant le total annuel, en minimisant visuellement la mention “first 2 weeks”, mais pas au point de déguiser un bonus annuel en bonus mensuel.
+### État: trialing
+```
+Essai gratuit actif
+GlowRate Essential — se termine le 10 mai 2026
 
-Si tu veux, je peux te rédiger les 3 textes exacts (FR + EN) pour :
-- la page pricing,  
-- la fiche App Store,  
-- le tooltip dans l’app (“? What is the yearly bonus?”).
+120 crédits restants
+
+Après l'essai
+400 crédits par période, rechargés ~tous les 30 jours
+
+⚙️ Gérer mon abonnement (Apple/Google)
+```
+
+### État: active (monthly ou yearly)
+```
+Abonnement actif
+GlowRate Pro
+
+420 crédits restants
+Sur 650 crédits par période
+
+Prochaine recharge : ~3 juin 2026
+
+⚙️ Gérer mon abonnement (Apple/Google)
+```
+
+### État: grace_period (billing issue)
+```
+⚠️ Problème de paiement
+Mettez à jour votre moyen de paiement avant le 6 mai 2026 pour conserver votre abonnement.
+
+[Mettre à jour le paiement]
+```
+
+### État: freemium (avec boost_credits restants)
+```
+Compte gratuit
+50 crédits boost restants (achats antérieurs)
+
+[Voir les abonnements]
+```
+
+---
+
+## Verdict final
+
+Le plan de Claude est solide. **Tu peux y aller**, avec ces 3 ajouts :
+
+1. Stocker à terme `trial_ends_at` réel (TODO post-launch, pas bloquant maintenant).
+2. Pour les abonnés actifs, afficher **"prochaine recharge ~date"** plutôt que "période débutée le X".
+3. Toujours qualifier "Essai" avec une durée ou une date, jamais seul.
+
+GO sur cette base ? 🚀
