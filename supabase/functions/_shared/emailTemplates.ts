@@ -6,7 +6,7 @@
 import type { SubscriptionTier, BoostSize } from './creditAmounts.ts';
 import { SUBSCRIPTION_CREDITS, BOOST_CREDITS } from './creditAmounts.ts';
 
-const FROM = 'GlowRate <noreply@glowrate.app>';
+const FROM = Deno.env.get('RESEND_FROM') ?? 'GlowRate <noreply@glowrate.app>';
 
 // Guards: never send real emails to store reviewer accounts
 const BLOCKED_EMAIL_DOMAINS = ['@apple.com', '@privaterelay.appleid.com', '@google.com'];
