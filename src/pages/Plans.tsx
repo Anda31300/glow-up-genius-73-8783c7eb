@@ -287,28 +287,31 @@ const Plans = () => {
                   </div>
                 )}
 
-                {/* Annual Welcome Bonus badge */}
-                {billingCycle === 'yearly' && plan.tier !== 'freemium' && 'yearlyBonus' in plan && (
-                  <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
-                    <Sparkles className="w-3 h-3 text-primary shrink-0" />
-                    <span className="text-xs text-primary/80">
-                      Annual Welcome Bonus: {plan.yearlyBonus} in your first 2 weeks*
-                    </span>
-                  </div>
-                )}
-
-                {/* Upgrade credits badge — shown for current yearly subscribers upgrading */}
-                {billingCycle === 'yearly'
-                  && currentPlan !== 'freemium'
-                  && TIER_ORDER[plan.tier] > (TIER_ORDER[currentPlan] ?? 0)
-                  && YEARLY_BONUS_TOTAL[plan.tier] && YEARLY_BONUS_TOTAL[currentPlan] && (
-                  <div className="flex items-center gap-2 px-3 py-2 bg-accent/5 border border-accent/20 rounded-lg">
-                    <Zap className="w-3 h-3 text-accent shrink-0" />
-                    <span className="text-xs text-accent/80">
-                      Upgrade now → +{YEARLY_BONUS_TOTAL[plan.tier] - YEARLY_BONUS_TOTAL[currentPlan]} upgrade credits*
-                    </span>
-                  </div>
-                )}
+                {/* Bonus badge — mutually exclusive: upgrade differential OR welcome bonus, never both */}
+                {billingCycle === 'yearly' && plan.tier !== 'freemium' && 'yearlyBonus' in plan && (() => {
+                  const isUpgrade = currentPlan !== 'freemium'
+                    && !!TIER_ORDER[currentPlan]
+                    && TIER_ORDER[plan.tier] > TIER_ORDER[currentPlan];
+                  if (isUpgrade) {
+                    const differential = YEARLY_BONUS_TOTAL[plan.tier] - YEARLY_BONUS_TOTAL[currentPlan];
+                    return (
+                      <div className="flex items-center gap-2 px-3 py-2 bg-accent/5 border border-accent/20 rounded-lg">
+                        <Zap className="w-3 h-3 text-accent shrink-0" />
+                        <span className="text-xs text-accent/80">
+                          Upgrade now → +{differential} upgrade credits*
+                        </span>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
+                      <Sparkles className="w-3 h-3 text-primary shrink-0" />
+                      <span className="text-xs text-primary/80">
+                        Annual Welcome Bonus: {plan.yearlyBonus} in your first 2 weeks*
+                      </span>
+                    </div>
+                  );
+                })()}
 
                 <ul className="grid grid-cols-1 gap-2">
                   {plan.features.map((feature, idx) => (
