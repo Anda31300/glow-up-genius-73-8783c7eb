@@ -18,90 +18,58 @@ export function isBlockedEmailDomain(email: string): boolean {
 // ─── Template builders ────────────────────────────────────────────────────────
 
 export function buildWelcomeEmail(
-  lang: string,
+  _lang: string,
   tier: SubscriptionTier,
   isTrial: boolean,
 ): { subject: string; html: string } {
-  const isFr = lang === 'fr';
   const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
   const credits = SUBSCRIPTION_CREDITS[tier];
 
   if (isTrial) {
-    const subject = isFr
-      ? `Bienvenue chez GlowRate — votre essai ${tierLabel} commence !`
-      : `Welcome to GlowRate — your ${tierLabel} trial starts now!`;
-    const html = isFr
-      ? `<p>Bonjour,</p>
-         <p>Votre essai <strong>GlowRate ${tierLabel}</strong> est maintenant actif.</p>
-         <p>Vous avez <strong>120 crédits</strong> pour explorer GlowRate pendant 7 jours.</p>
-         <p><a href="https://glowrate.app/upload">Commencer maintenant →</a></p>
-         <p>L'équipe GlowRate</p>`
-      : `<p>Hello,</p>
+    return {
+      subject: `Welcome to GlowRate — your ${tierLabel} trial starts now!`,
+      html: `<p>Hello,</p>
          <p>Your <strong>GlowRate ${tierLabel}</strong> trial is now active.</p>
          <p>You have <strong>120 credits</strong> to explore GlowRate for 7 days.</p>
          <p><a href="https://glowrate.app/upload">Start now →</a></p>
-         <p>The GlowRate team</p>`;
-    return { subject, html };
+         <p>The GlowRate team</p>`,
+    };
   }
 
-  const subject = isFr
-    ? `Bienvenue chez GlowRate ${tierLabel} !`
-    : `Welcome to GlowRate ${tierLabel}!`;
-  const html = isFr
-    ? `<p>Bonjour,</p>
-       <p>Votre abonnement <strong>GlowRate ${tierLabel}</strong> est actif.</p>
-       <p>Vous avez <strong>${credits} crédits</strong> disponibles ce mois-ci.</p>
-       <p><a href="https://glowrate.app/upload">Commencer maintenant →</a></p>
-       <p>L'équipe GlowRate</p>`
-    : `<p>Hello,</p>
+  return {
+    subject: `Welcome to GlowRate ${tierLabel}!`,
+    html: `<p>Hello,</p>
        <p>Your <strong>GlowRate ${tierLabel}</strong> subscription is active.</p>
        <p>You have <strong>${credits} credits</strong> available this month.</p>
        <p><a href="https://glowrate.app/upload">Start now →</a></p>
-       <p>The GlowRate team</p>`;
-  return { subject, html };
+       <p>The GlowRate team</p>`,
+  };
 }
 
 export function buildBoostEmail(
-  lang: string,
+  _lang: string,
   boostSize: BoostSize,
 ): { subject: string; html: string } {
-  const isFr = lang === 'fr';
   const credits = BOOST_CREDITS[boostSize];
-
-  const subject = isFr
-    ? `GlowRate — ${credits} crédits ajoutés à votre compte`
-    : `GlowRate — ${credits} credits added to your account`;
-  const html = isFr
-    ? `<p>Bonjour,</p>
-       <p>Votre achat de boost <strong>${boostSize} (${credits} crédits)</strong> a bien été pris en compte.</p>
-       <p>Ces crédits sont disponibles immédiatement et ne sont pas affectés par les renouvellements d'abonnement.</p>
-       <p><a href="https://glowrate.app/upload">Utiliser mes crédits →</a></p>
-       <p>L'équipe GlowRate</p>`
-    : `<p>Hello,</p>
+  return {
+    subject: `GlowRate — ${credits} credits added to your account`,
+    html: `<p>Hello,</p>
        <p>Your <strong>${boostSize} boost (${credits} credits)</strong> has been applied to your account.</p>
        <p>These credits are available immediately and are not affected by subscription renewals.</p>
        <p><a href="https://glowrate.app/upload">Use my credits →</a></p>
-       <p>The GlowRate team</p>`;
-  return { subject, html };
+       <p>The GlowRate team</p>`,
+  };
 }
 
-export function buildBillingIssueEmail(lang: string): { subject: string; html: string } {
-  const isFr = lang === 'fr';
-  const subject = isFr
-    ? 'GlowRate — Problème de paiement détecté'
-    : 'GlowRate — Payment issue detected';
-  const html = isFr
-    ? `<p>Bonjour,</p>
-       <p>Nous avons rencontré un problème lors du renouvellement de votre abonnement GlowRate.</p>
-       <p>Votre accès reste actif pendant <strong>3 jours</strong>. Veuillez mettre à jour votre moyen de paiement pour éviter toute interruption.</p>
-       <p><a href="https://glowrate.app/settings">Mettre à jour mon paiement</a></p>
-       <p>L'équipe GlowRate</p>`
-    : `<p>Hello,</p>
+export function buildBillingIssueEmail(_lang: string): { subject: string; html: string } {
+  return {
+    subject: 'GlowRate — Payment issue detected',
+    html: `<p>Hello,</p>
        <p>We encountered an issue renewing your GlowRate subscription.</p>
        <p>Your access remains active for <strong>3 days</strong>. Please update your payment method to avoid any interruption.</p>
        <p><a href="https://glowrate.app/settings">Update my payment</a></p>
-       <p>The GlowRate team</p>`;
-  return { subject, html };
+       <p>The GlowRate team</p>`,
+  };
 }
 
 // ─── Sender ───────────────────────────────────────────────────────────────────
