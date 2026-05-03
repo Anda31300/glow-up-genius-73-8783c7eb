@@ -1,6 +1,9 @@
--- admin_find_user_by_email — recherche dans auth.users (source de vérité email)
--- SECURITY DEFINER = s'exécute avec les droits postgres, contourne RLS
+-- Step 1: add is_test_account to profiles (idempotent)
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS is_test_account BOOLEAN NOT NULL DEFAULT false;
 
+-- Step 2: admin_find_user_by_email — queries auth.users directly (SECURITY DEFINER)
+-- profiles.email is often NULL — auth.users is the source of truth
 CREATE OR REPLACE FUNCTION public.admin_find_user_by_email(search_email text)
 RETURNS TABLE(
   id                  uuid,
@@ -22,6 +25,5 @@ LANGUAGE sql AS $$
   LIMIT 1;
 $$;
 
--- Seuls les admins peuvent appeler cette fonction
 REVOKE ALL ON FUNCTION public.admin_find_user_by_email(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.admin_find_user_by_email(text) TO authenticated;
