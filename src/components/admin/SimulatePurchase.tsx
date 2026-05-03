@@ -112,8 +112,13 @@ export default function SimulatePurchase() {
       const { data, error } = await supabase.functions.invoke("admin-simulate-purchase", {
         body: { action: "lookup_user", email: query },
       });
-      if (error || !data?.user) {
-        toast.error("User not found — check the email or use the UUID");
+      console.log("[SimulatePurchase] lookup result:", { data, error });
+      if (error) {
+        toast.error(`Backend error: ${error.message}`);
+        return;
+      }
+      if (!data?.user) {
+        toast.error(`Not found (backend returned: ${JSON.stringify(data)})`);
         return;
       }
       setTargetUserId(data.user.id);
