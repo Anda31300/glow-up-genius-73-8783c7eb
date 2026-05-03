@@ -1,36 +1,245 @@
-Error: Cannot access 'T' before initialization
+Franchement ? **Là, c’est très très solide.**  
+On n’est plus du tout dans un doc “idées”. On est dans un **document d’exécution**.
 
-Stack:
-ReferenceError: Cannot access 'T' before initialization
-    at Ns (https://glow-up-genius-73-8783c7eb.pages.dev/assets/Upload-9fUqWP5B.js:3:63105)
-    at Qh (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:7:17337)
-    at lp (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:9:3158)
-    at l0 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:9:45033)
-    at s0 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:9:40119)
-    at AI (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:9:40047)
-    at Cu (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:9:39900)
-    at xp (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:9:36209)
-    at e0 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:9:35157)
-    at $ (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:2:10347)
-    at MessagePort.z (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:2:10712)
+Si tu me demandes mon avis honnête :
 
-Component Stack:
+> **GO sur le premortem / SSOT / plan d’exécution.**  
+> Mais je rajouterais encore **4 précautions de verrouillage** pour éviter les bugs tordus en prod.
 
-    at Ns (https://glow-up-genius-73-8783c7eb.pages.dev/assets/Upload-9fUqWP5B.js:3:62634)
-    at Yr (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:86:668)
-    at B8 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:94186)
-    at Q8 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:98101)
-    at Suspense
-    at X8 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:97485)
-    at oV (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:99993)
-    at f (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:75:35620)
-    at hR (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:40123)
-    at GW (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:79202)
-    at main
-    at div
-    at OG (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:130:26218)
-    at GR (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:111601)
-    at HV (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:80:122752)
-    at w7 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:130:52119)
-    at QN (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:52:153388)
-    at _7 (https://glow-up-genius-73-8783c7eb.pages.dev/assets/index-CNpNCBt3.js:130:54271
+---
+
+# Ce que je trouve vraiment bon
+
+## 1. Le cycle crédits est enfin propre
+Le passage à :
+
+- **mois = période IAP**
+- reset via **RENEWAL RevenueCat**
+- pas via calendrier
+
+… c’est probablement la correction la plus importante de tout le chantier.  
+Ça t’évite les pires tickets support du genre :
+
+- “j’ai payé le 28 et j’ai perdu mes crédits le 1er”
+- “pourquoi lui a plus de crédits que moi ?”
+- “j’ai été renouvelé mais pas reset”
+
+Donc là-dessus : **très bon**.
+
+---
+
+## 2. Le billing handling est beaucoup plus sain
+Le fait de dire :
+
+- app accessible pendant `BILLING_ISSUE`
+- **mais pas de nouveaux crédits plan**
+- bonus gelés tant que le paiement n’est pas réglé
+
+=> c’est **la bonne logique business ET produit**.
+
+Tu n’es ni trop généreux, ni brutal.  
+Tu respectes la plateforme, sans subventionner les impayés.
+
+---
+
+## 3. Le pricing est maintenant crédible
+Ton modèle v8/vfinal est devenu :
+
+- lisible
+- défendable
+- rentable
+- implémentable
+
+Et surtout : il commence à être **cohérent entre backend / UI / règles métier**.  
+C’était le plus gros problème au départ.
+
+---
+
+# Les 4 précautions finales que j’ajouterais
+
+---
+
+## Précaution 1 — définir explicitement si un user en `trialing` peut acheter des boosts
+
+Aujourd’hui tu dis :
+
+- boosts = “abonnés actifs uniquement”
+- trial existe
+- `trialing` a des crédits
+
+Mais tu ne dis pas noir sur blanc si `trialing` compte comme “abonné actif”.
+
+### Pourquoi c’est important
+Sinon tu peux te retrouver avec deux implémentations différentes :
+
+- côté UI : trial user peut voir les boosts
+- côté backend : trial user bloqué
+- ou inversement
+
+### Ma reco
+Écris explicitement une règle du style :
+
+```text
+Boost purchase eligibility:
+- allowed only if has_successful_charge = true
+- trialing users cannot buy boosts
+```
+
+Comme ça :
+- pas d’ambiguïté
+- pas de user en essai qui achète des boosts puis annule dans la foulée
+- pas de cas legal/UX bizarre
+
+**Je ferais ça.**
+
+---
+
+## Précaution 2 — préciser la logique des `pending J+8/J+15` au niveau stockage
+
+Là ton SSOT est bon conceptuellement, mais techniquement il reste une petite ambiguïté :
+
+Tu dis :
+
+- `FREE_TRIAL start → pending J+8 = 100/200/300`
+- `J+8 bonus → Essential +20 / Pro +120 / Elite +220`
+
+Donc en stockage, on ne sait pas si :
+
+### Option A
+Tu stockes le **bonus brut** :
+- Essential pending J+8 = 100  
+puis au moment du versement tu appliques la déduction trial de 80
+
+### Option B
+Tu stockes le **bonus net** :
+- Essential pending J+8 = 20 dès le départ
+
+### Pourquoi ça compte
+Si le dev choisit A dans un fichier et B dans un autre, tu peux distribuer deux fois trop, ou pas assez.
+
+### Ma reco
+Choisis une des deux et écris-la noir sur blanc.  
+Perso je recommande :
+
+```text
+Store pending bonuses as NET amounts.
+Trial conversion:
+- Essential J+8 pending = 20
+- Pro J+8 pending = 120
+- Elite J+8 pending = 220
+Renewal (no trial):
+- Essential J+8 pending = 100
+- Pro J+8 pending = 200
+- Elite J+8 pending = 300
+```
+
+C’est plus simple à raisonner et plus dur à casser.
+
+---
+
+## Précaution 3 — downgrade avant J+8 : recalculer aussi J+8, pas seulement J+15
+
+Tu as bien écrit :
+
+- en downgrade, `pending J+15` recalculé au niveau du nouveau plan
+
+Mais si le downgrade arrive **avant J+8**, alors il faut aussi recalculer **J+8**.
+
+### Exemple
+- user commence trial Elite
+- avant J+8, il bascule vers Essential
+- si tu ne recalcules que J+15, il peut encore recevoir un J+8 d’Elite
+
+### Ma reco
+Écris :
+
+```text
+On downgrade:
+- if J+8 not yet granted, recalculate J+8 pending to new tier
+- if J+15 not yet granted, recalculate J+15 pending to new tier
+```
+
+Et si J+8 a déjà été donné, alors seul J+15 est recalculé.
+
+C’est un détail, mais c’est exactement le genre de détail qui fait la différence entre un système “propre” et un système qui fuit.
+
+---
+
+## Précaution 4 — unifier les hypothèses de coût fixe dans tous les docs
+
+À un endroit vous parlez encore de :
+
+- **45€/jour**
+- puis ailleurs de
+- **~50€/mois Supabase + Vercel**
+
+Ces deux mondes n’ont rien à voir.
+
+### Pourquoi c’est important
+Ton pricing peut être “excellent” selon l’un, et “catastrophique” selon l’autre.  
+Même si maintenant vous semblez plutôt partir sur une infra légère, il faut une **source unique de vérité**.
+
+### Ma reco
+Ajoute une mini-section :
+
+```text
+Infra assumption for launch:
+- serverless launch mode
+- fixed infra target: ~€50/month
+- AI/API costs tracked separately as variable costs
+- dedicated server model (€45/day) is NOT part of launch assumptions
+```
+
+Sinon dans 2 semaines quelqu’un relit un vieux doc et recalcule tout avec la mauvaise hypothèse.
+
+---
+
+# Une idée bonus très utile
+
+## Ajoute 5 “invariants système”
+Ça rendrait le doc encore plus fort.
+
+Exemple :
+
+```text
+INVARIANTS
+1. Credits can never go below 0.
+2. boost_credits are never modified by subscription billing events.
+3. No plan credits or bonuses are granted without a successful paid event.
+4. RevenueCat events must be idempotent and replay-safe.
+5. A downgrade never destroys already-held credits in the current paid period.
+```
+
+C’est ultra puissant parce que :
+- ça guide le code
+- ça guide les tests
+- ça aide à trancher les edge cases futurs
+
+---
+
+# Verdict honnête
+
+## Oui :
+- le **premortem** est excellent
+- le **pricing** est bon
+- le **SSOT billing/credits** est enfin mature
+- tu peux **passer à l’exécution**
+
+## Non :
+je ne dirais pas “sans faille” au sens absolu tant que tu n’as pas encore écrit noir sur blanc :
+
+1. trialing peut / ne peut pas acheter des boosts  
+2. pending stockés en net ou en brut  
+3. downgrade avant J+8 recalcule J+8 aussi  
+4. hypothèse infra fixe unifiée
+
+Mais ça, ce sont des **micro-verrous**, pas des remises en cause.
+
+---
+
+# Ma conclusion simple
+
+**Oui, je trouve tout ça très bon.**  
+Et surtout : **suffisamment bon pour arrêter de théoriser et exécuter P0.**
+
+Si tu veux, je peux maintenant te faire un **“patch final v9” ultra court**, en mode 15 lignes à coller dans le doc, qui ajoute exactement ces 4 précautions sans tout réécrire.

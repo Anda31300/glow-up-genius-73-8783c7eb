@@ -456,17 +456,362 @@ L'équipe a investi 65,000 lignes dans l'excellence IA et zéro ligne dans l'acq
 
 ---
 
-## PIED DE PAGE
+## PIED DE PAGE (SESSION 2026-05-02)
 
 - **Date :** 2026-05-02
 - **Auditeur :** Claude Sonnet 4.6 (MASTER MISSION PROTOCOL v16.5)
 - **Mode :** READ + EXECUTION (bug FM9 corrigé : rc-webhook EXPIRATION race condition)
 - **Agents parallèles :** 5 agents × 2 modes d'échec = 10 deep-dives
-- **Bugs corrigés dans cette session :** `rc-webhook/index.ts` — EXPIRATION handler vérifie maintenant `billing_grace_period_until > NOW()` avant downgrade
+- **Bugs corrigés :** `rc-webhook/index.ts` — EXPIRATION handler vérifie `billing_grace_period_until > NOW()` avant downgrade
 
-**Prochaine étape recommandée :**
-1. **IMMÉDIAT (humain)** : Créer Apple Developer account → P0-D
-2. **IMMÉDIAT (humain)** : Lancer Google Play closed testing → P0-E
-3. **J1 (dev, 30min)** : `TrustBadge.tsx` — remplacer "4.8 · 120 users" par "Sois parmi les premiers" ou supprimer
-4. **J1-J2 (dev, 6h)** : Dark mode VariantCarousel + History → avant toute soumission App Store
+---
+
+# MISE À JOUR SESSION — 2026-05-03
+## Alignement Phase 2.5 + Pricing Plan A + Sprint Plan Complet
+
+**Date :** 2026-05-03
+**Auditeur :** Claude Sonnet 4.6 (MASTER MISSION PROTOCOL v16.5)
+**Scope :** Intégration décisions Phase 2.5 × 2 rounds + nouveau modèle pricing + sprint plan complet launch
+**Méthodologie :** Phase 2.5 MASTER_MISSION_PROTOCOL — 2 rounds d'alignement plan.txt vs plan2.txt + vérification code live
+
+---
+
+## STATUS UPDATE — AXEs existants (2026-05-03)
+
+| Axe | Score 05-02 | Score 05-03 | Décision prise | Preuve code |
+|---|---|---|---|---|
+| AXE 2 — Dark Mode | 1/10 🔴 | 4/10 🟠 | **Force Light Mode** — Info.plist + color-scheme + StatusBar plugin (dark mode V1.1 post-launch) | `VariantCarousel.tsx` : 0 `dark:` classes confirmé |
+| AXE 3 — TrustBadge | 2/10 🔴 | **9/10 ✅** | **DÉJÀ CORRIGÉ** — "Be among the first" / "Sois parmi les premiers" | `TrustBadge.tsx:17` + `App.tsx:60` comment |
+| AXE 4 — FLUX Costs | 3/10 🔴 | 5/10 🟠 | Flag `max_daily_spend_eur='30'` existe en DB — **runtime check manquant** à brancher P0 | `migrations/20260502_p0_launch_fixes.sql:155` |
+| AXE 7 — Discovery | 1/10 🔴 | 2/10 🔴 | Landing page + waitlist planifiée P1 | Non implémenté |
+| AXE 8 — Credits UX | 4/10 🟠 | 5/10 🟠 | Trial 120cr + receipt UX + reset text planifiés P1 | rc-webhook trial value à vérifier |
+
+---
+
+## AXE 11 — PRICING MODEL {#axe-11}
+
+**Score initial : 3/10 🔴** — `Plans.tsx` complètement désynchronisé du backend  
+**Score cible post-sprint : 8/10**
+
+### État actuel — 3 désynchronisations critiques
+
+| Source | Plans | Prix | Crédits/mois |
+|---|---|---|---|
+| `Plans.tsx` (**app live**) | Basic / Standard / Pro | €9.99 / €19.99 / €49.99 | 500 / 850 / 1 200 |
+| `pricing.html` (maquette) | Essential / Pro / Elite | €9.99 / €15.99 / €27.99 | 240→400 / 400→680 / 700→1 160 |
+| `rc-webhook` (**backend réel**) | essential / pro / elite | — | 400 / 600 / ? |
+
+Impact utilisateur : l'app affiche "500 crédits/mois" mais le backend en distribue 400. Confusion garantie + 1★ dès J+1.
+
+### Modèle Pricing Final (v9 — arrêté 2026-05-03 · imbattable · billing-proof · invariants verrouillés)
+
+**Principe :** même prix monthly/yearly, même crédits de base. Seul différenciateur yearly = bonus crédits en 2 versements (J+8 et J+15). Credits plan reset à 0 chaque cycle. Boosts achetables cumulables, abonnés seulement.
+
+#### Plans d'abonnement
+
+| Plan | Mensuel | Yearly | Crédits/mois | Bonus J+8* | Bonus J+15 | Trial (7j) |
+|---|---|---|---|---|---|---|
+| **Essential** | €9.99 | **€99.99/an** | 400 cr | max(0, 100−80) = **+20 cr** | **+100 cr** | **80 cr · Nano only** |
+| **Pro** ⭐ | €15.99 | **€159.99/an** | 600 cr | 200−80 = **+120 cr** | **+200 cr** | **80 cr · Nano only** |
+| **Elite** | €27.99 | **€279.99/an** | 1 000 cr | 300−80 = **+220 cr** | **+300 cr** | **80 cr · Nano only** |
+
+*J+8 = 1j après fin 7j trial, subscription confirmée. Déduit les 80 cr trial. Sans trial → bonus plein (100/200/300 cr).
+*J+15 = 7j après J+8. Condition : `subscription_status IN ('active', 'grace_period') AND J15+` (robuste aux billing retries).
+*Bonus récurrent à chaque RENEWAL yearly (sans déduction trial dès la 2ème année).
+*Trial = **Nano only pour les 3 plans** — le hook = quantum scoring, pas la qualité FLUX.
+*Wording EU : **"7-day free trial · 80 credits included · no charge until day 8 · cancel anytime before day 7"**
+
+#### Règles crédits
+
+| Règle | Crédits plan | Boost credits |
+|---|---|---|
+| Reset mensuel | ✅ **Reset à 0** (aucun cumul) | ❌ Jamais reset |
+| Rollover | ❌ Interdit | ✅ Illimité |
+| Cap de consommation | ❌ **Aucun** — l'user consomme librement | ❌ Aucun |
+| Ordre de dépense | **En premier** (expirent) | Après plan credits |
+| Achat | Inclus abonnement | IAP séparé — `trialing` + `active` uniquement |
+
+#### Freemium (Tier 0)
+
+| Attribut | Valeur |
+|---|---|
+| Prix | Gratuit |
+| Crédits | **20 cr** one-time (email vérifié, no card) |
+| Résultats | Floutés server-side + watermark GlowRate |
+| Modèle | Nano only |
+| Quantum scores | Visibles (hook émotionnel — c'est le déclencheur de conversion) |
+| Conversion | Pop-up paywall sur résultats floutés → CTA Essential yearly |
+| Coût max par user | €0.16 (20 × €0.008) |
+
+#### Boosts (IAP one-time — abonnés actifs uniquement)
+
+Ratio cr/€ **strictement croissant** — plus tu dépenses, plus tu es avantagé.
+**Noms distincts des plans** pour éviter toute confusion features (un boost n'upgrades PAS les features).
+
+| Boost | Prix | Crédits | cr/€ | Marge (Apple 15%, €0.008/cr) |
+|---|---|---|---|---|
+| **S** | €2.99 | 80 cr | 26.8 | **68%** |
+| **M** | €5.99 | 200 cr | 33.4 | **61%** |
+| **L** | €9.99 | 400 cr | 40.0 | **53%** |
+| **XL** | €15.99 | **650 cr** | 40.7 | **52%** |
+| **XXL** | €27.99 | **1 250 cr** | 44.7 | **47%** |
+
+*(Apple 15% SBP · safety €0.010/cr)*
+
+**UX post-désinscription — 2 états distincts :**
+- `subscription_status ≠ 'active'` ET `boost_credits > 0` → *"You have X credits available (Nano only). Resubscribe for full access."* — génération autorisée, Nano forcé, résultats non floutés
+- `subscription_status ≠ 'active'` ET `boost_credits = 0` → UI lock + CTA Plans
+
+Achat de nouveaux boosts : `trialing` et `active` autorisés · `freemium`, `grace_period`, `expired` bloqués.
+
+#### Features par plan
+
+| Plan | Modèle | Identity Lock | Multi-char | Priority Queue | FLUX access |
+|---|---|---|---|---|---|
+| **Essential** | Nano only | ❌ | 1 personne | ❌ | ❌ |
+| **Pro** | Nano + FLUX | ✅ | 2 personnes | ❌ | ✅ |
+| **Elite** | Nano + FLUX + all future | ✅ | 4 personnes | ✅ | ✅ |
+
+**Boost post-désinscription** : features limitées à Essential (Nano only, 1 personne, résultats non floutés).
+
+#### Protections anti-abus
+
+> **Hard cap mensuel supprimé** — si l'user paie, il consomme librement. Seul garde-fou global = `max_daily_spend_eur`. Monitor semaine 1.
+
+| # | Protection | Logique | Effort |
+|---|---|---|---|
+| A | **Trial device check** | `deviceFingerprint` suspect → trial réduit à 20 cr | 1h |
+| B | **FLUX trial block** | Tous les trials → `model = 'nano_banana'` forcé | 15min |
+| C | **Daily budget runtime** | `parseFloat(flags.max_daily_spend_eur)` AVANT appel IA (global) | 45min |
+| D | **Subscription group unique** | Essential/Pro/Elite = **1 seul groupe** App Store Connect → 1 trial/Apple ID | **HUMAIN** |
+| E | **Family Sharing = OFF** | Sur les **12 IAPs** avant submit — décision irréversible | **HUMAIN** |
+
+**UX alerte** : quand crédits plan < 20% restants → message informatif (pas un blocage).
+**UX "trial vide"** : si `subscription_status = 'trialing' AND credits = 0` → afficher *"Your trial is active. Your plan starts on [J+8 date]. You'll receive X credits in N days."* + bouton *"Start full plan now"* (déclenche paiement immédiat RevenueCat). Jamais un écran de paywall.
+
+#### Règles cycle mensuel (SSOT)
+
+```
+⚠️ RÈGLE FONDAMENTALE : "mois" = période de facturation IAP, PAS calendaire.
+  Reset déclenché par l'événement RevenueCat RENEWAL — jamais un cron calendaire.
+  Champs DB requis : credits_period_start_at · credits_period_end_at · last_credits_reset_at
+  Cron mensuel = fallback UNIQUEMENT pour détecter les RENEWAL silencieusement ratés.
+
+BOOST PURCHASE ELIGIBILITY :
+  trialing → ✅ PEUT acheter (carte enregistrée, signal fort de conversion)
+  active   → ✅ PEUT acheter
+  freemium → ❌ bloqué (pas de carte, pas d'engagement)
+  grace_period → ❌ bloqué (paiement en échec)
+  expired  → ❌ bloqué
+  // Si trial annulé après achat boost : boost_credits conservés (achat séparé payé)
+
+FREE_TRIAL start (INITIAL_PURCHASE + trial) :
+  credits = +80 cr · Nano only · tous plans
+  // Pending stockés en montants NETS (déduction trial déjà appliquée)
+  yearly_bonus_j8_pending  = 20 / 120 / 220  (Essential / Pro / Elite)
+  yearly_bonus_j15_pending = 100 / 200 / 300 (Essential / Pro / Elite)
+
+TRIAL ANNULÉ (CANCELLATION avant J+7, is_trial=true) :
+  credits plan → 0
+  yearly_bonus_j8_pending  → 0
+  yearly_bonus_j15_pending → 0
+  boost_credits = inchangés
+  subscription_tier → 'freemium'
+
+J+8 bonus (UNIQUEMENT si has_successful_charge = true) :
+  // Paiement confirmé après trial — pas juste "trial started"
+  distribuer yearly_bonus_j8_pending : Essential +20 · Pro +120 · Elite +220
+
+J+15 bonus (UNIQUEMENT si has_successful_charge = true) :
+  distribuer yearly_bonus_j15_pending : Essential +100 · Pro +200 · Elite +300
+
+RENEWAL confirmé (paiement passé) :
+  credits_period_start_at = NOW()
+  credits = credits_included_per_month (400 / 600 / 1000)
+  // Pending en NET sans déduction trial (trial = 1ère année uniquement)
+  yearly_bonus_j8_pending  = 100 / 200 / 300 (recréé, montants bruts)
+  yearly_bonus_j15_pending = 100 / 200 / 300 (recréé, montants bruts)
+  J+8 : distribuer bonus J+8 (si has_successful_charge)
+  J+15 : distribuer bonus J+15 (si has_successful_charge)
+
+BILLING_ISSUE (paiement échoué, grace period actif) :
+  App reste accessible (obligation Apple/Google — ne pas couper l'accès)
+  plan credits = 0 (aucun nouveau crédit distribué)
+  pending bonuses = gelés (pas annulés — reprennent si paiement résolu)
+  UI : "Payment issue — update billing to restore your credits" + CTA update payment
+
+EXPIRATION (grace period épuisé sans paiement) :
+  subscription_tier → 'freemium'
+  plan credits = 0
+  yearly_bonus_j8_pending  → 0 (annulés)
+  yearly_bonus_j15_pending → 0 (annulés)
+  boost_credits = inchangés
+
+UPGRADE (PRODUCT_CHANGE, nouveau plan > actuel) :
+  credits = credits_actuels + (nouveau_plan_cr − plan_actuel_cr)
+  // Ex : Essential 300cr → Pro = 300 + (600−400) = 500cr
+  credits_included_per_month = nouveau plan
+  boost_credits = inchangés
+
+DOWNGRADE (PRODUCT_CHANGE, nouveau plan < actuel) :
+  subscription_tier = nouveau plan immédiatement (features dégradées)
+  credits_included_per_month = nouveau plan
+  credits actuels = inchangés jusqu'au prochain RENEWAL (pas de perte sèche)
+  si J+8 pas encore distribué → recalculer yearly_bonus_j8_pending au NOUVEAU plan
+  si J+15 pas encore distribué → recalculer yearly_bonus_j15_pending au NOUVEAU plan
+  // Ex : Elite (220/300) → Essential = (20/100)
+  boost_credits = inchangés
+
+REFUND Apple (CANCELLATION + is_refund=true) :
+  yearly_bonus_j8_pending  → 0 (annulé)
+  yearly_bonus_j15_pending → 0 (annulé)
+  credits plan = MAX(0, credits_restants) → retirer
+  boost_credits = inchangés (achat séparé, non remboursable)
+  subscription_tier → 'freemium'
+  credits_consumed > 60cr en < 1h → flag admin
+
+BOOST achat      → boost_credits += montant · subscribers actifs only
+BOOST post-cancel → utilisables (Nano only · features Essential · résultats non floutés)
+                    achat nouveau boost bloqué sans abonnement actif
+```
+
+#### Invariants système (non-négociables en implémentation)
+
+```
+1. credits ne peuvent JAMAIS être négatifs (MIN 0 en toute circonstance)
+2. boost_credits ne sont JAMAIS modifiés par un événement de facturation abonnement
+3. Aucun crédit plan ni bonus n'est distribué sans has_successful_charge = true
+4. Tous les événements RevenueCat doivent être idempotents (idempotency table obligatoire)
+5. Un downgrade ne détruit jamais les crédits déjà acquis dans la période payée en cours
+```
+
+#### Hypothèse infra de lancement (source unique de vérité)
+
+```
+Mode lancement : serverless uniquement (Supabase Edge Functions + Vercel)
+Coût fixe cible : ~€50/mois (Supabase Pro ~€25 + Vercel ~€20)
+Coûts variables : API Replicate + Gemini (tracés séparément dans audit_generations)
+Modèle serveur dédié (ex. €45/jour) : PAS une hypothèse de lancement
+→ Si utilisé dans un calcul de break-even, il s'agit d'un scénario de scale, pas du launch.
+```
+
+#### Profitabilité (Apple 15% SBP, safety factor €0.010/cr)
+
+| Plan | Marge mensuelle | Marge yearly (bonus récurrent) | Worst case Apple 30% |
+|---|---|---|---|
+| Essential | **53%** | **47%** | 43% ✅ |
+| Pro | **56%** | **48%** | 46% ✅ |
+| Elite | **62%** | **51%** | 53% ✅ |
+
+Point mort : ~12 abonnés Essential. Bonus récurrent annuel : €1.28/€2.56/€3.84 — négligeable.
+
+#### Tranchants code à résoudre (sprint)
+
+| Paramètre | Décision finale | Code actuel | Action |
+|---|---|---|---|
+| Essential credits | 400/mois | `rc-webhook:400` | ✅ Aligné |
+| Pro credits | 600/mois | `rc-webhook:600` | ✅ Aligné |
+| Elite credits | 1 000/mois | `rc-webhook:1200` ← **DIVERGENCE** | ⚠️ Corriger → 1 000 |
+| Trial credits | **80 cr · Nano only · tous plans** | Non implémenté | ➕ `FREE_TRIAL` handler rc-webhook |
+| Bonus J+8 | Déduit 80cr trial (Essential +20, Pro +120, Elite +220) | Non implémenté | ➕ `yearly_bonus_j8_pending` en DB |
+| Bonus J+15 | `status IN ('active', 'grace_period') AND J15+` | Non implémenté | ➕ `yearly_bonus_j15_pending` en DB |
+| Bonus RENEWAL | Redistribué à chaque renouvellement yearly (sans déduction) | Non implémenté | ➕ Handler `RENEWAL` rc-webhook |
+| Upgrade formula | **Additif** : `actuels + (nouveau_plan − plan_actuel)` | MAX() prévu | ➕ PRODUCT_CHANGE handler |
+| REFUND handler | `CANCELLATION + is_refund=true` → retirer plan credits, garder boost_credits | Non implémenté | ➕ rc-webhook |
+| Boost Pro | **650 cr** (FLUX drain fix — était 720) | 720 dans plan | ⚠️ Corriger |
+| Boost Elite | **1 250 cr** (FLUX drain fix — était 1 400) | 1 400 dans plan | ⚠️ Corriger |
+| Boost credits | Cumulables + survivent désinscription + UX 2 états | Non implémenté | ➕ Colonne `boost_credits` + IAP handler |
+| `daily_usage_counters` | Table comptage journalier global | **Absente** | ➕ Migration + increment |
+| Hard cap | **Supprimé** — monitor semaine 1 | Était prévu | ✅ Ne pas implémenter |
+| Family Sharing | **OFF sur les 12 IAPs** — irréversible | Non configuré | ⚠️ **HUMAIN triple-check** |
+| Subscription group | 1 groupe unique App Store Connect | Non configuré | ⚠️ **HUMAIN** avant soumission |
+| Plans.tsx | Essential/Pro/Elite, nouveaux prix et crédits | Basic/Standard/Pro anciens | ⚠️ Sync urgente × 6 i18n |
+| Prix yearly | €99.99/159.99/279.99 | Non configuré RevenueCat | ⚠️ Vérifier grille App Store EU |
+
+---
+
+## SCORECARD MISE À JOUR (2026-05-03)
+
+| Axe | Score 05-02 | Score 05-03 | Cible post-sprint P0 |
+|---|---|---|---|
+| AXE 1 — Paiement | 2/10 🔴 | 2/10 🔴 | 7/10 (dépend Apple Dev account) |
+| AXE 2 — Dark Mode | 1/10 🔴 | 4/10 🟠 | **7/10** (Force Light Mode P0) |
+| AXE 3 — TrustBadge | 2/10 🔴 | **9/10 ✅** | ✅ DONE |
+| AXE 4 — FLUX Costs | 3/10 🔴 | 5/10 🟠 | **8/10** (daily budget runtime check) |
+| AXE 5 — Google Play | 4/10 🟠 | 4/10 🟠 | 6/10 (closed testing) |
+| AXE 6 — Apple AI/Bio | 5/10 🟠 | 5/10 🟠 | 7/10 (Gemini NSFW + Notes for Review) |
+| AXE 7 — Discovery | 1/10 🔴 | 1/10 🔴 | 5/10 (landing + waitlist P1) |
+| AXE 8 — Credits UX | 4/10 🟠 | 4/10 🟠 | 7/10 (trial 80cr + receipt + reset text) |
+| AXE 9 — Webhook Race | 7/10 🟡 | 7/10 🟡 | 8/10 (stable) |
+| AXE 10 — History | 3/10 🔴 | 3/10 🔴 | 6/10 (loadMore P1) |
+| **AXE 11 — Pricing** | 3/10 🔴 | 3/10 🔴 | **8/10** (Plans.tsx sync + Plan A) |
+
+**Score moyen pondéré 05-02 : 3.2/10**
+**Score moyen pondéré 05-03 : 3.8/10** (+0.6 grâce aux vérifications code)
+**Score cible post-sprint P0 complet : 6.8/10**
+
+---
+
+## MATRICE PARETO COMPLÈTE — SPRINT PLAN FINAL {#sprint-final}
+
+### P0 — AVANT TOUTE SOUMISSION APP STORE (≈ 7h dev + actions humaines)
+
+| # | Item | Effort | Impact | Fichier / Action |
+|---|------|--------|--------|-----------------|
+| **P0-1** | Apple Developer Program — compte **Individuel** (pas Organisation, éviter délai DUNS 14j) | 15min | 🔴 BLOQUANT | **HUMAIN** → developer.apple.com |
+| **P0-2** | Google Play Console + closed testing J0 | 30min | 🔴 BLOQUANT | **HUMAIN** → play.google.com |
+| **P0-3** | Family Sharing → OFF sur tous les IAP | 15min | 🔴 COÛT ×6 | **HUMAIN** → App Store Connect |
+| **P0-4** | Privacy nutrition label App Store | 1h | 🔴 REJECTION | **HUMAIN** → App Store Connect |
+| **P0-5** | Force Light Mode : `UIUserInterfaceStyle=Light` + `color-scheme: light` meta + StatusBar Capacitor `style: Light` | 45min | 🔴 REJECTION | `ios/App/App/Info.plist`, `index.html`, Capacitor config |
+| **P0-6** | `daily_usage_counters` table + runtime check dans `enhance-image` AVANT crédit + job + appel IA | 45min | 🔴 COÛT SPIKE | New migration SQL + `enhance-image/index.ts` |
+| **P0-7** | Gemini NSFW guard (`UNSAFE` response) dans pipeline + mention Notes for Review Apple | 30min | 🔴 BAN compte dev | `enhance-image/index.ts` ou `analyze-image/index.ts` |
+| **P0-8** | Vérifier `rc-webhook` : trial credits = 40 ou 400 ? Corriger → **80 cr** · Nano only | 30min | 🔴 Exposition €€ | `rc-webhook/index.ts` |
+| **P0-9** | Vérifier credits Elite dans `rc-webhook` (`creditsForTier('elite')`) | 15min | 🔴 0 crédits distribués | `rc-webhook/index.ts:31` |
+| **P0-10** | `Plans.tsx` sync : Essential/Pro/Elite, prix €9.99/€15.99/€27.99, crédits 400/600/1 000 | 1h | 🔴 Confusion onboarding | `Plans.tsx` + 6 fichiers i18n (`en`, `fr`, `de`, `es`, `it`, `pt`) |
+| **P0-11** | ASO keywords + screenshots (mettre Quantum Scores en avant, AppMockup/Shot.so) | 1h30 | 🔴 SUBMISSION | App Store Connect + Play Console |
+| **P0-12** | Landing minimaliste + waitlist (Google Form ou page simple) + recrutement 12 testeurs Android closed test | 1h | 🔴 Android wall | Page web + Google Play Console |
+
+### P1 — AVANT J+7 POST-LANCEMENT (≈ 14h dev)
+
+| # | Item | Effort | Impact | Fichier |
+|---|------|--------|--------|---------|
+| **P1-1** | Landing page complète `glowrate.app` + waitlist email → table `waitlist_emails` (upgrade du P0-12 minimaliste) | 2-3h | 🟠 Acquisition | Nouvelle page + edge function |
+| **P1-2** | Yearly bonus credits dans `rc-webhook` (`INITIAL_PURCHASE` yearly → `gift_credits`) | 1h | 🟠 Valeur perçue | `rc-webhook/index.ts` |
+| **P1-3** | Credits receipt UX post-génération (model / variants / credits used / balance) | 2h | 🟠 1-star risk | Nouveau composant React |
+| **P1-4** | Banner "Trial vide mais actif" (`trialing && credits === 0` → "Your full credits start on [J+8 date]") | 1h | 🟠 Churn trial | `Upload.tsx` ou Dashboard |
+| **P1-5** | Texte reset mensuel clair dans Settings ("Next reset: June 1st · 400 credits/month") | 1h | 🟠 Confusion | `Settings.tsx` |
+| **P1-6** | History pagination `loadMore` (au-delà de 50 items) | 2h | 🟠 Rétention | `History.tsx` |
+| **P1-7** | Alerte Replicate coût (seuil $50/jour) | 30min | 🟠 Monitoring | **HUMAIN** → Replicate Dashboard |
+| **P1-8** | Age rating → valider 12+ vs 17+ avec Apple guidelines (photos IA de visages) | 1h | 🟠 Review | App Store Connect |
+
+### P2 — PREMIER MOIS POST-LANCEMENT
+
+| # | Item | Effort | Impact | Fichier |
+|---|------|--------|--------|---------|
+| **P2-1** | Dashboard Daily Economics (revenus / coûts IA / marge brute / Nano vs FLUX) | 3-4h | 🟡 Ops | `Admin.tsx` |
+| **P2-2** | `trial_credits` champ séparé (consume trial first, puis credits normaux) | 1h | 🟡 Analytics | Migration + `useCredits.tsx` |
+| **P2-3** | Referral loop "20 crédits si partage résultat sur réseaux" | 4h | 🟡 Growth | Viral mechanic |
+| **P2-4** | Dark Mode complet V1.1 (VariantCarousel, History, tous les composants) | 3j | 🟡 Premium UX | Post App Store approval |
+| **P2-5** | Sightengine NSFW async post-génération audit | 1j | 🟡 Modération | Async job après stable launch |
+| **P2-6** | Push notifications re-engagement | 5h | 🟡 Rétention | RevenueCat SDK |
+| **P2-7** | Email re-engagement D+7, D+30 | 3h | 🟡 Rétention | Resend |
+| **P2-8** | Vraies reviews → réactiver TrustBadge avec chiffres réels | 30min | 🟡 Conversion | `TrustBadge.tsx` |
+| **P2-9** | History search/sort | 4h | 🟡 UX | `History.tsx` |
+
+---
+
+## PIED DE PAGE (MISE À JOUR 2026-05-03)
+
+- **Mise à jour :** 2026-05-03
+- **Auditeur :** Claude Sonnet 4.6 (MASTER MISSION PROTOCOL v16.5)
+- **Mode :** PLANNING — Phase 2.5 × 2 rounds + Pricing Alignment + Sprint Plan Complet
+- **Décisions irréversibles prises :** Force Light Mode (pas sprint dark mode), Plan A Pricing v6 (Flat + Yearly Bonus), Gemini NSFW guard, Daily Budget hard limit avant appel IA, trial = 80 cr · Nano only · tous plans
+
+**Prochaine action immédiate :**
+1. **MAINTENANT (humain)** : Apple Developer Program Individuel → P0-1
+2. **MAINTENANT (humain)** : Google Play Console + closed testing → P0-2
+3. **J0 (dev, 45min)** : Force Light Mode → P0-5
+4. **J0 (dev, 45min)** : Daily budget runtime check → P0-6
+5. **J0 (dev, 30min)** : Vérifier trial + Elite credits dans `rc-webhook` → P0-8 + P0-9
+6. **J1 (dev, 1h)** : `Plans.tsx` sync → P0-10
 5. **J1 (humain, 1h)** : Configurer alerte Replicate $50/jour

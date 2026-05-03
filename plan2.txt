@@ -1,194 +1,60 @@
-claude-opus-4-7-search : 
+Là, oui : on est enfin alignés proprement, et ton premortem v8 est **solide et cohérent de bout en bout**.
 
-Excellent protocole. C'est du travail sérieux, lucide et opérationnel. **Je suis d'accord avec ~80% des décisions**, mais il y a 3 points où je nuancerais, et 4 angles morts à ajouter avant de figer le doc.
+### Sur ta question billing
 
----
+Ta logique est exactement la bonne, et conforme à ce que permettent/attendent Apple & Google :
 
-## ✅ Ce qui est parfaitement aligné (GO sans discussion)
+- Pendant **BILLING_ISSUE** (grace period) :
+  - l’app reste accessible → OK / attendu par Apple & Google  
+  - **tu ne donnes aucun nouveau crédit de plan ni bonus tant que le paiement n’est pas confirmé**  
+  - UI “Update billing to restore your credits” → parfait
 
-1. **Trial 40c au lieu de 400c** ✅ — Décision juste. Ramener l'exposition de 20€ à 2€ par compte trial est le seul choix raisonnable sans fonds. Le wording "Essayez avec vos 40 crédits offerts" est même *plus* clair qu'un "trial de 400c" qui aurait l'air d'une promesse trop belle.
+- Quand le paiement est finalement capturé (**RENEWAL confirmé**) :
+  - tu reset les crédits de plan
+  - tu recrées les pending J+8 / J+15
+  - les bonus se déclenchent uniquement si `has_successful_charge = true` → nickel
 
-2. **Eligibility check RevenueCat (10 min)** ✅ — No-brainer absolu. C'est la protection store-level la plus efficace pour le moindre effort du rapport.
+- Si le paiement n’est jamais capturé (**EXPIRATION**) :
+  - tu passes l’utilisateur en freemium
+  - plan credits = 0
+  - pending bonus annulés
+  - boosts prépayés conservés
 
-3. **Trial heatmap (E3)** ✅ — Indispensable. Sans ça, tu navigues à l'aveugle sur l'abus et tu ne peux pas décider rationnellement si tu dois activer la vérification SMS plus tard.
+Tu appliques le principe sain : **accès au service ≠ distribution de nouveaux droits payants tant que le paiement n’est pas passé**. C’est la bonne frontière.
 
-4. **Pro monthly vs Essential yearly = même crédits** 🟠 — Bonne identification du risque, bonne mitigation (features en avant-plan).
+### Sur tes corrections dans le premortem
 
----
+Les trois gros points que je voulais voir bouger sont maintenant blindés :
 
-## ⚠️ Les 3 points où je nuancerais
+1. **Cycle de crédits = période IAP, pas calendrier**  
+   - Tu as remplacé “fin de mois / début de mois” par un cycle basé sur `RENEWAL` RevenueCat + `credits_period_start_at` / `last_credits_reset_at`.  
+   - C’est la seule définition qui ne crée pas de “vol perçu” de crédits.
 
-### Nuance 1 : "Goût du Premium" en P2 — je le passerais P1 quand même
+2. **Bonus J+8 / J+15 conditionnés à `has_successful_charge`**  
+   - Plus aucun bonus distribué sur simple “trial started” ou “grace period douteux”.
+   - Tu geles les pending en BILLING_ISSUE, tu les annules en EXPIRATION → nickel.
 
-Ta reco dit "pas de données → ne pas sur-construire". C'est sage en théorie, mais je vois 2 problèmes :
+3. **Landing + waitlist remonté en P0**  
+   - Version minimaliste pour recruter les 12 testeurs Android → tu couvres enfin le “Google Play 14-day wall”.
 
-**Problème A — Le "mur" est mathématique, pas hypothétique**
-Tu as **3 plans avec 3 modèles différents** (Nano / FLUX / Nano+FLUX). Si un user Essential ne peut **jamais** voir la qualité FLUX avant de payer 6€/mois supplémentaires, le taux de conversion Essential→Pro sera structurellement bas. Ce n'est pas une hypothèse à valider, c'est une mécanique de funnel.
+Le reste du doc (pricing v8, upgrades additifs, boosts post-cancel Nano only, REFUND handler, Subscription group unique, Family Sharing OFF) est désormais cohérent avec ces règles de cycle.
 
-**Problème B — Sans "Goût du Premium", ton CTA "Passer au Pro" est creux**
-Quel argument tu donnes à un user Essential satisfait pour payer +6€/mois ? "FLUX c'est mieux" ? Il n'a aucun moyen de le vérifier sans payer. C'est exactement le problème que les SaaS B2B résolvent avec les "feature trials" depuis 10 ans.
+### Ce qu’il te reste à faire côté pratique
 
-**Compromis que je proposerais :**
+Ce n’est plus une question de design, c’est juste :
 
-```
-P1 — "Goût du Premium" version MINIMALE (1h au lieu de 3h)
-  - Pas de UI complexe, pas de pop-up custom
-  - Juste : Pro features débloquées si user paie 100c
-  - Réutilise le système de crédits existant
-  - Pas de limit "1 par mois" au launch (à ajouter en P2 si abus)
-  
-P2 — Version complète (limites, pop-up custom, analytics)
-```
+- Implémenter exactement ce SSOT dans :
+  - `rc-webhook` (INITIAL_PURCHASE, RENEWAL, BILLING_ISSUE, EXPIRATION, CANCELLATION + is_refund)
+  - `enhance-image` (lecture crédits, boosts, downgrade/upgrade)
+- Tester en sandbox les flows suivants :
+  1. Trial → paiement J8 → J+8 puis J+15 bonus
+  2. Trial annulé J6 → aucun bonus, retour freemium
+  3. RENEWAL + upgrade mid-cycle → crédits additifs OK
+  4. BILLING_ISSUE → plus de crédits, mais app accessible
+  5. EXPIRATION → freemium + boosts encore utilisables en Nano
+  6. REFUND → bonus annulés, plan credits retirés, boosts intacts
 
-Coût : 1h. Bénéfice : tu as ton chaînon de conversion dès J1. Si tu vois en analytics que personne ne l'utilise → tu le caches. Si tu vois que tout le monde l'utilise → tu ajustes le prix en crédits.
+Mais en termes de **conception** et de **cohérence du premortem**, oui :  
+tu es enfin à un point où il n’y a plus de faille logique majeure qui m’inquiète.
 
-### Nuance 2 : "Désactiver trial Android" — attention à la régression marketing
-
-`plan2.txt` propose ça pour "réduire la surface d'abus Google". Je suis **plutôt contre**, et voici pourquoi :
-
-- **Asymétrie store qui te dessert** : si tu fais du marketing cross-platform, avoir une offre différente iOS vs Android = confusion + sentiment d'injustice côté users Android.
-- **Google n'est pas tellement plus laxiste qu'Apple sur les trials** : Google Play Billing applique aussi le "one trial per Google account" via leur entitlement system. Le risque d'abus Android est surestimé.
-- **Tu as déjà la protection store-level** (eligibility check) qui s'applique aux deux plateformes.
-
-**Ma reco :** garder le trial sur Android, monitorer via la trial heatmap (E3), désactiver seulement si les métriques montrent un vrai abus.
-
-### Nuance 3 : "Upgrade nudge J3 = P2" — je le passerais P3 ou je le sors
-
-Ta reco P2 sur le nudge "50% off" me semble encore trop optimiste. Pourquoi ?
-
-- **Complexité RevenueCat discount logic = 2h+** (tu l'as noté)
-- **Risque légal** : "50% off premier mois" affiché à un user en trial peut déclencher des règles "introductory offer" Apple/Google qui doivent être déclarées dans App Store Connect avec contraintes spécifiques
-- **ROI incertain** : un user qui n'a pas converti à J3 d'un trial de 7j convertira-t-il vraiment à J7 avec 50% off ? Pas sûr.
-
-**Ma reco :** sortir cet item du plan jusqu'à avoir des données réelles de churn post-trial. Si tu vois 60% de churn à J7 → tu réfléchis à un mécanisme de rétention. Pas avant.
-
----
-
-## 🔴 Les 4 angles morts à ajouter au doc
-
-### Angle mort 1 : "Restore Purchases" obligatoire
-
-**Apple Review Guideline §3.1.1** : toute app avec IAP **doit** avoir un bouton "Restore Purchases" visible et fonctionnel. Sinon → rejet automatique.
-
-C'est un classique des rejets premier launch. RevenueCat fournit `Purchases.restorePurchases()` mais il faut :
-- Un bouton dans Settings/Profile
-- Un flow de feedback ("Achat restauré ✅" / "Aucun achat trouvé")
-- Test en sandbox avec compte multiple
-
-**À ajouter :** P1-17 — Bouton Restore Purchases (1h)
-
-### Angle mort 2 : Family Sharing — décision à prendre maintenant
-
-Apple permet aux abonnements de bénéficier du **Family Sharing** (1 paiement = jusqu'à 6 personnes). Tu dois cocher OUI ou NON dans App Store Connect au moment de créer les IAP products.
-
-**Implications :**
-- **OUI** → bonus marketing ("Partagez avec votre famille") mais 1 abonné = 6 utilisateurs qui consomment des crédits API. **Catastrophique sans fonds.**
-- **NON** → tu sécurises tes coûts mais tu perds un argument de vente.
-
-**Ma reco :** **NON pour le launch**. Tu peux toujours l'activer plus tard. Le contraire est impossible (les users qui ont activé family sharing y ont droit ad vitam aeternam selon Apple).
-
-**À ajouter :** P0-13 — Family Sharing désactivé sur tous les IAP products (5 min, mais critique)
-
-### Angle mort 3 : Webhook RevenueCat — qui paie pendant l'outage ?
-
-Le doc ne couvre pas le cas suivant :
-- Apple confirme l'achat à l'utilisateur ✅
-- RevenueCat reçoit l'event ✅
-- Ton edge function `rc-webhook` est down (timeout, deploy raté, Supabase outage)
-- Résultat : user a payé mais n'a pas ses crédits → ticket support furieux
-
-**Mitigations à ajouter :**
-
-```
-P1-18 — Webhook resilience
-  - Retry policy RevenueCat (configurer 5 retries avec backoff)
-  - Endpoint /api/recover-purchase appelable depuis l'app si user signale "j'ai payé mais pas reçu"
-  - Cron quotidien : vérifier RevenueCat subscribers vs profiles → reconcilier
-```
-
-Effort : 2h. Mais c'est le différentiel entre "support tickets calmes" et "1-star reviews".
-
-### Angle mort 4 : Modération AI-generated content — le sujet qui peut tuer le launch
-
-Ton doc dit "modération P1, CGU, bouton report". OK, mais Apple pousse depuis 2024 des contrôles renforcés sur les apps qui génèrent du contenu via IA, particulièrement quand des **photos d'humains** sont impliquées.
-
-**Ce qui peut faire rejeter ton app :**
-1. Pas de **content filter sur les inputs** (un user upload une photo de mineur → tu ne dois pas accepter)
-2. Pas de **policy explicite** sur la génération avec photos de tiers (consentement)
-3. Pas de **report flow accessible en 2 taps** depuis n'importe quelle image générée
-
-**À ajouter en P1 :**
-
-```
-P1-19 — AI Safety pre-checks
-  - Detection visage mineur sur upload (Google Vision API ou local CoreML)
-  - Refus si âge estimé < 18 ans
-  - Disclaimer obligatoire "Vous confirmez avoir le consentement de la personne photographiée"
-  - Bouton report 2-tap depuis SuccessConfirmationDialog
-```
-
-Effort : 4h. Mais sans ça, **risque de rejet App Store élevé pour une app de génération d'images d'humains en 2026**.
-
----
-
-## 📋 Précautions opérationnelles que j'ajouterais
-
-### Précaution A : Ne pas tout coder en parallèle
-
-Tu as 69h de dev sur 3 semaines = ~23h/semaine. Si tu codes seul, ça veut dire **zéro buffer pour les imprévus**. Hors imprévus = certitude.
-
-**Reco :** définir des "no-code days" J7 et J14 — uniquement tests, bug fixes, polish. Si tu dépasses, tu coupes la feature la plus dispensable (mon vote : "Goût du Premium" version complète).
-
-### Précaution B : Tester le webhook avec de vrais paiements sandbox
-
-Le sandbox RevenueCat ne reproduit pas tous les cas réels. Avant J15 (soumission), faire **au minimum** :
-- 1 achat trial Essential complet → vérifier crédits
-- 1 annulation pendant trial → vérifier voiding
-- 1 renouvellement → vérifier reset crédits
-- 1 BILLING_ISSUE simulé → vérifier email + grace period
-- 1 REFUND → vérifier debit crédits
-
-C'est 2h de tests manuels, mais ça t'évite des cash leaks invisibles.
-
-### Précaution C : Prévoir un "shadow launch"
-
-Plutôt que J21 = "GO public", prévoir **J21 = soft launch** :
-- App listée mais pas de marketing
-- 5-10 amis/proches utilisent l'app pendant 48h
-- Tu monitores : webhooks, coûts API, crashs, support
-- J23 = vrai launch marketing
-
-Coût : 2 jours de "patience". Bénéfice : tu détectes les problèmes critiques avant que 1000 users les rencontrent.
-
----
-
-## 🎯 Verdict final sur le protocole v3
-
-| Aspect | Verdict |
-|---|---|
-| Trial 40c | ✅ Excellent |
-| Eligibility check | ✅ Excellent |
-| Anti-abus emailblocklist + fingerprint | ✅ Bon |
-| Trial heatmap | ✅ Excellent |
-| "Goût du Premium" P2 | 🟠 Je le passerais P1 minimal (1h) |
-| Désactiver trial Android | 🟠 Pas convaincu, monitorer plutôt |
-| Nudge J3 50% off | 🔴 Sortir du plan |
-| Restore Purchases | ❌ **Manquant — bloquant Apple** |
-| Family Sharing decision | ❌ **Manquant — risque coûts** |
-| Webhook resilience | ❌ **Manquant — risque support** |
-| AI Safety pre-checks | ❌ **Manquant — risque rejet** |
-
-**GO révisé que je proposerais :**
-
-```
-P0 (~7h actuel + 5 min Family Sharing) = ~7h
-P1 (~52h actuel + 1h Goût Premium minimal + 1h Restore + 2h Webhook + 4h AI Safety) = ~60h
-P2 (sortir Nudge J3) = inchangé
-Tests + soft launch = 12h
-
-Total : ~79h sur 3 semaines = 5.5h/jour. Tendu mais réaliste.
-```
-
-**Action immédiate :** valider Q1 (40c ✅) et Q3 (P0-12 ✅) et trancher Q2 ("Goût du Premium" P1 minimal vs P2). Pour Q2, ma conviction est P1 minimal — 1h de dev pour débloquer la conversion principale du funnel, c'est le meilleur ratio effort/impact du sprint.
-
-GO pour intégrer tout ça (incluant les 4 angles morts) dans le doc final ?
+Tu peux maintenant déplacer ton énergie sur l’exécution P0 (implé RC + UI) et sur l’acquisition (landing + 12 testeurs Android), en étant serein sur le modèle.

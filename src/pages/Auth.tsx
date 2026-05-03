@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,8 +43,11 @@ const loginSchema = z.object({
 
 const Auth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t, language } = useLanguage();
   const [loading, setLoading] = useState(false);
+  // P2-3: capture referral code from ?ref=CODE
+  const referralCode = searchParams.get('ref');
   
   // Sign up state
   const [signUpData, setSignUpData] = useState({
@@ -94,6 +97,21 @@ const Auth = () => {
       });
 
       if (error) throw error;
+
+      // P2-3: if user arrived via referral link, store the referrer's ID
+      if (referralCode && data.user) {
+        const { data: referrer } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('referral_code', referralCode.toUpperCase())
+          .single();
+        if (referrer?.id && referrer.id !== data.user.id) {
+          await supabase
+            .from('profiles')
+            .update({ referred_by: referrer.id })
+            .eq('id', data.user.id);
+        }
+      }
 
       // When Supabase email confirmation is enabled, session is null until the
       // user clicks the confirmation link. We must NOT navigate immediately.

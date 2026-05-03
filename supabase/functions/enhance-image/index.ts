@@ -3851,6 +3851,20 @@ serve(async (req) => {
           });
 
           console.log('[enhance-image] ✅ All variants complete, closing stream');
+
+          // P2-3: reward referrer fire-and-forget — idempotent SQL fn, safe to call every generation
+          if (fulfilled > 0 && !isRefinement && authenticatedUserId) {
+            const supabaseRef = createClient(
+              Deno.env.get('SUPABASE_URL')!,
+              Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+            );
+            supabaseRef.rpc('reward_referrer', { p_new_user_id: authenticatedUserId })
+              .then(({ data }) => {
+                if (data === true) console.log(`[Referral] ✅ Rewarded referrer of ${authenticatedUserId}`);
+              })
+              .catch((e) => console.warn('[Referral] reward_referrer failed (non-critical):', e));
+          }
+
           try { controller.close(); } catch { /* stream already closed */ }
 
         } catch (err: unknown) {
