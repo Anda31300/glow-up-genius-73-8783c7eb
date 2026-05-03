@@ -76,7 +76,8 @@ const Plans = () => {
       name: "Essential",
       monthlyPrice: "€9.99",
       yearlyPrice: "€119.99",
-      period: billingCycle === 'monthly' ? t('plans.periodMonthly') : t('plans.periodYearly'),
+      yearlyBonus: "+200 cr bonus",
+      period: t('plans.periodMonthly'),
       icon: Check,
       iconBg: "bg-info/10",
       iconColor: "text-info",
@@ -95,8 +96,9 @@ const Plans = () => {
       tier: "pro",
       name: "Pro",
       monthlyPrice: "€15.99",
-      yearlyPrice: "€191.99",
-      period: billingCycle === 'monthly' ? t('plans.periodMonthly') : t('plans.periodYearly'),
+      yearlyPrice: "€191.88",
+      yearlyBonus: "+400 cr bonus",
+      period: t('plans.periodMonthly'),
       icon: Crown,
       iconBg: "bg-primary/10",
       iconColor: "text-primary",
@@ -115,8 +117,9 @@ const Plans = () => {
       tier: "elite",
       name: "Elite",
       monthlyPrice: "€27.99",
-      yearlyPrice: "€335.99",
-      period: billingCycle === 'monthly' ? t('plans.periodMonthly') : t('plans.periodYearly'),
+      yearlyPrice: "€335.88",
+      yearlyBonus: "+600 cr bonus",
+      period: t('plans.periodMonthly'),
       icon: Rocket,
       iconBg: "bg-accent/10",
       iconColor: "text-accent",
@@ -133,8 +136,7 @@ const Plans = () => {
     },
   ];
 
-  const getDisplayPrice = (plan: typeof plans[0]) =>
-    billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+  const getDisplayPrice = (plan: typeof plans[0]) => plan.monthlyPrice;
 
   return (
     <div className="min-h-dvh pb-20">
@@ -228,6 +230,11 @@ const Plans = () => {
                   <div className="text-right">
                     <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
                     <span className="text-xs text-muted-foreground block">{plan.period}</span>
+                    {billingCycle === 'yearly' && plan.tier !== 'freemium' && (
+                      <span className="text-[10px] text-muted-foreground/70 block">
+                        {t('plans.billedAnnually')} ({plan.yearlyPrice}/yr)
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -241,12 +248,12 @@ const Plans = () => {
                   </div>
                 )}
 
-                {/* Yearly bonus hint */}
-                {billingCycle === 'yearly' && plan.tier !== 'freemium' && (
+                {/* Yearly bonus hint with plan-specific amounts */}
+                {billingCycle === 'yearly' && plan.tier !== 'freemium' && 'yearlyBonus' in plan && (
                   <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
                     <Sparkles className="w-3 h-3 text-primary shrink-0" />
                     <span className="text-xs text-primary/80">
-                      {t('plans.yearlyBonusCredits') || '+ Bonus credits at J+8 and J+15'}
+                      {plan.yearlyBonus} — distributed at J+8 &amp; J+15
                     </span>
                   </div>
                 )}
@@ -291,7 +298,6 @@ const Plans = () => {
               <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsAnalysis')}</li>
               <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsEnhancement')}</li>
               <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsNoRollover')}</li>
-              <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsAdminUnlimited')}</li>
             </ul>
           </Card>
         </div>
