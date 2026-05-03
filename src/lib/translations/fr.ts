@@ -1308,7 +1308,7 @@ export const fr = {
       standardFeature5: 'Verrouillage d\'identité',
       standardLimits: '∞ ratings • 650 credits/mois',
       boostsTitle: 'Besoin de plus de crédits ?',
-      boostsSubtitle: 'Recharges ponctuelles — sans abonnement.',
+      boostsSubtitle: 'Recharges ponctuelles réservées aux abonnés actifs.',
       boostBuy: 'Acheter',
       boostLabelS: 'Starter',
       boostLabelM: 'Mid',

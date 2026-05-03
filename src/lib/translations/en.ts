@@ -1313,7 +1313,7 @@ export const en = {
       standardFeature5: 'Identity Lock',
       standardLimits: '∞ ratings • 650 credits/month',
       boostsTitle: 'Need more credits?',
-      boostsSubtitle: 'One-time top-ups — no subscription required.',
+      boostsSubtitle: 'One-time top-ups for active subscribers.',
       boostBuy: 'Buy',
       boostLabelS: 'Starter',
       boostLabelM: 'Mid',
