@@ -88,7 +88,11 @@ export async function applyPurchaseEvent(
     .single();
 
   if (fetchErr || !profile) {
-    return { success: false, dryRun, eventType, userId, before: {}, after: {}, emailSent: false, error: 'PROFILE_NOT_FOUND' };
+    // Most common cause: a column in PROFILE_FIELDS doesn't exist yet in the DB.
+    // Apply migration 20260503_p0_yearly_bonus_system.sql to fix.
+    console.error('[applyPurchaseEvent] profile fetch failed for', userId, ':', fetchErr?.message ?? 'not found');
+    return { success: false, dryRun, eventType, userId, before: {}, after: {}, emailSent: false,
+      error: `PROFILE_FETCH_FAILED: ${fetchErr?.message ?? 'row not found'}` };
   }
 
   const before: Record<string, unknown> = {
