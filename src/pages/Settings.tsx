@@ -503,6 +503,33 @@ const Settings = () => {
                 </>
               )}
 
+              {/* Annual Welcome Bonus pending */}
+              {creditsPeriodStartAt && ((profile.yearly_bonus_j8_pending ?? 0) > 0 || (profile.yearly_bonus_j15_pending ?? 0) > 0) && (() => {
+                const locale = profile.language === 'fr' ? 'fr-FR' : 'en-US';
+                const start = new Date(creditsPeriodStartAt);
+                const j8Date = new Date(start.getTime() + 8  * 24 * 60 * 60 * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+                const j15Date = new Date(start.getTime() + 15 * 24 * 60 * 60 * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+                return (
+                  <div className="mt-2 pt-2 border-t border-border space-y-1">
+                    <p className="text-[11px] font-medium text-primary">
+                      {profile.language === 'fr' ? '🎁 Annual Welcome Bonus à venir' : '🎁 Annual Welcome Bonus incoming'}
+                    </p>
+                    {(profile.yearly_bonus_j8_pending ?? 0) > 0 && (
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span>{profile.language === 'fr' ? `+${profile.yearly_bonus_j8_pending} crédits bonus le` : `+${profile.yearly_bonus_j8_pending} bonus credits on`}</span>
+                        <span className="font-medium text-foreground">{j8Date}</span>
+                      </div>
+                    )}
+                    {(profile.yearly_bonus_j15_pending ?? 0) > 0 && (
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span>{profile.language === 'fr' ? `+${profile.yearly_bonus_j15_pending} crédits bonus le` : `+${profile.yearly_bonus_j15_pending} bonus credits on`}</span>
+                        <span className="font-medium text-foreground">{j15Date}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
               <p className="pt-2 text-[11px] leading-relaxed border-t border-border mt-1">
                 {profile.language === 'fr'
                   ? 'Les crédits se rechargent à chaque renouvellement de votre abonnement.'
