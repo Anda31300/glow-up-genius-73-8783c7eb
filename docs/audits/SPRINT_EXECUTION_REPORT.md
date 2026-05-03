@@ -780,11 +780,26 @@ Admin remapping : `'pro'` → `'elite'` (admin a accès Elite).
 
 ### TODOs détectés post-P2 (non bloquants au lancement)
 
-| # | TODO | Priorité | Effort |
-|---|---|---|---|
-| T1 | `Auth.tsx` : capturer `?ref=CODE` à l'inscription → `referred_by` sur profile | 🟡 | 30min |
-| T2 | `enhance-image` : appeler `reward_referrer()` après 1ère génération | 🟡 | 30min |
-| T3 | Plans.tsx : section Boosts IAP (achat one-time) | 🟡 | 2h |
+| # | TODO | Priorité | Effort | Statut |
+|---|---|---|---|---|
+| T1 | `Auth.tsx` : capturer `?ref=CODE` à l'inscription → `referred_by` sur profile | 🟡 | 30min | ✅ Terminé |
+| T2 | `enhance-image` : appeler `reward_referrer()` après 1ère génération | 🟡 | 30min | ✅ Terminé |
+| T3 | `Plans.tsx` : section Boosts IAP (achat one-time) | 🟡 | 2h | ✅ Terminé |
+
+#### Détail T1 — Auth.tsx Referral Capture
+- `useSearchParams()` capture `?ref=CODE`
+- Après `signUp` : lookup `profiles.referral_code` → `profiles.update({ referred_by })` si code valide et non auto-référence
+
+#### Détail T2 — enhance-image reward_referrer
+- Appel fire-and-forget `supabase.rpc('reward_referrer', { new_user_id })` après génération complète de toutes les variantes
+- `reward_referrer()` est idempotente via flag `referral_rewarded` (SQL)
+
+#### Détail T3 — Plans.tsx Boosts IAP Section
+- Section affichée uniquement si `currentPlan !== 'freemium'`
+- 5 cartes en grille : S €2.99/80cr · M €5.99/200cr · L €9.99/400cr · XL €15.99/650cr · XXL €27.99/1250cr
+- Labels miroir des plans subscription (Essential/Pro/Elite pour L/XL/XXL)
+- CTA → `toast.info(t('plans.paymentComingSoon'))` en attendant RevenueCat IAP
+- Traductions ajoutées dans les 6 langues (en/fr/de/es/it/pt)
 
 # SPRINT P2 — À FAIRE (intentionnellement différé)
 
