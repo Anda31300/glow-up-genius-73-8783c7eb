@@ -489,10 +489,7 @@ const Settings = () => {
                     <div className="flex items-center justify-between py-1.5 border-t border-border">
                       <span>{profile.language === 'fr' ? 'Prochaine recharge (estimée)' : 'Next refill (estimated)'}</span>
                       <span className="font-medium text-foreground">
-                        {new Date(new Date(creditsPeriodStartAt).getTime() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString(
-                          profile.language === 'fr' ? 'fr-FR' : 'en-US',
-                          { day: 'numeric', month: 'long', year: 'numeric' }
-                        )}
+                        {(() => { const d = new Date(creditsPeriodStartAt); d.setMonth(d.getMonth() + 1); return d.toLocaleDateString(profile.language === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }); })()}
                       </span>
                     </div>
                   )}
