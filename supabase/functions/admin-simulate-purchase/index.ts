@@ -18,16 +18,18 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { assertAdmin } from '../_shared/assertAdmin.ts';
 import { applyPurchaseEvent, type PurchaseEventType } from '../_shared/applyPurchaseEvent.ts';
-import { corsHeaders } from '../_shared/corsHeaders.ts';
+import { getCorsHeaders } from '../_shared/corsHeaders.ts';
 
 const DESTRUCTIVE_EVENTS: PurchaseEventType[] = ['CANCELLATION', 'EXPIRATION'];
 
 Deno.serve(async (req) => {
+  const cors = getCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: cors });
   }
   if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405, headers: corsHeaders });
+    return new Response('Method not allowed', { status: 405, headers: cors });
   }
 
   // ─── Admin auth ───────────────────────────────────────────────────────────
@@ -38,7 +40,7 @@ Deno.serve(async (req) => {
   } catch (err: unknown) {
     const e = err as { status?: number; message?: string };
     return new Response(e.message ?? 'Unauthorized', {
-      status: e.status ?? 401, headers: corsHeaders,
+      status: e.status ?? 401, headers: cors,
     });
   }
 
@@ -60,7 +62,7 @@ Deno.serve(async (req) => {
   try {
     payload = await req.json();
   } catch {
-    return new Response('Invalid JSON', { status: 400, headers: corsHeaders });
+    return new Response('Invalid JSON', { status: 400, headers: cors });
   }
 
   const supabase = createClient(
@@ -75,7 +77,7 @@ Deno.serve(async (req) => {
     const email = payload.email?.trim();
     if (!email) {
       return new Response(JSON.stringify({ error: 'MISSING_EMAIL' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 400, headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
@@ -86,19 +88,19 @@ Deno.serve(async (req) => {
     if (rpcErr) {
       console.error('[admin-simulate] admin_find_user_by_email error:', rpcErr);
       return new Response(JSON.stringify({ error: 'LOOKUP_ERROR', detail: rpcErr.message }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 500, headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
     const user = Array.isArray(data) ? data[0] : null;
     if (!user) {
       return new Response(JSON.stringify({ error: 'USER_NOT_FOUND' }), {
-        status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 404, headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
     return new Response(JSON.stringify({ user }), {
-      status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 200, headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
 
@@ -116,14 +118,14 @@ Deno.serve(async (req) => {
 
   if (!target_user_id || !event_type || !product_id) {
     return new Response('Missing required fields: target_user_id, event_type, product_id', {
-      status: 400, headers: corsHeaders,
+      status: 400, headers: cors,
     });
   }
 
   // ─── Guard: self-simulation ───────────────────────────────────────────────
   if (adminUserId === target_user_id) {
     return new Response(JSON.stringify({ error: 'SELF_SIMULATION_FORBIDDEN' }), {
-      status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
 
@@ -136,7 +138,7 @@ Deno.serve(async (req) => {
 
   if (!targetProfile) {
     return new Response(JSON.stringify({ error: 'TARGET_USER_NOT_FOUND' }), {
-      status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 404, headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
 
@@ -145,7 +147,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({
       error: 'DESTRUCTIVE_SIMULATION_ON_REAL_ACCOUNT_FORBIDDEN',
       hint: 'Set is_test_account=true on this profile to allow destructive simulations.',
-    }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }), { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 
   // ─── Idempotency check ────────────────────────────────────────────────────
@@ -158,7 +160,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (existing) {
       return new Response(JSON.stringify({ error: 'ALREADY_APPLIED', idempotency_key }), {
-        status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 409, headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
   }
@@ -179,7 +181,7 @@ Deno.serve(async (req) => {
 
   if (!result.success) {
     return new Response(JSON.stringify({ error: result.error }), {
-      status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 400, headers: { ...cors, 'Content-Type': 'application/json' },
     });
   }
 
@@ -218,7 +220,7 @@ Deno.serve(async (req) => {
       diff: { before: applied.before, after: applied.after },
       email_sent: applied.emailSent,
       email_preview: applied.emailPreview,
-    }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 
   // Dry-run: return preview only
@@ -227,5 +229,5 @@ Deno.serve(async (req) => {
     dry_run: true,
     diff: { before: result.before, after: result.after },
     email_preview: result.emailPreview,
-  }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
 });
