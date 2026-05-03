@@ -296,6 +296,41 @@ const Plans = () => {
           </Card>
         </div>
 
+        {currentPlan !== 'freemium' && (
+          <div className="mt-8 max-w-md mx-auto">
+            <div className="text-center mb-4">
+              <h3 className="font-heading font-bold text-lg">{t('plans.boostsTitle')}</h3>
+              <p className="text-xs text-muted-foreground mt-1">{t('plans.boostsSubtitle')}</p>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              {([
+                { label: t('plans.boostLabelS'), price: '€2.99', credits: 80 },
+                { label: t('plans.boostLabelM'), price: '€5.99', credits: 200 },
+                { label: t('plans.boostLabelL'), price: '€9.99', credits: 400 },
+                { label: t('plans.boostLabelXL'), price: '€15.99', credits: 650 },
+                { label: t('plans.boostLabelXXL'), price: '€27.99', credits: 1250 },
+              ] as const).map((boost) => (
+                <Card
+                  key={boost.label}
+                  className="p-2 glass-card flex flex-col items-center gap-1 text-center"
+                >
+                  <span className="text-[10px] font-semibold text-primary">{boost.label}</span>
+                  <span className="text-sm font-bold">{boost.price}</span>
+                  <span className="text-[10px] text-muted-foreground">{boost.credits} cr</span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full h-6 text-[10px] mt-1"
+                    onClick={() => toast.info(t('plans.paymentComingSoon'))}
+                  >
+                    {t('plans.boostBuy')}
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
         <LegalFooter />
       </main>
 
