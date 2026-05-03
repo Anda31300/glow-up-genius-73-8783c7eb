@@ -309,11 +309,25 @@ const History = () => {
         
         {filteredHistory.length === 0 && pendingHistory.length === 0 ? (
           <Card className="p-12 text-center">
-            <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold mb-2">{t('history.empty')}</h3>
-            <p className="text-muted-foreground">
-              {t('history.emptyDescription')}
-            </p>
+            {searchQuery.trim() ? (
+              <>
+                <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">
+                  {language === 'fr' ? 'Aucun résultat' : 'No results'}
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  {language === 'fr'
+                    ? `Aucune session trouvée pour "${searchQuery}".`
+                    : `No sessions found for "${searchQuery}".`}
+                </p>
+              </>
+            ) : (
+              <>
+                <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">{t('history.empty')}</h3>
+                <p className="text-muted-foreground">{t('history.emptyDescription')}</p>
+              </>
+            )}
           </Card>
         ) : (
           <div className="grid gap-6">
