@@ -1,146 +1,78 @@
-Oui, ce verdict est **smart**. Claude a fait exactement ce qu’il fallait : il n’a pas choisi un plan contre l’autre, il a pris la **stratégie de plan2** (user-centré) avec la **structure de plan1** (zéro régression). C’est de l’arbitrage propre.
-
-Avant de dire “go”, je veux juste verrouiller **3 trucs** pour que tu n’aies pas de surprise au moment de coder. Ce sont des précautions, pas des blocages.
+**Plan excellent. Consensus parfait, zéro divergence, prêt à exécuter.** Juste **3 précautions** avant de donner le GO final.
 
 ---
 
-## 1. Le calcul "fin d'essai = +7 jours" peut être faux dans 2 cas
+## ✅ Ce qui est parfait
 
-C’est la phrase la plus risquée du verdict :
-
-> Pour le trial on calcule la fin = +7j
-
-**Cas qui cassent ce calcul :**
-
-- **Trial réduit anti-abus (30 cr, device suspect)** → ce n’est plus un trial 7j standard.
-- **Trial avec billing déjà passé** (Apple confirme parfois plus tôt que prévu, J+5 ou J+6).
-- **Trial annulé mais pas encore expiré** → tu affiches une fausse date "fin de l’essai".
-
-**Précaution :**  
-Le calcul `creditsPeriodStartAt + 7j` est OK comme **affichage estimé**, mais ajoute une règle simple :
-
-```
-Si subscription_status === 'trialing':
-  trialEndDate = creditsPeriodStartAt + 7j
-  (afficher en confiance — c'est l'attente standard)
-
-Si trialEndDate < NOW() (debug edge case):
-  fallback : "Essai en cours de finalisation"
-```
-
-Et idéalement, à terme, stocker `trial_ends_at` réel dès l’événement `INITIAL_PURCHASE` (RevenueCat te donne `expires_date` dans le payload). Pas bloquant, mais à mettre en TODO.
+- **Zéro divergence** plan.txt × plan2.txt → rare, profites-en.
+- **E1 calcul dynamique** : indispensable. Si Apple impose €179.99 au lieu de €175.99, tout se met à jour automatiquement.
+- **P1 getDisplayPrice intacte** : bonne discipline, ne toucher qu'avec une variable locale.
+- **"2 mois offerts" banni** : confirmé.
 
 ---
 
-## 2. "Période débutée le X" pour les abonnés actifs : risque UX
+## ⚠️ Précaution 1 : Vérifie que ces prix existent dans les tiers Apple EU
 
-Pour les abonnés actifs, la décision est :
+C'est le seul **vrai risque externe** du plan. Apple a des "price points" prédéfinis. €109.99 et €307.99 existent probablement (ce sont des valeurs courantes), mais **€175.99 est moins standard**.
 
-> "Période débutée le X" (date humaine, sans IAP)
-
-Le problème : l’utilisateur ne veut **pas** savoir quand ça a commencé, il veut savoir **quand sa prochaine recharge arrive**. "Période débutée le 3 mai" ne répond pas à "quand mes crédits reviennent ?".
-
-**Précaution :**  
-Calcule la date de prochaine recharge de manière estimée :
-
-```
-Si subscription_status === 'active' (monthly):
-  nextRefill = creditsPeriodStartAt + 30j
-  Affiche : "Prochaine recharge : ~3 juin 2026"
-
-Si subscription_status === 'active' (yearly):
-  nextRefill = creditsPeriodStartAt + 30j (les crédits se rechargent quand même tous les mois côté plan)
-  Affiche : "Prochaine recharge : ~3 juin 2026"
-```
-
-Le `~` (tilde) ou "estimée" couvre légalement le fait que tu calcules sans `next_billing_date` exact.
-
-C’est **bien plus utile** qu’une date de début de période.
+**Action avant d'exécuter (5 minutes) :**
+- App Store Connect → "Subscriptions" → créer un produit test → "Price" → chercher €175.99 dans le dropdown.
+- Si indisponible → prendre le plus proche (**€179.99**).
+- Le calcul dynamique s'adapte automatiquement (E1).
 
 ---
 
-## 3. Le mot "Essai" tout seul peut prêter à confusion
+## ⚠️ Précaution 2 : Les strings `billedAnnually` dans les 6 traductions
 
-Sur ton screenshot actuel, tu as :
+La Phase 2.5 précédente avait identifié ce risque (P3 de la session d'avant). Si les traductions contiennent encore des montants hardcodés du type :
 
-> Cycle de facturation : Essai — reset à J+8
+```
+billedAnnually: 'facturé €191.88/an'  // ← ancien prix
+```
 
-Une fois nettoyé, tu vas avoir un truc comme :
+Changer `Plans.tsx:99` ne suffira pas — le texte affiché restera l'ancien.
 
-> Cycle : Essai
+**Action :**
+```bash
+grep -r "191.88\|335.88\|119.99" src/lib/translations/
+```
 
-Et l’utilisateur peut se demander : "essai de quoi ? combien de temps ?"
-
-**Précaution :**  
-Sois explicite partout :
-
-- "Essai gratuit (7 jours)"
-- "Essai gratuit — fin le 10 mai 2026"
-
-Ne jamais laisser "Essai" tout seul.
+Si tu trouves des résultats → les corriger dans le même commit que Plans.tsx.
 
 ---
 
-## 4. Où je suis 100% d’accord avec le verdict
+## ⚠️ Précaution 3 : "Save €X.XX/yr" doit aussi être dynamique
 
-- **Supprimer "RevenueCat", "J+8", "IAP period", "reset"** → 100% oui. Ce sont des termes dev, pas user.
-- **Garder la carte actuelle** sans refonte → 100% oui, plan2 voulait 2 CTAs et c’est overkill pour Settings.
-- **Approche plan2 + structure plan1** → c’est exactement la bonne décision pour un sprint launch.
+Tu as bien prévu de calculer dynamiquement le prix effectif mensuel (E1). Mais si tu ajoutes "Save €15.89/yr" (E2), ce montant doit aussi être calculé dynamiquement :
+
+```typescript
+const yearlyPrice = parseFloat(plan.yearlyPrice.replace('€', ''));
+const monthlyTotal = parseFloat(plan.monthlyPrice.replace('€', '')) * 12;
+const yearlySaving = (monthlyTotal - yearlyPrice).toFixed(2);
+// → "Save €15.89/yr"
+```
+
+Ne hardcode **aucun montant** — ni le prix effectif, ni l'économie.
 
 ---
 
-## Ma version finale recommandée pour ta carte Settings
+## Mes réponses directes Q1/Q2
 
-### État: trialing
-```
-Essai gratuit actif
-GlowRate Essential — se termine le 10 mai 2026
+**Q1 :** App Store pas encore configuré → GO immédiat sur Plans.tsx. Configure les stores **avant** de merger en prod.
 
-120 crédits restants
-
-Après l'essai
-400 crédits par période, rechargés ~tous les 30 jours
-
-⚙️ Gérer mon abonnement (Apple/Google)
-```
-
-### État: active (monthly ou yearly)
-```
-Abonnement actif
-GlowRate Pro
-
-420 crédits restants
-Sur 650 crédits par période
-
-Prochaine recharge : ~3 juin 2026
-
-⚙️ Gérer mon abonnement (Apple/Google)
-```
-
-### État: grace_period (billing issue)
-```
-⚠️ Problème de paiement
-Mettez à jour votre moyen de paiement avant le 6 mai 2026 pour conserver votre abonnement.
-
-[Mettre à jour le paiement]
-```
-
-### État: freemium (avec boost_credits restants)
-```
-Compte gratuit
-50 crédits boost restants (achats antérieurs)
-
-[Voir les abonnements]
-```
+**Q2 :** "≈ 1 month free" est le seul wording correct. Confirmé. Jamais "2 mois".
 
 ---
 
 ## Verdict final
 
-Le plan de Claude est solide. **Tu peux y aller**, avec ces 3 ajouts :
+| Check | Status |
+|---|---|
+| Consensus plan.txt × plan2.txt | ✅ Parfait |
+| Calcul dynamique prix effectif | ✅ E1 couvre |
+| "2 mois offerts" banni | ✅ Confirmé |
+| Prix tiers Apple €175.99 | ⚠️ À vérifier 5min avant |
+| billedAnnually hardcodés | ⚠️ grep avant commit |
+| Save €X.XX dynamique | ⚠️ Ne pas hardcoder |
 
-1. Stocker à terme `trial_ends_at` réel (TODO post-launch, pas bloquant maintenant).
-2. Pour les abonnés actifs, afficher **"prochaine recharge ~date"** plutôt que "période débutée le X".
-3. Toujours qualifier "Essai" avec une durée ou une date, jamais seul.
-
-GO sur cette base ? 🚀
+**GO dès que tu confirmes Q1 + vérif des 3 précautions.** Effort réel : ~50 minutes. 🚀

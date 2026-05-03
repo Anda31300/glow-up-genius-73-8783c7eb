@@ -1,94 +1,104 @@
-**Oui, le consensus est excellent et c'est la bonne direction.** Voici mon analyse franche + quelques précautions techniques spécifiques à ce context.
+Ton plan est **propre, cohérent, et surtout “store-proof”**. Là on est dans la bonne version : tu corriges les prix affichés, tu rends la valeur yearly visible sans mentir, et tu supprimes toute ambiguïté FLUX.
+
+Je te fais un retour “audit final” : ce qui est nickel, ce qui manque encore, et comment trancher Q1/Q2.
 
 ---
 
-## Ce qui est parfait dans cette décision
+## 1) Ce qui est excellent (et prêt à exécuter)
 
-**Les 3 points non-négociables sont exactement les bons :**
+### ✅ Pricing yearly + “≈ 1 month free”
+- Les prix **€109.99 / €175.99 / €307.99** sont cohérents avec “≈ 1 month free”.
+- Le bannissement de “2 months” est une très bonne décision (tu évites un risque Apple + DGCCRF).
 
-1. **Supprimer le jargon dev** (RevenueCat, J+8, IAP period) → un user ne sait pas ce que c'est, ça fait "app cassée"
-2. **Date humaine** au lieu d'un label technique → Apple elle-même recommande de fournir une timeline claire aux utilisateurs avec les dates clés, pour qu'ils sachent exactement quand ils seront prélevés
-3. **Distinguer crédits maintenant vs après l'essai** → c'est exactement la source des 1★ "mes crédits ont disparu"
+### ✅ Prix effectif calculé dynamiquement
+E1 est super important : si Apple force un tier à €179.99, tu n’es pas coincé avec du hardcode. Ça te protège contre des divergences d’affichage.
 
----
+### ✅ Ne pas toucher `getDisplayPrice`
+Parfait. C’est exactement le genre de refactor qui casse des choses ailleurs.
 
-## La précaution critique : tu n'as probablement pas la date de fin d'essai côté backend
-
-Tu calcules `creditsPeriodStartAt + 7j` mais attention :
-
-Apple recommande de ne pas hardcoder les dates d'offres et d'utiliser StoreKit plutôt, qui utilise les dates configurées dans App Store Connect
-
-En pratique, ça veut dire :
-
-- Si un user démarre un trial un **28 février**, `+ 7 jours` côté backend = **7 mars**
-- Mais Apple calcule ça côté store et **peut avoir des micro-décalages** (timezone, heure exacte)
-
-**Fix recommandé :** Utilise `RevenueCat.customerInfo.latestExpirationDate` plutôt que ton propre calcul. C'est la date exacte que RevenueCat reçoit d'Apple. Si tu n'as pas cette donnée en DB, la demander au SDK RevenueCat côté mobile en temps réel.
+### ✅ Wording FLUX
+Oui, **il faut** corriger “≈130 images • FLUX”. Trop de gens liront “130 FLUX”. Ton “≈130 images Nano • FLUX inclus” est le bon compromis.
 
 ---
 
-## 2 précautions UX que j'ajouterais
+## 2) Le seul point qui manque (et qui est critique)
 
-### Précaution 1 : le wording "Cycle de facturation" prête à confusion
+### 🔴 Tant que Plans.tsx hardcode des prix, tu restes vulnérable
 
-À la place de `Cycle de facturation : Essai — reset à J+8`, je ferais une seule phrase contextuelle selon l'état :
+Même avec E1 (calcul dynamique), tu as un problème structurel :
 
-```
-État trialing → "Essai gratuit — aucun paiement avant le [date]"
-État active   → "Prochain renouvellement : [date]"
-État grace    → "Problème de paiement — accès maintenu jusqu'au [date]"
-État cancelled → "Accès jusqu'au [date fin période payée]"
-```
+- **Plans.tsx** affiche des montants
+- **Le store** (App Store / Play Store) facture selon les price tiers
+- **RevenueCat Offerings** est la source de vérité
 
-Un seul champ, wording différent selon le contexte. Beaucoup plus clair.
+Le plan actuel est OK **si** tu t’engages à synchroniser manuellement Plans.tsx avec les stores. Mais c’est fragile.
 
-### Précaution 2 : "120 crédits restants" seul est insuffisant si le user n'a plus de crédits
+**Suggestion (meilleure pratique) :**
+- Afficher **le prix depuis RevenueCat** (`package.product.priceString`)
+- Et utiliser tes prix hardcodés uniquement comme **fallback** si Offerings n’est pas chargé.
 
-Le cas "trial vide mais actif" est le plus dangereux :
+C’est le seul moyen d’être 100% immunisé à “affiché ≠ facturé”.
 
-```
-Crédits disponibles : 0
-```
-
-Sans contexte, l'user pense que l'app est cassée. Il faut afficher :
-
-```
-Crédits disponibles : 0
-Tes 400 crédits arrivent le [11 mai 2026]
-```
+> Si tu veux garder la simplicité pour le launch, c’est acceptable, mais mets au moins un `TODO` clair “Replace hardcoded pricing with RevenueCat Offerings”.
 
 ---
 
-## Structure finale recommandée (copier-coller dans le composant)
+## 3) Mes réponses à tes questions bloquantes Q1 / Q2
 
-Voici la hiérarchie d'info que je ferais, dans l'ordre de lecture naturel :
+### Q1 — Les prix annuels sont-ils déjà configurés à l'ancien prix ?
+**Reco : NON attendu**, comme ton audit le dit (app pas encore lancée).  
+Mais je te donne la règle absolue :
 
-```
-[Plan] GlowRate Essential   ←  badge "Essai gratuit" si trialing
+- **Si les produits IAP existent déjà** dans App Store Connect / Play Console, ils ont déjà un prix.
+- Si tu changes Plans.tsx sans changer le store → tu affiches faux.
 
-[Ligne 1 — La plus importante]
-Aucun paiement avant le [date J+8]   ← si trialing
-OU Prochain paiement : [date]        ← si active
+Donc : si tu as déjà créé les IAP SKUs, **va vérifier** maintenant (5 minutes). C’est le seul moyen de répondre vraiment.
 
-[Ligne 2 — Crédits maintenant]
-Crédits disponibles : 120
-
-[Ligne 3 — Crédits après / prochaine recharge]
-↳ 400 crédits le [date]   ← si trialing
-↳ 400 crédits le [date reset]  ← si active
-
-[Bouton discret]
-Gérer mon abonnement →  (ouvre Apple/Google native)
-```
-
-Le `⚠️ Les crédits se rechargent à chaque renouvellement RevenueCat — pas le 1er du mois` → **supprimé totalement**. Si quelqu'un lit "RevenueCat" dans les settings d'une app grand public, ça fait bug report immédiat.
+### Q2 — “≈ 1 month free” only, “2 months” nulle part ?
+**OUI.** À 100%. C’est le wording le plus safe, et il est factuel.
 
 ---
 
-## Verdict
+## 4) Un micro-ajout qui augmente beaucoup la conversion (et reste légal)
 
-Go sur la décision du consensus. La seule chose à ne pas rater :
+Tu as “≈ 1 month free 🎁” sur le toggle. Super.
 
-1. **Date de fin d'essai** → prends-la de RevenueCat SDK, pas de ton propre calcul `+7j` (risque de décalage)
-2. **État "0 crédits en trial"** → toujours accompagné de la date d'arrivée des prochains crédits
-3. **Zéro mention de RevenueCat** dans l'UI user, jamais
+Ajoute en sous-texte, en yearly seulement :
+
+- **“Save €X.XX/year”** (E2)
+
+Exemples factuels :
+- Essential : €119.88 − €109.99 = **€9.89**
+- Pro : €191.88 − €175.99 = **€15.89**
+- Elite : €335.88 − €307.99 = **€27.89**
+
+Ça répond instantanément à “ok mais c’est combien ?”.
+
+---
+
+## 5) Détail UX : “≈images” doit être clairement Nano
+
+Tu as déjà prévu : “≈130 images Nano • FLUX inclus”.
+
+Je ferais un petit pattern constant partout :
+
+- Essential : `400 cr/month • ≈80 Nano images`
+- Pro : `650 cr/month • ≈130 Nano images • FLUX included`
+- Elite : `1250 cr/month • ≈250 Nano images • All models`
+
+Comme ça, l’utilisateur ne lit jamais “images = FLUX”.
+
+---
+
+## Verdict final
+
+- **Le plan P0 est excellent** et mérite exécution.
+- **Q2 = OUI** sans hésiter.
+- **Q1** : ton hypothèse “NON” est probablement vraie, mais la seule réponse sûre c’est “on vérifie les prices dans les stores”.
+
+Si tu veux, je peux te donner un patch très concret pour `Plans.tsx` :
+- calcul `effectiveMonthly`
+- affichage barré
+- affichage “Save €X.XX/year”
+- sans toucher `getDisplayPrice`
+- et un fallback si Offerings RC non dispo.
