@@ -98,6 +98,17 @@ const Auth = () => {
 
       if (error) throw error;
 
+      // Supabase silently returns a user with empty identities when email already exists
+      if (data.user && data.user.identities?.length === 0) {
+        toast.error(
+          language === 'fr'
+            ? "Un compte existe déjà avec cet email. Connectez-vous ou réinitialisez votre mot de passe."
+            : "An account already exists with this email. Sign in or reset your password."
+        );
+        setLoading(false);
+        return;
+      }
+
       // P2-3: if user arrived via referral link, store the referrer's ID
       if (referralCode && data.user) {
         const { data: referrer } = await supabase
