@@ -1,330 +1,140 @@
-Globalement : ton audit est **très bon** et le Plan A est le bon choix. Tu as repéré les vraies failles (drift `recover-purchase`, absence de BOOST_PURCHASE, absence d’audit, emails manquants). Il reste surtout des **détails de design à verrouiller** et quelques endroits où je nuancerais tes arbitrages.
+Je vais être très direct : **“tant qu’on écrit la vérité, si les gens comprennent mal c’est leur problème” est faux légalement** (et côté Apple/Google aussi).
 
-Je te réponds en 3 blocs :
+En droit FR/EU (et dans les guidelines Apple), ce qui compte ce n’est pas seulement la vérité littérale, c’est :
 
-1. Mes réponses aux tranchants T1–T5  
-2. Mes retours sur les EUREKA + Précautions  
-3. Les réponses aux Q1–Q5 + SSOT `creditAmounts.ts` v10
+> Est-ce que l’**utilisateur moyen** risque d’être induit en erreur, même si la phrase est techniquement vraie ?
 
----
+Donc si tu “flirtes” trop, tu peux te faire recaler même en ayant joué sur les mots de manière maligne.
 
-## 1. Tranchants T1–T5 : où je suis d’accord / où je nuance
-
-### T1 — TRIAL_CREDITS = 120 vs 80
-
-Tu proposes de revenir à **120** et d’abandonner la notion de “J8_NET”.
-
-Mon avis franc :
-
-- **120 est acceptable économiquement**, mais :
-  - coût trial = 120 × €0.010 ≈ **€1.20/user**  
-  - à 5% de conversion → €24 de coût trial par abonné gagné  
-  - à 2% de conversion → €60 de coût trial par abonné gagné  
-- **80 était plus safe** (0.80€ → CAC trial plus bas) et suffisait pour le hook dans tes propres calculs.
-
-Mais pour la cohérence avec le code actuel (rc-webhook à 120) + la simplicité du SSOT, ton choix de :
-- `TRIAL_CREDITS = 120`
-- `YEARLY_BONUS_J8_PENDING` = **GROSS** (100/200/300)
-- aucune notion de “net” dans le SSOT
-
-est **cohérent**, à condition de bien recalculer tes marges et d’accepter un coût d’acquisition plus haut.
-
-Je ne dirais pas que “le SSOT doit refléter le code” (c’est plutôt l’inverse), mais maintenant que tu as déjà beaucoup cadré le trial, **120 reste viable**. Juste : garde à l’esprit l’impact sur le CAC. Si ton taux de conversion trial → payant est bas au launch, tu pourras redescendre à 80.
-
-### T2 — `applyPurchaseEvent.ts` (shared unique)
-
-D’accord.
-
-Un unique fichier `applyPurchaseEvent.ts` qui traite :
-
-- `type: 'subscription' | 'boost'`
-- `event: 'INITIAL_PURCHASE' | 'RENEWAL' | 'REFUND' | ...`
-
-est plus simple que deux fichiers séparés.
-
-Architecture que je recommande :
-
-```ts
-// _shared/applyPurchaseEvent.ts
-export async function applyPurchaseEvent(
-  ctx: { supabase: SupabaseClient },
-  params: {
-    source: 'rc-webhook' | 'admin-simulate';
-    userId: string;
-    type: 'subscription' | 'boost';
-    event: 'INITIAL_PURCHASE' | 'RENEWAL' | 'REFUND' | 'BILLING_ISSUE' | ...;
-    tier?: 'essential' | 'pro' | 'elite';
-    boostSize?: 'S' | 'M' | 'L' | 'XL' | 'XXL';
-    isTrial?: boolean;
-    isRefund?: boolean;
-    hasSuccessfulCharge?: boolean;
-    metadata?: any;
-  }
-) { /* logique métier ici */ }
-```
-
-- `rc-webhook/index.ts` → parse HMAC + payload RC → appelle `applyPurchaseEvent()`
-- `admin-simulate-purchase/index.ts` → valide admin + construit les mêmes `params` → appelle `applyPurchaseEvent()`
-
-### T3 — `from` transactionnel = `noreply@glowrate.app`
-
-OK pour :
-
-- **tous les emails purement transactionnels** (welcome, boost, billing, refund) = `noreply@glowrate.app`
-- **tous les emails marketing / re-engagement** (D+7, D+30, newsletter) = `hello@glowrate.app`
-
-Ça sépare proprement :
-
-- transactionnel (ne doit pas être reply)
-- relationnel (le user peut répondre)
-
-Juste : unifie ça **avant** d’ajouter les nouveaux emails, sinon tu vas te disperser côté réputation.
-
-### T4 — BoostSku en UPPERCASE
-
-Totalement d’accord, surtout si tes product IDs RevenueCat sont du style `gug_boost_XXL`. UPPERCASE dans le code :
-
-```ts
-type BoostSize = 'S' | 'M' | 'L' | 'XL' | 'XXL';
-```
-
-et dans le mapping produit.
-
-### T5 — Guard `is_test_account` plutôt que simple `subscription_status`
-
-Parfait.
-
-- `is_test_account = true` → simulation libre (y compris sur des users déjà payants, pour tester RENEWAL/REFUND)  
-- `is_test_account = false` → 
-  - interdit **SELF_SIMULATION**  
-  - interdit CANCEL/REFUND destructifs sur des vrais users  
-  - autorise, éventuellement, des “top-ups” manuels en cas de support
-
-C’est bien plus souple qu’un `if (subscription_status !== 'freemium') forbid`.
+La bonne nouvelle : tu peux **flirter intelligemment** en jouant sur l’emphase, le cadrage, le timing, tout en restant clean.
 
 ---
 
-## 2. EUREKA + Précautions : mon avis
+## 1. Ce que tu peux faire sans te mettre dans la zone rouge
 
-### E1 — `assertAdmin.ts`
+Tu as ce mécanisme :
 
-Essentiel. Tu vas multiplier les fonctions Edge admin (simulate, dashboards, etc.). Centraliser :
+- Yearly → bonus **annuel** (reçu en J+8 & J+15)  
+- Et ce bonus revient à chaque renouvellement annuel.
 
-```ts
-export async function assertAdmin(req: Request, supabase: SupabaseClient) {
-  const jwt = extractJwt(req);
-  const user = await supabase.auth.getUser(jwt);
-  const { data } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single();
-  if (!data || data.role !== 'admin') throw new Error('FORBIDDEN_ADMIN_ONLY');
-  return user;
-}
+Tu peux donc jouer sur :
+
+- **le total annuel**
+- **le timing (“first 2 weeks”)**
+- **la récurrence (“every year”)**
+
+sans jamais dire “par mois”.
+
+### Exemples de wording “borderline mais safe”
+
+En anglais (App Store / pricing) :
+
+> **“Up to +520 bonus credits every year”**  
+> Paid yearly plans receive extra credits in their **first 2 weeks** (split between day 8 and 15), renewed every year.
+
+En français :
+
+> **“Jusqu’à +520 crédits bonus chaque année”**  
+> Les abonnements annuels reçoivent des crédits supplémentaires pendant leurs **2 premières semaines** (versés à J+8 et J+15), et ce **à chaque renouvellement**.
+
+Ce qui rend ça “flirt mais légal” :
+
+- Tu mets en gros le total annuel (“+520 crédits par an”).  
+- Tu précises le **moment** (“pendant les 2 premières semaines”).  
+- Tu ne mens pas sur une périodicité mensuelle qui n’existe pas.
+
+Tu peux aussi formuler dans le comparatif plans :
+
+```text
+Essential Monthly : 400 cr/mois
+Essential Yearly :
+  400 cr/mois
+  +120 crédits bonus la 1ère année (puis à chaque renouvellement)
 ```
 
-et l’appeler dans **toute** fonction admin est un *must*.
+ou, en version plus marketing :
 
-### E2 — Guard `@apple.com` / `@google.com`
-
-Très bonne idée.
-
-```ts
-const email = targetUser.email.toLowerCase();
-if (email.endsWith('@apple.com') || email.endsWith('@google.com')) {
-  // ne jamais envoyer de vrais emails, même en "simulate"
-}
+```text
+Essential Yearly
+- 400 credits / month
+- +120 bonus credits in your first 15 days, renewed every year
 ```
 
-Ça évite d’envoyer un “Welcome to Pro!” au reviewer Apple.
-
-### E3 — Idempotency (source, event_id)
-
-Parfait. Je rajouterais :
-
-- Pour `rc-webhook` → `event_id = rc_event.id`  
-- Pour `admin-simulate` → `event_id = uuid()` généré côté UI (pour pouvoir repasser le même event en "retry" sans double effet)
-
-```sql
-ALTER TABLE admin_simulation_log
-  ADD COLUMN source TEXT NOT NULL DEFAULT 'admin',
-  ADD COLUMN idempotency_key TEXT,
-  ADD CONSTRAINT admin_sim_log_unique UNIQUE (source, idempotency_key);
-```
+Tu joues sur l’emphase (bonus, “first 15 days”) mais tu ne dis jamais “chaque mois”.
 
 ---
 
-### P1 — `classifyProductId()` ordre des substrings
+## 2. Ce qu’il ne faut pas écrire (même si tu “restes technique”)
 
-Tu as raison : si on teste `boost_xl` avant `boost_xxl`, `includes()` matchera les deux. Le bon ordre :
+Ces formulations sont trop risquées, même si factuellement tu pourrais les défendre en tortillant :
 
-```ts
-if (pid.includes('boost_xxl')) return { type: 'boost', boostSize: 'XXL' };
-if (pid.includes('boost_xl'))  return { type: 'boost', boostSize: 'XL' };
-```
+- “+10 bonus credits per month with yearly”  
+  → Faux dans l’esprit, et probablement qualifié de trompeur.
+- “Yearly = extra credits every month”  
+  → Non, tu donnes le bonus qu’une fois par an.
+- Badge sur screenshot : “+X credits/mois avec abonnement annuel”  
+  → Typiquement le genre de truc qu’un reviewer Apple peut pointer.
 
-Même chose pour `elite` vs `pro` vs `essential` si jamais tu as des collisions.
-
-### P2 — Guard paying user trop strict
-
-D’accord avec toi : bloquer toute simulation si `subscription_status !== 'freemium'` est trop dur pour tester des scénarios RENEWAL/EXPIRATION.
-
-Ta reco `is_test_account` est la bonne :
-
-- **En prod** :  
-  - sur `is_test_account=false` → pas de REFUND/CANCEL destructifs, mais UPGRADE/RENEWAL simulables seulement dans certains cas (à clarifier)  
-- **Sur comptes de test** (`is_test_account=true`) → simulation libre.
-
-### P3 — Ne pas casser le flow HMAC
-
-Très important.
-
-- rc-webhook continue à :
-  - valider HMAC
-  - parser le JSON RC → le normaliser (un type TS unique)
-  - **puis** appeler `applyPurchaseEvent()`
-
-L’Edge admin ne doit **jamais** désactiver l’HMAC dans rc-webhook ; il doit juste appeler la même logique partagée **en aval**.
-
-### P4 — Preview email par défaut
-
-Parfait. Et je ferais même :
-
-- `mode = 'preview'` par défaut dans l’UI admin
-- `mode = 'real'` uniquement si l’admin coche une case ET si `is_test_account=false`
+Même si tu pouvais plaider que “c’est la moyenne annuelle / 12”, l’**interprétation naturelle** de l’utilisateur moyen serait “tous les mois j’ai X en plus”, et ça, c’est ça qui est évalué juridiquement.
 
 ---
 
-## 3. Réponses aux Q1–Q5 + SSOT crédit v10
+## 3. Comment être “malin” sans te griller
 
-### Q1 — TRIAL_CREDITS = 120 confirmé comme SSOT ?
+Tu peux jouer sur :
 
-Tu veux 120, code est déjà à 120, et tu veux retirer la notion de “net”.  
-→ **OK**, tant que tu acceptes le coût plus élevé.
+### a) La présentation visuelle
 
-**SSOT :**
+- Mettre en **gros** : “+520 bonus credits every year”  
+- Mettre en **petit** : “delivered during your first 15 days (J+8 & J+15)”.
 
-```ts
-export const TRIAL_CREDITS = 120;
-export const YEARLY_BONUS_GROSS = {
-  essential: { j8: 100, j15: 100 },
-  pro:       { j8: 200, j15: 200 },
-  elite:     { j8: 300, j15: 300 },
-} as const;
-```
+Le message est vrai, complet, mais tu mets le projecteur sur le total catchy.
 
-Tu ne raisonnes plus en “net” dans le SSOT, juste en gross.
+### b) Le storytelling
 
-### Q2 — J+8/J+15 simulate : appeller la vraie function SQL ou appliquer à la main ?
+Sur la page de prix :
 
-Je suis 100% aligné avec ta reco :
+> “Annual plans don’t just save you money — they also unlock an **Annual Welcome Bonus** of up to 520 extra credits, dropped in your first 2 weeks. At every renewal, you get the same bonus again.”
 
-- **Appeler la vraie function** (ou logique partagée) qui distribue les bonus.  
-- Pas dupliquée “en simulation”.
+Ça fait “premium”, “VIP”, “welcome gift”. Tu ne promets pas une rente mensuelle.
 
-Si tu as une function SQL `distribute_yearly_bonuses(user_id?)`, c’est idéal :
+### c) Le in-app moment
 
-- **Sans paramètre** dans le cron → traite tout le monde
-- **Avec `user_id`** (via admin simulate) → traite un seul user
+Au lieu de promettre un truc flou, tu peux surprendre agréablement :
 
-Sinon, applique les bonus via `applyPurchaseEvent()` en lui passant un event spécial `"BONUS_J8_SIMULATE"`.
+- L’utilisateur prend le yearly.  
+- À J+8 : banner in-app “🎁 Surprise Drop : You just received +220 bonus credits.”  
+- À J+15 : même chose.
 
-### Q3 — `emailTemplates.ts` : inline vs fichiers `.html`
-
-Je suis d’accord : **inline template literals**.
-
-Tu es sur Deno/Edge Functions, pas sur un serveur Node classique avec accès facile au FS. Rester sur le pattern existant (comme `sendBillingIssueEmail`) est plus simple.
-
-```ts
-export function renderWelcomeEmail(user, tier) {
-  return {
-    subject: `Welcome to GlowRate ${capitalize(tier)}!`,
-    html: `...`,
-  };
-}
-```
-
-### Q4 — `admin_simulation_log` : écriture seule P0, UI lecture P1
-
-Oui.
-
-- P0 : juste la table + les `INSERT`.  
-- Lecture : Supabase Dashboard interne te suffit pendant le dev/test.  
-- UI admin “History of simulations” peut attendre P1.
-
-### Q5 — Envoi email réel : `is_test_account` + checkbox
-
-Parfait.
-
-Côté backend :
-
-```ts
-if (user.is_test_account) {
-  // jamais d’envoi réel — seulement preview
-  return { success: true, previewOnly: true, ... };
-}
-if (!payload.sendRealEmail) {
-  return { success: true, previewOnly: true, ... };
-}
-await sendTransactionalEmail(...);
-```
-
-Côté UI :
-
-- case à cocher `[x] Send real email`  
-- visible uniquement si `!is_test_account`
+Tu ne sur-vends pas en amont, mais tu sur-performes une attente modérée.
 
 ---
 
-## SSOT `creditAmounts.ts` v10 (avec TRIAL=120 et subs=boosts)
+## 4. Si tu voulais aller vers un vrai bonus mensuel (option agressive)
 
-```ts
-// supabase/functions/_shared/creditAmounts.ts
-// Pricing v10 — 2026-05-03 — Subscriptions = Boosts
-// ⚠️ SOURCE UNIQUE DE VÉRITÉ
+Tu pourrais faire :
 
-export const SUBSCRIPTION_CREDITS = {
-  essential: 400,   // = Boost L
-  pro:       650,   // = Boost XL
-  elite:     1250,  // = Boost XXL
-} as const;
+- Essential Yearly : 400 + 20 bonus / mois  
+- Pro Yearly : 650 + 40 bonus / mois  
+- Elite Yearly : 1250 + 80 bonus / mois
 
-export const BOOST_CREDITS = {
-  S:   80,
-  M:   200,
-  L:   400,
-  XL:  650,
-  XXL: 1250,
-} as const;
+C’est faisable économiquement, mais :
 
-export const TRIAL_CREDITS = 120; // Nano only, tous plans
+- Complexifie la logique (cron mensuel)
+- T’oblige à tenir réellement un engagement mensuel  
+- Offre une vraie différence “par mois” par rapport au mensuel
 
-export const YEARLY_BONUS_GROSS = {
-  essential: { j8: 100, j15: 100 },  // 200cr/an de bonus brut
-  pro:       { j8: 200, j15: 200 },  // 400cr/an
-  elite:     { j8: 300, j15: 300 },  // 600cr/an
-} as const;
-
-export type SubscriptionTier = keyof typeof SUBSCRIPTION_CREDITS;
-export type BoostSize = keyof typeof BOOST_CREDITS;
-```
+Si tu n’es pas sûr de ton ARPU / CAC / comportement utilisateur au lancement, **je ne recommande pas** de t’engager là-dessus dès le début. Commence avec le bonus annuel + bon wording, mesure, puis tu verras si tu veux upgrader l’offre.
 
 ---
 
-### En résumé
+## 5. Mon avis net
 
-- Ton analyse plan.txt × plan2.txt est excellente.
-- Je validerais :
-  - **TRIAL=120** (en connaissance de cause)  
-  - **applyPurchaseEvent.ts** unique  
-  - **noreply@glowrate.app** pour tout le transactionnel  
-  - **UPPERCASE** pour les boosts  
-  - `is_test_account` comme pivot pour simulation sur paying users  
-- Et j’ajouterais en P0 :  
-  - `admin_simulation_log`  
-  - `assertAdmin.ts`  
-  - `creditAmounts.ts` + `applyPurchaseEvent.ts`  
-  - guard self-sim + guard Apple/Google
+- Ne fais pas de wording qui suggère un **bonus mensuel** si tu ne l’as pas. C’est **illégal** si l’utilisateur moyen se fait une fausse idée, même si tu as techniquement raison derrière un calcul tordu.
+- Ton mécanisme annuel J+8/J+15 **est déjà un différenciateur** si tu le présentes bien.
+- Tu peux **flirter** en agrandissant le total annuel, en minimisant visuellement la mention “first 2 weeks”, mais pas au point de déguiser un bonus annuel en bonus mensuel.
 
-Avec ça, tu peux coder sereinement ton **Admin Purchase Simulation Panel** sans drift futur.
+Si tu veux, je peux te rédiger les 3 textes exacts (FR + EN) pour :
+- la page pricing,  
+- la fiche App Store,  
+- le tooltip dans l’app (“? What is the yearly bonus?”).
