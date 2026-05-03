@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Check, Zap, Crown, Rocket, ArrowLeft, Sparkles } from "lucide-react";
+import { Check, Zap, Crown, Rocket, ArrowLeft, Sparkles, Gift } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import LegalFooter from "@/components/legal/LegalFooter";
@@ -17,17 +17,14 @@ const Plans = () => {
   const { t } = useLanguage();
   const [currentPlan, setCurrentPlan] = useState("freemium");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
 
   useEffect(() => {
-    if (user) {
-      loadUserPlan();
-    }
+    if (user) loadUserPlan();
   }, [user]);
 
   const loadUserPlan = async () => {
     if (!user) return;
-
-    // Check if user is admin
     const { data: rolesData } = await supabase
       .from('user_roles')
       .select('role')
@@ -37,11 +34,10 @@ const Plans = () => {
 
     if (rolesData) {
       setIsAdmin(true);
-      setCurrentPlan("Pro"); // Admins have Pro-level access
+      setCurrentPlan("elite");
       return;
     }
 
-    // Load subscription status from profile
     const { data: profile } = await supabase
       .from('profiles')
       .select('subscription_status')
@@ -49,17 +45,18 @@ const Plans = () => {
       .single();
 
     if (profile?.subscription_status) {
-      // Capitalize first letter for display matching
-      const status = profile.subscription_status;
-      const planName = status.charAt(0).toUpperCase() + status.slice(1);
-      setCurrentPlan(planName);
+      // trialing maps to essential for current plan display
+      const status = profile.subscription_status === 'trialing' ? 'essential' : profile.subscription_status;
+      setCurrentPlan(status);
     }
   };
 
   const plans = [
     {
+      tier: "freemium",
       name: "Freemium",
-      price: "0€",
+      monthlyPrice: "€0",
+      yearlyPrice: "€0",
       period: t('plans.periodForever'),
       icon: Zap,
       iconBg: "bg-muted",
@@ -71,48 +68,38 @@ const Plans = () => {
         t('plans.freemiumFeature4'),
       ],
       limits: t('plans.freemiumLimits'),
+      popular: false,
+      hasTrial: false,
     },
     {
-      name: "Basic",
-      price: "9.99€",
-      period: t('plans.periodMonthly'),
+      tier: "essential",
+      name: "Essential",
+      monthlyPrice: "€9.99",
+      yearlyPrice: "€119.99",
+      period: billingCycle === 'monthly' ? t('plans.periodMonthly') : t('plans.periodYearly'),
       icon: Check,
       iconBg: "bg-info/10",
       iconColor: "text-info",
       features: [
-        t('plans.basicFeature1'),
-        t('plans.basicFeature2'),
-        t('plans.basicFeature3'),
-        t('plans.basicFeature4'),
-        t('plans.basicFeature5'),
+        t('plans.essentialFeature1'),
+        t('plans.essentialFeature2'),
+        t('plans.essentialFeature3'),
+        t('plans.essentialFeature4'),
+        t('plans.essentialFeature5'),
       ],
-      limits: t('plans.basicLimits'),
+      limits: t('plans.essentialLimits'),
       popular: false,
+      hasTrial: billingCycle === 'yearly',
     },
     {
-      name: "Standard",
-      price: "19.99€",
-      period: t('plans.periodMonthly'),
+      tier: "pro",
+      name: "Pro",
+      monthlyPrice: "€15.99",
+      yearlyPrice: "€191.99",
+      period: billingCycle === 'monthly' ? t('plans.periodMonthly') : t('plans.periodYearly'),
       icon: Crown,
       iconBg: "bg-primary/10",
       iconColor: "text-primary",
-      features: [
-        t('plans.standardFeature1'),
-        t('plans.standardFeature2'),
-        t('plans.standardFeature3'),
-        t('plans.standardFeature4'),
-        t('plans.standardFeature5'),
-      ],
-      limits: t('plans.standardLimits'),
-      popular: true,
-    },
-    {
-      name: "Pro",
-      price: "49.99€",
-      period: t('plans.periodMonthly'),
-      icon: Rocket,
-      iconBg: "bg-accent/10",
-      iconColor: "text-accent",
       features: [
         t('plans.proFeature1'),
         t('plans.proFeature2'),
@@ -121,25 +108,45 @@ const Plans = () => {
         t('plans.proFeature5'),
       ],
       limits: t('plans.proLimits'),
+      popular: true,
+      hasTrial: false,
+    },
+    {
+      tier: "elite",
+      name: "Elite",
+      monthlyPrice: "€27.99",
+      yearlyPrice: "€335.99",
+      period: billingCycle === 'monthly' ? t('plans.periodMonthly') : t('plans.periodYearly'),
+      icon: Rocket,
+      iconBg: "bg-accent/10",
+      iconColor: "text-accent",
+      features: [
+        t('plans.eliteFeature1'),
+        t('plans.eliteFeature2'),
+        t('plans.eliteFeature3'),
+        t('plans.eliteFeature4'),
+        t('plans.eliteFeature5'),
+      ],
+      limits: t('plans.eliteLimits'),
       popular: false,
+      hasTrial: false,
     },
   ];
+
+  const getDisplayPrice = (plan: typeof plans[0]) =>
+    billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
 
   return (
     <div className="min-h-dvh pb-20">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-          >
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <Logo />
         </div>
       </header>
-      
+
       <main className="container py-8 px-4">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-full mx-auto mb-4">
@@ -149,18 +156,53 @@ const Plans = () => {
           <h1 className="text-3xl font-heading font-bold tracking-tight mb-3">
             {t('plans.title')} <span className="text-primary">{t('plans.titleHighlight')}</span>
           </h1>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto">
+          <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
             {t('plans.subtitle')}
           </p>
+
+          {/* Billing cycle toggle */}
+          <div className="inline-flex items-center gap-1 p-1 bg-muted rounded-full border border-border">
+            <button
+              onClick={() => setBillingCycle('monthly')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                billingCycle === 'monthly'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {t('plans.monthlyBilling') || 'Monthly'}
+            </button>
+            <button
+              onClick={() => setBillingCycle('yearly')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                billingCycle === 'yearly'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {t('plans.yearlyBilling') || 'Yearly'}
+              <span className="px-1.5 py-0.5 bg-primary/15 text-primary text-[10px] font-bold rounded-full">
+                +BONUS
+              </span>
+            </button>
+          </div>
+
+          {billingCycle === 'yearly' && (
+            <p className="text-xs text-primary mt-2 font-medium">
+              {t('plans.yearlyBonusHint') || '✦ Yearly plans include bonus credits at J+8 and J+15'}
+            </p>
+          )}
         </div>
 
         <div className="space-y-4 max-w-md mx-auto card-stagger">
           {plans.map((plan) => {
             const Icon = plan.icon;
-            const isCurrent = plan.name === currentPlan;
+            const isCurrent = plan.tier === currentPlan;
+            const displayPrice = getDisplayPrice(plan);
+
             return (
               <Card
-                key={plan.name}
+                key={plan.tier}
                 className={`relative p-5 space-y-4 transition-all btn-interactive ${
                   plan.popular
                     ? 'border-2 border-primary/50 glass-card shadow-[0_0_30px_hsl(var(--primary)_/_0.15)]'
@@ -184,10 +226,30 @@ const Plans = () => {
                     <p className="text-xs text-muted-foreground">{plan.limits}</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-heading font-bold tracking-tight">{plan.price}</span>
+                    <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
                     <span className="text-xs text-muted-foreground block">{plan.period}</span>
                   </div>
                 </div>
+
+                {/* Trial badge — Essential Yearly only */}
+                {plan.hasTrial && (
+                  <div className="flex items-center gap-2 px-3 py-2 bg-green-500/10 border border-green-500/20 rounded-lg">
+                    <Gift className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                    <span className="text-xs text-green-600 font-medium">
+                      {t('plans.trialBadge') || '7-day free trial · 120 credits · no charge until day 8'}
+                    </span>
+                  </div>
+                )}
+
+                {/* Yearly bonus hint */}
+                {billingCycle === 'yearly' && plan.tier !== 'freemium' && (
+                  <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
+                    <Sparkles className="w-3 h-3 text-primary shrink-0" />
+                    <span className="text-xs text-primary/80">
+                      {t('plans.yearlyBonusCredits') || '+ Bonus credits at J+8 and J+15'}
+                    </span>
+                  </div>
+                )}
 
                 <ul className="grid grid-cols-1 gap-2">
                   {plan.features.map((feature, idx) => (
@@ -200,9 +262,7 @@ const Plans = () => {
 
                 <Button
                   className={`w-full min-h-[44px] font-semibold ${
-                    plan.popular
-                      ? 'gradient-hero text-white btn-glow'
-                      : ''
+                    plan.popular ? 'gradient-hero text-white btn-glow' : ''
                   }`}
                   variant={plan.popular ? 'default' : 'outline'}
                   onClick={() => {

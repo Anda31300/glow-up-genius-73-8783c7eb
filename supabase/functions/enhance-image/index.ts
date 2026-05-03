@@ -497,6 +497,31 @@ serve(async (req) => {
     }
 
     // =========================================================
+    // 🛡 P0-6: DAILY BUDGET GUARD — check BEFORE credit deduction
+    // Flag max_daily_spend_eur in system_flags (default: 30)
+    // Protects against viral spikes before Replicate alert fires
+    // =========================================================
+    if (authenticatedUserId && !isRefinement) {
+      const adminBudget = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      );
+      const [{ data: flagRow }, { data: counterRow }] = await Promise.all([
+        adminBudget.from('system_flags').select('value').eq('key', 'max_daily_spend_eur').single(),
+        adminBudget.from('daily_usage_counters').select('total_cost_eur').eq('date', new Date().toISOString().slice(0, 10)).maybeSingle(),
+      ]);
+      const maxDailySpend = parseFloat((flagRow as { value: string } | null)?.value ?? '30');
+      const todaySpend    = parseFloat((counterRow as { total_cost_eur: string } | null)?.total_cost_eur ?? '0');
+      if (todaySpend >= maxDailySpend) {
+        console.warn(`[DailyBudget] 🚨 Limit reached: €${todaySpend.toFixed(2)} >= €${maxDailySpend} — blocking request`);
+        return new Response(
+          JSON.stringify({ error: 'Service temporarily unavailable. Please try again later.', code: 'DAILY_LIMIT_REACHED' }),
+          { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+    }
+
+    // =========================================================
     // 💳 v14.7 ATOMIC CREDIT DEDUCTION — debit before any work
     // 20 credits for 4 variants (5 per variant)
     // Admins bypass automatically via SQL function
@@ -529,6 +554,11 @@ serve(async (req) => {
         );
       }
       console.log(`[Credits] ✅ Deducted ${creditCost} credits (op: ${operationId}, new balance: ${row?.new_balance})`);
+      // P0-6: increment daily spend counter (fire-and-forget — non-blocking)
+      const costEur = (creditCost * 0.008).toFixed(4);
+      supabaseAdmin.rpc('increment_daily_usage', { p_cost_eur: parseFloat(costEur) }).then(({ data }) => {
+        console.log(`[DailyBudget] 📊 Today: €${(data as Array<{today_total_eur: number}>)?.[0]?.today_total_eur?.toFixed(2) ?? costEur}`);
+      }).catch((e) => console.warn('[DailyBudget] Counter update failed (non-critical):', e));
     }
 
     console.log(`[enhance-image] 📐 Ratio: target="${targetAspectRatio}", original="${detectedOriginalRatio}", renderMode="${renderMode}"`);
@@ -3843,9 +3873,18 @@ serve(async (req) => {
     return new Response(stream, { headers: streamHeaders });
 
   } catch (error: unknown) {
-    console.error("[enhance-image] ❌ FATAL ERROR:", error);
     const errMsg = error instanceof Error ? error.message : 'Unknown error';
 
+    // P0-7: Gemini NSFW guard — return 422, skip bug report + Sentry noise
+    if (errMsg.includes('blocked content') || errMsg.includes('blockReason') || errMsg.includes('SAFETY')) {
+      console.warn(`[NSFW] Gemini safety block in enhance-image | user: ${authenticatedUserId ?? 'anon'}`);
+      return new Response(
+        JSON.stringify({ ok: false, code: 'CONTENT_MODERATED', message: 'This image could not be enhanced. Please try with a different photo.' }),
+        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    console.error("[enhance-image] ❌ FATAL ERROR:", error);
     captureException(error, { function: 'enhance-image', category, subCategory, intensityMode, renderMode, bananaModel });
     await sentryFlush();
 

@@ -27,14 +27,39 @@ function tierFromProductId(productId: string): string {
   return 'freemium';
 }
 
-// Credits allocated per tier per month
+// Credits allocated per tier per month — mirrors boost pricing (L/XL/XXL)
 function creditsForTier(tier: string): number {
   switch (tier) {
     case 'essential': return 400;
-    case 'pro':       return 600;
-    case 'elite':     return 1200;
+    case 'pro':       return 650;
+    case 'elite':     return 1250;
     default:          return 0;
   }
+}
+
+// Yearly bonus amount (gross) per tier — distributed at J+8 and J+15
+function grossYearlyBonus(tier: string): number {
+  switch (tier) {
+    case 'essential': return 100;
+    case 'pro':       return 200;
+    case 'elite':     return 300;
+    default:          return 0;
+  }
+}
+
+// Trial only on Essential Yearly — product ID must include 'essential' AND ('yearly'|'annual'|'_yr')
+function isYearlyEssentialTrial(productId: string, periodType: string | undefined): boolean {
+  if (periodType !== 'TRIAL') return false;
+  const pid = productId.toLowerCase();
+  const isEssential = pid.includes('essential');
+  const isYearly = pid.includes('yearly') || pid.includes('annual') || pid.includes('_yr');
+  return isEssential && isYearly;
+}
+
+// Detect any yearly product
+function isYearlyProduct(productId: string): boolean {
+  const pid = productId.toLowerCase();
+  return pid.includes('yearly') || pid.includes('annual') || pid.includes('_yr');
 }
 
 // Send email via Resend (requires RESEND_API_KEY)
@@ -97,10 +122,13 @@ Deno.serve(async (req) => {
     return new Response('Invalid JSON', { status: 400, headers: corsHeaders });
   }
 
-  const eventType = event.event?.type as string | undefined;
-  const rcAppUserId = (event.event as Record<string, unknown>)?.app_user_id as string | undefined;
-  const productId = (event.event as Record<string, unknown>)?.product_id as string | undefined;
-  const expiresAt = (event.event as Record<string, unknown>)?.expiration_at_ms as number | undefined;
+  const eventData = event.event as Record<string, unknown>;
+  const eventType   = eventData?.type as string | undefined;
+  const rcAppUserId = eventData?.app_user_id as string | undefined;
+  const productId   = eventData?.product_id as string | undefined;
+  const expiresAt   = eventData?.expiration_at_ms as number | undefined;
+  const periodType  = eventData?.period_type as string | undefined;  // 'TRIAL' | 'NORMAL' | 'INTRO'
+  const isRefund    = (eventData?.is_refund as boolean | undefined) ?? false;
 
   if (!rcAppUserId) {
     return new Response('Missing app_user_id', { status: 400, headers: corsHeaders });
@@ -118,7 +146,7 @@ Deno.serve(async (req) => {
   let userId = rcAppUserId;
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, email, language, subscription_status, credits')
+    .select('id, email, language, subscription_status, credits, boost_credits, credits_included_per_month, yearly_bonus_j8_pending, yearly_bonus_j15_pending, has_successful_charge')
     .eq('id', rcAppUserId)
     .single();
 
@@ -129,63 +157,112 @@ Deno.serve(async (req) => {
 
   userId = profile.id;
   const tier = tierFromProductId(productId || '');
+  const pid  = productId || '';
+  const now  = new Date().toISOString();
 
   switch (eventType) {
+
     case 'INITIAL_PURCHASE': {
-      const credits = creditsForTier(tier);
-      await supabase.from('profiles').update({
-        subscription_status: tier,
-        credits_included_per_month: credits,
-        credits: Math.max(profile.credits ?? 0, credits),
-        billing_grace_period_until: null,
-        updated_at: new Date().toISOString(),
-      }).eq('id', userId);
-      console.log(`[rc-webhook] ✅ INITIAL_PURCHASE: ${userId} → ${tier} (+${credits} credits)`);
+      const isTrial = isYearlyEssentialTrial(pid, periodType);
+      const isYearly = isYearlyProduct(pid);
+
+      if (isTrial) {
+        // FREE_TRIAL: Essential Yearly only — 120cr Nano, pending bonuses stored gross
+        const bonus = grossYearlyBonus('essential'); // 100
+        await supabase.from('profiles').update({
+          subscription_status: 'trialing',
+          credits_included_per_month: creditsForTier('essential'), // 400 — tier reference for features
+          credits: 120,
+          has_successful_charge: false,
+          yearly_bonus_j8_pending: bonus,   // 100cr — distributed at J+8 if has_successful_charge
+          yearly_bonus_j15_pending: bonus,  // 100cr — distributed at J+15
+          credits_period_start_at: now,
+          billing_grace_period_until: null,
+          updated_at: now,
+        }).eq('id', userId);
+        console.log(`[rc-webhook] 🎁 FREE_TRIAL: ${userId} → trialing (120cr Nano, J+8/J+15 pending=100)`);
+
+      } else {
+        // Direct purchase (no trial) — full credits + yearly bonus if applicable
+        const credits = creditsForTier(tier);
+        const bonus = isYearly ? grossYearlyBonus(tier) : 0;
+        await supabase.from('profiles').update({
+          subscription_status: tier,
+          credits_included_per_month: credits,
+          credits,
+          has_successful_charge: true,
+          yearly_bonus_j8_pending: bonus,
+          yearly_bonus_j15_pending: bonus,
+          credits_period_start_at: now,
+          billing_grace_period_until: null,
+          updated_at: now,
+        }).eq('id', userId);
+        console.log(`[rc-webhook] ✅ INITIAL_PURCHASE: ${userId} → ${tier} (${credits}cr${isYearly ? `, J+8/J+15 pending=${bonus}` : ''})`);
+      }
       break;
     }
 
     case 'RENEWAL': {
+      // Hard reset credits to plan allocation — this is the SSOT moment (not a calendar cron)
       const credits = creditsForTier(tier);
+      const isYearly = isYearlyProduct(pid);
+      const bonus = isYearly ? grossYearlyBonus(tier) : 0;
       await supabase.from('profiles').update({
-        subscription_status: tier,
+        subscription_status: tier,  // clears 'trialing' if converting from trial
         credits_included_per_month: credits,
-        credits: Math.max(profile.credits ?? 0, credits),
+        credits,                    // hard reset to plan credits
+        has_successful_charge: true,
+        yearly_bonus_j8_pending: bonus,
+        yearly_bonus_j15_pending: bonus,
+        credits_period_start_at: now,
         billing_grace_period_until: null,
-        updated_at: new Date().toISOString(),
+        updated_at: now,
       }).eq('id', userId);
-      console.log(`[rc-webhook] 🔄 RENEWAL: ${userId} (${tier})`);
+      console.log(`[rc-webhook] 🔄 RENEWAL: ${userId} → ${tier} (${credits}cr reset${isYearly ? `, J+8/J+15 pending=${bonus}` : ''})`);
       break;
     }
 
     case 'CANCELLATION': {
-      // User cancelled — keep access until current period expires
-      const expiry = expiresAt ? new Date(expiresAt).toISOString() : null;
-      await supabase.from('profiles').update({
-        // Do NOT downgrade yet — EXPIRATION event handles that
-        updated_at: new Date().toISOString(),
-      }).eq('id', userId);
-      console.log(`[rc-webhook] ⚠️ CANCELLATION: ${userId}, access until ${expiry}`);
+      if (isRefund) {
+        // REFUND: remove plan credits + cancel pending, keep boost_credits (paid separately)
+        await supabase.from('profiles').update({
+          subscription_status: 'freemium',
+          credits_included_per_month: 0,
+          credits: 0,
+          yearly_bonus_j8_pending: 0,
+          yearly_bonus_j15_pending: 0,
+          has_successful_charge: false,
+          billing_grace_period_until: null,
+          updated_at: now,
+          // boost_credits intentionally NOT modified — paid separately, non-refundable
+        }).eq('id', userId);
+        console.log(`[rc-webhook] 💸 REFUND: ${userId} → freemium (plan credits removed, boost_credits intact)`);
+      } else {
+        // Normal cancellation — access until EXPIRATION event, no credit change
+        console.log(`[rc-webhook] ⚠️ CANCELLATION: ${userId} (access until expiration, no credit change)`);
+        await supabase.from('profiles').update({ updated_at: now }).eq('id', userId);
+      }
       break;
     }
 
     case 'UNCANCELLATION': {
       await supabase.from('profiles').update({
         billing_grace_period_until: null,
-        updated_at: new Date().toISOString(),
+        updated_at: now,
       }).eq('id', userId);
       console.log(`[rc-webhook] ✅ UNCANCELLATION: ${userId} — restored`);
       break;
     }
 
     case 'BILLING_ISSUE': {
-      // P1-11: 3-day grace period — user keeps access while they fix payment
+      // 3-day grace period — app stays accessible, pending bonuses frozen by cron guard
       const graceUntil = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
       await supabase.from('profiles').update({
         billing_grace_period_until: graceUntil,
-        updated_at: new Date().toISOString(),
+        updated_at: now,
+        // credits kept as-is; pending bonuses frozen automatically (cron skips billing_grace_active)
       }).eq('id', userId);
       console.log(`[rc-webhook] 🔴 BILLING_ISSUE: ${userId}, grace until ${graceUntil}`);
-      // Send email retry notification
       const email = profile.email as string | undefined;
       if (email) {
         await sendBillingIssueEmail(email, profile.language as string || 'fr').catch((e) =>
@@ -196,41 +273,61 @@ Deno.serve(async (req) => {
     }
 
     case 'PRODUCT_CHANGE': {
-      const newTier = tierFromProductId(productId || '');
+      const newTier = tierFromProductId(pid);
       const newCredits = creditsForTier(newTier);
+      const oldCredits = profile.credits_included_per_month ?? 0;
+      const currentBalance = profile.credits ?? 0;
+
+      // Upgrade: additive — Downgrade: keep current balance (no sèche loss until RENEWAL)
+      const updatedCredits = newCredits > oldCredits
+        ? currentBalance + (newCredits - oldCredits)
+        : currentBalance;
+
+      // Recalculate pending bonuses to new tier (if not yet distributed)
+      const j8Pending  = (profile.yearly_bonus_j8_pending  ?? 0) > 0 ? grossYearlyBonus(newTier) : 0;
+      const j15Pending = (profile.yearly_bonus_j15_pending ?? 0) > 0 ? grossYearlyBonus(newTier) : 0;
+
       await supabase.from('profiles').update({
         subscription_status: newTier,
         credits_included_per_month: newCredits,
-        updated_at: new Date().toISOString(),
+        credits: updatedCredits,
+        yearly_bonus_j8_pending: j8Pending,
+        yearly_bonus_j15_pending: j15Pending,
+        updated_at: now,
       }).eq('id', userId);
-      console.log(`[rc-webhook] 🔀 PRODUCT_CHANGE: ${userId} → ${newTier}`);
+      const direction = newCredits > oldCredits ? '⬆ UPGRADE' : '⬇ DOWNGRADE';
+      console.log(`[rc-webhook] 🔀 PRODUCT_CHANGE ${direction}: ${userId} → ${newTier} (${oldCredits}→${newCredits}cr, balance=${updatedCredits})`);
       break;
     }
 
     case 'EXPIRATION': {
-      // FM9 FIX: Apple fires EXPIRATION within minutes of BILLING_ISSUE on hard declines.
-      // If a grace period is active, do NOT downgrade — let the daily cron handle it.
-      const { data: currentProfile } = await supabase
+      // FM9 FIX: Apple sometimes fires EXPIRATION during active grace period — skip if still in grace
+      const { data: current } = await supabase
         .from('profiles')
         .select('billing_grace_period_until')
         .eq('id', userId)
         .single();
 
-      const graceActive = currentProfile?.billing_grace_period_until
-        && new Date(currentProfile.billing_grace_period_until) > new Date();
+      const graceActive = current?.billing_grace_period_until
+        && new Date(current.billing_grace_period_until) > new Date();
 
       if (graceActive) {
-        console.log(`[rc-webhook] 🔚 EXPIRATION skipped — grace period active until ${currentProfile!.billing_grace_period_until}`);
+        console.log(`[rc-webhook] 🔚 EXPIRATION skipped — grace active until ${current!.billing_grace_period_until}`);
         break;
       }
 
       await supabase.from('profiles').update({
         subscription_status: 'freemium',
         credits_included_per_month: 0,
+        credits: 0,
+        yearly_bonus_j8_pending: 0,
+        yearly_bonus_j15_pending: 0,
+        has_successful_charge: false,
         billing_grace_period_until: null,
-        updated_at: new Date().toISOString(),
+        updated_at: now,
+        // boost_credits intentionally NOT modified
       }).eq('id', userId);
-      console.log(`[rc-webhook] 🔚 EXPIRATION: ${userId} → freemium`);
+      console.log(`[rc-webhook] 🔚 EXPIRATION: ${userId} → freemium (pending cancelled, boost_credits intact)`);
       break;
     }
 

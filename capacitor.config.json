@@ -1,0 +1,22 @@
+{
+  "appId": "app.glowrate",
+  "appName": "GlowRate",
+  "webDir": "dist",
+  "plugins": {
+    "StatusBar": {
+      "style": "Light",
+      "backgroundColor": "#ffffff",
+      "overlaysWebView": false
+    },
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

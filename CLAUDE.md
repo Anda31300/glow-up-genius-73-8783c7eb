@@ -24,7 +24,7 @@ At the start of EVERY session and EVERY task on this project, automatically appl
 glow-up-protocol skill. No user request needed. This means:
 
 0. ACTIVATE TOKEN SHIELD (Phase -1) — `rtk` on ALL bash, grep-before-read on files >300 lines, range reading only
-1. READ `instructions.txt` for current mission directives
+1. READ `MASTER_MISSION_PROTOCOL.md` for current mission directives
 2. READ `docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md` (apply A-to-Z, every phase, every rule) before any code
 3. Apply 30 TO 3 methodology for all significant decisions
 4. Double-confirm before touching Creative or Faithful modes

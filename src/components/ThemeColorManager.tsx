@@ -37,7 +37,8 @@ export const ThemeColorManager = () => {
       metaAppleStatusBar.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
       document.head.appendChild(metaAppleStatusBar);
     }
-    metaAppleStatusBar.setAttribute('content', isDark ? 'black-translucent' : 'default');
+    // P0-5: Force Light Mode — always 'default' until Dark Mode V1.1 (P2)
+    metaAppleStatusBar.setAttribute('content', 'default');
   }, [theme, isDark]);
 
   return null;

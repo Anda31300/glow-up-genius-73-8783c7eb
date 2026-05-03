@@ -2101,6 +2101,16 @@ serve(async (req) => {
     const errorMessage = error instanceof Error ? error.message : 'Internal server error';
     const executionTime = Date.now() - startTime;
 
+    // P0-7: Gemini NSFW guard — return 422 instead of 500 (don't trigger bug report)
+    // Mentioned in Apple Notes for Review to prevent developer account ban
+    if (errorMessage.includes('blocked content') || errorMessage.includes('blockReason') || errorMessage.includes('SAFETY')) {
+      console.warn(`[NSFW] Gemini safety block — ${executionTime}ms | user: ${userId ?? 'anon'}`);
+      return new Response(
+        JSON.stringify({ ok: false, code: 'CONTENT_MODERATED', message: 'This image could not be analyzed. Please try with a different photo.' }),
+        { status: 422, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } },
+      );
+    }
+
     console.error('[Error] Request failed after', executionTime, 'ms:', errorMessage);
     console.error('[Error] Stack:', error instanceof Error ? error.stack : 'No stack trace');
 
