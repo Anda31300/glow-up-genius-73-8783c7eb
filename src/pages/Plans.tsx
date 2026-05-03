@@ -191,7 +191,7 @@ const Plans = () => {
 
           {billingCycle === 'yearly' && (
             <p className="text-xs text-primary mt-2 font-medium">
-              {t('plans.yearlyBonusHint') || '✦ Yearly plans include bonus credits at J+8 and J+15'}
+              {t('plans.yearlyBonusHint') || '✦ Annual Welcome Bonus — up to +600 bonus credits in your first 2 weeks, renewed every year'}
             </p>
           )}
         </div>
@@ -248,12 +248,12 @@ const Plans = () => {
                   </div>
                 )}
 
-                {/* Yearly bonus hint with plan-specific amounts */}
+                {/* Annual Welcome Bonus badge */}
                 {billingCycle === 'yearly' && plan.tier !== 'freemium' && 'yearlyBonus' in plan && (
                   <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
                     <Sparkles className="w-3 h-3 text-primary shrink-0" />
                     <span className="text-xs text-primary/80">
-                      {plan.yearlyBonus} — distributed at J+8 &amp; J+15
+                      Annual Welcome Bonus: {plan.yearlyBonus} in your first 2 weeks*
                     </span>
                   </div>
                 )}
@@ -287,6 +287,12 @@ const Plans = () => {
             );
           })}
         </div>
+
+        {billingCycle === 'yearly' && (
+          <p className="text-[10px] text-muted-foreground/60 text-center max-w-md mx-auto mt-4 px-4">
+            {t('plans.yearlyBonusDisclaimer') || '* Annual Welcome Bonus distributed in first 2 weeks (Day 8 + Day 15). Renewed yearly on renewal.'}
+          </p>
+        )}
 
         <div className="mt-8 max-w-md mx-auto">
           <Card className="p-5 glass-card border-primary/20">

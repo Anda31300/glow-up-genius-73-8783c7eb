@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,6 +66,7 @@ function DiffTable({ diff }: { diff: Diff }) {
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function SimulatePurchase() {
+  const queryClient = useQueryClient();
   const [targetEmail, setTargetEmail] = useState("");
   const [targetUserId, setTargetUserId] = useState<string | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -167,7 +169,10 @@ export default function SimulatePurchase() {
       setEmailPreview(json.email_preview ?? null);
       if (!dryRun) {
         setApplied(true);
-        toast.success("Simulation applied ✅");
+        // Invalidate credits cache so the UI reflects the new subscription/credits immediately
+        queryClient.invalidateQueries({ queryKey: ['credits'] });
+        queryClient.invalidateQueries({ queryKey: ['profile'] });
+        toast.success(`Simulation applied ✅${json.email_sent ? ' · Email sent' : ' · No email (check RESEND_API_KEY or profiles.email)'}`);
       } else {
         toast.info("Dry-run preview ready");
       }

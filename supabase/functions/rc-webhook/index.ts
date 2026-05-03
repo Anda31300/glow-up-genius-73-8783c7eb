@@ -30,24 +30,13 @@ function tierFromProductId(productId: string): string {
   return 'freemium';
 }
 
-// Credits allocated per tier per month — mirrors boost pricing (L/XL/XXL)
+// Thin delegates to SSOT — no inline values, creditAmounts.ts is the single source of truth
 function creditsForTier(tier: string): number {
-  switch (tier) {
-    case 'essential': return 400;
-    case 'pro':       return 650;
-    case 'elite':     return 1250;
-    default:          return 0;
-  }
+  return (SUBSCRIPTION_CREDITS as Record<string, number>)[tier] ?? 0;
 }
 
-// Yearly bonus amount (gross) per tier — distributed at J+8 and J+15
 function grossYearlyBonus(tier: string): number {
-  switch (tier) {
-    case 'essential': return 100;
-    case 'pro':       return 200;
-    case 'elite':     return 300;
-    default:          return 0;
-  }
+  return (YEARLY_BONUS_GROSS as Record<string, { j8: number; j15: number }>)[tier]?.j8 ?? 0;
 }
 
 // Trial only on Essential Yearly — product ID must include 'essential' AND ('yearly'|'annual'|'_yr')

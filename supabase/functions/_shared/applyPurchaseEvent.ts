@@ -40,6 +40,7 @@ export interface ApplyPurchaseEventParams {
 export interface ApplyPurchaseEventResult {
   success: boolean;
   dryRun: boolean;
+  dbUpdated: boolean;
   eventType: PurchaseEventType;
   userId: string;
   before: Record<string, unknown>;
@@ -91,7 +92,7 @@ export async function applyPurchaseEvent(
     // Most common cause: a column in PROFILE_FIELDS doesn't exist yet in the DB.
     // Apply migration 20260503_p0_yearly_bonus_system.sql to fix.
     console.error('[applyPurchaseEvent] profile fetch failed for', userId, ':', fetchErr?.message ?? 'not found');
-    return { success: false, dryRun, eventType, userId, before: {}, after: {}, emailSent: false,
+    return { success: false, dryRun, dbUpdated: false, eventType, userId, before: {}, after: {}, emailSent: false,
       error: `PROFILE_FETCH_FAILED: ${fetchErr?.message ?? 'row not found'}` };
   }
 
@@ -113,7 +114,14 @@ export async function applyPurchaseEvent(
   let updates: Partial<ProfileSnapshot & { updated_at: string }> = { updated_at: now };
   let emailPreview: { subject: string; html: string; to: string } | undefined;
   const lang = (profile.language as string) || 'en';
-  const email = profile.email as string | undefined;
+  // profiles.email is often NULL — auth.users is the source of truth
+  const profileEmail = profile.email as string | undefined;
+  let email: string | undefined = profileEmail;
+  if (!email) {
+    // Service role can call auth.admin.getUserById to get the real email
+    const { data: authData } = await supabase.auth.admin.getUserById(userId);
+    email = authData?.user?.email ?? undefined;
+  }
 
   // ─── Event handlers ────────────────────────────────────────────────────────
 
@@ -121,7 +129,7 @@ export async function applyPurchaseEvent(
 
     case 'INITIAL_PURCHASE': {
       if (classified.type !== 'subscription') {
-        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
+        return { success: false, dryRun, dbUpdated: false, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
       }
       const tier = classified.tier;
       const isYearly = classified.isYearly || forceYearly;
@@ -168,7 +176,7 @@ export async function applyPurchaseEvent(
 
     case 'RENEWAL': {
       if (classified.type !== 'subscription') {
-        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
+        return { success: false, dryRun, dbUpdated: false, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
       }
       const tier    = classified.tier;
       const isYearly = classified.isYearly || forceYearly;
@@ -223,7 +231,7 @@ export async function applyPurchaseEvent(
 
     case 'PRODUCT_CHANGE': {
       if (classified.type !== 'subscription') {
-        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
+        return { success: false, dryRun, dbUpdated: false, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
       }
       const newTier   = classified.tier;
       const newCredits = SUBSCRIPTION_CREDITS[newTier];
@@ -251,7 +259,7 @@ export async function applyPurchaseEvent(
         && new Date(profile.billing_grace_period_until) > new Date();
       if (graceActive) {
         const after = { ...before };
-        return { success: true, dryRun, eventType, userId, before, after, emailSent: false };
+        return { success: true, dryRun, dbUpdated: false, eventType, userId, before, after, emailSent: false };
       }
       updates = {
         ...updates,
@@ -269,7 +277,7 @@ export async function applyPurchaseEvent(
 
     case 'BOOST_PURCHASE': {
       if (classified.type !== 'boost') {
-        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_BOOST' };
+        return { success: false, dryRun, dbUpdated: false, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_BOOST' };
       }
       const boostSize  = classified.boostSize as BoostSize;
       const boostAdded = BOOST_CREDITS[boostSize];
@@ -287,7 +295,7 @@ export async function applyPurchaseEvent(
     }
 
     default:
-      return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: `UNKNOWN_EVENT_TYPE: ${eventType}` };
+      return { success: false, dryRun, dbUpdated: false, eventType, userId, before, after: before, emailSent: false, error: `UNKNOWN_EVENT_TYPE: ${eventType}` };
   }
 
   // Build after snapshot for audit log
@@ -298,15 +306,23 @@ export async function applyPurchaseEvent(
   let emailSent = false;
 
   if (!dryRun) {
-    await supabase.from('profiles').update(updates).eq('id', userId);
+    const { error: updateErr } = await supabase.from('profiles').update(updates).eq('id', userId);
+    if (updateErr) {
+      console.error('[applyPurchaseEvent] UPDATE failed for', userId, ':', updateErr.message);
+      return { success: false, dryRun, dbUpdated: false, eventType, userId, before, after, emailSent: false,
+        error: `UPDATE_FAILED: ${updateErr.message}` };
+    }
 
     if (emailPreview) {
-      await sendTransactionalEmail(emailPreview.to, emailPreview).catch((e) =>
-        console.warn('[applyPurchaseEvent] Email send failed:', e)
-      );
-      emailSent = true;
+      try {
+        await sendTransactionalEmail(emailPreview.to, emailPreview);
+        emailSent = true;
+      } catch (e) {
+        console.warn('[applyPurchaseEvent] Email send failed:', e);
+        // emailSent stays false — caller knows email didn't go out
+      }
     }
   }
 
-  return { success: true, dryRun, eventType, userId, before, after, emailPreview, emailSent };
+  return { success: true, dryRun, dbUpdated: !dryRun, eventType, userId, before, after, emailPreview, emailSent };
 }

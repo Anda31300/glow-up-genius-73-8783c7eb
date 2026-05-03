@@ -65,6 +65,10 @@ Deno.serve(async (req) => {
     return new Response('Invalid JSON', { status: 400, headers: cors });
   }
 
+  if (!Deno.env.get('RESEND_API_KEY')) {
+    console.warn('[admin-simulate] RESEND_API_KEY not set — emails will be silently skipped');
+  }
+
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
