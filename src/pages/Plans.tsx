@@ -298,7 +298,7 @@ const Plans = () => {
                       <div className="flex items-center gap-2 px-3 py-2 bg-accent/5 border border-accent/20 rounded-lg">
                         <Zap className="w-3 h-3 text-accent shrink-0" />
                         <span className="text-xs text-accent/80">
-                          Upgrade now → +{differential} upgrade credits*
+                          Upgrade now → +{differential} upgrade bonus credits*
                         </span>
                       </div>
                     );
