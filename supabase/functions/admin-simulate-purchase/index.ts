@@ -68,45 +68,37 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   );
 
-  // ─── Action: lookup_user by email (service role bypasses RLS) ────────────
+  // ─── Action: lookup_user by email ────────────────────────────────────────
+  // Uses admin_find_user_by_email() SQL function (SECURITY DEFINER → auth.users direct)
+  // This is the only reliable way: profiles.email is often NULL (email lives in auth.users)
   if (payload.action === 'lookup_user') {
-    const email = payload.email?.trim().toLowerCase();
+    const email = payload.email?.trim();
     if (!email) {
       return new Response(JSON.stringify({ error: 'MISSING_EMAIL' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-    // Search profiles by email (service role sees all rows)
-    const { data: byProfile } = await supabase
-      .from('profiles')
-      .select('id, email, is_test_account, subscription_status')
-      .ilike('email', email)
-      .maybeSingle();
 
-    if (byProfile) {
-      return new Response(JSON.stringify({ user: byProfile }), {
-        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    const { data, error: rpcErr } = await supabase.rpc('admin_find_user_by_email', {
+      search_email: email,
+    });
+
+    if (rpcErr) {
+      console.error('[admin-simulate] admin_find_user_by_email error:', rpcErr);
+      return new Response(JSON.stringify({ error: 'LOOKUP_ERROR', detail: rpcErr.message }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    // Fallback: search auth.users (handles cases where profiles.email is null)
-    const { data: { users }, error: authErr } = await supabase.auth.admin.listUsers({ perPage: 1000 });
-    if (!authErr && users) {
-      const match = users.find((u) => u.email?.toLowerCase() === email);
-      if (match) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('id, email, is_test_account, subscription_status')
-          .eq('id', match.id)
-          .maybeSingle();
-        return new Response(JSON.stringify({ user: profile ?? { id: match.id, email: match.email, is_test_account: false, subscription_status: 'freemium' } }), {
-          status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+    const user = Array.isArray(data) ? data[0] : null;
+    if (!user) {
+      return new Response(JSON.stringify({ error: 'USER_NOT_FOUND' }), {
+        status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    return new Response(JSON.stringify({ error: 'USER_NOT_FOUND' }), {
-      status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    return new Response(JSON.stringify({ user }), {
+      status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
 
