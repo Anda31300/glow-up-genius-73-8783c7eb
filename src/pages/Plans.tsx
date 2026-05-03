@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Check, Zap, Crown, Rocket, ArrowLeft, Sparkles, Gift } from "lucide-react";
+import { Check, Zap, Crown, Rocket, ArrowLeft, Sparkles, Gift, Info } from "lucide-react";
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import LegalFooter from "@/components/legal/LegalFooter";
@@ -139,6 +140,9 @@ const Plans = () => {
 
   const getDisplayPrice = (plan: typeof plans[0]) => plan.monthlyPrice;
 
+  const TIER_ORDER: Record<string, number> = { essential: 1, pro: 2, elite: 3 };
+  const YEARLY_BONUS_TOTAL: Record<string, number> = { essential: 200, pro: 400, elite: 600 };
+
   return (
     <div className="min-h-dvh pb-20">
       <header className="sticky top-0 z-40 depth-top-bar">
@@ -231,7 +235,25 @@ const Plans = () => {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-lg font-heading font-bold tracking-tight">{plan.name}</h3>
-                    <p className="text-xs font-medium text-foreground">{plan.limits}</p>
+                    <div className="flex items-center gap-1">
+                      <p className="text-xs font-medium text-foreground">{plan.limits}</p>
+                      {plan.tier !== 'freemium' && (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info className="w-3 h-3 text-muted-foreground cursor-help shrink-0" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-[200px] text-xs space-y-1">
+                              <p className="font-semibold">How credits work:</p>
+                              <p>🎨 Nano: 5 credits / image</p>
+                              <p>⚡ FLUX: 20 credits / image</p>
+                              <p>🎲 4 variants = 20 credits</p>
+                              <p>👥 +5 cr per extra person</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
+                    </div>
                   </div>
                   <div className="text-right">
                     {isYearlyPaid ? (
@@ -271,6 +293,19 @@ const Plans = () => {
                     <Sparkles className="w-3 h-3 text-primary shrink-0" />
                     <span className="text-xs text-primary/80">
                       Annual Welcome Bonus: {plan.yearlyBonus} in your first 2 weeks*
+                    </span>
+                  </div>
+                )}
+
+                {/* Upgrade credits badge — shown for current yearly subscribers upgrading */}
+                {billingCycle === 'yearly'
+                  && currentPlan !== 'freemium'
+                  && TIER_ORDER[plan.tier] > (TIER_ORDER[currentPlan] ?? 0)
+                  && YEARLY_BONUS_TOTAL[plan.tier] && YEARLY_BONUS_TOTAL[currentPlan] && (
+                  <div className="flex items-center gap-2 px-3 py-2 bg-accent/5 border border-accent/20 rounded-lg">
+                    <Zap className="w-3 h-3 text-accent shrink-0" />
+                    <span className="text-xs text-accent/80">
+                      Upgrade now → +{YEARLY_BONUS_TOTAL[plan.tier] - YEARLY_BONUS_TOTAL[currentPlan]} upgrade credits*
                     </span>
                   </div>
                 )}

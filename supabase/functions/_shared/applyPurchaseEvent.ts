@@ -241,8 +241,25 @@ export async function applyPurchaseEvent(
       const updatedCredits = newCredits > oldCredits
         ? currentBalance + (newCredits - oldCredits)
         : currentBalance;
-      const j8Pending  = (profile.yearly_bonus_j8_pending  ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j8  : 0;
-      const j15Pending = (profile.yearly_bonus_j15_pending ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j15 : 0;
+      let j8Pending  = (profile.yearly_bonus_j8_pending  ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j8  : 0;
+      let j15Pending = (profile.yearly_bonus_j15_pending ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j15 : 0;
+
+      // Version C differential bonus: upgrade yearly AND current tier bonus already distributed (pending=0)
+      if ((classified.isYearly || forceYearly)
+        && newCredits > oldCredits
+        && (profile.yearly_bonus_j8_pending  ?? 0) === 0
+        && (profile.yearly_bonus_j15_pending ?? 0) === 0) {
+        const oldTierEntry = (Object.entries(SUBSCRIPTION_CREDITS) as [SubscriptionTier, number][])
+          .find(([, v]) => v === oldCredits);
+        if (oldTierEntry) {
+          const differential = YEARLY_BONUS_GROSS[newTier].j8 - YEARLY_BONUS_GROSS[oldTierEntry[0]].j8;
+          if (differential > 0) {
+            j8Pending  = differential;
+            j15Pending = differential;
+          }
+        }
+      }
+
       updates = {
         ...updates,
         subscription_status:         newTier,
