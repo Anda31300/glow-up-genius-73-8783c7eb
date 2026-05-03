@@ -431,30 +431,52 @@ const Settings = () => {
             </div>
 
             <div className="space-y-0 text-xs text-muted-foreground">
+              {/* ── Grace period warning (billing issue) ── */}
+              {profile.billing_grace_period_until && new Date(profile.billing_grace_period_until) > new Date() && (
+                <div className="flex items-start gap-2 py-2 px-3 mb-2 bg-destructive/10 border border-destructive/20 rounded-lg">
+                  <span className="text-destructive font-medium">
+                    {profile.language === 'fr'
+                      ? `⚠️ Problème de paiement — accès maintenu jusqu'au ${new Date(profile.billing_grace_period_until).toLocaleDateString(profile.language === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long' })}`
+                      : `⚠️ Payment issue — access maintained until ${new Date(profile.billing_grace_period_until).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`}
+                  </span>
+                </div>
+              )}
+
+              {/* ── Trial state ── */}
               {isTrial && creditsPeriodStartAt && (() => {
                 const trialEnd = new Date(new Date(creditsPeriodStartAt).getTime() + 7 * 24 * 60 * 60 * 1000);
+                const now = new Date();
                 const locale = profile.language === 'fr' ? 'fr-FR' : 'en-US';
                 const dateStr = trialEnd.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+                const nextRefill = new Date(trialEnd.getTime() + 1000); // day after trial = first paid renewal
+                const nextRefillStr = nextRefill.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
                 return (
                   <>
                     <div className="flex items-center justify-between py-1.5 border-t border-border">
-                      <span>{profile.language === 'fr' ? 'Essai se termine le' : 'Trial ends on'}</span>
-                      <span className="font-medium text-foreground">{dateStr}</span>
-                    </div>
-                    <div className="flex items-center justify-between py-1.5 border-t border-border">
                       <span>{profile.language === 'fr' ? 'Aucun paiement avant le' : 'No payment before'}</span>
-                      <span className="font-medium text-foreground">{dateStr}</span>
+                      <span className="font-medium text-foreground">
+                        {trialEnd > now ? dateStr : (profile.language === 'fr' ? 'Essai en cours de finalisation' : 'Trial being finalized')}
+                      </span>
                     </div>
+                    {trialEnd > now && (
+                      <div className="flex items-center justify-between py-1.5 border-t border-border">
+                        <span>{profile.language === 'fr' ? 'Fin de l\'essai gratuit (7j)' : 'Free trial ends (7 days)'}</span>
+                        <span className="font-medium text-foreground">{dateStr}</span>
+                      </div>
+                    )}
                     {creditsIncludedPerMonth > 0 && (
                       <div className="flex items-center justify-between py-1.5 border-t border-border">
                         <span>{profile.language === 'fr' ? 'Après l\'essai' : 'After your trial'}</span>
-                        <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} {profile.language === 'fr' ? 'crédits / période' : 'credits / period'}</span>
+                        <span className="font-medium text-foreground">
+                          {creditsIncludedPerMonth.toLocaleString()} {profile.language === 'fr' ? `crédits le ${nextRefillStr}` : `credits on ${nextRefillStr}`}
+                        </span>
                       </div>
                     )}
                   </>
                 );
               })()}
 
+              {/* ── Active subscription ── */}
               {!isTrial && (
                 <>
                   {creditsIncludedPerMonth > 0 && (
@@ -465,9 +487,9 @@ const Settings = () => {
                   )}
                   {creditsPeriodStartAt && (
                     <div className="flex items-center justify-between py-1.5 border-t border-border">
-                      <span>{profile.language === 'fr' ? 'Période débutée le' : 'Period started'}</span>
+                      <span>{profile.language === 'fr' ? 'Prochaine recharge (estimée)' : 'Next refill (estimated)'}</span>
                       <span className="font-medium text-foreground">
-                        {new Date(creditsPeriodStartAt).toLocaleDateString(
+                        {new Date(new Date(creditsPeriodStartAt).getTime() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString(
                           profile.language === 'fr' ? 'fr-FR' : 'en-US',
                           { day: 'numeric', month: 'long', year: 'numeric' }
                         )}
@@ -476,9 +498,7 @@ const Settings = () => {
                   )}
                   <div className="flex items-center justify-between py-1.5 border-t border-border">
                     <span>{profile.language === 'fr' ? 'Renouvellement' : 'Renewal'}</span>
-                    <span className="font-medium text-foreground">
-                      {profile.language === 'fr' ? 'Via App Store / Google Play' : 'Via App Store / Google Play'}
-                    </span>
+                    <span className="font-medium text-foreground">App Store / Google Play</span>
                   </div>
                 </>
               )}
