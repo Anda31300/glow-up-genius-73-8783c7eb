@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405, headers: cors });
   }
+  }
 
   // ─── Admin auth ───────────────────────────────────────────────────────────
   let adminUserId: string;
@@ -151,42 +152,54 @@ Deno.serve(async (req) => {
     return json200({ success: false, error: result.error });
   }
 
-  // If not dry_run, also apply DB and send email
+  // If not dry_run, apply DB changes
   if (!dry_run) {
-    // Re-run without dry_run to apply DB changes
-    const applied = await applyPurchaseEvent({
-      supabase,
-      userId: target_user_id,
-      eventType: event_type,
-      productId: product_id,
-      periodType: period_type,
-      isRefund: is_refund,
-      dryRun: false,
-      forceYearly: force_yearly,
-    });
+    try {
+      const applied = await applyPurchaseEvent({
+        supabase,
+        userId: target_user_id,
+        eventType: event_type,
+        productId: product_id,
+        periodType: period_type,
+        isRefund: is_refund,
+        dryRun: false,
+        forceYearly: force_yearly,
+      });
 
-    // Write audit log
-    await supabase.from('admin_simulation_log').insert({
-      admin_user_id:    adminUserId,
-      target_user_id,
-      source:           'admin_simulation',
-      idempotency_key:  idempotency_key ?? null,
-      simulation_type:  event_type === 'BOOST_PURCHASE' ? 'boost' : 'subscription',
-      product_simulated: product_id,
-      event_type,
-      changes_before:   applied.before,
-      changes_after:    applied.after,
-      email_sent:       applied.emailSent,
-      dry_run:          false,
-    }).catch((e: unknown) => console.warn('[admin-simulate] Audit log insert failed:', e));
+      if (!applied.success) {
+        console.error('[admin-simulate] apply failed:', applied.error);
+        return json200({ success: false, error: applied.error });
+      }
 
-    return new Response(JSON.stringify({
-      success: true,
-      dry_run: false,
-      diff: { before: applied.before, after: applied.after },
-      email_sent: applied.emailSent,
-      email_preview: applied.emailPreview,
-    }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
+      // Write audit log (best-effort — failure doesn't block response)
+      supabase.from('admin_simulation_log').insert({
+        admin_user_id:     adminUserId,
+        target_user_id,
+        source:            'admin_simulation',
+        idempotency_key:   idempotency_key ?? null,
+        simulation_type:   event_type === 'BOOST_PURCHASE' ? 'boost' : 'subscription',
+        product_simulated: product_id,
+        event_type,
+        changes_before:    applied.before,
+        changes_after:     applied.after,
+        email_sent:        applied.emailSent,
+        dry_run:           false,
+      }).then(({ error: logErr }) => {
+        if (logErr) console.warn('[admin-simulate] audit log failed:', logErr.message);
+      });
+
+      return json200({
+        success: true,
+        dry_run: false,
+        diff: { before: applied.before, after: applied.after },
+        email_sent: applied.emailSent,
+        email_preview: applied.emailPreview,
+      });
+    } catch (applyErr: unknown) {
+      const msg = applyErr instanceof Error ? applyErr.message : String(applyErr);
+      console.error('[admin-simulate] APPLY THROW:', msg);
+      return json200({ success: false, error: 'APPLY_EXCEPTION', detail: msg });
+    }
   }
 
   // Dry-run: return preview only

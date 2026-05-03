@@ -104,7 +104,6 @@ export async function applyPurchaseEvent(
     yearly_bonus_j8_pending:   profile.yearly_bonus_j8_pending,
     yearly_bonus_j15_pending:  profile.yearly_bonus_j15_pending,
     billing_grace_period_until: profile.billing_grace_period_until,
-    trial_credits:             profile.trial_credits,
   };
 
   const now = new Date().toISOString();
@@ -135,7 +134,6 @@ export async function applyPurchaseEvent(
           subscription_status:         'trialing',
           credits_included_per_month:  SUBSCRIPTION_CREDITS.essential,
           credits:                     TRIAL_CREDITS,
-          trial_credits:               TRIAL_CREDITS,
           has_successful_charge:       false,
           yearly_bonus_j8_pending:     bonus,
           yearly_bonus_j15_pending:    bonus,
