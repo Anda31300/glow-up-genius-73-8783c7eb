@@ -31,7 +31,6 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405, headers: cors });
   }
-  }
 
   // ─── Admin auth ───────────────────────────────────────────────────────────
   let adminUserId: string;
