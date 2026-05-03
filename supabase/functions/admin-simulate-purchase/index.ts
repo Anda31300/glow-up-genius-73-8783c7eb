@@ -122,12 +122,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  // ─── Guard: self-simulation ───────────────────────────────────────────────
-  if (adminUserId === target_user_id) {
-    return new Response(JSON.stringify({ error: 'SELF_SIMULATION_FORBIDDEN' }), {
-      status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
-    });
-  }
+  // Self-simulation is allowed — admin testing their own account is a valid use case
 
   // ─── Fetch target user + guard: destructive on non-test accounts ──────────
   const { data: targetProfile } = await supabase
