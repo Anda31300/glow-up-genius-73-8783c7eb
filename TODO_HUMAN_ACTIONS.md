@@ -59,6 +59,114 @@
 - [ ] ⚠️ **Après avoir configuré les prix IAP** : mettre à jour `Plans.tsx:78/99/120` si Apple impose des tiers différents (ex: €179.99 au lieu de €175.99). Le calcul dynamique `yearlyPrice/12` et `Save €X/yr` s'adaptent automatiquement.
 - [ ] Dans RevenueCat : créer 3 Offerings (Essential, Pro, Elite) + 1 Offering packs
 
+### P1-2 — Intégrer RevenueCat SDK + brancher les boutons d'achat (CRITIQUE)
+
+> **État actuel** : tous les boutons "Choose Plan" et boost "Buy" font `toast.info('paymentComingSoon')` — aucun achat réel n'est possible. C'est le bloc le plus important avant le launch.
+
+**Étape 1 — Choisir le wrapper natif de l'app web**
+
+L'app est une PWA React/Vite. Pour utiliser les IAP Apple/Google, il faut l'embarquer dans une coque native. 2 options :
+
+| Option | Effort | Avantage |
+|---|---|---|
+| **Capacitor (recommandé)** | ~2h setup | Ajoute iOS/Android à ton projet Vite existant |
+| React Native | Réécriture partielle | Trop lourd pour ce stade |
+
+```bash
+# Setup Capacitor
+npm install @capacitor/core @capacitor/cli
+npx cap init GlowRate app.glowrate.glowrate
+npm install @capacitor/ios @capacitor/android
+npx cap add ios
+npx cap add android
+```
+
+**Étape 2 — Installer le plugin RevenueCat pour Capacitor**
+
+```bash
+npm install @revenuecat/purchases-capacitor
+npx cap sync
+```
+
+**Étape 3 — Initialiser RevenueCat au démarrage de l'app** (`src/main.tsx` ou `src/App.tsx`)
+
+```typescript
+import { Purchases } from '@revenuecat/purchases-capacitor';
+import { Capacitor } from '@capacitor/core';
+
+if (Capacitor.isNativePlatform()) {
+  await Purchases.configure({
+    apiKey: import.meta.env.VITE_REVENUECAT_API_KEY, // iOS key ou Android key selon la plateforme
+    appUserID: user?.id ?? null, // UUID Supabase = RevenueCat user ID
+  });
+}
+```
+
+- Clé iOS : RevenueCat Dashboard → Apps → iOS App → Public SDK Key
+- Clé Android : RevenueCat Dashboard → Apps → Android App → Public SDK Key
+- Ajouter `VITE_REVENUECAT_API_KEY` dans `.env` (et dans Cloudflare Workers env vars)
+
+**Étape 4 — Remplacer les `toast.info('paymentComingSoon')` dans Plans.tsx**
+
+Dans `src/pages/Plans.tsx`, les boutons "Choose Plan" (`ligne ~331`) et boost "Buy" (`ligne ~388`) font actuellement un toast. À remplacer par :
+
+```typescript
+const handlePurchase = async (productId: string) => {
+  if (!Capacitor.isNativePlatform()) {
+    toast.info('Available on iOS and Android app');
+    return;
+  }
+  try {
+    const offerings = await Purchases.getOfferings();
+    const pkg = offerings.current?.availablePackages.find(
+      p => p.product.identifier === productId
+    );
+    if (!pkg) { toast.error('Product not found'); return; }
+    await Purchases.purchasePackage({ aPackage: pkg });
+    // Webhook RevenueCat → Supabase rc-webhook → crédits mis à jour automatiquement
+    toast.success('Subscription active!');
+  } catch (e) {
+    if ((e as any).code !== 'PURCHASE_CANCELLED') toast.error('Purchase failed');
+  }
+};
+```
+
+Mapping productId à utiliser :
+- Essential Monthly → `gug_essential_monthly`
+- Essential Yearly → `gug_essential_yearly`
+- Pro Monthly → `gug_pro_monthly`
+- Pro Yearly → `gug_pro_yearly`
+- Elite Monthly → `gug_elite_monthly`
+- Elite Yearly → `gug_elite_yearly`
+- Boost S → `gug_boost_s` (etc.)
+
+**Étape 5 — Restore Purchases (Settings.tsx)**
+
+Remplacer le fallback web actuel (`Settings.tsx:125`) par :
+
+```typescript
+if (Capacitor.isNativePlatform()) {
+  await Purchases.restorePurchases();
+  // RevenueCat renvoie RENEWAL webhook → rc-webhook → crédits restaurés
+} else {
+  // fallback actuel (appel edge function recover-purchase)
+}
+```
+
+**Étape 6 — Configurer le webhook RevenueCat**
+
+Dans **RevenueCat Dashboard → Project → Integrations → Webhooks** :
+- URL : `https://edokwhbnurvgirjtzmyf.supabase.co/functions/v1/rc-webhook`
+- Secret : générer un secret → copier dans Supabase Secrets comme `REVENUECAT_WEBHOOK_SECRET`
+- Events à activer : INITIAL_PURCHASE, RENEWAL, CANCELLATION, EXPIRATION, BILLING_ISSUE, PRODUCT_CHANGE, NON_RENEWING_PURCHASE
+
+**Étape 7 — Tester le flow complet en Sandbox**
+
+1. App Store Connect → Users & Access → Sandbox Testers → créer un email de test
+2. Sur iPhone (TestFlight ou device dev), se connecter avec le compte Sandbox
+3. Acheter un plan → vérifier dans Supabase Dashboard → Table `profiles` → `subscription_status` changé
+4. Vérifier que les crédits sont bien crédités
+
 ### P1-11 complémentaire — Email de retry paiement échoué
 - [ ] Configurer l'envoi d'email via Resend / Postmark / SendGrid
 - [ ] Ajouter la variable d'env `RESEND_API_KEY` (ou équivalent) dans Supabase Dashboard
