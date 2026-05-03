@@ -613,6 +613,46 @@ Admin remapping : `'pro'` → `'elite'` (admin a accès Elite).
 
 ---
 
+---
+
+## Vérification post-résolution P1 (agents parallèles — 2026-05-03)
+
+**TypeScript :** `node_modules/.bin/tsc --noEmit` → **0 erreurs** (avant et après fixes)
+
+### Audit-Source (6/6 DONE)
+
+| Item | Preuve code | Résultat |
+|---|---|---|
+| useCredits refactor | `useCredits.tsx:10-13` type · `:31` SELECT · `:50` isPremium · `:52` isTrial | ✅ DONE |
+| TrialActiveBanner | `TrialActiveBanner.tsx` existe · `Upload.tsx:577-583` isTrial guard | ✅ DONE |
+| Settings plan card | `Settings.tsx:21` import · `:31` destructure · `:409` guard non-freemium · `:447` date IAP | ✅ DONE |
+| CreditsReceipt | `CreditsReceipt.tsx` existe · `CombisTab.tsx:75` !enhancing guard | ✅ DONE |
+| History loadMore | `History.tsx:59` PAGE_SIZE · `:86-103` cursor loadMore · `:516-521` bouton | ✅ DONE |
+| WaitlistForm | `WaitlistForm.tsx` existe · `HeroSection.tsx:67` injection · migration SQL | ✅ DONE |
+
+### Regression check (5/5 PASS)
+
+| Vérification | Résultat |
+|---|---|
+| useCredits backward compat (tous les anciens champs présents) | ✅ PASS |
+| History.tsx queryKey + initial query inchangés | ✅ PASS |
+| Upload.tsx position banner (avant MainContent error boundary) | ✅ PASS |
+| CombisTab.tsx !enhancing guard + props VariantCarousel intacts | ✅ PASS |
+| HeroSection.tsx layout CTA + TrustBadge préservés | ✅ PASS |
+
+### 🐛 Bugs détectés et corrigés immédiatement
+
+| Sévérité | Bug | Fichier:Ligne | Fix |
+|---|---|---|---|
+| 🔴 **CRITIQUE** | `setHistory` ReferenceError — crash runtime sur `loadVariants()`. `setHistory` supprimé par la migration useQuery mais pas mis à jour. | `History.tsx:180` | `queryClient.setQueryData + setExtraHistory(prev => prev.map(patcher))` |
+| 🟠 **IMPORTANT** | FLUX access bloqué pour `elite`/`trialing`/`essential` — allowlist `['standard', 'pro', 'admin']` avec `'admin'` mort | `BananaModelSelector.tsx:27` | `['pro', 'elite', 'standard']` |
+| 🟠 **IMPORTANT** | Pro modes bloqués pour tous les tiers v10 — même allowlist obsolète | `EnhancementModeDialog.tsx:41` | Utilise `isPremium` de `useCredits` directement |
+| ⚪ mineur | `'standard'` manquait dans SubscriptionStatus type (mais présent dans isPremium array) | `useCredits.tsx:10` | Ajouté + `'ultra'` pour compat legacy complète |
+
+**Commit correctif :** `fix(p1-post-verification)` — 4 fichiers, 0 erreur TypeScript
+
+---
+
 ## Items P1 HUMAINS — EN ATTENTE
 
 | Item | Action | Status |
