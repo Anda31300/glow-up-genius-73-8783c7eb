@@ -405,7 +405,7 @@ const Settings = () => {
           </div>
         )}
 
-        {/* P1-5: Plan & Credits card — shows current balance + next reset (IAP-period based) */}
+        {/* Plan & Credits card */}
         {user && subscriptionStatus !== 'freemium' && (
           <Card className="mt-6 p-6 glass-card">
             <div className="flex items-center gap-3 mb-4">
@@ -418,47 +418,75 @@ const Settings = () => {
                     ? (profile.language === 'fr' ? 'Essai gratuit actif' : 'Free trial active')
                     : `${subscriptionStatus.charAt(0).toUpperCase() + subscriptionStatus.slice(1)} plan`}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  {profile.language === 'fr' ? 'Abonnement GlowRate' : 'GlowRate subscription'}
-                </p>
+                <p className="text-xs text-muted-foreground">GlowRate</p>
               </div>
               <div className="ml-auto text-right">
                 <p className="text-xl font-bold tabular-nums">{(credits ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">
-                  {profile.language === 'fr' ? 'crédits restants' : 'credits left'}
+                  {isTrial
+                    ? (profile.language === 'fr' ? 'crédits d\'essai' : 'trial credits')
+                    : (profile.language === 'fr' ? 'crédits restants' : 'credits left')}
                 </p>
               </div>
             </div>
-            <div className="space-y-2 text-xs text-muted-foreground">
-              {creditsIncludedPerMonth > 0 && (
-                <div className="flex items-center justify-between py-1.5 border-t border-border">
-                  <span>{profile.language === 'fr' ? 'Crédits par période' : 'Credits per period'}</span>
-                  <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} cr</span>
-                </div>
-              )}
-              <div className="flex items-center justify-between py-1.5 border-t border-border">
-                <span>{profile.language === 'fr' ? 'Cycle de facturation' : 'Billing cycle'}</span>
-                <span className="font-medium text-foreground">
-                  {isTrial
-                    ? (profile.language === 'fr' ? 'Essai — reset à J+8' : 'Trial — resets at J+8')
-                    : (profile.language === 'fr' ? 'Période IAP (non calendaire)' : 'IAP period (not calendar)')}
-                </span>
-              </div>
-              {creditsPeriodStartAt && (
-                <div className="flex items-center justify-between py-1.5 border-t border-border">
-                  <span>{profile.language === 'fr' ? 'Début de période' : 'Period start'}</span>
-                  <span className="font-medium text-foreground">
-                    {new Date(creditsPeriodStartAt).toLocaleDateString(
-                      profile.language === 'fr' ? 'fr-FR' : 'en-US',
-                      { day: 'numeric', month: 'short', year: 'numeric' }
+
+            <div className="space-y-0 text-xs text-muted-foreground">
+              {isTrial && creditsPeriodStartAt && (() => {
+                const trialEnd = new Date(new Date(creditsPeriodStartAt).getTime() + 7 * 24 * 60 * 60 * 1000);
+                const locale = profile.language === 'fr' ? 'fr-FR' : 'en-US';
+                const dateStr = trialEnd.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+                return (
+                  <>
+                    <div className="flex items-center justify-between py-1.5 border-t border-border">
+                      <span>{profile.language === 'fr' ? 'Essai se termine le' : 'Trial ends on'}</span>
+                      <span className="font-medium text-foreground">{dateStr}</span>
+                    </div>
+                    <div className="flex items-center justify-between py-1.5 border-t border-border">
+                      <span>{profile.language === 'fr' ? 'Aucun paiement avant le' : 'No payment before'}</span>
+                      <span className="font-medium text-foreground">{dateStr}</span>
+                    </div>
+                    {creditsIncludedPerMonth > 0 && (
+                      <div className="flex items-center justify-between py-1.5 border-t border-border">
+                        <span>{profile.language === 'fr' ? 'Après l\'essai' : 'After your trial'}</span>
+                        <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} {profile.language === 'fr' ? 'crédits / période' : 'credits / period'}</span>
+                      </div>
                     )}
-                  </span>
-                </div>
+                  </>
+                );
+              })()}
+
+              {!isTrial && (
+                <>
+                  {creditsIncludedPerMonth > 0 && (
+                    <div className="flex items-center justify-between py-1.5 border-t border-border">
+                      <span>{profile.language === 'fr' ? 'Crédits par renouvellement' : 'Credits per renewal'}</span>
+                      <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} cr</span>
+                    </div>
+                  )}
+                  {creditsPeriodStartAt && (
+                    <div className="flex items-center justify-between py-1.5 border-t border-border">
+                      <span>{profile.language === 'fr' ? 'Période débutée le' : 'Period started'}</span>
+                      <span className="font-medium text-foreground">
+                        {new Date(creditsPeriodStartAt).toLocaleDateString(
+                          profile.language === 'fr' ? 'fr-FR' : 'en-US',
+                          { day: 'numeric', month: 'long', year: 'numeric' }
+                        )}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between py-1.5 border-t border-border">
+                    <span>{profile.language === 'fr' ? 'Renouvellement' : 'Renewal'}</span>
+                    <span className="font-medium text-foreground">
+                      {profile.language === 'fr' ? 'Via App Store / Google Play' : 'Via App Store / Google Play'}
+                    </span>
+                  </div>
+                </>
               )}
-              <p className="pt-1 italic text-[11px] leading-relaxed">
+
+              <p className="pt-2 text-[11px] leading-relaxed border-t border-border mt-1">
                 {profile.language === 'fr'
-                  ? '⚠️ Les crédits se rechargent à chaque renouvellement RevenueCat — pas le 1er du mois.'
-                  : '⚠️ Credits reset on each RevenueCat renewal event — not on the 1st of the month.'}
+                  ? 'Les crédits se rechargent à chaque renouvellement de votre abonnement.'
+                  : 'Credits renew at each billing cycle of your subscription.'}
               </p>
             </div>
           </Card>
