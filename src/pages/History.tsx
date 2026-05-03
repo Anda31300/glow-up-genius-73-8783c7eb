@@ -6,7 +6,8 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
+import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, SortAsc, SortDesc, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -55,6 +56,11 @@ const History = () => {
   const [syncing, setSyncing] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
+  // P2-9: Search + sort
+  const [searchQuery, setSearchQuery] = useState('');
+  type SortKey = 'date_desc' | 'date_asc' | 'score_desc' | 'score_asc';
+  const [sortKey, setSortKey] = useState<SortKey>('date_desc');
+
   // P1-6: Load More pagination — cursor-based, appends to first page
   const PAGE_SIZE = 50;
   const [extraHistory, setExtraHistory] = useState<HistoryItem[]>([]);
@@ -82,6 +88,25 @@ const History = () => {
   });
 
   const allHistory = [...history, ...extraHistory];
+
+  // P2-9: filter + sort (client-side on loaded data)
+  const filteredHistory = allHistory
+    .filter(item => {
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        (item.category || '').toLowerCase().includes(q) ||
+        (item.sub_category || '').toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      switch (sortKey) {
+        case 'date_asc':  return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        case 'score_desc': return (b.final_score ?? b.score_original ?? 0) - (a.final_score ?? a.score_original ?? 0);
+        case 'score_asc':  return (a.final_score ?? a.score_original ?? 0) - (b.final_score ?? b.score_original ?? 0);
+        default:           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      }
+    });
 
   const loadMore = async () => {
     const cursor = allHistory[allHistory.length - 1]?.created_at;
@@ -228,8 +253,36 @@ const History = () => {
       </header>
       
       <main className="container py-8">
-        <h1 className="text-3xl font-heading font-bold tracking-tight mb-6">{t('history.title')}</h1>
-        
+        <h1 className="text-3xl font-heading font-bold tracking-tight mb-4">{t('history.title')}</h1>
+
+        {/* P2-9: Search + sort controls */}
+        <div className="flex gap-2 mb-6">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <Input
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder={language === 'fr' ? 'Chercher par catégorie…' : 'Search by category…'}
+              className="pl-9 pr-8 h-9 text-sm"
+            />
+            {searchQuery && (
+              <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          <select
+            value={sortKey}
+            onChange={e => setSortKey(e.target.value as SortKey)}
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+          >
+            <option value="date_desc">{language === 'fr' ? 'Plus récent' : 'Newest first'}</option>
+            <option value="date_asc">{language === 'fr' ? 'Plus ancien' : 'Oldest first'}</option>
+            <option value="score_desc">{language === 'fr' ? 'Meilleur score' : 'Best score'}</option>
+            <option value="score_asc">{language === 'fr' ? 'Score le plus bas' : 'Lowest score'}</option>
+          </select>
+        </div>
+
         {pendingHistory.length > 0 && (
           <Card className="mb-6 p-4 border-orange-500/50 bg-orange-50/50 dark:bg-orange-950/20">
             <div className="flex items-center justify-between">
@@ -254,7 +307,7 @@ const History = () => {
           </Card>
         )}
         
-        {allHistory.length === 0 && pendingHistory.length === 0 ? (
+        {filteredHistory.length === 0 && pendingHistory.length === 0 ? (
           <Card className="p-12 text-center">
             <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">{t('history.empty')}</h3>
@@ -317,7 +370,7 @@ const History = () => {
               </Card>
             ))}
             
-            {allHistory.map((item) => {
+            {filteredHistory.map((item) => {
               const variants = item.all_generated_images || item.improved_images || [];
               const hasVariants = Array.isArray(variants) && variants.length > 0;
               const isOpen = expandedItems[item.id] || false;

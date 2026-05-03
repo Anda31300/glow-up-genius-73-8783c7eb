@@ -9,12 +9,13 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette, CreditCard } from "lucide-react";
+import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette, CreditCard, TrendingUp } from "lucide-react";
 import UsersManagement from "@/components/admin/UsersManagement";
 import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
 import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
 import ThemeEditor from "@/components/admin/ThemeEditor";
 import CreditsManagement from "@/components/admin/CreditsManagement";
+import DailyEconomics from "@/components/admin/DailyEconomics";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -224,8 +225,12 @@ const Admin = () => {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="moderation" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+        <Tabs defaultValue="economics" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-7">
+            <TabsTrigger value="economics">
+              <TrendingUp className="w-4 h-4 mr-2" />
+              Economics
+            </TabsTrigger>
             <TabsTrigger value="moderation">
               <Shield className="w-4 h-4 mr-2" />
               {t('admin.tabs.moderation')}
@@ -251,6 +256,11 @@ const Admin = () => {
               Themes
             </TabsTrigger>
           </TabsList>
+
+          {/* P2-1: Daily Economics dashboard */}
+          <TabsContent value="economics">
+            <DailyEconomics />
+          </TabsContent>
 
           <TabsContent value="moderation">
             <Card className="p-12 text-center">

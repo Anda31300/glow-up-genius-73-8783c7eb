@@ -173,6 +173,7 @@ Deno.serve(async (req) => {
           subscription_status: 'trialing',
           credits_included_per_month: creditsForTier('essential'), // 400 — tier reference for features
           credits: 120,
+          trial_credits: 120,               // P2-2: separate analytics field for trial conversion tracking
           has_successful_charge: false,
           yearly_bonus_j8_pending: bonus,   // 100cr — distributed at J+8 if has_successful_charge
           yearly_bonus_j15_pending: bonus,  // 100cr — distributed at J+15

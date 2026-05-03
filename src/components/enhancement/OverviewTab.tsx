@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { ZoneVisualization } from "@/components/ZoneVisualization";
 import { useEnhancement } from "@/contexts/EnhancementContext";
+import ReferralShare from "@/components/ReferralShare";
 
 export const OverviewTab = memo(() => {
   const {
@@ -139,6 +140,11 @@ export const OverviewTab = memo(() => {
       >
         {t('enhancement.validateButton')}
       </Button>
+
+      {/* P2-3: Referral share — shown when user has a selected image (result ready) */}
+      {selectedImage && !enhancing && (
+        <ReferralShare compact />
+      )}
     </>
   );
 });

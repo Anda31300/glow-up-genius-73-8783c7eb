@@ -464,8 +464,8 @@ serve(async (req) => {
               headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             });
           }
-          // P1-3: Updated tier names — essential/pro/elite (new) + basic/standard/ultra (legacy)
-          const PAID_SUBSCRIPTIONS = ['essential', 'pro', 'elite', 'basic', 'standard', 'ultra'];
+          // v10: trialing = paid tier (no watermark, but Nano-only until J+8 payment)
+          const PAID_SUBSCRIPTIONS = ['trialing', 'essential', 'pro', 'elite', 'basic', 'standard', 'ultra'];
           const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
           shouldApplyWatermark = !(isAdmin || isPaidSubscription);
 
@@ -477,12 +477,24 @@ serve(async (req) => {
     }
 
     // =========================================================
+    // 🔒 P0-8 TRIALING NANO LOCK — trial users get Nano only until J+8
+    // Prevents FLUX abuse during 7-day trial (has_successful_charge = false)
+    // =========================================================
+    if (subscriptionStatus === 'trialing' && !isAdmin) {
+      if (bananaModel === 'banana-pro') {
+        bananaModel = 'banana';
+        console.log(`[TrialLock] 🔒 FLUX → Nano (trialing user — no charge confirmed yet)`);
+      }
+    }
+
+    // =========================================================
     // 🚦 P1-7 TIERED RATE LIMITING — per-plan limits
     // freemium: 3/min | essential: 10/min | pro: 20/min | elite: unlimited (60)
     // =========================================================
     if (authenticatedUserId && !isAdmin) {
       const TIERED_LIMITS: Record<string, number> = {
         freemium: 3,
+        trialing: 10,
         essential: 10, basic: 10,
         pro: 20, standard: 20,
         elite: 60, ultra: 60,
