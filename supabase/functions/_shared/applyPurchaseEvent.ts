@@ -118,10 +118,11 @@ export async function applyPurchaseEvent(
   const profileEmail = profile.email as string | undefined;
   let email: string | undefined = profileEmail;
   if (!email) {
-    // Service role can call auth.admin.getUserById to get the real email
-    const { data: authData } = await supabase.auth.admin.getUserById(userId);
+    const { data: authData, error: authErr } = await supabase.auth.admin.getUserById(userId);
     email = authData?.user?.email ?? undefined;
+    if (authErr) console.warn('[applyPurchaseEvent] auth.admin.getUserById error:', authErr.message);
   }
+  console.log('[applyPurchaseEvent] email resolved:', email ?? 'NULL — no email will be sent');
 
   // ─── Event handlers ────────────────────────────────────────────────────────
 

@@ -126,6 +126,8 @@ export async function sendTransactionalEmail(
     body: JSON.stringify({ from: FROM, to: [to], subject: template.subject, html: template.html }),
   });
   if (!res.ok) {
-    console.warn('[emailTemplates] Resend error', res.status, await res.text());
+    const body = await res.text();
+    console.warn('[emailTemplates] Resend error', res.status, body);
+    throw new Error(`Resend ${res.status}: ${body}`);
   }
 }
