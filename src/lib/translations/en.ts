@@ -372,7 +372,7 @@ export const en = {
           presetDeleted: 'Preset deleted',
         },
         errors: {
-          saveFailed: 'Failed to save empreinte',
+          saveFailed: 'Failed to save aesthetic profile',
         },
       },
       drift: {

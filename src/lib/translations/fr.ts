@@ -357,14 +357,14 @@ export const fr = {
         noPresets: 'Aucun preset sauvegardé',
         presetNamePlaceholder: 'Nom du preset (ex : Rétro 70s)',
         toasts: {
-          saved: 'Empreinte esthétique sauvegardée',
+          saved: 'Profil esthétique sauvegardé',
           uploaded: 'Image de référence téléversée',
           presetSaved: 'Preset sauvegardé',
           presetApplied: 'Preset appliqué',
           presetDeleted: 'Preset supprimé',
         },
         errors: {
-          saveFailed: 'Échec de la sauvegarde de l\'empreinte',
+          saveFailed: 'Échec de la sauvegarde du profil',
         },
       },
       drift: {
