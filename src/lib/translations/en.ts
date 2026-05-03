@@ -64,7 +64,7 @@ export const en = {
         startButton: 'Start Now',
       },
       socialProof: '12,000+ photos enhanced by our community',
-      modeStudio: '\u2728 Studio Restore',
+      modeStudio: '\u2728 Pro Retouch',
       modeMagic: '\ud83e\ude84 Magic Transform',
     },
     onboarding: {
@@ -108,7 +108,7 @@ export const en = {
         image: {
           label: 'Image',
           desc: 'A photo to enhance',
-          hint: 'Classic enhancements: Studio Restore preserves, Magic Transform reinvents.',
+          hint: 'Classic enhancements: Pro Retouch preserves, Magic Transform reinvents.',
         },
         character: {
           label: 'Character',
@@ -236,7 +236,7 @@ export const en = {
       title: 'Meet Character Lock',
       subtitle: 'Preserve your identity across enhancements and generate faithful images from your characters.',
       modeImageTitle: 'A photo alone',
-      modeImageDesc: 'Standard enhancements: Studio Restore preserves, Magic Transform reinvents.',
+      modeImageDesc: 'Standard enhancements: Pro Retouch preserves, Magic Transform reinvents.',
       modeCharTitle: 'A character alone',
       modeCharDesc: 'AI generation from a character profile (Magic Transform only).',
       characterTrainingBadge: 'Character Training',
@@ -324,12 +324,12 @@ export const en = {
         reset: 'Reset learning',
         delete: 'Delete',
         setPhoto: 'Set as reference photo',
-        editPersona: 'Aesthetic empreinte',
+        editPersona: 'Aesthetic profile',
         duplicate: 'Duplicate this character',
         create: 'New character',
       },
       persona: {
-        creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Studio Restore mode they are strictly ignored.',
+        creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Pro Retouch mode they are strictly ignored.',
         allOptional: 'All fields below are optional — add only what you like.',
         optionalSuffix: '(optional)',
         urlPlaceholder: 'HTTPS reference image URL',
@@ -358,14 +358,14 @@ export const en = {
         positiveAnchorsLabel: 'Required elements (max 10)',
         negativeAnchorsLabel: 'Forbidden elements (max 10)',
         anchorsPlaceholder: 'comma separated, e.g. vintage watch, scarf',
-        saveCta: 'Save empreinte',
+        saveCta: 'Save aesthetic profile',
         conflicts: 'Conflict detected ({tags}) — kept in forbidden list',
         saveAsPreset: 'Save as preset',
         loadPreset: 'Load a preset…',
         noPresets: 'No presets saved',
         presetNamePlaceholder: 'Preset name (e.g. Retro 70s)',
         toasts: {
-          saved: 'Aesthetic empreinte saved',
+          saved: 'Aesthetic profile saved',
           uploaded: 'Reference image uploaded',
           presetSaved: 'Preset saved',
           presetApplied: 'Preset applied',
@@ -1115,7 +1115,7 @@ export const en = {
       fluxMaxLocked: 'Upgrade to Standard or Pro to unlock FLUX 2 MAX',
     },
     dualMode: {
-      studioRestore: 'Studio Restore',
+      studioRestore: 'Pro Retouch',
       magicTransform: 'Magic Transform',
       subtle: 'Subtle',
       medium: 'Medium',
@@ -1553,5 +1553,8 @@ export const en = {
       professional_polish: 'Professional polish',
       texture_refinement: 'Texture refinement',
       fabric_detail: 'Fabric detail',
+    },
+    freemiumPaywall: {
+      resultsReady: 'Your results are ready. Subscribe to reveal your transformations.',
     },
   };

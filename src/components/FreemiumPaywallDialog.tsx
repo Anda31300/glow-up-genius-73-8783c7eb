@@ -60,7 +60,7 @@ const PLANS = [
 
 export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDialogProps) {
   const navigate = useNavigate();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isFr = language === 'fr';
   const [billing, setBilling] = useState<BillingPeriod>('yearly');
 
@@ -82,9 +82,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
               </AlertDialogTitle>
             </div>
             <AlertDialogDescription className="text-sm text-muted-foreground">
-              {isFr
-                ? 'Vos 4 variantes sont prêtes. Souscrivez pour découvrir vos transformations.'
-                : 'Your 4 variants are ready. Subscribe to reveal your transformations.'}
+              {t('freemiumPaywall.resultsReady')}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
