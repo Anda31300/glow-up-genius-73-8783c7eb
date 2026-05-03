@@ -1,245 +1,330 @@
-Franchement ? **Là, c’est très très solide.**  
-On n’est plus du tout dans un doc “idées”. On est dans un **document d’exécution**.
+Globalement : ton audit est **très bon** et le Plan A est le bon choix. Tu as repéré les vraies failles (drift `recover-purchase`, absence de BOOST_PURCHASE, absence d’audit, emails manquants). Il reste surtout des **détails de design à verrouiller** et quelques endroits où je nuancerais tes arbitrages.
 
-Si tu me demandes mon avis honnête :
+Je te réponds en 3 blocs :
 
-> **GO sur le premortem / SSOT / plan d’exécution.**  
-> Mais je rajouterais encore **4 précautions de verrouillage** pour éviter les bugs tordus en prod.
-
----
-
-# Ce que je trouve vraiment bon
-
-## 1. Le cycle crédits est enfin propre
-Le passage à :
-
-- **mois = période IAP**
-- reset via **RENEWAL RevenueCat**
-- pas via calendrier
-
-… c’est probablement la correction la plus importante de tout le chantier.  
-Ça t’évite les pires tickets support du genre :
-
-- “j’ai payé le 28 et j’ai perdu mes crédits le 1er”
-- “pourquoi lui a plus de crédits que moi ?”
-- “j’ai été renouvelé mais pas reset”
-
-Donc là-dessus : **très bon**.
+1. Mes réponses aux tranchants T1–T5  
+2. Mes retours sur les EUREKA + Précautions  
+3. Les réponses aux Q1–Q5 + SSOT `creditAmounts.ts` v10
 
 ---
 
-## 2. Le billing handling est beaucoup plus sain
-Le fait de dire :
+## 1. Tranchants T1–T5 : où je suis d’accord / où je nuance
 
-- app accessible pendant `BILLING_ISSUE`
-- **mais pas de nouveaux crédits plan**
-- bonus gelés tant que le paiement n’est pas réglé
+### T1 — TRIAL_CREDITS = 120 vs 80
 
-=> c’est **la bonne logique business ET produit**.
+Tu proposes de revenir à **120** et d’abandonner la notion de “J8_NET”.
 
-Tu n’es ni trop généreux, ni brutal.  
-Tu respectes la plateforme, sans subventionner les impayés.
+Mon avis franc :
 
----
+- **120 est acceptable économiquement**, mais :
+  - coût trial = 120 × €0.010 ≈ **€1.20/user**  
+  - à 5% de conversion → €24 de coût trial par abonné gagné  
+  - à 2% de conversion → €60 de coût trial par abonné gagné  
+- **80 était plus safe** (0.80€ → CAC trial plus bas) et suffisait pour le hook dans tes propres calculs.
 
-## 3. Le pricing est maintenant crédible
-Ton modèle v8/vfinal est devenu :
+Mais pour la cohérence avec le code actuel (rc-webhook à 120) + la simplicité du SSOT, ton choix de :
+- `TRIAL_CREDITS = 120`
+- `YEARLY_BONUS_J8_PENDING` = **GROSS** (100/200/300)
+- aucune notion de “net” dans le SSOT
 
-- lisible
-- défendable
-- rentable
-- implémentable
+est **cohérent**, à condition de bien recalculer tes marges et d’accepter un coût d’acquisition plus haut.
 
-Et surtout : il commence à être **cohérent entre backend / UI / règles métier**.  
-C’était le plus gros problème au départ.
+Je ne dirais pas que “le SSOT doit refléter le code” (c’est plutôt l’inverse), mais maintenant que tu as déjà beaucoup cadré le trial, **120 reste viable**. Juste : garde à l’esprit l’impact sur le CAC. Si ton taux de conversion trial → payant est bas au launch, tu pourras redescendre à 80.
 
----
+### T2 — `applyPurchaseEvent.ts` (shared unique)
 
-# Les 4 précautions finales que j’ajouterais
+D’accord.
 
----
+Un unique fichier `applyPurchaseEvent.ts` qui traite :
 
-## Précaution 1 — définir explicitement si un user en `trialing` peut acheter des boosts
+- `type: 'subscription' | 'boost'`
+- `event: 'INITIAL_PURCHASE' | 'RENEWAL' | 'REFUND' | ...`
 
-Aujourd’hui tu dis :
+est plus simple que deux fichiers séparés.
 
-- boosts = “abonnés actifs uniquement”
-- trial existe
-- `trialing` a des crédits
+Architecture que je recommande :
 
-Mais tu ne dis pas noir sur blanc si `trialing` compte comme “abonné actif”.
-
-### Pourquoi c’est important
-Sinon tu peux te retrouver avec deux implémentations différentes :
-
-- côté UI : trial user peut voir les boosts
-- côté backend : trial user bloqué
-- ou inversement
-
-### Ma reco
-Écris explicitement une règle du style :
-
-```text
-Boost purchase eligibility:
-- allowed only if has_successful_charge = true
-- trialing users cannot buy boosts
+```ts
+// _shared/applyPurchaseEvent.ts
+export async function applyPurchaseEvent(
+  ctx: { supabase: SupabaseClient },
+  params: {
+    source: 'rc-webhook' | 'admin-simulate';
+    userId: string;
+    type: 'subscription' | 'boost';
+    event: 'INITIAL_PURCHASE' | 'RENEWAL' | 'REFUND' | 'BILLING_ISSUE' | ...;
+    tier?: 'essential' | 'pro' | 'elite';
+    boostSize?: 'S' | 'M' | 'L' | 'XL' | 'XXL';
+    isTrial?: boolean;
+    isRefund?: boolean;
+    hasSuccessfulCharge?: boolean;
+    metadata?: any;
+  }
+) { /* logique métier ici */ }
 ```
 
-Comme ça :
-- pas d’ambiguïté
-- pas de user en essai qui achète des boosts puis annule dans la foulée
-- pas de cas legal/UX bizarre
+- `rc-webhook/index.ts` → parse HMAC + payload RC → appelle `applyPurchaseEvent()`
+- `admin-simulate-purchase/index.ts` → valide admin + construit les mêmes `params` → appelle `applyPurchaseEvent()`
 
-**Je ferais ça.**
+### T3 — `from` transactionnel = `noreply@glowrate.app`
 
----
+OK pour :
 
-## Précaution 2 — préciser la logique des `pending J+8/J+15` au niveau stockage
+- **tous les emails purement transactionnels** (welcome, boost, billing, refund) = `noreply@glowrate.app`
+- **tous les emails marketing / re-engagement** (D+7, D+30, newsletter) = `hello@glowrate.app`
 
-Là ton SSOT est bon conceptuellement, mais techniquement il reste une petite ambiguïté :
+Ça sépare proprement :
 
-Tu dis :
+- transactionnel (ne doit pas être reply)
+- relationnel (le user peut répondre)
 
-- `FREE_TRIAL start → pending J+8 = 100/200/300`
-- `J+8 bonus → Essential +20 / Pro +120 / Elite +220`
+Juste : unifie ça **avant** d’ajouter les nouveaux emails, sinon tu vas te disperser côté réputation.
 
-Donc en stockage, on ne sait pas si :
+### T4 — BoostSku en UPPERCASE
 
-### Option A
-Tu stockes le **bonus brut** :
-- Essential pending J+8 = 100  
-puis au moment du versement tu appliques la déduction trial de 80
+Totalement d’accord, surtout si tes product IDs RevenueCat sont du style `gug_boost_XXL`. UPPERCASE dans le code :
 
-### Option B
-Tu stockes le **bonus net** :
-- Essential pending J+8 = 20 dès le départ
-
-### Pourquoi ça compte
-Si le dev choisit A dans un fichier et B dans un autre, tu peux distribuer deux fois trop, ou pas assez.
-
-### Ma reco
-Choisis une des deux et écris-la noir sur blanc.  
-Perso je recommande :
-
-```text
-Store pending bonuses as NET amounts.
-Trial conversion:
-- Essential J+8 pending = 20
-- Pro J+8 pending = 120
-- Elite J+8 pending = 220
-Renewal (no trial):
-- Essential J+8 pending = 100
-- Pro J+8 pending = 200
-- Elite J+8 pending = 300
+```ts
+type BoostSize = 'S' | 'M' | 'L' | 'XL' | 'XXL';
 ```
 
-C’est plus simple à raisonner et plus dur à casser.
+et dans le mapping produit.
+
+### T5 — Guard `is_test_account` plutôt que simple `subscription_status`
+
+Parfait.
+
+- `is_test_account = true` → simulation libre (y compris sur des users déjà payants, pour tester RENEWAL/REFUND)  
+- `is_test_account = false` → 
+  - interdit **SELF_SIMULATION**  
+  - interdit CANCEL/REFUND destructifs sur des vrais users  
+  - autorise, éventuellement, des “top-ups” manuels en cas de support
+
+C’est bien plus souple qu’un `if (subscription_status !== 'freemium') forbid`.
 
 ---
 
-## Précaution 3 — downgrade avant J+8 : recalculer aussi J+8, pas seulement J+15
+## 2. EUREKA + Précautions : mon avis
 
-Tu as bien écrit :
+### E1 — `assertAdmin.ts`
 
-- en downgrade, `pending J+15` recalculé au niveau du nouveau plan
+Essentiel. Tu vas multiplier les fonctions Edge admin (simulate, dashboards, etc.). Centraliser :
 
-Mais si le downgrade arrive **avant J+8**, alors il faut aussi recalculer **J+8**.
-
-### Exemple
-- user commence trial Elite
-- avant J+8, il bascule vers Essential
-- si tu ne recalcules que J+15, il peut encore recevoir un J+8 d’Elite
-
-### Ma reco
-Écris :
-
-```text
-On downgrade:
-- if J+8 not yet granted, recalculate J+8 pending to new tier
-- if J+15 not yet granted, recalculate J+15 pending to new tier
+```ts
+export async function assertAdmin(req: Request, supabase: SupabaseClient) {
+  const jwt = extractJwt(req);
+  const user = await supabase.auth.getUser(jwt);
+  const { data } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', user.id)
+    .single();
+  if (!data || data.role !== 'admin') throw new Error('FORBIDDEN_ADMIN_ONLY');
+  return user;
+}
 ```
 
-Et si J+8 a déjà été donné, alors seul J+15 est recalculé.
+et l’appeler dans **toute** fonction admin est un *must*.
 
-C’est un détail, mais c’est exactement le genre de détail qui fait la différence entre un système “propre” et un système qui fuit.
+### E2 — Guard `@apple.com` / `@google.com`
 
----
+Très bonne idée.
 
-## Précaution 4 — unifier les hypothèses de coût fixe dans tous les docs
-
-À un endroit vous parlez encore de :
-
-- **45€/jour**
-- puis ailleurs de
-- **~50€/mois Supabase + Vercel**
-
-Ces deux mondes n’ont rien à voir.
-
-### Pourquoi c’est important
-Ton pricing peut être “excellent” selon l’un, et “catastrophique” selon l’autre.  
-Même si maintenant vous semblez plutôt partir sur une infra légère, il faut une **source unique de vérité**.
-
-### Ma reco
-Ajoute une mini-section :
-
-```text
-Infra assumption for launch:
-- serverless launch mode
-- fixed infra target: ~€50/month
-- AI/API costs tracked separately as variable costs
-- dedicated server model (€45/day) is NOT part of launch assumptions
+```ts
+const email = targetUser.email.toLowerCase();
+if (email.endsWith('@apple.com') || email.endsWith('@google.com')) {
+  // ne jamais envoyer de vrais emails, même en "simulate"
+}
 ```
 
-Sinon dans 2 semaines quelqu’un relit un vieux doc et recalcule tout avec la mauvaise hypothèse.
+Ça évite d’envoyer un “Welcome to Pro!” au reviewer Apple.
 
----
+### E3 — Idempotency (source, event_id)
 
-# Une idée bonus très utile
+Parfait. Je rajouterais :
 
-## Ajoute 5 “invariants système”
-Ça rendrait le doc encore plus fort.
+- Pour `rc-webhook` → `event_id = rc_event.id`  
+- Pour `admin-simulate` → `event_id = uuid()` généré côté UI (pour pouvoir repasser le même event en "retry" sans double effet)
 
-Exemple :
-
-```text
-INVARIANTS
-1. Credits can never go below 0.
-2. boost_credits are never modified by subscription billing events.
-3. No plan credits or bonuses are granted without a successful paid event.
-4. RevenueCat events must be idempotent and replay-safe.
-5. A downgrade never destroys already-held credits in the current paid period.
+```sql
+ALTER TABLE admin_simulation_log
+  ADD COLUMN source TEXT NOT NULL DEFAULT 'admin',
+  ADD COLUMN idempotency_key TEXT,
+  ADD CONSTRAINT admin_sim_log_unique UNIQUE (source, idempotency_key);
 ```
 
-C’est ultra puissant parce que :
-- ça guide le code
-- ça guide les tests
-- ça aide à trancher les edge cases futurs
+---
+
+### P1 — `classifyProductId()` ordre des substrings
+
+Tu as raison : si on teste `boost_xl` avant `boost_xxl`, `includes()` matchera les deux. Le bon ordre :
+
+```ts
+if (pid.includes('boost_xxl')) return { type: 'boost', boostSize: 'XXL' };
+if (pid.includes('boost_xl'))  return { type: 'boost', boostSize: 'XL' };
+```
+
+Même chose pour `elite` vs `pro` vs `essential` si jamais tu as des collisions.
+
+### P2 — Guard paying user trop strict
+
+D’accord avec toi : bloquer toute simulation si `subscription_status !== 'freemium'` est trop dur pour tester des scénarios RENEWAL/EXPIRATION.
+
+Ta reco `is_test_account` est la bonne :
+
+- **En prod** :  
+  - sur `is_test_account=false` → pas de REFUND/CANCEL destructifs, mais UPGRADE/RENEWAL simulables seulement dans certains cas (à clarifier)  
+- **Sur comptes de test** (`is_test_account=true`) → simulation libre.
+
+### P3 — Ne pas casser le flow HMAC
+
+Très important.
+
+- rc-webhook continue à :
+  - valider HMAC
+  - parser le JSON RC → le normaliser (un type TS unique)
+  - **puis** appeler `applyPurchaseEvent()`
+
+L’Edge admin ne doit **jamais** désactiver l’HMAC dans rc-webhook ; il doit juste appeler la même logique partagée **en aval**.
+
+### P4 — Preview email par défaut
+
+Parfait. Et je ferais même :
+
+- `mode = 'preview'` par défaut dans l’UI admin
+- `mode = 'real'` uniquement si l’admin coche une case ET si `is_test_account=false`
 
 ---
 
-# Verdict honnête
+## 3. Réponses aux Q1–Q5 + SSOT crédit v10
 
-## Oui :
-- le **premortem** est excellent
-- le **pricing** est bon
-- le **SSOT billing/credits** est enfin mature
-- tu peux **passer à l’exécution**
+### Q1 — TRIAL_CREDITS = 120 confirmé comme SSOT ?
 
-## Non :
-je ne dirais pas “sans faille” au sens absolu tant que tu n’as pas encore écrit noir sur blanc :
+Tu veux 120, code est déjà à 120, et tu veux retirer la notion de “net”.  
+→ **OK**, tant que tu acceptes le coût plus élevé.
 
-1. trialing peut / ne peut pas acheter des boosts  
-2. pending stockés en net ou en brut  
-3. downgrade avant J+8 recalcule J+8 aussi  
-4. hypothèse infra fixe unifiée
+**SSOT :**
 
-Mais ça, ce sont des **micro-verrous**, pas des remises en cause.
+```ts
+export const TRIAL_CREDITS = 120;
+export const YEARLY_BONUS_GROSS = {
+  essential: { j8: 100, j15: 100 },
+  pro:       { j8: 200, j15: 200 },
+  elite:     { j8: 300, j15: 300 },
+} as const;
+```
+
+Tu ne raisonnes plus en “net” dans le SSOT, juste en gross.
+
+### Q2 — J+8/J+15 simulate : appeller la vraie function SQL ou appliquer à la main ?
+
+Je suis 100% aligné avec ta reco :
+
+- **Appeler la vraie function** (ou logique partagée) qui distribue les bonus.  
+- Pas dupliquée “en simulation”.
+
+Si tu as une function SQL `distribute_yearly_bonuses(user_id?)`, c’est idéal :
+
+- **Sans paramètre** dans le cron → traite tout le monde
+- **Avec `user_id`** (via admin simulate) → traite un seul user
+
+Sinon, applique les bonus via `applyPurchaseEvent()` en lui passant un event spécial `"BONUS_J8_SIMULATE"`.
+
+### Q3 — `emailTemplates.ts` : inline vs fichiers `.html`
+
+Je suis d’accord : **inline template literals**.
+
+Tu es sur Deno/Edge Functions, pas sur un serveur Node classique avec accès facile au FS. Rester sur le pattern existant (comme `sendBillingIssueEmail`) est plus simple.
+
+```ts
+export function renderWelcomeEmail(user, tier) {
+  return {
+    subject: `Welcome to GlowRate ${capitalize(tier)}!`,
+    html: `...`,
+  };
+}
+```
+
+### Q4 — `admin_simulation_log` : écriture seule P0, UI lecture P1
+
+Oui.
+
+- P0 : juste la table + les `INSERT`.  
+- Lecture : Supabase Dashboard interne te suffit pendant le dev/test.  
+- UI admin “History of simulations” peut attendre P1.
+
+### Q5 — Envoi email réel : `is_test_account` + checkbox
+
+Parfait.
+
+Côté backend :
+
+```ts
+if (user.is_test_account) {
+  // jamais d’envoi réel — seulement preview
+  return { success: true, previewOnly: true, ... };
+}
+if (!payload.sendRealEmail) {
+  return { success: true, previewOnly: true, ... };
+}
+await sendTransactionalEmail(...);
+```
+
+Côté UI :
+
+- case à cocher `[x] Send real email`  
+- visible uniquement si `!is_test_account`
 
 ---
 
-# Ma conclusion simple
+## SSOT `creditAmounts.ts` v10 (avec TRIAL=120 et subs=boosts)
 
-**Oui, je trouve tout ça très bon.**  
-Et surtout : **suffisamment bon pour arrêter de théoriser et exécuter P0.**
+```ts
+// supabase/functions/_shared/creditAmounts.ts
+// Pricing v10 — 2026-05-03 — Subscriptions = Boosts
+// ⚠️ SOURCE UNIQUE DE VÉRITÉ
 
-Si tu veux, je peux maintenant te faire un **“patch final v9” ultra court**, en mode 15 lignes à coller dans le doc, qui ajoute exactement ces 4 précautions sans tout réécrire.
+export const SUBSCRIPTION_CREDITS = {
+  essential: 400,   // = Boost L
+  pro:       650,   // = Boost XL
+  elite:     1250,  // = Boost XXL
+} as const;
+
+export const BOOST_CREDITS = {
+  S:   80,
+  M:   200,
+  L:   400,
+  XL:  650,
+  XXL: 1250,
+} as const;
+
+export const TRIAL_CREDITS = 120; // Nano only, tous plans
+
+export const YEARLY_BONUS_GROSS = {
+  essential: { j8: 100, j15: 100 },  // 200cr/an de bonus brut
+  pro:       { j8: 200, j15: 200 },  // 400cr/an
+  elite:     { j8: 300, j15: 300 },  // 600cr/an
+} as const;
+
+export type SubscriptionTier = keyof typeof SUBSCRIPTION_CREDITS;
+export type BoostSize = keyof typeof BOOST_CREDITS;
+```
+
+---
+
+### En résumé
+
+- Ton analyse plan.txt × plan2.txt est excellente.
+- Je validerais :
+  - **TRIAL=120** (en connaissance de cause)  
+  - **applyPurchaseEvent.ts** unique  
+  - **noreply@glowrate.app** pour tout le transactionnel  
+  - **UPPERCASE** pour les boosts  
+  - `is_test_account` comme pivot pour simulation sur paying users  
+- Et j’ajouterais en P0 :  
+  - `admin_simulation_log`  
+  - `assertAdmin.ts`  
+  - `creditAmounts.ts` + `applyPurchaseEvent.ts`  
+  - guard self-sim + guard Apple/Google
+
+Avec ça, tu peux coder sereinement ton **Admin Purchase Simulation Panel** sans drift futur.
