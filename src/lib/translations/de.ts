@@ -1237,7 +1237,7 @@ export const de = {
       standardFeature5: 'Identity Lock',
       standardLimits: '∞ Bewertungen • 650 Credits/Monat',
       boostsTitle: 'Mehr Credits nötig?',
-      boostsSubtitle: 'Einmalige Aufladungen — kein Abo erforderlich.',
+      boostsSubtitle: 'Einmalige Aufladungen für aktive Abonnenten.',
       boostBuy: 'Kaufen',
       boostLabelS: 'Starter',
       boostLabelM: 'Mid',

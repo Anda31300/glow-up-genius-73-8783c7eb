@@ -1209,7 +1209,7 @@ export const es = {
       standardFeature5: 'Bloqueo de identidad',
       standardLimits: '∞ ratings • 650 créditos/mes',
       boostsTitle: '¿Necesitas más créditos?',
-      boostsSubtitle: 'Recargas únicas — sin suscripción.',
+      boostsSubtitle: 'Recargas únicas para suscriptores activos.',
       boostBuy: 'Comprar',
       boostLabelS: 'Starter',
       boostLabelM: 'Mid',

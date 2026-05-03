@@ -1214,7 +1214,7 @@ export const it = {
       standardFeature5: 'Blocco identità',
       standardLimits: '∞ valutazioni • 650 crediti/mese',
       boostsTitle: 'Hai bisogno di più crediti?',
-      boostsSubtitle: 'Ricariche una tantum — senza abbonamento.',
+      boostsSubtitle: 'Ricariche una tantum per abbonati attivi.',
       boostBuy: 'Acquista',
       boostLabelS: 'Starter',
       boostLabelM: 'Mid',
