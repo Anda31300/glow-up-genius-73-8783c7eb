@@ -258,12 +258,10 @@ export default function SimulatePurchase() {
             <input type="checkbox" checked={forceYearly} onChange={(e) => setForceYearly(e.target.checked)} />
             force_yearly
           </label>
-          {!isTestAccount && (
-            <label className="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" checked={sendRealEmail} onChange={(e) => setSendRealEmail(e.target.checked)} />
-              Send real email
-            </label>
-          )}
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" checked={sendRealEmail} onChange={(e) => setSendRealEmail(e.target.checked)} />
+            Send real email
+          </label>
         </div>
       </Card>
 
