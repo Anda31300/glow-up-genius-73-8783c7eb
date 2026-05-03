@@ -524,17 +524,101 @@ Ou via éditeur texte directement dans `ios/App/App/Info.plist`.
 
 ---
 
-# SPRINT P1 — À FAIRE (avant J+7 post-lancement)
+# SPRINT P1 — COMPLÉTÉ (2026-05-03)
 
-| # | Item | Effort est. | Impact | Priorité |
-|---|---|---|---|---|
-| **P1-1** | Landing complète `glowrate.app` + email waitlist → table `waitlist_emails` | 2-3h | Acquisition | 🟠 |
-| **P1-3** | Credits receipt UX post-génération (modèle / variants / crédits utilisés / solde) | 2h | Anti 1-star | 🟠 |
-| **P1-4** | Banner "Trial vide mais actif" : si `trialing && credits === 0` → "Your full credits start on [date J+8]" + CTA "Start now" | 1h | Rétention trial | 🟠 |
-| **P1-5** | Texte reset mensuel dans Settings ("Next reset: [date] · 400 cr/month") — basé sur `credits_period_end_at`, pas sur le calendrier | 1h | Clarté UX | 🟠 |
-| **P1-6** | History pagination loadMore (limite 50 hardcodée `History.tsx:69`) | 2h | Rétention power users | 🟠 |
-| **P1-7** | Alerte Replicate $50/jour (humain — Replicate Dashboard → Billing → Alerts) | 30min (humain) | Protection coûts | 🟠 |
-| **P1-8** | Age rating 12+ vs 17+ validation (App Store Connect — génération visages IA) | 1h (humain) | Review risk | 🟠 |
+**Résultat :** 6/6 items dev ✅ · 0 erreur TypeScript · Commit : `feat(launch-p1)`
+
+## ✅ P1-4 — TrialActiveBanner
+
+**Avant :** Quand un user en `trialing` épuisait ses 120cr d'essai, l'UI ne lui disait rien. Il voyait juste "0 crédits" avec aucune explication — perçu comme un bug ou une arnaque.
+
+**Après :** Nouveau composant `TrialActiveBanner.tsx` injecté dans `Upload.tsx` juste au-dessus du contenu principal. S'affiche dès que `isTrial === true` (peu importe le solde). Montre :
+- Si credits > 20 : "X crédits d'essai restants · plan démarre le [date J+8]"
+- Si credits ≤ 0 : "Vos Xcr de plan démarrent le [date J+8] (dans N jours)"
+- CTA "Start full plan now" → `/plans`
+
+La date J+8 est calculée depuis `credits_period_start_at + 8 jours` (toujours exact car basé sur l'IAP, pas le calendrier).
+
+**Fichiers :** `src/components/TrialActiveBanner.tsx` (créé) · `src/pages/Upload.tsx:581-589`
+
+## ✅ P1-5 — Plan & Credits card dans Settings
+
+**Avant :** Settings n'affichait aucune information sur le plan actuel ni sur le cycle de crédits. Les users ne savaient pas quand leurs crédits se rechargent, ce qui générait des questions support du type "pourquoi j'ai moins de crédits ?".
+
+**Après :** Nouvelle Card "Plan & Credits" insérée avant la carte "Restore Purchases". Affiche :
+- Plan actif (Essential/Pro/Elite/Trial) + solde actuel
+- Crédits inclus par période
+- Date de début de période IAP (`credits_period_start_at`)
+- Note explicite : *"Credits reset on each RevenueCat renewal event — not on the 1st of the month"*
+
+**Fichiers :** `src/pages/Settings.tsx:406-454` · `src/hooks/useCredits.tsx` (creditsPeriodStartAt + creditsIncludedPerMonth)
+
+## ✅ P1-3 — CreditsReceipt (receipt inline post-génération)
+
+**Avant :** Après une génération, l'utilisateur ne voyait nulle part combien de crédits venaient d'être déduites, ni son solde restant. Résultat : "l'app m'a volé mes crédits" même si tout était correct.
+
+**Après :** Nouveau composant `CreditsReceipt.tsx` affiché dans `CombisTab.tsx` juste avant le VariantCarousel, une fois la génération terminée (`!enhancing`). Format compact :
+```
+✓ 4 variants generated · Nano model           ⚡ 347 cr left
+```
+Le modèle est lu depuis `sseRequestBody.bananaModel` (déjà présent dans le contexte). Le solde est récupéré via `useCredits()` (synchro realtime).
+
+**Fichiers :** `src/components/CreditsReceipt.tsx` (créé) · `src/components/enhancement/CombisTab.tsx:8,72-77`
+
+## ✅ P1-6 — History pagination loadMore
+
+**Avant :** `History.tsx:69` hardcodait `.limit(50)`. Les power users (3-4 sessions/semaine) atteignaient ce mur à la semaine 4-6 et ne pouvaient plus accéder à leurs anciennes images.
+
+**Après :** Pagination cursor-based non-destructive :
+- `useQuery` initial garde exactement la même logique (React Query cache intact)
+- `extraHistory` state accumule les pages suivantes
+- `loadMore()` fetche `.lt('created_at', cursor).limit(50)` à partir du dernier item
+- `hasMore` est `true` si la dernière page retournait exactement 50 items
+- Bouton "Load more" / "Voir plus" en bas de liste, avec spinner
+
+La mise en cache initiale reste identique (fast-reload sur retour à la page), seul le Load More utilise une requête fraîche.
+
+**Fichiers :** `src/pages/History.tsx:54-104` (pagination) · `:514-532` (bouton)
+
+## ✅ P0-12 / P1-1 — WaitlistForm + migration waitlist_emails
+
+**Avant :** Aucun moyen de capturer des emails pre-launch sur la landing page. Impossible de recruter les 12 testeurs Android pour le closed testing Google Play.
+
+**Après :**
+- `WaitlistForm.tsx` : formulaire email → insert dans `waitlist_emails`. Gère le cas duplicate (23505 unique_violation) silencieusement. Message de succès "You're on the list! 🚀".
+- Injecté dans `HeroSection.tsx` avec animation stagger (delay 750ms)
+- `source` prop : `'landing'` par défaut, `'android_tester'` pour le formulaire de recrutement testeurs
+
+**Migration :** `supabase/migrations/20260503_p1_waitlist.sql`
+- Table `waitlist_emails` (id, email UNIQUE, language, source, created_at)
+- RLS : INSERT public (pas besoin d'auth pour rejoindre la waitlist) · SELECT service_role uniquement
+
+**Fichiers :** `src/components/WaitlistForm.tsx` (créé) · `src/components/HeroSection.tsx:7,62-67` · migration SQL
+
+## ✅ useCredits refactor (prerequis commun à P1-4 et P1-5)
+
+`SubscriptionStatus` type mis à jour : `'freemium' | 'trialing' | 'essential' | 'pro' | 'elite' | 'basic' | 'standard'`
+
+Nouvelles propriétés retournées :
+| Prop | Type | Description |
+|---|---|---|
+| `isTrial` | boolean | true si subscription_status = 'trialing' |
+| `creditsPeriodStartAt` | string\|null | Date de début période IAP |
+| `creditsIncludedPerMonth` | number | Plan allocation (400/650/1250) |
+
+`isPremium` étendu : inclut maintenant `'essential'`, `'trialing'`, `'elite'`.
+Admin remapping : `'pro'` → `'elite'` (admin a accès Elite).
+
+**Fichier :** `src/hooks/useCredits.tsx`
+
+---
+
+## Items P1 HUMAINS — EN ATTENTE
+
+| Item | Action | Status |
+|---|---|---|
+| Alerte Replicate $50/jour | Replicate Dashboard → Billing → Alerts | ⏳ |
+| Age rating 12+ vs 17+ | App Store Connect — vérifier avec Apple guidelines | ⏳ |
 
 ---
 
@@ -584,11 +668,16 @@ Ou via éditeur texte directement dans `ios/App/App/Info.plist`.
 | Phase | Dev | Humain | Score global |
 |---|---|---|---|
 | **P0** | 7/7 ✅ (100%) | 0/7 ⚠️ (0%) | **50%** |
-| **P1** | 0/6 ⏳ (0%) | 0/2 ⏳ (0%) | **0%** |
+| **P1** | 6/6 ✅ (100%) | 0/2 ⚠️ (0%) | **75%** |
 | **P2** | 0/9 ⏳ (0%) | — | **0%** |
 
 ### Prochaine action critique
 **Lancer simultanément P0-1 + P0-2 + P0-3 aujourd'hui** — ces 3 actions humaines sont le vrai critical path du lancement iOS + Android. Chaque jour de retard = 1 jour de retard lancement.
+
+### État des sprints (2026-05-03 fin de session)
+- **P0 dev** : 100% — rc-webhook, migrations, daily budget, NSFW, Force Light Mode, Plans.tsx
+- **P1 dev** : 100% — trial banner, credits receipt, settings plan card, history pagination, waitlist
+- **À faire humain** : P0-1 Apple Dev · P0-2 Google Play · P0-3 Family Sharing · P0-4 Privacy label · P0-5 Info.plist · P0-11 ASO · P1-7 Replicate alert · P1-8 Age rating
 
 ---
 
