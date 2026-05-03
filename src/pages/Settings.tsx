@@ -17,7 +17,8 @@ import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import CharactersManager from "@/components/CharactersManager";
 import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
-import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw, Flag, Mail } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw, Flag, Mail, Zap } from "lucide-react";
+import { useCredits } from "@/hooks/useCredits";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import type { Language } from "@/lib/translations";
@@ -27,6 +28,7 @@ const Settings = () => {
   const location = useLocation();
   const { user } = useAuth();
   const { t, setLanguage } = useLanguage();
+  const { credits, subscriptionStatus, isTrial, creditsPeriodStartAt, creditsIncludedPerMonth } = useCredits();
   // Theme is managed by ThemeSelector component
   const [loading, setLoading] = useState(false);
   const [characterLockEnabled, setCharacterLockEnabled] = useState(false);
@@ -401,6 +403,65 @@ const Settings = () => {
             <h2 className="text-2xl font-bold mb-4">Codes & Promos</h2>
             <RedeemCodeCard />
           </div>
+        )}
+
+        {/* P1-5: Plan & Credits card — shows current balance + next reset (IAP-period based) */}
+        {user && subscriptionStatus !== 'freemium' && (
+          <Card className="mt-6 p-6 glass-card">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                <Zap className="h-4.5 w-4.5 text-primary" />
+              </div>
+              <div>
+                <p className="font-semibold text-sm capitalize">
+                  {isTrial
+                    ? (profile.language === 'fr' ? 'Essai gratuit actif' : 'Free trial active')
+                    : `${subscriptionStatus.charAt(0).toUpperCase() + subscriptionStatus.slice(1)} plan`}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {profile.language === 'fr' ? 'Abonnement GlowRate' : 'GlowRate subscription'}
+                </p>
+              </div>
+              <div className="ml-auto text-right">
+                <p className="text-xl font-bold tabular-nums">{(credits ?? 0).toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">
+                  {profile.language === 'fr' ? 'crédits restants' : 'credits left'}
+                </p>
+              </div>
+            </div>
+            <div className="space-y-2 text-xs text-muted-foreground">
+              {creditsIncludedPerMonth > 0 && (
+                <div className="flex items-center justify-between py-1.5 border-t border-border">
+                  <span>{profile.language === 'fr' ? 'Crédits par période' : 'Credits per period'}</span>
+                  <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} cr</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between py-1.5 border-t border-border">
+                <span>{profile.language === 'fr' ? 'Cycle de facturation' : 'Billing cycle'}</span>
+                <span className="font-medium text-foreground">
+                  {isTrial
+                    ? (profile.language === 'fr' ? 'Essai — reset à J+8' : 'Trial — resets at J+8')
+                    : (profile.language === 'fr' ? 'Période IAP (non calendaire)' : 'IAP period (not calendar)')}
+                </span>
+              </div>
+              {creditsPeriodStartAt && (
+                <div className="flex items-center justify-between py-1.5 border-t border-border">
+                  <span>{profile.language === 'fr' ? 'Début de période' : 'Period start'}</span>
+                  <span className="font-medium text-foreground">
+                    {new Date(creditsPeriodStartAt).toLocaleDateString(
+                      profile.language === 'fr' ? 'fr-FR' : 'en-US',
+                      { day: 'numeric', month: 'short', year: 'numeric' }
+                    )}
+                  </span>
+                </div>
+              )}
+              <p className="pt-1 italic text-[11px] leading-relaxed">
+                {profile.language === 'fr'
+                  ? '⚠️ Les crédits se rechargent à chaque renouvellement RevenueCat — pas le 1er du mois.'
+                  : '⚠️ Credits reset on each RevenueCat renewal event — not on the 1st of the month.'}
+              </p>
+            </div>
+          </Card>
         )}
 
         {/* P1-17: Restore Purchases — Apple §3.1.1 mandatory */}

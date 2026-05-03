@@ -55,6 +55,12 @@ const History = () => {
   const [syncing, setSyncing] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
+  // P1-6: Load More pagination — cursor-based, appends to first page
+  const PAGE_SIZE = 50;
+  const [extraHistory, setExtraHistory] = useState<HistoryItem[]>([]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+
   // React Query: cache intelligent — chargement instantané au retour sur la page
   const { data: history = [], isLoading } = useQuery<HistoryItem[]>({
     queryKey: ['history', user?.id],
@@ -66,11 +72,39 @@ const History = () => {
         .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(PAGE_SIZE);
       if (error) throw error;
-      return data || [];
+      const items = data || [];
+      setHasMore(items.length === PAGE_SIZE);
+      setExtraHistory([]); // reset extras on fresh load
+      return items;
     },
   });
+
+  const allHistory = [...history, ...extraHistory];
+
+  const loadMore = async () => {
+    const cursor = allHistory[allHistory.length - 1]?.created_at;
+    if (!cursor || !user || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const { data, error } = await supabase
+        .from("history")
+        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores")
+        .eq("user_id", user.id)
+        .lt("created_at", cursor)
+        .order("created_at", { ascending: false })
+        .limit(PAGE_SIZE);
+      if (error) throw error;
+      const newItems = (data || []) as HistoryItem[];
+      setExtraHistory(prev => [...prev, ...newItems]);
+      setHasMore(newItems.length === PAGE_SIZE);
+    } catch (e) {
+      console.error('[History] loadMore error:', e);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   // Pending queue init + auto-sync
   useEffect(() => {
@@ -219,7 +253,7 @@ const History = () => {
           </Card>
         )}
         
-        {history.length === 0 && pendingHistory.length === 0 ? (
+        {allHistory.length === 0 && pendingHistory.length === 0 ? (
           <Card className="p-12 text-center">
             <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">{t('history.empty')}</h3>
@@ -282,7 +316,7 @@ const History = () => {
               </Card>
             ))}
             
-            {history.map((item) => {
+            {allHistory.map((item) => {
               const variants = item.all_generated_images || item.improved_images || [];
               const hasVariants = Array.isArray(variants) && variants.length > 0;
               const isOpen = expandedItems[item.id] || false;
@@ -478,10 +512,28 @@ const History = () => {
                 </Card>
               );
             })}
+
+            {/* P1-6: Load More — cursor-based pagination beyond 50 items */}
+            {hasMore && (
+              <div className="flex justify-center pt-4 pb-2">
+                <Button
+                  variant="outline"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  className="min-w-[160px]"
+                >
+                  {loadingMore ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{language === 'fr' ? 'Chargement…' : 'Loading…'}</>
+                  ) : (
+                    <>{language === 'fr' ? 'Voir plus' : 'Load more'}</>
+                  )}
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </main>
-      
+
       <MobileNav />
     </div>
   );

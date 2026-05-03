@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { HeroComparison } from "@/components/HeroComparison";
 import { useHaptic } from "@/hooks/useHaptic";
 import TrustBadge from "@/components/TrustBadge";
+import WaitlistForm from "@/components/WaitlistForm";
 
 // P1.2 — Stagger entrance: each element fades in + slides up with a delay cascade.
 const STAGGER = "animate-in fade-in slide-in-from-bottom-2 duration-500 [animation-fill-mode:both]";
@@ -59,6 +60,11 @@ const HeroSection = () => {
         {/* Trust signal — stagger delay 600ms (P1.1) */}
         <div className={`${STAGGER}`} style={{ animationDelay: '600ms' }}>
           <TrustBadge />
+        </div>
+
+        {/* P0-12/P1-1: Waitlist — email capture for pre-launch + Android closed testing */}
+        <div className={`w-full max-w-sm mx-auto ${STAGGER}`} style={{ animationDelay: '750ms' }}>
+          <WaitlistForm source="landing" />
         </div>
       </div>
     </section>

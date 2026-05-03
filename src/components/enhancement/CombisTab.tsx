@@ -8,6 +8,7 @@ import { VariantCarousel } from "@/components/VariantCarousel";
 import { IterationProgressFlow } from "@/components/IterationProgressFlow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEnhancement } from "@/contexts/EnhancementContext";
+import CreditsReceipt from "@/components/CreditsReceipt";
 
 export const CombisTab = memo(() => {
   const {
@@ -70,6 +71,13 @@ export const CombisTab = memo(() => {
         {/* Initial 4 variants */}
         {enhancedImages.length > 0 && (
           <div className="space-y-4">
+            {/* P1-3: Credits receipt — shows model + variant count + balance after generation */}
+            {!enhancing && (
+              <CreditsReceipt
+                variantCount={enhancedImages.length}
+                modelUsed={(sseRequestBody as Record<string, unknown>)?.bananaModel as string | undefined}
+              />
+            )}
             <h3 className="font-semibold text-center">
               🪄 {enhancedImages.length} {t('enhancement.variantsGenerated')}
               {enhancing && enhancedImages.length < 4 && (

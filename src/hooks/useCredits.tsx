@@ -7,13 +7,20 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
 import { supabase } from '@/integrations/supabase/client';
 
-export type SubscriptionStatus = 'freemium' | 'basic' | 'standard' | 'pro';
+export type SubscriptionStatus =
+  | 'freemium'
+  | 'trialing'
+  | 'essential' | 'pro' | 'elite'
+  | 'basic' | 'standard';  // legacy plan names — kept for backward compat
 
 interface CreditsData {
   credits: number;
   isAdmin: boolean;
   isPremium: boolean;
+  isTrial: boolean;
   subscriptionStatus: SubscriptionStatus;
+  creditsPeriodStartAt: string | null;
+  creditsIncludedPerMonth: number;
 }
 
 /** Fetch credits + role from Supabase */
@@ -21,7 +28,7 @@ async function fetchCreditsData(userId: string): Promise<CreditsData> {
   const [profileResult, rolesResult] = await Promise.all([
     supabase
       .from('profiles')
-      .select('credits, subscription_status')
+      .select('credits, subscription_status, credits_period_start_at, credits_included_per_month')
       .eq('id', userId)
       .single(),
     supabase
@@ -35,11 +42,14 @@ async function fetchCreditsData(userId: string): Promise<CreditsData> {
   const credits = profileResult.data?.credits ?? 0;
   const rawStatus = (profileResult.data?.subscription_status || 'freemium').toLowerCase() as SubscriptionStatus;
   const isAdmin = !!rolesResult.data;
+  const creditsPeriodStartAt = profileResult.data?.credits_period_start_at ?? null;
+  const creditsIncludedPerMonth = profileResult.data?.credits_included_per_month ?? 0;
 
-  const subscriptionStatus = isAdmin ? 'pro' : rawStatus;
-  const isPremium = isAdmin || ['standard', 'pro'].includes(subscriptionStatus);
+  const subscriptionStatus = isAdmin ? 'elite' : rawStatus;
+  const isTrial = rawStatus === 'trialing';
+  const isPremium = isAdmin || ['essential', 'pro', 'elite', 'trialing', 'standard'].includes(subscriptionStatus);
 
-  return { credits, isAdmin, isPremium, subscriptionStatus };
+  return { credits, isAdmin, isPremium, isTrial, subscriptionStatus, creditsPeriodStartAt, creditsIncludedPerMonth };
 }
 
 export const useCredits = () => {
@@ -112,7 +122,10 @@ export const useCredits = () => {
     credits: effectiveCredits,
     isAdmin: data?.isAdmin ?? false,
     isPremium: data?.isPremium ?? false,
+    isTrial: data?.isTrial ?? false,
     subscriptionStatus: data?.subscriptionStatus ?? 'freemium' as SubscriptionStatus,
+    creditsPeriodStartAt: data?.creditsPeriodStartAt ?? null,
+    creditsIncludedPerMonth: data?.creditsIncludedPerMonth ?? 0,
     loading: isLoading,
     refresh,
     optimisticDeduct,

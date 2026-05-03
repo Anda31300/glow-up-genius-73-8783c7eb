@@ -43,12 +43,13 @@ import CharacterCreatePromptDialog from "@/components/CharacterCreatePromptDialo
 import { useCharacterCreatePrompt } from "@/hooks/useCharacterCreatePrompt";
 import CharacterTrainingResult from "@/components/CharacterTrainingResult";
 import { cn } from "@/lib/utils";
+import TrialActiveBanner from "@/components/TrialActiveBanner";
 
 const Upload = () => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { user } = useAuth();
-  const { credits, isAdmin, subscriptionStatus, loading: creditsLoading } = useCredits();
+  const { credits, isAdmin, subscriptionStatus, isTrial, creditsPeriodStartAt, creditsIncludedPerMonth, loading: creditsLoading } = useCredits();
   const { backendUp } = useBackendStatus();
   const { compressImage } = useImageCompression();
   const [step, setStep] = useState<'upload' | 'category' | 'mode' | 'analyzing' | 'result'>('upload');
@@ -571,6 +572,15 @@ const Upload = () => {
       </LocalErrorBoundary>
 
       {step !== 'upload' && <ProgressStepper currentStep={getStepperStep()} />}
+
+      {/* P1-4: Trial banner — shown when trialing with low/no credits */}
+      {isTrial && (
+        <TrialActiveBanner
+          credits={credits ?? 0}
+          creditsPeriodStartAt={creditsPeriodStartAt}
+          creditsIncludedPerMonth={creditsIncludedPerMonth}
+        />
+      )}
 
       <LocalErrorBoundary name="MainContent">
       <main className="container py-8">
