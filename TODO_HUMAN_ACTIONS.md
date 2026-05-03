@@ -45,9 +45,9 @@
 
 | SKU | Type | Prix |
 |---|---|---|
-| `gug_essential_yearly` | Auto-renewable subscription | 9,99€/mois (119,88€/an) |
-| `gug_pro_yearly` | Auto-renewable subscription | 15,99€/mois (191,88€/an) |
-| `gug_elite_yearly` | Auto-renewable subscription | 27,99€/mois (335,88€/an) |
+| `gug_essential_yearly` | Auto-renewable subscription | **€109.99/an** (≈€9.16/mois effectif — vérifie tier Apple) |
+| `gug_pro_yearly` | Auto-renewable subscription | **€175.99/an** (≈€14.66/mois effectif — vérifie tier Apple, sinon €179.99) |
+| `gug_elite_yearly` | Auto-renewable subscription | **€307.99/an** (≈€25.66/mois effectif — vérifie tier Apple, sinon €309.99) |
 | `gug_essential_monthly` | Auto-renewable subscription | 9,99€/mois |
 | `gug_pro_monthly` | Auto-renewable subscription | 15,99€/mois |
 | `gug_elite_monthly` | Auto-renewable subscription | 27,99€/mois |
@@ -56,6 +56,7 @@
 | `gug_boost_xl` | Consumable | 22,99€ |
 
 - [ ] Configurer les **7j free trial** sur les 3 plans yearly UNIQUEMENT (`gug_essential_yearly`)
+- [ ] ⚠️ **Après avoir configuré les prix IAP** : mettre à jour `Plans.tsx:78/99/120` si Apple impose des tiers différents (ex: €179.99 au lieu de €175.99). Le calcul dynamique `yearlyPrice/12` et `Save €X/yr` s'adaptent automatiquement.
 - [ ] Dans RevenueCat : créer 3 Offerings (Essential, Pro, Elite) + 1 Offering packs
 
 ### P1-11 complémentaire — Email de retry paiement échoué

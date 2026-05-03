@@ -75,7 +75,8 @@ const Plans = () => {
       tier: "essential",
       name: "Essential",
       monthlyPrice: "€9.99",
-      yearlyPrice: "€119.99",
+      // TODO: replace with package.product.priceString from RC Offerings when App Store Connect is configured
+      yearlyPrice: "€109.99",
       yearlyBonus: "+200 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Check,
@@ -96,7 +97,7 @@ const Plans = () => {
       tier: "pro",
       name: "Pro",
       monthlyPrice: "€15.99",
-      yearlyPrice: "€191.88",
+      yearlyPrice: "€175.99",
       yearlyBonus: "+400 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Crown,
@@ -117,7 +118,7 @@ const Plans = () => {
       tier: "elite",
       name: "Elite",
       monthlyPrice: "€27.99",
-      yearlyPrice: "€335.88",
+      yearlyPrice: "€307.99",
       yearlyBonus: "+600 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Rocket,
@@ -184,7 +185,7 @@ const Plans = () => {
             >
               {t('plans.yearlyBilling') || 'Yearly'}
               <span className="px-1.5 py-0.5 bg-primary/15 text-primary text-[10px] font-bold rounded-full">
-                +BONUS
+                ≈ 1 month free 🎁
               </span>
             </button>
           </div>
@@ -201,6 +202,11 @@ const Plans = () => {
             const Icon = plan.icon;
             const isCurrent = plan.tier === currentPlan;
             const displayPrice = getDisplayPrice(plan);
+            const isYearlyPaid = billingCycle === 'yearly' && plan.tier !== 'freemium';
+            const yearlyNum   = parseFloat(plan.yearlyPrice.replace('€', ''));
+            const monthlyNum  = parseFloat(plan.monthlyPrice.replace('€', ''));
+            const effectiveMonthly = isYearlyPaid ? (yearlyNum / 12).toFixed(2) : null;
+            const yearlySaving     = isYearlyPaid ? (monthlyNum * 12 - yearlyNum).toFixed(2) : null;
 
             return (
               <Card
@@ -225,15 +231,26 @@ const Plans = () => {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-lg font-heading font-bold tracking-tight">{plan.name}</h3>
-                    <p className="text-xs text-muted-foreground">{plan.limits}</p>
+                    <p className="text-xs font-medium text-foreground">{plan.limits}</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
-                    <span className="text-xs text-muted-foreground block">{plan.period}</span>
-                    {billingCycle === 'yearly' && plan.tier !== 'freemium' && (
-                      <span className="text-[10px] text-muted-foreground/70 block">
-                        {t('plans.billedAnnually')} ({plan.yearlyPrice}/yr)
-                      </span>
+                    {isYearlyPaid ? (
+                      <>
+                        <span className="text-2xl font-heading font-bold tracking-tight">€{effectiveMonthly}</span>
+                        <span className="text-xs text-muted-foreground block">{plan.period}</span>
+                        <s className="text-[10px] text-muted-foreground/50 block">{plan.monthlyPrice}</s>
+                        <span className="text-[10px] text-muted-foreground/70 block">
+                          {t('plans.billedAnnually')} ({plan.yearlyPrice}/yr)
+                        </span>
+                        <span className="text-[10px] text-primary font-semibold block">
+                          Save €{yearlySaving}/yr ≈ 1 month free
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
+                        <span className="text-xs text-muted-foreground block">{plan.period}</span>
+                      </>
                     )}
                   </div>
                 </div>
