@@ -44,6 +44,8 @@ Deno.serve(async (req) => {
 
   // ─── Parse payload ────────────────────────────────────────────────────────
   let payload: {
+    action?: 'lookup_user' | 'simulate';
+    email?: string;
     target_user_id: string;
     event_type: PurchaseEventType;
     product_id: string;
@@ -59,6 +61,53 @@ Deno.serve(async (req) => {
     payload = await req.json();
   } catch {
     return new Response('Invalid JSON', { status: 400, headers: corsHeaders });
+  }
+
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  );
+
+  // ─── Action: lookup_user by email (service role bypasses RLS) ────────────
+  if (payload.action === 'lookup_user') {
+    const email = payload.email?.trim().toLowerCase();
+    if (!email) {
+      return new Response(JSON.stringify({ error: 'MISSING_EMAIL' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    // Search profiles by email (service role sees all rows)
+    const { data: byProfile } = await supabase
+      .from('profiles')
+      .select('id, email, is_test_account, subscription_status')
+      .ilike('email', email)
+      .maybeSingle();
+
+    if (byProfile) {
+      return new Response(JSON.stringify({ user: byProfile }), {
+        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Fallback: search auth.users (handles cases where profiles.email is null)
+    const { data: { users }, error: authErr } = await supabase.auth.admin.listUsers({ perPage: 1000 });
+    if (!authErr && users) {
+      const match = users.find((u) => u.email?.toLowerCase() === email);
+      if (match) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('id, email, is_test_account, subscription_status')
+          .eq('id', match.id)
+          .maybeSingle();
+        return new Response(JSON.stringify({ user: profile ?? { id: match.id, email: match.email, is_test_account: false, subscription_status: 'freemium' } }), {
+          status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    return new Response(JSON.stringify({ error: 'USER_NOT_FOUND' }), {
+      status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   const {
@@ -85,11 +134,6 @@ Deno.serve(async (req) => {
       status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-  );
 
   // ─── Fetch target user + guard: destructive on non-test accounts ──────────
   const { data: targetProfile } = await supabase

@@ -83,27 +83,42 @@ export default function SimulatePurchase() {
   const [emailPreview, setEmailPreview] = useState<{ subject: string; html: string; to: string } | null>(null);
   const [applied, setApplied] = useState(false);
 
-  // Search user by email
+  // Search user by email or UUID — uses backend (service role bypasses RLS)
   const searchUser = async () => {
-    if (!targetEmail.trim()) return;
+    const query = targetEmail.trim();
+    if (!query) return;
     setSearchLoading(true);
     setTargetUserId(null);
     setDiff(null);
     setEmailPreview(null);
     setApplied(false);
     try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, is_test_account")
-        .ilike("email", targetEmail.trim())
-        .maybeSingle();
-      if (error || !data) {
-        toast.error("User not found");
-      } else {
+      // UUID direct — no lookup needed
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query);
+      if (isUuid) {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("id, is_test_account, subscription_status")
+          .eq("id", query)
+          .maybeSingle();
+        if (error || !data) { toast.error("User not found"); return; }
         setTargetUserId(data.id);
         setIsTestAccount(data.is_test_account ?? false);
-        toast.success(`User found: ${data.id.slice(0, 8)}… (test: ${data.is_test_account})`);
+        toast.success(`User found (${data.subscription_status})`);
+        return;
       }
+
+      // Email — use backend service role to bypass RLS
+      const { data, error } = await supabase.functions.invoke("admin-simulate-purchase", {
+        body: { action: "lookup_user", email: query },
+      });
+      if (error || !data?.user) {
+        toast.error("User not found — check the email or use the UUID");
+        return;
+      }
+      setTargetUserId(data.user.id);
+      setIsTestAccount(data.user.is_test_account ?? false);
+      toast.success(`User found: ${data.user.id.slice(0, 8)}… (${data.user.subscription_status})`);
     } finally {
       setSearchLoading(false);
     }
@@ -171,7 +186,7 @@ export default function SimulatePurchase() {
         <h3 className="text-sm font-semibold">1 · Target user</h3>
         <div className="flex gap-2">
           <Input
-            placeholder="user@example.com"
+            placeholder="user@example.com or UUID"
             value={targetEmail}
             onChange={(e) => setTargetEmail(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && searchUser()}
