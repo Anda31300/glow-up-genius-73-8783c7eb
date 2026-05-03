@@ -24,7 +24,8 @@ export const BananaModelSelector = ({
   const navigate = useNavigate();
   const { t } = useLanguage();
 
-  const hasFluxAccess = ['standard', 'pro', 'admin'].includes(subscriptionStatus?.toLowerCase() || '');
+  // FLUX = Pro + Elite tiers (not Essential/trial/freemium) — v10 pricing
+  const hasFluxAccess = ['pro', 'elite', 'standard'].includes(subscriptionStatus?.toLowerCase() || '');
 
   const handleFluxMaxClick = () => {
     if (hasFluxAccess) {

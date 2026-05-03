@@ -36,9 +36,10 @@ export const EnhancementModeDialog = ({ open, onSelect, onCancel, category, isCr
   const [recommendedIntensity, setRecommendedIntensity] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number>(0);
   const { toast } = useToast();
-  const { subscriptionStatus } = useCredits();
+  const { subscriptionStatus, isPremium } = useCredits();
   const { t } = useLanguage();
-  const hasProAccess = ['standard', 'pro', 'admin'].includes(subscriptionStatus?.toLowerCase() || '');
+  // Pro access = all paid tiers (essential/pro/elite/trialing) — v10 pricing
+  const hasProAccess = isPremium;
 
   // v15.2: Force faithful when creative is locked (Master Canvas active)
   useEffect(() => {

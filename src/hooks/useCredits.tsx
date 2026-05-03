@@ -11,7 +11,7 @@ export type SubscriptionStatus =
   | 'freemium'
   | 'trialing'
   | 'essential' | 'pro' | 'elite'
-  | 'basic' | 'standard';  // legacy plan names — kept for backward compat
+  | 'basic' | 'standard' | 'ultra';  // legacy plan names — kept for backward compat
 
 interface CreditsData {
   credits: number;

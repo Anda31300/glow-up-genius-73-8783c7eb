@@ -176,12 +176,13 @@ const History = () => {
 
       if (error) throw error;
       
-      // Update the history item with the variants
-      setHistory(prev => prev.map(item => 
-        item.id === historyId 
+      // Update the history item with the variants — patch React Query cache + extraHistory
+      const patcher = (item: HistoryItem) =>
+        item.id === historyId
           ? { ...item, all_generated_images: data.all_generated_images, improved_images: data.improved_images }
-          : item
-      ));
+          : item;
+      queryClient.setQueryData<HistoryItem[]>(['history', user?.id], prev => (prev ?? []).map(patcher));
+      setExtraHistory(prev => prev.map(patcher));
     } catch (error) {
       console.error("Error loading variants:", error);
       toast.error(t('history.cannotLoadVariants'));
