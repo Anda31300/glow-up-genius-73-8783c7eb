@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
 import CharactersManager from "@/components/CharactersManager";
 import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
-import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw, Flag, Mail, Zap } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw, Flag, Mail, Zap, ExternalLink } from "lucide-react";
 import { useCredits } from "@/hooks/useCredits";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
@@ -508,6 +508,52 @@ const Settings = () => {
                   ? 'Les crédits se rechargent à chaque renouvellement de votre abonnement.'
                   : 'Credits renew at each billing cycle of your subscription.'}
               </p>
+            </div>
+
+            <div className="flex gap-2 mt-4 pt-4 border-t border-border">
+              <a
+                href="https://apps.apple.com/account/subscriptions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1"
+              >
+                <Button variant="outline" size="sm" className="w-full text-xs">
+                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                  {profile.language === 'fr' ? 'Gérer (App Store)' : 'Manage (App Store)'}
+                </Button>
+              </a>
+              <a
+                href="https://play.google.com/store/account/subscriptions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1"
+              >
+                <Button variant="outline" size="sm" className="w-full text-xs">
+                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                  {profile.language === 'fr' ? 'Gérer (Google Play)' : 'Manage (Google Play)'}
+                </Button>
+              </a>
+            </div>
+          </Card>
+        )}
+
+        {/* Freemium + boost_credits card */}
+        {user && subscriptionStatus === 'freemium' && (profile.boost_credits ?? 0) > 0 && (
+          <Card className="mt-6 p-6 glass-card">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                <Zap className="h-4.5 w-4.5 text-primary" />
+              </div>
+              <div>
+                <p className="font-semibold text-sm">
+                  {profile.language === 'fr' ? 'Compte gratuit' : 'Free account'}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {profile.language === 'fr'
+                    ? `${(profile.boost_credits ?? 0).toLocaleString()} crédits boost restants (achats antérieurs)`
+                    : `${(profile.boost_credits ?? 0).toLocaleString()} boost credits remaining (past purchases)`}
+                </p>
+              </div>
             </div>
           </Card>
         )}
