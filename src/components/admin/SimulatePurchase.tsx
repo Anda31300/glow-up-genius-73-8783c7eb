@@ -113,12 +113,12 @@ export default function SimulatePurchase() {
         body: { action: "lookup_user", email: query },
       });
       console.log("[SimulatePurchase] lookup result:", { data, error });
-      if (error) {
-        toast.error(`Backend error: ${error.message}`);
+      if (error || data?.success === false) {
+        toast.error(data?.detail ?? data?.error ?? error?.message ?? "Lookup failed");
         return;
       }
       if (!data?.user) {
-        toast.error(`Not found (backend returned: ${JSON.stringify(data)})`);
+        toast.error(`Not found`);
         return;
       }
       setTargetUserId(data.user.id);

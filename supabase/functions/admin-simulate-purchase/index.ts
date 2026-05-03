@@ -73,35 +73,22 @@ Deno.serve(async (req) => {
   // ─── Action: lookup_user by email ────────────────────────────────────────
   // Uses admin_find_user_by_email() SQL function (SECURITY DEFINER → auth.users direct)
   // This is the only reliable way: profiles.email is often NULL (email lives in auth.users)
+  const json200 = (body: unknown) =>
+    new Response(JSON.stringify(body), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+  // ─── Action: lookup_user ─────────────────────────────────────────────────
   if (payload.action === 'lookup_user') {
     const email = payload.email?.trim();
-    if (!email) {
-      return new Response(JSON.stringify({ error: 'MISSING_EMAIL' }), {
-        status: 400, headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
+    if (!email) return json200({ success: false, error: 'MISSING_EMAIL' });
 
-    const { data, error: rpcErr } = await supabase.rpc('admin_find_user_by_email', {
-      search_email: email,
-    });
-
+    const { data, error: rpcErr } = await supabase.rpc('admin_find_user_by_email', { search_email: email });
     if (rpcErr) {
-      console.error('[admin-simulate] admin_find_user_by_email error:', rpcErr);
-      return new Response(JSON.stringify({ error: 'LOOKUP_ERROR', detail: rpcErr.message }), {
-        status: 500, headers: { ...cors, 'Content-Type': 'application/json' },
-      });
+      console.error('[admin-simulate] lookup error:', rpcErr.message);
+      return json200({ success: false, error: 'LOOKUP_RPC_ERROR', detail: rpcErr.message });
     }
-
     const user = Array.isArray(data) ? data[0] : null;
-    if (!user) {
-      return new Response(JSON.stringify({ error: 'USER_NOT_FOUND' }), {
-        status: 404, headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-
-    return new Response(JSON.stringify({ user }), {
-      status: 200, headers: { ...cors, 'Content-Type': 'application/json' },
-    });
+    if (!user) return json200({ success: false, error: 'USER_NOT_FOUND' });
+    return json200({ success: true, user });
   }
 
   const {
@@ -117,47 +104,32 @@ Deno.serve(async (req) => {
   } = payload;
 
   if (!target_user_id || !event_type || !product_id) {
-    return new Response('Missing required fields: target_user_id, event_type, product_id', {
-      status: 400, headers: cors,
-    });
+    return json200({ success: false, error: 'MISSING_FIELDS', detail: { target_user_id: !!target_user_id, event_type: !!event_type, product_id: !!product_id } });
   }
 
-  // Self-simulation is allowed — admin testing their own account is a valid use case
-
   // ─── Fetch target user + guard: destructive on non-test accounts ──────────
-  const { data: targetProfile } = await supabase
+  const { data: targetProfile, error: profileErr } = await supabase
     .from('profiles')
     .select('email, is_test_account, subscription_status')
     .eq('id', target_user_id)
     .single();
 
-  if (!targetProfile) {
-    return new Response(JSON.stringify({ error: 'TARGET_USER_NOT_FOUND' }), {
-      status: 404, headers: { ...cors, 'Content-Type': 'application/json' },
-    });
+  if (profileErr || !targetProfile) {
+    console.error('[admin-simulate] profile fetch error:', profileErr?.message);
+    return json200({ success: false, error: 'TARGET_USER_NOT_FOUND', detail: profileErr?.message });
   }
 
   const isTestAccount = targetProfile.is_test_account ?? false;
   if (!isTestAccount && DESTRUCTIVE_EVENTS.includes(event_type) && (event_type !== 'CANCELLATION' || is_refund)) {
-    return new Response(JSON.stringify({
-      error: 'DESTRUCTIVE_SIMULATION_ON_REAL_ACCOUNT_FORBIDDEN',
-      hint: 'Set is_test_account=true on this profile to allow destructive simulations.',
-    }), { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } });
+    return json200({ success: false, error: 'DESTRUCTIVE_ON_REAL_ACCOUNT', hint: 'Set is_test_account=true to allow this.' });
   }
 
   // ─── Idempotency check ────────────────────────────────────────────────────
   if (idempotency_key && !dry_run) {
     const { data: existing } = await supabase
-      .from('admin_simulation_log')
-      .select('id')
-      .eq('source', 'admin_simulation')
-      .eq('idempotency_key', idempotency_key)
-      .maybeSingle();
-    if (existing) {
-      return new Response(JSON.stringify({ error: 'ALREADY_APPLIED', idempotency_key }), {
-        status: 409, headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
+      .from('admin_simulation_log').select('id')
+      .eq('source', 'admin_simulation').eq('idempotency_key', idempotency_key).maybeSingle();
+    if (existing) return json200({ success: false, error: 'ALREADY_APPLIED', idempotency_key });
   }
 
   // ─── Apply (or dry-run) ───────────────────────────────────────────────────
@@ -175,9 +147,8 @@ Deno.serve(async (req) => {
   });
 
   if (!result.success) {
-    return new Response(JSON.stringify({ error: result.error }), {
-      status: 400, headers: { ...cors, 'Content-Type': 'application/json' },
-    });
+    console.error('[admin-simulate] applyPurchaseEvent failed:', result.error);
+    return json200({ success: false, error: result.error });
   }
 
   // If not dry_run, also apply DB and send email

@@ -59,15 +59,16 @@ type ProfileSnapshot = {
   yearly_bonus_j8_pending: number;
   yearly_bonus_j15_pending: number;
   billing_grace_period_until: string | null;
-  trial_credits: number;
   credits_period_start_at: string | null;
+  // trial_credits omitted — no migration adds this column, select would crash
 };
 
+// Only columns guaranteed to exist (added in p0 migration or earlier)
 const PROFILE_FIELDS =
   'id, email, language, subscription_status, credits, boost_credits, ' +
   'credits_included_per_month, has_successful_charge, yearly_bonus_j8_pending, ' +
-  'yearly_bonus_j15_pending, billing_grace_period_until, trial_credits, ' +
-  'credits_period_start_at, is_test_account';
+  'yearly_bonus_j15_pending, billing_grace_period_until, credits_period_start_at, ' +
+  'is_test_account';
 
 // ─── Main function ────────────────────────────────────────────────────────────
 
