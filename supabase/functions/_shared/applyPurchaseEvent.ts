@@ -60,12 +60,14 @@ type ProfileSnapshot = {
   yearly_bonus_j15_pending: number;
   billing_grace_period_until: string | null;
   trial_credits: number;
+  credits_period_start_at: string | null;
 };
 
 const PROFILE_FIELDS =
   'id, email, language, subscription_status, credits, boost_credits, ' +
   'credits_included_per_month, has_successful_charge, yearly_bonus_j8_pending, ' +
-  'yearly_bonus_j15_pending, billing_grace_period_until, trial_credits, is_test_account';
+  'yearly_bonus_j15_pending, billing_grace_period_until, trial_credits, ' +
+  'credits_period_start_at, is_test_account';
 
 // ─── Main function ────────────────────────────────────────────────────────────
 

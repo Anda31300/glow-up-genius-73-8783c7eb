@@ -128,33 +128,20 @@ export default function SimulatePurchase() {
     if (!targetUserId) { toast.error("Select a target user first"); return; }
     setLoading(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token;
-      if (!token) { toast.error("Not authenticated"); return; }
-
-      const res = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-simulate-purchase`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            target_user_id:  targetUserId,
-            event_type:      eventType,
-            product_id:      productId,
-            period_type:     periodType,
-            is_refund:       isRefund,
-            force_yearly:    forceYearly,
-            dry_run:         dryRun,
-            send_real_email: sendRealEmail && !dryRun,
-            idempotency_key: dryRun ? undefined : `${targetUserId}-${eventType}-${productId}-${Date.now()}`,
-          }),
-        }
-      );
-      const json = await res.json();
-      if (!res.ok) { toast.error(json.error ?? "Simulation failed"); return; }
+      const { data: json, error } = await supabase.functions.invoke("admin-simulate-purchase", {
+        body: {
+          target_user_id:  targetUserId,
+          event_type:      eventType,
+          product_id:      productId,
+          period_type:     periodType,
+          is_refund:       isRefund,
+          force_yearly:    forceYearly,
+          dry_run:         dryRun,
+          send_real_email: sendRealEmail && !dryRun,
+          idempotency_key: dryRun ? undefined : `${targetUserId}-${eventType}-${productId}-${Date.now()}`,
+        },
+      });
+      if (error || !json?.success) { toast.error(json?.error ?? error?.message ?? "Simulation failed"); return; }
 
       setDiff(json.diff ?? null);
       setEmailPreview(json.email_preview ?? null);

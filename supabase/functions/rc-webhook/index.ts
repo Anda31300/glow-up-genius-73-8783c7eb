@@ -65,42 +65,6 @@ function isYearlyProduct(productId: string): boolean {
   return pid.includes('yearly') || pid.includes('annual') || pid.includes('_yr');
 }
 
-// Send email via Resend (requires RESEND_API_KEY)
-async function sendBillingIssueEmail(to: string, language: string): Promise<void> {
-  const resendKey = Deno.env.get('RESEND_API_KEY');
-  if (!resendKey) {
-    console.warn('[rc-webhook] RESEND_API_KEY not set — skipping billing issue email');
-    return;
-  }
-
-  const isFr = language === 'fr';
-  const subject = isFr
-    ? 'GlowRate — Problème de paiement détecté'
-    : 'GlowRate — Payment issue detected';
-  const html = isFr
-    ? `<p>Bonjour,</p>
-       <p>Nous avons rencontré un problème lors du renouvellement de votre abonnement GlowRate.</p>
-       <p>Votre accès reste actif pendant <strong>3 jours</strong>. Veuillez mettre à jour votre moyen de paiement pour éviter toute interruption.</p>
-       <p><a href="https://glowrate.app/settings">Mettre à jour mon paiement</a></p>
-       <p>L'équipe GlowRate</p>`
-    : `<p>Hello,</p>
-       <p>We encountered an issue renewing your GlowRate subscription.</p>
-       <p>Your access remains active for <strong>3 days</strong>. Please update your payment method to avoid any interruption.</p>
-       <p><a href="https://glowrate.app/settings">Update my payment</a></p>
-       <p>The GlowRate team</p>`;
-
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: 'GlowRate <noreply@glowrate.app>',
-      to: [to],
-      subject,
-      html,
-    }),
-  });
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
