@@ -9,13 +9,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette, CreditCard, TrendingUp } from "lucide-react";
+import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette, CreditCard, TrendingUp, FlaskConical } from "lucide-react";
 import UsersManagement from "@/components/admin/UsersManagement";
 import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
 import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
 import ThemeEditor from "@/components/admin/ThemeEditor";
 import CreditsManagement from "@/components/admin/CreditsManagement";
 import DailyEconomics from "@/components/admin/DailyEconomics";
+import SimulatePurchase from "@/components/admin/SimulatePurchase";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -226,7 +227,7 @@ const Admin = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="economics" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="economics">
               <TrendingUp className="w-4 h-4 mr-2" />
               Economics
@@ -254,6 +255,10 @@ const Admin = () => {
             <TabsTrigger value="themes">
               <Palette className="w-4 h-4 mr-2" />
               Themes
+            </TabsTrigger>
+            <TabsTrigger value="simulate">
+              <FlaskConical className="w-4 h-4 mr-2" />
+              Simulate
             </TabsTrigger>
           </TabsList>
 
@@ -290,6 +295,10 @@ const Admin = () => {
 
           <TabsContent value="themes">
             <ThemeEditor />
+          </TabsContent>
+
+          <TabsContent value="simulate">
+            <SimulatePurchase />
           </TabsContent>
         </Tabs>
       </main>

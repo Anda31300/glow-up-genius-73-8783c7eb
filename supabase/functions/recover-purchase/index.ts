@@ -12,6 +12,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUBSCRIPTION_CREDITS, YEARLY_BONUS_GROSS } from '../_shared/creditAmounts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,13 +26,9 @@ function tierFromEntitlements(entitlements: Record<string, unknown>): string {
   return 'freemium';
 }
 
+// Uses SSOT from creditAmounts.ts — fixes drift (was 1200/600, now 1250/650)
 function creditsForTier(tier: string): number {
-  switch (tier) {
-    case 'elite':     return 1200;
-    case 'pro':       return 600;
-    case 'essential': return 400;
-    default:          return 0;
-  }
+  return (SUBSCRIPTION_CREDITS as Record<string, number>)[tier] ?? 0;
 }
 
 Deno.serve(async (req) => {
@@ -132,16 +129,25 @@ Deno.serve(async (req) => {
   // Fetch current profile to avoid downgrading credits
   const { data: currentProfile } = await supabase
     .from('profiles')
-    .select('credits, subscription_status')
+    .select('credits, subscription_status, yearly_bonus_j8_pending, yearly_bonus_j15_pending')
     .eq('id', userId)
     .single();
 
   const newCredits = Math.max(currentProfile?.credits ?? 0, credits);
 
+  // Restore yearly bonuses if they were never distributed (pending=0 after recovery)
+  const tierKey = tier as keyof typeof YEARLY_BONUS_GROSS;
+  const bonusGross = YEARLY_BONUS_GROSS[tierKey]?.j8 ?? 0;
+  const j8Pending  = (currentProfile?.yearly_bonus_j8_pending  ?? 0) === 0 ? bonusGross : (currentProfile?.yearly_bonus_j8_pending ?? 0);
+  const j15Pending = (currentProfile?.yearly_bonus_j15_pending ?? 0) === 0 ? bonusGross : (currentProfile?.yearly_bonus_j15_pending ?? 0);
+
   await supabase.from('profiles').update({
     subscription_status: tier,
     credits_included_per_month: credits,
     credits: newCredits,
+    has_successful_charge: true,
+    yearly_bonus_j8_pending: j8Pending,
+    yearly_bonus_j15_pending: j15Pending,
     billing_grace_period_until: null,
     updated_at: new Date().toISOString(),
   }).eq('id', userId);

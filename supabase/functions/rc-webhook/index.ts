@@ -13,6 +13,9 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUBSCRIPTION_CREDITS, BOOST_CREDITS, TRIAL_CREDITS, YEARLY_BONUS_GROSS, type BoostSize } from '../_shared/creditAmounts.ts';
+import { classifyProductId } from '../_shared/productUtils.ts';
+import { buildWelcomeEmail, buildBoostEmail, buildBillingIssueEmail, sendTransactionalEmail } from '../_shared/emailTemplates.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -182,6 +185,11 @@ Deno.serve(async (req) => {
           updated_at: now,
         }).eq('id', userId);
         console.log(`[rc-webhook] 🎁 FREE_TRIAL: ${userId} → trialing (120cr Nano, J+8/J+15 pending=100)`);
+        const trialEmail = profile.email as string | undefined;
+        if (trialEmail) {
+          const tpl = buildWelcomeEmail(profile.language as string || 'en', 'essential', true);
+          sendTransactionalEmail(trialEmail, tpl).catch((e) => console.warn('[rc-webhook] Welcome email failed:', e));
+        }
 
       } else {
         // Direct purchase (no trial) — full credits + yearly bonus if applicable
@@ -199,6 +207,11 @@ Deno.serve(async (req) => {
           updated_at: now,
         }).eq('id', userId);
         console.log(`[rc-webhook] ✅ INITIAL_PURCHASE: ${userId} → ${tier} (${credits}cr${isYearly ? `, J+8/J+15 pending=${bonus}` : ''})`);
+        const purchaseEmail = profile.email as string | undefined;
+        if (purchaseEmail) {
+          const tpl = buildWelcomeEmail(profile.language as string || 'en', tier as import('../_shared/creditAmounts.ts').SubscriptionTier, false);
+          sendTransactionalEmail(purchaseEmail, tpl).catch((e) => console.warn('[rc-webhook] Welcome email failed:', e));
+        }
       }
       break;
     }
@@ -264,11 +277,10 @@ Deno.serve(async (req) => {
         // credits kept as-is; pending bonuses frozen automatically (cron skips billing_grace_active)
       }).eq('id', userId);
       console.log(`[rc-webhook] 🔴 BILLING_ISSUE: ${userId}, grace until ${graceUntil}`);
-      const email = profile.email as string | undefined;
-      if (email) {
-        await sendBillingIssueEmail(email, profile.language as string || 'fr').catch((e) =>
-          console.warn('[rc-webhook] Email send failed:', e)
-        );
+      const billingEmail = profile.email as string | undefined;
+      if (billingEmail) {
+        const tpl = buildBillingIssueEmail(profile.language as string || 'en');
+        sendTransactionalEmail(billingEmail, tpl).catch((e) => console.warn('[rc-webhook] Billing email failed:', e));
       }
       break;
     }
@@ -329,6 +341,30 @@ Deno.serve(async (req) => {
         // boost_credits intentionally NOT modified
       }).eq('id', userId);
       console.log(`[rc-webhook] 🔚 EXPIRATION: ${userId} → freemium (pending cancelled, boost_credits intact)`);
+      break;
+    }
+
+    case 'NON_RENEWING_PURCHASE': {
+      // One-time purchase — treat as boost if product ID matches
+      const boostResult = classifyProductId(productId || '');
+      if (boostResult.type === 'boost') {
+        const boostSize = boostResult.boostSize as BoostSize;
+        const boostAdded = BOOST_CREDITS[boostSize];
+        const currentBoost = (profile.boost_credits ?? 0) as number;
+        await supabase.from('profiles').update({
+          boost_credits: currentBoost + boostAdded,
+          updated_at: now,
+          // subscription_status intentionally NOT modified
+        }).eq('id', userId);
+        console.log(`[rc-webhook] 🚀 BOOST_PURCHASE: ${userId} +${boostAdded} boost_credits (${boostSize})`);
+        const boostEmail = profile.email as string | undefined;
+        if (boostEmail) {
+          const tpl = buildBoostEmail(profile.language as string || 'en', boostSize);
+          sendTransactionalEmail(boostEmail, tpl).catch((e) => console.warn('[rc-webhook] Boost email failed:', e));
+        }
+      } else {
+        console.log(`[rc-webhook] NON_RENEWING_PURCHASE unrecognized product: ${productId}`);
+      }
       break;
     }
 

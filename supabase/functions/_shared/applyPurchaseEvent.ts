@@ -1,0 +1,307 @@
+// _shared/applyPurchaseEvent.ts
+// ⚠️ SOURCE UNIQUE DE VÉRITÉ — logique métier abonnements + boosts
+// Appelé par : rc-webhook (réel), admin-simulate-purchase (simulation)
+// MIRROR NOTE: tout changement ici remplace la logique inline de rc-webhook.
+
+import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {
+  SUBSCRIPTION_CREDITS, BOOST_CREDITS, TRIAL_CREDITS, YEARLY_BONUS_GROSS,
+  type SubscriptionTier, type BoostSize,
+} from './creditAmounts.ts';
+import { classifyProductId, isYearlyEssentialTrial } from './productUtils.ts';
+import {
+  buildWelcomeEmail, buildBoostEmail, buildBillingIssueEmail,
+  sendTransactionalEmail,
+} from './emailTemplates.ts';
+
+export type PurchaseEventType =
+  | 'INITIAL_PURCHASE'
+  | 'RENEWAL'
+  | 'CANCELLATION'
+  | 'UNCANCELLATION'
+  | 'BILLING_ISSUE'
+  | 'PRODUCT_CHANGE'
+  | 'EXPIRATION'
+  | 'BOOST_PURCHASE';
+
+export interface ApplyPurchaseEventParams {
+  supabase: SupabaseClient;
+  userId: string;
+  eventType: PurchaseEventType;
+  productId: string;           // e.g. 'gug_essential_yearly' | 'gug_boost_xl'
+  periodType?: string;         // 'TRIAL' | 'NORMAL' — from RC payload
+  isRefund?: boolean;
+  /** dry_run=true → compute diff, NO DB mutations, NO emails sent */
+  dryRun?: boolean;
+  /** Override billing cycle detection for admin simulate */
+  forceYearly?: boolean;
+}
+
+export interface ApplyPurchaseEventResult {
+  success: boolean;
+  dryRun: boolean;
+  eventType: PurchaseEventType;
+  userId: string;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+  emailPreview?: { subject: string; html: string; to: string };
+  emailSent: boolean;
+  error?: string;
+}
+
+// ─── Profile fields we track ──────────────────────────────────────────────────
+type ProfileSnapshot = {
+  subscription_status: string;
+  credits: number;
+  boost_credits: number;
+  credits_included_per_month: number;
+  has_successful_charge: boolean;
+  yearly_bonus_j8_pending: number;
+  yearly_bonus_j15_pending: number;
+  billing_grace_period_until: string | null;
+  trial_credits: number;
+};
+
+const PROFILE_FIELDS =
+  'id, email, language, subscription_status, credits, boost_credits, ' +
+  'credits_included_per_month, has_successful_charge, yearly_bonus_j8_pending, ' +
+  'yearly_bonus_j15_pending, billing_grace_period_until, trial_credits, is_test_account';
+
+// ─── Main function ────────────────────────────────────────────────────────────
+
+export async function applyPurchaseEvent(
+  params: ApplyPurchaseEventParams,
+): Promise<ApplyPurchaseEventResult> {
+  const {
+    supabase, userId, eventType, productId,
+    periodType, isRefund = false, dryRun = false, forceYearly = false,
+  } = params;
+
+  // Fetch current profile
+  const { data: profile, error: fetchErr } = await supabase
+    .from('profiles')
+    .select(PROFILE_FIELDS)
+    .eq('id', userId)
+    .single();
+
+  if (fetchErr || !profile) {
+    return { success: false, dryRun, eventType, userId, before: {}, after: {}, emailSent: false, error: 'PROFILE_NOT_FOUND' };
+  }
+
+  const before: Record<string, unknown> = {
+    subscription_status:       profile.subscription_status,
+    credits:                   profile.credits,
+    boost_credits:             profile.boost_credits,
+    credits_included_per_month: profile.credits_included_per_month,
+    has_successful_charge:     profile.has_successful_charge,
+    yearly_bonus_j8_pending:   profile.yearly_bonus_j8_pending,
+    yearly_bonus_j15_pending:  profile.yearly_bonus_j15_pending,
+    billing_grace_period_until: profile.billing_grace_period_until,
+    trial_credits:             profile.trial_credits,
+  };
+
+  const now = new Date().toISOString();
+  const pid = productId.toLowerCase();
+  const classified = classifyProductId(productId, periodType);
+
+  let updates: Partial<ProfileSnapshot & { updated_at: string }> = { updated_at: now };
+  let emailPreview: { subject: string; html: string; to: string } | undefined;
+  const lang = (profile.language as string) || 'en';
+  const email = profile.email as string | undefined;
+
+  // ─── Event handlers ────────────────────────────────────────────────────────
+
+  switch (eventType) {
+
+    case 'INITIAL_PURCHASE': {
+      if (classified.type !== 'subscription') {
+        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
+      }
+      const tier = classified.tier;
+      const isYearly = classified.isYearly || forceYearly;
+      const isTrial  = isYearlyEssentialTrial(productId, periodType);
+
+      if (isTrial) {
+        const bonus = YEARLY_BONUS_GROSS.essential.j8;
+        updates = {
+          ...updates,
+          subscription_status:         'trialing',
+          credits_included_per_month:  SUBSCRIPTION_CREDITS.essential,
+          credits:                     TRIAL_CREDITS,
+          trial_credits:               TRIAL_CREDITS,
+          has_successful_charge:       false,
+          yearly_bonus_j8_pending:     bonus,
+          yearly_bonus_j15_pending:    bonus,
+          credits_period_start_at:     now,
+          billing_grace_period_until:  null,
+        };
+        if (email) {
+          const tpl = buildWelcomeEmail(lang, 'essential', true);
+          emailPreview = { ...tpl, to: email };
+        }
+      } else {
+        const credits = SUBSCRIPTION_CREDITS[tier];
+        const bonus   = isYearly ? YEARLY_BONUS_GROSS[tier].j8 : 0;
+        updates = {
+          ...updates,
+          subscription_status:         tier,
+          credits_included_per_month:  credits,
+          credits,
+          has_successful_charge:       true,
+          yearly_bonus_j8_pending:     bonus,
+          yearly_bonus_j15_pending:    bonus,
+          credits_period_start_at:     now,
+          billing_grace_period_until:  null,
+        };
+        if (email) {
+          const tpl = buildWelcomeEmail(lang, tier, false);
+          emailPreview = { ...tpl, to: email };
+        }
+      }
+      break;
+    }
+
+    case 'RENEWAL': {
+      if (classified.type !== 'subscription') {
+        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
+      }
+      const tier    = classified.tier;
+      const isYearly = classified.isYearly || forceYearly;
+      const credits  = SUBSCRIPTION_CREDITS[tier];
+      const bonus    = isYearly ? YEARLY_BONUS_GROSS[tier].j8 : 0;
+      updates = {
+        ...updates,
+        subscription_status:         tier,
+        credits_included_per_month:  credits,
+        credits,
+        has_successful_charge:       true,
+        yearly_bonus_j8_pending:     bonus,
+        yearly_bonus_j15_pending:    bonus,
+        credits_period_start_at:     now,
+        billing_grace_period_until:  null,
+      };
+      break;
+    }
+
+    case 'CANCELLATION': {
+      if (isRefund) {
+        updates = {
+          ...updates,
+          subscription_status:         'freemium',
+          credits_included_per_month:  0,
+          credits:                     0,
+          yearly_bonus_j8_pending:     0,
+          yearly_bonus_j15_pending:    0,
+          has_successful_charge:       false,
+          billing_grace_period_until:  null,
+          // boost_credits intentionally NOT modified
+        };
+      }
+      // Normal cancellation: access until EXPIRATION, no credit change
+      break;
+    }
+
+    case 'UNCANCELLATION': {
+      updates = { ...updates, billing_grace_period_until: null };
+      break;
+    }
+
+    case 'BILLING_ISSUE': {
+      const graceUntil = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+      updates = { ...updates, billing_grace_period_until: graceUntil };
+      if (email) {
+        const tpl = buildBillingIssueEmail(lang);
+        emailPreview = { ...tpl, to: email };
+      }
+      break;
+    }
+
+    case 'PRODUCT_CHANGE': {
+      if (classified.type !== 'subscription') {
+        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
+      }
+      const newTier   = classified.tier;
+      const newCredits = SUBSCRIPTION_CREDITS[newTier];
+      const oldCredits = profile.credits_included_per_month ?? 0;
+      const currentBalance = profile.credits ?? 0;
+      const updatedCredits = newCredits > oldCredits
+        ? currentBalance + (newCredits - oldCredits)
+        : currentBalance;
+      const j8Pending  = (profile.yearly_bonus_j8_pending  ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j8  : 0;
+      const j15Pending = (profile.yearly_bonus_j15_pending ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j15 : 0;
+      updates = {
+        ...updates,
+        subscription_status:         newTier,
+        credits_included_per_month:  newCredits,
+        credits:                     updatedCredits,
+        yearly_bonus_j8_pending:     j8Pending,
+        yearly_bonus_j15_pending:    j15Pending,
+      };
+      break;
+    }
+
+    case 'EXPIRATION': {
+      // Skip if grace period still active
+      const graceActive = profile.billing_grace_period_until
+        && new Date(profile.billing_grace_period_until) > new Date();
+      if (graceActive) {
+        const after = { ...before };
+        return { success: true, dryRun, eventType, userId, before, after, emailSent: false };
+      }
+      updates = {
+        ...updates,
+        subscription_status:         'freemium',
+        credits_included_per_month:  0,
+        credits:                     0,
+        yearly_bonus_j8_pending:     0,
+        yearly_bonus_j15_pending:    0,
+        has_successful_charge:       false,
+        billing_grace_period_until:  null,
+        // boost_credits intentionally NOT modified
+      };
+      break;
+    }
+
+    case 'BOOST_PURCHASE': {
+      if (classified.type !== 'boost') {
+        return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_BOOST' };
+      }
+      const boostSize  = classified.boostSize as BoostSize;
+      const boostAdded = BOOST_CREDITS[boostSize];
+      const newBoost   = (profile.boost_credits ?? 0) + boostAdded;
+      updates = {
+        ...updates,
+        boost_credits: newBoost,
+        // subscription_status intentionally NOT modified — boost never changes tier
+      };
+      if (email) {
+        const tpl = buildBoostEmail(lang, boostSize);
+        emailPreview = { ...tpl, to: email };
+      }
+      break;
+    }
+
+    default:
+      return { success: false, dryRun, eventType, userId, before, after: before, emailSent: false, error: `UNKNOWN_EVENT_TYPE: ${eventType}` };
+  }
+
+  // Build after snapshot for audit log
+  const after: Record<string, unknown> = { ...before, ...updates };
+  delete after.updated_at;
+
+  // ─── Apply (unless dry run) ───────────────────────────────────────────────
+  let emailSent = false;
+
+  if (!dryRun) {
+    await supabase.from('profiles').update(updates).eq('id', userId);
+
+    if (emailPreview) {
+      await sendTransactionalEmail(emailPreview.to, emailPreview).catch((e) =>
+        console.warn('[applyPurchaseEvent] Email send failed:', e)
+      );
+      emailSent = true;
+    }
+  }
+
+  return { success: true, dryRun, eventType, userId, before, after, emailPreview, emailSent };
+}
