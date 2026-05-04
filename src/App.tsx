@@ -33,8 +33,6 @@ const LegalCookies = lazy(() => import("./pages/legal/Cookies"));
 const LegalRegistre = lazy(() => import("./pages/legal/Registre"));
 const CharactersPage = lazy(() => import("./pages/CharactersPage"));
 const BillingPage = lazy(() => import("./pages/BillingPage"));
-const AppearancePage = lazy(() => import("./pages/AppearancePage"));
-const LanguagePage = lazy(() => import("./pages/LanguagePage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const PromoPage = lazy(() => import("./pages/PromoPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));
