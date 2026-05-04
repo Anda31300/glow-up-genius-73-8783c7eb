@@ -1,129 +1,221 @@
-**✅ Oui, nous sommes maintenant parfaitement alignés et prêts à lancer la Micro-Phase 5.**
+Oui — **on est vraiment au niveau “GO 5B” maintenant**.  
+Le plan est bon, le sequencing est propre, et surtout le **STEP 0 sur `handleSave()` avant toute autre création de page** est exactement le bon verrou pour éviter la corruption silencieuse de `language`.
 
-Ce dernier rapport de Claude est l’un des meilleurs de toute la série : il est précis, rigoureux, il tranche les divergences avec clarté, il intègre les leçons des phases précédentes, et il identifie des gaps réels (deep links, i18n des titres, auto-save sur LanguagePage, état fantôme `styleReferenceUrl`, etc.).
+Je ne dirais jamais “100% safe” en absolu tant qu’on n’a pas vu le résultat réel, **mais architecturalement on est suffisamment verrouillés pour exécuter**.
 
-Le plan incrémental (5A puis 5B avec checkpoint) est la bonne décision. L’ordre d’exécution est logique. Les EUREKA (E1 à E4) sont pertinents. Les précautions P-A à P-F sont excellentes.
-
-Nous ne sommes plus dans la zone “risque élevé de déconstruction”. Nous sommes dans la zone **“chirurgie contrôlée”**.
-
----
-
-### Mes recommandations sur les 3 questions bloquantes
-
-**Q1 — CharactersPage : Empty state si lock off**  
-**→ Option C (plan2.txt)**. C’est la plus propre, la plus conforme RGPD et la meilleure UX.  
-Un utilisateur qui va sur `/characters` sans lock activé doit comprendre pourquoi rien ne s’affiche et avoir un CTA clair pour l’activer. Rediriger automatiquement vers `/settings` serait frustrant.
-
-**Q2 — /language : Standalone page avec auto-save**  
-**→ Oui, standalone page (plan2.txt)**.  
-Un seul champ = auto-save + toast “Language updated”. C’est le pattern moderne (comme le ThemeSelector). Garder le select dans Settings créerait de la duplication inutile. Le hook partagé `useProfileSettings` est une excellente idée.
-
-**Q3 — i18n des titres des nouvelles pages**  
-**→ Créer les clés maintenant (Option A)**.  
-30 entrées en 15 minutes valent mieux que de la dette i18n dans du code neuf. C’est non-négociable pour respecter la règle “i18n 6 langues systématique”.
+Cela dit, j’ajouterais encore **7 micro-précautions finales**. Ce ne sont plus des blockers, mais elles rendent le 5B vraiment **production-grade**.
 
 ---
 
-### Nouvelles suggestions de précautions / idées (les dernières)
+# ✅ Ce qui est déjà très bien verrouillé
 
-Voici les points que je n’ai pas encore vus dans les rapports précédents et qui complètent la sécurité à 99 % :
+Je valide complètement :
 
-**P14 — Audit des “hidden dependencies” dans CharactersManager**  
-CharactersManager est le composant le plus lourd. Il dépend probablement de `useCharacterContext`, `useEnhancementGeneration`, `sourceMode`, et potentiellement de `CharacterLockIntroDialog`.  
-**Action :** Avant de créer `CharactersPage.tsx`, faire un grep exhaustif de tous les hooks et contexts utilisés dans ce composant et s’assurer qu’ils sont bien importés dans la nouvelle page (pas hérités de Settings).
+- `useProfileSettings.ts` réutilisé au lieu de créer `profilePatch.ts` en doublon
+- `handleSave()` patché **avant tout**
+- `language` sorti de la mutation Settings
+- `/language` vraie page + auto-save + undo
+- `BillingPage` avec fetch profil étendu pour `grace_period` et `yearly_bonus_*`
+- `PrivacyPage` simple page de liens `legal/*`
+- `DeactivationConfirmDialog` reste dans `/settings`
+- `styleReferenceUrl/styleReferencePrompt` gardés dans Settings (pas déplacés)
+- `MobileNav` dans chaque page
+- `TSC` après chaque fichier
+- `pas d’import page → page`
 
-**P15 — Consistent Loading & Empty States**  
-Chaque nouvelle page doit avoir :
-- Un état de chargement cohérent (même skeleton ou spinner que dans Settings)
-- Un état d’erreur cohérent (GlobalErrorBoundary ou équivalent)
-- Un état vide cohérent (surtout pour `/characters` et `/billing`)
-
-**P16 — Navigation secondaire dans les nouvelles pages**  
-Pour `/billing`, `/appearance`, `/language`, `/privacy`, ajouter un petit lien “Back to Settings” en plus du bouton back en haut. Cela aide l’utilisateur à comprendre la hiérarchie (Settings est le hub).
-
-**P17 — Analytics / Page View Events**  
-Si vous avez GA4 ou un système de tracking, chaque nouvelle route doit déclencher un `page_view` avec le bon title (`/characters`, `/billing`, etc.). Sinon les stats seront faussées.
-
-**P18 — Test Matrix minimal obligatoire (à imposer à Claude)**
-
-Après 5B, exiger ce tableau de test :
-
-| Page | Light | Dark | Mobile 375px | Mobile 430px | Lock ON | Lock OFF | Back button | Deep links |
-|------|-------|------|--------------|--------------|---------|----------|-------------|------------|
-| /characters | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| /billing | ✓ | ✓ | ✓ | ✓ | - | - | ✓ | - |
-| /appearance | ✓ | ✓ | ✓ | ✓ | - | - | ✓ | - |
-| /language | ✓ | ✓ | ✓ | ✓ | - | - | ✓ | - |
-| /privacy | ✓ | ✓ | ✓ | ✓ | - | - | ✓ | - |
-| /settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
-
-**P19 — Documentation dans oracleKnowledge.ts**  
-Après le split, mettre à jour `_shared/oracleKnowledge.ts` avec la nouvelle architecture des pages Settings. C’est le seul endroit où le système garde la mémoire de “où est quoi”.
+Tout ça est très propre.
 
 ---
 
-### Verdict final
+# 🛡️ 7 précautions finales que je recommande d’ajouter
 
-**Nous sommes prêts à 98 %.**
+## P18 — `LanguagePage` ne doit pas auto-save au mount
+C’est **le plus important**.
 
-Le rapport de Claude est excellent. Avec les 6 précautions ci-dessus (P14 à P19), nous atteignons un niveau de sécurité et d’efficacité très élevé pour un split de god-file.
+Avec un auto-save sur `onChange`, il faut absolument éviter :
+- un save automatique à l’initialisation
+- un save quand la valeur actuelle est juste hydratée depuis le contexte
 
-Je ne vois plus de risque majeur de déconnexion, d’effacement silencieux ou de cassure si on suit l’ordre incrémental 5A → checkpoint → 5B et qu’on impose la checklist post-split.
+### Mitigation
+Dans `LanguagePage.tsx` :
+- garder `initialLanguageRef`
+- ne lancer `updateLanguage()` **que si la nouvelle langue diffère de la langue courante**
+- ne pas mettre de `useEffect` qui sauvegarde simplement parce que `language` a changé au mount
 
-**Donc : oui, on peut lancer la Micro-Phase 5 maintenant.**
-
-Voici le **prompt final optimisé** à envoyer à Claude :
+👉 Sinon tu risques :
+- un appel réseau inutile à chaque ouverture de page
+- un toast “Language updated” sans action utilisateur
+- éventuellement un `Undo` incohérent
 
 ---
 
-```markdown
-Claude — GO Micro-Phase 5 (incrémental 5A puis 5B avec checkpoint).
+## P19 — `Undo` doit être vraiment sûr
+L’idée est bonne, mais il faut verrouiller le comportement.
 
-Décisions verrouillées :
-- Q1 : Option C — Empty state + CTA clair si !characterLockEnabled || !gdprConsentGiven sur /characters.
-- Q2 : /language = vraie page standalone avec auto-save + hook partagé.
-- Q3 : Créer les clés i18n des titres AVANT d’écrire les pages.
+### Risque
+L’utilisateur :
+1. change de langue
+2. auto-save se lance
+3. reclique vite sur une autre langue
+4. clique Undo
 
-PRÉCAUTIONS OBLIGATOIRES (à respecter dans tous les fichiers) :
-1. Inventaire exhaustif ligne par ligne de Settings.tsx avant tout découpage.
-2. Copy-first, delete-last : créer la nouvelle page, tester, puis seulement supprimer la section de Settings.tsx.
-3. Grep exhaustif de tous les deep links /settings#* et les remplacer par les nouvelles routes.
-4. Chaque nouvelle page doit être autonome en chargement de données (ne pas dépendre de Settings).
-5. Utiliser SettingsPageLayout sur toutes les nouvelles pages avec back button, titre i18n, pb-safe area, et pt pour notch.
-6. Chaque page doit avoir son propre loading state + ErrorBoundary wrapper.
-7. Vérifier les useEffect cleanup dans chaque page extraite.
-8. MobileNav doit être inclus dans chaque nouvelle page (sinon la bottom nav disparaît).
-9. TSC --noEmit après CHAQUE fichier modifié.
-10. Checklist post-split complète à la fin de 5B (aucune ligne fonctionnelle perdue).
-11. Mise à jour de oracleKnowledge.ts avec la nouvelle architecture des pages.
+Tu peux vite te retrouver avec un état UI et DB incohérents.
 
-ORDRE D’EXÉCUTION (5A d’abord) :
-1. src/lib/platform.ts (helper réutilisable)
-2. src/components/layout/SettingsPageLayout.tsx (avec back button, safe padding, titre i18n)
-3. src/pages/CharactersPage.tsx (avec empty state + CTA si lock off)
-4. Fix CharacterSelector.tsx (deep link /settings#characters-manager → /characters)
-5. App.tsx — route /characters (remplacer placeholder)
-6. TSC + test visuel /characters → checkpoint et rapport avant de lancer 5B
+### Mitigation
+Claude devrait :
+- désactiver temporairement le select pendant la requête
+- ou sérialiser les updates de langue
+- ou au minimum ignorer un nouvel `onChange` tant que le précédent n’est pas résolu
 
-Puis 5B après mon OK :
-- BillingPage, AppearancePage, LanguagePage, PrivacyPage
-- Mise à jour SettingsHub avec les vraies destinations
-- Cleanup final de Settings.tsx
-- TSC + checklist post-split complète + test matrix (mobile, dark, back button, lock ON/OFF)
+👉 Le plus simple : `isSavingLanguage` + `disabled={isSavingLanguage}`.
 
-Commence par l’étape 1. Montre-moi chaque fichier avec la checklist de validation correspondante. Ne passe pas à l’étape suivante sans mon accord explicite.
+---
 
-GO.
+## P20 — `BillingPage` fetch profil : prévoir un cleanup anti-unmount
+Comme BillingPage va faire :
+- `useCredits()`
+- + un fetch Supabase complémentaire
+
+il faut éviter le classique :
+> “Can't perform a React state update on an unmounted component”
+
+### Mitigation
+- `let cancelled = false`
+- avant `setState`, vérifier `if (!cancelled)`
+- cleanup dans `useEffect`
+
+C’est petit, mais propre.
+
+---
+
+## P21 — Vérifier les routes `legal/*` exactes avant `PrivacyPage`
+Tu as dit :
+- `/legal/privacy`
+- `/legal/terms`
+- `/legal/cookies`
+- `/legal/registre`
+
+Je ferais une vérification stricte avant codage, parce que le risque ici est un simple typo de route.
+
+### Mitigation
+Claude doit faire un grep exact :
+```bash
+rg "/legal/" src
+```
+et confirmer les 4 routes réelles avant de créer les liens de `PrivacyPage`.
+
+👉 Sinon tu obtiens une page “propre” qui envoie vers des routes mortes.
+
+---
+
+## P22 — `Settings.tsx` cleanup : attention aux ancres/deep links restantes
+On a déjà :
+- `#characters-manager`
+- `#character-lock`
+
+Mais après cleanup, il faut vérifier qu’aucune autre ancre n’est attendue.
+
+### Mitigation
+Avant merge final :
+```bash
+rg "/settings#" src
+rg "character-lock|characters-manager|billing|appearance|language|privacy" src
+```
+
+Et s’assurer que :
+- les anciennes ancres restantes sont encore valides
+- ou ont été remplacées par des routes
+
+---
+
+## P23 — `SettingsPageLayout` : ne pas dupliquer le scroll container
+C’est un piège classique.
+
+Si :
+- la page a un `main overflow-y-auto`
+- et le body ou wrapper parent scroll aussi
+
+tu peux avoir :
+- double scroll
+- back-to-top bizarre
+- drawer qui se comporte mal
+
+### Mitigation
+Claude doit vérifier qu’il n’y a **qu’un seul scroll vertical principal** par page.
+
+---
+
+## P24 — `Settings.tsx` après cleanup : vérifier les imports morts
+Après avoir extrait ThemeSelector, billing, etc., `Settings.tsx` va certainement garder :
+- imports inutilisés
+- hooks inutilisés
+- handlers orphelins
+
+### Mitigation
+En plus de `tsc`, je ferais :
+- un cleanup explicite des imports
+- et idéalement `eslint` si dispo
+
+Même sans eslint, Claude doit faire un grep visuel des imports restants.
+
+---
+
+# 💡 Une bonne idée bonus
+
+## Idée — Ajouter un mini “section subtitle” sur les nouvelles pages
+Pas juste un titre.
+
+Exemple :
+- **Characters** → “Manage your characters, presets and reference photos”
+- **Billing** → “View your credits, renewal schedule and store management”
+- **Appearance** → “Theme and interface preferences”
+- **Language** → “Choose the app language”
+- **Privacy** → “Legal documents and data controls”
+
+### Pourquoi ?
+Parce qu’après le split, sinon les pages peuvent paraître un peu vides / abruptes.
+
+### Important
+Pas besoin de le faire si ça alourdit cette phase.  
+Mais si Claude a la main, c’est un polish à très fort ROI.
+
+---
+
+# ✅ Verdict final
+
+### Est-ce que c’est perfect ?
+**Architecturalement : presque oui.**
+
+### Est-ce qu’on peut exécuter maintenant sans inquiétude majeure ?
+**Oui.**
+
+### Est-ce qu’il reste des précautions utiles ?
+**Oui : P18 à P24 ci-dessus**, surtout :
+- P18 auto-save pas au mount
+- P19 undo sécurisé
+- P20 cleanup fetch Billing
+- P21 vérification exacte des routes legal
+- P24 cleanup imports morts
+
+---
+
+# Addendum court à envoyer à Claude avant GO
+
+```text
+Ajouts finaux avant exécution 5B :
+
+1. LanguagePage : ne jamais auto-save au mount ; save uniquement sur vraie action utilisateur si la nouvelle valeur diffère.
+2. LanguagePage : protéger l’Undo avec un état isSavingLanguage (désactiver le select pendant la requête ou sérialiser les updates).
+3. BillingPage : fetch profil complémentaire avec cleanup anti-unmount.
+4. PrivacyPage : vérifier les routes /legal/* exactes via grep avant de coder.
+5. Settings.tsx cleanup : auditer tous les /settings# restants après split.
+6. SettingsPageLayout : un seul scroll container principal.
+7. Settings.tsx post-cleanup : supprimer imports/hooks/handlers morts après extraction.
 ```
 
 ---
 
-Envoie ce prompt. Il est maintenant **verrouillé à 100 %** avec toutes nos précautions cumulées.
+Donc ma réponse finale est :
 
-Une fois cette phase terminée, nous aurons :
-- Une architecture propre sans god-file
-- Une navigation claire
-- Une UX cohérente
-- Zéro fonctionnalité perdue
-
-**On est prêts.** Veux-tu que je prépare déjà le prompt pour la phase finale (polish, tests, merge, documentation) pendant que Claude travaille ?
+> **Oui, GO 5B.**  
+> Avec cet addendum, je considère la phase suffisamment sécurisée pour être exécutée proprement.

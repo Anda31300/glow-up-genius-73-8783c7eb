@@ -1,137 +1,165 @@
-Vous êtes **très** proches du “perfect”. Le protocole est déjà d’un niveau rare : il couvre les deep links, le gate RGPD, l’i18n des titres, le maintien de MobileNav, l’ordre 5A/5B, le copy-first/delete-last, etc.
+Là, oui : **c’est production-grade**.  
+La dernière analyse a repéré exactement le point le plus dangereux : **`handleSave()` qui update tout le profile et peut écraser `language`**. C’est le genre de bug silencieux qui aurait été très pénible à diagnostiquer après coup. Le fait de le mettre en **STEP 0 avant tout** est la bonne décision.
 
-Je vois encore **6 précautions/idéés** qui valent vraiment le coût (faible) et qui réduisent le risque de régression silencieuse. Ensuite, oui, vous serez “GO production-grade”.
-
----
-
-## ✅ Tranchants : je confirme les choix proposés
-
-- **D1 Gate /characters** : ✅ Option C (empty state RGPD)  
-- **D2 /language** : ✅ vraie page + **auto-save**  
-- **D3 Lazy loading** : ✅ reporté
-
-Et sur les Q :
-- **Q1 auto-save** : ✅ oui  
-- **Q2 fetch direct** : ✅ oui (hook shared plus tard)  
-- **Q3 i18n avant code** : ✅ oui
+Je valide le GO 5B, avec seulement quelques **micro-précautions finales** (non bloquantes, mais très utiles).
 
 ---
 
-# 🛡️ 6 précautions/idéés supplémentaires
+## ✅ Ce qui est désormais parfaitement tranché
 
-## P1 — Auto-save /language : ajouter un “Undo” simple (ultra UX)
-Auto-save est bien, mais le risque UX est réel : l’utilisateur touche le select par accident → langue changée.
+- ❌ Ne pas créer `profilePatch.ts` → `useProfileSettings.ts` existe déjà.
+- ✅ Patch `handleSave()` avant `LanguagePage`.
+- ✅ `language` sort du form Settings → row nav vers `/language`.
+- ✅ `LanguagePage` auto-save + Undo.
+- ✅ `BillingPage` doit fetch les champs profile manquants.
+- ✅ BillingPage doit remplacer les ternaires FR/EN par `t()`.
+- ✅ PrivacyPage = liens vers `/legal/*`, pas Deactivation.
+- ✅ DeactivationConfirmDialog reste dans `/settings`.
+- ✅ `styleReferenceUrl/Prompt` restent dans Settings.
+- ✅ TSC après chaque fichier.
+- ✅ MobileNav sur chaque nouvelle page.
 
-**Mitigation low cost** :
-- après update réussi : toast “Language updated” + action “Undo”
-- l’Undo fait un update inverse (lang précédente)
-
-Ça ne demande pas de nouveau backend, juste stocker `prevLanguage` dans le state local du composant.
-
----
-
-## P2 — “Atomic profile save” : éviter les writes concurrentes Settings vs LanguagePage
-Tu vas avoir :
-- SettingsPage qui update username/country/language via `handleSave()`
-- LanguagePage qui update language via auto-save
-
-**Risque** : si les deux pages utilisent un `update({ ...profile })` avec un objet complet, l’une peut écraser l’autre (lost update).  
-Même si vous n’êtes pas sur la même page en même temps, un fetch stale peut faire des dégâts.
-
-**Mitigation** :
-- Toujours faire des updates **partiels** :
-  - SettingsPage : `update({ username, country })` (et *ne pas inclure language*)
-  - LanguagePage : `update({ language })` uniquement
-
-Et si SettingsPage doit aussi changer language, alors vous le retirez du SettingsPage pour éviter doublon. Le protocole dit “language reste dans /settings” plus tôt, mais ici votre propre protocole tranche /language vraie page : **donc retire le champ language du form settings** ou transforme-le en link vers /language.
-
-C’est important : **1 champ = 1 source de vérité**.
+Très bon alignement.
 
 ---
 
-## P3 — Garde-fou “characterLockEnabled” : ne pas dépendre d’un bool fusionné si vous avez besoin du détail
-Tu notes que `characterLockEnabled = lock && gdpr`. Très bien pour “feature gated”.
+# 🛡️ Mes dernières micro-précautions
 
-Mais dans `/characters` empty state, tu veux probablement afficher un message correct :
-- “Enable GDPR consent” vs “Enable Character Lock”
+## P1 — `handleSave()` doit faire un update partiel ET ignorer les strings vides non voulues
+Si `country` est vide ou undefined, attention à ne pas envoyer un champ vide par erreur si l’ancienne valeur existait.
 
-**Mitigation** :
-- fetch direct dans CharactersPage :
-  - `gdpr_consent_given`
-  - `character_lock_enabled` (ou ton champ exact)
-- puis construire l’UI :
+Recommandation :
+```ts
+const patch = {
+  username: profile.username?.trim() || null,
+  country: profile.country?.trim() || null,
+};
+```
+
+Mais si tu veux permettre pays vide, OK. L’important : **ne jamais inclure `language`**.
+
+---
+
+## P2 — Row Language dans Settings : afficher la langue avec le label traduit, pas le code
+Ne pas afficher juste `en` / `fr`.
+
+Exemple :
+- 🇬🇧 English
+- 🇫🇷 Français
+
+Donc Settings doit utiliser la même source que `LanguagePage`.
+
+Sinon l’UX fera cheap.
+
+---
+
+## P3 — `LanguagePage` auto-save : bloquer double-click / changements rapides
+Si l’utilisateur change vite plusieurs fois :
+- `fr` → `en` → `de`
+- les updates peuvent arriver dans le désordre
+
+Mitigation simple :
+- `isSaving` state
+- désactiver le select pendant save
+- ou utiliser un `requestIdRef` et ignorer les anciennes réponses
+
+Le plus simple :
+```ts
+setIsSaving(true)
+await updateLanguage(lang)
+setIsSaving(false)
+```
+
+---
+
+## P4 — Undo language : attention au toast dans la nouvelle langue
+Si l’utilisateur passe de FR à EN, le toast peut apparaître dans l’ancienne ou la nouvelle langue selon le timing. Ce n’est pas grave, mais il faut éviter un crash.
+
+Mitigation :
+- récupérer les labels avant `setLanguage(newLang)`
+- ou utiliser des messages simples via `t()` après setLanguage.
+
+Pas bloquant, juste à surveiller.
+
+---
+
+## P5 — BillingPage : ne pas dupliquer les calculs de next refill
+S’il y avait déjà une logique dans Settings.tsx pour calculer `nextRefill`, `gracePeriod`, bonus annuel, etc., il faut l’extraire telle quelle, pas la réinventer.
+
+Risque :
+- BillingPage affiche une date différente de l’ancienne Settings.
+- User perd confiance.
+
+Mitigation :
+- copy-first depuis Settings block
+- puis remplacer uniquement les ternaires i18n par `t()`
+
+---
+
+## P6 — PrivacyPage : vérifier que `/legal/registre` existe vraiment avec cette orthographe
+L’audit mentionne :
+- `/legal/privacy`
+- `/legal/terms`
+- `/legal/cookies`
+- `/legal/registre`
+
+“registre” est français. Vérifie que la route existe bien ainsi, pas `/legal/register` ou `/legal/gdpr-register`.
+
+Petit grep obligatoire :
+```bash
+rg "legal/(privacy|terms|cookies|registre|register)" src
+```
+
+---
+
+## P7 — Cleanup Settings : supprimer les imports inutilisés immédiatement
+Après retrait billing/theme/language :
+- `ThemeSelector`
+- icons liés billing
+- `ExternalLink`
+- `RefreshCw`
+- platform helper éventuellement
+- etc.
+
+TSC attrapera certains, mais pas tous si noUnusedLocals n’est pas activé.
+
+Faire un grep imports manuel ou ESLint si dispo.
+
+---
+
+## P8 — GA4 : ne pas oublier page_view
+Tu as “GA4” dans chaque step. Bien.  
+Mais fais simple :
+- `useAnalyticsPageView('billing')`
+- ou le pattern existant dans l’app
+
+Ne crée pas un nouveau système analytics. Réutilise `useAnalytics.ts` existant si présent.
+
+---
+
+# ✅ GO 5B — Oui
+
+Je donnerais le GO avec cet addendum court :
 
 ```text
-if !gdpr → show consent CTA
-else if !lock → show lock CTA
-else show CharactersManager
+Derniers garde-fous avant GO 5B :
+1. handleSave update partiel username/country uniquement, jamais language.
+2. Row Language dans Settings affiche le label complet de langue, pas juste le code.
+3. LanguagePage auto-save protège les changements rapides (isSaving ou requestIdRef).
+4. BillingPage copy-first depuis Settings pour garder les mêmes calculs.
+5. Vérifier route exacte /legal/registre vs /legal/register avant PrivacyPage.
+6. Cleanup imports inutilisés dans Settings après extraction.
+7. GA4 : réutiliser le système analytics existant, ne pas en créer un nouveau.
 ```
 
-Sinon tu auras un message générique qui frustre.
-
 ---
 
-## P4 — MobileNav sur toutes les pages : attention au double padding
-Tu vas mettre un padding bottom pour éviter que la nav masque le contenu (bonne pratique).  
-Mais si certaines pages ont déjà `pb-safe` ou `pb-24` en wrapper global, tu risques un double espace vide énorme.
+## Verdict final
 
-**Mitigation** :
-- standardiser dans `SettingsPageLayout` seulement (pas dans chaque page)
-- et s’assurer que les pages settings utilisent **SettingsPageLayout** et pas un autre wrapper qui ajoute déjà du padding.
+**Oui, c’est maintenant prêt.**  
+Pas “zéro risque” (ça n’existe pas quand on split un fichier de 700 lignes), mais c’est **suffisamment verrouillé** pour exécuter proprement.
 
----
+La clé absolue reste :  
+**STEP 0 handleSave avant LanguagePage.**
 
-## P5 — Vérification de dépendances circulaires : imposer une règle de layering
-Tu as déjà “vérifier dépendances circulaires” dans le protocole — bien. Je propose une règle simple :
-
-- `pages/*` peut importer `components/*`, `hooks/*`, `lib/*`
-- `components/*` peut importer `hooks/*`, `lib/*`
-- `hooks/*` peut importer `lib/*`
-- `lib/*` n’importe rien de React si possible
-
-**Pourquoi** : en split, le risque c’est que `SettingsPageLayout` importe un composant qui importe une page, etc.
-
-**Mitigation** : 1 grep après split :
-```bash
-rg "from 'src/pages" src/components src/hooks
-```
-Résultat attendu : **0**.
-
----
-
-## P6 — Checklist post-split : ajouter une vérification “route direct + refresh”
-Le split est souvent correct en navigation interne, mais casse sur reload direct.
-
-**Tests manuels obligatoires** :
-1. ouvrir `/characters` en URL directe (refresh)
-2. ouvrir `/billing` en URL directe (refresh)
-3. ouvrir `/privacy` en URL directe (refresh)
-4. back button depuis chacune
-5. vérifier que MobileNav est visible partout
-
-C’est le test qui catch les erreurs de router et d’import (et il est souvent oublié).
-
----
-
-# Suggestion bonus (facultative mais très utile)
-
-## Idée — “Settings Index” minimal + liens
-Même si SettingsHub existe, garder `/settings` comme page index “Settings” qui liste les sections (characters, billing, appearance, language, privacy).  
-Ça donne :
-- un point d’entrée stable pour deep link
-- une page cohérente si quelqu’un arrive par URL
-
-Et ça permet de réduire encore le monolithe.
-
----
-
-# Conclusion
-Vous êtes **ready**. Pas “100% safe” au sens absolu (ça n’existe pas), mais **100% safe selon l’état de l’art** : les risques restants sont surtout des micro détails UX et des edge cases de navigation.
-
-Si vous ajoutez P2 (updates partiels, source de vérité unique du champ language), alors je considère la Micro-phase 5 **production-grade**.
-
-Si tu veux, je te renvoie un prompt final “GO 5A” (court, exécutable) qui inclut explicitement :
-- update partiel
-- undo language
-- tests refresh direct
-- zero import pages depuis components/hooks
+Si Claude respecte ça + copy-first/delete-last, on est bons.
