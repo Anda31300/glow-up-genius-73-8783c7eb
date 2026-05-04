@@ -65,7 +65,7 @@ const CharacterSelector = ({ onSelect, onToggle, selectedId, selectedIds, classN
   // v35.5: multi-select mode when onToggle + selectedIds are provided
   const isMultiMode = !!onToggle && !!selectedIds;
   const navigate = useNavigate();
-  const goToCreate = () => navigate('/settings#characters-manager');
+  const goToCreate = () => navigate('/characters');
   const { t } = useLanguage();
   const { user } = useAuth();
   const [rows, setRows] = useState<CharacterRow[]>([]);

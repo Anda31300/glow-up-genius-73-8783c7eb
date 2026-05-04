@@ -32,6 +32,7 @@ const LegalPrivacy = lazy(() => import("./pages/legal/Privacy"));
 const LegalTerms = lazy(() => import("./pages/legal/Terms"));
 const LegalCookies = lazy(() => import("./pages/legal/Cookies"));
 const LegalRegistre = lazy(() => import("./pages/legal/Registre"));
+const CharactersPage = lazy(() => import("./pages/CharactersPage"));
 
 // V40.0 — Placeholder redirect for sub-pages not yet implemented as dedicated pages
 const RedirectToSettings = () => <Navigate to="/settings" replace />;
@@ -137,8 +138,8 @@ const App = () => {
                     <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-                    {/* V40.0 — Sub-pages (placeholder → /settings until dedicated pages are built) */}
-                    <Route path="/characters" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
+                    {/* V40.0 — Sub-pages (Micro-Phase 5) */}
+                    <Route path="/characters" element={<ProtectedRoute><CharactersPage /></ProtectedRoute>} />
                     <Route path="/billing" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
                     <Route path="/appearance" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
                     <Route path="/language" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
