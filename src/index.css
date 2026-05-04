@@ -4,13 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* V40.0 — Base layout + transitions + accessibility */
+/* V40.1 — Base layout + transitions + accessibility */
 @layer base {
   html, body, #root {
     min-height: 100%;
+    background-color: hsl(var(--background));
   }
   body {
-    transition: background 0.3s ease, color 0.3s ease;
+    min-height: 100dvh;
+    overscroll-behavior: contain;
+    transition: color 0.3s ease;
   }
   @media (prefers-reduced-motion: reduce) {
     body {
@@ -633,11 +636,7 @@ All colors MUST be HSL.
     --shadow-coral: 0 0 20px hsl(5 90% 65% / 0.15);
   }
 
-  /* V40.0 — Body gradient for dark mode (class is on <html>, not <body>) */
-  .theme-coral-dark body {
-    background: linear-gradient(to bottom, hsl(240 27% 8%), hsl(240 28% 12%));
-    background-attachment: fixed;
-  }
+  /* V40.1 — gradient supprimé (scroll blanc sur mobile Chrome/Safari) */
 
   /* ============================================
      V14.6 VAGUE 3 — 8 Premium Themes x Light/Dark
