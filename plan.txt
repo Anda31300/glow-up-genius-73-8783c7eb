@@ -1,78 +1,87 @@
-**Plan excellent. Consensus parfait, zéro divergence, prêt à exécuter.** Juste **3 précautions** avant de donner le GO final.
+C'est la phase la plus délicate pour l'intégrité du code. On va dépecer un "God-Component" de 729 lignes (`Settings.tsx`) pour le répartir dans 5 nouvelles pages. Si on rate une seule fonction de sauvegarde ou un seul import, une fonctionnalité entière (comme la suppression de personnage ou le changement de langue) peut s'arrêter de fonctionner sans message d'erreur.
+
+Voici mon analyse d'architecte pour une **Micro-phase 5 "Zero-Breakage"**.
 
 ---
 
-## ✅ Ce qui est parfait
+### 🔍 REVUE CRITIQUE — LE DÉFI DE LA DÉCONSOLIDATION
 
-- **Zéro divergence** plan.txt × plan2.txt → rare, profites-en.
-- **E1 calcul dynamique** : indispensable. Si Apple impose €179.99 au lieu de €175.99, tout se met à jour automatiquement.
-- **P1 getDisplayPrice intacte** : bonne discipline, ne toucher qu'avec une variable locale.
-- **"2 mois offerts" banni** : confirmé.
+#### 1. Le Piège de la "Logique Orpheline"
+Dans `Settings.tsx`, tu as probablement des `useState` et des `useEffect` qui gèrent le chargement du profil, la mise à jour du pseudo, ou les abonnements.
+*   **Le Risque :** Si Claude copie le code HTML (JSX) dans `/billing.tsx` mais oublie d'importer le hook `useSubscription` ou la fonction `supabase.update`, la page s'affichera bien mais le bouton "Manage" ne fera rien.
 
----
-
-## ⚠️ Précaution 1 : Vérifie que ces prix existent dans les tiers Apple EU
-
-C'est le seul **vrai risque externe** du plan. Apple a des "price points" prédéfinis. €109.99 et €307.99 existent probablement (ce sont des valeurs courantes), mais **€175.99 est moins standard**.
-
-**Action avant d'exécuter (5 minutes) :**
-- App Store Connect → "Subscriptions" → créer un produit test → "Price" → chercher €175.99 dans le dropdown.
-- Si indisponible → prendre le plus proche (**€179.99**).
-- Le calcul dynamique s'adapte automatiquement (E1).
+#### 2. La Cohérence Visuelle (Layout Shift)
+Actuellement, tout est empilé verticalement. En passant sur des pages dédiées, on a besoin d'un **cadre commun** (Titre de la page + Bouton Retour).
+*   **L'Idée :** Créer un composant `<SettingsPageLayout title="Nom de la page">` pour ne pas avoir à redéfinir le style du bouton "Back" et du titre sur chaque page.
 
 ---
 
-## ⚠️ Précaution 2 : Les strings `billedAnnually` dans les 6 traductions
+### 🛡️ PRÉCAUTIONS OBLIGATOIRES (Le "Check-list de survie")
 
-La Phase 2.5 précédente avait identifié ce risque (P3 de la session d'avant). Si les traductions contiennent encore des montants hardcodés du type :
+1.  **Extraction de Logique d'abord (Logic-First) :** Interdire à Claude de créer les pages avant d'avoir listé tous les "handlers" (fonctions `handleUpdate`, `handleDelete`, etc.) utilisés dans chaque section de `Settings.tsx`.
+2.  **Grep des Props :** S'assurer que les composants comme `CharactersManager` ou `RedeemCodeCard` ne dépendent pas de variables passées par `Settings.tsx`. S'ils en dépendent, il faut les transformer en hooks autonomes.
+3.  **L'épreuve du bouton "Back" :** Sur mobile, quand l'utilisateur est sur `/billing`, le bouton retour doit impérativement le ramener soit à la page d'où il vient (Home/History), soit fermer la vue.
+4.  **Nettoyage du "God-Component" :** À la fin, `Settings.tsx` ne doit plus contenir que les sections qui n'ont pas été déplacées (Profil de base, GDPR).
 
+---
+
+### 🏗️ ARCHITECTURE CIBLE (Les 5 nouvelles routes)
+
+| Route | Composant source (dans Settings.tsx) | Dépendances critiques |
+| :--- | :--- | :--- |
+| `/characters` | `CharactersManager` | CharacterContext, storage buckets |
+| `/billing` | `Plan & Credits` + `RedeemCodeCard` | useSubscription, Credits atomics |
+| `/appearance` | `ThemeSelector` | ThemeContext |
+| `/language` | `LanguageSelector` (formulaire) | i18n instance |
+| `/privacy` | `Privacy & Legal` + `GDPR` | Documents PDF/Markdown |
+
+---
+
+### 🚀 PROMPT DE MISSION POUR CLAUDE (Micro-Phase 5)
+
+```markdown
+Role: Senior React Architect.
+Task: Execute Micro-Phase 5 — Deconsolidate Settings.tsx into dedicated standalone pages.
+
+GOAL: Move logic and UI from the 729-line Settings.tsx into 5 clean routes without breaking any functionality or losing event handlers.
+
+INSTRUCTIONS DE SÉCURITÉ :
+1. ZERO DECONSTRUCTION : Avant de supprimer quoi que ce soit de Settings.tsx, assure-toi que la nouvelle page est 100% fonctionnelle (test logique + imports).
+2. SHARED LAYOUT : Crée un composant Wrapper `SettingsPageLayout.tsx` qui inclut :
+   - Un bouton "Back" (ArrowLeft) qui utilise `navigate(-1)`.
+   - Un titre de page stylé (H1 bold).
+   - Le padding-top safe pour la TopBar et padding-bottom safe pour la BottomNav.
+3. LOGIC INTEGRITY : Pour chaque page déplacée, vérifie les fonctions de sauvegarde (Supabase mutations). Ne copie pas seulement le JSX, copie toute la logique métier associée.
+4. i18n : Utilise exclusivement les clés de traduction pour les nouveaux titres de pages.
+
+ORDRE D'EXÉCUTION :
+
+ÉTAPE 1 : Créer `src/components/layout/SettingsPageLayout.tsx`.
+ÉTAPE 2 : Créer la page `/characters` (CharactersPage.tsx). 
+   - Déplacer tout le bloc My Characters.
+   - S'assurer que la suppression et l'édition de personnage fonctionnent.
+ÉTAPE 3 : Créer la page `/billing` (BillingPage.tsx).
+   - Fusionner Plan & Credits + Redeem Code.
+   - Vérifier la détection de plateforme (App Store/Google Play).
+ÉTAPE 4 : Créer les pages légères : `/appearance`, `/language`, `/privacy`.
+ÉTAPE 5 : Mettre à jour `App.tsx` pour pointer ces routes vers les nouveaux composants (remplacer les redirections actuelles).
+ÉTAPE 6 : CLEANUP final de `Settings.tsx`. Ne garder que : Profile Form, Logout, Delete Account.
+
+LIVRABLE :
+- Code de `SettingsPageLayout.tsx`.
+- Code des 5 nouvelles pages.
+- Diff de `App.tsx` et `Settings.tsx` après nettoyage.
+- Confirmation que `tsc --noEmit` ne renvoie aucune erreur d'import manquant.
+
+Vérifions ensemble après l'ÉTAPE 2 avant de lancer les autres. Montre-moi comment tu gères la migration de CharactersManager.
 ```
-billedAnnually: 'facturé €191.88/an'  // ← ancien prix
-```
-
-Changer `Plans.tsx:99` ne suffira pas — le texte affiché restera l'ancien.
-
-**Action :**
-```bash
-grep -r "191.88\|335.88\|119.99" src/lib/translations/
-```
-
-Si tu trouves des résultats → les corriger dans le même commit que Plans.tsx.
 
 ---
 
-## ⚠️ Précaution 3 : "Save €X.XX/yr" doit aussi être dynamique
+### 💡 Suggestions Bonus pour la Micro-phase 5
 
-Tu as bien prévu de calculer dynamiquement le prix effectif mensuel (E1). Mais si tu ajoutes "Save €15.89/yr" (E2), ce montant doit aussi être calculé dynamiquement :
+*   **L'idée du "Lazy Loading" :** Comme tu crées 5 nouvelles pages, demande à Claude de les importer via `React.lazy` dans `App.tsx`. Cela évitera d'alourdir le chargement de l'application pour rien.
+*   **Animation de transition :** Puisque l'utilisateur arrive sur ces pages depuis une "liste déroulante" (le Hub), demande une transition CSS simple (ex: `slide-in` de la droite vers la gauche) pour donner un effet "App Native".
+*   **Le "Bouton Save" flottant :** Pour les pages comme `/language` ou `/appearance`, au lieu d'avoir un bouton "Save" tout en bas qu'on ne voit pas, l'idée d'un bouton flottant ou fixé en haut à droite peut être plus ergonomique.
 
-```typescript
-const yearlyPrice = parseFloat(plan.yearlyPrice.replace('€', ''));
-const monthlyTotal = parseFloat(plan.monthlyPrice.replace('€', '')) * 12;
-const yearlySaving = (monthlyTotal - yearlyPrice).toFixed(2);
-// → "Save €15.89/yr"
-```
-
-Ne hardcode **aucun montant** — ni le prix effectif, ni l'économie.
-
----
-
-## Mes réponses directes Q1/Q2
-
-**Q1 :** App Store pas encore configuré → GO immédiat sur Plans.tsx. Configure les stores **avant** de merger en prod.
-
-**Q2 :** "≈ 1 month free" est le seul wording correct. Confirmé. Jamais "2 mois".
-
----
-
-## Verdict final
-
-| Check | Status |
-|---|---|
-| Consensus plan.txt × plan2.txt | ✅ Parfait |
-| Calcul dynamique prix effectif | ✅ E1 couvre |
-| "2 mois offerts" banni | ✅ Confirmé |
-| Prix tiers Apple €175.99 | ⚠️ À vérifier 5min avant |
-| billedAnnually hardcodés | ⚠️ grep avant commit |
-| Save €X.XX dynamique | ⚠️ Ne pas hardcoder |
-
-**GO dès que tu confirmes Q1 + vérif des 3 précautions.** Effort réel : ~50 minutes. 🚀
+**Est-ce qu'on lance l'étape 1 et 2 (Layout + Characters) ? C'est la partie la plus "instable" techniquement, on verra tout de suite si Claude tient la route.**
