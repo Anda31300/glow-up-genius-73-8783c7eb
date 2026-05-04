@@ -4,6 +4,8 @@ import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,21 +16,28 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2, CheckCircle2 } from "lucide-react";
+import { User, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2, CheckCircle2, Save, Globe, ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import { useOnboardingChecklist } from "@/hooks/useOnboardingChecklist";
+import { useProfileSettings } from "@/hooks/useProfileSettings";
+import { LANGUAGE_LABELS } from "@/lib/languageLabels";
+import type { Language } from "@/lib/translations";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, loading, signOut } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { updateBasicProfile } = useProfileSettings();
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editUsername, setEditUsername] = useState('');
+  const [editCountry, setEditCountry] = useState('');
   const { isComplete: onboardingComplete } = useOnboardingChecklist();
 
   useEffect(() => {
@@ -66,6 +75,14 @@ const Profile = () => {
     };
 
     setProfile(profileWithRoles);
+    setEditUsername((profileResult.data?.username as string) || '');
+    setEditCountry((profileResult.data?.country as string) || '');
+  };
+
+  const handleSaveProfile = async () => {
+    setSaving(true);
+    await updateBasicProfile({ username: editUsername, country: editCountry });
+    setSaving(false);
   };
 
   const handleSignOut = async () => {
@@ -226,16 +243,55 @@ const Profile = () => {
               </Card>
             )}
 
-            <div className="space-y-3">
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => navigate("/settings")}
-              >
-                <Settings className="w-4 h-4 mr-2" />
-                {t('profile.settings')}
-              </Button>
+            {/* Edit profile form */}
+            <Card className="p-5 glass-card space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">{t('settings.username')}</Label>
+                <Input
+                  id="username"
+                  value={editUsername}
+                  onChange={(e) => setEditUsername(e.target.value)}
+                  placeholder={t('settings.usernamePlaceholder')}
+                />
+              </div>
 
+              {/* Language row → /language */}
+              <button
+                type="button"
+                onClick={() => navigate('/language')}
+                className="w-full flex items-center justify-between py-2.5 border-b border-border/50 hover:opacity-70 transition-opacity"
+              >
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-muted-foreground" />
+                  <Label className="pointer-events-none text-sm">{t('settings.language')}</Label>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <span>{LANGUAGE_LABELS[language as Language] ?? language}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </div>
+              </button>
+
+              <div className="space-y-2">
+                <Label htmlFor="country">{t('settings.country')}</Label>
+                <Input
+                  id="country"
+                  value={editCountry}
+                  onChange={(e) => setEditCountry(e.target.value)}
+                  placeholder={t('settings.countryPlaceholder')}
+                />
+              </div>
+
+              <Button
+                onClick={handleSaveProfile}
+                disabled={saving}
+                className="w-full gradient-hero text-white"
+              >
+                {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                {t('settings.saveButton')}
+              </Button>
+            </Card>
+
+            <div className="space-y-3">
               {profile?.role === 'admin' && (
                 <Button 
                   variant="outline" 

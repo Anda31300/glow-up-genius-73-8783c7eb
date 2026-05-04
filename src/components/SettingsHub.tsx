@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Users, CreditCard, Palette, Globe, Shield, LogOut } from "lucide-react";
+import { User, Users, CreditCard, Palette, Globe, Shield, LogOut, Tag, Headphones } from "lucide-react";
 import {
   Drawer,
   DrawerContent,
@@ -26,9 +26,11 @@ const HUB_ITEMS: HubItem[] = [
   { icon: User,       labelKey: 'settingsHub.profile',    path: '/profile'    },
   { icon: Users,      labelKey: 'settingsHub.characters', path: '/characters' },
   { icon: CreditCard, labelKey: 'settingsHub.billing',    path: '/billing'    },
+  { icon: Tag,        labelKey: 'settingsHub.promos',     path: '/promos'     },
   { icon: Palette,    labelKey: 'settingsHub.appearance', path: '/appearance' },
   { icon: Globe,      labelKey: 'settingsHub.language',   path: '/language'   },
   { icon: Shield,     labelKey: 'settingsHub.privacy',    path: '/privacy'    },
+  { icon: Headphones, labelKey: 'settingsHub.support',    path: '/support'    },
 ];
 
 export function SettingsHub({ open, onOpenChange }: SettingsHubProps) {

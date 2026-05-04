@@ -1559,8 +1559,10 @@ export const fr = {
       profile: 'Profil',
       characters: 'Mes personnages',
       billing: 'Plan & Crédits',
+      promos: 'Codes & Promos',
       appearance: 'Apparence',
       language: 'Langue',
       privacy: 'Confidentialité & Légal',
+      support: 'Support',
     },
   };

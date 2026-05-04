@@ -21,7 +21,6 @@ const History = lazy(() => import("./pages/History"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Plans = lazy(() => import("./pages/Plans"));
-const Settings = lazy(() => import("./pages/Settings"));
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
 const AdminScoringDiagnostics = lazy(() => import("./pages/AdminScoringDiagnostics"));
@@ -37,6 +36,8 @@ const BillingPage = lazy(() => import("./pages/BillingPage"));
 const AppearancePage = lazy(() => import("./pages/AppearancePage"));
 const LanguagePage = lazy(() => import("./pages/LanguagePage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const PromoPage = lazy(() => import("./pages/PromoPage"));
+const SupportPage = lazy(() => import("./pages/SupportPage"));
 
 const queryClient = new QueryClient();
 
@@ -138,13 +139,16 @@ const App = () => {
                     <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
                     <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                    <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-                    {/* V40.0 — Sub-pages (Micro-Phase 5) */}
+                    {/* /settings → /profile (page removed, content distributed to dedicated pages) */}
+                    <Route path="/settings" element={<Navigate to="/profile" replace />} />
+                    {/* V40.0 — Dedicated Settings pages */}
                     <Route path="/characters" element={<ProtectedRoute><CharactersPage /></ProtectedRoute>} />
                     <Route path="/billing" element={<ProtectedRoute><BillingPage /></ProtectedRoute>} />
+                    <Route path="/promos" element={<ProtectedRoute><PromoPage /></ProtectedRoute>} />
                     <Route path="/appearance" element={<ProtectedRoute><AppearancePage /></ProtectedRoute>} />
                     <Route path="/language" element={<ProtectedRoute><LanguagePage /></ProtectedRoute>} />
                     <Route path="/privacy" element={<ProtectedRoute><PrivacyPage /></ProtectedRoute>} />
+                    <Route path="/support" element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
                     <Route path="/enhance/:id" element={<ProtectedRoute><Enhance /></ProtectedRoute>} />
                     {/* Admin routes */}
                     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />

@@ -10,9 +10,11 @@ const SETTINGS_ROUTES = [
   '/profile',
   '/characters',
   '/billing',
+  '/promos',
   '/appearance',
   '/language',
   '/privacy',
+  '/support',
 ];
 
 const MobileNav = () => {

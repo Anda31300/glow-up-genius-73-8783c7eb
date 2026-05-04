@@ -1488,8 +1488,10 @@ export const de = {
       profile: 'Profil',
       characters: 'Meine Charaktere',
       billing: 'Plan & Credits',
+      promos: 'Codes & Promos',
       appearance: 'Erscheinungsbild',
       language: 'Sprache',
       privacy: 'Datenschutz & Recht',
+      support: 'Support',
     },
   };

@@ -1460,8 +1460,10 @@ export const es = {
       profile: 'Perfil',
       characters: 'Mis personajes',
       billing: 'Plan y créditos',
+      promos: 'Códigos y Promos',
       appearance: 'Apariencia',
       language: 'Idioma',
       privacy: 'Privacidad y legal',
+      support: 'Soporte',
     },
   };
