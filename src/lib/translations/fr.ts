@@ -12,6 +12,7 @@ export const fr = {
       continue: 'Continuer',
     },
     errors: {
+      generic: 'Une erreur est survenue. Veuillez réessayer.',
       rateLimitExceeded: 'Trop de requêtes. Veuillez patienter un moment.',
       aiUnavailable: 'Service IA temporairement indisponible. Réessayez plus tard.',
       imageTooLarge: 'Image trop volumineuse. Taille maximale : 10 Mo.',

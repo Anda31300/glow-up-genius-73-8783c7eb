@@ -12,6 +12,7 @@ export const pt = {
       continue: 'Continuar',
     },
     errors: {
+      generic: 'Algo correu mal. Por favor, tente novamente.',
       rateLimitExceeded: 'Muitas solicitações. Por favor, aguarde um momento.',
       aiUnavailable: 'Serviço de IA temporariamente indisponível. Tente novamente mais tarde.',
       imageTooLarge: 'Imagem muito grande. Tamanho máximo: 10 MB.',

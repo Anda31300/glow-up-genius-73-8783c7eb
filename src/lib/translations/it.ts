@@ -12,6 +12,7 @@ export const it = {
       continue: 'Continua',
     },
     errors: {
+      generic: 'Qualcosa è andato storto. Riprova.',
       rateLimitExceeded: 'Troppe richieste. Attendere un momento.',
       aiUnavailable: 'Servizio IA temporaneamente non disponibile. Riprovare più tardi.',
       imageTooLarge: 'Immagine troppo grande. Dimensione massima: 10 MB.',

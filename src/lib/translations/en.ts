@@ -12,6 +12,7 @@ export const en = {
       continue: 'Continue',
     },
     errors: {
+      generic: 'Something went wrong. Please try again.',
       rateLimitExceeded: 'Too many requests. Please wait a moment.',
       aiUnavailable: 'AI service temporarily unavailable. Please try again later.',
       imageTooLarge: 'Image is too large. Maximum size is 10MB.',

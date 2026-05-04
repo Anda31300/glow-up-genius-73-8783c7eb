@@ -12,6 +12,7 @@ export const de = {
       continue: 'Weiter',
     },
     errors: {
+      generic: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
       rateLimitExceeded: 'Zu viele Anfragen. Bitte warten Sie einen Moment.',
       aiUnavailable: 'KI-Dienst vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.',
       imageTooLarge: 'Bild ist zu groß. Maximale Größe ist 10 MB.',
