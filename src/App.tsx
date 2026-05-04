@@ -33,9 +33,10 @@ const LegalTerms = lazy(() => import("./pages/legal/Terms"));
 const LegalCookies = lazy(() => import("./pages/legal/Cookies"));
 const LegalRegistre = lazy(() => import("./pages/legal/Registre"));
 const CharactersPage = lazy(() => import("./pages/CharactersPage"));
-
-// V40.0 — Placeholder redirect for sub-pages not yet implemented as dedicated pages
-const RedirectToSettings = () => <Navigate to="/settings" replace />;
+const BillingPage = lazy(() => import("./pages/BillingPage"));
+const AppearancePage = lazy(() => import("./pages/AppearancePage"));
+const LanguagePage = lazy(() => import("./pages/LanguagePage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 
 const queryClient = new QueryClient();
 
@@ -140,10 +141,10 @@ const App = () => {
                     <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                     {/* V40.0 — Sub-pages (Micro-Phase 5) */}
                     <Route path="/characters" element={<ProtectedRoute><CharactersPage /></ProtectedRoute>} />
-                    <Route path="/billing" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
-                    <Route path="/appearance" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
-                    <Route path="/language" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
-                    <Route path="/privacy" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
+                    <Route path="/billing" element={<ProtectedRoute><BillingPage /></ProtectedRoute>} />
+                    <Route path="/appearance" element={<ProtectedRoute><AppearancePage /></ProtectedRoute>} />
+                    <Route path="/language" element={<ProtectedRoute><LanguagePage /></ProtectedRoute>} />
+                    <Route path="/privacy" element={<ProtectedRoute><PrivacyPage /></ProtectedRoute>} />
                     <Route path="/enhance/:id" element={<ProtectedRoute><Enhance /></ProtectedRoute>} />
                     {/* Admin routes */}
                     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
