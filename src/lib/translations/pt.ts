@@ -71,6 +71,7 @@ export const pt = {
     },
     onboarding: {
       title: 'Primeiros passos',
+      reward: 'Complete os 5 passos → +20 créditos',
       complete: '🎉 +20 créditos ganhos! Bem-vindo ao GlowRate.',
       step: {
         firstEnhancement: 'Aprimore sua primeira foto',

@@ -76,7 +76,7 @@ export function SettingsHub({ open, onOpenChange }: SettingsHubProps) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
-        className="pb-[env(safe-area-inset-bottom)] max-h-[80vh]"
+        className="pb-[env(safe-area-inset-bottom)] max-h-[80vh] sm:left-1/2 sm:right-auto sm:w-[428px] sm:-translate-x-1/2"
         aria-modal="true"
         aria-labelledby="settings-hub-title"
       >

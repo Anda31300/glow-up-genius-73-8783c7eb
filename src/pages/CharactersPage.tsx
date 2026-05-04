@@ -69,14 +69,14 @@ export default function CharactersPage() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
               <Lock className="w-7 h-7 text-primary" />
             </div>
-            <div className="space-y-1">
-              <p className="font-semibold">{t('settings.characterLock.label')} Required</p>
-              <p className="text-sm text-muted-foreground max-w-xs">
+            <div className="space-y-2">
+              <p className="font-semibold text-base">{t('settings.characterLock.label')}</p>
+              <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
                 {t('settings.characterLock.description')}
               </p>
             </div>
-            <Button onClick={() => navigate('/settings')}>
-              Enable Character Lock
+            <Button onClick={() => navigate('/settings')} className="mt-1">
+              {t('settings.characterLock.label')} →
             </Button>
           </div>
         ) : (
