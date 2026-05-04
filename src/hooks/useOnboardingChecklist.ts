@@ -1,57 +1,172 @@
 import { useState, useCallback, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
-const STORAGE_KEY = "glowrate-onboarding-checklist";
+// localStorage key for optimistic display while DB fetch is in flight
+const LS_KEY = "glowrate-onboarding-display-v2";
+const SCHEMA_VERSION = 1;
+
+export type OnboardingStepId =
+  | "first_enhancement"
+  | "pro_retouch_tried"
+  | "saved_after_pro_retouch"
+  | "magic_transform_tried"
+  | "saved_after_magic_transform";
 
 export interface OnboardingStep {
-  id: string;
+  id: OnboardingStepId;
   done: boolean;
 }
 
-const DEFAULT_STEPS: OnboardingStep[] = [
-  { id: "first_enhancement", done: false },
-  { id: "try_two_modes", done: false },
-  { id: "save_favorite", done: false },
-  { id: "try_creative", done: false },
-  { id: "invite_friend", done: false },
-];
-
-function loadChecklist(): OnboardingStep[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch { /* ignore */ }
-  return DEFAULT_STEPS.map(s => ({ ...s }));
+interface DbOnboardingData {
+  v: number;
+  steps: Record<OnboardingStepId, boolean>;
+  credits_awarded: boolean;
+  completed_at: string | null;
 }
 
-function saveChecklist(steps: OnboardingStep[]) {
+export const ORDERED_STEP_IDS: OnboardingStepId[] = [
+  "first_enhancement",
+  "pro_retouch_tried",
+  "saved_after_pro_retouch",
+  "magic_transform_tried",
+  "saved_after_magic_transform",
+];
+
+const DEFAULT_DATA: DbOnboardingData = {
+  v: SCHEMA_VERSION,
+  steps: {
+    first_enhancement: false,
+    pro_retouch_tried: false,
+    saved_after_pro_retouch: false,
+    magic_transform_tried: false,
+    saved_after_magic_transform: false,
+  },
+  credits_awarded: false,
+  completed_at: null,
+};
+
+function parseDbData(raw: unknown): DbOnboardingData {
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_DATA };
+  const data = raw as DbOnboardingData;
+  if (data.v !== SCHEMA_VERSION) return { ...DEFAULT_DATA };
+  return data;
+}
+
+function dataToSteps(data: DbOnboardingData): OnboardingStep[] {
+  return ORDERED_STEP_IDS.map(id => ({ id, done: data.steps[id] ?? false }));
+}
+
+function loadDisplayCache(): DbOnboardingData {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(steps));
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return parseDbData(JSON.parse(raw));
+  } catch { /* ignore */ }
+  return { ...DEFAULT_DATA };
+}
+
+function saveDisplayCache(data: DbOnboardingData) {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
   } catch { /* ignore */ }
 }
 
 /**
- * useOnboardingChecklist - v16.3
- * Manages a 5-step progressive checklist stored in localStorage.
+ * useOnboardingChecklist — V40.0
+ * DB-backed (profiles.onboarding_steps) with localStorage as optimistic display cache.
+ * Source of truth: Supabase. localStorage = display only while fetch is in flight.
  */
 export function useOnboardingChecklist() {
-  const [steps, setSteps] = useState<OnboardingStep[]>(loadChecklist);
+  const { user } = useAuth();
+  const [data, setData] = useState<DbOnboardingData>(loadDisplayCache);
+  const [loading, setLoading] = useState(false);
 
+  // Fetch DB state on mount / user change
   useEffect(() => {
-    saveChecklist(steps);
-  }, [steps]);
+    if (!user) return;
 
-  const completeStep = useCallback((stepId: string) => {
-    setSteps(prev => {
-      const already = prev.find(s => s.id === stepId);
-      if (already?.done) return prev;
-      return prev.map(s => s.id === stepId ? { ...s, done: true } : s);
-    });
-  }, []);
+    setLoading(true);
+    supabase
+      .from("profiles")
+      .select("onboarding_steps")
+      .eq("id", user.id)
+      .single()
+      .then(({ data: profile, error }) => {
+        if (error || !profile) return;
+        const parsed = parseDbData(profile.onboarding_steps);
+        setData(parsed);
+        saveDisplayCache(parsed);
+      })
+      .finally(() => setLoading(false));
+  }, [user?.id]);
 
+  const completeStep = useCallback(async (stepId: OnboardingStepId) => {
+    if (!user) return;
+
+    // Skip if already done (avoids RPC call)
+    if (data.steps[stepId]) return;
+
+    // Optimistic update
+    const optimistic: DbOnboardingData = {
+      ...data,
+      steps: { ...data.steps, [stepId]: true },
+    };
+    setData(optimistic);
+    saveDisplayCache(optimistic);
+
+    try {
+      const { data: result, error } = await supabase.rpc(
+        "complete_onboarding_step",
+        { p_user_id: user.id, p_step_id: stepId }
+      );
+
+      if (error) throw error;
+
+      const fresh = parseDbData(result);
+      setData(fresh);
+      saveDisplayCache(fresh);
+
+      // Auto-check award when all steps done
+      const allDone = ORDERED_STEP_IDS.every(id => fresh.steps[id]);
+      if (allDone && !fresh.credits_awarded) {
+        const { data: awardResult } = await supabase.rpc(
+          "award_onboarding_credits",
+          { p_user_id: user.id }
+        );
+        if (awardResult?.awarded) {
+          const awarded: DbOnboardingData = {
+            ...fresh,
+            credits_awarded: true,
+            completed_at: new Date().toISOString(),
+          };
+          setData(awarded);
+          saveDisplayCache(awarded);
+        }
+      }
+    } catch {
+      // Rollback optimistic update on error
+      setData(prev => ({
+        ...prev,
+        steps: { ...prev.steps, [stepId]: false },
+      }));
+    }
+  }, [user, data]);
+
+  const steps = dataToSteps(data);
   const completedCount = steps.filter(s => s.done).length;
   const totalCount = steps.length;
   const progress = totalCount > 0 ? completedCount / totalCount : 0;
-  const isComplete = completedCount === totalCount;
+  const isComplete = data.credits_awarded;
 
-  return { steps, completeStep, completedCount, totalCount, progress, isComplete };
+  return {
+    steps,
+    completeStep,
+    completedCount,
+    totalCount,
+    progress,
+    isComplete,
+    creditsAwarded: data.credits_awarded,
+    completedAt: data.completed_at,
+    loading,
+  };
 }

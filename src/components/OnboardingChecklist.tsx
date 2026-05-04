@@ -12,11 +12,11 @@ export const OnboardingChecklist = () => {
   const { t } = useLanguage();
 
   const stepLabels: Record<string, string> = {
-    first_enhancement: t('onboarding.step.firstEnhancement'),
-    try_two_modes: t('onboarding.step.tryTwoModes'),
-    save_favorite: t('onboarding.step.saveFavorite'),
-    try_creative: t('onboarding.step.tryCreative'),
-    invite_friend: t('onboarding.step.inviteFriend'),
+    first_enhancement:        t('onboarding.step.firstEnhancement'),
+    pro_retouch_tried:        t('onboarding.step.proRetouchTried'),
+    saved_after_pro_retouch:  t('onboarding.step.savedAfterProRetouch'),
+    magic_transform_tried:    t('onboarding.step.magicTransformTried'),
+    saved_after_magic_transform: t('onboarding.step.savedAfterMagicTransform'),
   };
 
   return (

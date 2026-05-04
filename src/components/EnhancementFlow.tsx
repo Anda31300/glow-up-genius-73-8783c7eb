@@ -211,9 +211,11 @@ export const EnhancementFlow = ({
     renderMode: 'faithful' | 'creative'; intensityMode: 'subtle' | 'balanced' | 'intense';
   }[]>([]);
 
-  // P1-13: Onboarding checklist — auto-complete steps on real events
+  // V40.0: Onboarding checklist — DB-backed steps
   const { completeStep: completeOnboardingStep } = useOnboardingChecklist();
   const usedModesRef = useRef<Set<string>>(new Set());
+  // Tracks the renderMode active at generation time — needed to split save steps 3 vs 5
+  const lastGenerationModeRef = useRef<'faithful' | 'creative' | null>(null);
 
   // v16.1: Auto-Pilot v2 — extracted to useAutoPilot hook
   const {
@@ -301,13 +303,12 @@ export const EnhancementFlow = ({
       characterLockIntro.registerHumanEnhancement(category);
     }
 
-    // P1-13: Onboarding checklist — auto-complete on generation success
+    // V40.0: Onboarding — step 1 + mode steps
     completeOnboardingStep('first_enhancement');
-    if (renderMode === 'creative') completeOnboardingStep('try_creative');
+    lastGenerationModeRef.current = renderMode;
+    if (renderMode === 'faithful') completeOnboardingStep('pro_retouch_tried');
+    if (renderMode === 'creative') completeOnboardingStep('magic_transform_tried');
     usedModesRef.current.add(renderMode);
-    if (usedModesRef.current.has('faithful') && usedModesRef.current.has('creative')) {
-      completeOnboardingStep('try_two_modes');
-    }
   }, [enhancedImages, variantScores, characterLockIntro, category, renderMode, completeOnboardingStep]);
 
   // P1-4: Show freemium paywall when generation is done and images are blurred
@@ -432,7 +433,12 @@ export const EnhancementFlow = ({
   const selectImage = (image: SSEVariantData, variantIndex: number) => {
     const score = image.quantum_scores?.final_score ?? image.score ?? 0;
     trackVariantSelected(variantIndex, score);
-    completeOnboardingStep('save_favorite'); // P1-13: user chose a result
+    // V40.0: conditional save steps — step 3 requires pro_retouch_tried, step 5 requires magic_transform_tried
+    if (lastGenerationModeRef.current === 'faithful') {
+      completeOnboardingStep('saved_after_pro_retouch');
+    } else if (lastGenerationModeRef.current === 'creative') {
+      completeOnboardingStep('saved_after_magic_transform');
+    }
     executeSelectImage({
       t, language, historyId, originalImageUrl, category, subCategory, derivatives,
       originalScore, originalTheme, originalTechnical, originalAesthetic, originalPreservation,

@@ -71,13 +71,13 @@ export const en = {
     },
     onboarding: {
       title: 'Getting Started',
-      complete: 'You\'re all set! Welcome to GlowRate.',
+      complete: '🎉 +20 credits earned! Welcome to GlowRate.',
       step: {
         firstEnhancement: 'Enhance your first photo',
-        tryTwoModes: 'Try 2 different modes',
-        saveFavorite: 'Save a favorite result',
-        tryCreative: 'Try Creative mode',
-        inviteFriend: 'Share with a friend',
+        proRetouchTried: 'Try the "Pro Retouch" mode',
+        savedAfterProRetouch: 'Save a favorite result & share it',
+        magicTransformTried: 'Try the "Magic Transform" mode',
+        savedAfterMagicTransform: 'Save a favorite result & share it again',
       },
     },
     upload: {
