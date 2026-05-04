@@ -25,6 +25,7 @@ export const pt = {
       upload: 'Enviar',
       history: 'Histórico',
       profile: 'Perfil',
+      settings: 'Configurações',
     },
     hero: {
       badge: 'Motor de Aprimoramento IA',
@@ -1457,5 +1458,13 @@ export const pt = {
     },
     freemiumPaywall: {
       resultsReady: 'Os seus resultados estão prontos. Subscreva para descobrir as suas transformações.',
+    },
+    settingsHub: {
+      profile: 'Perfil',
+      characters: 'Meus personagens',
+      billing: 'Plano e créditos',
+      appearance: 'Aparência',
+      language: 'Idioma',
+      privacy: 'Privacidade e legal',
     },
   };

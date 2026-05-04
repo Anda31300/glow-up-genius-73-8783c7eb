@@ -14,11 +14,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2 } from "lucide-react";
+import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { OnboardingChecklist } from "@/components/OnboardingChecklist";
+import { useOnboardingChecklist } from "@/hooks/useOnboardingChecklist";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -27,6 +29,7 @@ const Profile = () => {
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const { isComplete: onboardingComplete } = useOnboardingChecklist();
 
   useEffect(() => {
     if (user) {
@@ -208,9 +211,24 @@ const Profile = () => {
               </div>
             </Card>
 
+            {/* Getting Started — shown after user card, before action buttons */}
+            {onboardingComplete ? (
+              <Card className="p-4 border-primary/20 bg-primary/5 flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
+                <div>
+                  <p className="text-sm font-semibold text-primary">Getting Started complete</p>
+                  <p className="text-xs text-muted-foreground">+20 credits earned</p>
+                </div>
+              </Card>
+            ) : (
+              <Card className="p-4">
+                <OnboardingChecklist />
+              </Card>
+            )}
+
             <div className="space-y-3">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="w-full justify-start"
                 onClick={() => navigate("/settings")}
               >

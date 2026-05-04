@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider, Helmet } from "react-helmet-async";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
@@ -32,6 +32,9 @@ const LegalPrivacy = lazy(() => import("./pages/legal/Privacy"));
 const LegalTerms = lazy(() => import("./pages/legal/Terms"));
 const LegalCookies = lazy(() => import("./pages/legal/Cookies"));
 const LegalRegistre = lazy(() => import("./pages/legal/Registre"));
+
+// V40.0 — Placeholder redirect for sub-pages not yet implemented as dedicated pages
+const RedirectToSettings = () => <Navigate to="/settings" replace />;
 
 const queryClient = new QueryClient();
 
@@ -134,6 +137,12 @@ const App = () => {
                     <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                    {/* V40.0 — Sub-pages (placeholder → /settings until dedicated pages are built) */}
+                    <Route path="/characters" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
+                    <Route path="/billing" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
+                    <Route path="/appearance" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
+                    <Route path="/language" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
+                    <Route path="/privacy" element={<ProtectedRoute><RedirectToSettings /></ProtectedRoute>} />
                     <Route path="/enhance/:id" element={<ProtectedRoute><Enhance /></ProtectedRoute>} />
                     {/* Admin routes */}
                     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />

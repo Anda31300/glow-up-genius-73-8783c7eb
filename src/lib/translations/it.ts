@@ -25,6 +25,7 @@ export const it = {
       upload: 'Carica',
       history: 'Cronologia',
       profile: 'Profilo',
+      settings: 'Impostazioni',
     },
     hero: {
       badge: 'Motore di Miglioramento IA',
@@ -1457,5 +1458,13 @@ export const it = {
     },
     freemiumPaywall: {
       resultsReady: 'I tuoi risultati sono pronti. Abbonati per scoprire le tue trasformazioni.',
+    },
+    settingsHub: {
+      profile: 'Profilo',
+      characters: 'I miei personaggi',
+      billing: 'Piano e crediti',
+      appearance: 'Aspetto',
+      language: 'Lingua',
+      privacy: 'Privacy e legale',
     },
   };

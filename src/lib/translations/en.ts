@@ -25,6 +25,7 @@ export const en = {
       upload: 'Upload',
       history: 'History',
       profile: 'Profile',
+      settings: 'Settings',
     },
     hero: {
       badge: 'AI Enhancement Engine',
@@ -1556,5 +1557,13 @@ export const en = {
     },
     freemiumPaywall: {
       resultsReady: 'Your results are ready. Subscribe to reveal your transformations.',
+    },
+    settingsHub: {
+      profile: 'Profile',
+      characters: 'My Characters',
+      billing: 'Plan & Credits',
+      appearance: 'Appearance',
+      language: 'Language',
+      privacy: 'Privacy & Legal',
     },
   };

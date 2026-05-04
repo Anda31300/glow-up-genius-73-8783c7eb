@@ -25,6 +25,7 @@ export const de = {
       upload: 'Hochladen',
       history: 'Verlauf',
       profile: 'Profil',
+      settings: 'Einstellungen',
     },
     hero: {
       badge: 'KI-Verbesserungs-Engine',
@@ -1480,5 +1481,13 @@ export const de = {
     },
     freemiumPaywall: {
       resultsReady: 'Ihre Ergebnisse sind bereit. Abonnieren Sie, um Ihre Transformationen zu entdecken.',
+    },
+    settingsHub: {
+      profile: 'Profil',
+      characters: 'Meine Charaktere',
+      billing: 'Plan & Credits',
+      appearance: 'Erscheinungsbild',
+      language: 'Sprache',
+      privacy: 'Datenschutz & Recht',
     },
   };

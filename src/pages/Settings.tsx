@@ -20,7 +20,6 @@ import DeactivationConfirmDialog from "@/components/DeactivationConfirmDialog";
 import { ArrowLeft, Save, Loader2, Shield, Palette, FileText, Cookie, ScrollText, ChevronRight, ChevronDown, RefreshCw, Flag, Mail, Zap, ExternalLink } from "lucide-react";
 import { useCredits } from "@/hooks/useCredits";
 import { ThemeSelector } from "@/components/ThemeSelector";
-import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import type { Language } from "@/lib/translations";
 
 const Settings = () => {
@@ -49,6 +48,11 @@ const Settings = () => {
     language: "en" as Language,
     country: ""
   });
+
+  // V40.0 — Platform detection for store buttons (iPadOS 13+ reports as MacIntel)
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(navigator.userAgent);
 
   // V32.8 wire-up — auto-scroll to anchored section (e.g. /settings#characters-manager
   // from CharacterSelector empty/create-new CTAs).
@@ -393,11 +397,6 @@ const Settings = () => {
           </Button>
         </Card>
 
-        {/* v16.3: Onboarding checklist */}
-        <Card className="mt-6 p-6 glass-card">
-          <OnboardingChecklist />
-        </Card>
-
         {user && (
           <div className="mt-6">
             <h2 className="text-2xl font-bold mb-4">Codes & Promos</h2>
@@ -495,7 +494,9 @@ const Settings = () => {
                   )}
                   <div className="flex items-center justify-between py-1.5 border-t border-border">
                     <span>{profile.language === 'fr' ? 'Renouvellement' : 'Renewal'}</span>
-                    <span className="font-medium text-foreground">App Store / Google Play</span>
+                    <span className="font-medium text-foreground">
+                      {isIOS ? 'App Store' : isAndroid ? 'Google Play' : 'App Store / Google Play'}
+                    </span>
                   </div>
                 </>
               )}
@@ -534,29 +535,34 @@ const Settings = () => {
               </p>
             </div>
 
+            {/* V40.0 — Platform-conditional store buttons */}
             <div className="flex gap-2 mt-4 pt-4 border-t border-border">
-              <a
-                href="https://apps.apple.com/account/subscriptions"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="outline" size="sm" className="w-full text-xs">
-                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-                  {profile.language === 'fr' ? 'Gérer (App Store)' : 'Manage (App Store)'}
-                </Button>
-              </a>
-              <a
-                href="https://play.google.com/store/account/subscriptions"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="outline" size="sm" className="w-full text-xs">
-                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-                  {profile.language === 'fr' ? 'Gérer (Google Play)' : 'Manage (Google Play)'}
-                </Button>
-              </a>
+              {(isIOS || (!isIOS && !isAndroid)) && (
+                <a
+                  href="https://apps.apple.com/account/subscriptions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1"
+                >
+                  <Button variant="outline" size="sm" className="w-full text-xs truncate">
+                    <ExternalLink className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                    {profile.language === 'fr' ? 'Gérer (App Store)' : 'Manage (App Store)'}
+                  </Button>
+                </a>
+              )}
+              {(isAndroid || (!isIOS && !isAndroid)) && (
+                <a
+                  href="https://play.google.com/store/account/subscriptions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1"
+                >
+                  <Button variant="outline" size="sm" className="w-full text-xs truncate">
+                    <ExternalLink className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                    {profile.language === 'fr' ? 'Gérer (Google Play)' : 'Manage (Google Play)'}
+                  </Button>
+                </a>
+              )}
             </div>
           </Card>
         )}

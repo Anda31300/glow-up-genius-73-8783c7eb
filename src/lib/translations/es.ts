@@ -25,6 +25,7 @@ export const es = {
       upload: 'Subir',
       history: 'Historial',
       profile: 'Perfil',
+      settings: 'Ajustes',
     },
     hero: {
       badge: 'Motor de Mejora IA',
@@ -1452,5 +1453,13 @@ export const es = {
     },
     freemiumPaywall: {
       resultsReady: 'Tus resultados están listos. Suscríbete para descubrir tus transformaciones.',
+    },
+    settingsHub: {
+      profile: 'Perfil',
+      characters: 'Mis personajes',
+      billing: 'Plan y créditos',
+      appearance: 'Apariencia',
+      language: 'Idioma',
+      privacy: 'Privacidad y legal',
     },
   };
