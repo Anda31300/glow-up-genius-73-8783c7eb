@@ -145,8 +145,8 @@ const App = () => {
                     <Route path="/characters" element={<ProtectedRoute><CharactersPage /></ProtectedRoute>} />
                     <Route path="/billing" element={<ProtectedRoute><BillingPage /></ProtectedRoute>} />
                     <Route path="/promos" element={<ProtectedRoute><PromoPage /></ProtectedRoute>} />
-                    <Route path="/appearance" element={<ProtectedRoute><AppearancePage /></ProtectedRoute>} />
-                    <Route path="/language" element={<ProtectedRoute><LanguagePage /></ProtectedRoute>} />
+                    <Route path="/appearance" element={<Navigate to="/profile" replace />} />
+                    <Route path="/language" element={<Navigate to="/profile" replace />} />
                     <Route path="/privacy" element={<ProtectedRoute><PrivacyPage /></ProtectedRoute>} />
                     <Route path="/support" element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
                     <Route path="/enhance/:id" element={<ProtectedRoute><Enhance /></ProtectedRoute>} />

@@ -11,8 +11,6 @@ const SETTINGS_ROUTES = [
   '/characters',
   '/billing',
   '/promos',
-  '/appearance',
-  '/language',
   '/privacy',
   '/support',
 ];
