@@ -1,22 +1,22 @@
-import { Check, Circle, PartyPopper } from "lucide-react";
+import { Check, Circle, PartyPopper, Gift } from "lucide-react";
 import { useOnboardingChecklist } from "@/hooks/useOnboardingChecklist";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 /**
- * OnboardingChecklist - v16.3
+ * OnboardingChecklist - v16.4
  * Progressive 5-step checklist for new user activation.
- * Shows confetti-like celebration when all steps are completed.
+ * Shows +20 credits reward incentive and celebration on completion.
  */
 export const OnboardingChecklist = () => {
   const { steps, completedCount, totalCount, progress, isComplete } = useOnboardingChecklist();
   const { t } = useLanguage();
 
   const stepLabels: Record<string, string> = {
-    first_enhancement: t('onboarding.step.firstEnhancement'),
-    try_two_modes: t('onboarding.step.tryTwoModes'),
-    save_favorite: t('onboarding.step.saveFavorite'),
-    try_creative: t('onboarding.step.tryCreative'),
-    invite_friend: t('onboarding.step.inviteFriend'),
+    first_enhancement:        t('onboarding.step.firstEnhancement'),
+    pro_retouch_tried:        t('onboarding.step.proRetouchTried'),
+    saved_after_pro_retouch:  t('onboarding.step.savedAfterProRetouch'),
+    magic_transform_tried:    t('onboarding.step.magicTransformTried'),
+    saved_after_magic_transform: t('onboarding.step.savedAfterMagicTransform'),
   };
 
   return (
@@ -27,6 +27,14 @@ export const OnboardingChecklist = () => {
           {completedCount}/{totalCount}
         </span>
       </div>
+
+      {/* Reward incentive — visible tant que non complété */}
+      {!isComplete && (
+        <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
+          <Gift className="w-3.5 h-3.5 text-primary shrink-0" />
+          <p className="text-xs text-primary font-medium">{t('onboarding.reward')}</p>
+        </div>
+      )}
 
       {/* Progress bar */}
       <div className="h-2 bg-muted/40 rounded-full overflow-hidden">

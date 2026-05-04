@@ -89,7 +89,7 @@ export class GlobalErrorBoundary extends React.Component<ErrorBoundaryProps, Err
       // V15.14: Pure HTML fallback — no Button, no Card, no Logo, no lucide
       return (
         <div className="min-h-dvh bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
-          <div className="max-w-2xl w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 space-y-6">
+          <div className="max-w-2xl w-full bg-card border-2 border-destructive/30 rounded-2xl shadow-xl p-8 space-y-6">
             <div className="flex flex-col items-center text-center space-y-4">
 
               {/* Logo — plain HTML, no component import */}
@@ -141,7 +141,7 @@ export class GlobalErrorBoundary extends React.Component<ErrorBoundaryProps, Err
               <div className="flex gap-3 pt-4">
                 <button
                   onClick={() => window.location.reload()}
-                  className="px-6 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-foreground hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors cursor-pointer"
+                  className="px-6 py-2.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
                 >
                   {reloadLabel}
                 </button>

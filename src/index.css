@@ -4,8 +4,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/* V40.0 — Base layout + transitions + accessibility */
+@layer base {
+  html, body, #root {
+    min-height: 100%;
+  }
+  body {
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      transition: none;
+    }
+    .cta-enhanced {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+}
+
 /* v16.3: Glass card utility — theme-aware via CSS vars */
 @layer components {
+  /* V40.0 — Primary CTA unified style — use on all main action buttons */
+  .cta-enhanced {
+    @apply py-4 px-8 rounded-2xl text-lg font-semibold bg-primary text-primary-foreground
+           hover:bg-primary/90 active:scale-95
+           focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background
+           transition-all duration-200;
+    box-shadow: 0 8px 24px hsl(var(--primary) / 0.25);
+  }
+
   .glass-card {
     background: hsl(var(--glass-bg));
     backdrop-filter: blur(var(--effect-glass-blur, 12px));
@@ -486,7 +514,7 @@ All colors MUST be HSL.
 
   .theme-coral-light {
     /* GlowRate Coral Light Theme - DEFAULT THEME */
-    --background: 20 100% 98%;    /* #FFF8F6 - Coral BG 1 */
+    --background: 33 20% 98%;     /* #FDF8F5 - Warm cream (V40.0) */
     --foreground: 220 20% 7%;     /* #0F1115 - Coral Text */
 
     --card: 0 0% 100%;            /* #FFFFFF - Coral Surface */
@@ -501,7 +529,7 @@ All colors MUST be HSL.
     --secondary: 10 100% 96%;     /* #FFEDEA - Coral BG 2 */
     --secondary-foreground: 220 20% 7%;
 
-    --muted: 10 100% 96%;
+    --muted: 33 20% 95%;              /* Warm muted bg (V40.0) */
     --muted-foreground: 229 10% 40%;  /* #5E6270 - Coral Muted Text */
 
     --accent: 8 100% 73%;         /* #FF8A78 - Coral Soft */
@@ -539,70 +567,76 @@ All colors MUST be HSL.
   }
 
   .theme-coral-dark {
-    /* GlowRate Coral Dark Theme — v16.3 Premium */
-    --background: 220 20% 5%;      /* Warm near-black, not pure neutral */
-    --foreground: 30 15% 96%;      /* Warm white, not cool blue */
+    /* GlowRate Coral Dark Theme — V40.0 Navy Premium */
+    --background: 240 27% 8%;      /* #0F0F1A dark navy */
+    --foreground: 0 0% 98%;        /* #FAFAFA clean white */
 
-    --card: 220 18% 9%;            /* Subtle warm charcoal */
-    --card-foreground: 30 15% 96%;
+    --card: 240 28% 12%;           /* #1A1A2E dark card */
+    --card-foreground: 0 0% 98%;
 
-    --popover: 220 18% 9%;
-    --popover-foreground: 30 15% 96%;
+    --popover: 240 28% 12%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 5 90% 65%;          /* Coral, -10% saturation for dark (no neon) */
+    --primary: 5 90% 65%;          /* Coral brand — unchanged */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 16% 12%;      /* Warm dark surface */
-    --secondary-foreground: 30 15% 96%;
+    --secondary: 240 20% 16%;      /* Elevated surface */
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 220 16% 12%;
-    --muted-foreground: 220 10% 55%;  /* Warm muted text */
+    --muted: 240 20% 16%;
+    --muted-foreground: 240 15% 65%;  /* Raised for readability on #1A1A2E */
 
-    --accent: 10 85% 70%;          /* Warm coral accent, toned down */
-    --accent-foreground: 0 0% 100%;
+    --accent: 240 20% 20%;         /* Subtle navy accent */
+    --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 30 15% 96%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 14%;
-    --input: 220 14% 14%;
+    --border: 240 18% 18%;
+    --input: 240 18% 18%;
     --ring: 5 90% 65%;
 
     /* GlowRate Coral Dark-specific tokens */
     --gr-coral-main: 5 90% 65%;
     --gr-coral-soft: 10 85% 70%;
-    --gr-bg-1: 220 20% 5%;
-    --gr-bg-2: 220 18% 9%;
-    --gr-surface: 220 16% 12%;
-    --gr-text: 30 15% 96%;
-    --gr-muted-text: 220 10% 55%;
+    --gr-bg-1: 240 27% 8%;
+    --gr-bg-2: 240 28% 12%;
+    --gr-surface: 240 20% 16%;
+    --gr-text: 0 0% 98%;
+    --gr-muted-text: 240 15% 65%;
 
-    /* Background layers for dark animated gradient */
-    --cg-layer-1: 220 18% 9%;
-    --cg-layer-2: 220 20% 5%;
-    --cg-layer-3: 220 16% 11%;
+    /* Background layers for dark gradient */
+    --cg-layer-1: 240 27% 8%;
+    --cg-layer-2: 240 28% 12%;
+    --cg-layer-3: 240 24% 10%;
 
-    /* v16.3 Semantic status tokens (coral dark) */
+    /* V40.0 Semantic status tokens */
     --status-success: 142 72% 50%;
-    --status-success-bg: 142 72% 15%;
+    --status-success-bg: 142 72% 12%;
     --status-warning: 38 92% 55%;
-    --status-warning-bg: 38 92% 15%;
+    --status-warning-bg: 38 92% 12%;
     --status-error: 0 84% 65%;
-    --status-error-bg: 0 84% 15%;
+    --status-error-bg: 0 84% 12%;
     --status-info: 210 100% 65%;
-    --status-info-bg: 210 100% 15%;
+    --status-info-bg: 210 100% 12%;
 
-    /* v16.3 Glass effect tokens (coral dark — warm tint) */
-    --glass-bg: 20 10% 100% / 0.06;
-    --glass-border: 20 10% 100% / 0.10;
+    /* V40.0 Glass effect tokens */
+    --glass-bg: 240 100% 100% / 0.05;
+    --glass-border: 240 100% 100% / 0.08;
     --overlay-subtle: 0 0% 0% / 0.40;
 
-    /* Coral Dark gradients — premium warm glow */
+    /* V40.0 Gradients */
     --gradient-hero: linear-gradient(135deg, hsl(5 90% 65%) 0%, hsl(10 85% 70%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(220 18% 9%) 0%, hsl(220 16% 12%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(240 28% 12%) 0%, hsl(240 20% 16%) 100%);
     --shadow-elegant: 0 10px 40px -10px hsl(5 90% 65% / 0.25);
     --shadow-glow: 0 8px 32px -8px hsl(5 90% 65% / 0.3);
     --shadow-coral: 0 0 20px hsl(5 90% 65% / 0.15);
+  }
+
+  /* V40.0 — Body gradient for dark mode (class is on <html>, not <body>) */
+  .theme-coral-dark body {
+    background: linear-gradient(to bottom, hsl(240 27% 8%), hsl(240 28% 12%));
+    background-attachment: fixed;
   }
 
   /* ============================================

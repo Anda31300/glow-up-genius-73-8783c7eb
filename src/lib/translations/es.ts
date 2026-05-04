@@ -12,6 +12,7 @@ export const es = {
       continue: 'Continuar',
     },
     errors: {
+      generic: 'Algo salió mal. Por favor, inténtalo de nuevo.',
       rateLimitExceeded: 'Demasiadas solicitudes. Por favor, espere un momento.',
       aiUnavailable: 'Servicio de IA temporalmente no disponible. Inténtelo de nuevo más tarde.',
       imageTooLarge: 'La imagen es demasiado grande. Tamaño máximo: 10 MB.',
@@ -25,6 +26,7 @@ export const es = {
       upload: 'Subir',
       history: 'Historial',
       profile: 'Perfil',
+      settings: 'Ajustes',
     },
     hero: {
       badge: 'Motor de Mejora IA',
@@ -64,18 +66,19 @@ export const es = {
         startButton: 'Comenzar Ahora',
       },
       socialProof: '12.000+ fotos mejoradas por nuestra comunidad',
-      modeStudio: '\u2728 Studio Restore',
+      modeStudio: '\u2728 Pro Retouch',
       modeMagic: '\ud83e\ude84 Magic Transform',
     },
     onboarding: {
       title: 'Primeros pasos',
-      complete: 'Todo listo! Bienvenido a GlowRate.',
+      reward: 'Completa los 5 pasos → +20 créditos',
+      complete: '🎉 +20 créditos ganados! Bienvenido a GlowRate.',
       step: {
         firstEnhancement: 'Mejora tu primera foto',
-        tryTwoModes: 'Prueba 2 modos diferentes',
-        saveFavorite: 'Guarda un resultado favorito',
-        tryCreative: 'Prueba el modo Creativo',
-        inviteFriend: 'Comparte con un amigo',
+        proRetouchTried: 'Prueba el modo "Pro Retouch"',
+        savedAfterProRetouch: 'Guarda un resultado & compártelo',
+        magicTransformTried: 'Prueba el modo "Magic Transform"',
+        savedAfterMagicTransform: 'Guarda un resultado & comparte de nuevo',
       },
     },
     upload: {
@@ -108,7 +111,7 @@ export const es = {
         image: {
           label: 'Image',
           desc: 'A photo to enhance',
-          hint: 'Classic enhancements: Studio Restore preserves, Magic Transform reinvents.',
+          hint: 'Classic enhancements: Pro Retouch preserves, Magic Transform reinvents.',
         },
         character: {
           label: 'Character',
@@ -222,7 +225,7 @@ export const es = {
       title: 'Meet Character Lock',
       subtitle: 'Preserve your identity across enhancements and generate faithful images from your characters.',
       modeImageTitle: 'A photo alone',
-      modeImageDesc: 'Standard enhancements: Studio Restore preserves, Magic Transform reinvents.',
+      modeImageDesc: 'Standard enhancements: Pro Retouch preserves, Magic Transform reinvents.',
       modeCharTitle: 'A character alone',
       modeCharDesc: 'AI generation from a character profile (Magic Transform only).',
       characterTrainingBadge: 'Character Training',
@@ -305,9 +308,9 @@ export const es = {
       referenceSet: 'Reference photo set',
       count: '{n} character(s)',
       atLimit: 'Limit reached (5)',
-      actions: { rename: 'Rename', reset: 'Reset learning', delete: 'Delete', setPhoto: 'Set as reference photo', editPersona: 'Aesthetic empreinte', duplicate: 'Duplicate this character', create: 'New character' },
+      actions: { rename: 'Rename', reset: 'Reset learning', delete: 'Delete', setPhoto: 'Set as reference photo', editPersona: 'Aesthetic profile', duplicate: 'Duplicate this character', create: 'New character' },
       persona: {
-        creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Studio Restore mode they are strictly ignored.',
+        creativeOnlyWarning: 'These settings apply ONLY to Magic Transform (Creative) mode. In Pro Retouch mode they are strictly ignored.',
         allOptional: 'All fields below are optional — add only what you like.',
         optionalSuffix: '(optional)',
         urlPlaceholder: 'HTTPS reference image URL',
@@ -981,7 +984,7 @@ export const es = {
       fluxMaxLocked: 'Actualiza a Standard o Pro para desbloquear FLUX 2 MAX',
     },
     dualMode: {
-      studioRestore: 'Studio Restaurar',
+      studioRestore: 'Pro Retouch',
       magicTransform: 'Transformación Mágica',
       subtle: 'Sutil',
       medium: 'Medio',
@@ -1449,5 +1452,18 @@ export const es = {
       professional_polish: 'Acabado profesional',
       texture_refinement: 'Refinamiento de textura',
       fabric_detail: 'Detalles de tela',
+    },
+    freemiumPaywall: {
+      resultsReady: 'Tus resultados están listos. Suscríbete para descubrir tus transformaciones.',
+    },
+    settingsHub: {
+      profile: 'Perfil',
+      characters: 'Mis personajes',
+      billing: 'Plan y créditos',
+      promos: 'Códigos y Promos',
+      appearance: 'Apariencia',
+      language: 'Idioma',
+      privacy: 'Privacidad y legal',
+      support: 'Soporte',
     },
   };

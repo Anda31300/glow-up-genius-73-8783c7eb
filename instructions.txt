@@ -1,28 +1,14 @@
-Si on met des abonnements a 9.99€ par mois et qu'on doit payer 45€ par jour pour faire les tourner les serveurs. Ça fait qu'on a besoin de combien d'user abonné par mois pour couvrir tout ces frais ?Voici le calcul clair et précis :
-Données :
+comment faire en sorte d'utiliser claude design pour qu'il remplace le design de droite par celui de gauche, j'veux juste que la barre du top reste, que mon logo ne change pas car un cercle c'etait tres bien (qu'en penses-tu), et enlever le rating, les 3 colonnes "AI powered", privacy first et instant result et mettre le bouton "enhance your photo" plus gros et plus centré pour occuper l'espace qui va manquer. faut que ces nouveaux styles de bouton, cette nouvelle police d'ecriture prennent cette nouvelle forme sur toutes les pages possibles. par la meme occasion tant qu'on est sur du design, il faudra que claude corrige le dark light car je trouve que le gris ne colle pas du tout avec le reste, et je sais d'ailleurs pas par quoi faudrait le remplacer. il faudrait aussi un audit ultra poussé pour qu'il detecte les petits endroits (parfois les plus infimes) ou il manque de la traduction, j'ai repéré par exemple "4 variantes" qui reste tel quel dans toutes les langues et en plus devant y'a un peut carré d'un emoji mal affiché (on sait meme pas pourquoi y'a un emoji ici) mais dans tous les cas on doit pas preciser 4 variantes mais plutot "Résultats" donc "results" pour anglais et la traduction adéquate pour toute les langues. il doit aussi faire un audit tres poussé pour voir ce qui est mal affiché, car il y'a parfois depuis mobile certains boutons qui sortent de leur cadre comme par exemple au niveau des characters avec la petite corbeille qui sort vers la droite, le "save as preset" qui sort un peu vers la gauche, et au niveau de l'affichage du plan actif de l'user avec les deux boutons soit google play soit app store, même si il faudra plutot n'afficher que le bouton app store pour ceux qui auront téléchargé l'appli depuis l'appstore et que le bouton google play pour ceux qui auront téléchargé l'app depuis google play. par la même occasion je souhaiterais mieux organiser les settings, qui regroupent finalement plusieurs elements qui n'ont rien a voir entre eux sur une seule même page, alors qu'il faudrait plutot faire en sorte de remplacer l'onglet "profil" du bottom par "settings" (avec un logo de settings) et qu'on ait plutot une liste deroulante vers le haut, avec "profile" pour aller sur la page de profile tel qu'on l'avait (mais bien sure avec toutes les nouvelles updates du design cité precedemment) et faire des pages adéquates pour chacun de tous les elements qui etaient dans settings, sauf la partie "Enhance your first photo
+Try 2 different modes
+Save a favorite result
+Try Creative mode
+Share with a friend "
 
-Abonnement = 9,99 € par utilisateur par mois
-Coût serveurs = 45 € par jour
+qu'on va ajouter dans le profile, avec une belle barre de progression bien connectée (car jusqu'a maintenant la barre de progression ne bougeait pas) et ca devra leur faire gagner 20 credits quand ils arriveront a 100%. cependant on devrait plutot le presenter ainsi :
 
-Calcul mensuel :
-
-Coût mensuel des serveurs (sur 30 jours) = 45 € × 30 = 1 350 €
-
-Résultat :
-Pour couvrir exactement les 1 350 € de frais serveurs, il te faut :
-→ Environ 135,14 abonnés par mois.
-En pratique, comme tu ne peux pas avoir une fraction d’abonné, tu as besoin de 136 abonnés pour être sûr de couvrir les frais et d’être légèrement rentable.
-Vérification :
-
-136 abonnés × 9,99 € = 1 358,64 € de revenus par mois
-Frais serveurs = 1 350 €
-Bénéfice restant = +8,64 € (tu couvres juste les frais + un petit matelas)
-
-Résumé rapide :
-
-Minimum pour couvrir les frais : 136 abonnés
-À 135 abonnés tu es encore un peu dans le rouge (-4,35 €)
-
-Tu veux que je te calcule aussi le point mort avec 31 jours dans le mois (parfois plus réaliste) ou avec d’autres frais ( Stripe/PayPal, taxes, etc.) en plus ? Dis-moi si tu veux affiner le calcul.
-
-probleme ici : c'est qu'on a pas de fond de départ, on part de 0, quand je vais commencer à avoir mes premiers utilisateurs, comment faire en sorte de handle beaucoup de requests sans serveurs sans que les requetes gemini ou FAL.AI crashent ? car 45 euros par jour de serveur c'est 1350 euros par mois, ca voudrait dire qu'on a besoin de 136 membres confirmés prenant le yearly subscription a 9.99 euros par mois, uniquement pour couvrir ces couts là, alors j'me disais qu'on devrait plutot attendre d'avoir 500 yearly users qui ont ce plan pour pouvoir prendre le serveur. mais en attendant, comment faire en sorte que les users puissent generer les images en meme temps ? les delais d'attentes seront trop longs pour eux
+Enhance your first photo
+Try the "Studio Restore" mode (qu'on devrait finalement renommer "Pro Retouch" je trouve que ca parlera + a l'user, t'en penses quoi?)
+Save a favorite result & share it to any social network
+Try the "Magic Transform" mode
+Save a favorite result & share it to any social network
+Une fois tout ca de fait, l'user doit obtenir ses 20 credits, il faut donc s'assurer que chaque etape soit bien verifiee et que la barre progresse vraiment en fonction de si c'est fait ou non

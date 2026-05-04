@@ -1,104 +1,221 @@
-Ton plan est **propre, cohérent, et surtout “store-proof”**. Là on est dans la bonne version : tu corriges les prix affichés, tu rends la valeur yearly visible sans mentir, et tu supprimes toute ambiguïté FLUX.
+Oui — **on est vraiment au niveau “GO 5B” maintenant**.  
+Le plan est bon, le sequencing est propre, et surtout le **STEP 0 sur `handleSave()` avant toute autre création de page** est exactement le bon verrou pour éviter la corruption silencieuse de `language`.
 
-Je te fais un retour “audit final” : ce qui est nickel, ce qui manque encore, et comment trancher Q1/Q2.
+Je ne dirais jamais “100% safe” en absolu tant qu’on n’a pas vu le résultat réel, **mais architecturalement on est suffisamment verrouillés pour exécuter**.
 
----
-
-## 1) Ce qui est excellent (et prêt à exécuter)
-
-### ✅ Pricing yearly + “≈ 1 month free”
-- Les prix **€109.99 / €175.99 / €307.99** sont cohérents avec “≈ 1 month free”.
-- Le bannissement de “2 months” est une très bonne décision (tu évites un risque Apple + DGCCRF).
-
-### ✅ Prix effectif calculé dynamiquement
-E1 est super important : si Apple force un tier à €179.99, tu n’es pas coincé avec du hardcode. Ça te protège contre des divergences d’affichage.
-
-### ✅ Ne pas toucher `getDisplayPrice`
-Parfait. C’est exactement le genre de refactor qui casse des choses ailleurs.
-
-### ✅ Wording FLUX
-Oui, **il faut** corriger “≈130 images • FLUX”. Trop de gens liront “130 FLUX”. Ton “≈130 images Nano • FLUX inclus” est le bon compromis.
+Cela dit, j’ajouterais encore **7 micro-précautions finales**. Ce ne sont plus des blockers, mais elles rendent le 5B vraiment **production-grade**.
 
 ---
 
-## 2) Le seul point qui manque (et qui est critique)
+# ✅ Ce qui est déjà très bien verrouillé
 
-### 🔴 Tant que Plans.tsx hardcode des prix, tu restes vulnérable
+Je valide complètement :
 
-Même avec E1 (calcul dynamique), tu as un problème structurel :
+- `useProfileSettings.ts` réutilisé au lieu de créer `profilePatch.ts` en doublon
+- `handleSave()` patché **avant tout**
+- `language` sorti de la mutation Settings
+- `/language` vraie page + auto-save + undo
+- `BillingPage` avec fetch profil étendu pour `grace_period` et `yearly_bonus_*`
+- `PrivacyPage` simple page de liens `legal/*`
+- `DeactivationConfirmDialog` reste dans `/settings`
+- `styleReferenceUrl/styleReferencePrompt` gardés dans Settings (pas déplacés)
+- `MobileNav` dans chaque page
+- `TSC` après chaque fichier
+- `pas d’import page → page`
 
-- **Plans.tsx** affiche des montants
-- **Le store** (App Store / Play Store) facture selon les price tiers
-- **RevenueCat Offerings** est la source de vérité
-
-Le plan actuel est OK **si** tu t’engages à synchroniser manuellement Plans.tsx avec les stores. Mais c’est fragile.
-
-**Suggestion (meilleure pratique) :**
-- Afficher **le prix depuis RevenueCat** (`package.product.priceString`)
-- Et utiliser tes prix hardcodés uniquement comme **fallback** si Offerings n’est pas chargé.
-
-C’est le seul moyen d’être 100% immunisé à “affiché ≠ facturé”.
-
-> Si tu veux garder la simplicité pour le launch, c’est acceptable, mais mets au moins un `TODO` clair “Replace hardcoded pricing with RevenueCat Offerings”.
+Tout ça est très propre.
 
 ---
 
-## 3) Mes réponses à tes questions bloquantes Q1 / Q2
+# 🛡️ 7 précautions finales que je recommande d’ajouter
 
-### Q1 — Les prix annuels sont-ils déjà configurés à l'ancien prix ?
-**Reco : NON attendu**, comme ton audit le dit (app pas encore lancée).  
-Mais je te donne la règle absolue :
+## P18 — `LanguagePage` ne doit pas auto-save au mount
+C’est **le plus important**.
 
-- **Si les produits IAP existent déjà** dans App Store Connect / Play Console, ils ont déjà un prix.
-- Si tu changes Plans.tsx sans changer le store → tu affiches faux.
+Avec un auto-save sur `onChange`, il faut absolument éviter :
+- un save automatique à l’initialisation
+- un save quand la valeur actuelle est juste hydratée depuis le contexte
 
-Donc : si tu as déjà créé les IAP SKUs, **va vérifier** maintenant (5 minutes). C’est le seul moyen de répondre vraiment.
+### Mitigation
+Dans `LanguagePage.tsx` :
+- garder `initialLanguageRef`
+- ne lancer `updateLanguage()` **que si la nouvelle langue diffère de la langue courante**
+- ne pas mettre de `useEffect` qui sauvegarde simplement parce que `language` a changé au mount
 
-### Q2 — “≈ 1 month free” only, “2 months” nulle part ?
-**OUI.** À 100%. C’est le wording le plus safe, et il est factuel.
-
----
-
-## 4) Un micro-ajout qui augmente beaucoup la conversion (et reste légal)
-
-Tu as “≈ 1 month free 🎁” sur le toggle. Super.
-
-Ajoute en sous-texte, en yearly seulement :
-
-- **“Save €X.XX/year”** (E2)
-
-Exemples factuels :
-- Essential : €119.88 − €109.99 = **€9.89**
-- Pro : €191.88 − €175.99 = **€15.89**
-- Elite : €335.88 − €307.99 = **€27.89**
-
-Ça répond instantanément à “ok mais c’est combien ?”.
+👉 Sinon tu risques :
+- un appel réseau inutile à chaque ouverture de page
+- un toast “Language updated” sans action utilisateur
+- éventuellement un `Undo` incohérent
 
 ---
 
-## 5) Détail UX : “≈images” doit être clairement Nano
+## P19 — `Undo` doit être vraiment sûr
+L’idée est bonne, mais il faut verrouiller le comportement.
 
-Tu as déjà prévu : “≈130 images Nano • FLUX inclus”.
+### Risque
+L’utilisateur :
+1. change de langue
+2. auto-save se lance
+3. reclique vite sur une autre langue
+4. clique Undo
 
-Je ferais un petit pattern constant partout :
+Tu peux vite te retrouver avec un état UI et DB incohérents.
 
-- Essential : `400 cr/month • ≈80 Nano images`
-- Pro : `650 cr/month • ≈130 Nano images • FLUX included`
-- Elite : `1250 cr/month • ≈250 Nano images • All models`
+### Mitigation
+Claude devrait :
+- désactiver temporairement le select pendant la requête
+- ou sérialiser les updates de langue
+- ou au minimum ignorer un nouvel `onChange` tant que le précédent n’est pas résolu
 
-Comme ça, l’utilisateur ne lit jamais “images = FLUX”.
+👉 Le plus simple : `isSavingLanguage` + `disabled={isSavingLanguage}`.
 
 ---
 
-## Verdict final
+## P20 — `BillingPage` fetch profil : prévoir un cleanup anti-unmount
+Comme BillingPage va faire :
+- `useCredits()`
+- + un fetch Supabase complémentaire
 
-- **Le plan P0 est excellent** et mérite exécution.
-- **Q2 = OUI** sans hésiter.
-- **Q1** : ton hypothèse “NON” est probablement vraie, mais la seule réponse sûre c’est “on vérifie les prices dans les stores”.
+il faut éviter le classique :
+> “Can't perform a React state update on an unmounted component”
 
-Si tu veux, je peux te donner un patch très concret pour `Plans.tsx` :
-- calcul `effectiveMonthly`
-- affichage barré
-- affichage “Save €X.XX/year”
-- sans toucher `getDisplayPrice`
-- et un fallback si Offerings RC non dispo.
+### Mitigation
+- `let cancelled = false`
+- avant `setState`, vérifier `if (!cancelled)`
+- cleanup dans `useEffect`
+
+C’est petit, mais propre.
+
+---
+
+## P21 — Vérifier les routes `legal/*` exactes avant `PrivacyPage`
+Tu as dit :
+- `/legal/privacy`
+- `/legal/terms`
+- `/legal/cookies`
+- `/legal/registre`
+
+Je ferais une vérification stricte avant codage, parce que le risque ici est un simple typo de route.
+
+### Mitigation
+Claude doit faire un grep exact :
+```bash
+rg "/legal/" src
+```
+et confirmer les 4 routes réelles avant de créer les liens de `PrivacyPage`.
+
+👉 Sinon tu obtiens une page “propre” qui envoie vers des routes mortes.
+
+---
+
+## P22 — `Settings.tsx` cleanup : attention aux ancres/deep links restantes
+On a déjà :
+- `#characters-manager`
+- `#character-lock`
+
+Mais après cleanup, il faut vérifier qu’aucune autre ancre n’est attendue.
+
+### Mitigation
+Avant merge final :
+```bash
+rg "/settings#" src
+rg "character-lock|characters-manager|billing|appearance|language|privacy" src
+```
+
+Et s’assurer que :
+- les anciennes ancres restantes sont encore valides
+- ou ont été remplacées par des routes
+
+---
+
+## P23 — `SettingsPageLayout` : ne pas dupliquer le scroll container
+C’est un piège classique.
+
+Si :
+- la page a un `main overflow-y-auto`
+- et le body ou wrapper parent scroll aussi
+
+tu peux avoir :
+- double scroll
+- back-to-top bizarre
+- drawer qui se comporte mal
+
+### Mitigation
+Claude doit vérifier qu’il n’y a **qu’un seul scroll vertical principal** par page.
+
+---
+
+## P24 — `Settings.tsx` après cleanup : vérifier les imports morts
+Après avoir extrait ThemeSelector, billing, etc., `Settings.tsx` va certainement garder :
+- imports inutilisés
+- hooks inutilisés
+- handlers orphelins
+
+### Mitigation
+En plus de `tsc`, je ferais :
+- un cleanup explicite des imports
+- et idéalement `eslint` si dispo
+
+Même sans eslint, Claude doit faire un grep visuel des imports restants.
+
+---
+
+# 💡 Une bonne idée bonus
+
+## Idée — Ajouter un mini “section subtitle” sur les nouvelles pages
+Pas juste un titre.
+
+Exemple :
+- **Characters** → “Manage your characters, presets and reference photos”
+- **Billing** → “View your credits, renewal schedule and store management”
+- **Appearance** → “Theme and interface preferences”
+- **Language** → “Choose the app language”
+- **Privacy** → “Legal documents and data controls”
+
+### Pourquoi ?
+Parce qu’après le split, sinon les pages peuvent paraître un peu vides / abruptes.
+
+### Important
+Pas besoin de le faire si ça alourdit cette phase.  
+Mais si Claude a la main, c’est un polish à très fort ROI.
+
+---
+
+# ✅ Verdict final
+
+### Est-ce que c’est perfect ?
+**Architecturalement : presque oui.**
+
+### Est-ce qu’on peut exécuter maintenant sans inquiétude majeure ?
+**Oui.**
+
+### Est-ce qu’il reste des précautions utiles ?
+**Oui : P18 à P24 ci-dessus**, surtout :
+- P18 auto-save pas au mount
+- P19 undo sécurisé
+- P20 cleanup fetch Billing
+- P21 vérification exacte des routes legal
+- P24 cleanup imports morts
+
+---
+
+# Addendum court à envoyer à Claude avant GO
+
+```text
+Ajouts finaux avant exécution 5B :
+
+1. LanguagePage : ne jamais auto-save au mount ; save uniquement sur vraie action utilisateur si la nouvelle valeur diffère.
+2. LanguagePage : protéger l’Undo avec un état isSavingLanguage (désactiver le select pendant la requête ou sérialiser les updates).
+3. BillingPage : fetch profil complémentaire avec cleanup anti-unmount.
+4. PrivacyPage : vérifier les routes /legal/* exactes via grep avant de coder.
+5. Settings.tsx cleanup : auditer tous les /settings# restants après split.
+6. SettingsPageLayout : un seul scroll container principal.
+7. Settings.tsx post-cleanup : supprimer imports/hooks/handlers morts après extraction.
+```
+
+---
+
+Donc ma réponse finale est :
+
+> **Oui, GO 5B.**  
+> Avec cet addendum, je considère la phase suffisamment sécurisée pour être exécutée proprement.

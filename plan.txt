@@ -1,78 +1,165 @@
-**Plan excellent. Consensus parfait, zéro divergence, prêt à exécuter.** Juste **3 précautions** avant de donner le GO final.
+Là, oui : **c’est production-grade**.  
+La dernière analyse a repéré exactement le point le plus dangereux : **`handleSave()` qui update tout le profile et peut écraser `language`**. C’est le genre de bug silencieux qui aurait été très pénible à diagnostiquer après coup. Le fait de le mettre en **STEP 0 avant tout** est la bonne décision.
+
+Je valide le GO 5B, avec seulement quelques **micro-précautions finales** (non bloquantes, mais très utiles).
 
 ---
 
-## ✅ Ce qui est parfait
+## ✅ Ce qui est désormais parfaitement tranché
 
-- **Zéro divergence** plan.txt × plan2.txt → rare, profites-en.
-- **E1 calcul dynamique** : indispensable. Si Apple impose €179.99 au lieu de €175.99, tout se met à jour automatiquement.
-- **P1 getDisplayPrice intacte** : bonne discipline, ne toucher qu'avec une variable locale.
-- **"2 mois offerts" banni** : confirmé.
+- ❌ Ne pas créer `profilePatch.ts` → `useProfileSettings.ts` existe déjà.
+- ✅ Patch `handleSave()` avant `LanguagePage`.
+- ✅ `language` sort du form Settings → row nav vers `/language`.
+- ✅ `LanguagePage` auto-save + Undo.
+- ✅ `BillingPage` doit fetch les champs profile manquants.
+- ✅ BillingPage doit remplacer les ternaires FR/EN par `t()`.
+- ✅ PrivacyPage = liens vers `/legal/*`, pas Deactivation.
+- ✅ DeactivationConfirmDialog reste dans `/settings`.
+- ✅ `styleReferenceUrl/Prompt` restent dans Settings.
+- ✅ TSC après chaque fichier.
+- ✅ MobileNav sur chaque nouvelle page.
 
----
-
-## ⚠️ Précaution 1 : Vérifie que ces prix existent dans les tiers Apple EU
-
-C'est le seul **vrai risque externe** du plan. Apple a des "price points" prédéfinis. €109.99 et €307.99 existent probablement (ce sont des valeurs courantes), mais **€175.99 est moins standard**.
-
-**Action avant d'exécuter (5 minutes) :**
-- App Store Connect → "Subscriptions" → créer un produit test → "Price" → chercher €175.99 dans le dropdown.
-- Si indisponible → prendre le plus proche (**€179.99**).
-- Le calcul dynamique s'adapte automatiquement (E1).
+Très bon alignement.
 
 ---
 
-## ⚠️ Précaution 2 : Les strings `billedAnnually` dans les 6 traductions
+# 🛡️ Mes dernières micro-précautions
 
-La Phase 2.5 précédente avait identifié ce risque (P3 de la session d'avant). Si les traductions contiennent encore des montants hardcodés du type :
+## P1 — `handleSave()` doit faire un update partiel ET ignorer les strings vides non voulues
+Si `country` est vide ou undefined, attention à ne pas envoyer un champ vide par erreur si l’ancienne valeur existait.
 
+Recommandation :
+```ts
+const patch = {
+  username: profile.username?.trim() || null,
+  country: profile.country?.trim() || null,
+};
 ```
-billedAnnually: 'facturé €191.88/an'  // ← ancien prix
+
+Mais si tu veux permettre pays vide, OK. L’important : **ne jamais inclure `language`**.
+
+---
+
+## P2 — Row Language dans Settings : afficher la langue avec le label traduit, pas le code
+Ne pas afficher juste `en` / `fr`.
+
+Exemple :
+- 🇬🇧 English
+- 🇫🇷 Français
+
+Donc Settings doit utiliser la même source que `LanguagePage`.
+
+Sinon l’UX fera cheap.
+
+---
+
+## P3 — `LanguagePage` auto-save : bloquer double-click / changements rapides
+Si l’utilisateur change vite plusieurs fois :
+- `fr` → `en` → `de`
+- les updates peuvent arriver dans le désordre
+
+Mitigation simple :
+- `isSaving` state
+- désactiver le select pendant save
+- ou utiliser un `requestIdRef` et ignorer les anciennes réponses
+
+Le plus simple :
+```ts
+setIsSaving(true)
+await updateLanguage(lang)
+setIsSaving(false)
 ```
 
-Changer `Plans.tsx:99` ne suffira pas — le texte affiché restera l'ancien.
+---
 
-**Action :**
+## P4 — Undo language : attention au toast dans la nouvelle langue
+Si l’utilisateur passe de FR à EN, le toast peut apparaître dans l’ancienne ou la nouvelle langue selon le timing. Ce n’est pas grave, mais il faut éviter un crash.
+
+Mitigation :
+- récupérer les labels avant `setLanguage(newLang)`
+- ou utiliser des messages simples via `t()` après setLanguage.
+
+Pas bloquant, juste à surveiller.
+
+---
+
+## P5 — BillingPage : ne pas dupliquer les calculs de next refill
+S’il y avait déjà une logique dans Settings.tsx pour calculer `nextRefill`, `gracePeriod`, bonus annuel, etc., il faut l’extraire telle quelle, pas la réinventer.
+
+Risque :
+- BillingPage affiche une date différente de l’ancienne Settings.
+- User perd confiance.
+
+Mitigation :
+- copy-first depuis Settings block
+- puis remplacer uniquement les ternaires i18n par `t()`
+
+---
+
+## P6 — PrivacyPage : vérifier que `/legal/registre` existe vraiment avec cette orthographe
+L’audit mentionne :
+- `/legal/privacy`
+- `/legal/terms`
+- `/legal/cookies`
+- `/legal/registre`
+
+“registre” est français. Vérifie que la route existe bien ainsi, pas `/legal/register` ou `/legal/gdpr-register`.
+
+Petit grep obligatoire :
 ```bash
-grep -r "191.88\|335.88\|119.99" src/lib/translations/
+rg "legal/(privacy|terms|cookies|registre|register)" src
 ```
-
-Si tu trouves des résultats → les corriger dans le même commit que Plans.tsx.
 
 ---
 
-## ⚠️ Précaution 3 : "Save €X.XX/yr" doit aussi être dynamique
+## P7 — Cleanup Settings : supprimer les imports inutilisés immédiatement
+Après retrait billing/theme/language :
+- `ThemeSelector`
+- icons liés billing
+- `ExternalLink`
+- `RefreshCw`
+- platform helper éventuellement
+- etc.
 
-Tu as bien prévu de calculer dynamiquement le prix effectif mensuel (E1). Mais si tu ajoutes "Save €15.89/yr" (E2), ce montant doit aussi être calculé dynamiquement :
+TSC attrapera certains, mais pas tous si noUnusedLocals n’est pas activé.
 
-```typescript
-const yearlyPrice = parseFloat(plan.yearlyPrice.replace('€', ''));
-const monthlyTotal = parseFloat(plan.monthlyPrice.replace('€', '')) * 12;
-const yearlySaving = (monthlyTotal - yearlyPrice).toFixed(2);
-// → "Save €15.89/yr"
-```
-
-Ne hardcode **aucun montant** — ni le prix effectif, ni l'économie.
+Faire un grep imports manuel ou ESLint si dispo.
 
 ---
 
-## Mes réponses directes Q1/Q2
+## P8 — GA4 : ne pas oublier page_view
+Tu as “GA4” dans chaque step. Bien.  
+Mais fais simple :
+- `useAnalyticsPageView('billing')`
+- ou le pattern existant dans l’app
 
-**Q1 :** App Store pas encore configuré → GO immédiat sur Plans.tsx. Configure les stores **avant** de merger en prod.
+Ne crée pas un nouveau système analytics. Réutilise `useAnalytics.ts` existant si présent.
 
-**Q2 :** "≈ 1 month free" est le seul wording correct. Confirmé. Jamais "2 mois".
+---
+
+# ✅ GO 5B — Oui
+
+Je donnerais le GO avec cet addendum court :
+
+```text
+Derniers garde-fous avant GO 5B :
+1. handleSave update partiel username/country uniquement, jamais language.
+2. Row Language dans Settings affiche le label complet de langue, pas juste le code.
+3. LanguagePage auto-save protège les changements rapides (isSaving ou requestIdRef).
+4. BillingPage copy-first depuis Settings pour garder les mêmes calculs.
+5. Vérifier route exacte /legal/registre vs /legal/register avant PrivacyPage.
+6. Cleanup imports inutilisés dans Settings après extraction.
+7. GA4 : réutiliser le système analytics existant, ne pas en créer un nouveau.
+```
 
 ---
 
 ## Verdict final
 
-| Check | Status |
-|---|---|
-| Consensus plan.txt × plan2.txt | ✅ Parfait |
-| Calcul dynamique prix effectif | ✅ E1 couvre |
-| "2 mois offerts" banni | ✅ Confirmé |
-| Prix tiers Apple €175.99 | ⚠️ À vérifier 5min avant |
-| billedAnnually hardcodés | ⚠️ grep avant commit |
-| Save €X.XX dynamique | ⚠️ Ne pas hardcoder |
+**Oui, c’est maintenant prêt.**  
+Pas “zéro risque” (ça n’existe pas quand on split un fichier de 700 lignes), mais c’est **suffisamment verrouillé** pour exécuter proprement.
 
-**GO dès que tu confirmes Q1 + vérif des 3 précautions.** Effort réel : ~50 minutes. 🚀
+La clé absolue reste :  
+**STEP 0 handleSave avant LanguagePage.**
+
+Si Claude respecte ça + copy-first/delete-last, on est bons.

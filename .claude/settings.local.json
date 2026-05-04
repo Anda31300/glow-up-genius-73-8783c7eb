@@ -174,7 +174,9 @@
       "WebFetch(domain:developers.googleblog.com)",
       "WebFetch(domain:discuss.ai.google.dev)",
       "WebFetch(domain:bfl.ai)",
-      "WebFetch(domain:www.together.ai)"
+      "WebFetch(domain:www.together.ai)",
+      "Bash(Get-ChildItem -Path src/lib/translations/ -Filter \"*.ts\" -ErrorAction SilentlyContinue)",
+      "Bash(Select-Object Name)"
     ],
     "deny": [],
     "ask": []

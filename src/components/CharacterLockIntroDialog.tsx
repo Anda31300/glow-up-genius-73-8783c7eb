@@ -46,7 +46,7 @@ const CharacterLockIntroDialog = ({ open, onClose }: CharacterLockIntroDialogPro
   const handleActivate = () => {
     haptic.medium();
     onClose();
-    navigate("/settings#character-lock");
+    navigate("/characters");
   };
 
   const handleLater = () => {

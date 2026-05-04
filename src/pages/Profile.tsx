@@ -4,6 +4,8 @@ import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,19 +16,33 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2 } from "lucide-react";
+import { User, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2, CheckCircle2, Save } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { OnboardingChecklist } from "@/components/OnboardingChecklist";
+import { useOnboardingChecklist } from "@/hooks/useOnboardingChecklist";
+import { useProfileSettings } from "@/hooks/useProfileSettings";
+import { LANGUAGE_LABELS } from "@/lib/languageLabels";
+import { ThemeSelector } from "@/components/ThemeSelector";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { Language } from "@/lib/translations";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, loading, signOut } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { updateBasicProfile, updateLanguage } = useProfileSettings();
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editUsername, setEditUsername] = useState('');
+  const [editCountry, setEditCountry] = useState('');
+  const [selectedLang, setSelectedLang] = useState<Language>(language as Language);
+  const [savingLang, setSavingLang] = useState(false);
+  const { isComplete: onboardingComplete } = useOnboardingChecklist();
 
   useEffect(() => {
     if (user) {
@@ -63,6 +79,27 @@ const Profile = () => {
     };
 
     setProfile(profileWithRoles);
+    setEditUsername((profileResult.data?.username as string) || '');
+    setEditCountry((profileResult.data?.country as string) || '');
+  };
+
+  const handleSaveProfile = async () => {
+    setSaving(true);
+    await updateBasicProfile({ username: editUsername, country: editCountry });
+    setSaving(false);
+  };
+
+  const handleLanguageChange = async (newLang: Language) => {
+    if (newLang === selectedLang || savingLang) return;
+    const prev = selectedLang;
+    setSelectedLang(newLang);
+    setSavingLang(true);
+    const ok = await updateLanguage(newLang);
+    setSavingLang(false);
+    if (!ok) { setSelectedLang(prev); return; }
+    toast.success(t('settings.success'), {
+      action: { label: 'Undo', onClick: () => handleLanguageChange(prev) },
+    });
   };
 
   const handleSignOut = async () => {
@@ -208,16 +245,79 @@ const Profile = () => {
               </div>
             </Card>
 
-            <div className="space-y-3">
-              <Button 
-                variant="outline" 
-                className="w-full justify-start"
-                onClick={() => navigate("/settings")}
-              >
-                <Settings className="w-4 h-4 mr-2" />
-                {t('profile.settings')}
-              </Button>
+            {/* Getting Started — shown after user card, before action buttons */}
+            {onboardingComplete ? (
+              <Card className="p-4 border-primary/20 bg-primary/5 flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
+                <div>
+                  <p className="text-sm font-semibold text-primary">Getting Started complete</p>
+                  <p className="text-xs text-muted-foreground">+20 credits earned</p>
+                </div>
+              </Card>
+            ) : (
+              <Card className="p-4">
+                <OnboardingChecklist />
+              </Card>
+            )}
 
+            {/* Edit profile form */}
+            <Card className="p-5 glass-card space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">{t('settings.username')}</Label>
+                <Input
+                  id="username"
+                  value={editUsername}
+                  onChange={(e) => setEditUsername(e.target.value)}
+                  placeholder={t('settings.usernamePlaceholder')}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="country">{t('settings.country')}</Label>
+                <Input
+                  id="country"
+                  value={editCountry}
+                  onChange={(e) => setEditCountry(e.target.value)}
+                  placeholder={t('settings.countryPlaceholder')}
+                />
+              </div>
+
+              <Button
+                onClick={handleSaveProfile}
+                disabled={saving}
+                className="w-full gradient-hero text-white"
+              >
+                {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                {t('settings.saveButton')}
+              </Button>
+            </Card>
+
+            {/* Language — auto-save select */}
+            <Card className="p-5 glass-card space-y-3">
+              <Label className="text-sm font-semibold">{t('settings.language')}</Label>
+              <Select
+                value={selectedLang}
+                onValueChange={(v) => handleLanguageChange(v as Language)}
+                disabled={savingLang}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.entries(LANGUAGE_LABELS) as [Language, string][]).map(([code, label]) => (
+                    <SelectItem key={code} value={code}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Card>
+
+            {/* Appearance — ThemeSelector */}
+            <Card className="p-5 glass-card space-y-3">
+              <Label className="text-sm font-semibold">{t('settings.appearance') || 'Appearance'}</Label>
+              <ThemeSelector />
+            </Card>
+
+            <div className="space-y-3">
               {profile?.role === 'admin' && (
                 <Button 
                   variant="outline" 

@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider, Helmet } from "react-helmet-async";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
@@ -21,7 +21,6 @@ const History = lazy(() => import("./pages/History"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Plans = lazy(() => import("./pages/Plans"));
-const Settings = lazy(() => import("./pages/Settings"));
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
 const AdminScoringDiagnostics = lazy(() => import("./pages/AdminScoringDiagnostics"));
@@ -32,6 +31,11 @@ const LegalPrivacy = lazy(() => import("./pages/legal/Privacy"));
 const LegalTerms = lazy(() => import("./pages/legal/Terms"));
 const LegalCookies = lazy(() => import("./pages/legal/Cookies"));
 const LegalRegistre = lazy(() => import("./pages/legal/Registre"));
+const CharactersPage = lazy(() => import("./pages/CharactersPage"));
+const BillingPage = lazy(() => import("./pages/BillingPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const PromoPage = lazy(() => import("./pages/PromoPage"));
+const SupportPage = lazy(() => import("./pages/SupportPage"));
 
 const queryClient = new QueryClient();
 
@@ -133,7 +137,16 @@ const App = () => {
                     <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
                     <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                    <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                    {/* /settings → /profile (page removed, content distributed to dedicated pages) */}
+                    <Route path="/settings" element={<Navigate to="/profile" replace />} />
+                    {/* V40.0 — Dedicated Settings pages */}
+                    <Route path="/characters" element={<ProtectedRoute><CharactersPage /></ProtectedRoute>} />
+                    <Route path="/billing" element={<ProtectedRoute><BillingPage /></ProtectedRoute>} />
+                    <Route path="/promos" element={<ProtectedRoute><PromoPage /></ProtectedRoute>} />
+                    <Route path="/appearance" element={<Navigate to="/profile" replace />} />
+                    <Route path="/language" element={<Navigate to="/profile" replace />} />
+                    <Route path="/privacy" element={<ProtectedRoute><PrivacyPage /></ProtectedRoute>} />
+                    <Route path="/support" element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
                     <Route path="/enhance/:id" element={<ProtectedRoute><Enhance /></ProtectedRoute>} />
                     {/* Admin routes */}
                     <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
