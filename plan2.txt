@@ -1,221 +1,240 @@
-Oui — **on est vraiment au niveau “GO 5B” maintenant**.  
-Le plan est bon, le sequencing est propre, et surtout le **STEP 0 sur `handleSave()` avant toute autre création de page** est exactement le bon verrou pour éviter la corruption silencieuse de `language`.
+OK.
 
-Je ne dirais jamais “100% safe” en absolu tant qu’on n’a pas vu le résultat réel, **mais architecturalement on est suffisamment verrouillés pour exécuter**.
+Ça, ce que tu décris, ce n’est **pas un petit bug CSS**.
 
-Cela dit, j’ajouterais encore **7 micro-précautions finales**. Ce ne sont plus des blockers, mais elles rendent le 5B vraiment **production-grade**.
+C’est typiquement un **effet secondaire du gradient + transition + scroll repaint**.
 
----
-
-# ✅ Ce qui est déjà très bien verrouillé
-
-Je valide complètement :
-
-- `useProfileSettings.ts` réutilisé au lieu de créer `profilePatch.ts` en doublon
-- `handleSave()` patché **avant tout**
-- `language` sorti de la mutation Settings
-- `/language` vraie page + auto-save + undo
-- `BillingPage` avec fetch profil étendu pour `grace_period` et `yearly_bonus_*`
-- `PrivacyPage` simple page de liens `legal/*`
-- `DeactivationConfirmDialog` reste dans `/settings`
-- `styleReferenceUrl/styleReferencePrompt` gardés dans Settings (pas déplacés)
-- `MobileNav` dans chaque page
-- `TSC` après chaque fichier
-- `pas d’import page → page`
-
-Tout ça est très propre.
+Et je peux presque te dire exactement ce qu’on a fait pour provoquer ça.
 
 ---
 
-# 🛡️ 7 précautions finales que je recommande d’ajouter
+# 🎯 Ce que tu observes
 
-## P18 — `LanguagePage` ne doit pas auto-save au mount
-C’est **le plus important**.
+Quand tu scroll :
 
-Avec un auto-save sur `onChange`, il faut absolument éviter :
-- un save automatique à l’initialisation
-- un save quand la valeur actuelle est juste hydratée depuis le contexte
+- un rectangle blanc apparaît en bas (ou en haut)
+- il reste ~1 seconde
+- puis disparaît
+- ça ressemble à un “flash de fond”
+- ça casse totalement l’UX
 
-### Mitigation
-Dans `LanguagePage.tsx` :
-- garder `initialLanguageRef`
-- ne lancer `updateLanguage()` **que si la nouvelle langue diffère de la langue courante**
-- ne pas mettre de `useEffect` qui sauvegarde simplement parce que `language` a changé au mount
-
-👉 Sinon tu risques :
-- un appel réseau inutile à chaque ouverture de page
-- un toast “Language updated” sans action utilisateur
-- éventuellement un `Undo` incohérent
+👉 Ça ressemble à un **repaint du background du body** qui ne suit pas correctement le scroll container.
 
 ---
 
-## P19 — `Undo` doit être vraiment sûr
-L’idée est bonne, mais il faut verrouiller le comportement.
+# 🔎 Ce qu’on a probablement cassé
 
-### Risque
-L’utilisateur :
-1. change de langue
-2. auto-save se lance
-3. reclique vite sur une autre langue
-4. clique Undo
+Dans la Micro-phase 3, on a fait 3 choses dangereuses ensemble :
 
-Tu peux vite te retrouver avec un état UI et DB incohérents.
+1. ✅ Ajout d’un `linear-gradient` sur `body`
+2. ✅ Ajout d’une `transition: background 0.3s ease`
+3. ✅ Changé la structure des wrappers `min-h-screen` / `bg-background`
 
-### Mitigation
-Claude devrait :
-- désactiver temporairement le select pendant la requête
-- ou sérialiser les updates de langue
-- ou au minimum ignorer un nouvel `onChange` tant que le précédent n’est pas résolu
-
-👉 Le plus simple : `isSavingLanguage` + `disabled={isSavingLanguage}`.
+La combinaison des trois est exactement le cocktail qui provoque ce comportement sur mobile Chrome et Safari.
 
 ---
 
-## P20 — `BillingPage` fetch profil : prévoir un cleanup anti-unmount
-Comme BillingPage va faire :
-- `useCredits()`
-- + un fetch Supabase complémentaire
+# 💥 Cause la plus probable
 
-il faut éviter le classique :
-> “Can't perform a React state update on an unmounted component”
-
-### Mitigation
-- `let cancelled = false`
-- avant `setState`, vérifier `if (!cancelled)`
-- cleanup dans `useEffect`
-
-C’est petit, mais propre.
-
----
-
-## P21 — Vérifier les routes `legal/*` exactes avant `PrivacyPage`
-Tu as dit :
-- `/legal/privacy`
-- `/legal/terms`
-- `/legal/cookies`
-- `/legal/registre`
-
-Je ferais une vérification stricte avant codage, parce que le risque ici est un simple typo de route.
-
-### Mitigation
-Claude doit faire un grep exact :
-```bash
-rg "/legal/" src
-```
-et confirmer les 4 routes réelles avant de créer les liens de `PrivacyPage`.
-
-👉 Sinon tu obtiens une page “propre” qui envoie vers des routes mortes.
-
----
-
-## P22 — `Settings.tsx` cleanup : attention aux ancres/deep links restantes
-On a déjà :
-- `#characters-manager`
-- `#character-lock`
-
-Mais après cleanup, il faut vérifier qu’aucune autre ancre n’est attendue.
-
-### Mitigation
-Avant merge final :
-```bash
-rg "/settings#" src
-rg "character-lock|characters-manager|billing|appearance|language|privacy" src
+## 🔴 1. `body` a un gradient
+```css
+.theme-coral-dark body {
+  background: linear-gradient(...);
+}
 ```
 
-Et s’assurer que :
-- les anciennes ancres restantes sont encore valides
-- ou ont été remplacées par des routes
+## 🔴 2. Les pages utilisent `min-h-screen bg-background`
+Donc :
+
+- `body` a un gradient
+- mais les pages ont un fond opaque par-dessus (`bg-background`)
+- quand tu scroll, certaines zones ne sont pas encore repaint
+- le navigateur montre brièvement le fond par défaut (souvent blanc)
+- la transition retarde la stabilisation
 
 ---
 
-## P23 — `SettingsPageLayout` : ne pas dupliquer le scroll container
-C’est un piège classique.
+## 🔴 3. On a mis :
 
-Si :
-- la page a un `main overflow-y-auto`
-- et le body ou wrapper parent scroll aussi
+```css
+body {
+  transition: background 0.3s ease;
+}
+```
 
-tu peux avoir :
-- double scroll
-- back-to-top bizarre
-- drawer qui se comporte mal
+Ça, c’est la cerise sur le gâteau.
 
-### Mitigation
-Claude doit vérifier qu’il n’y a **qu’un seul scroll vertical principal** par page.
-
----
-
-## P24 — `Settings.tsx` après cleanup : vérifier les imports morts
-Après avoir extrait ThemeSelector, billing, etc., `Settings.tsx` va certainement garder :
-- imports inutilisés
-- hooks inutilisés
-- handlers orphelins
-
-### Mitigation
-En plus de `tsc`, je ferais :
-- un cleanup explicite des imports
-- et idéalement `eslint` si dispo
-
-Même sans eslint, Claude doit faire un grep visuel des imports restants.
+Le scroll déclenche des repaints.  
+La transition retarde la mise à jour du background.  
+Résultat : rectangle blanc temporaire.
 
 ---
 
-# 💡 Une bonne idée bonus
+# ✅ Diagnostic précis
 
-## Idée — Ajouter un mini “section subtitle” sur les nouvelles pages
-Pas juste un titre.
+Ce bug arrive généralement quand :
 
-Exemple :
-- **Characters** → “Manage your characters, presets and reference photos”
-- **Billing** → “View your credits, renewal schedule and store management”
-- **Appearance** → “Theme and interface preferences”
-- **Language** → “Choose the app language”
-- **Privacy** → “Legal documents and data controls”
+- `html` et `body` n’ont pas la même hauteur
+- OU `body` a un gradient
+- ET les pages ont un `bg-background`
+- ET on scroll dans un conteneur qui dépasse la hauteur du viewport
+- ET on anime `background`
 
-### Pourquoi ?
-Parce qu’après le split, sinon les pages peuvent paraître un peu vides / abruptes.
+Tu as probablement :
 
-### Important
-Pas besoin de le faire si ça alourdit cette phase.  
-Mais si Claude a la main, c’est un polish à très fort ROI.
+```tsx
+<div className="min-h-dvh bg-background">
+```
 
----
+sur tes pages.
 
-# ✅ Verdict final
+Donc le gradient du body est masqué par un fond solide.
 
-### Est-ce que c’est perfect ?
-**Architecturalement : presque oui.**
-
-### Est-ce qu’on peut exécuter maintenant sans inquiétude majeure ?
-**Oui.**
-
-### Est-ce qu’il reste des précautions utiles ?
-**Oui : P18 à P24 ci-dessus**, surtout :
-- P18 auto-save pas au mount
-- P19 undo sécurisé
-- P20 cleanup fetch Billing
-- P21 vérification exacte des routes legal
-- P24 cleanup imports morts
+Quand le navigateur repaint pendant le scroll, il montre momentanément le fond “intermédiaire”.
 
 ---
 
-# Addendum court à envoyer à Claude avant GO
+# 🧠 Ce qu’on aurait dû faire
+
+On a mélangé deux stratégies incompatibles :
+
+- gradient sur body
+- système de couleurs basé sur `bg-background` partout
+
+On doit choisir une seule source de fond.
+
+---
+
+# ✅ Solution propre et stable
+
+## OPTION A (recommandée) — Supprimer le gradient global
+
+1. Supprimer :
+```css
+.theme-coral-dark body {
+  background: linear-gradient(...);
+}
+```
+
+2. Garder uniquement :
+```css
+--background: 240 27% 8%;
+```
+
+3. Laisser les pages utiliser :
+```tsx
+className="min-h-screen bg-background"
+```
+
+Résultat :
+- pas de flash
+- pas de repaint glitch
+- stable partout
+
+👉 Tu perds le petit effet gradient subtil, mais tu gagnes 100% de stabilité.
+
+---
+
+## OPTION B — Garder le gradient mais supprimer `bg-background` des wrappers
+
+Plus complexe.
+
+Il faudrait :
+
+- retirer `bg-background` des pages principales
+- laisser le body porter le gradient
+- s'assurer qu’aucun wrapper ne masque le body
+
+C’est plus risqué.
+Je ne recommande pas dans une app mobile.
+
+---
+
+## OPTION C — Supprimer la transition background
+
+Si tu veux garder le gradient :
+
+```css
+body {
+  transition: color 0.3s ease;
+}
+```
+
+Mais PAS :
+```css
+transition: background 0.3s ease;
+```
+
+Ça réduit déjà beaucoup le bug.
+
+Mais le repaint peut encore exister.
+
+---
+
+# 🎯 Ma recommandation ferme
+
+👉 **Revenir à un fond solide HSL sans gradient.**
+
+Tu peux garder un effet premium via :
+
+- ombres
+- surfaces
+- cards légèrement surélevées
+- subtils `bg-card` différenciés
+
+Mais le gradient global + transition + mobile scroll = instable.
+
+---
+
+# 🧪 Test rapide pour confirmer
+
+Dans DevTools :
+
+1. Supprime temporairement le gradient CSS
+2. Supprime la transition background
+3. Scroll
+
+Si le bug disparaît → on a trouvé la cause.
+
+---
+
+# 🛠️ Prompt de correction minimal à envoyer à Claude
 
 ```text
-Ajouts finaux avant exécution 5B :
+Claude — URGENT FIX.
 
-1. LanguagePage : ne jamais auto-save au mount ; save uniquement sur vraie action utilisateur si la nouvelle valeur diffère.
-2. LanguagePage : protéger l’Undo avec un état isSavingLanguage (désactiver le select pendant la requête ou sérialiser les updates).
-3. BillingPage : fetch profil complémentaire avec cleanup anti-unmount.
-4. PrivacyPage : vérifier les routes /legal/* exactes via grep avant de coder.
-5. Settings.tsx cleanup : auditer tous les /settings# restants après split.
-6. SettingsPageLayout : un seul scroll container principal.
-7. Settings.tsx post-cleanup : supprimer imports/hooks/handlers morts après extraction.
+Bug scroll rectangle blanc détecté après Micro-phase 3.
+
+Cause probable : gradient global sur body + transition background + bg-background wrappers.
+
+Action :
+
+1. Supprimer complètement le gradient `.theme-coral-dark body { background: linear-gradient(...) }`.
+2. Garder uniquement la valeur HSL solide dans `--background`.
+3. Supprimer `transition: background 0.3s ease` du body.
+4. Garder `transition: color 0.3s ease` seulement si nécessaire.
+5. Vérifier que toutes les pages utilisent `bg-background` pour le fond.
+
+Objectif : scroll stable, aucun flash blanc.
+
+Applique le fix et montre-moi index.css avant/après.
 ```
 
 ---
 
-Donc ma réponse finale est :
+# 🧠 Conclusion
 
-> **Oui, GO 5B.**  
-> Avec cet addendum, je considère la phase suffisamment sécurisée pour être exécutée proprement.
+Ce n’est pas un bug mystérieux.
+
+C’est exactement le genre de problème qu’on obtient quand on ajoute :
+
+- gradient global
+- transition background
+- wrappers bg-background
+- mobile scroll
+
+On a voulu trop embellir.
+
+👉 On simplifie, on stabilise, on garde premium via les composants, pas via le body.
+
+Dis-moi si tu veux qu’on fasse un design premium alternatif **sans gradient global** mais tout aussi élégant.

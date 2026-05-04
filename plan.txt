@@ -1,165 +1,22 @@
-Là, oui : **c’est production-grade**.  
-La dernière analyse a repéré exactement le point le plus dangereux : **`handleSave()` qui update tout le profile et peut écraser `language`**. C’est le genre de bug silencieux qui aurait été très pénible à diagnostiquer après coup. Le fait de le mettre en **STEP 0 avant tout** est la bonne décision.
+Claude — GO FIX SCROLL BLANC.
 
-Je valide le GO 5B, avec seulement quelques **micro-précautions finales** (non bloquantes, mais très utiles).
+RÉPONSES AUX 3 QUESTIONS :
+1. Q1 — Option A (abandonner gradient body) ✅
+2. Q2 — overscroll-behavior: contain ✅
+3. Q3 — html/#root background-color global (tous thèmes) ✅
 
----
+PRÉCAUTIONS À VÉRIFIER APRÈS FIX :
+1. Tester light mode ET dark mode → scroll stable sur les deux
+2. Vérifier que --gradient-card et --gradient-hero fonctionnent toujours (boutons, cards hero)
+3. Tester sur iOS Safari + Android Chrome si possible
 
-## ✅ Ce qui est désormais parfaitement tranché
+ACTION :
+- Supprimer .theme-coral-dark body { background: linear-gradient(...) }
+- Supprimer transition: background du body (garder color 0.3s)
+- Ajouter html, body, #root { background-color: hsl(var(--background)) } global
+- Ajouter body { overscroll-behavior: contain }
+- Ajouter body { min-height: 100dvh }
+- TSC
+- Test visuel scroll light + dark
 
-- ❌ Ne pas créer `profilePatch.ts` → `useProfileSettings.ts` existe déjà.
-- ✅ Patch `handleSave()` avant `LanguagePage`.
-- ✅ `language` sort du form Settings → row nav vers `/language`.
-- ✅ `LanguagePage` auto-save + Undo.
-- ✅ `BillingPage` doit fetch les champs profile manquants.
-- ✅ BillingPage doit remplacer les ternaires FR/EN par `t()`.
-- ✅ PrivacyPage = liens vers `/legal/*`, pas Deactivation.
-- ✅ DeactivationConfirmDialog reste dans `/settings`.
-- ✅ `styleReferenceUrl/Prompt` restent dans Settings.
-- ✅ TSC après chaque fichier.
-- ✅ MobileNav sur chaque nouvelle page.
-
-Très bon alignement.
-
----
-
-# 🛡️ Mes dernières micro-précautions
-
-## P1 — `handleSave()` doit faire un update partiel ET ignorer les strings vides non voulues
-Si `country` est vide ou undefined, attention à ne pas envoyer un champ vide par erreur si l’ancienne valeur existait.
-
-Recommandation :
-```ts
-const patch = {
-  username: profile.username?.trim() || null,
-  country: profile.country?.trim() || null,
-};
-```
-
-Mais si tu veux permettre pays vide, OK. L’important : **ne jamais inclure `language`**.
-
----
-
-## P2 — Row Language dans Settings : afficher la langue avec le label traduit, pas le code
-Ne pas afficher juste `en` / `fr`.
-
-Exemple :
-- 🇬🇧 English
-- 🇫🇷 Français
-
-Donc Settings doit utiliser la même source que `LanguagePage`.
-
-Sinon l’UX fera cheap.
-
----
-
-## P3 — `LanguagePage` auto-save : bloquer double-click / changements rapides
-Si l’utilisateur change vite plusieurs fois :
-- `fr` → `en` → `de`
-- les updates peuvent arriver dans le désordre
-
-Mitigation simple :
-- `isSaving` state
-- désactiver le select pendant save
-- ou utiliser un `requestIdRef` et ignorer les anciennes réponses
-
-Le plus simple :
-```ts
-setIsSaving(true)
-await updateLanguage(lang)
-setIsSaving(false)
-```
-
----
-
-## P4 — Undo language : attention au toast dans la nouvelle langue
-Si l’utilisateur passe de FR à EN, le toast peut apparaître dans l’ancienne ou la nouvelle langue selon le timing. Ce n’est pas grave, mais il faut éviter un crash.
-
-Mitigation :
-- récupérer les labels avant `setLanguage(newLang)`
-- ou utiliser des messages simples via `t()` après setLanguage.
-
-Pas bloquant, juste à surveiller.
-
----
-
-## P5 — BillingPage : ne pas dupliquer les calculs de next refill
-S’il y avait déjà une logique dans Settings.tsx pour calculer `nextRefill`, `gracePeriod`, bonus annuel, etc., il faut l’extraire telle quelle, pas la réinventer.
-
-Risque :
-- BillingPage affiche une date différente de l’ancienne Settings.
-- User perd confiance.
-
-Mitigation :
-- copy-first depuis Settings block
-- puis remplacer uniquement les ternaires i18n par `t()`
-
----
-
-## P6 — PrivacyPage : vérifier que `/legal/registre` existe vraiment avec cette orthographe
-L’audit mentionne :
-- `/legal/privacy`
-- `/legal/terms`
-- `/legal/cookies`
-- `/legal/registre`
-
-“registre” est français. Vérifie que la route existe bien ainsi, pas `/legal/register` ou `/legal/gdpr-register`.
-
-Petit grep obligatoire :
-```bash
-rg "legal/(privacy|terms|cookies|registre|register)" src
-```
-
----
-
-## P7 — Cleanup Settings : supprimer les imports inutilisés immédiatement
-Après retrait billing/theme/language :
-- `ThemeSelector`
-- icons liés billing
-- `ExternalLink`
-- `RefreshCw`
-- platform helper éventuellement
-- etc.
-
-TSC attrapera certains, mais pas tous si noUnusedLocals n’est pas activé.
-
-Faire un grep imports manuel ou ESLint si dispo.
-
----
-
-## P8 — GA4 : ne pas oublier page_view
-Tu as “GA4” dans chaque step. Bien.  
-Mais fais simple :
-- `useAnalyticsPageView('billing')`
-- ou le pattern existant dans l’app
-
-Ne crée pas un nouveau système analytics. Réutilise `useAnalytics.ts` existant si présent.
-
----
-
-# ✅ GO 5B — Oui
-
-Je donnerais le GO avec cet addendum court :
-
-```text
-Derniers garde-fous avant GO 5B :
-1. handleSave update partiel username/country uniquement, jamais language.
-2. Row Language dans Settings affiche le label complet de langue, pas juste le code.
-3. LanguagePage auto-save protège les changements rapides (isSaving ou requestIdRef).
-4. BillingPage copy-first depuis Settings pour garder les mêmes calculs.
-5. Vérifier route exacte /legal/registre vs /legal/register avant PrivacyPage.
-6. Cleanup imports inutilisés dans Settings après extraction.
-7. GA4 : réutiliser le système analytics existant, ne pas en créer un nouveau.
-```
-
----
-
-## Verdict final
-
-**Oui, c’est maintenant prêt.**  
-Pas “zéro risque” (ça n’existe pas quand on split un fichier de 700 lignes), mais c’est **suffisamment verrouillé** pour exécuter proprement.
-
-La clé absolue reste :  
-**STEP 0 handleSave avant LanguagePage.**
-
-Si Claude respecte ça + copy-first/delete-last, on est bons.
+Montre-moi index.css avant/après et confirme que le scroll est stable.
