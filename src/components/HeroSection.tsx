@@ -44,7 +44,7 @@ const HeroSection = () => {
         {/* CTA — stagger delay 450ms */}
         <div className={`w-full max-w-md ${STAGGER}`} style={{ animationDelay: '450ms' }}>
           <button
-            className="cta-enhanced w-full flex items-center justify-center gap-2"
+            className="cta-enhanced w-full flex items-center justify-center gap-2 group"
             onClick={() => { haptic.medium(); navigate("/upload"); }}
           >
             {t('hero.startButton')}

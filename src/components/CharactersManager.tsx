@@ -715,9 +715,9 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
         return (
           <div
             key={row.id}
-            className="rounded-xl border border-border bg-card p-3 flex flex-col gap-3"
+            className="rounded-xl border border-border bg-card p-3 flex flex-col gap-3 overflow-hidden"
           >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div
               className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center text-lg font-bold shrink-0 relative bg-muted"
               style={avatarPhotoUrls[row.id] ? undefined : { backgroundColor: `hsl(${avatarColor})`, color: "white" }}
