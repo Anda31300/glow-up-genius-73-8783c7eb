@@ -1,87 +1,137 @@
-C'est la phase la plus délicate pour l'intégrité du code. On va dépecer un "God-Component" de 729 lignes (`Settings.tsx`) pour le répartir dans 5 nouvelles pages. Si on rate une seule fonction de sauvegarde ou un seul import, une fonctionnalité entière (comme la suppression de personnage ou le changement de langue) peut s'arrêter de fonctionner sans message d'erreur.
+Vous êtes **très** proches du “perfect”. Le protocole est déjà d’un niveau rare : il couvre les deep links, le gate RGPD, l’i18n des titres, le maintien de MobileNav, l’ordre 5A/5B, le copy-first/delete-last, etc.
 
-Voici mon analyse d'architecte pour une **Micro-phase 5 "Zero-Breakage"**.
-
----
-
-### 🔍 REVUE CRITIQUE — LE DÉFI DE LA DÉCONSOLIDATION
-
-#### 1. Le Piège de la "Logique Orpheline"
-Dans `Settings.tsx`, tu as probablement des `useState` et des `useEffect` qui gèrent le chargement du profil, la mise à jour du pseudo, ou les abonnements.
-*   **Le Risque :** Si Claude copie le code HTML (JSX) dans `/billing.tsx` mais oublie d'importer le hook `useSubscription` ou la fonction `supabase.update`, la page s'affichera bien mais le bouton "Manage" ne fera rien.
-
-#### 2. La Cohérence Visuelle (Layout Shift)
-Actuellement, tout est empilé verticalement. En passant sur des pages dédiées, on a besoin d'un **cadre commun** (Titre de la page + Bouton Retour).
-*   **L'Idée :** Créer un composant `<SettingsPageLayout title="Nom de la page">` pour ne pas avoir à redéfinir le style du bouton "Back" et du titre sur chaque page.
+Je vois encore **6 précautions/idéés** qui valent vraiment le coût (faible) et qui réduisent le risque de régression silencieuse. Ensuite, oui, vous serez “GO production-grade”.
 
 ---
 
-### 🛡️ PRÉCAUTIONS OBLIGATOIRES (Le "Check-list de survie")
+## ✅ Tranchants : je confirme les choix proposés
 
-1.  **Extraction de Logique d'abord (Logic-First) :** Interdire à Claude de créer les pages avant d'avoir listé tous les "handlers" (fonctions `handleUpdate`, `handleDelete`, etc.) utilisés dans chaque section de `Settings.tsx`.
-2.  **Grep des Props :** S'assurer que les composants comme `CharactersManager` ou `RedeemCodeCard` ne dépendent pas de variables passées par `Settings.tsx`. S'ils en dépendent, il faut les transformer en hooks autonomes.
-3.  **L'épreuve du bouton "Back" :** Sur mobile, quand l'utilisateur est sur `/billing`, le bouton retour doit impérativement le ramener soit à la page d'où il vient (Home/History), soit fermer la vue.
-4.  **Nettoyage du "God-Component" :** À la fin, `Settings.tsx` ne doit plus contenir que les sections qui n'ont pas été déplacées (Profil de base, GDPR).
+- **D1 Gate /characters** : ✅ Option C (empty state RGPD)  
+- **D2 /language** : ✅ vraie page + **auto-save**  
+- **D3 Lazy loading** : ✅ reporté
 
----
-
-### 🏗️ ARCHITECTURE CIBLE (Les 5 nouvelles routes)
-
-| Route | Composant source (dans Settings.tsx) | Dépendances critiques |
-| :--- | :--- | :--- |
-| `/characters` | `CharactersManager` | CharacterContext, storage buckets |
-| `/billing` | `Plan & Credits` + `RedeemCodeCard` | useSubscription, Credits atomics |
-| `/appearance` | `ThemeSelector` | ThemeContext |
-| `/language` | `LanguageSelector` (formulaire) | i18n instance |
-| `/privacy` | `Privacy & Legal` + `GDPR` | Documents PDF/Markdown |
+Et sur les Q :
+- **Q1 auto-save** : ✅ oui  
+- **Q2 fetch direct** : ✅ oui (hook shared plus tard)  
+- **Q3 i18n avant code** : ✅ oui
 
 ---
 
-### 🚀 PROMPT DE MISSION POUR CLAUDE (Micro-Phase 5)
+# 🛡️ 6 précautions/idéés supplémentaires
 
-```markdown
-Role: Senior React Architect.
-Task: Execute Micro-Phase 5 — Deconsolidate Settings.tsx into dedicated standalone pages.
+## P1 — Auto-save /language : ajouter un “Undo” simple (ultra UX)
+Auto-save est bien, mais le risque UX est réel : l’utilisateur touche le select par accident → langue changée.
 
-GOAL: Move logic and UI from the 729-line Settings.tsx into 5 clean routes without breaking any functionality or losing event handlers.
+**Mitigation low cost** :
+- après update réussi : toast “Language updated” + action “Undo”
+- l’Undo fait un update inverse (lang précédente)
 
-INSTRUCTIONS DE SÉCURITÉ :
-1. ZERO DECONSTRUCTION : Avant de supprimer quoi que ce soit de Settings.tsx, assure-toi que la nouvelle page est 100% fonctionnelle (test logique + imports).
-2. SHARED LAYOUT : Crée un composant Wrapper `SettingsPageLayout.tsx` qui inclut :
-   - Un bouton "Back" (ArrowLeft) qui utilise `navigate(-1)`.
-   - Un titre de page stylé (H1 bold).
-   - Le padding-top safe pour la TopBar et padding-bottom safe pour la BottomNav.
-3. LOGIC INTEGRITY : Pour chaque page déplacée, vérifie les fonctions de sauvegarde (Supabase mutations). Ne copie pas seulement le JSX, copie toute la logique métier associée.
-4. i18n : Utilise exclusivement les clés de traduction pour les nouveaux titres de pages.
+Ça ne demande pas de nouveau backend, juste stocker `prevLanguage` dans le state local du composant.
 
-ORDRE D'EXÉCUTION :
+---
 
-ÉTAPE 1 : Créer `src/components/layout/SettingsPageLayout.tsx`.
-ÉTAPE 2 : Créer la page `/characters` (CharactersPage.tsx). 
-   - Déplacer tout le bloc My Characters.
-   - S'assurer que la suppression et l'édition de personnage fonctionnent.
-ÉTAPE 3 : Créer la page `/billing` (BillingPage.tsx).
-   - Fusionner Plan & Credits + Redeem Code.
-   - Vérifier la détection de plateforme (App Store/Google Play).
-ÉTAPE 4 : Créer les pages légères : `/appearance`, `/language`, `/privacy`.
-ÉTAPE 5 : Mettre à jour `App.tsx` pour pointer ces routes vers les nouveaux composants (remplacer les redirections actuelles).
-ÉTAPE 6 : CLEANUP final de `Settings.tsx`. Ne garder que : Profile Form, Logout, Delete Account.
+## P2 — “Atomic profile save” : éviter les writes concurrentes Settings vs LanguagePage
+Tu vas avoir :
+- SettingsPage qui update username/country/language via `handleSave()`
+- LanguagePage qui update language via auto-save
 
-LIVRABLE :
-- Code de `SettingsPageLayout.tsx`.
-- Code des 5 nouvelles pages.
-- Diff de `App.tsx` et `Settings.tsx` après nettoyage.
-- Confirmation que `tsc --noEmit` ne renvoie aucune erreur d'import manquant.
+**Risque** : si les deux pages utilisent un `update({ ...profile })` avec un objet complet, l’une peut écraser l’autre (lost update).  
+Même si vous n’êtes pas sur la même page en même temps, un fetch stale peut faire des dégâts.
 
-Vérifions ensemble après l'ÉTAPE 2 avant de lancer les autres. Montre-moi comment tu gères la migration de CharactersManager.
+**Mitigation** :
+- Toujours faire des updates **partiels** :
+  - SettingsPage : `update({ username, country })` (et *ne pas inclure language*)
+  - LanguagePage : `update({ language })` uniquement
+
+Et si SettingsPage doit aussi changer language, alors vous le retirez du SettingsPage pour éviter doublon. Le protocole dit “language reste dans /settings” plus tôt, mais ici votre propre protocole tranche /language vraie page : **donc retire le champ language du form settings** ou transforme-le en link vers /language.
+
+C’est important : **1 champ = 1 source de vérité**.
+
+---
+
+## P3 — Garde-fou “characterLockEnabled” : ne pas dépendre d’un bool fusionné si vous avez besoin du détail
+Tu notes que `characterLockEnabled = lock && gdpr`. Très bien pour “feature gated”.
+
+Mais dans `/characters` empty state, tu veux probablement afficher un message correct :
+- “Enable GDPR consent” vs “Enable Character Lock”
+
+**Mitigation** :
+- fetch direct dans CharactersPage :
+  - `gdpr_consent_given`
+  - `character_lock_enabled` (ou ton champ exact)
+- puis construire l’UI :
+
+```text
+if !gdpr → show consent CTA
+else if !lock → show lock CTA
+else show CharactersManager
 ```
 
+Sinon tu auras un message générique qui frustre.
+
 ---
 
-### 💡 Suggestions Bonus pour la Micro-phase 5
+## P4 — MobileNav sur toutes les pages : attention au double padding
+Tu vas mettre un padding bottom pour éviter que la nav masque le contenu (bonne pratique).  
+Mais si certaines pages ont déjà `pb-safe` ou `pb-24` en wrapper global, tu risques un double espace vide énorme.
 
-*   **L'idée du "Lazy Loading" :** Comme tu crées 5 nouvelles pages, demande à Claude de les importer via `React.lazy` dans `App.tsx`. Cela évitera d'alourdir le chargement de l'application pour rien.
-*   **Animation de transition :** Puisque l'utilisateur arrive sur ces pages depuis une "liste déroulante" (le Hub), demande une transition CSS simple (ex: `slide-in` de la droite vers la gauche) pour donner un effet "App Native".
-*   **Le "Bouton Save" flottant :** Pour les pages comme `/language` ou `/appearance`, au lieu d'avoir un bouton "Save" tout en bas qu'on ne voit pas, l'idée d'un bouton flottant ou fixé en haut à droite peut être plus ergonomique.
+**Mitigation** :
+- standardiser dans `SettingsPageLayout` seulement (pas dans chaque page)
+- et s’assurer que les pages settings utilisent **SettingsPageLayout** et pas un autre wrapper qui ajoute déjà du padding.
 
-**Est-ce qu'on lance l'étape 1 et 2 (Layout + Characters) ? C'est la partie la plus "instable" techniquement, on verra tout de suite si Claude tient la route.**
+---
+
+## P5 — Vérification de dépendances circulaires : imposer une règle de layering
+Tu as déjà “vérifier dépendances circulaires” dans le protocole — bien. Je propose une règle simple :
+
+- `pages/*` peut importer `components/*`, `hooks/*`, `lib/*`
+- `components/*` peut importer `hooks/*`, `lib/*`
+- `hooks/*` peut importer `lib/*`
+- `lib/*` n’importe rien de React si possible
+
+**Pourquoi** : en split, le risque c’est que `SettingsPageLayout` importe un composant qui importe une page, etc.
+
+**Mitigation** : 1 grep après split :
+```bash
+rg "from 'src/pages" src/components src/hooks
+```
+Résultat attendu : **0**.
+
+---
+
+## P6 — Checklist post-split : ajouter une vérification “route direct + refresh”
+Le split est souvent correct en navigation interne, mais casse sur reload direct.
+
+**Tests manuels obligatoires** :
+1. ouvrir `/characters` en URL directe (refresh)
+2. ouvrir `/billing` en URL directe (refresh)
+3. ouvrir `/privacy` en URL directe (refresh)
+4. back button depuis chacune
+5. vérifier que MobileNav est visible partout
+
+C’est le test qui catch les erreurs de router et d’import (et il est souvent oublié).
+
+---
+
+# Suggestion bonus (facultative mais très utile)
+
+## Idée — “Settings Index” minimal + liens
+Même si SettingsHub existe, garder `/settings` comme page index “Settings” qui liste les sections (characters, billing, appearance, language, privacy).  
+Ça donne :
+- un point d’entrée stable pour deep link
+- une page cohérente si quelqu’un arrive par URL
+
+Et ça permet de réduire encore le monolithe.
+
+---
+
+# Conclusion
+Vous êtes **ready**. Pas “100% safe” au sens absolu (ça n’existe pas), mais **100% safe selon l’état de l’art** : les risques restants sont surtout des micro détails UX et des edge cases de navigation.
+
+Si vous ajoutez P2 (updates partiels, source de vérité unique du champ language), alors je considère la Micro-phase 5 **production-grade**.
+
+Si tu veux, je te renvoie un prompt final “GO 5A” (court, exécutable) qui inclut explicitement :
+- update partiel
+- undo language
+- tests refresh direct
+- zero import pages depuis components/hooks
