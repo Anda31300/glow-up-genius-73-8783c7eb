@@ -1,367 +1,593 @@
-# 🎨 PHASE 4.5 — REDESIGN CHARACTERS FINAL & PRÉCAUTIONS CRITIQUES
+Oui, la réponse de Claude est **très bonne**, et surtout elle corrige plusieurs erreurs importantes du plan précédent. Là, on est dans une phase d’arbitrage vraiment utile : il ne faut plus “ajouter des trucs”, il faut **éviter de casser l’existant** et corriger avec précision.
 
-**Score de la revue Phase 2.5 : 10/10** 🏆  
-*Revue dense et technique, détection de crash runtime, divergences architecturales résolues. Validation totale.*
-
----
-
-## ✅ VALIDATION DES 5 QUESTIONS BLOQUANTES (TRANCHANTES)
-
-| Q | Réponse | Raisonnement Technique |
-|---|---------|------------------------|
-| **Q1** | ✅ **Option A (dérivé)** | 0 migration DB, données déjà dans la query. Règle : Ready = `character_lock_enabled && level.id >=3`, Learning = `character_lock_enabled && level.id <3`, Reference needed = `!reference_photo_uploaded_at`. |
-| **Q2** | ✅ **NON (homepage exclu)** | WaitlistForm + TrustBadge seront migrés en i18n ce sprint. Hero copy + teaser = Sprint 5 post-85/100. |
-| **Q3** | ✅ **Option A (navigate simple)** | Moins risqué, pas de modification de `Upload.tsx` (flux critique). L'utilisateur sélectionne son character normalement. |
-| **Q4** | ✅ **Option B (nouveau titre dédié)** | `settingsHub.characters` est utilisé dans la nav — changer sa valeur casserait la cohérence. Créer `character.pageTitle` = "Persona Studio" + `character.pageSubtitle` pour la page seule. |
-| **Q5** | ✅ **~6h30 (plan fusionné)** | Plan2.txt + ajouts E16/E17/E18 + Persona Studio rename + Use Character CTA + tests complets. |
-
-**SCOPE FINAL : ~6h30, ~22 fichiers, score visé 83-86/100.** ✅
+Mais je vois encore quelques précautions / idées à ajouter avant GO, surtout sur **HeroSection max-height**, **History refetch**, **image fallback**, et **i18n/interpolation**.
 
 ---
 
-## 🛡️ PRÉCAUTIONS CRITIQUES (SUPPLÉMENTAIRES)
+# Verdict global
 
-### P15 — **Crash Runtime character.status (Bloquant)**
-```
-RISQUE : Si on utilise character.status === 'operational' → undefined → crash garanti
-MITIGATION :
-1. Dériver le statut des champs existants :
-   ```tsx
-   const isReady = character_lock_enabled && level.id >= 3;
-   const isLearning = character_lock_enabled && level.id < 3;
-   const needsReference = !reference_photo_uploaded_at;
-   ```
-2. Ajouter des guards de sécurité :
-   ```tsx
-   if (!isLoading && isReady) { ... }
-   if (!isLoading && isLearning) { ... }
-   if (!isLoading && needsReference) { ... }
-   ```
-3. Tester avec 3 characters différents :
-   - Character 1 : Lock enabled + 5 photos (Ready)
-   - Character 2 : Lock enabled + 1 photo (Learning)
-   - Character 3 : Lock disabled + 0 photo (Reference needed)
-```
+Je valide la reco Claude à **90%+** :
 
-### P16 — **Persona Leak Guard (Critique)**
-```
-RISQUE : Bouton "Use Character" sans state → utilisateur arrive en mode Image
-MITIGATION :
-1. Bouton simple : navigate('/upload')
-2. Vérifier que le composant CharacterSelector dans Upload.tsx affiche bien les characters de l'utilisateur
-3. Si tu veux aller plus loin (sans risque) :
-   ```tsx
-   // Ajouter dans CharactersManager.tsx
-   <Button onClick={() => navigate('/upload', { state: { characterId: row.id } })}>
-     Use Character
-   </Button>
-   // ET dans Upload.tsx (sans toucher le flux principal)
-   useEffect(() => {
-     if (location.state?.characterId) {
-       setSelectedCharacterId(location.state.characterId);
-     }
-   }, [location.state]);
-   ```
-   **Reco :** Option 1 (simple) est préférable — moins de risque de régression.
-```
+## À adopter tel quel
 
-### P17 — **DropdownMenu iOS Safari Touch**
-```
-RISQUE : DropdownMenu ne s'ouvre pas au touch sur iOS Safari
-MITIGATION :
-1. Utiliser `asChild` sur DropdownMenuTrigger :
-   ```tsx
-   <DropdownMenuTrigger asChild>
-     <Button variant="ghost" size="icon">
-       <MoreHorizontal className="h-4 w-4" />
-     </Button>
-   </DropdownMenuTrigger>
-   ```
-2. Vérifier que le bouton trigger est un vrai `<button>`, pas un `<div>`
-3. Tester sur vrai device iOS (pas seulement DevTools)
-4. Fallback : Si DropdownMenu bug, utiliser un menu déroulant simple avec `<select>`
-```
-
-### P18 — **Style Matrix Preview Null Guard**
-```
-RISQUE : style_matrix null → crash si on appelle .slice(0,3)
-MITIGATION :
-1. Pattern safe :
-   ```tsx
-   {row.style_matrix && row.style_matrix.length > 0 ? (
-     <div className="flex flex-wrap gap-1 mt-2">
-       {(row.style_matrix as string[]).slice(0, 3).map((style, i) => (
-         <Badge key={i} variant="secondary" className="text-xs">
-           {style}
-         </Badge>
-       ))}
-       {row.style_matrix.length > 3 && (
-         <Badge variant="outline" className="text-xs">
-           +{row.style_matrix.length - 3}
-         </Badge>
-       )}
-     </div>
-   ) : (
-     <div className="text-sm text-muted-foreground mt-2">
-       {t('character.noStyleDefined')}
-       <Button variant="link" size="sm" onClick={() => navigate(`/characters/${row.id}/edit`)}>
-         {t('character.editStyle')}
-       </Button>
-     </div>
-   )}
-   ```
-2. Ajouter clés i18n : `noStyleDefined` + `editStyle`
-```
-
-### P19 — **Profile deleteLabels Dialog List**
-```
-RISQUE : 3 clés item1/item2/item3 manquantes → crash
-MITIGATION :
-1. Vérifier que les 3 clés existent dans les 6 langues avant migration
-2. Pattern de fallback :
-   ```tsx
-   {Array.from({ length: 3 }).map((_, i) => {
-     const key = `profile.delete.dialogList.item${i + 1}`;
-     const text = t(key);
-     return text ? (
-       <li key={i} className="ml-4 list-disc">
-         {text}
-       </li>
-     ) : null;
-   })}
-   ```
-3. Tester avec une langue où les clés sont manquantes → doit afficher rien ou un fallback
-```
-
-### P20 — **i18n Namespace Collision**
-```
-RISQUE : Confusion entre `character:` et `charactersManager:`
-MITIGATION :
-1. Ajouter commentaire dans `en.ts` :
-   ```typescript
-   // V40.3 redesign — character card UI (distinct from charactersManager: which covers actions/states)
-   character: {
-     pageTitle: 'Persona Studio',
-     pageSubtitle: 'Create and manage your AI personas',
-     badge: {
-       ready: 'Ready',
-       learning: 'Learning',
-       referenceNeeded: 'Reference needed',
-     },
-     // ... autres clés
-   }
-   ```
-2. Ne jamais déplacer les clés existantes de `charactersManager:` dans `character:`
-3. Utiliser des noms de clés explicites : `character.badge.ready` vs `charactersManager.action.edit`
-```
+| Sujet | Décision |
+|---|---|
+| Footer légal | ✅ Ne pas créer de nouveau footer. Le footer existe déjà. Fix = padding bottom sur le bon conteneur. |
+| CTA | ✅ Réduire `py + font + shadow`, pas seulement padding. |
+| CreditsCounter | ✅ Hors scope. Ne pas toucher la logique crédits/admin maintenant. |
+| History i18n | ✅ P0 absolu : compléter les 14 clés dans les 5 langues manquantes. |
+| `retry` React Query | ✅ Passer à une version auth-aware. |
+| `staleTime` | ✅ Garder 30s, pas 15s. |
+| `refetchOnWindowFocus` | ✅ Garder `true`, mais voir nuance importante ci-dessous. |
+| `downloadSession` | ✅ Blob pattern supérieur à `window.open`, mais prévoir fallback. |
+| `img onError` | ✅ Fallback explicite type `ImageOff`, pas simple image grisée. |
+| Status badges History | ✅ À différer si `processing_status` n’est pas câblé proprement. |
 
 ---
 
-## 💎 EUREKA SUPPLÉMENTAIRES (ROI ≥ 5pts/h)
+# Mes réponses aux 4 questions bloquantes
 
-### E19 — **Character Card Progress Bar (10 min)**
-```tsx
-// Utiliser le système de niveau existant (E16)
-<Progress value={(level.id / 5) * 100} className="w-full h-1.5 mt-2" />
-<Text className="text-xs text-muted-foreground mt-1">
-  {t('character.levelProgress', { current: level.id, max: 5 })}
-</Text>
-// Clés i18n : levelProgress = "Level {current}/{max}"
-```
-**Gain :** Visualisation de l'apprentissage, cohérence avec le système existant.
+## Q1 — `pb-20` sur Index ligne 13 ou ligne 26 ?
 
-### E20 — **Character Card Hover Animation (5 min)**
-```tsx
-// Ajouter sur la Card :
-className="relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
-// Ajouter sur les icônes :
-className="opacity-70 transition-opacity hover:opacity-100"
-```
-**Gain :** Feedback interactif premium, 0 dépendance.
+✅ **Réponse : ligne 26 / conteneur direct du LegalFooter.**
 
-### E21 — **Character Empty State (15 min)**
+Claude a raison : si `LegalFooter` est déjà rendu dans `Index.tsx`, le problème n’est pas l’absence de footer, c’est qu’il est **recouvert par la bottom nav fixed**.
+
+Donc :
+
+- ❌ ne pas recréer un footer dans `HeroSection`
+- ❌ ne pas faire un gros refactor `PageLayout`
+- ✅ ajouter le padding sur le conteneur qui entoure `LegalFooter`
+
+Idéalement :
+
 ```tsx
-// Si user a 0 character :
-<div className="flex flex-col items-center justify-center py-12 text-center">
-  <UserPlus className="h-12 w-12 text-muted-foreground mb-4" />
-  <h3 className="text-lg font-semibold mb-2">{t('character.empty.title')}</h3>
-  <p className="text-muted-foreground mb-6">{t('character.empty.body')}</p>
-  <Button onClick={() => navigate('/characters/create')}>
-    {t('character.empty.cta')}
-  </Button>
+<div className="container pb-20">
+  <LegalFooter />
 </div>
-// Clés i18n : empty.title = "No personas yet", empty.body = "Create your first AI persona to start generating personalized content", empty.cta = "Create persona"
 ```
-**Gain :** UX guidée, pas de page vide anxiogène.
 
-### E22 — **lint:i18n CI/CD (5 min)**
-```json
-// package.json
-{
-  "scripts": {
-    "lint:i18n": "rg \"isFr\\s*\\?\" src/ --glob '!*.ts' -n"
+Ou mieux si iOS :
+
+```tsx
+<div className="container pb-[calc(5rem+env(safe-area-inset-bottom))]">
+  <LegalFooter />
+</div>
+```
+
+### Précaution importante
+
+Après ce fix, tester :
+
+- iPhone SE
+- iPhone avec home indicator
+- Android Chrome
+- PWA si possible
+
+Parce que le footer légal peut devenir visible mais encore trop proche de la bottom nav.
+
+---
+
+## Q2 — `img onError` : opacity ou `ImageOff` ?
+
+✅ **Réponse : `ImageOff` explicite.**
+
+Une image grisée à 30% donne l’impression d’un bug visuel. Un bloc propre avec icône + texte est plus premium.
+
+Mais attention : il ne faut pas mettre des `useState` directement dans une boucle `.map()`.
+
+### Précaution critique
+
+Créer un petit composant réutilisable :
+
+```tsx
+function HistoryImage({
+  src,
+  alt,
+  className,
+}: {
+  src?: string | null;
+  alt: string;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center rounded-xl bg-muted/40 text-muted-foreground">
+        <ImageOff className="mb-2 h-5 w-5 opacity-60" />
+        <span className="text-xs">{t('history.imageUnavailable')}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
+```
+
+Ou équivalent, mais **pas de hook dans un `.map()` inline**.
+
+### Clé i18n à ajouter
+
+```ts
+history.imageUnavailable
+```
+
+---
+
+## Q3 — Retry simple ou auth-aware ?
+
+✅ **Réponse : auth-aware.**
+
+C’est mieux que `retry: 1` brut.
+
+Proposition robuste :
+
+```ts
+retry: (failureCount, error: any) => {
+  const status = error?.status ?? error?.code;
+
+  if (status === 401 || status === 403) return false;
+  if (String(error?.message || '').toLowerCase().includes('jwt')) return false;
+
+  return failureCount < 1;
+},
+retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 3000),
+```
+
+### Attention importante
+
+Supabase/PostgREST ne donne pas toujours un `status` propre dans le même format selon l’erreur. Donc le guard sur `message.includes('jwt')` est utile.
+
+---
+
+## Q4 — TrustBadge + pillars sur tous les écrans ou uniquement `sm` ?
+
+✅ **Réponse : tous écrans, mais compact ET avec plan de repli.**
+
+Sur le principe, il faut que le bas existe aussi sur mobile. C’est justement ce qui manque dans ta capture.
+
+Mais Claude a repéré le vrai risque : `HeroSection.tsx:16` a :
+
+```tsx
+max-h-[calc(100dvh-72px)]
+```
+
+Ça peut empêcher la page de respirer.
+
+---
+
+# Nouvelle précaution majeure : le `max-h` de HeroSection est probablement le vrai piège
+
+C’est le point le plus important que j’ajoute.
+
+Si la Home doit contenir :
+
+- badge
+- titre
+- sous-titre
+- toggles
+- slider
+- CTA
+- TrustBadge
+- 3 pillars
+- footer légal
+
+Alors une contrainte `max-h-[calc(100dvh-72px)]` est dangereuse.
+
+## Pourquoi ?
+
+Parce qu’on essaie de faire entrer une landing premium complète dans une hauteur fixe.
+
+Résultat possible :
+
+- contenu compressé,
+- trust strip coupée,
+- footer toujours invisible,
+- scroll interne bizarre,
+- HeroComparison trop petit,
+- ou overflow caché.
+
+## Reco
+
+Je ne mettrais pas un `overflow-y-auto` interne dans le Hero.  
+Un scroll interne dans la hero donne une sensation cheap / bug mobile.
+
+Je recommande plutôt :
+
+### Option propre
+
+Remplacer :
+
+```tsx
+max-h-[calc(100dvh-72px)]
+```
+
+par une contrainte plus souple :
+
+```tsx
+min-h-[calc(100dvh-72px)]
+```
+
+ou :
+
+```tsx
+min-h-[calc(100dvh-72px)] max-h-none
+```
+
+Selon le layout exact.
+
+### Alternative prudente
+
+Si Claude veut éviter de toucher la structure :
+
+- garder `max-h` sur desktop uniquement,
+- enlever sur mobile :
+
+```tsx
+max-h-none sm:max-h-[calc(100dvh-72px)]
+```
+
+Mais si la homepage est surtout mobile-first, je préfère :
+
+```tsx
+min-h-[calc(100dvh-72px)]
+```
+
+### Règle
+
+Ne pas cacher les éléments du bas.  
+Le user doit pouvoir scroller naturellement jusqu’au footer.
+
+---
+
+# Autre correction importante : `refetchOnWindowFocus: true` ne suffit pas toujours
+
+Claude dit de garder `refetchOnWindowFocus: true`, et globalement je suis d’accord.
+
+Mais attention : avec `staleTime: 30_000`, React Query ne refetch pas forcément au focus si la data est encore fraîche.
+
+Donc si l’utilisateur :
+
+1. lance une génération,
+2. revient très vite sur History,
+3. la query date de moins de 30s,
+
+il peut encore voir un historique obsolète.
+
+## Reco meilleure
+
+Garder :
+
+```ts
+staleTime: 30_000
+refetchOnWindowFocus: true
+```
+
+Mais ajouter au choix :
+
+### Option A — côté History
+
+```ts
+refetchOnMount: 'always'
+```
+
+Sur History uniquement, car c’est une page qui doit refléter l’état réel.
+
+### Option B — meilleure architecture
+
+Quand une génération est terminée dans `EnhancementFlow`, invalider :
+
+```ts
+queryClient.invalidateQueries({ queryKey: ['history'] });
+```
+
+C’est le plus propre.
+
+### Ma reco
+
+Pour V41.0 rapide :
+
+```ts
+refetchOnMount: 'always'
+```
+
+Puis V41.1 :
+
+```ts
+invalidateQueries(['history'])
+```
+
+depuis le flow de génération.
+
+---
+
+# DownloadSession : blob oui, mais hybride obligatoire
+
+Claude recommande blob pattern. Oui, c’est plus propre pour forcer le téléchargement.
+
+Mais attention : certaines URLs peuvent être :
+
+- Supabase Storage,
+- Replicate,
+- CDN externe,
+- signed URLs expirées,
+- URL avec CORS restrictif.
+
+Un `fetch(url)` peut échouer pour CORS alors que `window.open(url)` fonctionnerait.
+
+## Reco
+
+Implémenter un fallback :
+
+```ts
+async function downloadImage(url: string) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Download failed');
+
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = `glowrate-${Date.now()}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(objectUrl);
+  } catch {
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }
-
-// .github/workflows/ci.yml
-- name: Check i18n anti-patterns
-  run: |
-    npm run lint:i18n
-    if [ $? -ne 0 ]; then
-      echo "⚠️ Found isFr ternaires — please migrate to t()"
-      exit 1
-    fi
 ```
-**Gain :** Bloque les merges avec des ternaires `isFr ?` restants, évite les régressions.
 
-### E23 — **Character Card Reference Photo Preview (10 min)**
+### Précaution
+
+Ajouter une clé :
+
+```ts
+history.downloadFailed
+```
+
+si tu veux afficher un toast en cas d’échec complet.
+
+---
+
+# LegalFooter : je ne le laisserais pas FR/EN seulement trop longtemps
+
+Claude dit : hors scope V41.0. Je comprends.
+
+Mais dès que le footer redevient visible, il redevient une surface i18n visible.
+
+Donc :
+
+## Reco ultra pragmatique
+
+Si les clés existent déjà dans `translations/*.ts`, migrer LegalFooter maintenant vers `t()`.
+
+Sinon :
+
+- ne pas le faire dans V41.0,
+- mais créer un ticket V41.1 mini :
+  - `legal.footer.privacy`
+  - `legal.footer.terms`
+  - `legal.footer.cookies`
+  - `legal.footer.gdpr`
+
+Effort : 10 min.  
+Impact : cohérence i18n.
+
+---
+
+# TrustBadge + hero badge : risque de doublon visuel réel
+
+Claude a raison : il y a déjà un `hero.badge` en haut avec Sparkles.
+
+Si on ajoute un `TrustBadge` sous le CTA avec Sparkles aussi, ça peut faire :
+
+- badge rose en haut,
+- badge rose en bas,
+- même icône,
+- impression de répétition.
+
+## Reco
+
+Différencier visuellement :
+
+### Badge haut
+Rester “Moteur d’Amélioration IA” / statut produit.
+
+### TrustBadge bas
+Utiliser une icône différente :
+
+- `ShieldCheck`
+- `Lock`
+- `CheckCircle2`
+
+et un style moins pill rose :
+
 ```tsx
-// Si reference_photo_uploaded_at existe :
-<div className="mt-3">
-  <p className="text-xs text-muted-foreground mb-1">{t('character.referencePhoto')}</p>
-  <div className="w-16 h-16 rounded-lg overflow-hidden border border-muted">
-    <img src={row.reference_photo_url} alt="Reference photo" className="w-full h-full object-cover" />
+bg-background/70 border-border/60 text-muted-foreground
+```
+
+### Pillars
+Trois bénéfices :
+
+1. **Privé**
+2. **Scoring IA**
+3. **Rapide**
+
+Pas de note chiffrée, pas de faux users.
+
+---
+
+# Nouvelle idée : remplacer les “3 pillars” par une version ultra compacte mobile
+
+Pour éviter l’overflow sur iPhone SE :
+
+```tsx
+<div className="grid grid-cols-3 gap-1.5">
+  <div className="rounded-xl bg-muted/40 px-1.5 py-1.5">
+    <ShieldCheck className="mx-auto h-3.5 w-3.5 text-primary" />
+    <span className="mt-0.5 block text-center text-[10px] leading-tight">
+      {t('hero.pillars.private')}
+    </span>
   </div>
 </div>
-// Clés i18n : referencePhoto = "Reference photo"
 ```
-**Gain :** Visualisation de la photo de référence, confiance utilisateur.
 
-### E24 — **Character Card Last Updated (5 min)**
+Sur `sm+`, on peut respirer :
+
 ```tsx
-// Si last_updated_at existe :
-<p className="text-xs text-muted-foreground mt-2">
-  {t('character.lastUpdated', { date: new Date(row.last_updated_at).toLocaleDateString(locale) })}
-</p>
-// Clés i18n : lastUpdated = "Last updated: {date}"
-```
-**Gain :** Transparence sur l'état du character.
-
----
-
-## 📊 PROJECTION SCORES FINALE
-
-| **Composant** | **Score Actuel** | **Après Sprint** |
-|---|---|---|
-| **Characters UI/UX** | 4/10 | **9/10** |
-| **BillingPage** | 88/100 | **92/100** |
-| **i18n Coverage** | 96% | **99.5%** |
-| **Mobile Readability** | 5/10 | **9/10** |
-| **Design System** | 97/100 | **98/100** |
-| **Score Global** | **70/100** | **85/100** ✅ |
-
----
-
-## 📋 PLAN D'EXÉCUTION FINAL (6h30)
-
-### **PHASE 0 — Préparation (15 min)**
-```bash
-# 1. Audit i18n restant
-rg "isFr\s*\?" src/ --glob '!*.ts' -n  # Doit afficher 35 occurrences
-
-# 2. Audit text-[10/11px]
-rg "text-\[1[01]px\]" src/ --glob '!*.ts' -n  # Doit afficher 26 occurrences
-
-# 3. Screenshot Characters page AVANT (iPhone SE 375px)
-# 4. Vérifier skeleton-card.tsx existe (SkeletonProfile, SkeletonCard)
-# 5. Vérifier que character_lock_enabled, level.id, reference_photo_uploaded_at sont dans la query (CharactersManager.tsx:229)
-```
-
-### **PHASE 1 — P0 CRITIQUES (2h)**
-```
-1️⃣ CharactersManager Overflow Fix (30 min)
-├── DropdownMenu mobile responsive
-├── title={character.name} pour tooltip natif
-├── Tester sur iPhone SE 375px
-
-2️⃣ CharactersManager UI Redesign (45 min)
-├── Card avec Badge status dérivé (E16)
-├── Avatar + Nom + Photo count
-├── Progress bar (E19)
-├── Style Matrix preview (E18)
-├── Hover animation (E20)
-
-3️⃣ FreemiumPaywallDialog i18n (30 min)
-├── 9 ternaires → t('freemium.*')
-├── Créer clés dans 6 fichiers
-├── Tester 6 langues
-
-4️⃣ CharactersPage Skeleton + Empty State (15 min)
-├── SkeletonProfile pendant fetch
-├── Empty State E21 si 0 character
-```
-
-### **PHASE 2 — P1 I18N COMPLÈTE (2h)**
-```
-5️⃣ WaitlistForm + ReferralShare + TrustBadge (45 min)
-├── 9 ternaires → t('waitlist.*'), t('referral.*'), t('trust.*')
-├── Créer clés dans 6 fichiers
-
-6️⃣ Profile deleteLabels (1h)
-├── 8-10 clés → t('profile.delete.*')
-├── DialogList item1/item2/item3
-├── Tester 6 langues
-
-7️⃣ TrialActiveBanner + CreditsReceipt + LegalLayout:75 (15 min)
-├── 4 ternaires → t('trial.*'), t('receipt.*'), t('legal.*')
-├── Étendre locale date à 6 langues
-```
-
-### **PHASE 3 — P2 LISIBILITÉ + POLISH (1h30)**
-```
-8️⃣ text-[10px]/text-[11px] → text-xs Sweep (45 min)
-├── Plans.tsx, Upload.tsx, BillingPage.tsx
-├── Tester iPhone SE après chaque fichier
-
-9️⃣ Auth.tsx JSX Link Pattern (30 min)
-├── Split prefix+link+suffix
-├── Créer 3 clés par phrase dans 6 fichiers
-
-🔟 Cookies.tsx UI Strings (15 min)
-├── Toast + bouton → t('cookies.*')
-├── Garder cookiesFr/cookiesEn (markdown)
-```
-
-### **PHASE 4 — TESTS & VALIDATION (1h)**
-```
-1️⃣ Run lint:i18n → doit afficher ~15 occurrences restantes
-2️⃣ Test i18n 6 langues (FR/EN/DE/ES/IT/PT)
-3️⃣ Test mobile responsive (iPhone SE, iPhone 12, iPad)
-4️⃣ Test dark mode (contraste WCAG 4.5:1)
-5️⃣ Test character status dérivé (Ready/Learning/Reference needed)
-6️⃣ Test DropdownMenu iOS Safari touch
-7️⃣ Test Style Matrix preview null guard
-8️⃣ Test empty state (0 character)
-9️⃣ Test "Use Character" CTA (navigate simple vers /upload)
-🔟 Test profile delete dialog (RGPD-critique)
+sm:gap-2 sm:px-2 sm:py-2
 ```
 
 ---
 
-## ✅ CHECKLIST VALIDATION FINALE (85/100)
+# Ne pas faire maintenant : status badges History
 
+Je confirme Claude : à différer.
+
+Pourquoi ?
+
+Parce que dès qu’on ajoute `processing_status`, il faut :
+
+- vérifier les valeurs réelles DB,
+- ajouter SELECT,
+- typer interface,
+- gérer sessions anciennes sans champ,
+- définir `pending`, `processing`, `completed`, `failed`,
+- potentiellement gérer des cas `null`.
+
+C’est un vrai micro-sprint History V41.1, pas une correction V41.0.
+
+---
+
+# Ce que je ferais dans V41.0 exactement
+
+## Homepage
+
+1. `Index.tsx` ligne 26 :
+   - padding bottom sur conteneur LegalFooter
+
+2. `index.css` :
+   - `.cta-enhanced`
+   - `py-5 → py-4`
+   - `text-lg → text-base` mobile + `sm:text-lg`
+   - ombre réduite
+
+3. `HeroSection.tsx` :
+   - ajouter TrustBadge + 3 pillars compactes
+   - stagger `550ms / 650ms`
+   - vérifier / adapter `max-h` si overflow
+
+4. Ne pas toucher CreditsCounter sauf bug visuel critique après test.
+
+## History
+
+1. Ajouter les 14 clés dans `fr/de/es/it/pt`
+2. Ajouter `isError` UI
+3. Ajouter retry auth-aware + retryDelay
+4. Garder `staleTime: 30s`
+5. Ajouter `refetchOnMount: 'always'` ou planifier invalidation query
+6. Ajouter `.eq('user_id', user!.id)` à `selectVariant`
+7. Ajouter quantum null guard
+8. Ajouter `HistoryImage` fallback ImageOff
+9. Ajouter download blob + fallback window.open si action download incluse
+
+---
+
+# Suggestions bonus à donner à Claude
+
+## 1. Test iPhone SE obligatoire avant merge
+
+Pas seulement DevTools desktop.  
+La home est le point le plus sensible.
+
+Checklist :
+
+- pas d’overflow horizontal,
+- TrustBadge visible,
+- pillars visibles,
+- CTA pas massif,
+- footer légal visible au scroll,
+- bottom nav ne recouvre rien.
+
+## 2. Screenshot diff obligatoire
+
+Demander à Claude de fournir :
+
+- avant/après Home iPhone SE,
+- avant/après Home iPhone 14,
+- History empty state,
+- History avec sessions,
+- History image failed fallback.
+
+## 3. Ne pas considérer le score 92 comme acquis
+
+Le score dépend surtout de perception Home + History.  
+Donc après le sprint, audit V41.0 post-resolution obligatoire.
+
+## 4. MEMORY.md / changelog obligatoire
+
+Noter :
+
+- pourquoi footer n’a pas été recréé,
+- pourquoi `max-h` Hero a été ajusté ou non,
+- pourquoi fake rating interdit,
+- pourquoi `processing_status` est déféré.
+
+Ça évite qu’un prochain sprint refasse les mêmes erreurs.
+
+---
+
+# Réponses finales aux 4 questions de Claude
+
+```text
+Q1. pb-20 : ligne 26 / conteneur LegalFooter, pas ligne 13.
+Q2. img onError : ImageOff explicite via composant HistoryImage.
+Q3. retry : auth-aware.
+Q4. TrustBadge + pillars : tous écrans, mais compact, avec test iPhone SE.
 ```
-[ ] CharactersManager : overflow FIXED sur iPhone SE 375px
-[ ] CharactersManager : badges status dérivés OK (Ready/Learning/Reference needed)
-[ ] CharactersManager : Progress bar + Style Matrix preview OK
-[ ] CharactersPage : Skeleton + Empty State OK
-[ ] FreemiumPaywallDialog : 6 langues testées OK
-[ ] Profile deleteLabels : 8-10 clés créées OK
-[ ] text-[10/11px] : 0 occurrence restante (hors admin)
-[ ] lint:i18n : ~15 occurrences restantes (Cookies + Auth partiel + TODO)
-[ ] Dark mode : contraste WCAG 4.5:1 OK
-[ ] "Use Character" CTA : navigate simple vers /upload OK
-[ ] DropdownMenu : touch iOS Safari OK
-[ ] Style Matrix preview : null guard OK
+
+## Ajout obligatoire à Q4
+
+Si le test iPhone SE montre que ça déborde :
+
+```text
+Changer max-h HeroSection en min-h / max-h-none mobile.
+Ne pas cacher les pillars sauf dernier recours.
 ```
 
 ---
 
-## 🚀 VERDICT FINAL & GO
+# Verdict final
 
-**GO IMMÉDIAT.** Plan fusionné finalisé, divergences résolues, précautions listées.
+Claude a très bien corrigé le plan.  
+Le point le plus important que j’ajoute, c’est :
 
-**Première cible : `CharactersManager.tsx` (overflow fix + UI redesign).**  
-Je génère le diff exact (fichiers + lignes) dès ton OK.
+> **Ne pas essayer de faire rentrer une home premium complète dans une HeroSection avec `max-h` rigide.**
 
-**Validation requise :** Tu confirmes les 6h30 estimées et le scope (22 fichiers) ?
+Si on ajoute le bas manquant tout en gardant une contrainte de hauteur trop stricte, on risque de refaire exactement le même problème : des éléments existent dans le code mais ne sont pas visibles ou la page paraît compressée.
+
+Donc oui : GO, mais avec ces règles :
+
+1. **Footer existant révélé, pas dupliqué**
+2. **CTA allégé optiquement**
+3. **TrustBadge + pillars sans fake métrique**
+4. **HeroSection max-height testé / assoupli si nécessaire**
+5. **History recovery avant redesign**
+6. **Image fallback explicite**
+7. **Retry auth-aware**
+8. **Post-audit obligatoire**

@@ -178,7 +178,9 @@
       "Bash(Get-ChildItem -Path src/lib/translations/ -Filter \"*.ts\" -ErrorAction SilentlyContinue)",
       "Bash(Select-Object Name)",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb\\\\src\" -Recurse -Filter \"*.tsx\" -File)",
-      "Bash(Select-Object -First 20 FullName)"
+      "Bash(Select-Object -First 20 FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb\" -Recurse -Filter \"*History*\")",
+      "Bash(Select-Object FullName)"
     ],
     "deny": [],
     "ask": []

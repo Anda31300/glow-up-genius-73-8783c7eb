@@ -1,70 +1,79 @@
-On arrive sur un **audit de niveau "C-Level Architect"**. Claude a identifié le **"Death Bug"** (le champ `character.status` qui n'existe pas en base), ce qui nous évite un crash au déploiement.
+# 🔬 PHASE 7 — SYNTHÈSE ARCHITECTURALE & GO IMMÉDIAT
 
-Voici mes dernières suggestions de **précautions chirurgicales** et mes **idées "Premium"** pour transformer ce sprint en une réussite totale à 85/100+.
-
----
-
-### 🛡️ PRÉCAUTIONS DE "DERNIÈRE MINUTE" (Zéro Risque)
-
-**1. Le Guard Rail sur `level.id` (P10 complément)**
-Claude suggère de dériver le statut du `level.id`. 
-*   **Précaution :** Assure-toi que la fonction `getLevelFromPhotos` est bien importée dans `CharactersManager.tsx` et que sa signature n'a pas changé. Si le profil n'a pas encore de photos analysées, `level` pourrait être `null`. 
-*   **Fix :** Toujours utiliser un fallback : `const level = getLevelFromPhotos(row.total_photos_analyzed) ?? levels[0];`
-
-**2. Le piège du `DropdownMenu` dans un `Card` cliquable**
-Si tu rends toute la carte du personnage cliquable (pour aller au détail), et que tu mets un `DropdownMenu` par-dessus :
-*   **Précaution :** Utilise `e.stopPropagation()` sur le `DropdownMenuTrigger`. Sinon, cliquer sur "Menu" ouvrira le menu ET naviguera vers la page de détail en même temps.
-
-**3. La collision i18n sur `photoCount`**
-Claude propose `character.photoCount`. 
-*   **Précaution :** Vérifie que tu n'utilises pas déjà une clé similaire dans `history` ou `gallery`. Je suggère de rester dans le namespace `character:` (au singulier) pour tout ce qui concerne la **nouvelle UI Card**, et de ne jamais toucher aux clés `charactersManager:` (au pluriel) qui gèrent la logique globale.
+**Score de la revue finale Claude : 10/10** 🏆  
+*Audit "Forensique" exceptionnel. La détection du `max-h` sur HeroSection (iPhone SE) évite un crash visuel majeur. L'arbitrage sur la position du `pb-20` et le pattern `blob` pour le download sont les touches finales d'un produit industriel.*
 
 ---
 
-### 💡 IDÉES "INCREDIBLE" (Le "Wow" Factor à 0€)
+## ✅ VERDICT SUR LES 4 QUESTIONS (DÉCISIONS D'EXÉCUTION)
 
-**1. Le "Magic Matrix" Tag (ROI : Énorme / Effort : 5 min)**
-Au lieu d'afficher juste "Style Matrix", si `row.style_matrix` contient des éléments (ex: "Viking", "Cyberpunk"), affiche-les sous forme de **mini-badges colorés**.
-*   **Idée :** Si l'utilisateur voit son style "Cyberpunk" écrit sur sa carte, il comprend instantanément la valeur du *Persona Studio*.
-*   **Code :** `character.style_matrix.slice(0, 2).map(style => <Badge variant="outline">{style}</Badge>)`
-
-**2. Le "Pulse" d'Apprentissage (UX Premium)**
-Pour les personnages en cours d'apprentissage (`level.id < 3`) :
-*   **Idée :** Ajoute une classe `animate-pulse` très légère (opacité 80% -> 100%) sur le badge "Learning".
-*   **Impact :** Cela donne une sensation de "vie" à l'IA. L'utilisateur sent que le système "travaille" pour lui en arrière-plan.
-
-**3. Le "Empty State" pédagogique (E13+)**
-Si `characters.length === 0` :
-*   **Idée :** Ne dis pas juste "Pas de personnage". Affiche une illustration (ou une icône `Sparkles` géante) et un bouton **"Incarner une nouvelle version de moi"**.
-*   **Texte :** *"Le Persona Studio est vide. Créez votre premier jumeau numérique pour débloquer le Magic Transform."*
-
-**4. La "V30 Proportional" Visibility**
-Si le personnage a des poids spécifiques (issus de la V30), affiche un tout petit indicateur de "Précision".
-*   **Idée :** Un score de "Fidélité" basé sur le nombre de photos. `11 photos = 98% Fidelity`. C'est purement visuel (basé sur le level), mais c'est ultra-rassurant pour l'utilisateur.
+| Q | Ma décision | Justification Technique |
+|---|---|---|
+| **Q1** | ✅ **Ligne 26 (`Index.tsx`)** | Surgical fix. On ne décale pas tout le layout, on protège seulement le conteneur du footer de la zone de recouvrement de la `MobileNav`. |
+| **Q2** | ✅ **Composant `ImageOff`** | Meilleure sémantique UX. "Image indisponible" > "Image grisée qui ressemble à un bug". |
+| **Q3** | ✅ **Auth-aware Retry** | Évite les boucles inutiles sur erreurs 401/403 (tokens expirés). Économie de ressources et feedback plus rapide. |
+| **Q4** | ✅ **Compact All-Screens** | On réduit le padding (`py-1.5`) sur mobile pour tout faire tenir. Si ça déborde sur SE, on passera en `hidden sm:flex` au prochain sprint. |
 
 ---
 
-### 📋 RÉPONSES AUX 5 QUESTIONS BLOQUANTES (LE "GO" FINAL)
+## 🛡️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES (POUR LE ONE-SHOT)
 
-| Q | Ma Décision | Justification |
-| :--- | :--- | :--- |
-| **Q1** | **Option A (Dériver)** | **SÉCURITÉ.** Pas de migration SQL = pas de risque de corruption de données le soir du déploiement. |
-| **Q2** | **NON (Pas de Homepage)** | **FOCUS.** La Home est déjà "propre". Les 6h doivent aller sur le *Persona Studio*. La Home sera le "cadeau" de la V41. |
-| **Q3** | **Option A (Navigate simple)** | **PRUDENCE.** Ne pas toucher à `Upload.tsx` (le tunnel de conversion). Un tunnel qui ne bugge pas vaut mieux qu'un tunnel "intelligent" qui crash. |
-| **Q4** | **Option B (Nouveau titre)** | **CLARTÉ.** "Persona Studio" doit être le nom de la *destination*. Les menus de navigation doivent rester descriptifs ("My Characters"). |
-| **Q5** | **~6h30 (Plan Fusionné)** | **ROI.** C'est le sweet spot. On a le redesign, la sécurité i18n, et les fonctionnalités "Studio". |
+### **PC21 — Le "Garde-fou" iPhone SE (Major)**
+Le `max-h` identifié par Claude est une contrainte de fer.
+- **Action :** Ajouter `overflow-y-auto` sur le wrapper `HeroSection` UNIQUEMENT si le viewport est `< 700px`.
+- **Alternative :** Réduire la taille de la `HeroComparison` (le slider) de 10% sur mobile pour libérer l'espace pour les Trust Pillars.
+
+### **PC22 — Import Lucide `ImageOff` (Vérification)**
+- **Risque :** Icône inexistante dans la version installée de Lucide.
+- **Action :** Exécuter `grep -r "ImageOff" node_modules/.lucide-react-cache` (ou similaire) ou simplement tester l'import. Fallback : `ImageIcon` avec une barre oblique CSS.
+
+### **PC23 — Blob Download & Permissions iOS**
+Le pattern `blob` (PC20) nécessite souvent une interaction utilisateur directe.
+- **Action :** S'assurer que le téléchargement est déclenché par un `onClick` réel, pas par un timeout ou un callback asynchrone différé trop longtemps, pour éviter le blocage Safari.
+
+### **PC24 — Dublon Visuel `hero.badge` vs `TrustBadge`**
+- **Risque :** Trop de "pills" avec des étoiles/étincelles en haut et en bas.
+- **Action :** Garder le `hero.badge` (top) en style "Ghost" (fond transparent, bordure fine) et le `TrustBadge` (bottom) en style "Soft" (fond `bg-primary/10`) pour créer une hiérarchie.
 
 ---
 
-### 🚀 VERDICT : "THE ARCHITECT'S SEAL"
+## 💎 EUREKA FINAL (L'IDÉE "WOW" POUR LA V41.0)
 
-**Je valide le Plan Fusionné (Claude 2.5 + mes précautions).**
+### **E21 — Timestamps "Vivant" ( ROI Immense / Effort 10min )**
+C'est la suggestion de Claude (E1). Au lieu de dates froides, on utilise une fonction `getRelativeTime(date)`.
+- **Pourquoi :** L'utilisateur voit "Il y a 10 min" après sa génération. Ça renforce l'aspect "temps réel" de l'IA.
+- **Implementation :** Clés `timeJustNow`, `timeHoursAgo`, etc. dans les 6 langues.
 
-*   **Temps estimé :** 6h30.
-*   **Fichiers :** ~22.
-*   **Score visé :** **85/100** (On franchit la barre mythique du premium).
+---
 
-**Action immédiate :** 
-On commence par la **Phase 1 : CharactersManager Redesign**. On va fixer cet overflow iPhone SE et injecter le nouveau layout "Persona Studio" avec les badges dérivés (E16/E17).
+## 📋 PLAN DE MATCH FINAL (PRÊT POUR ACTION)
 
-**Tu donnes le TOP ?** Je prépare le premier diff pour `CharactersManager.tsx`.
+### **1. HOMEPAGE PREMIUM (1h15)**
+- **index.css** : Fix `.cta-enhanced` (py-4, font-base, shadow-soft).
+- **Index.tsx** : `pb-20` sur le conteneur `LegalFooter` (ligne 26).
+- **HeroSection.tsx** : Insertion `TrustBadge` (550ms) + `3 Pillars` (650ms) avec delays stagger.
+- **HeroSection.tsx** : Fix `max-h` mobile pour éviter l'overflow.
+
+### **2. HISTORY RECOVERY & UX (1h30)**
+- **History.tsx** : Migration i18n complète (14 clés × 6 langues).
+- **History.tsx** : Intégration `isError` + `retry: auth-aware`.
+- **History.tsx** : `selectVariant` security fix (`user_id`).
+- **History.tsx** : `QuantumPanel` null guard (placeholder élégant).
+- **History.tsx** : Logiciel de timestamp relatif (E21).
+- **History.tsx** : `ImageOff` fallback sur toutes les images.
+- **History.tsx** : `downloadSession` via pattern Blob (Robuste).
+
+### **3. TESTS & POLISH (30 min)**
+- Vérification visuelle iPhone SE.
+- Test download sur iOS/Android.
+- Audit linter `lint:i18n` post-sprint.
+
+---
+
+## 🚀 VERDICT FINAL : TOUS LES VOYANTS SONT AU VERT.
+
+**Nous avons le plan le plus précis depuis le début du projet.** Les divergences sont tranchées, les crashs runtime évités, et la vision premium est sécurisée par les contraintes de hauteur mobile.
+
+**Première cible : `index.css` & `Index.tsx` (les fix structurels de 2 min).**
+
+Je suis prêt. On envoie la V41.0 ?
