@@ -1,79 +1,311 @@
-# 🔬 PHASE 7 — SYNTHÈSE ARCHITECTURALE & GO IMMÉDIAT
+Oui, son rapport est **bon et pragmatique**. Là on est dans le bon état d’esprit : le P0 DB est réglé, donc il reste à éviter le faux sentiment de victoire. Le point clé est exactement celui qu’il met en premier :
 
-**Score de la revue finale Claude : 10/10** 🏆  
-*Audit "Forensique" exceptionnel. La détection du `max-h` sur HeroSection (iPhone SE) évite un crash visuel majeur. L'arbitrage sur la position du `pb-20` et le pattern `blob` pour le download sont les touches finales d'un produit industriel.*
+> **Si `quantum_scores` existe maintenant en DB mais n’est jamais écrit par le pipeline, History chargera mais affichera “quantum indisponible” partout.**
 
----
-
-## ✅ VERDICT SUR LES 4 QUESTIONS (DÉCISIONS D'EXÉCUTION)
-
-| Q | Ma décision | Justification Technique |
-|---|---|---|
-| **Q1** | ✅ **Ligne 26 (`Index.tsx`)** | Surgical fix. On ne décale pas tout le layout, on protège seulement le conteneur du footer de la zone de recouvrement de la `MobileNav`. |
-| **Q2** | ✅ **Composant `ImageOff`** | Meilleure sémantique UX. "Image indisponible" > "Image grisée qui ressemble à un bug". |
-| **Q3** | ✅ **Auth-aware Retry** | Évite les boucles inutiles sur erreurs 401/403 (tokens expirés). Économie de ressources et feedback plus rapide. |
-| **Q4** | ✅ **Compact All-Screens** | On réduit le padding (`py-1.5`) sur mobile pour tout faire tenir. Si ça déborde sur SE, on passera en `hidden sm:flex` au prochain sprint. |
+Donc oui : **GO sur les 10 minutes restantes**, mais je ferais 2 ajustements importants.
 
 ---
 
-## 🛡️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES (POUR LE ONE-SHOT)
+# Verdict rapide
 
-### **PC21 — Le "Garde-fou" iPhone SE (Major)**
-Le `max-h` identifié par Claude est une contrainte de fer.
-- **Action :** Ajouter `overflow-y-auto` sur le wrapper `HeroSection` UNIQUEMENT si le viewport est `< 700px`.
-- **Alternative :** Réduire la taille de la `HeroComparison` (le slider) de 10% sur mobile pour libérer l'espace pour les Trust Pillars.
+## À valider immédiatement
 
-### **PC22 — Import Lucide `ImageOff` (Vérification)**
-- **Risque :** Icône inexistante dans la version installée de Lucide.
-- **Action :** Exécuter `grep -r "ImageOff" node_modules/.lucide-react-cache` (ou similaire) ou simplement tester l'import. Fallback : `ImageIcon` avec une barre oblique CSS.
-
-### **PC23 — Blob Download & Permissions iOS**
-Le pattern `blob` (PC20) nécessite souvent une interaction utilisateur directe.
-- **Action :** S'assurer que le téléchargement est déclenché par un `onClick` réel, pas par un timeout ou un callback asynchrone différé trop longtemps, pour éviter le blocage Safari.
-
-### **PC24 — Dublon Visuel `hero.badge` vs `TrustBadge`**
-- **Risque :** Trop de "pills" avec des étoiles/étincelles en haut et en bas.
-- **Action :** Garder le `hero.badge` (top) en style "Ghost" (fond transparent, bordure fine) et le `TrustBadge` (bottom) en style "Soft" (fond `bg-primary/10`) pour créer une hiérarchie.
+| Item | Verdict |
+|---|---|
+| Write path `quantum_scores` | ✅ Critique, à vérifier maintenant |
+| `HISTORY_SELECT` constant | ✅ Très bonne micro-prévention |
+| Badge quantum / ancien | ✅ Oui, mais avec wording plus prudent |
+| Dev logging structuré | 🟡 Je le mettrais en mini-P1 si possible |
+| Schema drift CI | ⏳ Backlog V41.2 |
+| `supabase@2.98.1` dans MEMORY | ✅ À documenter absolument |
 
 ---
 
-## 💎 EUREKA FINAL (L'IDÉE "WOW" POUR LA V41.0)
+# Le point le plus important : le badge “Session précédente” peut être faux
 
-### **E21 — Timestamps "Vivant" ( ROI Immense / Effort 10min )**
-C'est la suggestion de Claude (E1). Au lieu de dates froides, on utilise une fonction `getRelativeTime(date)`.
-- **Pourquoi :** L'utilisateur voit "Il y a 10 min" après sa génération. Ça renforce l'aspect "temps réel" de l'IA.
-- **Implementation :** Clés `timeJustNow`, `timeHoursAgo`, etc. dans les 6 langues.
+Claude propose :
+
+```tsx
+{item.quantum_scores ? <Badge>Quantum ✦</Badge> : <Badge>Session précédente</Badge>}
+```
+
+Je comprends l’idée UX, mais je mettrais une **précaution de wording**.
+
+Pourquoi ?  
+Parce que si le write path n’écrit pas encore `quantum_scores`, alors une session créée **après la migration** pourrait aussi avoir `quantum_scores = null`. Dans ce cas, l’app afficherait “Session précédente” alors que ce n’est pas vrai.
+
+## Reco plus safe
+
+Utiliser un wording neutre :
+
+- si `quantum_scores` existe :
+  - **Analyse détaillée**
+  - **Quantum disponible**
+  - **Score avancé**
+
+- si `quantum_scores` est null :
+  - **Détails limités**
+  - **Analyse détaillée indisponible**
+  - **Score standard**
+
+Exemple :
+
+```tsx
+{item.quantum_scores ? (
+  <Badge variant="secondary" className="gap-1">
+    <Sparkles className="h-3 w-3" />
+    {t('history.quantumAvailable')}
+  </Badge>
+) : (
+  <Badge variant="outline" className="text-muted-foreground">
+    {t('history.quantumUnavailableShort')}
+  </Badge>
+)}
+```
+
+Clés :
+
+```ts
+history.quantumAvailable = "Analyse détaillée"
+history.quantumUnavailableShort = "Détails limités"
+```
+
+Si tu veux vraiment dire “Session précédente”, il faut le conditionner à une date :
+
+```ts
+const isBeforeQuantumMigration = new Date(item.created_at) < new Date('2026-03-10');
+```
+
+Mais je préfère éviter : trop fragile.
 
 ---
 
-## 📋 PLAN DE MATCH FINAL (PRÊT POUR ACTION)
+# Write path : ne pas se contenter d’un simple `rg`
 
-### **1. HOMEPAGE PREMIUM (1h15)**
-- **index.css** : Fix `.cta-enhanced` (py-4, font-base, shadow-soft).
-- **Index.tsx** : `pb-20` sur le conteneur `LegalFooter` (ligne 26).
-- **HeroSection.tsx** : Insertion `TrustBadge` (550ms) + `3 Pillars` (650ms) avec delays stagger.
-- **HeroSection.tsx** : Fix `max-h` mobile pour éviter l'overflow.
+Le grep est nécessaire, mais pas suffisant.
 
-### **2. HISTORY RECOVERY & UX (1h30)**
-- **History.tsx** : Migration i18n complète (14 clés × 6 langues).
-- **History.tsx** : Intégration `isError` + `retry: auth-aware`.
-- **History.tsx** : `selectVariant` security fix (`user_id`).
-- **History.tsx** : `QuantumPanel` null guard (placeholder élégant).
-- **History.tsx** : Logiciel de timestamp relatif (E21).
-- **History.tsx** : `ImageOff` fallback sur toutes les images.
-- **History.tsx** : `downloadSession` via pattern Blob (Robuste).
+## Étape 1 — grep
 
-### **3. TESTS & POLISH (30 min)**
-- Vérification visuelle iPhone SE.
-- Test download sur iOS/Android.
-- Audit linter `lint:i18n` post-sprint.
+```bash
+rg "quantum_scores" supabase/functions src
+```
+
+Mais il faut distinguer :
+
+- simple lecture,
+- type/interface,
+- affichage UI,
+- **vraie écriture DB**.
+
+Le grep doit surtout chercher des patterns comme :
+
+```ts
+.insert(...)
+.update(...)
+.upsert(...)
+.from('history')
+```
+
+ou :
+
+```bash
+rg "from\\(['\"]history['\"]\\)|insert\\(|update\\(|upsert\\(|quantum_scores" supabase/functions src
+```
+
+## Étape 2 — vérifier en SQL après une nouvelle génération
+
+Le vrai test final :
+
+```sql
+select id, created_at, quantum_scores
+from public.history
+where user_id = '<ton_user_id>'
+order by created_at desc
+limit 5;
+```
+
+Après avoir généré une nouvelle image, on doit voir :
+
+- nouvelle ligne présente,
+- `quantum_scores` non null si le pipeline l’écrit,
+- sinon `null` → write path à patcher.
 
 ---
 
-## 🚀 VERDICT FINAL : TOUS LES VOYANTS SONT AU VERT.
+# Si `quantum_scores` n’est pas écrit : que faire ?
 
-**Nous avons le plan le plus précis depuis le début du projet.** Les divergences sont tranchées, les crashs runtime évités, et la vision premium est sécurisée par les contraintes de hauteur mobile.
+Si le grep montre que la colonne n’est jamais écrite, il faut un **P1 immédiat**.
 
-**Première cible : `index.css` & `Index.tsx` (les fix structurels de 2 min).**
+## Objectif
 
-Je suis prêt. On envoie la V41.0 ?
+Quand une session est validée / enregistrée dans `history`, ajouter :
+
+```ts
+quantum_scores: scores.quantum_scores ?? analysisData.quantum_scores ?? null
+```
+
+Mais attention : il faut identifier la bonne source :
+
+- scores Gemini post-generation ?
+- `initialQuantumScores` ?
+- `analysisData.quantum_scores` ?
+- `variant.scores.quantum_scores` ?
+- scoring final normalisé ?
+
+## Précaution
+
+Ne pas stocker n’importe quel objet brut.  
+Il faut stocker le format attendu par `History.tsx`.
+
+Donc Claude doit vérifier le format consommé par History :
+
+```ts
+item.quantum_scores.identity...
+item.quantum_scores.technical...
+```
+
+ou bien un record plat de 16 sous-scores.
+
+Si format divergent → History doit normaliser via helper existant, pas inventer un nouveau format.
+
+---
+
+# `HISTORY_SELECT` constant : oui, absolument
+
+Très bonne idée.
+
+## Reco
+
+Créer :
+
+```ts
+const HISTORY_SELECT = `
+  id,
+  created_at,
+  image_url,
+  category,
+  sub_category,
+  score_original,
+  final_score,
+  explanation,
+  advice,
+  chosen_improved_url,
+  quantum_scores,
+  all_generated_images,
+  improved_images,
+  processing_status
+`;
+```
+
+Et utiliser exactement le même dans :
+
+- query initiale,
+- `loadMore`,
+- éventuellement future query refresh.
+
+## Précaution
+
+Si `loadVariants()` utilise une query volontairement plus petite, ne pas lui imposer `HISTORY_SELECT`.  
+Le constant doit servir aux queries de sessions, pas aux micro-queries ciblées.
+
+---
+
+# Dev logging : je le mettrais finalement maintenant
+
+Claude le met en P2, mais vu le bug qu’on vient de vivre, moi je ferais un mini-log dev-only maintenant. Ça prend 2 minutes et ça évite le prochain diagnostic à l’aveugle.
+
+```ts
+if (import.meta.env.DEV && error) {
+  console.group('[HISTORY QUERY ERROR]');
+  console.log('code:', (error as any)?.code);
+  console.log('status:', (error as any)?.status);
+  console.log('message:', (error as any)?.message);
+  console.log('details:', (error as any)?.details);
+  console.log('hint:', (error as any)?.hint);
+  console.groupEnd();
+}
+```
+
+Pas besoin de le rendre visible à l’utilisateur.
+
+---
+
+# MEMORY.md : oui, obligatoire
+
+La remarque `supabase@2.98.1` est importante.
+
+À documenter :
+
+```md
+## Supabase CLI
+For production DB operations, use:
+npx supabase@2.98.1 ...
+
+Do not rely on globally installed supabase CLI if version differs.
+Before db push:
+- run supabase migration list
+- verify pending migrations
+- avoid applying unrelated migrations accidentally
+```
+
+Et ajouter la leçon :
+
+```md
+History broke because frontend selected quantum_scores before prod DB had the column.
+Always verify production schema via information_schema after adding frontend selects.
+```
+
+---
+
+# Checklist post-mini-sprint
+
+Après les 10 minutes proposées, je demanderais à Claude de valider :
+
+```txt
+[ ] rg quantum_scores supabase/functions src exécuté
+[ ] Write path trouvé ou absence documentée
+[ ] HISTORY_SELECT constant créé
+[ ] initial query et loadMore utilisent le même constant
+[ ] Badge quantum ajouté avec wording neutre
+[ ] i18n des nouveaux badges ajoutée dans 6 langues
+[ ] MEMORY.md documente supabase@2.98.1 + leçon schema drift
+[ ] Nouvelle génération testée
+[ ] SQL confirme quantum_scores non-null ou P1 ouvert
+[ ] Network History : 0 requête 400
+```
+
+---
+
+# Réponses aux questions bloquantes
+
+## 1. Write path quantum_scores — nouvelles sessions l’écrivent-elles ?
+
+Réponse à donner :
+
+> Vérifie maintenant. Ce n’est pas optionnel.  
+> Si non, ouvre un P1 immédiat pour écrire `quantum_scores` dans `history` au moment où la session est créée/finalisée.
+
+## 2. Badge quantum/ancien — inclure maintenant ?
+
+Réponse :
+
+> Oui, mais pas avec le label “Session précédente” par défaut.  
+> Utilise un wording neutre : “Analyse détaillée” / “Détails limités”.  
+> “Session précédente” uniquement si on conditionne par date de migration.
+
+---
+
+# Verdict final
+
+Oui : **GO sur ce mini-sprint**, mais je l’ajusterais ainsi :
+
+```txt
+1. Vérifier write path quantum_scores.
+2. Centraliser HISTORY_SELECT.
+3. Ajouter badge quantum avec wording neutre.
+4. Ajouter dev logging History.
+5. Documenter supabase@2.98.1 + schema drift dans MEMORY.md.
+6. Tester une nouvelle génération et vérifier quantum_scores en SQL.
+```
+
+Effort réel : plutôt **15–20 min** que 10 min si on inclut test SQL + MEMORY, mais ça vaut largement le coup.

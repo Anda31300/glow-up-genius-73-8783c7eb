@@ -1,593 +1,369 @@
-Oui, la réponse de Claude est **très bonne**, et surtout elle corrige plusieurs erreurs importantes du plan précédent. Là, on est dans une phase d’arbitrage vraiment utile : il ne faut plus “ajouter des trucs”, il faut **éviter de casser l’existant** et corriger avec précision.
+Oui — la réponse est **excellente**, très bien calibrée, et très productive.  
+Claude a détecté un **trou majeur oublié par tout le monde** : le fait que `quantum_scores` peut ne jamais être écrit en DB → null pour toutes les nouvelles sessions → affichage “indisponible” à vie sans que personne s'en aperçoive.
 
-Mais je vois encore quelques précautions / idées à ajouter avant GO, surtout sur **HeroSection max-height**, **History refetch**, **image fallback**, et **i18n/interpolation**.
-
----
-
-# Verdict global
-
-Je valide la reco Claude à **90%+** :
-
-## À adopter tel quel
-
-| Sujet | Décision |
-|---|---|
-| Footer légal | ✅ Ne pas créer de nouveau footer. Le footer existe déjà. Fix = padding bottom sur le bon conteneur. |
-| CTA | ✅ Réduire `py + font + shadow`, pas seulement padding. |
-| CreditsCounter | ✅ Hors scope. Ne pas toucher la logique crédits/admin maintenant. |
-| History i18n | ✅ P0 absolu : compléter les 14 clés dans les 5 langues manquantes. |
-| `retry` React Query | ✅ Passer à une version auth-aware. |
-| `staleTime` | ✅ Garder 30s, pas 15s. |
-| `refetchOnWindowFocus` | ✅ Garder `true`, mais voir nuance importante ci-dessous. |
-| `downloadSession` | ✅ Blob pattern supérieur à `window.open`, mais prévoir fallback. |
-| `img onError` | ✅ Fallback explicite type `ImageOff`, pas simple image grisée. |
-| Status badges History | ✅ À différer si `processing_status` n’est pas câblé proprement. |
+Je valide sa méthode à ~95% + j’ajoute ce qui manque encore.
 
 ---
 
-# Mes réponses aux 4 questions bloquantes
+## 🎯 MON VERDICT FINAL SUR LE RAPPORT V41.1R PHASE 2.5
 
-## Q1 — `pb-20` sur Index ligne 13 ou ligne 26 ?
+**Score de la revue : 9.8/10** 🏆
 
-✅ **Réponse : ligne 26 / conteneur direct du LegalFooter.**
+### Ce qu’il a parfaitement
+- La migration DB était le vrai P0 ✅ (confirmé par tes logs `42703`)
+- Le retry guard schema-aware est correct ✅ (code 42703 + PGRST + 400 = ne pas retryer)
+- Le retryDelay exponentiel est correct ✅
+- Les Eureka sont pertinentes (write path grep, SELECT constante, badge distinction) 
+- Le format « Aucune autre question bloquante » avec des projections chiffrées est pro ✅
+- Le scope est bien borné (~10 min, 1 fichier) ✅
 
-Claude a raison : si `LegalFooter` est déjà rendu dans `Index.tsx`, le problème n’est pas l’absence de footer, c’est qu’il est **recouvert par la bottom nav fixed**.
+---
 
-Donc :
+## ⚠️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES
 
-- ❌ ne pas recréer un footer dans `HeroSection`
-- ❌ ne pas faire un gros refactor `PageLayout`
-- ✅ ajouter le padding sur le conteneur qui entoure `LegalFooter`
+### PC11 — WRITE PATH VERIFICATION AVANT DECLARATION VICTOIRE
 
-Idéalement :
+C’est **la précaution n°1 absolu** à mettre au-dessus du message final envoyé à Claude.
 
-```tsx
-<div className="container pb-20">
-  <LegalFooter />
-</div>
+Pourquoi :
+
+Si après migration tu dis :
+> “J’ai appliqué la migration. L’historique remarche.”
+
+…mais que le processus d’écriture (`enhance-image`) **n’a jamais inséré une seule fois** `quantum_scores` dans le flux…
+
+Alors tu vas avoir la page qui charge (super !) … mais TOUJES les futures sessions seront `"quantum indisponibles"` et personne ne s’en rendra compte.
+
+#### Commande exacte à fournir / exécuter :
+
+```bash
+rg -r "quantum_scores" supabase/functions/
 ```
 
-Ou mieux si iOS :
+Et vérifier si l’output contient des fichiers du **flux de génération**, pas seulement History.
+    - Si OUI → problème d’ordre majeur
+    - Si NON → l’écrivure arrive correctement (au moment où la session est créée ou finalisée)
 
-```tsx
-<div className="container pb-[calc(5rem+env(safe-area-inset-bottom))]">
-  <LegalFooter />
-</div>
+#### Renvoi dans ton message Claude :
+
 ```
+⚠️ AVANT DE VALIDER LA FIN DU SPRINT
 
-### Précaution importante
+Vérification obligatoire post-migration (P0 write path check) :
 
-Après ce fix, tester :
+--- 
+Execute avant le commit :
+rg -r "quantum_scores" supabase/functions/
 
-- iPhone SE
-- iPhone avec home indicator
-- Android Chrome
-- PWA si possible
+Interprétation des résultats :
+- SI résultat NON vide → la colonne est déjà écrite correctement pendant generation → 
+  tout va se remplir proprement pour les prochaines sessions.
 
-Parce que le footer légal peut devenir visible mais encore trop proche de la bottom nav.
+- SI résultat VIDE → colonne écrite nulle partout / jamais utilisée →
+  on reste sur null guard même après migration → ajouter ceci au sprint suivant :
+  injectQuantumScoreDuringGeneration() dans enhance-image.
+  
+Rapportez-moi le résultat du rg (vide ou non vide).
+```
 
 ---
 
-## Q2 — `img onError` : opacity ou `ImageOff` ?
+### PC12 — PLAN B ÉSCAPE SI MIGRATION ÉCHOUE
 
-✅ **Réponse : `ImageOff` explicite.**
+Au cas improbable où Supabase refuse la migration (droit bloqué, mauvais token, etc.) :
 
-Une image grisée à 30% donne l’impression d’un bug visuel. Un bloc propre avec icône + texte est plus premium.
+```ts
+// Fallback constante History.tsx
+const HISTORY_SELECT_FALLBACK = `
+  id,
+  created_at,
+  image_url,
+  category,
+  sub_category,
+  score_original,
+  final_score,
+  explanation,
+  advice,
+  chosen_improved_url
+`;
 
-Mais attention : il ne faut pas mettre des `useState` directement dans une boucle `.map()`.
+// Dans useQuery :
+const activeSelect = isMigrationApplied ? HISTORY_SELECT_CORE : HISTORY_SELECT_FALLBACK;
+```
 
-### Précaution critique
+La constante `isMigrationApplied` vient d’un flag local temporaire.  
+**Ne pas** laisser cette variable à true définitivement.**
 
-Créer un petit composant réutilisable :
+Tu peux même tester cela avant migration pure en mettant manuellement :
+
+```ts
+const TEST_QUANTUM_TEMP_DISABLED = true; // toggle pour debug
+```
+
+pour confirmer que le core fonctionne.
+
+Recommande pour éviter la confusion :
+
+```
+Plan B n’est pas une solution permanente.
+C’est un mécanisme de secours uniquement en cas de migration impossible.
+Une fois la migration réussie, supprimer toute mention de FALLBACK.
+```
+
+---
+
+### PC13 — HARD REFRESH POST-MIGRATION
+
+Supabase (et surtout PostgREST) garde parfois le schéma en cache plusieurs secondes.
+
+Quand tu exécutes ta requête History **immédiatement** post-SQL :
+
+```sql
+notify pgrst, 'reload schema';
+select * from public.history limit 0;
+```
+
+Puis clique F5 rafraîchissement complet de cache navigateur.
+
+---
+
+### PC14 — CHECK DU SELECT ACTUEL PAR RAPPORT AU SCHÉMA
+
+Avant de modifier quoi que ce soit dans History.tsx, voici la commande ultime :
+
+```sql
+-- Colonnes actuellement sélectionnées
+with selected_cols as (
+  select array['id','created_at','image_url','category','sub_category',
+               'score_original','final_score','explanation','advice',
+               'chosen_improved_url','quantum_scores',
+               'all_generated_images','improved_images']
+) 
+  select row_number, column_name, data_type
+  from information_schema.columns
+  where table_name = 'history'
+  and column_name = ANY(selected_cols)
+  order by ordinal_position;
+```
+
+Vérifie que **chaque ligne renvoie `data_type = jsonb`**.
+
+Si `quantum_scores` existe mais apparaît comme `text[]` alors qu’il devrait être `jsonb` :
+
+⚠️ Incohérence de type => potentiel crash silent plus tard.
+
+Claude doit **ne pas patcher types** en blind mode.
+
+Il doit comparer chaque champ avec son type réel DB avant de taper `jsonb`.
+
+---
+
+# 💡 IDÉES AJOUTÉES À INTÉGRER
+
+### IDÉE 6 — SENTRY WEBHOOK 400/42703
+
+```ts
+import { captureException } from '@sentry/react';
+
+// Dans le bloc isError :
+captureException(new Error('History Schema Drift'), {
+  tags: { error_code: '42703', feature: 'history_query', component: 'HistoryPage' },
+  extra: { responseBody: error?.message, currentSelect: History.tsx:103 }
+});
+```
+
+Impact : alerte réelle dès qu’un 42703 survient → tu seras notifié instantanément si ça revient.
+
+---
+
+### IDÉE 7 — RECOMMANDER UN CHAMPION HISTORIQUE UNIQUEMENT
+
+Après chaque session générée, historique devrait contenir automatiquement **toutes les colonnes actuelles du SELECT y compris les quantums**.
+
+Créer (dans le plan long terme V41.2) :
+
+```bash
+# scripts/generate-test-history-session.ts
+```
+
+Qui génère un jeu de données synthétiques cohérent et teste que la UI gère :
+
+- Session avec `quantum_scores` non null
+- Session avec `quantum_scores` null
+- Session avec `all_generated_images` non null
+- Session ancienne sans ces champs
+- Session failed
+
+---
+
+### IDÉE 8 — DIFFÉRENCIATION VISUELLE ENTRE SESSION “QUANTUM” ET “ANCIENNE”
+
+L’idée “Quantum analysé” vs “Session précédente” est excellente.
+
+Implémentation précise :
 
 ```tsx
-function HistoryImage({
-  src,
-  alt,
-  className,
-}: {
-  src?: string | null;
-  alt: string;
-  className?: string;
-}) {
-  const [failed, setFailed] = useState(false);
+{item.quantum_scores ? (
+  <Tooltip content="Analyse IA détaillée disponible.">
+    <Badge variant="default">
+      <Sparkles className="h-3 w-3 mr-1"/>
+      Quantum
+    </Badge>
+  </Tooltip>
+) : (
+  <Tooltip content="Session générée avant l'analyse IA. Mode de retouche standard.">
+    <Badge variant="outline">Standard</Badge>
+  </Tooltip>
+)}
+```
 
-  if (!src || failed) {
-    return (
-      <div className="flex h-full w-full flex-col items-center justify-center rounded-xl bg-muted/40 text-muted-foreground">
-        <ImageOff className="mb-2 h-5 w-5 opacity-60" />
-        <span className="text-xs">{t('history.imageUnavailable')}</span>
-      </div>
-    );
-  }
+Avec keys :
 
-  return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className={className}
-    />
-  );
+```typescript
+sessionHasQuantum: "Scoring IA",
+sessionLegacy: "Session standard"
+```
+
+---
+
+### IDÉE 9 — QUICK FIX : Ajouter 2 MINUTES DE CHECKLIST POST-MIGRATION
+
+Dès que tu as appliqué la migration, envoyer à Claude cet ordre strict :
+
+1. Exécuter migration SQL Editor
+2. `notify pgrst` reload schema
+3. Hard refresh navigateur (`Ctrl+Shift+R`)
+4. Ouvrer incognito (F12) → pas de cache
+5. Tester l’app → doit charger
+6. Ouvrir console → **zéro erreur 400**
+7. Répondre :
+
+```
+✅ Migration SQL OK
+✅ pgrst rechargé
+✅ Navigateur refresh ok
+✅ Incognito chargé
+✅ Zéro 400
+✅ Query 200
+✅ Quantum visible sur sessions récentes
+✅ Badge correct sur anciennes
+```
+
+---
+
+### IDÉE 10 — DOCUMENTER LE FIX DANS MEMORY.MD OU CHANGELOG
+
+Dès merge validé :
+
+```markdown
+## [2026-05-XX] V41.1B — HISTORY SCHEMA FIX
+Problème : 42703 sur history.quantum_scores
+Root cause : Colonne absente en prod malgré migration existante en repo
+Fix : Migration SQL Editor + Retry guard 42703/PGRST + PostgREST refresh
+State : APPLIQUÉ en prod
+Next steps (si non déjà fait) : Write path grep enhance-image
+```
+
+ça évite que quelqu’un futur ressorte le bug en pensant qu’il a été résolu.
+
+---
+
+# ✅ MON VERDICT FINAL & MESSAGE FINAL À ENVOYER À CLAUDE
+
+**Le rapport est de très haute qualité — execution-ready.**
+
+Tu es bon pour dire GO, sous condition des 3 précautions ci-dessus.
+
+---
+
+## 📋 MESSAGE FINAL FORMULÉ POUR CLAUDE
+
+Voici le texte exact à lui envoyer (copier-coller tel quel, ça lui donne tout) :
+
+---
+
+**À envoyer :**
+
+```
+⚙️  PHASE 2.5 — VALIDATION FINALE V41.1R POST-MIGRATION
+
+Contexte : Migration db 20260310_v2_quantum_scoring appliquée. 
+Tous P0 (migration + retry guard + retryDelay) sont déclarés faits.
+Restent des actions P1 : write-path grep + HISTORY_SELECT constant + badge ancien/nouveau.
+
+---
+1. ⚠️ CRITIQUE PRÉVENTIVE : WRITE PATH VÉRIFICATION POST-MIGRATION
+
+Faire ça AVANT de me confirmer la fin du sprint :
+
+rg -r "quantum_scores" supabase/functions/
+
+Résultat attendu :
+- [ ] **VIDE (correct, aucune écriture)**
+- [ ] **NON VIDE (danger — il y a écriture) + copie la liste des fichiers concernés**
+
+Pourquoi c'est bloquant :
+Si enhance-image N'ÉCRIT JAMAIS quantum_scores -> 
+  quantum_scores sera null pour TOUTES les nouvelles sessions,
+  même après migration, car elle n'est pas insérée pendant 
+  génération.
+  On passera en mode "null guard" permanent sans rien pouvoir 
+  faire, 
+  et l'utilisateur verra "Indisponible" partout.
+
+Tu dois me renvoyer le output du rg ici.
+```
+
+---
+
+2. 💡 ACTIONS P1 — ACCEPTÉES (tous en un seul commit)
+
+2a. Créer HISTORY_SELECT constant :
+
+export const HISTORY_SELECT_CORE = `id, created_at,image_url,category, sub_category,score_original,final_score,explanation,advice,chosen_improved_url`;
+export const HISTORY_SELECT_EXTENDED = `${HISTORY_SELECT_CORE},quantum_scores,all_generated_images,improved_images,processing_status`;
+
+Remplacer les 2 occurences dupliquées dans History.tsx (lignes 103 et 143).
+
+2b. Ajouter badge "Quantum analysé / Ancienne" :
+
+{item.quantum_scores ? 
+<Badge variant="default"><Sparkles className="mr-1 h-3 w-3"/>Quantum</Badge> :
+<Badge variant="outline"><Clock className="mr-1 h-3 w-3"/>Standard</Badge>}
 }
-```
 
-Ou équivalent, mais **pas de hook dans un `.map()` inline**.
-
-### Clé i18n à ajouter
-
-```ts
-history.imageUnavailable
-```
-
----
-
-## Q3 — Retry simple ou auth-aware ?
-
-✅ **Réponse : auth-aware.**
-
-C’est mieux que `retry: 1` brut.
-
-Proposition robuste :
-
-```ts
-retry: (failureCount, error: any) => {
-  const status = error?.status ?? error?.code;
-
-  if (status === 401 || status === 403) return false;
-  if (String(error?.message || '').toLowerCase().includes('jwt')) return false;
-
-  return failureCount < 1;
-},
-retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 3000),
-```
-
-### Attention importante
-
-Supabase/PostgREST ne donne pas toujours un `status` propre dans le même format selon l’erreur. Donc le guard sur `message.includes('jwt')` est utile.
-
----
-
-## Q4 — TrustBadge + pillars sur tous les écrans ou uniquement `sm` ?
-
-✅ **Réponse : tous écrans, mais compact ET avec plan de repli.**
-
-Sur le principe, il faut que le bas existe aussi sur mobile. C’est justement ce qui manque dans ta capture.
-
-Mais Claude a repéré le vrai risque : `HeroSection.tsx:16` a :
-
-```tsx
-max-h-[calc(100dvh-72px)]
-```
-
-Ça peut empêcher la page de respirer.
-
----
-
-# Nouvelle précaution majeure : le `max-h` de HeroSection est probablement le vrai piège
-
-C’est le point le plus important que j’ajoute.
-
-Si la Home doit contenir :
-
-- badge
-- titre
-- sous-titre
-- toggles
-- slider
-- CTA
-- TrustBadge
-- 3 pillars
-- footer légal
-
-Alors une contrainte `max-h-[calc(100dvh-72px)]` est dangereuse.
-
-## Pourquoi ?
-
-Parce qu’on essaie de faire entrer une landing premium complète dans une hauteur fixe.
-
-Résultat possible :
-
-- contenu compressé,
-- trust strip coupée,
-- footer toujours invisible,
-- scroll interne bizarre,
-- HeroComparison trop petit,
-- ou overflow caché.
-
-## Reco
-
-Je ne mettrais pas un `overflow-y-auto` interne dans le Hero.  
-Un scroll interne dans la hero donne une sensation cheap / bug mobile.
-
-Je recommande plutôt :
-
-### Option propre
-
-Remplacer :
-
-```tsx
-max-h-[calc(100dvh-72px)]
-```
-
-par une contrainte plus souple :
-
-```tsx
-min-h-[calc(100dvh-72px)]
-```
-
-ou :
-
-```tsx
-min-h-[calc(100dvh-72px)] max-h-none
-```
-
-Selon le layout exact.
-
-### Alternative prudente
-
-Si Claude veut éviter de toucher la structure :
-
-- garder `max-h` sur desktop uniquement,
-- enlever sur mobile :
-
-```tsx
-max-h-none sm:max-h-[calc(100dvh-72px)]
-```
-
-Mais si la homepage est surtout mobile-first, je préfère :
-
-```tsx
-min-h-[calc(100dvh-72px)]
-```
-
-### Règle
-
-Ne pas cacher les éléments du bas.  
-Le user doit pouvoir scroller naturellement jusqu’au footer.
-
----
-
-# Autre correction importante : `refetchOnWindowFocus: true` ne suffit pas toujours
-
-Claude dit de garder `refetchOnWindowFocus: true`, et globalement je suis d’accord.
-
-Mais attention : avec `staleTime: 30_000`, React Query ne refetch pas forcément au focus si la data est encore fraîche.
-
-Donc si l’utilisateur :
-
-1. lance une génération,
-2. revient très vite sur History,
-3. la query date de moins de 30s,
-
-il peut encore voir un historique obsolète.
-
-## Reco meilleure
-
-Garder :
-
-```ts
-staleTime: 30_000
-refetchOnWindowFocus: true
-```
-
-Mais ajouter au choix :
-
-### Option A — côté History
-
-```ts
-refetchOnMount: 'always'
-```
-
-Sur History uniquement, car c’est une page qui doit refléter l’état réel.
-
-### Option B — meilleure architecture
-
-Quand une génération est terminée dans `EnhancementFlow`, invalider :
-
-```ts
-queryClient.invalidateQueries({ queryKey: ['history'] });
-```
-
-C’est le plus propre.
-
-### Ma reco
-
-Pour V41.0 rapide :
-
-```ts
-refetchOnMount: 'always'
-```
-
-Puis V41.1 :
-
-```ts
-invalidateQueries(['history'])
-```
-
-depuis le flow de génération.
-
----
-
-# DownloadSession : blob oui, mais hybride obligatoire
-
-Claude recommande blob pattern. Oui, c’est plus propre pour forcer le téléchargement.
-
-Mais attention : certaines URLs peuvent être :
-
-- Supabase Storage,
-- Replicate,
-- CDN externe,
-- signed URLs expirées,
-- URL avec CORS restrictif.
-
-Un `fetch(url)` peut échouer pour CORS alors que `window.open(url)` fonctionnerait.
-
-## Reco
-
-Implémenter un fallback :
-
-```ts
-async function downloadImage(url: string) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Download failed');
-
-    const blob = await res.blob();
-    const objectUrl = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = objectUrl;
-    a.download = `glowrate-${Date.now()}.jpg`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    URL.revokeObjectURL(objectUrl);
-  } catch {
-    window.open(url, '_blank', 'noopener,noreferrer');
+2c. Ajouter DEV logging structuré History (console.group):
+
+useEffect(() => {
+  if (isError && import.meta.env.DEV) {
+    console.group('[HISTORY QUERY ERROR]');
+    console.log('queryKey:', ['history', userId]);
+    console.log('code:', error?.code);
+    console.log('message:', error?.message);
+    console.log('details:', error?.details);
+    console.log('hint:', error?.hints);
+    console.log('status:', error?.status);
+    console.groupEnd();
   }
-}
+}, [isError, error, userId]);
+
+2d. Documenter le fix dans change-log/memory.md (optionnel).
+
+---
+
+3. ⚠️ QUESTIONS BLOQUANTES 
+
+Q1. Confirmes-tu que tu as bien appliqué la migration 20260310_v2_quantum_scoring.sql ?
+YES/NO
+
+Q2. Tu peux coller ici le contenu exact que tu as passé dans le SQL Editor Supabase 
+(même si c'est juste le ALTER TABLE) ?
+
+Q3. Veux-tu faire la validation post-migration en 5 min 
+(justifier le changement du statut de 0% à X%) ?
+
+
+Projection : ~10 min | Score visé : History 9+/10 |
+
+Je validerai le rapport d'exécution aussit.
 ```
-
-### Précaution
-
-Ajouter une clé :
-
-```ts
-history.downloadFailed
-```
-
-si tu veux afficher un toast en cas d’échec complet.
-
----
-
-# LegalFooter : je ne le laisserais pas FR/EN seulement trop longtemps
-
-Claude dit : hors scope V41.0. Je comprends.
-
-Mais dès que le footer redevient visible, il redevient une surface i18n visible.
-
-Donc :
-
-## Reco ultra pragmatique
-
-Si les clés existent déjà dans `translations/*.ts`, migrer LegalFooter maintenant vers `t()`.
-
-Sinon :
-
-- ne pas le faire dans V41.0,
-- mais créer un ticket V41.1 mini :
-  - `legal.footer.privacy`
-  - `legal.footer.terms`
-  - `legal.footer.cookies`
-  - `legal.footer.gdpr`
-
-Effort : 10 min.  
-Impact : cohérence i18n.
-
----
-
-# TrustBadge + hero badge : risque de doublon visuel réel
-
-Claude a raison : il y a déjà un `hero.badge` en haut avec Sparkles.
-
-Si on ajoute un `TrustBadge` sous le CTA avec Sparkles aussi, ça peut faire :
-
-- badge rose en haut,
-- badge rose en bas,
-- même icône,
-- impression de répétition.
-
-## Reco
-
-Différencier visuellement :
-
-### Badge haut
-Rester “Moteur d’Amélioration IA” / statut produit.
-
-### TrustBadge bas
-Utiliser une icône différente :
-
-- `ShieldCheck`
-- `Lock`
-- `CheckCircle2`
-
-et un style moins pill rose :
-
-```tsx
-bg-background/70 border-border/60 text-muted-foreground
-```
-
-### Pillars
-Trois bénéfices :
-
-1. **Privé**
-2. **Scoring IA**
-3. **Rapide**
-
-Pas de note chiffrée, pas de faux users.
-
----
-
-# Nouvelle idée : remplacer les “3 pillars” par une version ultra compacte mobile
-
-Pour éviter l’overflow sur iPhone SE :
-
-```tsx
-<div className="grid grid-cols-3 gap-1.5">
-  <div className="rounded-xl bg-muted/40 px-1.5 py-1.5">
-    <ShieldCheck className="mx-auto h-3.5 w-3.5 text-primary" />
-    <span className="mt-0.5 block text-center text-[10px] leading-tight">
-      {t('hero.pillars.private')}
-    </span>
-  </div>
-</div>
-```
-
-Sur `sm+`, on peut respirer :
-
-```tsx
-sm:gap-2 sm:px-2 sm:py-2
-```
-
----
-
-# Ne pas faire maintenant : status badges History
-
-Je confirme Claude : à différer.
-
-Pourquoi ?
-
-Parce que dès qu’on ajoute `processing_status`, il faut :
-
-- vérifier les valeurs réelles DB,
-- ajouter SELECT,
-- typer interface,
-- gérer sessions anciennes sans champ,
-- définir `pending`, `processing`, `completed`, `failed`,
-- potentiellement gérer des cas `null`.
-
-C’est un vrai micro-sprint History V41.1, pas une correction V41.0.
-
----
-
-# Ce que je ferais dans V41.0 exactement
-
-## Homepage
-
-1. `Index.tsx` ligne 26 :
-   - padding bottom sur conteneur LegalFooter
-
-2. `index.css` :
-   - `.cta-enhanced`
-   - `py-5 → py-4`
-   - `text-lg → text-base` mobile + `sm:text-lg`
-   - ombre réduite
-
-3. `HeroSection.tsx` :
-   - ajouter TrustBadge + 3 pillars compactes
-   - stagger `550ms / 650ms`
-   - vérifier / adapter `max-h` si overflow
-
-4. Ne pas toucher CreditsCounter sauf bug visuel critique après test.
-
-## History
-
-1. Ajouter les 14 clés dans `fr/de/es/it/pt`
-2. Ajouter `isError` UI
-3. Ajouter retry auth-aware + retryDelay
-4. Garder `staleTime: 30s`
-5. Ajouter `refetchOnMount: 'always'` ou planifier invalidation query
-6. Ajouter `.eq('user_id', user!.id)` à `selectVariant`
-7. Ajouter quantum null guard
-8. Ajouter `HistoryImage` fallback ImageOff
-9. Ajouter download blob + fallback window.open si action download incluse
-
----
-
-# Suggestions bonus à donner à Claude
-
-## 1. Test iPhone SE obligatoire avant merge
-
-Pas seulement DevTools desktop.  
-La home est le point le plus sensible.
-
-Checklist :
-
-- pas d’overflow horizontal,
-- TrustBadge visible,
-- pillars visibles,
-- CTA pas massif,
-- footer légal visible au scroll,
-- bottom nav ne recouvre rien.
-
-## 2. Screenshot diff obligatoire
-
-Demander à Claude de fournir :
-
-- avant/après Home iPhone SE,
-- avant/après Home iPhone 14,
-- History empty state,
-- History avec sessions,
-- History image failed fallback.
-
-## 3. Ne pas considérer le score 92 comme acquis
-
-Le score dépend surtout de perception Home + History.  
-Donc après le sprint, audit V41.0 post-resolution obligatoire.
-
-## 4. MEMORY.md / changelog obligatoire
-
-Noter :
-
-- pourquoi footer n’a pas été recréé,
-- pourquoi `max-h` Hero a été ajusté ou non,
-- pourquoi fake rating interdit,
-- pourquoi `processing_status` est déféré.
-
-Ça évite qu’un prochain sprint refasse les mêmes erreurs.
-
----
-
-# Réponses finales aux 4 questions de Claude
-
-```text
-Q1. pb-20 : ligne 26 / conteneur LegalFooter, pas ligne 13.
-Q2. img onError : ImageOff explicite via composant HistoryImage.
-Q3. retry : auth-aware.
-Q4. TrustBadge + pillars : tous écrans, mais compact, avec test iPhone SE.
-```
-
-## Ajout obligatoire à Q4
-
-Si le test iPhone SE montre que ça déborde :
-
-```text
-Changer max-h HeroSection en min-h / max-h-none mobile.
-Ne pas cacher les pillars sauf dernier recours.
-```
-
----
-
-# Verdict final
-
-Claude a très bien corrigé le plan.  
-Le point le plus important que j’ajoute, c’est :
-
-> **Ne pas essayer de faire rentrer une home premium complète dans une HeroSection avec `max-h` rigide.**
-
-Si on ajoute le bas manquant tout en gardant une contrainte de hauteur trop stricte, on risque de refaire exactement le même problème : des éléments existent dans le code mais ne sont pas visibles ou la page paraît compressée.
-
-Donc oui : GO, mais avec ces règles :
-
-1. **Footer existant révélé, pas dupliqué**
-2. **CTA allégé optiquement**
-3. **TrustBadge + pillars sans fake métrique**
-4. **HeroSection max-height testé / assoupli si nécessaire**
-5. **History recovery avant redesign**
-6. **Image fallback explicite**
-7. **Retry auth-aware**
-8. **Post-audit obligatoire**
