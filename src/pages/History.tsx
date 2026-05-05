@@ -6,7 +6,7 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, X, Trash2, ImageOff, Download, BarChart3, AlertCircle, XCircle } from "lucide-react";
+import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, X, Trash2, ImageOff, Download, BarChart3, AlertCircle, XCircle, Sparkles } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +22,8 @@ import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
 import { t_quantum } from "@/lib/translations";
 
 export const historyQueryKey = (userId?: string) => ['history', userId] as const;
+
+const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status";
 
 const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: string; className?: string; onClick?: () => void }) => {
   const [failed, setFailed] = useState(false);
@@ -133,7 +135,7 @@ const History = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("history")
-        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status")
+        .select(HISTORY_SELECT)
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(PAGE_SIZE);
@@ -173,7 +175,7 @@ const History = () => {
     try {
       const { data, error } = await supabase
         .from("history")
-        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status")
+        .select(HISTORY_SELECT)
         .eq("user_id", user.id)
         .lt("created_at", cursor)
         .order("created_at", { ascending: false })
@@ -214,6 +216,18 @@ const History = () => {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, history.length]);
+
+  useEffect(() => {
+    if (!isError || !import.meta.env.DEV) return;
+    const err = error as Record<string, unknown> | null;
+    console.group('[HISTORY QUERY ERROR]');
+    console.log('code:', err?.code);
+    console.log('status:', err?.status);
+    console.log('message:', err?.message);
+    console.log('details:', err?.details);
+    console.log('hint:', err?.hint);
+    console.groupEnd();
+  }, [isError, error]);
 
   const syncPending = async () => {
     if (!backendUp || !user || pendingHistory.length === 0) {
@@ -568,6 +582,16 @@ const History = () => {
                             status={item.processing_status}
                             onRetry={() => navigate('/upload', { state: { retryImageUrl: item.image_url } })}
                           />
+                          {item.quantum_scores?.variants?.length ? (
+                            <Badge variant="secondary" className="gap-1 text-[10px]">
+                              <Sparkles className="h-3 w-3" />
+                              {t('history.quantumAvailable')}
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-muted-foreground text-[10px]">
+                              {t('history.quantumUnavailableShort')}
+                            </Badge>
+                          )}
                           <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full">
                             <Star className="w-4 h-4 text-primary fill-primary" />
                             <span className="font-bold text-primary">{item.final_score || item.score_original}/10</span>

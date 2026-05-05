@@ -456,6 +456,8 @@ export const de = {
       download: 'Herunterladen',
       downloadFailed: 'Download fehlgeschlagen',
       quantumUnavailable: 'Detaillierte Analyse für ältere Sitzungen nicht verfügbar',
+      quantumAvailable: 'Detaillierte Analyse',
+      quantumUnavailableShort: 'Begrenzte Details',
       errorTitle: 'Verlauf konnte nicht geladen werden',
       errorBody: 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.',
       retry: 'Erneut versuchen',

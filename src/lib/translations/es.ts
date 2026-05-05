@@ -428,6 +428,8 @@ export const es = {
       download: 'Descargar',
       downloadFailed: 'Descarga fallida',
       quantumUnavailable: 'Análisis detallado no disponible para sesiones más antiguas',
+      quantumAvailable: 'Análisis detallado',
+      quantumUnavailableShort: 'Detalles limitados',
       errorTitle: 'No se puede cargar el historial',
       errorBody: 'Ocurrió un error. Por favor, inténtalo de nuevo.',
       retry: 'Intentar de nuevo',

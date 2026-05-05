@@ -497,6 +497,8 @@ export const fr = {
       download: 'Télécharger',
       downloadFailed: 'Téléchargement échoué',
       quantumUnavailable: 'Analyse détaillée non disponible pour les sessions plus anciennes',
+      quantumAvailable: 'Analyse détaillée',
+      quantumUnavailableShort: 'Détails limités',
       errorTitle: 'Impossible de charger l\'historique',
       errorBody: 'Une erreur est survenue. Veuillez réessayer.',
       retry: 'Réessayer',

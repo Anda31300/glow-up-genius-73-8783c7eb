@@ -504,6 +504,8 @@ export const en = {
       download: 'Download',
       downloadFailed: 'Download failed',
       quantumUnavailable: 'Detailed analysis unavailable for older sessions',
+      quantumAvailable: 'Detailed analysis',
+      quantumUnavailableShort: 'Limited details',
       errorTitle: 'Unable to load history',
       errorBody: 'An error occurred. Please try again.',
       retry: 'Try again',

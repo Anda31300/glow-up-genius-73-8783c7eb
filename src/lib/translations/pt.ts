@@ -433,6 +433,8 @@ export const pt = {
       download: 'Transferir',
       downloadFailed: 'Transferência falhada',
       quantumUnavailable: 'Análise detalhada não disponível para sessões mais antigas',
+      quantumAvailable: 'Análise detalhada',
+      quantumUnavailableShort: 'Detalhes limitados',
       errorTitle: 'Não foi possível carregar o histórico',
       errorBody: 'Ocorreu um erro. Por favor, tente novamente.',
       retry: 'Tentar novamente',

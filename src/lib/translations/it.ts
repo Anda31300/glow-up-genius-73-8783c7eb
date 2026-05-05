@@ -433,6 +433,8 @@ export const it = {
       download: 'Scarica',
       downloadFailed: 'Download fallito',
       quantumUnavailable: 'Analisi dettagliata non disponibile per le sessioni precedenti',
+      quantumAvailable: 'Analisi dettagliata',
+      quantumUnavailableShort: 'Dettagli limitati',
       errorTitle: 'Impossibile caricare la cronologia',
       errorBody: 'Si è verificato un errore. Riprova.',
       retry: 'Riprova',
