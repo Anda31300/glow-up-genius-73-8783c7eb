@@ -3,12 +3,15 @@
  * A8: Accessibility — aria-busy, aria-live, role attributes
  * A10: React.memo for performance
  */
-import { memo } from "react";
+import { memo, useCallback } from "react";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { IterationProgressFlow } from "@/components/IterationProgressFlow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 import CreditsReceipt from "@/components/CreditsReceipt";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export const CombisTab = memo(() => {
   const {
@@ -21,6 +24,45 @@ export const CombisTab = memo(() => {
     autoPilotSavings, handleGenerateRemaining, isGeneratingRemaining,
     initialQuantumScores, sourceMode,
   } = useEnhancement();
+  const { language } = useLanguage();
+
+  const handleReportVariant = useCallback(async (variantIdx: number, imageUrl: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    try {
+      const { data: fb, error } = await supabase.from('user_feedback').insert({
+        feedback_type: 'content_report',
+        description: `Content report — variant ${variantIdx + 1} | history: ${historyId ?? 'unknown'} | image: ${imageUrl}`,
+        auto_flagged: false,
+        status: 'pending',
+        ...(user ? { user_id: user.id } : {}),
+      }).select('id').single();
+
+      if (error) throw error;
+
+      if (fb?.id) {
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+        if (supabaseUrl && supabaseKey) {
+          await fetch(`${supabaseUrl}/functions/v1/telegram-handler`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${supabaseKey}` },
+            body: JSON.stringify({
+              action: 'notify',
+              feedbackId: fb.id,
+              feedbackType: 'content_report',
+              imageUrl,
+              description: `Variant ${variantIdx + 1} flagged by user`,
+              variantScores: variantScores?.get(variantIdx) ?? null,
+            }),
+          }).catch(() => {});
+        }
+      }
+
+      toast.success(language === 'fr' ? 'Signalement envoyé. Merci.' : 'Report submitted. Thank you.');
+    } catch {
+      toast.error(language === 'fr' ? 'Erreur lors du signalement.' : 'Error submitting report.');
+    }
+  }, [historyId, variantScores, language]);
 
   // V32.10 — in Character mode, the "original" is the character's reference photo,
   // which must NEVER appear in the variant generation UI. Pass null instead.
@@ -109,6 +151,7 @@ export const CombisTab = memo(() => {
               onGenerateRemaining={handleGenerateRemaining}
               isGeneratingRemaining={isGeneratingRemaining}
               initialQuantumScores={initialQuantumScores}
+              onReportVariant={handleReportVariant}
             />
           </div>
         )}

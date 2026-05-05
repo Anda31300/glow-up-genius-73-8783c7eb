@@ -34,7 +34,6 @@ export const pt = {
       titleHighlight: 'com IA',
       subtitle: 'Pontuação IA, retoque pro, um toque.',
       startButton: 'Aprimorar Sua Foto',
-      examplesButton: 'Ver Antes e Depois',
       steps: {
         upload: 'Enviar',
         analyze: 'Analisar',
@@ -65,7 +64,6 @@ export const pt = {
         pointsGain: '+{points} pts',
         startButton: 'Começar Agora',
       },
-      socialProof: '12.000+ fotos aprimoradas pela nossa comunidade',
       modeStudio: '\u2728 Pro Retouch',
       modeMagic: '\ud83e\ude84 Magic Transform',
     },

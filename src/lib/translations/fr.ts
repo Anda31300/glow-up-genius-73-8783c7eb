@@ -34,7 +34,6 @@ export const fr = {
       titleHighlight: 'avec l\'IA',
       subtitle: 'Score IA, retouche pro, en un geste.',
       startButton: 'Améliorer Votre Photo',
-      examplesButton: 'Voir Avant & Après',
       steps: {
         upload: 'Téléverser',
         analyze: 'Analyser',
@@ -65,7 +64,6 @@ export const fr = {
         pointsGain: '+{points} pts',
         startButton: 'Commencer maintenant',
       },
-      socialProof: '12 000+ photos améliorées par notre communauté',
       modeStudio: '\u2728 Pro Retouch',
       modeMagic: '\ud83e\ude84 Magic Transform',
     },

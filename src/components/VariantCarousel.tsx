@@ -6,7 +6,7 @@ import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
-import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy, Crown } from "lucide-react";
+import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy, Crown, Flag } from "lucide-react";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
@@ -95,6 +95,7 @@ interface VariantCarouselProps {
   language?: string;
   // 🔬 v18.1: Original quantum scores for delta comparison original → variant
   initialQuantumScores?: EvaluationScores | null;
+  onReportVariant?: (idx: number, imageUrl: string) => void;
 }
 
 export const VariantCarousel = memo(({
@@ -124,6 +125,7 @@ export const VariantCarousel = memo(({
   onGenerateRemaining,
   isGeneratingRemaining = false,
   initialQuantumScores,
+  onReportVariant,
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
   const { renderMode, enhancementMode } = useEnhancement();
@@ -368,6 +370,18 @@ export const VariantCarousel = memo(({
                       beforeAlt="Original uploaded photo"
                       afterAlt={`AI-enhanced variant ${idx + 1}`}
                     />
+                  )}
+
+                  {/* Flag button — per-variant content report */}
+                  {onReportVariant && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onReportVariant(idx, variant.url); }}
+                      className="absolute bottom-2 left-2 p-1.5 rounded-full bg-black/40 backdrop-blur-sm text-white/60 hover:text-red-400 hover:bg-black/60 transition-colors z-10"
+                      title={language === 'fr' ? 'Signaler ce contenu' : 'Report this content'}
+                      aria-label={language === 'fr' ? 'Signaler ce contenu' : 'Report this content'}
+                    >
+                      <Flag className="w-3 h-3" />
+                    </button>
                   )}
 
                   {/* Badge score — P2 structure-aware */}

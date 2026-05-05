@@ -34,7 +34,6 @@ export const en = {
       titleHighlight: 'with AI',
       subtitle: 'AI score, pro retouch, one tap.',
       startButton: 'Enhance Your Photo',
-      examplesButton: 'See Before & After',
       steps: {
         upload: 'Upload',
         analyze: 'Analyze',
@@ -65,7 +64,6 @@ export const en = {
         pointsGain: '+{points} pts',
         startButton: 'Start Now',
       },
-      socialProof: '12,000+ photos enhanced by our community',
       modeStudio: '\u2728 Pro Retouch',
       modeMagic: '\ud83e\ude84 Magic Transform',
     },

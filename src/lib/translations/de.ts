@@ -34,7 +34,6 @@ export const de = {
       titleHighlight: 'mit KI',
       subtitle: 'KI-Score, Profi-Retusche, ein Tipp.',
       startButton: 'Foto Verbessern',
-      examplesButton: 'Vorher & Nachher',
       steps: {
         upload: 'Hochladen',
         analyze: 'Analysieren',
@@ -65,7 +64,6 @@ export const de = {
         pointsGain: '+{points} Pkt',
         startButton: 'Jetzt Starten',
       },
-      socialProof: '12.000+ Fotos von unserer Community verbessert',
       modeStudio: '\u2728 Pro Retouch',
       modeMagic: '\ud83e\ude84 Magic Transform',
     },

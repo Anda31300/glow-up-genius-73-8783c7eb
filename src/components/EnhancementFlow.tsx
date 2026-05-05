@@ -742,34 +742,6 @@ export const EnhancementFlow = ({
             </Card>
           )}
 
-          {/* P1-19: AI Safety — 2-tap report button (Apple UGC requirement) */}
-          {scoresReady && historyId && (
-            <div className="flex justify-center">
-              <button
-                onClick={async () => {
-                  const { data: { user } } = await supabase.auth.getUser();
-                  if (!user) return;
-                  toast(language === 'fr' ? 'Signaler ce contenu comme inapproprié ?' : 'Report this content as inappropriate?', {
-                    action: {
-                      label: language === 'fr' ? 'Signaler' : 'Report',
-                      onClick: async () => {
-                        await supabase.from('content_reports').insert({
-                          reporter_id: user.id,
-                          history_id: historyId,
-                          report_reason: 'inappropriate',
-                        });
-                        toast.success(language === 'fr' ? 'Signalement envoyé. Merci.' : 'Report submitted. Thank you.');
-                      },
-                    },
-                    duration: 8000,
-                  });
-                }}
-                className="text-[11px] text-muted-foreground/60 hover:text-muted-foreground transition-colors py-2"
-              >
-                {language === 'fr' ? '🚩 Signaler ce contenu' : '🚩 Report this content'}
-              </button>
-            </div>
-          )}
 
           <EnhancementModeDialog open={showModeDialog} onSelect={handleModeSelect} onCancel={() => setShowModeDialog(false)} category={category} isCreativeLocked={false} detailLevel={detailLevel} onDetailLevelChange={setDetailLevel} />
 
