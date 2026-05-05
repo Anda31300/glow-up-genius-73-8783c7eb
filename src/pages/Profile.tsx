@@ -17,7 +17,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { User, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2, CheckCircle2, Save } from "lucide-react";
+import { User, CreditCard, LogIn, LogOut, Crown, Shield, ArrowLeft, Trash2, Loader2, CheckCircle2, Save, Lock } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +44,15 @@ const Profile = () => {
   const [editCountry, setEditCountry] = useState('');
   const [selectedLang, setSelectedLang] = useState<Language>(language as Language);
   const [savingLang, setSavingLang] = useState(false);
+  // Email change
+  const [showEmailEdit, setShowEmailEdit] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [savingEmail, setSavingEmail] = useState(false);
+  // Password change
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
   const { isComplete: onboardingComplete } = useOnboardingChecklist();
 
   useEffect(() => {
@@ -88,6 +98,38 @@ const Profile = () => {
     setSaving(true);
     await updateBasicProfile({ username: editUsername, country: editCountry });
     setSaving(false);
+  };
+
+  const handleEmailChange = async () => {
+    if (!newEmail.trim() || !newEmail.includes('@')) return;
+    setSavingEmail(true);
+    const { error } = await supabase.auth.updateUser({ email: newEmail.trim() });
+    setSavingEmail(false);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      const msg = t('profile.emailConfirmationSent').replace('{email}', newEmail.trim());
+      toast.success(msg);
+      setShowEmailEdit(false);
+      setNewEmail('');
+    }
+  };
+
+  const handlePasswordChange = async () => {
+    if (newPassword.length < 8) { toast.error(t('profile.passwordTooShort')); return; }
+    if (newPassword !== confirmPassword) { toast.error(t('profile.passwordMismatch')); return; }
+    setSavingPassword(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setSavingPassword(false);
+    if (error) {
+      const msg = error.message.toLowerCase().includes('same') ? t('profile.passwordSame') : error.message;
+      toast.error(msg);
+    } else {
+      toast.success(t('profile.passwordUpdated'));
+      setShowPasswordDialog(false);
+      setNewPassword('');
+      setConfirmPassword('');
+    }
   };
 
   const handleLanguageChange = async (newLang: Language) => {
@@ -264,6 +306,43 @@ const Profile = () => {
                 />
               </div>
 
+              {/* Email */}
+              <div className="space-y-2">
+                <Label>{t('profile.email')}</Label>
+                <div className="flex items-center gap-2">
+                  <Input value={user?.email || ''} readOnly className="bg-muted/40 text-muted-foreground flex-1" />
+                  <Button type="button" variant="outline" size="sm" onClick={() => { setShowEmailEdit(v => !v); setNewEmail(''); }}>
+                    {t('profile.changeEmail')}
+                  </Button>
+                </div>
+                {showEmailEdit && (
+                  <div className="flex gap-2 mt-1">
+                    <Input
+                      type="email"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      placeholder="nouvelle@adresse.com"
+                      className="flex-1"
+                      onKeyDown={(e) => e.key === 'Enter' && handleEmailChange()}
+                    />
+                    <Button type="button" size="sm" onClick={handleEmailChange} disabled={savingEmail || !newEmail.includes('@')}>
+                      {savingEmail ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Password */}
+              <div className="space-y-2">
+                <Label>{t('profile.password')}</Label>
+                <div className="flex items-center gap-2">
+                  <Input value="••••••••" readOnly className="bg-muted/40 text-muted-foreground flex-1 tracking-widest" />
+                  <Button type="button" variant="outline" size="sm" onClick={() => setShowPasswordDialog(true)}>
+                    {t('profile.changePassword')}
+                  </Button>
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="country">{t('settings.country')}</Label>
                 <Input
@@ -355,6 +434,49 @@ const Profile = () => {
                 {t('profile.delete.cardCta')}
               </Button>
             </Card>
+
+            {/* Password change dialog */}
+            <Dialog open={showPasswordDialog} onOpenChange={(open) => { if (!savingPassword) { setShowPasswordDialog(open); if (!open) { setNewPassword(''); setConfirmPassword(''); } } }}>
+              <DialogContent className="max-w-sm">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Lock className="w-4 h-4" />
+                    {t('profile.changePassword')}
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-3 pt-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-pwd">{t('profile.newPassword')}</Label>
+                    <Input
+                      id="new-pwd"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="••••••••"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="confirm-pwd">{t('profile.confirmPassword')}</Label>
+                    <Input
+                      id="confirm-pwd"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="••••••••"
+                      onKeyDown={(e) => e.key === 'Enter' && handlePasswordChange()}
+                    />
+                  </div>
+                  <Button
+                    className="w-full gradient-hero text-white"
+                    onClick={handlePasswordChange}
+                    disabled={savingPassword || newPassword.length < 8 || newPassword !== confirmPassword}
+                  >
+                    {savingPassword ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                    {t('settings.saveButton')}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
 
             <AlertDialog open={deleteOpen} onOpenChange={(open) => !deleting && setDeleteOpen(open)}>
               <AlertDialogContent>
