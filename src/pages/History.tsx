@@ -6,7 +6,8 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, SortAsc, SortDesc, X } from "lucide-react";
+import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, X, Trash2, ImageOff, Download, BarChart3, AlertCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -19,6 +20,20 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { sanitizeAiText } from "@/lib/utils";
 import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
 import { t_quantum } from "@/lib/translations";
+
+const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: string; className?: string; onClick?: () => void }) => {
+  const [failed, setFailed] = useState(false);
+  const { t } = useLanguage();
+  if (failed) return (
+    <div className={`flex items-center justify-center bg-muted rounded-lg ${className ?? ''}`}>
+      <div className="text-center p-4">
+        <ImageOff className="w-8 h-8 text-muted-foreground mx-auto mb-1" />
+        <span className="text-xs text-muted-foreground">{t('history.imageUnavailable')}</span>
+      </div>
+    </div>
+  );
+  return <img src={src} alt={alt} className={className} loading="lazy" decoding="async" onError={() => setFailed(true)} onClick={onClick} />;
+};
 
 interface QuantumVariant {
   index: number;
@@ -66,16 +81,26 @@ const History = () => {
   const [extraHistory, setExtraHistory] = useState<HistoryItem[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const localeMap: Record<string, string> = { fr: 'fr-FR', de: 'de-DE', es: 'es-ES', it: 'it-IT', pt: 'pt-PT' };
+  const dateLocale = localeMap[language] ?? 'en-US';
 
   // React Query: cache intelligent — chargement instantané au retour sur la page
-  const { data: history = [], isLoading } = useQuery<HistoryItem[]>({
+  const { data: history = [], isLoading, isError, refetch } = useQuery<HistoryItem[]>({
     queryKey: ['history', user?.id],
     enabled: !!user,
-    staleTime: 30_000, // 30s before refetch
+    staleTime: 30_000,
+    refetchOnMount: 'always',
+    retry: (failureCount, error) => {
+      const msg = (error as Error)?.message ?? '';
+      if (msg.includes('401') || msg.includes('403') || msg.includes('jwt')) return false;
+      return failureCount < 1;
+    },
+    retryDelay: 1500,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("history")
-        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores")
+        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(PAGE_SIZE);
@@ -115,7 +140,7 @@ const History = () => {
     try {
       const { data, error } = await supabase
         .from("history")
-        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores")
+        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images")
         .eq("user_id", user.id)
         .lt("created_at", cursor)
         .order("created_at", { ascending: false })
@@ -219,10 +244,11 @@ const History = () => {
       const { error } = await supabase
         .from('history')
         .update({ chosen_improved_url: variantUrl })
-        .eq('id', historyId);
+        .eq('id', historyId)
+        .eq('user_id', user!.id);
 
       if (error) throw error;
-      
+
       toast.success(t('history.variantSelected'));
       navigate(`/before-after?id=${historyId}`);
     } catch (error) {
@@ -231,13 +257,83 @@ const History = () => {
     }
   };
 
+  const deleteItem = async (historyId: string) => {
+    try {
+      const { error } = await supabase
+        .from('history')
+        .delete()
+        .eq('id', historyId)
+        .eq('user_id', user!.id);
+      if (error) throw error;
+      const remove = (items: HistoryItem[]) => items.filter(i => i.id !== historyId);
+      queryClient.setQueryData<HistoryItem[]>(['history', user?.id], prev => remove(prev ?? []));
+      setExtraHistory(prev => remove(prev));
+      setDeleteConfirmId(null);
+      toast.success(t('history.deleteSuccess'));
+    } catch (e) {
+      console.error('[History] delete error:', e);
+      toast.error(t('history.deleteError'));
+    }
+  };
+
+  const getRelativeTime = (iso: string) => {
+    const diffMs = Date.now() - new Date(iso).getTime();
+    const diffH = Math.floor(diffMs / 3_600_000);
+    const diffD = Math.floor(diffMs / 86_400_000);
+    if (diffH < 1) return t('history.timeJustNow');
+    if (diffH < 24) return `${diffH}${t('history.timeHoursAgo')}`;
+    if (diffD === 1) return t('history.timeYesterday');
+    return `${diffD}${t('history.timeDaysAgo')}`;
+  };
+
+  const handleDownload = (url: string, filename: string) => {
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch {
+      toast.error(t('history.downloadFailed'));
+    }
+  };
+
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="min-h-dvh pb-20">
+        <div className="container py-8 space-y-6">
+          <Skeleton className="h-9 w-48 rounded-xl" />
+          <Skeleton className="h-9 w-full rounded-lg" />
+          {[1, 2, 3].map(i => (
+            <Card key={i} className="p-6">
+              <div className="flex flex-col md:flex-row gap-6">
+                <Skeleton className="md:w-1/3 h-48 rounded-lg" />
+                <div className="flex-1 space-y-3">
+                  <Skeleton className="h-6 w-32" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-8 w-full" />
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
       </div>
     );
   }
+  if (isError) return (
+    <div className="min-h-dvh pb-20 container py-8">
+      <Card className="p-12 text-center">
+        <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+        <h3 className="text-lg font-semibold mb-2">{t('history.errorTitle')}</h3>
+        <p className="text-muted-foreground text-sm mb-4">{t('history.errorBody')}</p>
+        <Button onClick={() => refetch()}>{t('history.retry')}</Button>
+      </Card>
+    </div>
+  );
+
   return (
     <div className="min-h-dvh pb-20 animate-fade-in">
       <header className="sticky top-0 z-40 depth-top-bar">
@@ -262,7 +358,7 @@ const History = () => {
             <Input
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder={language === 'fr' ? 'Chercher par catégorie…' : 'Search by category…'}
+              placeholder={t('history.searchPlaceholder')}
               className="pl-9 pr-8 h-9 text-sm"
             />
             {searchQuery && (
@@ -276,10 +372,10 @@ const History = () => {
             onChange={e => setSortKey(e.target.value as SortKey)}
             className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
           >
-            <option value="date_desc">{language === 'fr' ? 'Plus récent' : 'Newest first'}</option>
-            <option value="date_asc">{language === 'fr' ? 'Plus ancien' : 'Oldest first'}</option>
-            <option value="score_desc">{language === 'fr' ? 'Meilleur score' : 'Best score'}</option>
-            <option value="score_asc">{language === 'fr' ? 'Score le plus bas' : 'Lowest score'}</option>
+            <option value="date_desc">{t('history.sortNewest')}</option>
+            <option value="date_asc">{t('history.sortOldest')}</option>
+            <option value="score_desc">{t('history.sortBestScore')}</option>
+            <option value="score_asc">{t('history.sortLowestScore')}</option>
           </select>
         </div>
 
@@ -313,12 +409,10 @@ const History = () => {
               <>
                 <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-semibold mb-2">
-                  {language === 'fr' ? 'Aucun résultat' : 'No results'}
+                  {t('history.searchNoResults')}
                 </h3>
                 <p className="text-muted-foreground text-sm">
-                  {language === 'fr'
-                    ? `Aucune session trouvée pour "${searchQuery}".`
-                    : `No sessions found for "${searchQuery}".`}
+                  {`${t('history.searchNoResultsFor')} "${searchQuery}".`}
                 </p>
               </>
             ) : (
@@ -339,11 +433,9 @@ const History = () => {
                 <div className="flex flex-col md:flex-row gap-6">
                   <div className="md:w-1/3">
                     <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
-                    <img
-                      src={item.imageUrl}
+                    <HistoryImage
+                      src={item.imageUrl as string}
                       alt="Original"
-                      loading="lazy"
-                      decoding="async"
                       className="w-full rounded-lg border-2 border-border"
                     />
                   </div>
@@ -371,7 +463,7 @@ const History = () => {
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(item.timestamp).toLocaleDateString('fr-FR', {
+                      {new Date(item.timestamp).toLocaleDateString(dateLocale, {
                         year: 'numeric',
                         month: 'long',
                         day: 'numeric',
@@ -396,11 +488,9 @@ const History = () => {
                       <div className="space-y-2">
                         <p className="text-sm text-muted-foreground">{t('beforeAfter.before')}</p>
                         <div className="relative">
-                          <img
+                          <HistoryImage
                             src={item.image_url}
                             alt="Original"
-                            loading="lazy"
-                            decoding="async"
                             className="w-full rounded-lg border-2 border-border"
                           />
                           <div className="absolute top-4 left-4 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
@@ -413,11 +503,9 @@ const History = () => {
                         <div className="space-y-2">
                           <p className="text-sm text-primary font-medium">{t('beforeAfter.after')}</p>
                           <div className="relative">
-                            <img
-                              src={item.chosen_improved_url}
+                            <HistoryImage
+                              src={item.chosen_improved_url!}
                               alt="Enhanced"
-                              loading="lazy"
-                              decoding="async"
                               className="w-full rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
                               onClick={() => navigate(`/before-after?id=${item.id}`)}
                             />
@@ -478,7 +566,7 @@ const History = () => {
                         return (
                           <div className="space-y-3 p-3 rounded-lg bg-muted/30">
                             <div className="text-xs font-semibold text-primary">
-                              ✦ Quantum Analysis — {best.final_score.toFixed(1)}/10
+                              ✦ {t('history.quantumTitle')} — {best.final_score.toFixed(1)}/10
                             </div>
                             {cats.map(({ key, label, data }) => (
                               <div key={key} className="space-y-1.5">
@@ -515,8 +603,15 @@ const History = () => {
                         );
                       })()}
 
+                      {!item.quantum_scores?.variants?.length && (
+                        <div className="flex items-center gap-2 p-3 rounded-lg bg-muted/20 text-xs text-muted-foreground">
+                          <BarChart3 className="w-4 h-4 shrink-0" />
+                          <span>{t('history.quantumUnavailable')}</span>
+                        </div>
+                      )}
+
                       {hasVariants && (
-                        <Collapsible 
+                        <Collapsible
                           open={isOpen} 
                           onOpenChange={(open) => {
                             setExpandedItems(prev => ({ ...prev, [item.id]: open }));
@@ -541,11 +636,9 @@ const History = () => {
                                     className="relative aspect-square cursor-pointer group"
                                     onClick={() => selectVariant(item.id, variantUrl)}
                                   >
-                                    <img
+                                    <HistoryImage
                                       src={variantUrl}
                                       alt={`${t('history.select')} ${idx + 1}`}
-                                      loading="lazy"
-                                      decoding="async"
                                       className="w-full h-full object-cover rounded-lg border-2 border-border group-hover:border-primary transition-all"
                                     />
                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
@@ -566,15 +659,34 @@ const History = () => {
                         </Collapsible>
                       )}
 
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(item.created_at).toLocaleDateString('fr-FR', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </p>
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <p className="text-xs text-muted-foreground" title={new Date(item.created_at).toLocaleString(dateLocale)}>
+                          {getRelativeTime(item.created_at)}
+                        </p>
+                        <div className="flex items-center gap-1">
+                          {item.chosen_improved_url && (
+                            <Button size="sm" variant="ghost" className="h-7 text-xs text-muted-foreground" onClick={() => handleDownload(item.chosen_improved_url!, `glow-up-${item.id}.jpg`)}>
+                              <Download className="w-3 h-3 mr-1" />
+                              {t('history.download')}
+                            </Button>
+                          )}
+                          {deleteConfirmId === item.id ? (
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="destructive" className="h-7 text-xs" onClick={() => deleteItem(item.id)}>
+                                {t('history.deleteConfirm')}
+                              </Button>
+                              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setDeleteConfirmId(null)}>
+                                {t('history.deleteCancel')}
+                              </Button>
+                            </div>
+                          ) : (
+                            <Button size="sm" variant="ghost" className="h-7 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => setDeleteConfirmId(item.id)}>
+                              <Trash2 className="w-3 h-3 mr-1" />
+                              {t('history.delete')}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </Card>
@@ -591,9 +703,9 @@ const History = () => {
                   className="min-w-[160px]"
                 >
                   {loadingMore ? (
-                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{language === 'fr' ? 'Chargement…' : 'Loading…'}</>
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('history.loading')}</>
                   ) : (
-                    <>{language === 'fr' ? 'Voir plus' : 'Load more'}</>
+                    <>{t('history.loadMore')}</>
                   )}
                 </Button>
               </div>

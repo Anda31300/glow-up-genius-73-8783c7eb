@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 /**
@@ -11,7 +11,7 @@ const TrustBadge = () => {
 
   return (
     <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-      <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+      <ShieldCheck className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
       <span>{t('trust.tagline')}</span>
     </div>
   );

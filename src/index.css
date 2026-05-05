@@ -37,11 +37,11 @@
 @layer components {
   /* V40.0 — Primary CTA unified style — use on all main action buttons */
   .cta-enhanced {
-    @apply py-5 px-6 sm:px-10 rounded-2xl text-lg font-semibold bg-primary text-primary-foreground
+    @apply py-4 px-6 sm:px-10 rounded-2xl text-base sm:text-lg font-semibold bg-primary text-primary-foreground
            hover:bg-primary/90 active:scale-95
            focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background
            transition-all duration-200;
-    box-shadow: 0 8px 24px hsl(var(--primary) / 0.25);
+    box-shadow: 0 4px 16px hsl(var(--primary) / 0.18);
   }
 
   .glass-card {

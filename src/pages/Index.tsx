@@ -23,7 +23,7 @@ const Index = () => {
         <HeroSection />
       </main>
 
-      <div className="container">
+      <div className="container pb-20">
         <LegalFooter />
       </div>
 
