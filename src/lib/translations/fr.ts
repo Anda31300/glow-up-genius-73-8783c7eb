@@ -1681,6 +1681,24 @@ export const fr = {
     legal: {
       contactPrefix: 'Pour toute question : ',
     },
+    auth: {
+      termsPrefix: 'En créant un compte, vous acceptez nos ',
+      termsLink: 'CGU',
+      termsAnd: ' et notre ',
+      privacyLink: 'Politique de confidentialité',
+      disposableEmailToast: 'Les adresses email temporaires ne sont pas acceptées. Veuillez utiliser votre vraie adresse email.',
+      emailAlreadyExistsToast: 'Un compte existe déjà avec cet email. Connectez-vous ou réinitialisez votre mot de passe.',
+      accountCreatedToast: 'Compte créé ! Bienvenue sur GlowRate.',
+      accountCreatedConfirmToast: 'Compte créé ! Vérifiez votre boîte mail pour activer votre compte GlowRate.',
+    },
+    cookies: {
+      resetTitle: 'Réinitialiser mes préférences',
+      resetDesc: 'Cliquez ici pour effacer votre choix actuel et faire réapparaître le bandeau de consentement.',
+      resetButton: 'Réinitialiser ma préférence cookies',
+      resetting: 'Réinitialisation...',
+      resetSuccess: 'Vos préférences cookies ont été réinitialisées. Le bandeau réapparaîtra.',
+      resetFailed: 'Échec de la réinitialisation',
+    },
     settingsHub: {
       profile: 'Profil',
       characters: 'Mes personnages',

@@ -1588,6 +1588,24 @@ export const it = {
     legal: {
       contactPrefix: 'Domande? ',
     },
+    auth: {
+      termsPrefix: 'Creando un account, accetti i nostri ',
+      termsLink: 'Termini',
+      termsAnd: ' e la nostra ',
+      privacyLink: 'Politica sulla privacy',
+      disposableEmailToast: 'Gli indirizzi email temporanei non sono accettati. Usa il tuo indirizzo email reale.',
+      emailAlreadyExistsToast: 'Esiste già un account con questa email. Accedi o reimposta la tua password.',
+      accountCreatedToast: 'Account creato! Benvenuto su GlowRate.',
+      accountCreatedConfirmToast: 'Account creato! Controlla la tua email per attivare il tuo account GlowRate.',
+    },
+    cookies: {
+      resetTitle: 'Reimposta le mie preferenze',
+      resetDesc: 'Clicca qui per cancellare la tua scelta attuale e far riapparire il banner di consenso.',
+      resetButton: 'Reimposta la mia preferenza cookie',
+      resetting: 'Reimpostazione...',
+      resetSuccess: 'Le tue preferenze cookie sono state reimpostate. Il banner riapparirà.',
+      resetFailed: 'Reimpostazione fallita',
+    },
     settingsHub: {
       profile: 'Profilo',
       characters: 'I miei personaggi',

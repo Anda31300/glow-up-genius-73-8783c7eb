@@ -78,7 +78,7 @@ For the full list of data collected and the legal bases involved, see the [Priva
 `;
 
 const Cookies = () => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isFr = language === "fr";
   const [resetting, setResetting] = useState(false);
 
@@ -87,14 +87,10 @@ const Cookies = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
       window.dispatchEvent(new CustomEvent("glowrate:cookie-consent-change", { detail: null }));
-      toast.success(
-        isFr
-          ? "Vos préférences cookies ont été réinitialisées. Le bandeau réapparaîtra."
-          : "Your cookie preferences have been reset. The banner will reappear.",
-      );
+      toast.success(t('cookies.resetSuccess'));
       setTimeout(() => window.location.reload(), 1200);
     } catch {
-      toast.error(isFr ? "Échec de la réinitialisation" : "Reset failed");
+      toast.error(t('cookies.resetFailed'));
       setResetting(false);
     }
   };
@@ -106,21 +102,13 @@ const Cookies = () => {
           <Cookie className="w-5 h-5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
           <div className="flex-1 space-y-2">
             <h3 className="text-sm font-semibold">
-              {isFr ? "Réinitialiser mes préférences" : "Reset my preferences"}
+              {t('cookies.resetTitle')}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {isFr
-                ? "Cliquez ici pour effacer votre choix actuel et faire réapparaître le bandeau de consentement."
-                : "Click here to clear your current choice and bring back the consent banner."}
+              {t('cookies.resetDesc')}
             </p>
             <Button size="sm" onClick={handleReset} disabled={resetting} variant="outline">
-              {resetting
-                ? isFr
-                  ? "Réinitialisation..."
-                  : "Resetting..."
-                : isFr
-                ? "Réinitialiser ma préférence cookies"
-                : "Reset my cookie preference"}
+              {resetting ? t('cookies.resetting') : t('cookies.resetButton')}
             </Button>
           </div>
         </div>

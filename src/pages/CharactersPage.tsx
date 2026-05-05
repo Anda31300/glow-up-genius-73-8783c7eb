@@ -164,7 +164,7 @@ export default function CharactersPage() {
             {showProtections && (
               <div className="grid grid-cols-2 gap-x-3 gap-y-1">
                 {(['osseous', 'iris', 'skin', 'marks', 'body', 'antidrift'] as const).map((key) => (
-                  <span key={key} className="flex items-start gap-1 text-[11px] text-muted-foreground leading-tight">
+                  <span key={key} className="flex items-start gap-1 text-xs text-muted-foreground leading-tight">
                     <Shield className="w-2.5 h-2.5 shrink-0 mt-0.5 text-primary/60" aria-hidden="true" />
                     {t(`settings.characterLock.protections.${key}`)}
                   </span>

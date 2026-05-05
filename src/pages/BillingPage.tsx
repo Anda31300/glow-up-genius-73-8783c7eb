@@ -203,18 +203,18 @@ export default function BillingPage() {
                   const j15Date = new Date(start.getTime() + 15 * 24 * 60 * 60 * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
                   return (
                     <div className="mt-2 pt-2 border-t border-border space-y-1">
-                      <p className="flex items-center gap-1.5 text-[11px] font-medium text-primary">
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
                         <Gift className="w-3 h-3 shrink-0" aria-hidden="true" />
                         {t('billing.annualBonus')}
                       </p>
                       {(billingProfile.yearly_bonus_j8_pending ?? 0) > 0 && (
-                        <div className="flex items-center justify-between text-[11px]">
+                        <div className="flex items-center justify-between text-xs">
                           <span>+{billingProfile.yearly_bonus_j8_pending} {t('billing.bonusCreditsOn')}</span>
                           <span className="font-medium text-foreground">{j8Date}</span>
                         </div>
                       )}
                       {(billingProfile.yearly_bonus_j15_pending ?? 0) > 0 && (
-                        <div className="flex items-center justify-between text-[11px]">
+                        <div className="flex items-center justify-between text-xs">
                           <span>+{billingProfile.yearly_bonus_j15_pending} {t('billing.bonusCreditsOn')}</span>
                           <span className="font-medium text-foreground">{j15Date}</span>
                         </div>
@@ -223,7 +223,7 @@ export default function BillingPage() {
                   );
                 })()}
 
-                <p className="pt-2 text-[11px] leading-relaxed border-t border-border mt-1">
+                <p className="pt-2 text-xs leading-relaxed border-t border-border mt-1">
                   {t('billing.creditsRenewNote')}
                 </p>
               </div>

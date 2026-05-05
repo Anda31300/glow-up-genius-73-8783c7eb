@@ -81,12 +81,12 @@ export const AspectRatioSelector = ({
             title={ratio.description}
           >
             {ratio.icon}
-            <span className="text-[10px] font-medium">{ratio.label}</span>
+            <span className="text-xs font-medium">{ratio.label}</span>
           </Button>
         ))}
       </div>
 
-      <p className="text-[10px] text-muted-foreground leading-tight">
+      <p className="text-xs text-muted-foreground leading-tight">
         {value === 'original'
           ? 'Image will keep its original dimensions'
           : `Image will be extended to ${value} format (outpainting)`

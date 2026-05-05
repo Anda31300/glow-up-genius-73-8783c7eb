@@ -14,14 +14,13 @@ import { z } from "zod";
 import { isDisposableEmail } from "@/lib/disposableEmailGuard";
 
 const LegalConsentMention = () => {
-  const { language } = useLanguage();
-  const isFr = language === "fr";
+  const { t } = useLanguage();
   return (
-    <p className="text-[11px] text-muted-foreground leading-relaxed text-center px-1">
-      {isFr ? "En créant un compte, vous acceptez nos " : "By creating an account, you accept our "}
-      <Link to="/legal/terms" className="underline hover:text-foreground">{isFr ? "CGU" : "Terms"}</Link>
-      {isFr ? " et notre " : " and "}
-      <Link to="/legal/privacy" className="underline hover:text-foreground">{isFr ? "Politique de confidentialité" : "Privacy Policy"}</Link>.
+    <p className="text-xs text-muted-foreground leading-relaxed text-center px-1">
+      {t('auth.termsPrefix')}
+      <Link to="/legal/terms" className="underline hover:text-foreground">{t('auth.termsLink')}</Link>
+      {t('auth.termsAnd')}
+      <Link to="/legal/privacy" className="underline hover:text-foreground">{t('auth.privacyLink')}</Link>.
     </p>
   );
 };
@@ -72,11 +71,7 @@ const Auth = () => {
 
       // P0-12: Block disposable/throwaway email domains
       if (isDisposableEmail(validated.email)) {
-        toast.error(
-          language === 'fr'
-            ? 'Les adresses email temporaires ne sont pas acceptées. Veuillez utiliser votre vraie adresse email.'
-            : 'Temporary email addresses are not accepted. Please use your real email address.'
-        );
+        toast.error(t('auth.disposableEmailToast'));
         return;
       }
 
@@ -100,11 +95,7 @@ const Auth = () => {
 
       // Supabase silently returns a user with empty identities when email already exists
       if (data.user && data.user.identities?.length === 0) {
-        toast.error(
-          language === 'fr'
-            ? "Un compte existe déjà avec cet email. Connectez-vous ou réinitialisez votre mot de passe."
-            : "An account already exists with this email. Sign in or reset your password."
-        );
+        toast.error(t('auth.emailAlreadyExistsToast'));
         setLoading(false);
         return;
       }
@@ -128,20 +119,11 @@ const Auth = () => {
       // user clicks the confirmation link. We must NOT navigate immediately.
       if (data.session) {
         // Confirmed immediately (e.g. email confirmation disabled in Supabase)
-        toast.success(
-          language === 'fr'
-            ? "Compte créé ! Bienvenue sur GlowRate."
-            : "Account created! Welcome to GlowRate."
-        );
+        toast.success(t('auth.accountCreatedToast'));
         navigate("/upload");
       } else if (data.user) {
         // Email confirmation required — tell the user to check their inbox
-        toast.success(
-          language === 'fr'
-            ? "Compte créé ! Vérifiez votre boîte mail pour activer votre compte GlowRate."
-            : "Account created! Check your email to activate your GlowRate account.",
-          { duration: 8000 }
-        );
+        toast.success(t('auth.accountCreatedConfirmToast'), { duration: 8000 });
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -412,7 +394,7 @@ const Auth = () => {
             </TabsContent>
           </Tabs>
 
-          <div className="mt-6 pt-4 border-t border-border/50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="mt-6 pt-4 border-t border-border/50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <Link to="/legal/privacy" className="hover:text-foreground hover:underline">Confidentialité</Link>
             <span aria-hidden="true">·</span>
             <Link to="/legal/terms" className="hover:text-foreground hover:underline">CGU</Link>

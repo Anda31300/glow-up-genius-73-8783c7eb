@@ -188,7 +188,7 @@ const Plans = () => {
               }`}
             >
               {t('plans.yearlyBilling') || 'Yearly'}
-              <span className="px-1.5 py-0.5 bg-primary/15 text-primary text-[10px] font-bold rounded-full">
+              <span className="px-1.5 py-0.5 bg-primary/15 text-primary text-xs font-bold rounded-full">
                 ≈ 1 month free 🎁
               </span>
             </button>
@@ -260,11 +260,11 @@ const Plans = () => {
                       <>
                         <span className="text-2xl font-heading font-bold tracking-tight">€{effectiveMonthly}</span>
                         <span className="text-xs text-muted-foreground block">{plan.period}</span>
-                        <s className="text-[10px] text-muted-foreground/50 block">{plan.monthlyPrice}</s>
-                        <span className="text-[10px] text-muted-foreground/70 block">
+                        <s className="text-xs text-muted-foreground/50 block">{plan.monthlyPrice}</s>
+                        <span className="text-xs text-muted-foreground/70 block">
                           {t('plans.billedAnnually')} ({plan.yearlyPrice}/yr)
                         </span>
-                        <span className="text-[10px] text-primary font-semibold block">
+                        <span className="text-xs text-primary font-semibold block">
                           Save €{yearlySaving}/yr ≈ 1 month free
                         </span>
                       </>
@@ -344,7 +344,7 @@ const Plans = () => {
         </div>
 
         {billingCycle === 'yearly' && (
-          <p className="text-[10px] text-muted-foreground/60 text-center max-w-md mx-auto mt-4 px-4">
+          <p className="text-xs text-muted-foreground/60 text-center max-w-md mx-auto mt-4 px-4">
             {t('plans.yearlyBonusDisclaimer') || '* Annual Welcome Bonus distributed in first 2 weeks (Day 8 + Day 15). Renewed yearly on renewal.'}
           </p>
         )}
@@ -381,13 +381,13 @@ const Plans = () => {
                   key={boost.label}
                   className="p-2 glass-card flex flex-col items-center gap-1 text-center"
                 >
-                  <span className="text-[10px] font-semibold text-primary">{boost.label}</span>
+                  <span className="text-xs font-semibold text-primary">{boost.label}</span>
                   <span className="text-sm font-bold">{boost.price}</span>
-                  <span className="text-[10px] text-muted-foreground">{boost.credits} cr</span>
+                  <span className="text-xs text-muted-foreground">{boost.credits} cr</span>
                   <Button
                     size="sm"
                     variant="outline"
-                    className="w-full h-6 text-[10px] mt-1"
+                    className="w-full h-6 text-xs mt-1"
                     onClick={() => toast.info(t('plans.paymentComingSoon'))}
                   >
                     {t('plans.boostBuy')}

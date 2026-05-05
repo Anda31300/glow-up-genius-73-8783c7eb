@@ -625,7 +625,7 @@ const Upload = () => {
                     )}
                   >
                     <Icon className="w-4 h-4" />
-                    <span className="text-[11px] font-semibold">{t(labelKey)}</span>
+                    <span className="text-xs font-semibold">{t(labelKey)}</span>
                     <span className="text-[9px] text-muted-foreground leading-tight text-center">
                       {t(descKey)}
                     </span>
@@ -647,7 +647,7 @@ const Upload = () => {
                         onChange={e => setImageConsentChecked(e.target.checked)}
                         className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
                       />
-                      <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                      <span className="text-xs text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
                         {t('upload.source.imageConsent')}
                       </span>
                     </label>
@@ -695,7 +695,7 @@ const Upload = () => {
                           onChange={e => setPendingCharacterConsentChecked(e.target.checked)}
                           className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
                         />
-                        <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                        <span className="text-xs text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
                           {t('upload.source.characterConsent')}
                         </span>
                       </label>
@@ -723,7 +723,7 @@ const Upload = () => {
                   {t('upload.source.characterTraining.hint')}
                 </p>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
+                  <span className="text-xs font-bold tracking-[0.15em] text-muted-foreground uppercase">
                     {t('upload.source.characterTraining.step1')}
                   </span>
                   {imageData ? (
@@ -744,7 +744,7 @@ const Upload = () => {
                   )}
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold tracking-[0.15em] text-muted-foreground uppercase">
+                  <span className="text-xs font-bold tracking-[0.15em] text-muted-foreground uppercase">
                     {t('upload.source.characterTraining.step2')}
                   </span>
                   {/* Training mode: single-select (onSelect, selectedId) — unchanged */}
@@ -769,7 +769,7 @@ const Upload = () => {
                         onChange={e => setPendingCharacterConsentChecked(e.target.checked)}
                         className="mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
                       />
-                      <span className="text-[11px] text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
+                      <span className="text-xs text-muted-foreground leading-snug group-hover:text-foreground transition-colors">
                         {t('upload.source.characterConsent')}
                       </span>
                     </label>
@@ -811,7 +811,7 @@ const Upload = () => {
                   <p className="text-sm font-semibold text-foreground">
                     {t('upload.characterMode.title') || 'Generating from this character'}
                   </p>
-                  <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                  <p className="text-xs text-muted-foreground leading-tight mt-0.5">
                     {t('upload.characterMode.hint') || 'Identity + style come from the character profile. No source image scoring needed.'}
                   </p>
                 </div>

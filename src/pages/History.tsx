@@ -483,8 +483,8 @@ const History = () => {
                             {cats.map(({ key, label, data }) => (
                               <div key={key} className="space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[11px] font-medium">{label}</span>
-                                  <span className={`text-[11px] font-bold ${scoreColorClass(data.score)}`}>
+                                  <span className="text-xs font-medium">{label}</span>
+                                  <span className={`text-xs font-bold ${scoreColorClass(data.score)}`}>
                                     {data.score.toFixed(1)}
                                   </span>
                                 </div>
