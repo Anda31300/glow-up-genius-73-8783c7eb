@@ -15,7 +15,7 @@ interface WaitlistFormProps {
  * Inserts into waitlist_emails table (public INSERT allowed, RLS).
  */
 const WaitlistForm = ({ source = 'landing', compact = false }: WaitlistFormProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
