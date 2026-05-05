@@ -511,6 +511,9 @@ export const en = {
       timeHoursAgo: 'h ago',
       timeYesterday: 'Yesterday',
       timeDaysAgo: 'd ago',
+      statusProcessing: 'Processing',
+      statusFailed: 'Failed',
+      retryFailed: 'Retry',
     },
     beforeAfter: {
       title: 'Before & After',
@@ -1722,6 +1725,12 @@ export const en = {
     },
     legal: {
       contactPrefix: 'Any question? ',
+      footer: {
+        privacy: 'Privacy',
+        terms: 'Terms',
+        cookies: 'Cookies',
+        gdprRegister: 'GDPR Register',
+      },
     },
     cookies: {
       resetTitle: 'Reset my preferences',

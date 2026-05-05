@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -85,6 +86,7 @@ export const EnhancementFlow = ({
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { trackGlowUpStart, trackVariantSelected, trackRefineClicked } = useAnalytics();
   const selectedImageRef = useRef<HTMLDivElement>(null);
   const variantsRef = useRef<HTMLDivElement>(null);
@@ -468,6 +470,7 @@ export const EnhancementFlow = ({
       selectedImage, currentScore, currentTheme, currentTechnical,
       currentAesthetic, currentPreservation, currentAdvice, currentExplanation,
       selectedModel, iterationCount, iterationScores, onComplete, navigate,
+      queryClient,
     });
   };
 

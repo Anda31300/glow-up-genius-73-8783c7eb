@@ -435,6 +435,9 @@ export const es = {
       timeHoursAgo: 'h',
       timeYesterday: 'Ayer',
       timeDaysAgo: 'd',
+      statusProcessing: 'Procesando',
+      statusFailed: 'Fallido',
+      retryFailed: 'Reintentar',
     },
     beforeAfter: {
       title: 'Antes y Después',
@@ -1619,6 +1622,12 @@ export const es = {
     },
     legal: {
       contactPrefix: '¿Alguna pregunta? ',
+      footer: {
+        privacy: 'Privacidad',
+        terms: 'Términos',
+        cookies: 'Cookies',
+        gdprRegister: 'Registro RGPD',
+      },
     },
     cookies: {
       resetTitle: 'Restablecer mis preferencias',

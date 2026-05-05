@@ -484,6 +484,7 @@ export interface ValidateContext {
   iterationScores: number[];
   onComplete: (finalData: EnhancementResult) => void;
   navigate: (path: string, options?: { state?: Record<string, unknown> }) => void;
+  queryClient?: import('@tanstack/react-query').QueryClient;
 }
 
 export async function executeValidateImage(ctx: ValidateContext): Promise<void> {
@@ -551,6 +552,9 @@ export async function executeValidateImage(ctx: ValidateContext): Promise<void> 
       historyId: finalHistoryId,
     });
 
+    const userId = (await supabase.auth.getUser())?.data?.user?.id;
+    ctx.queryClient?.invalidateQueries({ queryKey: ['history', userId] });
+
     try {
       sessionStorage.setItem(`beforeAfterFallback:${finalHistoryId}`, JSON.stringify(fallbackData));
       sessionStorage.setItem('beforeAfterFallback:last', JSON.stringify(fallbackData));
@@ -571,6 +575,9 @@ export async function executeValidateImage(ctx: ValidateContext): Promise<void> 
       iterations: ctx.iterationCount,
       scores: ctx.iterationScores,
       historyId: ctx.historyId,
+    });
+    supabase.auth.getUser().then(({ data }) => {
+      ctx.queryClient?.invalidateQueries({ queryKey: ['history', data?.user?.id] });
     });
     ctx.navigate(`/before-after?id=${ctx.historyId}`);
   }

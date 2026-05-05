@@ -6,7 +6,7 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, X, Trash2, ImageOff, Download, BarChart3, AlertCircle } from "lucide-react";
+import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, X, Trash2, ImageOff, Download, BarChart3, AlertCircle, XCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,8 @@ import { sanitizeAiText } from "@/lib/utils";
 import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
 import { t_quantum } from "@/lib/translations";
 
+export const historyQueryKey = (userId?: string) => ['history', userId] as const;
+
 const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: string; className?: string; onClick?: () => void }) => {
   const [failed, setFailed] = useState(false);
   const { t } = useLanguage();
@@ -33,6 +35,30 @@ const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: stri
     </div>
   );
   return <img src={src} alt={alt} className={className} loading="lazy" decoding="async" onError={() => setFailed(true)} onClick={onClick} />;
+};
+
+const HistoryStatusBadge = ({ status, onRetry }: { status?: string | null; onRetry?: () => void }) => {
+  const { t } = useLanguage();
+  if (status === 'processing') return (
+    <Badge className="gap-1 history-badge-processing bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700">
+      <Loader2 className="h-3 w-3 animate-spin" />
+      <span className="text-[10px] leading-none">{t('history.statusProcessing')}</span>
+    </Badge>
+  );
+  if (status === 'failed') return (
+    <div className="flex items-center gap-1.5">
+      <Badge variant="destructive" className="gap-1">
+        <XCircle className="h-3 w-3" />
+        <span className="text-[10px] leading-none">{t('history.statusFailed')}</span>
+      </Badge>
+      {onRetry && (
+        <button onClick={onRetry} className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2">
+          {t('history.retryFailed')}
+        </button>
+      )}
+    </div>
+  );
+  return null;
 };
 
 interface QuantumVariant {
@@ -59,6 +85,7 @@ interface HistoryItem {
   all_generated_images?: { url: string; variant_index?: number }[];
   improved_images?: string[];
   quantum_scores?: { variants: QuantumVariant[] } | null;
+  processing_status?: string | null;
 }
 
 const History = () => {
@@ -100,7 +127,7 @@ const History = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("history")
-        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images")
+        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(PAGE_SIZE);
@@ -140,7 +167,7 @@ const History = () => {
     try {
       const { data, error } = await supabase
         .from("history")
-        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images")
+        .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status")
         .eq("user_id", user.id)
         .lt("created_at", cursor)
         .order("created_at", { ascending: false })
@@ -530,9 +557,15 @@ const History = () => {
                           <h3 className="text-xl font-bold">{item.category}</h3>
                           <p className="text-sm text-muted-foreground">{item.sub_category}</p>
                         </div>
-                        <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full">
-                          <Star className="w-4 h-4 text-primary fill-primary" />
-                          <span className="font-bold text-primary">{item.final_score || item.score_original}/10</span>
+                        <div className="flex items-center gap-2">
+                          <HistoryStatusBadge
+                            status={item.processing_status}
+                            onRetry={() => navigate('/upload', { state: { retryImageUrl: item.image_url } })}
+                          />
+                          <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full">
+                            <Star className="w-4 h-4 text-primary fill-primary" />
+                            <span className="font-bold text-primary">{item.final_score || item.score_original}/10</span>
+                          </div>
                         </div>
                       </div>
 

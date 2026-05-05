@@ -504,6 +504,9 @@ export const fr = {
       timeHoursAgo: 'h',
       timeYesterday: 'Hier',
       timeDaysAgo: 'j',
+      statusProcessing: 'En cours',
+      statusFailed: 'Échec',
+      retryFailed: 'Réessayer',
     },
     beforeAfter: {
       title: 'Avant & Après',
@@ -1717,6 +1720,12 @@ export const fr = {
     },
     legal: {
       contactPrefix: 'Pour toute question : ',
+      footer: {
+        privacy: 'Confidentialité',
+        terms: 'CGU',
+        cookies: 'Cookies',
+        gdprRegister: 'Registre RGPD',
+      },
     },
     cookies: {
       resetTitle: 'Réinitialiser mes préférences',

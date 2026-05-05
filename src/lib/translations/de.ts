@@ -463,6 +463,9 @@ export const de = {
       timeHoursAgo: 'Std.',
       timeYesterday: 'Gestern',
       timeDaysAgo: 'T.',
+      statusProcessing: 'In Bearbeitung',
+      statusFailed: 'Fehlgeschlagen',
+      retryFailed: 'Wiederholen',
     },
     beforeAfter: {
       title: 'Vorher & Nachher',
@@ -1647,6 +1650,12 @@ export const de = {
     },
     legal: {
       contactPrefix: 'Fragen? ',
+      footer: {
+        privacy: 'Datenschutz',
+        terms: 'AGB',
+        cookies: 'Cookies',
+        gdprRegister: 'DSGVO-Register',
+      },
     },
     cookies: {
       resetTitle: 'Meine Einstellungen zurücksetzen',

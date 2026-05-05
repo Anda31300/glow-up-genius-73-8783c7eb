@@ -393,6 +393,7 @@ export type Database = {
           score_preservation: number | null
           score_technical: number | null
           score_theme: number | null
+          processing_status: string | null
           selected_model: string | null
           selected_recipe: Json | null
           sub_category: string
@@ -435,6 +436,7 @@ export type Database = {
           score_preservation?: number | null
           score_technical?: number | null
           score_theme?: number | null
+          processing_status?: string | null
           selected_model?: string | null
           selected_recipe?: Json | null
           sub_category: string
@@ -477,6 +479,7 @@ export type Database = {
           score_preservation?: number | null
           score_technical?: number | null
           score_theme?: number | null
+          processing_status?: string | null
           selected_model?: string | null
           selected_recipe?: Json | null
           sub_category?: string

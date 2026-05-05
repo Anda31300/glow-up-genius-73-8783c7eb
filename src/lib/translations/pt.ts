@@ -440,6 +440,9 @@ export const pt = {
       timeHoursAgo: 'h atrás',
       timeYesterday: 'Ontem',
       timeDaysAgo: 'd atrás',
+      statusProcessing: 'Processando',
+      statusFailed: 'Falhou',
+      retryFailed: 'Tentar novamente',
     },
     beforeAfter: {
       title: 'Antes e Depois',
@@ -1624,6 +1627,12 @@ export const pt = {
     },
     legal: {
       contactPrefix: 'Alguma questão? ',
+      footer: {
+        privacy: 'Privacidade',
+        terms: 'Termos',
+        cookies: 'Cookies',
+        gdprRegister: 'Registro RGPD',
+      },
     },
     cookies: {
       resetTitle: 'Redefinir as minhas preferências',
