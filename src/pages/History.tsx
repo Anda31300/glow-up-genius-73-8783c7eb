@@ -119,11 +119,17 @@ const History = () => {
     staleTime: 30_000,
     refetchOnMount: 'always',
     retry: (failureCount, error) => {
-      const msg = (error as Error)?.message ?? '';
-      if (msg.includes('401') || msg.includes('403') || msg.includes('jwt')) return false;
+      const code = (error as { code?: string })?.code ?? '';
+      const status = (error as { status?: number })?.status ?? 0;
+      const msg = (error as Error)?.message?.toLowerCase() ?? '';
+      if (code === '42703') return false;        // undefined_column — schema contract broken
+      if (String(code).startsWith('PGRST')) return false; // any PostgREST schema error
+      if (status === 400) return false;
+      if (status === 401 || status === 403) return false;
+      if (msg.includes('jwt') || msg.includes('unauthorized')) return false;
       return failureCount < 1;
     },
-    retryDelay: 1500,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 3000),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("history")
