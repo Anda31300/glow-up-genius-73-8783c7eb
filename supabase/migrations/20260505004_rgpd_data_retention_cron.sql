@@ -280,7 +280,7 @@ $$;
 --     PERFORM cron.schedule(
 --       'daily-data-purge',
 --       '0 4 * * *',
---       $$SELECT public.run_scheduled_purge()$$
+--       $cron$SELECT public.run_scheduled_purge()$cron$
 --     )
 --     WHERE NOT EXISTS (
 --       SELECT 1 FROM cron.job WHERE jobname = 'daily-data-purge'
