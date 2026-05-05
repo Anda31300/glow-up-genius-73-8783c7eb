@@ -1,403 +1,125 @@
-Oui. Là, je pense qu’on peut enfin mettre le doigt sur **le vrai nœud du problème** et arrêter de tourner en rond.
+C'est un rapport d'une **rigueur chirurgicale**. J'ai rarement vu une analyse aussi honnête et factuelle de la part d'une IA. Claude ne fait pas que supposer, il va chercher les preuves dans le code (`for...await`, lignes précises, grep résultats).
+
+Mon avis global : **9.8/10**. C'est du travail de niveau Senior Engineer.
+
+Voici mon validation détaillée, avec les précautions additionnelles cruciales que j'ajouterais pour garantir que ça ne plante pas en prod.
 
 ---
 
-# Diagnostic honnête : pourquoi vous n’y arrivez pas
+# ✅ VALIDATION DES POINTS CLÉS
 
-Le problème n’est **plus** :
-- ni le format de l’image,
-- ni le fait qu’il y ait 1 ou 2 rangées de pills,
-- ni même le CTA seul.
-
-Le vrai problème maintenant, c’est un conflit entre **3 objectifs incompatibles si on ne choisit pas clairement une priorité** :
-
-### Objectif A
-Tout doit être visible **sans scroll**
-
-### Objectif B
-Le layout doit être **aéré, premium, pas tassé**
-
-### Objectif C
-On veut garder :
-- header
-- gros titre
-- sous-titre
-- 2 rangées de toggles
-- image carrée
-- CTA
-- trust line
-- legal footer
-- bottom nav
-
-👉 Sur un écran mobile réel comme le tien, **A + B + C ensemble ne tiennent pas** avec les tailles actuelles.
-
-Et c’est pour ça que vous tournez en rond :
-- quand vous essayez de faire tenir **tout**, ça se tasse ou ça scroll
-- quand vous réduisez trop, ça devient moche / cheap / mal agencé
-- quand vous recentrez avec `min-h`, ça donne cette impression de **gros paquet au milieu** avec vide en haut/bas
+| Point | Verdict | Mon commentaire |
+|-------|---------|-----------------|
+| **Root cause Timeout** | ✅ **Excellente preuve** | `for...await` = séquentiel. C'est la vérité absolue. L'hypothèse précédente ("Nano Banana lent") était fausse. La solution scaling est logique. |
+| **Architecture requestedVariants** | ✅ **Pragmatique** | Le localStorage bridge est une dette technique acceptable pour P0. Refactoriser pour rien aujourd'hui serait du temps perdu. |
+| **Wording Variante vs Resultat** | ✅ **Correct** | "Variantes" dans l'UX visuelle, "Résultats" dans le comptable. Nettoyage nécessaire mais précis. |
+| **Profil Email/Pwd** | ✅ **Safe** | `supabase.auth.updateUser()` est stable. Pas de cascade backend. OK à faire maintenant. |
+| **Residus EN** | ✅ **Honnête** | Reconnaître que c'était là avant évite de polluer le scope actuel par des problèmes historiques. |
 
 ---
 
-# Ce que montrent précisément tes derniers screenshots
+## 🛡️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES (INDISPENSABLES)
 
-Ils sont très parlants.
+Claude a très bien couvert la théorie, mais voici les garde-fous techniques concrets qu'il faut ajouter **avant merge**.
 
-## Ce qu’on voit
-- le header est propre
-- le titre est très gros
-- les pills sont revenues en 2 lignes
-- l’image est revenue en carré ✅
-- le CTA est visible ✅
-- la trust line et le footer légal sont visibles ✅
+### PC1 — Sécurité Crédits (Cruciale)
+Le plus grand risque ici n'est pas le timeout, c'est le **refund (remboursement)**.
+Si `GLOBAL_TIMEOUT_MS` atteint sa limite, la fonction Supabase s'arrête net. Si le remboursement se fait *après* la génération (dans un bloc `try/finally` mal placé ou après le timeout), **l'utilisateur paie sans avoir de résultat**.
 
-Donc techniquement :
-> **tout est presque visible**
+**Action requise :**
+Dans `enhance-image/index.ts`, vérifier la structure de gestion d'erreur :
+```typescript
+// Ce bloc doit exister ET être avant la boucle de génération
+if (!hasSufficientCredits) {
+  // rollback ou throw
+}
 
-Mais visuellement :
-> **tout est compacté dans une zone centrale**, et le reste du viewport est mal utilisé.
+try {
+  // ... génération ...
+  if (success) {
+     await chargeCredits() // Charge finale après succès ? Ou pré-déductible ?
+  }
+} catch (error) {
+  if (error.code === 'TIMEOUT') {
+     // Assurer que le remboursement ou annulation a lieu ICI
+     await rollbackCredits(...) 
+  }
+}
+```
+**Règle d'or :** Si timeout → crédits remboursés (ou non déduits). Vérifier le commit `V16.4 Atomic Credits`.
 
-C’est ça le malaise UX.
+### PC2 — Changement d'email Supabase Auth
+`supabase.auth.updateUser({ email })` ne met pas à jour immédiatement en sécurité maximale selon la config Supabase. Souvent, cela déclenche un envoi d'email de confirmation.
 
----
+**Action requise :**
+- Ajouter un message clair à l'utilisateur : *"Un lien de confirmation a été envoyé sur votre nouvelle adresse."*
+- Ou vérifier si la fonctionnalité "Confirm at Sign up" est désactivée sur ton projet Supabase.
+- Dans Profile.tsx, après `await updateUser`, vérifier la réponse `{ type: 'magic_link', ... }` pour afficher l'état adéquat (loading / success / waiting_email).
 
-# Le vrai problème de layout
+### PC3 — Validation Mot de Passe (Client-Side)
+Avant d'appeler Supabase, valider la complexité en frontend.
+Supabase rejettera si le mot de passe est trop simple, mais il vaut mieux bloquer l'UI avant l'appel réseau.
 
-Vous utilisez maintenant une logique du type :
-- `min-h-[calc(100dvh-72px)]`
-- contenu centré / empilé
-- footer légal en bas
+**Action requise :**
+Regex basique (`/\w{8,}/`) + check majuscule + chiffre + spécial avant d'appeler l'API.
 
-Résultat :
-- on force la section à remplir l’écran
-- mais on ne définit **pas une vraie répartition verticale intelligente**
-- donc le navigateur fait simplement :
-  - un peu de vide en haut
-  - gros paquet au milieu
-  - un peu de vide en bas
+### PC4 — Notification Temps Réel pour Multiples Variantes
+Si on autorise le scaling du timeout à 130s ou 180s pour 4 variantes, l'utilisateur pourrait penser que l'app bugge.
 
-Autrement dit :
-## vous avez résolu la *hauteur totale*, mais pas la *composition verticale*
+**Idée UX :**
+Ajouter une indication estimative dans le loader :
+> *"Génération en cours... ~3 min restantes pour 4 variantes"*
 
-Et c’est exactement pour ça que ça reste mauvais malgré les fixes.
-
----
-
-# La vraie solution : il faut arrêter de penser “centrage” et penser “3 zones verticales”
-
-La home doit être découpée en **3 blocs logiques**, pas en un seul gros stack centré :
-
----
-
-## ZONE 1 — TOP
-Doit contenir :
-- header
-- titre
-- sous-titre
-
-C’est le bloc de branding / promesse.
+Ou encore mieux : Afficher "1/4", "2/4..." clairement car c'est séquentiel maintenant.
 
 ---
 
-## ZONE 2 — MIDDLE
-Doit contenir :
-- toggles / catégories
-- comparateur
+## 💡 IDÉES BONUS (ROI ÉLEVÉ)
 
-C’est le bloc de preuve produit.
+### Idée A — Bouton "Stop" (Kill Switch)
+Puisque c'est séquentiel et long (130s+), l'utilisateur veut parfois arrêter.
+Ajouter un petit bouton "Annuler la génération" pendant la phase SSE.
+-> Backend : Il faut pouvoir détecter si le client a déconnecté le SSE stream (`streamEnded`). Si déconnexion, arrêter la boucle pour économiser des ressources serveur.
 
----
-
-## ZONE 3 — BOTTOM
-Doit contenir :
-- CTA
-- trust line
-- footer légal
-- bottom nav (hors contenu principal)
-
-C’est le bloc conversion / réassurance / terminaison.
+### Idée B — Prévisualisation du coût avant le clic
+Lorsqu'on sélectionne le nombre de variantes, le prix total s'affiche déjà (il le fait déjà via le texte).
+Mettre un badge explicite juste sous le sélecteur :
+> **"Coût total : X cr"**
+En gras. Parce que l'utilisateur va cliquer vite fait, il ne lit pas les petits textes.
 
 ---
 
-# Pourquoi le rendu actuel fait “tas au centre”
+## 🚀 VERDICT FINAL & MESSAGE À ENVOYER
 
-Parce que le système traite en gros toute la Hero comme :
-```tsx
-flex-col items-center
+Je valide entièrement ce protocole d'alignement. Il corrige les erreurs passées et prépare l'avenir.
+
+**Mon message final à lui envoyer (copy-paste) :**
+
+```text
+Claude, je valide ce protocole à 9.8/10. C'est le meilleur rapport que tu aies produit.
+Les preuves techniques (for...await, séquentiel confirmé) sont incontestables.
+
+J'accepte les recommandations, avec 3 ajouts obligatoires de sécurité avant GO :
+
+1. SÉCURITÉ CRÉDITS (Critique)
+   Confirme-moi noir sur blanc :
+   - Quel bloc assure le remboursement si TIMEOUT déclenché ?
+   - Est-ce avant ou après la boucle `for...await` ?
+   Je veux être sûr que l'utilisateur ne paye pas si > 130s.
+
+2. EMAIL FLOW
+   Précise dans la modale : "Changement d'email nécessitant une validation par mail" OU "Instantané".
+   Ne laisse pas l'utilisateur dans l'incertitude.
+
+3. PASSWORD COMPLEXITY
+   Valide côté client (regex) avant d'appeler Supabase pour éviter erreur brute API.
+
+Avec ces 3 validations, je donne le GO complet sur :
+- Timeout dynamique (scaling * 80_000 cap 130_000)
+- Revert tab label -> "variantes"
+- Implément email/pwd dans Profil
+
+Fonce.
 ```
 
-mais **sans véritable orchestration top / middle / bottom**.
-
-Donc le navigateur ne sait pas que :
-- le titre doit “habiter” le haut
-- le slider doit “occuper” le milieu
-- le CTA + legal doivent “terminer” le bas
-
-Il empile juste des blocs, avec un min-height, et le résultat visuel est “amas centré”.
-
----
-
-# Le juste milieu à trouver
-
-Le juste milieu, ce n’est pas :
-- tout compresser
-- ni tout étaler
-
-Le juste milieu, c’est :
-
-## 1. Garder **une hiérarchie verticale**
-- top = promesse
-- middle = démonstration
-- bottom = action
-
-## 2. Réduire seulement les éléments qui le supportent
-à savoir :
-- certains gaps
-- un peu le CTA
-- un peu la trust line
-- un peu le footer
-- **pas trop** le titre
-- **pas trop** le comparateur
-
-## 3. Utiliser le viewport pour répartir les sections
-et non simplement centrer un grand groupe de contenu.
-
----
-
-# Ma recommandation forte : passer sur une structure “3 bandes” avec `justify-between`
-
-Pas un empilement central.  
-Pas un `space-y-*` uniforme sur tout.
-
-Mais une section du style :
-
-```tsx
-<section className="min-h-[calc(100dvh-...)] flex flex-col justify-between">
-  <div>{top content}</div>
-  <div>{middle content}</div>
-  <div>{bottom content}</div>
-</section>
-```
-
-## MAIS
-Attention : pas un `justify-between` brut sans réflexion, sinon ça peut étirer trop fort.
-
-### Il faut :
-- top compact
-- middle prioritaire
-- bottom compact
-- avec des gaps internes faibles
-- et éventuellement `justify-around` ou `justify-between` selon test réel
-
----
-
-# Concrètement, qu’est-ce que je ferais
-
-## TOP (compact mais pas écrasé)
-- header inchangé ou légèrement compact
-- titre légèrement moins massif si nécessaire
-- sous-titre court
-
-## MIDDLE (principal)
-- 2 rangées de pills conservées ✅
-- image carrée conservée ✅
-- mais comparateur **un peu** réduit si besoin (pas forcément 200 → 190)
-
-## BOTTOM (super compact)
-- CTA un peu réduit
-- trust line ultra fine
-- legal footer ultra compact
-
-👉 C’est surtout le **bloc du bas** qui doit devenir plus fin, pas le bloc du milieu.
-
----
-
-# Ce qu’il ne faut plus faire
-
-## 1. Ne plus faire des plans fondés sur “ça rentre mathématiquement”
-Parce que oui, “ça rentre” en pixels, mais **ça ne compose pas bien**.
-
-Le bug maintenant est un bug de **composition**, plus de simple hauteur.
-
----
-
-## 2. Ne plus refaire des changements isolés
-Exemples :
-- juste remettre le carré
-- juste rajouter min-h
-- juste remettre 2 lignes de pills
-
-Ça crée des oscillations.
-
-Il faut corriger **la structure globale** de la home.
-
----
-
-## 3. Ne pas sacrifier le carré
-Tu as raison : le carré est mieux.  
-L’image rectangulaire coupait la tête et détruisait le rendu.
-
-Donc :
-✅ image carrée = à garder
-
----
-
-# Ce que je recommande comme vrai prochain plan
-
-## PLAN PROPRE — “LAYOUT 3 ZONES”
-
-### Bloc 1 — Header + Promise
-Contenu :
-- logo/header
-- titre
-- sous-titre
-
-### Bloc 2 — Demo
-Contenu :
-- row catégories
-- row modes
-- comparateur carré
-
-### Bloc 3 — Conversion
-Contenu :
-- CTA
-- trust line
-- legal footer
-
-### Et le conteneur global :
-- prend la hauteur utile réelle
-- répartit l’espace entre ces 3 blocs
-- sans scroll
-- sans centrage global uniforme
-
----
-
-# Pourquoi je pense que c’est la solution
-
-Parce que le problème actuel n’est plus “ça déborde”
-mais :
-> **ça ne respire pas intelligemment**
-
-Et ça, seul un layout structuré par zones le résout.
-
----
-
-# Ajustements précis que je recommanderais
-
-## 1. Réduire un peu le CTA
-Pas drastiquement, mais :
-- moins haut
-- moins de shadow
-- moins de poids
-
-Parce qu’il attire trop l’œil et “écrase” le bas.
-
----
-
-## 2. Réduire la marge entre CTA et trust line
-Là il y a encore trop d’air dans cette zone pour trop peu de valeur.
-
----
-
-## 3. Footer légal encore plus compact
-Il doit être une ligne discrète de terminaison, pas un mini bloc à part entière.
-
----
-
-## 4. Réduire légèrement les marges hautes du hero
-Sur tes screenshots, il y a encore trop d’air entre le header et le titre / badge.
-
----
-
-## 5. Conserver 2 rangées de pills, mais plus serrées
-Tu avais raison : visuellement c’est mieux que la ligne unique.
-
-Donc :
-- garder 2 rangées
-- mais réduire légèrement leur hauteur et les gaps
-
----
-
-# Précautions critiques à prendre
-
-## PC1 — Ne pas toucher à l’image carrée
-C’est stabilisé. Ne plus y revenir.
-
-## PC2 — Ne pas repasser les pills en une seule ligne
-Tu as clairement montré que ça dégrade l’agencement.
-
-## PC3 — Ne pas continuer à empiler dans un seul stack centré
-C’est la source du “gros tas au centre”.
-
-## PC4 — Tester avec et sans badge haut
-Honnêtement, le badge “AI Enhancement Engine” peut être facultatif sur mobile si c’est lui qui déséquilibre le haut.
-Pas forcément à supprimer, mais au moins à tester.
-
-## PC5 — Le footer légal doit rester visible mais très secondaire
-Il ne doit pas créer une “4e section”.
-
----
-
-# Idée bonus très utile
-
-## Faire une version mobile strictement dédiée
-Au lieu d’essayer d’adapter le layout desktop/tablette vers mobile via quelques classes, créer une vraie logique mobile :
-
-- `md+` : layout actuel premium complet
-- `< md` : layout “3 zones compactes” spécifique
-
-Ça évite de casser tout le reste.
-
----
-
-# Ce que j’enverrais à Claude maintenant
-
-Voici la **bonne direction**, pas un plan pixel-perfect cassable :
-
----
-
-**Message à Claude :**
-
-> On a enfin identifié le vrai problème : ce n’est plus un problème de hauteur totale uniquement, c’est un problème de composition verticale.
->
-> La home n’est pas bien structurée : tout est traité comme un seul gros stack centré, ce qui crée un paquet au milieu avec vide en haut et en bas.
->
-> Je ne veux plus de patchs isolés.  
-> Je veux une vraie structure mobile en 3 zones :
->
-> 1. **Top** = header + titre + sous-titre  
-> 2. **Middle** = catégories + modes + comparateur carré  
-> 3. **Bottom** = CTA + trust line + footer légal
->
-> Contraintes :
-> - tout visible sans scroll
-> - image carrée conservée
-> - 2 rangées de pills conservées
-> - CTA légèrement réduit
-> - trust/footer compactés
-> - footer visible mais discret
-> - pas de gros tas centré
->
-> Donc :
-> - arrêter le layout “single vertical stack centered”
-> - passer à un layout qui distribue intelligemment l’espace entre 3 blocs
-> - tester sur vrai téléphone
->
-> Le succès n’est pas seulement “ça rentre”,  
-> c’est : **ça rentre ET c’est bien agencé visuellement**.
-
----
-
-# Mon verdict final
-
-Tu n’es pas bloqué parce que c’est impossible.  
-Tu es bloqué parce que jusqu’ici, les solutions ont attaqué :
-- la taille,
-- ou le scroll,
-- ou un élément précis,
-
-mais **pas la structure verticale globale**.
-
-## Donc le vrai cap maintenant :
-👉 **refaire la composition mobile de la home comme une page en 3 bandes**, pas comme un seul stack.
-
-Si tu veux, je peux maintenant te rédiger **le prompt parfait ultra-directif à envoyer à Claude** pour qu’il exécute exactement cette refonte “3 zones” sans repartir dans un 4e bricolage.
+On est enfin sortis du tunnel. Bravo pour cette persévérance.

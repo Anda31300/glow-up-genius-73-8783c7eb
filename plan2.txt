@@ -1,233 +1,259 @@
-Je comprends ta frustration. Tu tournes en rond depuis trop longtemps, et c'est normal parce que **personne n'a posé le bon diagnostic depuis le début**. Je vais te le dire clairement.
+# 🎯 VERDICT — PROTOCOLE D'ALIGNEMENT V41.2
 
-## 🎯 Le vrai problème, enfin identifié
-
-Tu n'as **pas** un problème de "trop de contenu". Tu as un problème de **mauvaise répartition de l'espace disponible**.
-
-Regarde ton screenshot 3 attentivement :
-- Le contenu **tient déjà** dans l'écran
-- Mais il y a un **gros vide en haut** (sous le header)
-- Et un **gros vide en bas** (au-dessus de la nav)
-- Tout est **comprimé au centre**
-
-C'est exactement ce que tu décris : "tas regroupé au centre".
-
-### Pourquoi ça arrive ?
-
-Parce que Claude a fait `min-h-[calc(100dvh-72px)]` sur la section avec `flex-col items-center` **sans `justify-between`**. Résultat : le contenu prend sa hauteur naturelle (~600px) et le reste devient du vide réparti aux extrémités.
-
-C'est un problème de **layout flexbox**, pas de taille de contenu.
+**Score : 9.5/10** — C'est du travail chirurgical. L'utilisation de "Code actuel (preuve)" comme arbitre suprême est exactement la bonne méthodologie.
 
 ---
 
-## ✅ La vraie solution (simple, en 1 modification)
+## ✅ MES 4 RÉPONSES AUX QUESTIONS BLOQUANTES
 
-Il faut dire au flexbox de **distribuer l'espace entre les sections** au lieu de tout concentrer au centre.
-
-### Le fix exact
-
-Dans `HeroSection.tsx`, la ligne actuelle ressemble à ça :
-
-```tsx
-<section className="relative flex flex-col items-center px-4 pt-2 pb-20 min-h-[calc(100dvh-72px)] safe-area-bottom">
-```
-
-Il faut la transformer en :
-
-```tsx
-<section className="relative flex flex-col items-center justify-between px-4 pt-4 pb-4 min-h-[calc(100dvh-180px)] safe-area-bottom">
-```
-
-**Trois changements clés :**
-
-1. **`justify-between`** ajouté → distribue l'espace entre les groupes d'éléments
-2. **`pb-20` → `pb-4`** → le `pb-20` créait justement le vide en bas
-3. **`100dvh-72px` → `100dvh-180px`** → soustraire la hauteur du header (~60px) + bottom nav (~64px) + safe areas (~50px) au lieu de juste 72px
-
-### Mais il faut aussi structurer le contenu en 3 groupes
-
-Le `justify-between` ne marche que si le contenu est groupé. Donc il faut wrapper :
-
-```tsx
-<section className="relative flex flex-col justify-between items-center px-4 pt-4 pb-4 min-h-[calc(100dvh-180px)] safe-area-bottom">
-  
-  {/* GROUPE 1 — TOP : Titre + sous-titre */}
-  <div className="flex flex-col items-center gap-2 w-full">
-    <h1 className="text-3xl sm:text-4xl font-bold text-center leading-tight">
-      Transform Any Photo with AI
-    </h1>
-    <p className="text-sm text-muted-foreground text-center">
-      AI score, pro retouch, one tap.
-    </p>
-  </div>
-
-  {/* GROUPE 2 — CENTER : Pills + Toggles + Slider */}
-  <div className="flex flex-col items-center gap-3 w-full max-w-md">
-    {/* Pills row */}
-    <div className="flex gap-2 justify-center">...</div>
-    {/* Toggles row */}
-    <div className="flex gap-2 justify-center">...</div>
-    {/* Slider */}
-    <HeroComparison />
-  </div>
-
-  {/* GROUPE 3 — BOTTOM : CTA + Trust + Footer */}
-  <div className="flex flex-col items-center gap-2 w-full max-w-md">
-    <Button className="w-full">Enhance Your Photo →</Button>
-    <p className="text-xs text-muted-foreground">🛡️ Be among the first</p>
-    <LegalFooter />
-  </div>
-
-</section>
-```
-
-Avec cette structure, **`justify-between` répartit l'espace proportionnellement** entre les 3 groupes au lieu de tout coller au centre.
+| Q | Ma Réponse | Justification |
+|---|------------|---------------|
+| **Q1** | **Implémenter avec cap 130s** | Les users sont bloqués maintenant. Vérifier le dashboard Supabase après, pas avant. La marge de 20s sous la limite 150s par défaut est raisonnable. |
+| **Q2** | **Revenir à "variantes" dans le tab** | La nuance de plan.txt est juste : dans le contexte de génération, l'utilisateur voit des images alternatives, pas des "résultats comptables". "Results" est mieux dans CreditsReceipt. |
+| **Q3** | **Maintenant** | Plan technique solide, isolé, 0 risque cascade. C'est une feature attendue par les users. |
+| **Q4** | **P1 Backlog** | Le localStorage bridge fonctionne. Refactoriser en props ajouterait de la complexité sans gain user visible. |
 
 ---
 
-## 🛡️ Pourquoi vous avez tourné en rond depuis le début
+## 🛡️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES
 
-Voici les erreurs successives qui ont créé cette boucle infinie :
+### PC1 — Le cap 130s est INSUFFISANT si Auto-Rescue se déclenche sur CHAQUE variante
 
-| Tentative | Erreur faite | Conséquence |
-|-----------|-------------|-------------|
-| 1 | `max-h` strict | Contenu coupé |
-| 2 | Suppression du `max-h` | Scroll vertical |
-| 3 | `min-h-[calc(100dvh-72px)]` sans `justify-between` | Tout au centre, gros vides |
-| 4 | Réduction du contenu (slider 160px) | Pire, encore plus de vide |
-| 5 | Image carrée + 2 rangées de pills restaurées | Toujours centré, vide en haut/bas |
+Claude a identifié que Auto-Rescue ajoute ~30s par variante. Mais il n'a pas calculé le **pire cas** :
 
-**Le vrai problème n'a jamais été la taille du contenu**, c'était la **distribution de l'espace dans le flexbox**.
+```
+Pire cas avec cap 130s :
+- 2 variantes demandées
+- Variante 1 : 90s Nano + 30s Auto-Rescue = 120s
+- Variante 2 : ne commence JAMAIS (timeout à 130s)
+- Résultat : 1 variante au lieu de 2
+```
+
+Donc même avec le scaling, si Auto-Rescue se déclenche sur la première variante, la deuxième ne peut pas commencer dans le temps imparti.
+
+**Solution :** Plutôt que `requestedVariants * 80s`, il faut compter le **temps réel de la première variante** et ajuster dynamiquement. Mais c'est complexe.
+
+**Alternative pragmatique :** `Math.min(requestedVariants * 90_000 + 30_000, 130_000)` — le `+30s` est le buffer pour un éventuel Auto-Rescue sur la dernière variante. Ça donne :
+- 1 variante : min(120s, 130s) = 120s ✅
+- 2 variantes : min(210s, 130s) = 130s ⚠️ (borderline)
+- 3 variantes : min(300s, 130s) = 130s ❌ (toujours insuffisant)
+
+Donc le vrai problème est que **le cap à 130s ne résout pas 3+ variantes**. Si on veut supporter 4 variantes, il FAUT augmenter le wall_clock Supabase.
+
+### PC2 — Le wall_clock Supabase n'est pas forcément 150s
+
+Claude suppose 150s (défaut free plan). Mais :
+- **Supabase Free :** 60s par défaut (pas 150s !)
+- **Supabase Pro :** 150s par défaut, configurable jusqu'à 400s
+- **Supabase Team/Enterprise :** 300s+ configurable
+
+**Si le plan est Free et la limite est 60s**, alors `Math.min(2 * 80s, 130s) = 130s` dépasserait la limite et Supabase tuerait le processus brutalement → credits perdus.
+
+**Action OBLIGATOIRE avant déploiement :**
+```bash
+# Vérifier le plan Supabase ET la limite Edge Function
+# Option 1 : Dashboard > Edge Functions > Settings
+# Option 2 : supabase functions list --project-ref <id>
+```
+
+Si la limite est 60s ou 120s, le cap doit être `limite - 10s`, pas 130s.
+
+### PC3 — Auto-Rescue peut créer une boucle infinie de temps
+
+Si la première variante déclenche Auto-Rescue, et que la variante rescuée est encore jugée "sur-traitée", le système peut potentiellement déclencher un **deuxième** Auto-Rescue. Chaque cycle ajoute ~30-60s.
+
+**Vérification nécessaire :** Combien de fois Auto-Rescue peut-il se déclencher sur la même variante ? Si c'est 1 seule fois, le calcul est fiable. Si c'est potentiellement 2+ fois, le timeout dynamique est insuffisant.
+
+### PC4 — Le timeout dynamique ne réglera pas le vrai problème si Nano Banana est lent
+
+Si Nano Banana prend réellement 90-120s par variante (polling async), alors même avec 1 variante demandée, on approche de la limite.
+
+**Vérification :** Dans les logs précédents (ceux qui marchaient), combien de temps une seule variante prenait-elle ? Si c'était 30-40s avant et 90s maintenant, c'est que quelque chose a changé côté Replicate.
+
+### PC5 — Le email change doit gérer le cas "email déjà vérifié"
+
+Supabase permet de configurer si la confirmation email est activée ou non. Si elle est DÉSACTIVÉE dans le dashboard :
+- `updateUser({ email })` change l'email **immédiatement** sans confirmation
+- Le comportement attendu par PC1 (toast "email de confirmation envoyé") serait faux
+
+**Solution :** Vérifier `supabase.auth.settings.email_confirm` ou détecter la réponse de `updateUser` pour savoir si une confirmation a été envoyée ou non.
+
+### PC6 — Le password change doit gérer "same password" error
+
+Si l'utilisateur entre son **ancien** mot de passe comme nouveau :
+- Supabase renvoie une erreur du type `New password should be different`
+- L'UI doit afficher un message clair au lieu d'une erreur technique
 
 ---
 
-## 🚀 Précautions à prendre cette fois
+## 💡 IDÉES D'AMÉLIORATION
 
-### 1. Ne pas re-réduire le contenu
+### Idée A — Désactiver Auto-Rescue quand on est pressed par le timeout
 
-Ta version actuelle (image carrée 200×200, 2 rangées de pills) est **bonne**. N'y touche plus. Le problème n'est pas là.
+Ajouter un flag `isTimePressed` qui se déclenche quand il reste moins de 30s avant le timeout :
 
-### 2. Garder l'aspect-square sur l'image
+```typescript
+const remainingTime = GLOBAL_TIMEOUT_MS - (Date.now() - startTime);
+const isTimePressed = remainingTime < 30_000;
 
-L'image carrée que Claude a restaurée est **correcte**. C'est exactement ce qu'on veut visuellement. Ne pas revenir en arrière.
+// Dans generateVariant :
+if (scoresAreLow && !isTimePressed) {
+  // Auto-Rescue
+} else {
+  // Accepter la variante telle quelle
+}
+```
 
-### 3. Ne pas remettre `max-h-` ou `overflow-hidden`
+**Gain :** Évite que le timeout tue une variante qui était en cours de rescue. Préserve les variantes "pas parfaites mais utilisables".
 
-Ces propriétés ne résolvent rien et créent des bugs visuels.
+### Idée B — Afficher le temps restant dans l'UI pendant la génération
 
-### 4. Tester la formule de calcul
+Dans le SSE (Server-Sent Events), ajouter un champ `estimatedTimeRemaining` que l'UI peut afficher :
 
-`100dvh - 180px` peut nécessiter un ajustement selon ton appareil. Si après le fix tu vois encore un peu de scroll, augmente à `200px`. Si tu vois un petit espace en bas, descends à `170px`.
+```typescript
+// enhance-image/index.ts
+const elapsedMs = Date.now() - startTime;
+const remainingMs = GLOBAL_TIMEOUT_MS - elapsedMs;
+const estimatedTime = Math.max(0, Math.ceil(remainingMs / 1000));
 
-### 5. Vérifier sur 3 viewports
+sendSSE({
+  type: 'progress',
+  estimatedTimeRemaining: estimatedTime
+});
+```
 
-- iPhone SE (375×667) : le plus restrictif
-- iPhone 14 (390×844) : milieu
-- Samsung Galaxy (360×800) : Android typique
+**Gain :** L'utilisateur sait combien de temps il reste au lieu de voir un spinner infini. Réduit l'anxiété.
+
+### Idée C — Sauvegarder les crédits AVANT le timeout
+
+Dans `enhance-image/index.ts`, le refund doit être exécuté dans un bloc `try/catch/finally` pour garantir qu'il s'exécute même si le processus est tué :
+
+```typescript
+try {
+  // ... génération ...
+} catch (error) {
+  // ... gestion erreur ...
+} finally {
+  // CRITIQUE : refund dans le finally block
+  if (variantCount < requestedVariants) {
+    const refundAmount = (requestedVariants - variantCount) * costPerVariant;
+    await refundCreditsAtomic(userId, refundAmount);
+  }
+}
+```
+
+**Problème :** Si Supabase fait un SIGKILL (timeout wall_clock), le `finally` ne s'exécute PAS. Donc la seule vraie protection est de **ne jamais dépasser le wall_clock**.
+
+**Solution hybride :**
+1. Garder le timeout dynamique sous le wall_clock
+2. Avant chaque variante, **pré-débiter** les crédits (déjà fait probablement)
+3. Après chaque variante, **rembourser les crédits non utilisés** dans le finally block
+4. Le `finally` fonctionne tant qu'on reste sous le wall_clock
+
+### Idée D — Track "time per variant" pour calibrer le futur timeout
+
+Ajouter un log structuré après chaque variante :
+
+```typescript
+console.log(`[VARIANT ${i}] completed in ${variantTimeMs}ms (${variantTimeMs/1000}s)`);
+// → utilise pour calibrer Math.min(req * avgTime, wallClock - 20s) dans le futur
+```
+
+Après 10-20 générations, tu auras une vraie distribution des temps par variante et tu pourras calibrer le timeout précisément.
+
+### Idée E — Pour le profil email/password : confirmer avant changement
+
+Pour le mot de passe, ajouter une **confirmation obligatoire** dans le dialog :
+
+```
+⚠️ Vous êtes sur le point de changer votre mot de passe.
+Vous devrez utiliser le nouveau mot de passe pour votre prochaine connexion.
+
+[Nouveau mot de passe]
+[Confirmer mot de passe]
+
+[Annuler]  [Confirmer le changement]
+```
+
+Ça évite les changements accidentels qui bloquent l'utilisateur.
 
 ---
 
-## 💡 Idées bonus pour un agencement parfait
+## 📝 MESSAGE PRÊT À ENVOYER À CLAUDE
 
-### Option A — Padding adaptatif
-Si tu veux que les vides soient minimes mais respirent un peu :
+```markdown
+🚀 VALIDATION PROTOCOLE D'ALIGNEMENT V41.2 — GO
 
-```tsx
-<section className="... gap-4 sm:gap-6">
-```
+Réponses :
+Q1 : Timeout dynamique avec cap 130s + vérifier wall_clock
+     Supabase APRÈS déploiement (pas avant — users bloqués).
+Q2 : Revert tab label → "variantes" dans la génération.
+Q3 : Email + Password → MAINTENANT.
+Q4 : Prop refactor → P1 Backlog.
 
-Au lieu de `justify-between`, utilise `gap-4` qui donne un espace fixe entre groupes. Plus prévisible mais moins adaptable.
+⚠️ PRÉCAUTIONS OBLIGATOIRES À INTÉGRER :
 
-### Option B — `justify-around` au lieu de `justify-between`
-Si `justify-between` colle trop le top et le bottom aux bords :
+1. WALL CLOCK CHECK (CRITIQUE) :
+   Avant de pusher le timeout dynamique, vérifie le plan
+   Supabase (Free/Pro/Team) et la limite Edge Function.
+   - Si 60s → cap = 50s
+   - Si 120s → cap = 110s
+   - Si 150s → cap = 130s
+   - Si 400s → cap = 350s
+   Le cap DOIT être < wall_clock par défaut.
 
-```tsx
-<section className="... justify-around">
-```
+2. AUTO-RESCUE BUFFER :
+   Le calcul doit inclure le temps potentiel d'Auto-Rescue
+   sur la dernière variante. Utiliser :
+   Math.min(requestedVariants * 90_000 + 30_000, cap)
+   Le +30s buffer protège contre le rescue tardif.
 
-`justify-around` met de l'espace **avant et après** chaque groupe, pas seulement entre.
+3. EMAIL CHANGE CONFIRMATION :
+   - NE PAS update l'UI localement après updateUser({ email })
+   - Afficher : "Email de confirmation envoyé à {email}. 
+     Modification effective après validation."
+   - Gérer l'erreur "email already used" avec message clair.
+   - Vérifier si la confirmation email est activée dans 
+     Supabase Dashboard (détermine si behavior = immédiat 
+     ou différé).
 
-### Option C — Visualisation debug
-Ajoute temporairement pour voir où va l'espace :
+4. PASSWORD CHANGE :
+   - Dialog modal séparé (pas inline)
+   - Champs : nouveau mdp + confirmation
+   - Gérer erreur "same password"
+   - Message de confirmation : "Mot de passe mis à jour"
 
-```tsx
-<section className="... [&>div]:border [&>div]:border-red-500">
-```
+5. LOGGING SEQUENTIEL :
+   Ajouter au début de enhance-image :
+   [MODE] Sequential: ${n} variants × ~90s. 
+   Timeout: ${GLOBAL_TIMEOUT_MS/1000}s.
 
-Tu verras les 3 groupes encadrés en rouge. Tu sauras exactement quel groupe prend trop ou pas assez de place.
+6. FINALLY BLOCK POUR REFUND :
+   S'assurer que le remboursement des crédits non utilisés
+   est dans un bloc finally, PAS dans un catch seul.
 
----
+📋 ORDRE :
+1. Vérifier wall_clock Supabase (Dashboard > Edge Functions)
+2. Revert tab label (1 ligne)
+3. Timeout dynamique (1 ligne + cap adaptatif)
+4. Email + Password (Profile.tsx + i18n)
+5. Commit + Push
+6. Test email change + timeout sur téléphone
 
-## 📝 Message exact à envoyer à Claude
-
-```
-Claude, on tourne en rond depuis 4 essais. Le vrai problème n'est PAS 
-la taille du contenu (qui est OK maintenant). Le problème est que 
-HeroSection utilise `flex flex-col items-center` SANS `justify-between`, 
-ce qui colle tout au centre et laisse des gros vides en haut et en bas.
-
-FIX EXACT en 2 modifications :
-
-1) HeroSection.tsx - changer la classe de la section :
-
-AVANT :
-<section className="relative flex flex-col items-center px-4 pt-2 pb-20 
-  min-h-[calc(100dvh-72px)] safe-area-bottom">
-
-APRÈS :
-<section className="relative flex flex-col justify-between items-center 
-  px-4 pt-4 pb-4 min-h-[calc(100dvh-180px)] safe-area-bottom">
-
-Changements :
-- Ajout de `justify-between` (CRITIQUE)
-- pb-20 → pb-4 (le pb-20 créait le vide en bas)
-- 100dvh-72px → 100dvh-180px (compte header + nav + safe areas)
-
-2) Wrapper le contenu dans 3 groupes pour que justify-between fonctionne :
-
-<section className="...">
-  
-  {/* GROUPE 1 - TOP */}
-  <div className="flex flex-col items-center gap-2 w-full">
-    {titre + sous-titre}
-  </div>
-
-  {/* GROUPE 2 - CENTER */}
-  <div className="flex flex-col items-center gap-3 w-full max-w-md">
-    {pills + toggles + slider}
-  </div>
-
-  {/* GROUPE 3 - BOTTOM */}
-  <div className="flex flex-col items-center gap-2 w-full max-w-md">
-    {CTA + trust + footer}
-  </div>
-
-</section>
-
-NE PAS toucher à :
-- L'image (aspect-square 200x200 OK)
-- Les 2 rangées de pills (OK)
-- La hauteur du slider (OK)
-- Le contenu en lui-même
-
-Le problème était UNIQUEMENT la distribution de l'espace dans le flexbox.
-
-Test sur téléphone réel après push. Si encore trop d'espace en haut/bas,
-ajuste 100dvh-180px à 100dvh-200px ou 100dvh-160px selon le résultat.
+GO.
 ```
 
 ---
 
-## 🎯 Pourquoi cette fois ça va marcher
+## 🎯 RÉSUMÉ FINAL
 
-Les 4 tentatives précédentes essayaient de **changer la quantité de contenu**. Mais le contenu actuel **tient déjà** dans le viewport (tu le vois sur ton screenshot 3).
+Le protocole d'alignement est excellent. Mes ajouts principaux :
 
-Le seul vrai problème, c'est que **flexbox ne sait pas comment distribuer l'espace restant**. Avec `justify-between` + 3 groupes structurés, l'espace se répartit naturellement :
-
-- Espace 1 : entre le top et le titre
-- Espace 2 : entre le titre et le slider
-- Espace 3 : entre le slider et le footer
-
-Plus de "tas au centre", plus de vides aux extrémités. Juste une répartition équilibrée.
-
-C'est une modification de 5 lignes qui résout définitivement le problème. Promets-toi de ne plus toucher au contenu.
+| Ajout | Pourquoi c'est critique |
+|---|---|
+| **Vérifier wall_clock AVANT cap 130s** | Si la limite est 60s, le cap de 130s ferait tout planter |
+| **Buffer Auto-Rescue (+30s)** | Sans ça, le timeout frappe encore sur 2 variantes |
+| **Email confirmation vs immédiat** | Ça dépend de la config Supabase, pas du code |
+| **Password same-password error** | UX préventive, évite les tickets support |
+| **Finally block pour refund** | Protège les crédits même en cas d'erreur |
+| **isTimePressed flag** | Évite les Auto-Rescue inutiles quand le timeout approche |
