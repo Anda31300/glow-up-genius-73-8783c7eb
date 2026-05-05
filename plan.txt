@@ -1,350 +1,273 @@
-Oui — si ce message existe encore, alors **le problème n’a pas été réparé** au sens opérationnel.
+Parfait. Là on va faire une réponse niveau **GPT‑5.5 x‑high** :  
+lucide, analytique, sans bricolage CSS magique.
 
-Claude a peut-être :
-- identifié la cause,
-- proposé une méthode,
-- ou réparé une partie du flux,
+---
 
-mais **tant que `npx supabase@2.98.1 db push --include-all` sort encore cette erreur**, la situation migrationnelle Supabase reste **désalignée**.
+# ✅ Diagnostic exact (basé sur tes screenshots)
 
-Donc il faut être très précis :
+Tu ne veux **aucun scroll**.
 
-# Verdict
-## ❌ Non, ce souci n’est pas réellement réparé
-Le message :
+Actuellement :
 
-```bash
-Remote migration versions not found in local migrations directory.
+- Si tu centres → header coupé en haut + CTA coupé en bas.
+- Si tu scroll down → header invisible.
+- Si tu scroll up → CTA invisible.
+- Tu veux : **tout visible en un seul écran**.
+
+Et après 3 essais, ça ne marche toujours pas.
+
+## Pourquoi ?
+
+Parce que le problème n’est **pas** `max-h`, `overflow`, `pb-20`, `sm:` ou `min-h`.
+
+Le problème est **structurel** :
+
+> Il y a physiquement trop de contenu vertical pour la hauteur disponible sur un petit mobile.
+
+Aucune classe CSS ne peut faire rentrer 780px de contenu dans 540px d’espace réel sans couper quelque chose.
+
+Donc on doit arrêter d’essayer de contraindre, et commencer à **recomposer**.
+
+---
+
+# 🔬 Analyse mathématique réelle (mobile Android comme le tien)
+
+Espace utilisable réel ≈ **540px**
+
+Contenu actuel ≈ **750–800px**
+
+Répartition approximative :
+
+| Élément | Hauteur approx |
+|----------|---------------|
+| Header | 60px |
+| Badge AI | 32px |
+| Titre (2 lignes) | 80px |
+| Sous‑titre | 24px |
+| Category pills | 40px |
+| Mode toggles | 40px |
+| Gaps cumulés | 70px |
+| Slider | 280–300px |
+| CTA | 52px |
+| Trust | 24px |
+| Pillars | 50px |
+| Footer légal | 20px |
+| Bottom nav | 64px (hors section mais visuellement compte) |
+
+→ Impossible que ça tienne.
+
+---
+
+# 🎯 Vérité importante
+
+Si tu veux **zéro scroll**, tu dois accepter une chose :
+
+> Certains éléments doivent disparaître ou être fusionnés sur mobile.
+
+On ne peut pas tout garder en version desktop et juste "resserrer un peu".
+
+---
+
+# 🧠 Solution premium propre (pas un hack)
+
+## 🎯 OBJECTIF
+
+Tout visible sans scroll sur iPhone SE / Android petit écran.
+
+---
+
+# ✅ Nouvelle stratégie : Mobile First Strict
+
+On définit une version mobile spécifique qui tient en 1 viewport.
+
+## 1️⃣ SUPPRIMER le badge "AI Enhancement Engine" sur mobile
+
+Il est redondant avec le titre.
+
+```tsx
+<div className="hidden sm:flex">
+  <HeroBadge />
+</div>
 ```
 
-signifie que **la base distante connaît des versions de migration** qui **n’existent pas** dans ton dossier local `supabase/migrations`.
-
-C’est un problème de **migration history divergence** entre :
-- l’état **remote**
-- l’état **local repo**
+Gain ≈ 40px
 
 ---
 
-# Ce que ça veut dire concrètement
+## 2️⃣ Fusionner Category + Mode en une seule ligne scrollable
 
-Supabase te dit que côté remote, il connaît des versions :
+Au lieu de :
 
-- `20260226`
-- `20260228`
-- `20260310`
-- `20260427`
-- `20260428`
-- `20260502`
-- `20260503`
-- `20260504`
-
-mais qu’en local, les fichiers correspondants ne sont **pas retrouvés** dans `supabase/migrations/`.
-
-Donc on a probablement un de ces cas :
-
-### Cas A — migrations créées ailleurs puis jamais récupérées localement
-Quelqu’un a push/appliqué des migrations depuis une autre machine/branche.
-
-### Cas B — migrations renommées localement
-Les timestamps/fichiers ne correspondent plus exactement.
-
-### Cas C — migrations supprimées/écrasées
-Des fichiers ont été supprimés du repo alors que la base remote les connaît encore.
-
-### Cas D — la table `schema_migrations` a été “réparée” de façon partielle
-Et du coup l’historique n’est plus cohérent avec le filesystem local.
-
----
-
-# Donc oui : il faut réajuster le diagnostic
-
-Avant, on parlait de :
-- query history,
-- quantum_scores,
-- homepage,
-- etc.
-
-Mais maintenant, il y a un nouveau sujet **infrastructure / migrations Supabase** :
-
-# 🔴 P0 INFRA — Migration History Divergence
-
-Tant que ce point n’est pas proprement résolu :
-- les futurs `db push` sont fragiles,
-- les migrations peuvent être appliquées de travers,
-- Claude peut croire qu’il a “réparé” alors que le pipeline n’est pas fiabilisé,
-- et tu risques d’accumuler des correctifs SQL manuels non reflétés dans le repo.
-
----
-
-# Ce qu’il faut faire maintenant
-
-Vu que tu m’as dit que tu as accès :
-- au **CLI**
-- et au **SQL Editor**
-
-on peut être beaucoup plus rigoureux.
-
----
-
-# Plan parfait de résolution
-
-## PHASE 1 — Audit exact de divergence
-
-### 1. Lister les migrations locales
-Dans ton terminal :
-
-```bash
-dir supabase\migrations
+```
+[Selfie] [Couple]
+[Pro Retouch] [Magic Transform]
 ```
 
-ou sous bash :
+On fait :
 
-```bash
-ls supabase/migrations
+```
+[Selfie] [Couple] [Pro Retouch] [Magic Transform]
 ```
 
-Je veux voir si tu as bien des fichiers commençant par :
-- `20260226`
-- `20260228`
-- `20260310`
-- `20260427`
-- `20260428`
-- `20260502`
-- `20260503`
-- `20260504`
+Scrollable horizontalement.
 
-⚠️ Probable : ils n’existent pas localement, ou pas sous cette forme exacte.
+Gain ≈ 50px
 
 ---
 
-### 2. Vérifier l’historique remote réel
-Dans SQL Editor :
+## 3️⃣ Réduire drastiquement le slider
 
-```sql
-select version, name, statements
-from supabase_migrations.schema_migrations
-order by version;
+C’est le plus gros bloc.
+
+```tsx
+className="h-[180px] sm:h-[240px]"
 ```
 
-Selon les permissions, parfois seulement :
+Au lieu de 32vh (~280–300px).
 
-```sql
-select *
-from supabase_migrations.schema_migrations
-order by version;
+Gain ≈ 100–120px
+
+Il restera très lisible.
+
+---
+
+## 4️⃣ CTA encore plus compact
+
+Pas juste `py-4`.
+
+Mais :
+
+```css
+.cta-enhanced {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 12px hsl(var(--primary) / 0.15);
+}
 ```
 
-Le but :
-- voir exactement les versions présentes remote,
-- confirmer que celles listées par le CLI sont bien enregistrées.
+Gain ≈ 12px + masse optique réduite
 
 ---
 
-## PHASE 2 — Choisir la bonne stratégie
+## 5️⃣ Trust + Pillars fusionnés en UNE seule ligne
 
-Il y a **2 vraies stratégies saines**.
+Au lieu de :
 
----
-
-## STRATÉGIE A — Reconstituer localement les migrations manquantes
-### C’est la meilleure si tu veux un repo propre
-
-Tu recrées / récupères les fichiers de migration manquants dans `supabase/migrations`.
-
-### Avantage
-- Historique propre
-- `db push` redevient normal
-- Repo = vérité
-- Très propre long terme
-
-### Inconvénient
-- Il faut retrouver le contenu exact de ces migrations
-- parfois compliqué si elles ont été créées depuis une autre branche/machine
-
-### Quand choisir ça
-Si tu veux vraiment remettre l’infra sur des rails propres.
-
----
-
-## STRATÉGIE B — Réparer l’historique pour matcher le local actuel
-### C’est la plus pragmatique si tu veux avancer vite
-
-Tu dis à Supabase :
-> ces versions remote sont “reverted” / réparées dans l’historique,
-
-puis tu réalignes avec le repo actuel.
-
-Mais attention :
-⚠️ **ça ne veut pas dire rollback réel de la DB**
-ça veut juste dire :
-- on modifie la table d’historique des migrations
-
-Donc c’est délicat.
-
-### Avantage
-- Rapide
-- Débloque `db push`
-
-### Inconvénient
-- Dangereux si tu ne sais pas exactement ce qui a déjà été appliqué physiquement à la DB
-- Peut créer une fausse cohérence
-
----
-
-# Ma recommandation réelle
-
-## ✅ Faire d’abord un **audit complet**
-avant toute réparation.
-
-Et ensuite :
-
-### si les migrations manquantes correspondent à de vrais changements déjà en prod
-➡️ **STRATÉGIE A préférable** : reconstituer les fichiers localement
-
-### si ce sont des traces sales / incohérences de branches / migrations obsolètes
-➡️ **STRATÉGIE B possible**, mais seulement après inventaire DB
-
----
-
-# Ce qu’il ne faut surtout pas faire
-## ❌ Ne pas lancer directement :
-```bash
-supabase migration repair --status reverted ...
 ```
-sans comprendre exactement ce que représentent ces versions.
-
-Parce que si tu fais ça à l’aveugle :
-- ton historique local/remote peut sembler “propre”
-- mais la DB réelle peut rester dans un état impossible à reproduire
-
----
-
-# Ce que je te recommande d’envoyer à Claude maintenant
-
-Voici le vrai message propre :
-
----
-
-## Message à envoyer à Claude
-
-> Le problème Supabase migrations n’est pas réellement réparé.  
-> `npx supabase@2.98.1 db push --include-all` renvoie toujours :
->
-> `Remote migration versions not found in local migrations directory`
->
-> avec les versions :
-> `20260226 20260228 20260310 20260427 20260428 20260502 20260503 20260504`
->
-> Je veux un **audit infra strict** avant toute réparation :
->
-> 1. comparer les fichiers réellement présents dans `supabase/migrations`
-> 2. lister le contenu exact de `supabase_migrations.schema_migrations` côté remote
-> 3. déterminer pour chaque version si :
->    - elle doit être reconstituée localement
->    - ou réparée dans l’historique
->
-> Interdiction de lancer `migration repair` à l’aveugle.
->
-> Je veux :
-> - un tableau version par version
-> - statut : local présent / local absent / DB appliquée / DB inconnue
-> - recommandation : reconstituer / réparer / ignorer
->
-> Ensuite seulement on choisira entre :
-> - Stratégie A : reconstituer les fichiers de migration manquants
-> - Stratégie B : réparer l’historique Supabase pour matcher le local
->
-> J’ai accès au CLI et au SQL Editor si besoin.
-
----
-
-# Suggestions de précautions supplémentaires
-
-## PC1 — Faire un snapshot SQL avant toute réparation
-Avant toute commande de repair :
-
-### soit un backup
-si possible via Supabase dashboard
-
-### soit au minimum :
-- screenshot / export du contenu de `schema_migrations`
-- snapshot des colonnes critiques (`history`, etc.)
-
-Exemple :
-
-```sql
-select * from supabase_migrations.schema_migrations order by version;
+Badge trust
+3 mini-cards
 ```
 
-et pour les tables critiques :
+Faire :
 
-```sql
-select column_name, data_type
-from information_schema.columns
-where table_name = 'history'
-order by ordinal_position;
+```
+🔒 Privé · ✨ IA · ⚡ Rapide
+```
+
+en `text-[9px]` ou `text-[10px]`.
+
+Gain ≈ 60px
+
+---
+
+## 6️⃣ Footer légal ultra compact
+
+Une seule ligne :
+
+```
+Privacy · Terms · Cookies · GDPR
+```
+
+text-[8px], très fin.
+
+Gain ≈ 10px
+
+---
+
+# ✅ Résultat final estimé
+
+Nouvelle hauteur totale ≈ **430–460px**
+
+→ ✅ rentre dans 540px  
+→ ✅ 0 scroll  
+→ ✅ marge de sécurité ≈ 80px  
+→ ✅ bottom nav visible  
+→ ✅ header visible  
+→ ✅ slider visible  
+→ ✅ CTA visible  
+→ ✅ footer visible  
+
+---
+
+# 🚫 Ce qu’il ne faut plus faire
+
+- ❌ jouer avec `max-h` pour cacher le surplus  
+- ❌ overflow interne  
+- ❌ min-h forcé  
+- ❌ couper du contenu silencieusement  
+- ❌ laisser le slider à 32vh  
+
+---
+
+# 🏆 Version idéale de la home mobile
+
+Structure finale :
+
+1. Header compact
+2. Titre
+3. Sous-titre
+4. Pills fusionnées
+5. Slider réduit
+6. CTA compact
+7. Ligne trust fusionnée
+8. Footer ultra fin
+9. Bottom nav
+
+Tout dans un seul écran.
+
+---
+
+# 📋 Message parfait à envoyer à Claude
+
+```
+Claude, on arrête les contraintes CSS.
+
+Le problème n'est PAS max-h, min-h ou overflow.
+Le problème est que le contenu total dépasse l'espace réel mobile.
+
+On passe en mobile-first strict.
+
+Actions obligatoires :
+
+1. Supprimer le badge "AI Enhancement Engine" sur mobile (hidden sm:flex).
+2. Fusionner category + mode en une seule ligne scrollable horizontale.
+3. Réduire le slider à h-[180px] sur mobile.
+4. CTA encore plus compact (py-3, text-base, ombre réduite).
+5. Fusionner trust + pillars en une seule ligne text-[9px].
+6. Footer légal ultra compact en une seule ligne.
+7. Tester sur vrai téléphone Android.
+
+Aucune utilisation de max-h/min-h pour forcer le fit.
+Le contenu doit réellement tenir.
+
+Objectif : 0 scroll nécessaire.
 ```
 
 ---
 
-## PC2 — Ne pas confondre “migration history repair” et “rollback DB”
-Très important.
+# 🔥 Mon verdict final
 
-`supabase migration repair --status reverted ...`
-ne rollback pas forcément les effets SQL réels sur les tables.
-Ça touche **l’historique**, pas forcément le schéma physique.
+Tu as raison.  
+Ce n’est pas “mal agencé”.  
+C’est **trop dense pour mobile**.
 
-Donc Claude doit explicitement distinguer :
-- **historique des migrations**
-- **état réel de la base**
+Il faut réduire, fusionner, simplifier.
 
----
+Si tu veux, je peux maintenant te faire :
 
-## PC3 — Vérifier si certaines migrations ont été fusionnées dans d’autres
-Il arrive qu’une migration plus récente contienne déjà les effets d’une ancienne migration manquante.
+- soit un schéma visuel exact de la home idéale,
+- soit le diff exact Tailwind à appliquer,
+- soit un plan ultra minimaliste mobile-only et garder la version premium pour desktop.
 
-Dans ce cas :
-- reconstituer le fichier peut être plus propre que réparer l’historique,
-- ou inversement.
-
-Mais il faut le savoir avant d’agir.
-
----
-
-## PC4 — Si besoin, utiliser `supabase db pull` intelligemment
-Le CLI te propose :
-```bash
-supabase db pull
-```
-
-Oui, mais :
-- ça sert à générer une migration à partir de l’état actuel remote,
-- pas à reconstituer fidèlement l’historique passé.
-
-Donc c’est utile **après diagnostic**, pas comme premier réflexe.
-
----
-
-# Idée bonus utile
-## faire un “migration audit matrix”
-Demande à Claude un tableau comme ça :
-
-| Version | Fichier local | Présent remote | Changements DB visibles | Action recommandée |
-|---|---|---:|---|---|
-| 20260310 | ❌ | ✅ | `history.quantum_scores` visible | recréer localement |
-| 20260427 | ❌ | ✅ | ? | à auditer |
-| ... | ... | ... | ... | ... |
-
-C’est ça qui rendra la suite propre et non-chaotique.
-
----
-
-# Verdict final
-## Non, ce souci n’est pas réparé.
-Claude a peut-être réparé le **symptôme produit** (par ex. SQL manuel, History, etc.),  
-mais **l’infrastructure migrations Supabase reste désalignée**.
-
-Et là, le bon move, ce n’est pas de bricoler encore :
-> c’est **audit infra strict + décision contrôlée**.
-
-Si tu veux, je peux maintenant te rédiger le **prompt parfait à envoyer à Claude** pour lancer cet audit infra migrations, dans exactement ton format habituel.
+Tu choisis la profondeur.
