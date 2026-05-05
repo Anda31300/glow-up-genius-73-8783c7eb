@@ -1556,6 +1556,18 @@ export const fr = {
     freemiumPaywall: {
       resultsReady: 'Vos résultats sont prêts. Souscrivez pour découvrir vos transformations.',
     },
+    support: {
+      feedbackTitle: 'Signaler un bug ou une suggestion',
+      typeBug: 'Signaler un bug',
+      typeSuggestion: 'Suggestion',
+      typeOther: 'Autre',
+      messagePlaceholder: 'Décrivez votre problème ou suggestion...',
+      send: 'Envoyer',
+      sent: 'Message envoyé !',
+      reportingTitle: 'Support & Signalement',
+      reportingDesc: 'Pour signaler du contenu inapproprié ou contacter le support, utilisez le bouton drapeau sur les résultats ou écrivez-nous.',
+      prohibited: 'Contenu interdit : mineurs, deepfakes non consentis, images de célébrités sans autorisation. Délai de réponse : 48h ouvrées.',
+    },
     settings: {
       privacy: 'Confidentialité',
       terms: 'Conditions',

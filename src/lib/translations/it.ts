@@ -1462,6 +1462,18 @@ export const it = {
     freemiumPaywall: {
       resultsReady: 'I tuoi risultati sono pronti. Abbonati per scoprire le tue trasformazioni.',
     },
+    support: {
+      feedbackTitle: 'Segnala un bug o un suggerimento',
+      typeBug: 'Segnala un bug',
+      typeSuggestion: 'Suggerimento',
+      typeOther: 'Altro',
+      messagePlaceholder: 'Descrivi il tuo problema o suggerimento...',
+      send: 'Invia',
+      sent: 'Messaggio inviato!',
+      reportingTitle: 'Supporto e segnalazioni',
+      reportingDesc: 'Per segnalare contenuti inappropriati o contattare il supporto, usa il pulsante bandiera sui risultati.',
+      prohibited: 'Contenuti vietati: minori, deepfake non consensuali, immagini di celebrità senza autorizzazione. Tempo di risposta: 48 ore lavorative.',
+    },
     settings: {
       privacy: 'Privacy',
       terms: 'Termini',

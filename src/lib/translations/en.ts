@@ -1561,6 +1561,18 @@ export const en = {
     freemiumPaywall: {
       resultsReady: 'Your results are ready. Subscribe to reveal your transformations.',
     },
+    support: {
+      feedbackTitle: 'Bug Report & Suggestions',
+      typeBug: 'Bug report',
+      typeSuggestion: 'Suggestion',
+      typeOther: 'Other',
+      messagePlaceholder: 'Describe your issue or suggestion...',
+      send: 'Send',
+      sent: 'Message sent!',
+      reportingTitle: 'Support & Reporting',
+      reportingDesc: 'To report inappropriate content or contact support, use the flag button on results or write to us.',
+      prohibited: 'Prohibited content: minors, non-consensual deepfakes, celebrity images without authorization. Response time: 48 business hours.',
+    },
     settings: {
       privacy: 'Privacy',
       terms: 'Terms',

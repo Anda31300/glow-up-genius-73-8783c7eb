@@ -282,6 +282,24 @@ const Profile = () => {
                 />
               </div>
 
+              <div className="space-y-2">
+                <Label htmlFor="language">{t('settings.language')}</Label>
+                <Select
+                  value={selectedLang}
+                  onValueChange={(v) => handleLanguageChange(v as Language)}
+                  disabled={savingLang}
+                >
+                  <SelectTrigger id="language">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.entries(LANGUAGE_LABELS) as [Language, string][]).map(([code, label]) => (
+                      <SelectItem key={code} value={code}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <Button
                 onClick={handleSaveProfile}
                 disabled={saving}
@@ -290,25 +308,6 @@ const Profile = () => {
                 {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
                 {t('settings.saveButton')}
               </Button>
-            </Card>
-
-            {/* Language — auto-save select */}
-            <Card className="p-5 glass-card space-y-3">
-              <Label className="text-sm font-semibold">{t('settings.language')}</Label>
-              <Select
-                value={selectedLang}
-                onValueChange={(v) => handleLanguageChange(v as Language)}
-                disabled={savingLang}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.entries(LANGUAGE_LABELS) as [Language, string][]).map(([code, label]) => (
-                    <SelectItem key={code} value={code}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </Card>
 
             {/* Appearance — ThemeSelector */}

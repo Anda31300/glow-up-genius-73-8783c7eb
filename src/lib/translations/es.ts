@@ -1457,6 +1457,18 @@ export const es = {
     freemiumPaywall: {
       resultsReady: 'Tus resultados están listos. Suscríbete para descubrir tus transformaciones.',
     },
+    support: {
+      feedbackTitle: 'Informe de error y sugerencias',
+      typeBug: 'Informe de error',
+      typeSuggestion: 'Sugerencia',
+      typeOther: 'Otro',
+      messagePlaceholder: 'Describe tu problema o sugerencia...',
+      send: 'Enviar',
+      sent: '¡Mensaje enviado!',
+      reportingTitle: 'Soporte y denuncias',
+      reportingDesc: 'Para denunciar contenido inapropiado o contactar soporte, usa el botón de bandera en los resultados.',
+      prohibited: 'Contenido prohibido: menores, deepfakes no consensuados, imágenes de celebridades sin autorización. Tiempo de respuesta: 48h hábiles.',
+    },
     settings: {
       privacy: 'Privacidad',
       terms: 'Términos',
