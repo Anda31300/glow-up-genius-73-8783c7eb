@@ -571,6 +571,10 @@ serve(async (req) => {
       supabaseAdmin.rpc('increment_daily_usage', { p_cost_eur: parseFloat(costEur) }).then(({ data }) => {
         console.log(`[DailyBudget] 📊 Today: €${(data as Array<{today_total_eur: number}>)?.[0]?.today_total_eur?.toFixed(2) ?? costEur}`);
       }).catch((e) => console.warn('[DailyBudget] Counter update failed (non-critical):', e));
+      // RGPD: update last_active_at for inactivity-based purge (fire-and-forget)
+      supabaseAdmin.from('profiles').update({ last_active_at: new Date().toISOString() })
+        .eq('id', authenticatedUserId)
+        .then(() => {}).catch(() => {});
     }
 
     console.log(`[enhance-image] 📐 Ratio: target="${targetAspectRatio}", original="${detectedOriginalRatio}", renderMode="${renderMode}"`);
