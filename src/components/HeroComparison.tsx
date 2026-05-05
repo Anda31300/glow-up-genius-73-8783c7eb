@@ -140,16 +140,16 @@ export const HeroComparison = () => {
   };
 
   return (
-    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-2">
-      {/* Category selector pills */}
-      <div className="flex gap-1 flex-wrap justify-center">
+    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-1">
+      {/* Selectors — single scrollable row */}
+      <div className="flex gap-1 overflow-x-auto no-scrollbar w-full px-1 pb-0.5">
         {HERO_CATEGORIES.map(cat => {
           const Icon = categoryIcons[cat];
           const isActive = category === cat;
           return (
             <button
               key={cat}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+              className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
                 isActive
                   ? "bg-foreground text-background shadow-sm"
                   : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -161,15 +161,12 @@ export const HeroComparison = () => {
             </button>
           );
         })}
-      </div>
-
-      {/* Mode toggle — clean pill design */}
-      <div className="flex gap-1 bg-muted/40 rounded-full p-1">
+        <div className="shrink-0 w-px bg-border/50 mx-0.5 self-stretch" />
         <button
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+          className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "studio"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
+              : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
           }`}
           onClick={() => switchMode("studio")}
         >
@@ -177,10 +174,10 @@ export const HeroComparison = () => {
           Pro Retouch
         </button>
         <button
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+          className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "magic"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
+              : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
           }`}
           onClick={() => switchMode("magic")}
         >
@@ -192,7 +189,7 @@ export const HeroComparison = () => {
       {/* Image comparison card */}
       <div
         ref={containerRef}
-        className="relative aspect-square h-[32vh] max-w-full mx-auto rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
+        className="relative w-full h-[160px] sm:h-[240px] mx-auto rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
