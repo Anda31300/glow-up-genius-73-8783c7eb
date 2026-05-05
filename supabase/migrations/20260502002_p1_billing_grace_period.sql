@@ -28,23 +28,25 @@ AS $$
   );
 $$;
 
--- Cron: expire grace periods daily at 02:00 UTC
--- (downgrades to freemium users whose grace has lapsed and no renewal came)
-SELECT cron.schedule(
-  'glowrate-grace-period-expiry',
-  '0 2 * * *',
-  $$
-    UPDATE public.profiles
-    SET
-      subscription_status = 'freemium',
-      credits_included_per_month = 0,
-      billing_grace_period_until = NULL,
-      updated_at = NOW()
-    WHERE
-      billing_grace_period_until IS NOT NULL
-      AND billing_grace_period_until < NOW()
-      AND subscription_status NOT IN ('freemium', 'inactive')
-  $$
-) WHERE NOT EXISTS (
-  SELECT 1 FROM cron.job WHERE jobname = 'glowrate-grace-period-expiry'
-);
+-- Cron: expire grace periods daily at 02:00 UTC (conditional: pg_cron may not be enabled)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'cron') THEN
+    PERFORM cron.schedule(
+      'glowrate-grace-period-expiry',
+      '0 2 * * *',
+      $cron$
+        UPDATE public.profiles
+        SET subscription_status = 'freemium', credits_included_per_month = 0,
+            billing_grace_period_until = NULL, updated_at = NOW()
+        WHERE billing_grace_period_until IS NOT NULL
+          AND billing_grace_period_until < NOW()
+          AND subscription_status NOT IN ('freemium', 'inactive')
+      $cron$
+    )
+    WHERE NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'glowrate-grace-period-expiry');
+  ELSE
+    RAISE NOTICE 'pg_cron not enabled — skipping grace period cron job';
+  END IF;
+END;
+$$;

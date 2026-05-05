@@ -85,10 +85,13 @@ REVOKE ALL ON FUNCTION public.distribute_yearly_bonuses() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.distribute_yearly_bonuses() TO service_role;
 
 -- 5. Daily cron: 09:00 UTC every day (warm user timezone coverage)
-SELECT cron.schedule(
-  'glowrate-yearly-bonus-distribute',
-  '0 9 * * *',
-  $$SELECT public.distribute_yearly_bonuses()$$
-) WHERE NOT EXISTS (
-  SELECT 1 FROM cron.job WHERE jobname = 'glowrate-yearly-bonus-distribute'
-);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'cron') THEN
+    PERFORM cron.schedule('glowrate-yearly-bonus-distribute', '0 9 * * *', 'SELECT public.distribute_yearly_bonuses()')
+    WHERE NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'glowrate-yearly-bonus-distribute');
+  ELSE
+    RAISE NOTICE 'pg_cron not enabled — skipping yearly-bonus-distribute cron job';
+  END IF;
+END;
+$$;

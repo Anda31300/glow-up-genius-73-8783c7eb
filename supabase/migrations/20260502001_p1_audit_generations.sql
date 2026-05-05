@@ -29,11 +29,13 @@ CREATE INDEX IF NOT EXISTS audit_generations_user_idx
 ALTER TABLE public.audit_generations ENABLE ROW LEVEL SECURITY;
 
 -- Users can only read their own audit records (RGPD Art. 15 — right of access)
+DROP POLICY IF EXISTS "Users can view own audit generations" ON public.audit_generations;
 CREATE POLICY "Users can view own audit generations"
   ON public.audit_generations FOR SELECT
   USING (auth.uid() = user_id);
 
 -- Only server-side (SECURITY DEFINER functions) can insert
+DROP POLICY IF EXISTS "Service role can insert audit generations" ON public.audit_generations;
 CREATE POLICY "Service role can insert audit generations"
   ON public.audit_generations FOR INSERT
   WITH CHECK (true); -- insert via service_role key from edge function

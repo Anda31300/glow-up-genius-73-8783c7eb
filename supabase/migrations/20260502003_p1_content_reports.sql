@@ -15,16 +15,19 @@ CREATE TABLE IF NOT EXISTS public.content_reports (
 ALTER TABLE public.content_reports ENABLE ROW LEVEL SECURITY;
 
 -- Users can submit reports
+DROP POLICY IF EXISTS "Users can insert reports" ON public.content_reports;
 CREATE POLICY "Users can insert reports"
   ON public.content_reports FOR INSERT
   WITH CHECK (auth.uid() = reporter_id);
 
 -- Users can view their own reports
+DROP POLICY IF EXISTS "Users can view own reports" ON public.content_reports;
 CREATE POLICY "Users can view own reports"
   ON public.content_reports FOR SELECT
   USING (auth.uid() = reporter_id);
 
 -- Admins can view and update all reports
+DROP POLICY IF EXISTS "Admins can manage reports" ON public.content_reports;
 CREATE POLICY "Admins can manage reports"
   ON public.content_reports FOR ALL
   USING (

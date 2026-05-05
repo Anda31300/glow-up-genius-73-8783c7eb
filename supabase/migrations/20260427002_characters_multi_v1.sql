@@ -1,4 +1,4 @@
--- ============================================================================
+- ============================================================================
 -- 2026-04-27 — Multi-Character Architecture (Plan A v1.2)
 -- ============================================================================
 -- Refonte du Character Lock : passage mono-profil -> multi-character avec
@@ -94,26 +94,31 @@ CREATE INDEX IF NOT EXISTS idx_characters_unlocked
 -- ----------------------------------------------------------------------------
 ALTER TABLE public.characters ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "characters_user_select_own" ON public.characters;
 CREATE POLICY "characters_user_select_own"
   ON public.characters
   FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "characters_user_insert_own" ON public.characters;
 CREATE POLICY "characters_user_insert_own"
   ON public.characters
   FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "characters_user_update_own" ON public.characters;
 CREATE POLICY "characters_user_update_own"
   ON public.characters
   FOR UPDATE TO authenticated
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "characters_user_delete_own" ON public.characters;
 CREATE POLICY "characters_user_delete_own"
   ON public.characters
   FOR DELETE TO authenticated
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "characters_service_role_all" ON public.characters;
 CREATE POLICY "characters_service_role_all"
   ON public.characters
   FOR ALL TO service_role

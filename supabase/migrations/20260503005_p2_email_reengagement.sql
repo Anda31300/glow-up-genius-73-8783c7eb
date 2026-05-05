@@ -36,38 +36,18 @@ GRANT EXECUTE ON FUNCTION public.get_inactive_users(INTEGER) TO service_role;
 -- Edge function `send-reengagement` handles the actual send via Resend.
 -- These crons call it for D+7 and D+30 cohorts.
 
--- D+7 re-engagement: runs daily at 10:00 UTC
-SELECT cron.schedule(
-  'glowrate-reengagement-d7',
-  '0 10 * * *',
-  $$
-    SELECT net.http_post(
-      url := current_setting('app.supabase_url') || '/functions/v1/send-reengagement',
-      headers := jsonb_build_object(
-        'Content-Type', 'application/json',
-        'Authorization', 'Bearer ' || current_setting('app.service_role_key')
-      ),
-      body := '{"cohort": "d7"}'::jsonb
-    )
-  $$
-) WHERE NOT EXISTS (
-  SELECT 1 FROM cron.job WHERE jobname = 'glowrate-reengagement-d7'
-);
-
--- D+30 re-engagement: runs daily at 10:05 UTC
-SELECT cron.schedule(
-  'glowrate-reengagement-d30',
-  '5 10 * * *',
-  $$
-    SELECT net.http_post(
-      url := current_setting('app.supabase_url') || '/functions/v1/send-reengagement',
-      headers := jsonb_build_object(
-        'Content-Type', 'application/json',
-        'Authorization', 'Bearer ' || current_setting('app.service_role_key')
-      ),
-      body := '{"cohort": "d30"}'::jsonb
-    )
-  $$
-) WHERE NOT EXISTS (
-  SELECT 1 FROM cron.job WHERE jobname = 'glowrate-reengagement-d30'
-);
+-- D+7 and D+30 re-engagement crons (conditional: pg_cron may not be enabled)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'cron') THEN
+    PERFORM cron.schedule('glowrate-reengagement-d7', '0 10 * * *',
+      $sql$SELECT net.http_post(url := current_setting('app.supabase_url') || '/functions/v1/send-reengagement', headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer '||current_setting('app.service_role_key')), body := '{"cohort":"d7"}'::jsonb)$sql$
+    ) WHERE NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'glowrate-reengagement-d7');
+    PERFORM cron.schedule('glowrate-reengagement-d30', '5 10 * * *',
+      $sql$SELECT net.http_post(url := current_setting('app.supabase_url') || '/functions/v1/send-reengagement', headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer '||current_setting('app.service_role_key')), body := '{"cohort":"d30"}'::jsonb)$sql$
+    ) WHERE NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'glowrate-reengagement-d30');
+  ELSE
+    RAISE NOTICE 'pg_cron not enabled — skipping reengagement cron jobs';
+  END IF;
+END;
+$$;

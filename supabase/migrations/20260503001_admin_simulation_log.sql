@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.admin_simulation_log (
 -- Only admins can read/write this table
 ALTER TABLE public.admin_simulation_log ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Admins can manage simulation logs" ON public.admin_simulation_log;
 CREATE POLICY "Admins can manage simulation logs"
   ON public.admin_simulation_log
   FOR ALL

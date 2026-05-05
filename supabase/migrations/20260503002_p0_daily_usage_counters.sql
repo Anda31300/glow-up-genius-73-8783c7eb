@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS public.daily_usage_counters (
 
 -- Service role only — edge functions write here
 ALTER TABLE public.daily_usage_counters ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "service_role_only" ON public.daily_usage_counters;
 CREATE POLICY "service_role_only" ON public.daily_usage_counters
   FOR ALL USING (auth.role() = 'service_role');
 

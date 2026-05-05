@@ -37,6 +37,7 @@ ON CONFLICT (id) DO NOTHING;
 -- ----------------------------------------------------------------------------
 -- Lecture : seul l'owner peut lister/lire ses photos. Edge Functions avec
 -- service_role contournent ce RLS via signedUrl (audit trail conserve).
+DROP POLICY IF EXISTS "character_photos_user_select_own" ON storage.objects;
 CREATE POLICY "character_photos_user_select_own"
 ON storage.objects
 FOR SELECT TO authenticated
@@ -46,6 +47,7 @@ USING (
 );
 
 -- Insertion : path doit commencer par auth.uid() (premier dossier).
+DROP POLICY IF EXISTS "character_photos_user_insert_own" ON storage.objects;
 CREATE POLICY "character_photos_user_insert_own"
 ON storage.objects
 FOR INSERT TO authenticated
@@ -55,6 +57,7 @@ WITH CHECK (
 );
 
 -- Mise a jour (rare : remplacement photo) : meme contrainte.
+DROP POLICY IF EXISTS "character_photos_user_update_own" ON storage.objects;
 CREATE POLICY "character_photos_user_update_own"
 ON storage.objects
 FOR UPDATE TO authenticated
@@ -65,6 +68,7 @@ USING (
 
 -- Suppression : meme contrainte. Cascade declenchee par Edge Function
 -- delete-account-data (USER_DATA_BUCKETS) ou par C6 manager (delete character).
+DROP POLICY IF EXISTS "character_photos_user_delete_own" ON storage.objects;
 CREATE POLICY "character_photos_user_delete_own"
 ON storage.objects
 FOR DELETE TO authenticated
@@ -75,6 +79,7 @@ USING (
 
 -- service_role bypass (utilise par generate-from-character pour signedUrl
 -- + delete-account-data + manager characters Edge Function en C6)
+DROP POLICY IF EXISTS "character_photos_service_role_all" ON storage.objects;
 CREATE POLICY "character_photos_service_role_all"
 ON storage.objects
 FOR ALL TO service_role

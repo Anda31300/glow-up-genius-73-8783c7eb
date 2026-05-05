@@ -15,11 +15,13 @@ CREATE TABLE IF NOT EXISTS public.waitlist_emails (
 ALTER TABLE public.waitlist_emails ENABLE ROW LEVEL SECURITY;
 
 -- Public can INSERT (email capture form — no auth required)
+DROP POLICY IF EXISTS "anyone_can_join_waitlist" ON public.waitlist_emails;
 CREATE POLICY "anyone_can_join_waitlist"
   ON public.waitlist_emails FOR INSERT
   WITH CHECK (true);
 
 -- Only service_role can read (admin dashboard)
+DROP POLICY IF EXISTS "service_role_can_read" ON public.waitlist_emails;
 CREATE POLICY "service_role_can_read"
   ON public.waitlist_emails FOR SELECT
   USING (auth.role() = 'service_role');

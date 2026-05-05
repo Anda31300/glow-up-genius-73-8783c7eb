@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS public.promo_code_usages (
 
 ALTER TABLE public.promo_code_usages ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own promo usages" ON public.promo_code_usages;
 CREATE POLICY "Users can view own promo usages"
   ON public.promo_code_usages FOR SELECT
   USING (auth.uid() = user_id);
@@ -33,8 +34,7 @@ CREATE OR REPLACE FUNCTION public.redeem_promo_code_atomic(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
-AS $$
+AS $redeem_promo$
 DECLARE
   v_promo RECORD;
   v_already_used BOOLEAN;
@@ -86,10 +86,14 @@ BEGIN
     'code', v_promo.code
   );
 END;
-$$;
+$redeem_promo$;
 
--- Backfill: ensure current_uses is 0 where NULL
-UPDATE public.promo_codes SET current_uses = 0 WHERE current_uses IS NULL;
+-- Backfill: ensure current_uses is 0 where NULL (wrapped in DO to avoid CLI parser confusion)
+DO $backfill$
+BEGIN
+  UPDATE public.promo_codes SET current_uses = 0 WHERE current_uses IS NULL;
+END;
+$backfill$;
 
 -- ============================================================
 -- P0-5: diagnostic_jobs + diagnostics tables
@@ -107,6 +111,7 @@ CREATE TABLE IF NOT EXISTS public.diagnostic_jobs (
 
 ALTER TABLE public.diagnostic_jobs ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own diagnostic jobs" ON public.diagnostic_jobs;
 CREATE POLICY "Users can view own diagnostic jobs"
   ON public.diagnostic_jobs FOR SELECT
   USING (auth.uid() = user_id);
@@ -122,6 +127,7 @@ CREATE TABLE IF NOT EXISTS public.diagnostics (
 
 ALTER TABLE public.diagnostics ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view own diagnostics" ON public.diagnostics;
 CREATE POLICY "Users can view own diagnostics"
   ON public.diagnostics FOR SELECT
   USING (auth.uid() = user_id);
@@ -138,6 +144,7 @@ CREATE TABLE IF NOT EXISTS public.system_flags (
 ALTER TABLE public.system_flags ENABLE ROW LEVEL SECURITY;
 
 -- WITH CHECK added: ensures INSERT/UPDATE also require admin role
+DROP POLICY IF EXISTS "Admin can manage system flags" ON public.system_flags;
 CREATE POLICY "Admin can manage system flags"
   ON public.system_flags FOR ALL
   USING (

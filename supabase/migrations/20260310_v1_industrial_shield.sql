@@ -60,17 +60,21 @@ WITH CHECK (auth.role() = 'service_role');
 -- Uses SELECT FOR UPDATE to prevent concurrent credit modifications.
 -- ───────────────────────────────────────────────────────────────────────
 
--- Extend operation_type CHECK constraint to include sse_failure_refund
-ALTER TABLE credit_transactions DROP CONSTRAINT IF EXISTS credit_transactions_operation_type_check;
-ALTER TABLE credit_transactions ADD CONSTRAINT credit_transactions_operation_type_check
-  CHECK (operation_type IN (
-    'deduction',
-    'refund',
-    'purchase',
-    'bonus',
-    'autopilot_refund',
-    'sse_failure_refund'  -- new: full refund when SSE stream fails before any variant
-  ));
+-- Extend operation_type CHECK constraint to include sse_failure_refund (conditional: table may not exist on all envs)
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name = 'credit_transactions'
+  ) THEN
+    ALTER TABLE public.credit_transactions DROP CONSTRAINT IF EXISTS credit_transactions_operation_type_check;
+    ALTER TABLE public.credit_transactions ADD CONSTRAINT credit_transactions_operation_type_check
+      CHECK (operation_type IN (
+        'deduction', 'refund', 'purchase', 'bonus', 'autopilot_refund', 'sse_failure_refund'
+      ));
+  END IF;
+END;
+$$;
 
 -- Function: Refund credits when SSE stream fails with 0 successful variants
 -- Called by Edge Function service role — no admin check required.

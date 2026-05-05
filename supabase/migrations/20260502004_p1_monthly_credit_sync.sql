@@ -59,10 +59,13 @@ GRANT EXECUTE ON FUNCTION public.sync_monthly_credits() TO service_role;
 
 -- 5. Supabase Cron: run on 1st of every month at 00:05 UTC
 -- (requires pg_cron extension — enabled by default on Supabase Pro+)
-SELECT cron.schedule(
-  'glowrate-monthly-credit-sync',   -- job name (idempotent)
-  '5 0 1 * *',                       -- cron expression: 00:05 on the 1st
-  $$SELECT public.sync_monthly_credits()$$
-) WHERE NOT EXISTS (
-  SELECT 1 FROM cron.job WHERE jobname = 'glowrate-monthly-credit-sync'
-);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'cron') THEN
+    PERFORM cron.schedule('glowrate-monthly-credit-sync', '5 0 1 * *', 'SELECT public.sync_monthly_credits()')
+    WHERE NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'glowrate-monthly-credit-sync');
+  ELSE
+    RAISE NOTICE 'pg_cron not enabled — skipping monthly-credit-sync cron job';
+  END IF;
+END;
+$$;
