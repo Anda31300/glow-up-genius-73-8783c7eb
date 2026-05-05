@@ -10,6 +10,7 @@ export const fr = {
       success: 'Succès',
       change: 'Changer',
       continue: 'Continuer',
+      undo: 'Annuler',
     },
     errors: {
       generic: 'Une erreur est survenue. Veuillez réessayer.',
@@ -100,6 +101,7 @@ export const fr = {
       before: 'Avant',
       proTools: 'Outils Pro',
       continue: 'Continuer',
+      undo: 'Annuler',
       analyzeAnother: 'Analyser une autre photo',
       characterMode: {
         title: 'Génération depuis ce personnage',

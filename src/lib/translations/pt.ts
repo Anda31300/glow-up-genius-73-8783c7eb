@@ -10,6 +10,7 @@ export const pt = {
       success: 'Sucesso',
       change: 'Change',
       continue: 'Continuar',
+      undo: 'Desfazer',
     },
     errors: {
       generic: 'Algo correu mal. Por favor, tente novamente.',
@@ -100,6 +101,7 @@ export const pt = {
       before: 'Antes',
       proTools: 'Ferramentas Pro',
       continue: 'Continuar',
+      undo: 'Desfazer',
       analyzeAnother: 'Analisar outra foto',
       characterMode: {
         title: 'Generating from this character',
@@ -530,6 +532,7 @@ export const pt = {
         title: 'Validação de resultados',
         description: 'A nova pontuação ({new}) é inferior à anterior ({previous}).',
         continue: 'Continuar mesmo assim',
+      undo: 'Desfazer',
         chooseVariant: 'Escolher outra variante',
         retry: 'Tentar novamente (reembolsado)',
       },

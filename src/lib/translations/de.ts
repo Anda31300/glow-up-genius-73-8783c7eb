@@ -10,6 +10,7 @@ export const de = {
       success: 'Erfolg',
       change: 'Change',
       continue: 'Weiter',
+      undo: 'Rückgängig',
     },
     errors: {
       generic: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
@@ -100,6 +101,7 @@ export const de = {
       before: 'Vorher',
       proTools: 'Pro-Werkzeuge',
       continue: 'Weiter',
+      undo: 'Rückgängig',
       analyzeAnother: 'Ein anderes Foto analysieren',
       characterMode: {
         title: 'Generating from this character',
@@ -553,6 +555,7 @@ export const de = {
         title: 'Ergebnisvalidierung',
         description: 'Neue Bewertung ({new}) ist niedriger als die vorherige ({previous}).',
         continue: 'Trotzdem fortfahren',
+      undo: 'Rückgängig',
         chooseVariant: 'Andere Variante wählen',
         retry: 'Erneut versuchen (erstattet)',
       },

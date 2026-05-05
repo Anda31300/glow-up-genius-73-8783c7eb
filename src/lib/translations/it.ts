@@ -10,6 +10,7 @@ export const it = {
       success: 'Successo',
       change: 'Change',
       continue: 'Continua',
+      undo: 'Annulla',
     },
     errors: {
       generic: 'Qualcosa è andato storto. Riprova.',
@@ -100,6 +101,7 @@ export const it = {
       before: 'Prima',
       proTools: 'Strumenti Pro',
       continue: 'Continua',
+      undo: 'Annulla',
       analyzeAnother: 'Analizza un\'altra foto',
       characterMode: {
         title: 'Generating from this character',
@@ -530,6 +532,7 @@ export const it = {
         title: 'Validazione dei risultati',
         description: 'Il nuovo punteggio ({new}) è inferiore al precedente ({previous}).',
         continue: 'Continua comunque',
+      undo: 'Annulla',
         chooseVariant: 'Scegli un\'altra variante',
         retry: 'Riprova (rimborsato)',
       },

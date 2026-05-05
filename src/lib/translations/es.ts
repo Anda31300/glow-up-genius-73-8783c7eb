@@ -10,6 +10,7 @@ export const es = {
       success: 'Éxito',
       change: 'Change',
       continue: 'Continuar',
+      undo: 'Deshacer',
     },
     errors: {
       generic: 'Algo salió mal. Por favor, inténtalo de nuevo.',
@@ -100,6 +101,7 @@ export const es = {
       before: 'Antes',
       proTools: 'Herramientas Pro',
       continue: 'Continuar',
+      undo: 'Deshacer',
       analyzeAnother: 'Analizar otra foto',
       characterMode: {
         title: 'Generating from this character',
@@ -525,6 +527,7 @@ export const es = {
         title: 'Validación de resultados',
         description: 'La nueva puntuación ({new}) es inferior a la anterior ({previous}).',
         continue: 'Continuar de todos modos',
+      undo: 'Deshacer',
         chooseVariant: 'Elegir otra variante',
         retry: 'Reintentar (reembolsado)',
       },

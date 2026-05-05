@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Zap, ExternalLink, RefreshCw, Loader2 } from "lucide-react";
+import { Zap, ExternalLink, RefreshCw, Loader2, AlertTriangle, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SettingsPageLayout } from "@/components/layout/SettingsPageLayout";
@@ -122,10 +122,11 @@ export default function BillingPage() {
                 {/* Grace period warning */}
                 {billingProfile.billing_grace_period_until && new Date(billingProfile.billing_grace_period_until) > new Date() && (
                   <div className="flex items-start gap-2 py-2 px-3 mb-2 bg-destructive/10 border border-destructive/20 rounded-lg">
+                    <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-destructive font-medium">
                       {isFr
-                        ? `⚠️ Problème de paiement — accès maintenu jusqu'au ${new Date(billingProfile.billing_grace_period_until).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
-                        : `⚠️ Payment issue — access maintained until ${new Date(billingProfile.billing_grace_period_until).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`}
+                        ? `Problème de paiement — accès maintenu jusqu'au ${new Date(billingProfile.billing_grace_period_until).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
+                        : `Payment issue — access maintained until ${new Date(billingProfile.billing_grace_period_until).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`}
                     </span>
                   </div>
                 )}
@@ -169,7 +170,7 @@ export default function BillingPage() {
                     {creditsIncludedPerMonth > 0 && (
                       <div className="flex items-center justify-between py-1.5 border-t border-border">
                         <span>{isFr ? 'Crédits par renouvellement' : 'Credits per renewal'}</span>
-                        <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} cr</span>
+                        <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} {isFr ? 'crédits' : 'credits'}</span>
                       </div>
                     )}
                     {creditsPeriodStartAt && (
@@ -196,8 +197,9 @@ export default function BillingPage() {
                   const j15Date = new Date(start.getTime() + 15 * 24 * 60 * 60 * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
                   return (
                     <div className="mt-2 pt-2 border-t border-border space-y-1">
-                      <p className="text-[11px] font-medium text-primary">
-                        {isFr ? '🎁 Annual Welcome Bonus à venir' : '🎁 Annual Welcome Bonus incoming'}
+                      <p className="flex items-center gap-1.5 text-[11px] font-medium text-primary">
+                        <Gift className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        {isFr ? 'Annual Welcome Bonus à venir' : 'Annual Welcome Bonus incoming'}
                       </p>
                       {(billingProfile.yearly_bonus_j8_pending ?? 0) > 0 && (
                         <div className="flex items-center justify-between text-[11px]">

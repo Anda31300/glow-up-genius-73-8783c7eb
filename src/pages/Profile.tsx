@@ -98,7 +98,7 @@ const Profile = () => {
     setSavingLang(false);
     if (!ok) { setSelectedLang(prev); return; }
     toast.success(t('settings.success'), {
-      action: { label: 'Undo', onClick: () => handleLanguageChange(prev) },
+      action: { label: t('common.undo'), onClick: () => handleLanguageChange(prev) },
     });
   };
 
@@ -167,7 +167,7 @@ const Profile = () => {
   if (loading) {
     return (
       <div className="min-h-dvh pb-20 flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <div className="animate-pulse text-muted-foreground">{t('profile.loading')}</div>
       </div>
     );
   }
@@ -193,18 +193,18 @@ const Profile = () => {
             </div>
             
             <div>
-              <h2 className="text-xl font-semibold mb-2">Welcome to GlowRate!</h2>
+              <h2 className="text-xl font-semibold mb-2">{t('auth.welcomeMessage')}</h2>
               <p className="text-muted-foreground">
-                Sign in to access all features
+                {t('auth.signInToAccess')}
               </p>
             </div>
-            
-            <Button 
+
+            <Button
               className="gradient-hero text-white font-semibold"
               onClick={() => navigate("/auth")}
             >
               <LogIn className="w-4 h-4 mr-2" />
-              Sign In / Sign Up
+              {t('auth.signInSignUp')}
             </Button>
           </Card>
         ) : (
@@ -250,8 +250,8 @@ const Profile = () => {
               <Card className="p-4 border-primary/20 bg-primary/5 flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
                 <div>
-                  <p className="text-sm font-semibold text-primary">Getting Started complete</p>
-                  <p className="text-xs text-muted-foreground">+20 credits earned</p>
+                  <p className="text-sm font-semibold text-primary">{t('onboarding.title')}</p>
+                  <p className="text-xs text-muted-foreground">{t('onboarding.reward')}</p>
                 </div>
               </Card>
             ) : (
@@ -324,7 +324,7 @@ const Profile = () => {
                   onClick={() => navigate("/admin")}
                 >
                   <Shield className="w-4 h-4 mr-2" />
-                  Admin Panel
+                  {t('profile.adminPanel')}
                 </Button>
               )}
 

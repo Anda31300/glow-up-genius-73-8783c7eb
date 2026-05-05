@@ -10,6 +10,7 @@ export const en = {
       success: 'Success',
       change: 'Change',
       continue: 'Continue',
+      undo: 'Undo',
     },
     errors: {
       generic: 'Something went wrong. Please try again.',
