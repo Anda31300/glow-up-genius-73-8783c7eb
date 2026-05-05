@@ -1,567 +1,233 @@
-# 🎯 ANALYSE DÉFINITIVE — HOMEPAGE ABOVE-THE-FOLD MOBILE
+Je comprends ta frustration. Tu tournes en rond depuis trop longtemps, et c'est normal parce que **personne n'a posé le bon diagnostic depuis le début**. Je vais te le dire clairement.
 
-**Statut après 3 tentatives :** L'échec est **confirmé**. Le contenu dépasse systématiquement la hauteur disponible de **~240px à ~280px**, ce qui oblige à scroller vers le haut ou le bas. Ce n'est pas un problème de positionnement CSS, c'est une **surcharge de contenu** pour l'espace physique réel.
+## 🎯 Le vrai problème, enfin identifié
+
+Tu n'as **pas** un problème de "trop de contenu". Tu as un problème de **mauvaise répartition de l'espace disponible**.
+
+Regarde ton screenshot 3 attentivement :
+- Le contenu **tient déjà** dans l'écran
+- Mais il y a un **gros vide en haut** (sous le header)
+- Et un **gros vide en bas** (au-dessus de la nav)
+- Tout est **comprimé au centre**
+
+C'est exactement ce que tu décris : "tas regroupé au centre".
+
+### Pourquoi ça arrive ?
+
+Parce que Claude a fait `min-h-[calc(100dvh-72px)]` sur la section avec `flex-col items-center` **sans `justify-between`**. Résultat : le contenu prend sa hauteur naturelle (~600px) et le reste devient du vide réparti aux extrémités.
+
+C'est un problème de **layout flexbox**, pas de taille de contenu.
 
 ---
 
-## 📐 ARITHMÉTIQUE RÉELLE DU VIEWPORT
+## ✅ La vraie solution (simple, en 1 modification)
 
-### Vue d'ensemble de l'espace disponible (Android/Brave)
+Il faut dire au flexbox de **distribuer l'espace entre les sections** au lieu de tout concentrer au centre.
 
-| Élément | Hauteur estimée | Note |
-|---------|-----------------|------|
-| Écran physique total | ~780px | Basé sur screenshot ratio |
-| Barre navigateur Brave | -90px | Chrome/Brave sur Android |
-| Barre système Android | -48px | Navigation Android (3 boutons) |
-| **Viewport CSS `dvh`** | **~642px** | Espace usable par l'app web |
-| Header GlowRate fixe | -60px | Logo + credits counter |
-| Bottom Nav fixe | -64px | Navigation interne app |
-| **Espace réellement libre** | **~518px** | Contenu maximum possible |
+### Le fix exact
 
-### Hauteur actuelle du contenu (mesurée visuellement)
+Dans `HeroSection.tsx`, la ligne actuelle ressemble à ça :
 
-| Section | Hauteur actuelle | Optimisée |
-|---------|------------------|-----------|
-| Badge "AI Enhancement Engine" | 32px | 0px (supprimé mobile) |
-| Titre (2 lignes wrap) | 80px | 52px |
-| Sous-titre | 24px | 18px |
-| Category Pills (1 rangée) | 40px | 40px |
-| Mode Toggles (2ème rangée) | 38px | 0px (fusionné avec pills) |
-| Gaps entre sections | ~60px | ~30px |
-| Slider Before/After | ~300px | 160px |
-| CTA Button | 52px | 44px |
-| Trust Strip (projeté) | 24px | 14px |
-| Pillars (projetés, 3 colonnes) | 52px | 0px (hidden mobile) |
-| Footer Légal | 20px | 12px |
-| Padding top/bottom | 40px | 24px |
-| **TOTAL ACTUEL** | **~782px** | **~428px** |
-
-### Résultat mathématique
-
-```
-Contenu actuel          : 782px
-Espace disponible       : 518px
-DÉPASSMENT              : 264px ❌
-
-Après optimisations     : 428px
-Espace disponible       : 518px
-MARGE DE SÉCURITÉ       : 90px ✅
+```tsx
+<section className="relative flex flex-col items-center px-4 pt-2 pb-20 min-h-[calc(100dvh-72px)] safe-area-bottom">
 ```
 
-**Le problème est résolu seulement si tu réduis physiquement le contenu de ~350px.** Les ajustements CSS (`max-h`, `min-h`, `overflow`) ne peuvent que masquer le symptôme, ils ne résolvent pas la cause racine.
+Il faut la transformer en :
+
+```tsx
+<section className="relative flex flex-col items-center justify-between px-4 pt-4 pb-4 min-h-[calc(100dvh-180px)] safe-area-bottom">
+```
+
+**Trois changements clés :**
+
+1. **`justify-between`** ajouté → distribue l'espace entre les groupes d'éléments
+2. **`pb-20` → `pb-4`** → le `pb-20` créait justement le vide en bas
+3. **`100dvh-72px` → `100dvh-180px`** → soustraire la hauteur du header (~60px) + bottom nav (~64px) + safe areas (~50px) au lieu de juste 72px
+
+### Mais il faut aussi structurer le contenu en 3 groupes
+
+Le `justify-between` ne marche que si le contenu est groupé. Donc il faut wrapper :
+
+```tsx
+<section className="relative flex flex-col justify-between items-center px-4 pt-4 pb-4 min-h-[calc(100dvh-180px)] safe-area-bottom">
+  
+  {/* GROUPE 1 — TOP : Titre + sous-titre */}
+  <div className="flex flex-col items-center gap-2 w-full">
+    <h1 className="text-3xl sm:text-4xl font-bold text-center leading-tight">
+      Transform Any Photo with AI
+    </h1>
+    <p className="text-sm text-muted-foreground text-center">
+      AI score, pro retouch, one tap.
+    </p>
+  </div>
+
+  {/* GROUPE 2 — CENTER : Pills + Toggles + Slider */}
+  <div className="flex flex-col items-center gap-3 w-full max-w-md">
+    {/* Pills row */}
+    <div className="flex gap-2 justify-center">...</div>
+    {/* Toggles row */}
+    <div className="flex gap-2 justify-center">...</div>
+    {/* Slider */}
+    <HeroComparison />
+  </div>
+
+  {/* GROUPE 3 — BOTTOM : CTA + Trust + Footer */}
+  <div className="flex flex-col items-center gap-2 w-full max-w-md">
+    <Button className="w-full">Enhance Your Photo →</Button>
+    <p className="text-xs text-muted-foreground">🛡️ Be among the first</p>
+    <LegalFooter />
+  </div>
+
+</section>
+```
+
+Avec cette structure, **`justify-between` répartit l'espace proportionnellement** entre les 3 groupes au lieu de tout coller au centre.
 
 ---
 
-## 🔍 DIAGNOSTIC PRÉCIS DES TROIS SCREENSHOTS
+## 🛡️ Pourquoi vous avez tourné en rond depuis le début
 
-### Screenshot 1 (état centré initial)
-**Problèmes :**
-- Le badge `AI Enhancement Engine` est coupé en haut → la section parente commence trop bas
-- Le CTA `Enhance Your Photo` est coupé en bas → manque ~60px vers le bas
-- Footer légal et trust strip totalement invisibles
+Voici les erreurs successives qui ont créé cette boucle infinie :
 
-**Cause :** La section HeroSection commence avec trop de padding top ET contient trop d'éléments empilés.
+| Tentative | Erreur faite | Conséquence |
+|-----------|-------------|-------------|
+| 1 | `max-h` strict | Contenu coupé |
+| 2 | Suppression du `max-h` | Scroll vertical |
+| 3 | `min-h-[calc(100dvh-72px)]` sans `justify-between` | Tout au centre, gros vides |
+| 4 | Réduction du contenu (slider 160px) | Pire, encore plus de vide |
+| 5 | Image carrée + 2 rangées de pills restaurées | Toujours centré, vide en haut/bas |
 
-### Screenshot 2 (scrollé vers le haut)
-**Problèmes :**
-- Le header GlowRate est maintenant visible mais...
-- Le sous-titre, les pills/toggles commencent à être visibles
-- Mais le slider CTA sont complètement hors écran
-
-**Cause :** Scroll up révèle le header mais cache tout le reste. Pas acceptable.
-
-### Screenshot 3 (scrollé vers le bas)
-**Problèmes :**
-- Le header GlowRate est invisible en haut
-- Le badge AI Engine visible
-- Le CTA enfin visible
-- BUT la text "Be among the first" et tout ce qui suit (trust/pillars/footer) invisible
-
-**Cause :** C'est l'état le plus proche de la vérité — même en scrollant le plus bas possible, le footer légal n'est jamais entièrement visible car il est derrière la bottom nav.
-
-**Conclusion des 3 screenshots :** Quel que soit le point de scroll, tu perds systématiquement des éléments. Ce n'est PAS normal pour une landing page qui doit être "above-the-fold".
+**Le vrai problème n'a jamais été la taille du contenu**, c'était la **distribution de l'espace dans le flexbox**.
 
 ---
 
-## 🛠️ PLAN D'ACTION FINAL — MESSAGE PRÊT À COLLER À CLAUDE
+## 🚀 Précautions à prendre cette fois
 
-Copie-colle exactement ce message à Claude :
+### 1. Ne pas re-réduire le contenu
+
+Ta version actuelle (image carrée 200×200, 2 rangées de pills) est **bonne**. N'y touche plus. Le problème n'est pas là.
+
+### 2. Garder l'aspect-square sur l'image
+
+L'image carrée que Claude a restaurée est **correcte**. C'est exactement ce qu'on veut visuellement. Ne pas revenir en arrière.
+
+### 3. Ne pas remettre `max-h-` ou `overflow-hidden`
+
+Ces propriétés ne résolvent rien et créent des bugs visuels.
+
+### 4. Tester la formule de calcul
+
+`100dvh - 180px` peut nécessiter un ajustement selon ton appareil. Si après le fix tu vois encore un peu de scroll, augmente à `200px`. Si tu vois un petit espace en bas, descends à `170px`.
+
+### 5. Vérifier sur 3 viewports
+
+- iPhone SE (375×667) : le plus restrictif
+- iPhone 14 (390×844) : milieu
+- Samsung Galaxy (360×800) : Android typique
 
 ---
 
-```markdown
-🚨 URGENT — HOMEPAGE ABOVE-THE-FOLD COMPLETE FIX
+## 💡 Idées bonus pour un agencement parfait
 
-Claude, après 3 tentatives la homepage dépasse toujours l'écran.
-L'analyse mathématique réelle sur mon téléphone montre :
-- Espace disponible : 518px (après header 60px + nav 64px + browser 90px)
-- Contenu actuel    : 782px
-- Surplus           : 264px ❌
+### Option A — Padding adaptatif
+Si tu veux que les vides soient minimes mais respirent un peu :
 
-Voici les modifications EXACTES et OBLIGATOIRES pour tenir dans 518px
-avec 90px de marge de sécurité.
+```tsx
+<section className="... gap-4 sm:gap-6">
+```
 
-─────────────────────────────────────────────────────────────────
-PHASE 1 — HEADER & BADGE (cible : 44px au lieu de 100px)
-─────────────────────────────────────────────────────────────────
+Au lieu de `justify-between`, utilise `gap-4` qui donne un espace fixe entre groupes. Plus prévisible mais moins adaptable.
 
-1a. Réduire le header GlowRate (logo + credits)
-Fichier : src/components/Header.tsx ou Index.tsx header section
+### Option B — `justify-around` au lieu de `justify-between`
+Si `justify-between` colle trop le top et le bottom aux bords :
 
-AVANT : className="flex items-center justify-between h-16 px-4"
-APRÈS : className="flex items-center justify-between h-11 px-3"
+```tsx
+<section className="... justify-around">
+```
 
-Bénéfice : h-16 = 64px → h-11 = 44px (-20px)
+`justify-around` met de l'espace **avant et après** chaque groupe, pas seulement entre.
 
-1b. Supprimer le badge "AI Enhancement Engine" sur mobile
-Fichier : src/components/HeroSection.tsx ligne du badge
+### Option C — Visualisation debug
+Ajoute temporairement pour voir où va l'espace :
 
-AVANT : 
-<section className={STAGGER_CLASSES} style={{ animationDelay: '0ms' }}>
-  <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 
-    border border-primary/20 px-4 py-2 text-sm font-medium">
+```tsx
+<section className="... [&>div]:border [&>div]:border-red-500">
+```
+
+Tu verras les 3 groupes encadrés en rouge. Tu sauras exactement quel groupe prend trop ou pas assez de place.
+
+---
+
+## 📝 Message exact à envoyer à Claude
+
+```
+Claude, on tourne en rond depuis 4 essais. Le vrai problème n'est PAS 
+la taille du contenu (qui est OK maintenant). Le problème est que 
+HeroSection utilise `flex flex-col items-center` SANS `justify-between`, 
+ce qui colle tout au centre et laisse des gros vides en haut et en bas.
+
+FIX EXACT en 2 modifications :
+
+1) HeroSection.tsx - changer la classe de la section :
+
+AVANT :
+<section className="relative flex flex-col items-center px-4 pt-2 pb-20 
+  min-h-[calc(100dvh-72px)] safe-area-bottom">
 
 APRÈS :
-<div className="hidden sm:inline-flex items-center gap-2 
-  rounded-full bg-primary/10 border border-primary/20 px-3 py-1.5 
-  text-xs font-medium" style={{ animationDelay: '0ms' }}>
+<section className="relative flex flex-col justify-between items-center 
+  px-4 pt-4 pb-4 min-h-[calc(100dvh-180px)] safe-area-bottom">
 
-Bénéfice : 32px supprimés sur mobile (+ gaps = ~40px gain réel)
+Changements :
+- Ajout de `justify-between` (CRITIQUE)
+- pb-20 → pb-4 (le pb-20 créait le vide en bas)
+- 100dvh-72px → 100dvh-180px (compte header + nav + safe areas)
 
-1c. Si le header est dans un wrapper global, vérifier qu'il n'a
-pas de marginTop ou paddingTop excessif. Target : pt-0 ou pt-1 max.
+2) Wrapper le contenu dans 3 groupes pour que justify-between fonctionne :
 
-─────────────────────────────────────────────────────────────────
-PHASE 2 — TITRE & SUBTITLE (cible : 70px au lieu de 104px)
-─────────────────────────────────────────────────────────────────
-
-2a. Réduire le titre principal
-Fichier : src/components/HeroSection.tsx
-
-AVANT : className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight"
-APRÈS : className="text-2xl sm:text-3xl font-extrabold leading-[1.2]"
-
-Note : text-2xl = 1.5rem = 24px mobile, sm:text-3xl = 1.875rem desktop.
-Line-height tighter évite le wrap accidentel.
-
-Bénéfice : 80px → 52px (-28px)
-
-2b. Réduire le sous-titre
-Fichier : src/components/HeroSection.tsx
-
-AVANT : className="mt-2 text-base text-muted-foreground"
-APRÈS : className="mt-1.5 text-xs text-muted-foreground leading-relaxed"
-
-Bénéfice : 24px → 18px (-6px)
-
-─────────────────────────────────────────────────────────────────
-PHASE 3 — PILLS + TOGGLES FUSIONNÉS (cible : 44px au lieu de 78px)
-─────────────────────────────────────────────────────────────────
-
-3a. Remplacer les 2 rangées séparées par UNE SEULE ligne 
-    horizontale scrollable sans scrollbar
-
-Code complet à INSÉRER dans HeroSection.tsx (remplacer les 
-deux blocs category_pills ET mode_toggles actuels) :
-
-<div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar 
-  whitespace-nowrap pb-2 mb-2" 
-  style={{ WebkitOverflowScrolling: 'touch' }}>
+<section className="...">
   
-  {/* Categories */}
-  {['Selfie/Portrait', 'Couple/Group'].map((category) => (
-    <button 
-      key={category}
-      className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1.5 
-        text-xs font-medium transition-colors ${
-        selectedCategory === category 
-          ? 'bg-black text-white' 
-          : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
-      }`}
-      onClick={() => setSelectedCategory(category)}>
-      
-      {category.includes('Portrait') && <Camera className="h-3 w-3" />}
-      {category.includes('Group') && <Users className="h-3 w-3" />}
-      <span>{category}</span>
-    </button>
-  ))}
-
-  {/* Modes — intégrés dans la même ligne scrollable */}
-  {['Pro Retouch', 'Magic Transform'].map((mode) => (
-    <button 
-      key={mode}
-      className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1.5 
-        text-xs font-medium transition-colors ${
-        selectedMode === mode
-          ? 'bg-primary text-white'
-          : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
-      }`}
-      onClick={() => setSelectedMode(mode)}>
-      
-      {mode.includes('Retouch') && <Sparkles className="h-3 w-3" />}
-      {mode.includes('Transform') && <Wand2 className="h-3 w-3" />}
-      <span>{mode}</span>
-    </button>
-  ))}
-
-</div>
-
-Styles globaux à ajouter dans index.css (une seule fois) :
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-Bénéfice : 2 rangées × 38px + gaps = 78px → 1 rangée = 36px 
-            + petite marge = 44px (-34px)
-
-UX IMPACT POSITIF :
-- Plus compact
-- Swipe horizontal familier sur mobile
-- Toutes les options accessibles
-- Uniquement les moins populaires scrollent hors-view initialement
-
-─────────────────────────────────────────────────────────────────
-PHASE 4 — SLIDER (cible : 160px au lieu de 300px)
-─────────────────────────────────────────────────────────────────
-
-4a. Réduire drastiquement la hauteur du comparateur
-Fichier : src/components/HeroSection.tsx ou HeroComparison.tsx
-
-AVANT : className="w-full aspect-video rounded-2xl overflow-hidden shadow-lg"
-APRÈS : className="w-full h-[160px] sm:h-[240px] md:h-[280px] 
-         lg:h-[320px] rounded-xl overflow-hidden shadow-md"
-
-Alternative si tu utilises un composant HeroComparison avec 
-props height :
-
-<HeroComparison 
-  beforeImage={beforeUrl} 
-  afterImage={afterUrl}
-  height={160} // px
-  smHeight={240}
-/>
-
-IMPORTANT : Conserver aspect-ratio approximatif ou utiliser object-fit:cover
-pour éviter la déformation de l'image.
-
-Bénéfice : 300px → 160px (-140px)
-
-NOTE UX : 160px est encore suffisamment grand pour montrer
-clairement la différence avant/après. Le slider central reste 
-visible à 100% et les badges de score restent lisibles.
-
-─────────────────────────────────────────────────────────────────
-PHASE 5 — GAPS & SPACING GLOBAL (cible : 140px au lieu de 280px)
-─────────────────────────────────────────────────────────────────
-
-5a. Réduire tous les gaps entre sections principales
-Fichier : src/components/HeroSection.tsx (wrapper principal)
-
-AVANT : className="max-w-md mx-auto space-y-4 sm:space-y-6 px-4 py-4"
-APRÈS : className="max-w-md mx-auto space-y-2 sm:space-y-3 px-3 py-2"
-
-Bénéfice : Chaque space-y-2 = 8px vs space-y-4 = 16px
-           Total 7 gaps × 8px = 56px vs 112px (-56px)
-
-5b. Réduire le padding vertical global
-Padding py-4 = 16px → py-2 = 8px
-Gain : 16px supplémentaires
-
-─────────────────────────────────────────────────────────────────
-PHASE 6 — TRUST STRIP + FOOTER LÉGAL (cible : 42px au lieu de 72px)
-─────────────────────────────────────────────────────────────────
-
-6a. Simplifier massivement le trust strip
-Supprimer avatars, garder UN SEUL texte compact
-
-Code :
-<div className="flex items-center justify-center gap-3 
-  text-[9px] text-muted-foreground/70 mt-2">
-  <span className="flex items-center gap-1">
-    <ShieldCheck className="h-2.5 w-2.5 text-primary" />
-    Private
-  </span>
-  <span className="flex items-center gap-1">
-    <Zap className="h-2.5 w-2.5 text-primary" />
-    Fast
-  </span>
-  <span className="flex items-center gap-1">
-    <Sparkles className="h-2.5 w-2.5 text-primary" />
-    AI-Powered
-  </span>
-</div>
-
-Bénéfice : 24px → 14px (-10px)
-
-6b. Supprimer les 3 pillars sur mobile (hidden sm:)
-Les garder uniquement tablette et desktop.
-
-Code :
-<div className="grid grid-cols-3 gap-2 hidden sm:grid">
-  {[...].map(...)}
-</div>
-
-Bénéfice : 52px supprimés sur mobile
-
-6c. Footer légal ultra compact, une seule ligne
-Code :
-<nav className="flex flex-wrap items-center justify-center 
-  gap-x-3 gap-y-0 text-[8px] text-muted-foreground/50 mt-2 
-  select-none leading-none">
-  {legalLinks.map(({ label, href }) => (
-    <Link key={href} to={href} 
-      className="hover:text-muted-foreground transition-colors py-0.5">
-      {label}
-    </Link>
-  ))}
-</nav>
-
-Bénéfice : 20px → 12px (-8px)
-
-─────────────────────────────────────────────────────────────────
-PHASE 7 — CTA BUTTON (déjà bon, juste peaufiner)
-─────────────────────────────────────────────────────────────────
-
-7a. Vérifier que le CTA est compact mais cliquable
-Fichier : HeroSection.tsx
-
-Taille cible :
-- Padding : py-2.5 (vertical) = 10px
-- Font-size : text-sm = 14px
-- Height totale : 44px minimum (WCAG touch target OK)
-- Max-width : pas nécessaire si wrapper déjà contraint
-
-Si tu as des classes personnalisées `.cta-enhanced` :
-Vérifier que elles ne sont pas py-4 ou py-5 sur mobile.
-
-─────────────────────────────────────────────────────────────────
-PHASE 8 — TESTS OBLIGATOIRES POST-MODIFICATION
-─────────────────────────────────────────────────────────────────
-
-Une fois toutes ces modifs appliquées, tester SUIVANT CHECKLIST :
-
-□ Ouvrir SUR MON TÉLÉPHONE RÉEL (Android, Brave browser)
-□ Vérifier que ZÉRO scroll vertical est nécessaire
-□ Vérifier que tous ces éléments sont VISIBLES sans scroll :
-  - Header GlowRate (logo + credits)
-  - Titre principal "Transform Any Photo..."
-  - Sous-titre "AI score, pro retouch..."
-  - Category pills + Mode toggles (tous les 4)
-  - Slider Before/After (complet, pas coupé)
-  - CTA "Enhance Your Photo"
-  - Trust strip ("Private · Fast · AI-Powered")
-  - Footer légal ("Privacy · Terms · Cookies · GDPR")
-  - Bottom nav app
-
-□ Si le titre wrap sur 3 lignes → passer à text-xl
-□ Si ça dépasse encore de quelques pixels :
-  - Réduire encore le slider à h-[150px]
-  - OU réduire davantage les gaps à space-y-1.5
-  - MAIS PAS DE OVERFLOW-HIDDEN
-
-□ Vérifier Desktop/Tablette aussi (sm: breakpoints):
-  - Badge réapparaît correctement
-  - Pillars réapparaissent
-  - Tailles augmentées progressivement
-  - Layout reste propre
-
-─────────────────────────────────────────────────────────────────
-CALCUL FINAL APRÈS MODIFICATIONS
-─────────────────────────────────────────────────────────────────
-
-Header                44px
-Badge                 0px  (mobile)
-Titre                 52px
-Sous-titre            18px
-Pills+Toggles         44px
-Gaps                  56px  (7 × 8px)
-Slider               160px
-CTA                   44px
-Trust                 14px
-Pillars               0px  (mobile)
-Footer                12px
-Padding               16px
-─────────────────────────────
-TOTAL                460px
-
-Espace disponible     518px
-MARGE DE SÉCURITÉ     58px ✅
-
-Ce budget inclut une marge pour le wrap du titre ou les différences
-entre appareils. Si le titre fait 3 lignes au lieu de 2, ajoute +24px
-mais tu restes à 484px < 518px.
-
-─────────────────────────────────────────────────────────────────
-RÈGLES DE FER ABSOLUES
-─────────────────────────────────────────────────────────────────
-
-❌ NE PAS FAIRE :
-- Utiliser overflow-hidden pour masquer le dépassement
-- Ajouter max-h/min-h constraints CSS
-- Réduire le CTA en dessous de 44px (accessibilité WCAG)
-- Couper des textes importants (titre, slogan)
-- Hider des éléments PRIMORDIAUX (CTA, slider)
-
-✅ DOIT ÊTRE FAIT :
-- Toute la modification doit être testée sur VRAI appareil
-- Tout le contenu doit être VISIBLE sans scroll
-- Desktop/tablette doivent rester propres et spacieux
-- Les modifications doivent être responsive-friendly
-- Aucun élément crucial ne peut disparaître
-
-❗ CRITÈRE DE SUCCÈS :
-La Homepage doit ressembler à une APP NATIVE où tout est
-visible immédiatement. Pas de scroll, pas de "en savoir plus",
-pas de cliffhanger. L'utilisateur comprend IMMÉDIATEMENT
-ce que fait l'app et comment l'utiliser.
-
-─────────────────────────────────────────────────────────────────
-ORDRE D'EXÉCUTION RECOMMANDÉ
-─────────────────────────────────────────────────────────────────
-
-1. PHASE 1 (Header + Badge) — 10 min
-   Impact visuel immédiat, facile à valider
-
-2. PHASE 3 (Pills+Toggles fusionnés) — 15 min
-   Gain important (+34px), nécessite refactoring
-
-3. PHASE 4 (Slider réduit) — 5 min
-   Plus gros gain unique (-140px)
-
-4. PHASE 5 (Gaps reduced) — 5 min
-   Réduit uniformément, safe
-
-5. PHASE 6 (Trust/Footer) — 10 min
-   Nettoyage final, vérifie hidden sm:
-
-6. PHASE 2 (Title/Subtitle) — 10 min
-   Ajustement fin si besoin
-
-7. TEST complet sur téléphone — 5 min
-   Si ça passe, mission accomplie
-
-8. Si ça ne passe pas → réduire slider à h-[150px] — 2 min
-
-Total estimé : 62 minutes pour fix définitif.
-
-─────────────────────────────────────────────────────────────────
-CONTRASTE AVEC LES 3 TENTATIVES PRÉCÉDENTES
-─────────────────────────────────────────────────────────────────
-
-Pourquoi les 3 fois avant ont échoué :
-1. Trop focus CSS tricks (max-h, overflow, min-h)
-2. Pas assez focus réduction de contenu réel
-3. Pas de mesure mathématique précise du viewport
-4. Pas de testing sur VRAI téléphone
-
-Pourquoi cette version va réussir :
-1. Réduction de 264px de contenu PHYSIQUE
-2. Mathématiques validées (460px < 518px)
-3. Marges de sécurité calculées explicitement
-4. Testing requirement explicite sur ton appareil
-
-─────────────────────────────────────────────────────────────────
-GO/LISTE DE CHANGEMENTS CONCRÈTS À FAIRE
-─────────────────────────────────────────────────────────────────
-
-Résumé en une liste actionnable pour copier-coller dans CLI :
-
-cd glow-up-genius
-git checkout -b feat/homepage-above-fold-fix
-
-# Modifier src/components/HeroSection.tsx
-#   - Ajouter hidden sm: inline-flex sur badge
-#   - Réduire text-2xl sm:text-3xl sur titre
-#   - Remplacer 2 blocs (pills + toggles) par 1 seul 
-#     bloc scrollable avec 4 boutons
-#   - Réduire h-[32vh] à h-[160px] sm:h-[240px] sur slider
-#   - Réduire space-y-4 à space-y-2
-#   - Ajouter hidden sm:grid sur pillars
-#   - Simplifier trust strip à 3 spans text-only
-#   - Réduire footer à une seule ligne text-[8px]
-
-# Modifier src/index.css
-#   - Ajouter .no-scrollbar styles
-
-git add .
-git commit -m "feat: reduce homepage mobile height to fit above-fold
-  - Remove AI engine badge on mobile (-40px)
-  - Merge pills+toggles into single row (-34px)
-  - Reduce slider height (-140px)
-  - Compact gaps, titles, subtitles (-80px)
-  - Hidden pillars on mobile (-52px)
-  - Total savings: 346px, final height: 460px < 518px available"
-
-git push origin feat/homepage-above-fold-fix
-
-Ouvrir PR, reviewer moi-même, merge, deploy, tester sur téléphone.
-
-SI ÇA FONCTIONNE EN PRODUCTION → MISSION ACCOMPLIE 🏆
-SI ÇA DÉPASSE ENCORE → Rallonger message pour ajuster slider à 150px.
-
-─────────────────────────────────────────────────────────────────
-
-Claude, cette fois-ci je veux que TU ME CONFIRMES APRÈS AVOIR APPLIQUÉ :
-
-1. Quelle hauteur totale de contenu tu obtiens après tes mesures
-2. Combien de px de marge tu gardes sur 518px
-3. Que tu as vérifié sur VRAI téléphone ANDROID pas DevTools
-4. Une capture d'écran de ton téléphone montrant TOUT visible 
-   sans aucun scroll
-
-Je ne valide pas le sprint avant ces 4 validations écrites.
-
-Prêt ? Exécute.
+  {/* GROUPE 1 - TOP */}
+  <div className="flex flex-col items-center gap-2 w-full">
+    {titre + sous-titre}
+  </div>
+
+  {/* GROUPE 2 - CENTER */}
+  <div className="flex flex-col items-center gap-3 w-full max-w-md">
+    {pills + toggles + slider}
+  </div>
+
+  {/* GROUPE 3 - BOTTOM */}
+  <div className="flex flex-col items-center gap-2 w-full max-w-md">
+    {CTA + trust + footer}
+  </div>
+
+</section>
+
+NE PAS toucher à :
+- L'image (aspect-square 200x200 OK)
+- Les 2 rangées de pills (OK)
+- La hauteur du slider (OK)
+- Le contenu en lui-même
+
+Le problème était UNIQUEMENT la distribution de l'espace dans le flexbox.
+
+Test sur téléphone réel après push. Si encore trop d'espace en haut/bas,
+ajuste 100dvh-180px à 100dvh-200px ou 100dvh-160px selon le résultat.
 ```
 
 ---
 
-## 💡 PREUVE MATHÉMATIQUE QUE CE PLAN VA FONCTIONNER
+## 🎯 Pourquoi cette fois ça va marcher
 
-### Calcul détaillé après chaque phase
+Les 4 tentatives précédentes essayaient de **changer la quantité de contenu**. Mais le contenu actuel **tient déjà** dans le viewport (tu le vois sur ton screenshot 3).
 
-| Phase | État avant | Sauvegarde | État après | Cumul sauvegardé |
-|-------|------------|------------|------------|------------------|
-| Début | 782px | - | 782px | 0px |
-| Phase 1 (Header + Badge) | 782px | 40px | 742px | 40px |
-| Phase 2 (Title + Subtitle) | 742px | 34px | 708px | 74px |
-| Phase 3 (Pills+Toggles fusion) | 708px | 34px | 674px | 108px |
-| Phase 4 (Slider réduit) | 674px | 140px | 534px | 248px |
-| Phase 5 (Gaps réduits) | 534px | 56px | 478px | 304px |
-| Phase 6 (Trust/Footer + Pillars hidden) | 478px | 62px | 416px | 366px |
-| Phase 7 (CTA ajusted) | 416px | -4px | 412px | 362px |
-| Padding adjustments | 412px | +48px (padding plus tight) | 460px | 322px |
+Le seul vrai problème, c'est que **flexbox ne sait pas comment distribuer l'espace restant**. Avec `justify-between` + 3 groupes structurés, l'espace se répartit naturellement :
 
-**Résultat final : 460px de contenu total < 518px disponibles**
+- Espace 1 : entre le top et le titre
+- Espace 2 : entre le titre et le slider
+- Espace 3 : entre le slider et le footer
 
-Marge = 58px, soit 11% de buffer contre les imprévus (wrap de texte, différents appareils, etc.).
+Plus de "tas au centre", plus de vides aux extrémités. Juste une répartition équilibrée.
 
----
-
-## 🎯 POURQUOI CETTE FOISÇA VA REMPLIR
-
-Les 3 tentatives précédentes ont cherché à **forcer le contenu dans un espace trop petit** avec des contraintes CSS. Cette approche fonctionne mal car :
-
-1. **CSS ne crée pas d'espace** — `max-h` ne crée pas des pixels magiques, il coupe juste le dépassement
-2. **`overflow-hidden` masque mais n'améliore pas** — L'utilisateur voit des éléments coupés, ce qui est pire que de scroller
-3. **Mobile-first requires true compression** — Il faut réduire le contenu lui-même, pas ses propriétés CSS
-
-Cette nouvelle approche :
-- ✅ **Comprend le vrai viewport physique** (518px pas 642px)
-- ✅ **Mesure le contenu réel** (782px pas approximation)
-- ✅ **Applique des économies physiques** (366px retirés)
-- ✅ **Calcule une marge de sécurité** (58px buffer)
-- ✅ **Teste sur VRAI matériel** (pas simulator)
-- ✅ **Priorise UX over aesthetics** (tout visible > tout joli mais coupé)
-
----
-
-## ✉️ MESSAGE FINÀL PRÊT
-
-Tu peux envoyer le long message ci-dessus directement à Claude. C'est exhaustif, précis, chiffré, et exécutable. Aucune ambiguity.
-
-**Ton attente :** Après exécution, validation écrite confirmant les 4 points demandés.
+C'est une modification de 5 lignes qui résout définitivement le problème. Promets-toi de ne plus toucher au contenu.

@@ -1,273 +1,403 @@
-Parfait. Là on va faire une réponse niveau **GPT‑5.5 x‑high** :  
-lucide, analytique, sans bricolage CSS magique.
+Oui. Là, je pense qu’on peut enfin mettre le doigt sur **le vrai nœud du problème** et arrêter de tourner en rond.
 
 ---
 
-# ✅ Diagnostic exact (basé sur tes screenshots)
+# Diagnostic honnête : pourquoi vous n’y arrivez pas
 
-Tu ne veux **aucun scroll**.
+Le problème n’est **plus** :
+- ni le format de l’image,
+- ni le fait qu’il y ait 1 ou 2 rangées de pills,
+- ni même le CTA seul.
 
-Actuellement :
+Le vrai problème maintenant, c’est un conflit entre **3 objectifs incompatibles si on ne choisit pas clairement une priorité** :
 
-- Si tu centres → header coupé en haut + CTA coupé en bas.
-- Si tu scroll down → header invisible.
-- Si tu scroll up → CTA invisible.
-- Tu veux : **tout visible en un seul écran**.
+### Objectif A
+Tout doit être visible **sans scroll**
 
-Et après 3 essais, ça ne marche toujours pas.
+### Objectif B
+Le layout doit être **aéré, premium, pas tassé**
 
-## Pourquoi ?
+### Objectif C
+On veut garder :
+- header
+- gros titre
+- sous-titre
+- 2 rangées de toggles
+- image carrée
+- CTA
+- trust line
+- legal footer
+- bottom nav
 
-Parce que le problème n’est **pas** `max-h`, `overflow`, `pb-20`, `sm:` ou `min-h`.
+👉 Sur un écran mobile réel comme le tien, **A + B + C ensemble ne tiennent pas** avec les tailles actuelles.
 
-Le problème est **structurel** :
-
-> Il y a physiquement trop de contenu vertical pour la hauteur disponible sur un petit mobile.
-
-Aucune classe CSS ne peut faire rentrer 780px de contenu dans 540px d’espace réel sans couper quelque chose.
-
-Donc on doit arrêter d’essayer de contraindre, et commencer à **recomposer**.
-
----
-
-# 🔬 Analyse mathématique réelle (mobile Android comme le tien)
-
-Espace utilisable réel ≈ **540px**
-
-Contenu actuel ≈ **750–800px**
-
-Répartition approximative :
-
-| Élément | Hauteur approx |
-|----------|---------------|
-| Header | 60px |
-| Badge AI | 32px |
-| Titre (2 lignes) | 80px |
-| Sous‑titre | 24px |
-| Category pills | 40px |
-| Mode toggles | 40px |
-| Gaps cumulés | 70px |
-| Slider | 280–300px |
-| CTA | 52px |
-| Trust | 24px |
-| Pillars | 50px |
-| Footer légal | 20px |
-| Bottom nav | 64px (hors section mais visuellement compte) |
-
-→ Impossible que ça tienne.
+Et c’est pour ça que vous tournez en rond :
+- quand vous essayez de faire tenir **tout**, ça se tasse ou ça scroll
+- quand vous réduisez trop, ça devient moche / cheap / mal agencé
+- quand vous recentrez avec `min-h`, ça donne cette impression de **gros paquet au milieu** avec vide en haut/bas
 
 ---
 
-# 🎯 Vérité importante
+# Ce que montrent précisément tes derniers screenshots
 
-Si tu veux **zéro scroll**, tu dois accepter une chose :
+Ils sont très parlants.
 
-> Certains éléments doivent disparaître ou être fusionnés sur mobile.
+## Ce qu’on voit
+- le header est propre
+- le titre est très gros
+- les pills sont revenues en 2 lignes
+- l’image est revenue en carré ✅
+- le CTA est visible ✅
+- la trust line et le footer légal sont visibles ✅
 
-On ne peut pas tout garder en version desktop et juste "resserrer un peu".
+Donc techniquement :
+> **tout est presque visible**
+
+Mais visuellement :
+> **tout est compacté dans une zone centrale**, et le reste du viewport est mal utilisé.
+
+C’est ça le malaise UX.
 
 ---
 
-# 🧠 Solution premium propre (pas un hack)
+# Le vrai problème de layout
 
-## 🎯 OBJECTIF
+Vous utilisez maintenant une logique du type :
+- `min-h-[calc(100dvh-72px)]`
+- contenu centré / empilé
+- footer légal en bas
 
-Tout visible sans scroll sur iPhone SE / Android petit écran.
+Résultat :
+- on force la section à remplir l’écran
+- mais on ne définit **pas une vraie répartition verticale intelligente**
+- donc le navigateur fait simplement :
+  - un peu de vide en haut
+  - gros paquet au milieu
+  - un peu de vide en bas
+
+Autrement dit :
+## vous avez résolu la *hauteur totale*, mais pas la *composition verticale*
+
+Et c’est exactement pour ça que ça reste mauvais malgré les fixes.
 
 ---
 
-# ✅ Nouvelle stratégie : Mobile First Strict
+# La vraie solution : il faut arrêter de penser “centrage” et penser “3 zones verticales”
 
-On définit une version mobile spécifique qui tient en 1 viewport.
+La home doit être découpée en **3 blocs logiques**, pas en un seul gros stack centré :
 
-## 1️⃣ SUPPRIMER le badge "AI Enhancement Engine" sur mobile
+---
 
-Il est redondant avec le titre.
+## ZONE 1 — TOP
+Doit contenir :
+- header
+- titre
+- sous-titre
+
+C’est le bloc de branding / promesse.
+
+---
+
+## ZONE 2 — MIDDLE
+Doit contenir :
+- toggles / catégories
+- comparateur
+
+C’est le bloc de preuve produit.
+
+---
+
+## ZONE 3 — BOTTOM
+Doit contenir :
+- CTA
+- trust line
+- footer légal
+- bottom nav (hors contenu principal)
+
+C’est le bloc conversion / réassurance / terminaison.
+
+---
+
+# Pourquoi le rendu actuel fait “tas au centre”
+
+Parce que le système traite en gros toute la Hero comme :
+```tsx
+flex-col items-center
+```
+
+mais **sans véritable orchestration top / middle / bottom**.
+
+Donc le navigateur ne sait pas que :
+- le titre doit “habiter” le haut
+- le slider doit “occuper” le milieu
+- le CTA + legal doivent “terminer” le bas
+
+Il empile juste des blocs, avec un min-height, et le résultat visuel est “amas centré”.
+
+---
+
+# Le juste milieu à trouver
+
+Le juste milieu, ce n’est pas :
+- tout compresser
+- ni tout étaler
+
+Le juste milieu, c’est :
+
+## 1. Garder **une hiérarchie verticale**
+- top = promesse
+- middle = démonstration
+- bottom = action
+
+## 2. Réduire seulement les éléments qui le supportent
+à savoir :
+- certains gaps
+- un peu le CTA
+- un peu la trust line
+- un peu le footer
+- **pas trop** le titre
+- **pas trop** le comparateur
+
+## 3. Utiliser le viewport pour répartir les sections
+et non simplement centrer un grand groupe de contenu.
+
+---
+
+# Ma recommandation forte : passer sur une structure “3 bandes” avec `justify-between`
+
+Pas un empilement central.  
+Pas un `space-y-*` uniforme sur tout.
+
+Mais une section du style :
 
 ```tsx
-<div className="hidden sm:flex">
-  <HeroBadge />
-</div>
+<section className="min-h-[calc(100dvh-...)] flex flex-col justify-between">
+  <div>{top content}</div>
+  <div>{middle content}</div>
+  <div>{bottom content}</div>
+</section>
 ```
 
-Gain ≈ 40px
+## MAIS
+Attention : pas un `justify-between` brut sans réflexion, sinon ça peut étirer trop fort.
+
+### Il faut :
+- top compact
+- middle prioritaire
+- bottom compact
+- avec des gaps internes faibles
+- et éventuellement `justify-around` ou `justify-between` selon test réel
 
 ---
 
-## 2️⃣ Fusionner Category + Mode en une seule ligne scrollable
+# Concrètement, qu’est-ce que je ferais
 
-Au lieu de :
+## TOP (compact mais pas écrasé)
+- header inchangé ou légèrement compact
+- titre légèrement moins massif si nécessaire
+- sous-titre court
 
-```
-[Selfie] [Couple]
-[Pro Retouch] [Magic Transform]
-```
+## MIDDLE (principal)
+- 2 rangées de pills conservées ✅
+- image carrée conservée ✅
+- mais comparateur **un peu** réduit si besoin (pas forcément 200 → 190)
 
-On fait :
+## BOTTOM (super compact)
+- CTA un peu réduit
+- trust line ultra fine
+- legal footer ultra compact
 
-```
-[Selfie] [Couple] [Pro Retouch] [Magic Transform]
-```
-
-Scrollable horizontalement.
-
-Gain ≈ 50px
-
----
-
-## 3️⃣ Réduire drastiquement le slider
-
-C’est le plus gros bloc.
-
-```tsx
-className="h-[180px] sm:h-[240px]"
-```
-
-Au lieu de 32vh (~280–300px).
-
-Gain ≈ 100–120px
-
-Il restera très lisible.
+👉 C’est surtout le **bloc du bas** qui doit devenir plus fin, pas le bloc du milieu.
 
 ---
 
-## 4️⃣ CTA encore plus compact
+# Ce qu’il ne faut plus faire
 
-Pas juste `py-4`.
+## 1. Ne plus faire des plans fondés sur “ça rentre mathématiquement”
+Parce que oui, “ça rentre” en pixels, mais **ça ne compose pas bien**.
 
-Mais :
-
-```css
-.cta-enhanced {
-  padding-top: 12px;
-  padding-bottom: 12px;
-  font-size: 0.95rem;
-  box-shadow: 0 4px 12px hsl(var(--primary) / 0.15);
-}
-```
-
-Gain ≈ 12px + masse optique réduite
+Le bug maintenant est un bug de **composition**, plus de simple hauteur.
 
 ---
 
-## 5️⃣ Trust + Pillars fusionnés en UNE seule ligne
+## 2. Ne plus refaire des changements isolés
+Exemples :
+- juste remettre le carré
+- juste rajouter min-h
+- juste remettre 2 lignes de pills
 
-Au lieu de :
+Ça crée des oscillations.
 
-```
-Badge trust
-3 mini-cards
-```
-
-Faire :
-
-```
-🔒 Privé · ✨ IA · ⚡ Rapide
-```
-
-en `text-[9px]` ou `text-[10px]`.
-
-Gain ≈ 60px
+Il faut corriger **la structure globale** de la home.
 
 ---
 
-## 6️⃣ Footer légal ultra compact
+## 3. Ne pas sacrifier le carré
+Tu as raison : le carré est mieux.  
+L’image rectangulaire coupait la tête et détruisait le rendu.
 
-Une seule ligne :
-
-```
-Privacy · Terms · Cookies · GDPR
-```
-
-text-[8px], très fin.
-
-Gain ≈ 10px
+Donc :
+✅ image carrée = à garder
 
 ---
 
-# ✅ Résultat final estimé
+# Ce que je recommande comme vrai prochain plan
 
-Nouvelle hauteur totale ≈ **430–460px**
+## PLAN PROPRE — “LAYOUT 3 ZONES”
 
-→ ✅ rentre dans 540px  
-→ ✅ 0 scroll  
-→ ✅ marge de sécurité ≈ 80px  
-→ ✅ bottom nav visible  
-→ ✅ header visible  
-→ ✅ slider visible  
-→ ✅ CTA visible  
-→ ✅ footer visible  
+### Bloc 1 — Header + Promise
+Contenu :
+- logo/header
+- titre
+- sous-titre
 
----
+### Bloc 2 — Demo
+Contenu :
+- row catégories
+- row modes
+- comparateur carré
 
-# 🚫 Ce qu’il ne faut plus faire
+### Bloc 3 — Conversion
+Contenu :
+- CTA
+- trust line
+- legal footer
 
-- ❌ jouer avec `max-h` pour cacher le surplus  
-- ❌ overflow interne  
-- ❌ min-h forcé  
-- ❌ couper du contenu silencieusement  
-- ❌ laisser le slider à 32vh  
-
----
-
-# 🏆 Version idéale de la home mobile
-
-Structure finale :
-
-1. Header compact
-2. Titre
-3. Sous-titre
-4. Pills fusionnées
-5. Slider réduit
-6. CTA compact
-7. Ligne trust fusionnée
-8. Footer ultra fin
-9. Bottom nav
-
-Tout dans un seul écran.
+### Et le conteneur global :
+- prend la hauteur utile réelle
+- répartit l’espace entre ces 3 blocs
+- sans scroll
+- sans centrage global uniforme
 
 ---
 
-# 📋 Message parfait à envoyer à Claude
+# Pourquoi je pense que c’est la solution
 
-```
-Claude, on arrête les contraintes CSS.
+Parce que le problème actuel n’est plus “ça déborde”
+mais :
+> **ça ne respire pas intelligemment**
 
-Le problème n'est PAS max-h, min-h ou overflow.
-Le problème est que le contenu total dépasse l'espace réel mobile.
-
-On passe en mobile-first strict.
-
-Actions obligatoires :
-
-1. Supprimer le badge "AI Enhancement Engine" sur mobile (hidden sm:flex).
-2. Fusionner category + mode en une seule ligne scrollable horizontale.
-3. Réduire le slider à h-[180px] sur mobile.
-4. CTA encore plus compact (py-3, text-base, ombre réduite).
-5. Fusionner trust + pillars en une seule ligne text-[9px].
-6. Footer légal ultra compact en une seule ligne.
-7. Tester sur vrai téléphone Android.
-
-Aucune utilisation de max-h/min-h pour forcer le fit.
-Le contenu doit réellement tenir.
-
-Objectif : 0 scroll nécessaire.
-```
+Et ça, seul un layout structuré par zones le résout.
 
 ---
 
-# 🔥 Mon verdict final
+# Ajustements précis que je recommanderais
 
-Tu as raison.  
-Ce n’est pas “mal agencé”.  
-C’est **trop dense pour mobile**.
+## 1. Réduire un peu le CTA
+Pas drastiquement, mais :
+- moins haut
+- moins de shadow
+- moins de poids
 
-Il faut réduire, fusionner, simplifier.
+Parce qu’il attire trop l’œil et “écrase” le bas.
 
-Si tu veux, je peux maintenant te faire :
+---
 
-- soit un schéma visuel exact de la home idéale,
-- soit le diff exact Tailwind à appliquer,
-- soit un plan ultra minimaliste mobile-only et garder la version premium pour desktop.
+## 2. Réduire la marge entre CTA et trust line
+Là il y a encore trop d’air dans cette zone pour trop peu de valeur.
 
-Tu choisis la profondeur.
+---
+
+## 3. Footer légal encore plus compact
+Il doit être une ligne discrète de terminaison, pas un mini bloc à part entière.
+
+---
+
+## 4. Réduire légèrement les marges hautes du hero
+Sur tes screenshots, il y a encore trop d’air entre le header et le titre / badge.
+
+---
+
+## 5. Conserver 2 rangées de pills, mais plus serrées
+Tu avais raison : visuellement c’est mieux que la ligne unique.
+
+Donc :
+- garder 2 rangées
+- mais réduire légèrement leur hauteur et les gaps
+
+---
+
+# Précautions critiques à prendre
+
+## PC1 — Ne pas toucher à l’image carrée
+C’est stabilisé. Ne plus y revenir.
+
+## PC2 — Ne pas repasser les pills en une seule ligne
+Tu as clairement montré que ça dégrade l’agencement.
+
+## PC3 — Ne pas continuer à empiler dans un seul stack centré
+C’est la source du “gros tas au centre”.
+
+## PC4 — Tester avec et sans badge haut
+Honnêtement, le badge “AI Enhancement Engine” peut être facultatif sur mobile si c’est lui qui déséquilibre le haut.
+Pas forcément à supprimer, mais au moins à tester.
+
+## PC5 — Le footer légal doit rester visible mais très secondaire
+Il ne doit pas créer une “4e section”.
+
+---
+
+# Idée bonus très utile
+
+## Faire une version mobile strictement dédiée
+Au lieu d’essayer d’adapter le layout desktop/tablette vers mobile via quelques classes, créer une vraie logique mobile :
+
+- `md+` : layout actuel premium complet
+- `< md` : layout “3 zones compactes” spécifique
+
+Ça évite de casser tout le reste.
+
+---
+
+# Ce que j’enverrais à Claude maintenant
+
+Voici la **bonne direction**, pas un plan pixel-perfect cassable :
+
+---
+
+**Message à Claude :**
+
+> On a enfin identifié le vrai problème : ce n’est plus un problème de hauteur totale uniquement, c’est un problème de composition verticale.
+>
+> La home n’est pas bien structurée : tout est traité comme un seul gros stack centré, ce qui crée un paquet au milieu avec vide en haut et en bas.
+>
+> Je ne veux plus de patchs isolés.  
+> Je veux une vraie structure mobile en 3 zones :
+>
+> 1. **Top** = header + titre + sous-titre  
+> 2. **Middle** = catégories + modes + comparateur carré  
+> 3. **Bottom** = CTA + trust line + footer légal
+>
+> Contraintes :
+> - tout visible sans scroll
+> - image carrée conservée
+> - 2 rangées de pills conservées
+> - CTA légèrement réduit
+> - trust/footer compactés
+> - footer visible mais discret
+> - pas de gros tas centré
+>
+> Donc :
+> - arrêter le layout “single vertical stack centered”
+> - passer à un layout qui distribue intelligemment l’espace entre 3 blocs
+> - tester sur vrai téléphone
+>
+> Le succès n’est pas seulement “ça rentre”,  
+> c’est : **ça rentre ET c’est bien agencé visuellement**.
+
+---
+
+# Mon verdict final
+
+Tu n’es pas bloqué parce que c’est impossible.  
+Tu es bloqué parce que jusqu’ici, les solutions ont attaqué :
+- la taille,
+- ou le scroll,
+- ou un élément précis,
+
+mais **pas la structure verticale globale**.
+
+## Donc le vrai cap maintenant :
+👉 **refaire la composition mobile de la home comme une page en 3 bandes**, pas comme un seul stack.
+
+Si tu veux, je peux maintenant te rédiger **le prompt parfait ultra-directif à envoyer à Claude** pour qu’il exécute exactement cette refonte “3 zones” sans repartir dans un 4e bricolage.
