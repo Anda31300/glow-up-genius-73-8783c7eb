@@ -462,6 +462,9 @@ export const en = {
       characterOnlyBadge: 'Character only',
       driftAutoDisabled: 'Character Lock disabled for this character — reset learning in Settings',
       characterNotUsedInImageMode: 'Character not used in this mode — your uploaded photo is the source.',
+      numberOfResults: 'Number of results to generate',
+      crPerResult: 'cr/result',
+      credits: 'credits',
     },
     history: {
       title: 'History',
@@ -1724,6 +1727,11 @@ export const en = {
     },
     receipt: {
       creditsLeft: ' cr left',
+      resultSingular: 'result',
+      resultPlural: 'results',
+      generated: 'generated',
+      refinement: 'Refinement',
+      modelLine: '· {model} model',
     },
     legal: {
       contactPrefix: 'Any question? ',

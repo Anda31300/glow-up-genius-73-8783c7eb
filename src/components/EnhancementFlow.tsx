@@ -661,39 +661,6 @@ export const EnhancementFlow = ({
 
           <IterationGoalsCard />
 
-          {/* P1-14: Variant count selector — shown only before first generation */}
-          {iterationCount === 0 && !enhancing && (
-            <div className="flex flex-col items-center gap-2 py-2">
-              <p className="text-xs text-muted-foreground">
-                {language === 'fr' ? 'Nombre de variantes à générer' : 'Number of variants to generate'}
-              </p>
-              <div className="flex gap-2">
-                {([1, 2, 3, 4] as const).map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => handleRequestedVariantsChange(n)}
-                    className={`w-10 h-10 rounded-lg text-sm font-semibold border transition-colors ${
-                      requestedVariants === n
-                        ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-background text-muted-foreground border-border hover:border-primary/50'
-                    }`}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground/70">
-                {(() => {
-                  const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
-                  const total = costPerVariant * requestedVariants;
-                  return language === 'fr'
-                    ? `${total} crédits (${costPerVariant} cr/variante × ${requestedVariants})`
-                    : `${total} credits (${costPerVariant} cr/variant × ${requestedVariants})`;
-                })()}
-              </p>
-            </div>
-          )}
-
           <GenerationProgressView autoStart={autoStart} />
 
           {!scoresReady && enhancedImages.length > 0 && variantScores.size === 0 && (
@@ -713,7 +680,7 @@ export const EnhancementFlow = ({
                 <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
                   <TabsTrigger value="combis">
-                    {iterationCount === 0 ? `🪄 ${requestedVariants} Variante${requestedVariants > 1 ? 's' : ''}` : '🪄 Progression'}
+                    {iterationCount === 0 ? `🪄 ${requestedVariants} ${requestedVariants !== 1 ? t('receipt.resultPlural') : t('receipt.resultSingular')}` : '🪄 Progression'}
                   </TabsTrigger>
                   <TabsTrigger value="details">📊 {t('enhancement.tabDetails')}</TabsTrigger>
                 </TabsList>

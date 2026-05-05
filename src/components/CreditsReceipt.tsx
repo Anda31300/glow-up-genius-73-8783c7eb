@@ -15,8 +15,7 @@ interface CreditsReceiptProps {
  */
 const CreditsReceipt = ({ variantCount, modelUsed, isRefinement = false }: CreditsReceiptProps) => {
   const { credits, loading } = useCredits();
-  const { language, t } = useLanguage();
-  const isFr = language === 'fr';
+  const { t } = useLanguage();
 
   if (loading || credits === null || variantCount === 0) return null;
 
@@ -29,11 +28,8 @@ const CreditsReceipt = ({ variantCount, modelUsed, isRefinement = false }: Credi
         <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
         <span>
           {isRefinement
-            ? (isFr ? `Affinement · modèle ${modelLabel}` : `Refinement · ${modelLabel} model`)
-            : (isFr
-                ? `${variantCount} variante${variantCount > 1 ? 's' : ''} générée${variantCount > 1 ? 's' : ''} · modèle ${modelLabel}`
-                : `${variantCount} variant${variantCount !== 1 ? 's' : ''} generated · ${modelLabel} model`
-              )
+            ? `${t('receipt.refinement')} ${t('receipt.modelLine').replace('{model}', modelLabel)}`
+            : `${variantCount} ${variantCount !== 1 ? t('receipt.resultPlural') : t('receipt.resultSingular')} ${t('receipt.generated')} ${t('receipt.modelLine').replace('{model}', modelLabel)}`
           }
         </span>
       </div>

@@ -455,6 +455,9 @@ export const fr = {
       characterOnlyBadge: 'Personnage seul',
       driftAutoDisabled: 'Character Lock désactivé pour ce personnage — réinitialisez l\'apprentissage dans les Réglages',
       characterNotUsedInImageMode: 'Character non utilisé dans ce mode — ta photo uploadée est la source.',
+      numberOfResults: 'Nombre de résultats à générer',
+      crPerResult: 'cr/résultat',
+      credits: 'crédits',
     },
     history: {
       title: 'Historique',
@@ -1719,6 +1722,11 @@ export const fr = {
     },
     receipt: {
       creditsLeft: ' cr restants',
+      resultSingular: 'résultat',
+      resultPlural: 'résultats',
+      generated: 'générés',
+      refinement: 'Affinement',
+      modelLine: '· modèle {model}',
     },
     legal: {
       contactPrefix: 'Pour toute question : ',

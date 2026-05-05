@@ -77,6 +77,15 @@ const Upload = () => {
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
+  const [requestedVariants, setRequestedVariants] = useState<number>(() => {
+    const stored = localStorage.getItem('glowrate_requested_variants');
+    const n = stored ? parseInt(stored, 10) : 4;
+    return n >= 1 && n <= 4 ? n : 4;
+  });
+  const handleRequestedVariantsChange = (n: number) => {
+    setRequestedVariants(n);
+    localStorage.setItem('glowrate_requested_variants', String(n));
+  };
   // Pro Tools: Aspect Ratio & Magic Eraser
   const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
@@ -877,6 +886,35 @@ const Upload = () => {
                 onSelect={(model) => setBananaModel(model)}
                 subscriptionStatus={subscriptionStatus}
               />
+            </div>
+
+            {/* P1-14: Variant count selector — before clicking Continue */}
+            <div className="flex flex-col items-center gap-2 py-2">
+              <p className="text-xs text-muted-foreground">
+                {t('enhancementFlow.numberOfResults')}
+              </p>
+              <div className="flex gap-2">
+                {([1, 2, 3, 4] as const).map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => handleRequestedVariantsChange(n)}
+                    className={`w-10 h-10 rounded-lg text-sm font-semibold border transition-colors ${
+                      requestedVariants === n
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-background text-muted-foreground border-border hover:border-primary/50'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground/70">
+                {(() => {
+                  const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
+                  const total = costPerVariant * requestedVariants;
+                  return `${total} ${t('enhancementFlow.credits')} (${costPerVariant} ${t('enhancementFlow.crPerResult')} × ${requestedVariants})`;
+                })()}
+              </p>
             </div>
 
             {/* Continue → Category/Zone step */}
