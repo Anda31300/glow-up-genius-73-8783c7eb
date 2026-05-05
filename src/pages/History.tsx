@@ -115,7 +115,7 @@ const History = () => {
   const dateLocale = localeMap[language] ?? 'en-US';
 
   // React Query: cache intelligent — chargement instantané au retour sur la page
-  const { data: history = [], isLoading, isError, refetch } = useQuery<HistoryItem[]>({
+  const { data: history = [], isLoading, isError, error, refetch } = useQuery<HistoryItem[]>({
     queryKey: ['history', user?.id],
     enabled: !!user,
     staleTime: 30_000,
