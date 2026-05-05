@@ -1459,6 +1459,7 @@ export const es = {
       feedbackTitle: 'Informe de error y sugerencias',
       typeBug: 'Informe de error',
       typeSuggestion: 'Sugerencia',
+      typeLabel: 'Tipo',
       typeOther: 'Otro',
       messagePlaceholder: 'Describe tu problema o sugerencia...',
       send: 'Enviar',

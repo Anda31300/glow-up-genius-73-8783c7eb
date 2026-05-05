@@ -1487,6 +1487,7 @@ export const de = {
       feedbackTitle: 'Bug-Bericht & Vorschläge',
       typeBug: 'Bug melden',
       typeSuggestion: 'Vorschlag',
+      typeLabel: 'Art',
       typeOther: 'Sonstiges',
       messagePlaceholder: 'Beschreiben Sie Ihr Problem oder Ihren Vorschlag...',
       send: 'Senden',

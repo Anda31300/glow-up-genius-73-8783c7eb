@@ -36,6 +36,14 @@ const HeroSection = () => {
           {t('hero.title')} <span className="text-primary">{t('hero.titleHighlight')}</span>
         </h1>
 
+        {/* Subtitle — stagger delay 200ms */}
+        <p
+          className={`text-sm sm:text-base text-muted-foreground text-center px-4 ${STAGGER}`}
+          style={{ animationDelay: '200ms' }}
+        >
+          {t('hero.subtitle')}
+        </p>
+
         {/* HeroComparison — stagger delay 300ms */}
         <div className={`w-full ${STAGGER}`} style={{ animationDelay: '300ms' }}>
           <HeroComparison />

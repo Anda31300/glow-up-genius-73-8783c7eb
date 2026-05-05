@@ -1464,6 +1464,7 @@ export const it = {
       feedbackTitle: 'Segnala un bug o un suggerimento',
       typeBug: 'Segnala un bug',
       typeSuggestion: 'Suggerimento',
+      typeLabel: 'Tipo',
       typeOther: 'Altro',
       messagePlaceholder: 'Descrivi il tuo problema o suggerimento...',
       send: 'Invia',

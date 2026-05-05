@@ -1464,6 +1464,7 @@ export const pt = {
       feedbackTitle: 'Relatório de erros e sugestões',
       typeBug: 'Relatório de erro',
       typeSuggestion: 'Sugestão',
+      typeLabel: 'Tipo',
       typeOther: 'Outro',
       messagePlaceholder: 'Descreva o seu problema ou sugestão...',
       send: 'Enviar',

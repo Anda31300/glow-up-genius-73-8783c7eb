@@ -1563,6 +1563,7 @@ export const en = {
       feedbackTitle: 'Bug Report & Suggestions',
       typeBug: 'Bug report',
       typeSuggestion: 'Suggestion',
+      typeLabel: 'Type',
       typeOther: 'Other',
       messagePlaceholder: 'Describe your issue or suggestion...',
       send: 'Send',

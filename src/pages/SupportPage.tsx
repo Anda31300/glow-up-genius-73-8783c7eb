@@ -71,7 +71,7 @@ export default function SupportPage() {
           </h2>
 
           <div className="space-y-2">
-            <Label>{t('support.typeBug').split(' ')[0] === 'Bug' ? 'Type' : 'Type'}</Label>
+            <Label>{t('support.typeLabel')}</Label>
             <Select value={feedbackType} onValueChange={(v) => setFeedbackType(v as typeof feedbackType)}>
               <SelectTrigger>
                 <SelectValue />

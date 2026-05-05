@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LANDING_EXAMPLES, HERO_CATEGORIES } from "@/lib/constants";
 import type { HeroCategory, HeroMode } from "@/lib/constants";
-import { Camera, Users } from "lucide-react";
+import { Camera, Users, Sparkles, Wand2 } from "lucide-react";
 
 const categoryIcons: Record<HeroCategory, React.ComponentType<{ className?: string }>> = {
   selfie: Camera,
@@ -163,27 +163,29 @@ export const HeroComparison = () => {
         })}
       </div>
 
-      {/* Mode toggle — black encadré with coral gradient */}
-      <div className="flex rounded-full p-0.5 border border-primary/10" style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.65) 0%, hsl(var(--accent) / 0.65) 100%)' }}>
+      {/* Mode toggle — clean pill design */}
+      <div className="flex gap-1 bg-muted/40 rounded-full p-1">
         <button
-          className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "studio"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-white/70 hover:text-white"
+              : "text-muted-foreground hover:text-foreground"
           }`}
           onClick={() => switchMode("studio")}
         >
-          {t('hero.modeStudio')}
+          <Sparkles className="w-3 h-3" />
+          Pro Retouch
         </button>
         <button
-          className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300 ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "magic"
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-white/70 hover:text-white"
+              : "text-muted-foreground hover:text-foreground"
           }`}
           onClick={() => switchMode("magic")}
         >
-          {t('hero.modeMagic')}
+          <Wand2 className="w-3 h-3" />
+          Magic Transform
         </button>
       </div>
 
