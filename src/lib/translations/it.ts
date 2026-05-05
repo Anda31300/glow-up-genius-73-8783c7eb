@@ -471,6 +471,28 @@ export const it = {
       restoreError: 'Ripristino fallito. Contatta support@glowrate.app.',
       gracePeriodLabel: 'Problema di pagamento — accesso mantenuto fino al',
     },
+    character: {
+      pageTitle: 'Persona Studio',
+      pageSubtitle: 'Crea identità riutilizzabili per Magic Transform.',
+      badge: {
+        ready: 'Pronto',
+        learning: 'In apprendimento',
+        referenceNeeded: 'Riferimento richiesto',
+      },
+      useCharacter: 'Usa personaggio',
+      actions: {
+        more: 'Altre opzioni',
+        editStyle: 'Modifica stile',
+        duplicate: 'Duplica',
+        reset: 'Reimposta apprendimento',
+        delete: 'Elimina',
+      },
+      empty: {
+        title: 'Nessuna persona ancora',
+        body: 'Crea il tuo primo gemello digitale per sbloccare Magic Transform con la tua identità.',
+        cta: 'Crea una persona',
+      },
+    },
     auth: {
       signIn: 'Accedi',
       signUp: 'Registrati',

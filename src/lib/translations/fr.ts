@@ -535,6 +535,28 @@ export const fr = {
       restoreError: 'Erreur lors de la restauration. Contactez support@glowrate.app.',
       gracePeriodLabel: "Problème de paiement — accès maintenu jusqu'au",
     },
+    character: {
+      pageTitle: 'Persona Studio',
+      pageSubtitle: 'Crée des identités réutilisables pour Magic Transform.',
+      badge: {
+        ready: 'Prêt',
+        learning: 'Apprentissage',
+        referenceNeeded: 'Référence requise',
+      },
+      useCharacter: 'Utiliser ce personnage',
+      actions: {
+        more: 'Plus d\'options',
+        editStyle: 'Modifier le style',
+        duplicate: 'Dupliquer',
+        reset: 'Réinitialiser l\'apprentissage',
+        delete: 'Supprimer',
+      },
+      empty: {
+        title: 'Aucun persona pour l\'instant',
+        body: 'Crée ton premier jumeau numérique pour débloquer Magic Transform avec ton identité.',
+        cta: 'Créer un persona',
+      },
+    },
     auth: {
       signIn: 'Se Connecter',
       signUp: 'S\'Inscrire',

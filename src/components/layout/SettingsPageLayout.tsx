@@ -3,10 +3,11 @@ import { useNavigate } from "react-router-dom";
 
 interface SettingsPageLayoutProps {
   title: string;
+  subtitle?: string;
   children: React.ReactNode;
 }
 
-export function SettingsPageLayout({ title, children }: SettingsPageLayoutProps) {
+export function SettingsPageLayout({ title, subtitle, children }: SettingsPageLayoutProps) {
   const navigate = useNavigate();
 
   return (
@@ -22,7 +23,10 @@ export function SettingsPageLayout({ title, children }: SettingsPageLayoutProps)
         >
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
-        <h1 className="text-lg font-heading font-semibold truncate">{title}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-heading font-semibold truncate">{title}</h1>
+          {subtitle && <p className="text-xs text-muted-foreground truncate">{subtitle}</p>}
+        </div>
       </header>
       <main
         className="flex-1 px-4 py-4"

@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle, Copy, Palette, ChevronDown, ChevronUp, UserPlus, BookmarkPlus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Pencil, RotateCcw, Trash2, ImagePlus, Lock, Sparkles, Check, X, Loader2, AlertTriangle, Copy, Palette, ChevronDown, ChevronUp, UserPlus, BookmarkPlus, MoreHorizontal, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -133,6 +143,7 @@ const SIGNED_URL_TTL = 3600 * 24; // 24h for style refs (visible in form)
 const CharactersManager = ({ className = "" }: { className?: string }) => {
   const { t } = useLanguage();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [rows, setRows] = useState<CharacterRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
@@ -711,11 +722,17 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
           (sm.positive_anchors && sm.positive_anchors.length > 0) ||
           (sm.negative_anchors && sm.negative_anchors.length > 0)
         );
+        // V40.3 — derived status (no DB field, computed locally)
+        const isReady = row.character_lock_enabled && level.id >= 3;
+        const isLearning = row.character_lock_enabled && level.id > 0 && level.id < 3;
+        const needsReference = row.character_lock_enabled && !row.reference_photo_uploaded_at;
+        const fidelity = Math.min(100, Math.round((row.total_photos_analyzed / 20) * 100));
+        const styleAnchors = (row.style_matrix as { positive_anchors?: string[] } | null)?.positive_anchors?.filter(Boolean).slice(0, 3) ?? [];
 
         return (
           <div
             key={row.id}
-            className="rounded-xl border border-border bg-card p-3 flex flex-col gap-3 overflow-hidden"
+            className="rounded-xl border border-border bg-card p-3 flex flex-col gap-3 overflow-hidden transition-all duration-200 hover:shadow-md hover:border-primary/20"
           >
           <div className="flex items-center gap-3 min-w-0">
             <div
@@ -798,11 +815,49 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                   {(autoDisabled || driftWarning) && (
                     <div className="flex items-center gap-1 mt-1">
                       <AlertTriangle className={cn("w-3 h-3", autoDisabled ? "text-destructive" : "text-warning")} aria-hidden="true" />
-                      <span className={cn("text-[10px] leading-tight", autoDisabled ? "text-destructive" : "text-warning")}>
+                      <span className={cn("text-xs leading-tight", autoDisabled ? "text-destructive" : "text-warning")}>
                         {autoDisabled
                           ? t("charactersManager.drift.autoDisabled")
                           : t("charactersManager.drift.warning").replace("{count}", String(driftCount))}
                       </span>
+                    </div>
+                  )}
+
+                  {/* V40.3 — Status badge + fidelity */}
+                  <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                    {isReady && (
+                      <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800">
+                        {t('character.badge.ready')}
+                      </Badge>
+                    )}
+                    {isLearning && (
+                      <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 h-4 bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800", "animate-pulse")}>
+                        {t('character.badge.learning')}
+                      </Badge>
+                    )}
+                    {needsReference && (
+                      <Badge variant="outline" className="text-[11px] px-1.5 py-0 h-4 bg-red-50 text-red-600 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800">
+                        {t('character.badge.referenceNeeded')}
+                      </Badge>
+                    )}
+                    {row.character_lock_enabled && (
+                      <span className="text-[11px] text-muted-foreground tabular-nums">{fidelity}%</span>
+                    )}
+                  </div>
+
+                  {/* Progress bar */}
+                  {row.character_lock_enabled && (
+                    <Progress value={fidelity} className="h-1 mt-1.5 w-full" />
+                  )}
+
+                  {/* Style anchors chips */}
+                  {styleAnchors.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {styleAnchors.map((anchor, i) => (
+                        <Badge key={i} variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+                          {anchor}
+                        </Badge>
+                      ))}
                     </div>
                   )}
                 </>
@@ -818,7 +873,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-7 w-7 opacity-70 hover:opacity-100"
                       onClick={() => beginEdit(row)}
                       aria-label={t("charactersManager.actions.rename")}
                     >
@@ -827,54 +882,69 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7"
+                      className="h-7 w-7 opacity-70 hover:opacity-100"
                       onClick={() => triggerPhotoUpload(row.id)}
                       disabled={!row.character_lock_enabled || saturated}
                       aria-label={t("charactersManager.actions.setPhoto")}
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
                     </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className={cn("h-7 w-7", personaOpen && "bg-primary/10 text-primary")}
-                      onClick={() => openPersonaStudio(row)}
-                      aria-label={t("charactersManager.actions.editPersona")}
-                    >
-                      <Palette className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7"
-                      onClick={() => handleDuplicate(row)}
-                      aria-label={t("charactersManager.actions.duplicate")}
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7"
-                      onClick={() => setConfirm({ characterId: row.id, characterName: row.name, kind: "reset" })}
-                      aria-label={t("charactersManager.actions.reset")}
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7 text-destructive hover:text-destructive"
-                      onClick={() => setConfirm({ characterId: row.id, characterName: row.name, kind: "delete" })}
-                      aria-label={t("charactersManager.actions.delete")}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7 opacity-70 hover:opacity-100"
+                          aria-label={t("character.actions.more")}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <MoreHorizontal className="w-3.5 h-3.5" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuItem
+                          className={cn(personaOpen && "text-primary")}
+                          onClick={() => openPersonaStudio(row)}
+                        >
+                          <Palette className="w-3.5 h-3.5 mr-2" />
+                          {t("character.actions.editStyle")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDuplicate(row)}>
+                          <Copy className="w-3.5 h-3.5 mr-2" />
+                          {t("character.actions.duplicate")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setConfirm({ characterId: row.id, characterName: row.name, kind: "reset" })}>
+                          <RotateCcw className="w-3.5 h-3.5 mr-2" />
+                          {t("character.actions.reset")}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onClick={() => setConfirm({ characterId: row.id, characterName: row.name, kind: "delete" })}
+                        >
+                          <Trash2 className="w-3.5 h-3.5 mr-2" />
+                          {t("character.actions.delete")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </>
                 )}
               </div>
             )}
           </div>
+
+          {/* V40.3 — Use Character CTA */}
+          {!isEditing && row.character_lock_enabled && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full h-8 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+              onClick={() => navigate('/upload')}
+            >
+              <Zap className="w-3 h-3" />
+              {t('character.useCharacter')}
+            </Button>
+          )}
 
           {/* V32.8/9 Persona Studio collapsible — multi-champ formulaire */}
           {personaOpen && personaForm && (
@@ -1002,6 +1072,20 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
           </div>
         );
       })}
+
+      {rows.length === 0 && !loading && (
+        <div className="flex flex-col items-center justify-center py-10 text-center space-y-3">
+          <UserPlus className="w-10 h-10 text-muted-foreground/50" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="text-sm font-semibold">{t('character.empty.title')}</p>
+            <p className="text-xs text-muted-foreground max-w-[260px]">{t('character.empty.body')}</p>
+          </div>
+          <Button size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5 gradient-hero text-white">
+            <UserPlus className="w-3.5 h-3.5" />
+            {t('character.empty.cta')}
+          </Button>
+        </div>
+      )}
 
       <AlertDialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
         <AlertDialogContent>

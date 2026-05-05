@@ -114,7 +114,7 @@ export default function CharactersPage() {
   if (loading) {
     return (
       <>
-        <SettingsPageLayout title={t('settingsHub.characters')}>
+        <SettingsPageLayout title={t('character.pageTitle')} subtitle={t('character.pageSubtitle')}>
           <SkeletonProfile />
         </SettingsPageLayout>
         <MobileNav />

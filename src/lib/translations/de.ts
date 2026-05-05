@@ -494,6 +494,28 @@ export const de = {
       restoreError: 'Wiederherstellung fehlgeschlagen. Kontaktieren Sie support@glowrate.app.',
       gracePeriodLabel: 'Zahlungsproblem — Zugang aufrechterhalten bis',
     },
+    character: {
+      pageTitle: 'Persona Studio',
+      pageSubtitle: 'Erstelle wiederverwendbare Identitäten für Magic Transform.',
+      badge: {
+        ready: 'Bereit',
+        learning: 'Lernend',
+        referenceNeeded: 'Referenz erforderlich',
+      },
+      useCharacter: 'Charakter verwenden',
+      actions: {
+        more: 'Mehr Optionen',
+        editStyle: 'Stil bearbeiten',
+        duplicate: 'Duplizieren',
+        reset: 'Lernfortschritt zurücksetzen',
+        delete: 'Löschen',
+      },
+      empty: {
+        title: 'Noch keine Personas',
+        body: 'Erstelle deinen ersten digitalen Zwilling, um Magic Transform mit deiner Identität freizuschalten.',
+        cta: 'Persona erstellen',
+      },
+    },
     auth: {
       signIn: 'Anmelden',
       signUp: 'Registrieren',

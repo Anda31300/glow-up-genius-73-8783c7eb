@@ -542,6 +542,29 @@ export const en = {
       restoreError: 'Restore failed. Contact support@glowrate.app.',
       gracePeriodLabel: 'Payment issue — access maintained until',
     },
+    // V40.3 redesign — character card UI (distinct from charactersManager: which covers actions/states)
+    character: {
+      pageTitle: 'Persona Studio',
+      pageSubtitle: 'Create reusable identities for Magic Transform.',
+      badge: {
+        ready: 'Ready',
+        learning: 'Learning',
+        referenceNeeded: 'Reference needed',
+      },
+      useCharacter: 'Use Character',
+      actions: {
+        more: 'More options',
+        editStyle: 'Edit style',
+        duplicate: 'Duplicate',
+        reset: 'Reset learning',
+        delete: 'Delete',
+      },
+      empty: {
+        title: 'No personas yet',
+        body: 'Create your first digital twin to unlock Magic Transform with your identity.',
+        cta: 'Create a persona',
+      },
+    },
     auth: {
       signIn: 'Sign In',
       signUp: 'Sign Up',
