@@ -15,7 +15,7 @@ interface CreditsReceiptProps {
  */
 const CreditsReceipt = ({ variantCount, modelUsed, isRefinement = false }: CreditsReceiptProps) => {
   const { credits, loading } = useCredits();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isFr = language === 'fr';
 
   if (loading || credits === null || variantCount === 0) return null;
@@ -41,7 +41,7 @@ const CreditsReceipt = ({ variantCount, modelUsed, isRefinement = false }: Credi
         <Zap className="h-3 w-3 text-primary" />
         <span>{balance.toLocaleString()}</span>
         <span className="font-normal text-muted-foreground">
-          {isFr ? ' cr restants' : ' cr left'}
+          {t('receipt.creditsLeft')}
         </span>
       </div>
     </div>

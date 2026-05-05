@@ -114,7 +114,6 @@ const Profile = () => {
   const handleDeleteAccount = async () => {
     if (!user) return;
     setDeleting(true);
-    const isFr = (profile?.language as string | undefined) === 'fr';
     try {
       const { data, error } = await supabase.functions.invoke('delete-account-data', {
         method: 'POST',
@@ -124,46 +123,19 @@ const Profile = () => {
       if (data && data.success === false) {
         throw new Error(data.error || 'Deletion failed');
       }
-      toast.success(isFr ? "Votre compte et vos données ont été supprimés." : "Your account and data have been deleted.");
+      toast.success(t('profile.delete.successToast'));
       await signOut();
       navigate("/");
     } catch (err) {
       console.error('[Profile] Account deletion failed:', err);
-      const msg = err instanceof Error ? err.message : (isFr ? 'Suppression échouée' : 'Deletion failed');
-      toast.error(isFr ? `Échec de la suppression : ${msg}` : `Deletion failed: ${msg}`);
+      const msg = err instanceof Error ? err.message : t('profile.delete.errorFallback');
+      toast.error(`${t('profile.delete.errorToastPrefix')}${msg}`);
     } finally {
       setDeleting(false);
       setDeleteOpen(false);
     }
   };
 
-  const profileLanguage = (profile?.language as string | undefined) ?? 'en';
-  const isFrProfile = profileLanguage === 'fr';
-  const deleteLabels = isFrProfile ? {
-    cardTitle: "Supprimer mon compte et mes données",
-    cardBody: "Conformément à l'article 17 du RGPD (droit à l'oubli), vous pouvez supprimer immédiatement votre compte, vos photos, votre profil biométrique et votre historique. Cette action est définitive et irréversible.",
-    cardCta: "Supprimer mon compte",
-    deleting: "Suppression...",
-    dialogTitle: "Confirmer la suppression définitive",
-    dialogIntro: "Cette action supprime immédiatement et définitivement :",
-    dialogList: ["Votre compte et votre email", "L'ensemble de vos photos (originales et améliorées)", "Votre profil biométrique Character Lock", "Votre historique de retouches et préférences"],
-    dialogKeep: "Les transactions financières (achats Stripe, gift cards) sont conservées 6 ans pour des raisons légales comptables (Code de commerce L123-22).",
-    dialogIrr: "Cette action est irréversible.",
-    cancel: "Annuler",
-    confirm: "Oui, supprimer définitivement",
-  } : {
-    cardTitle: "Delete my account and my data",
-    cardBody: "Under GDPR Article 17 (right to erasure), you can immediately delete your account, photos, biometric profile and history. This action is final and irreversible.",
-    cardCta: "Delete my account",
-    deleting: "Deleting...",
-    dialogTitle: "Confirm permanent deletion",
-    dialogIntro: "This action immediately and permanently deletes:",
-    dialogList: ["Your account and email", "All your photos (originals and enhanced)", "Your Character Lock biometric profile", "Your enhancement history and preferences"],
-    dialogKeep: "Financial transactions (Stripe purchases, gift cards) are kept for 6 years for legal accounting reasons (French Code of Commerce L123-22).",
-    dialogIrr: "This action is irreversible.",
-    cancel: "Cancel",
-    confirm: "Yes, delete permanently",
-  };
 
   if (loading) {
     return (
@@ -362,9 +334,9 @@ const Profile = () => {
               <div className="flex items-start gap-3">
                 <Trash2 className="w-5 h-5 text-destructive mt-0.5 shrink-0" aria-hidden="true" />
                 <div className="space-y-1">
-                  <h3 className="text-sm font-semibold">{deleteLabels.cardTitle}</h3>
+                  <h3 className="text-sm font-semibold">{t('profile.delete.cardTitle')}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    {deleteLabels.cardBody}
+                    {t('profile.delete.cardBody')}
                   </p>
                 </div>
               </div>
@@ -380,27 +352,27 @@ const Profile = () => {
                 ) : (
                   <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" />
                 )}
-                {deleteLabels.cardCta}
+                {t('profile.delete.cardCta')}
               </Button>
             </Card>
 
             <AlertDialog open={deleteOpen} onOpenChange={(open) => !deleting && setDeleteOpen(open)}>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{deleteLabels.dialogTitle}</AlertDialogTitle>
+                  <AlertDialogTitle>{t('profile.delete.dialogTitle')}</AlertDialogTitle>
                   <AlertDialogDescription className="space-y-2">
-                    <span className="block">{deleteLabels.dialogIntro}</span>
+                    <span className="block">{t('profile.delete.dialogIntro')}</span>
                     <span className="block pl-4">
-                      {deleteLabels.dialogList.map((item, i) => (
+                      {[t('profile.delete.dialogList.item1'), t('profile.delete.dialogList.item2'), t('profile.delete.dialogList.item3'), t('profile.delete.dialogList.item4')].map((item, i) => (
                         <span key={i} className="block">• {item}</span>
                       ))}
                     </span>
-                    <span className="block">{deleteLabels.dialogKeep}</span>
-                    <span className="block font-medium">{deleteLabels.dialogIrr}</span>
+                    <span className="block">{t('profile.delete.dialogKeep')}</span>
+                    <span className="block font-medium">{t('profile.delete.dialogIrr')}</span>
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel disabled={deleting}>{deleteLabels.cancel}</AlertDialogCancel>
+                  <AlertDialogCancel disabled={deleting}>{t('profile.delete.cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleDeleteAccount}
                     disabled={deleting}
@@ -409,10 +381,10 @@ const Profile = () => {
                     {deleting ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-                        {deleteLabels.deleting}
+                        {t('profile.delete.deleting')}
                       </>
                     ) : (
-                      deleteLabels.confirm
+                      t('profile.delete.confirm')
                     )}
                   </AlertDialogAction>
                 </AlertDialogFooter>

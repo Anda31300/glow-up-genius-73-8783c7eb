@@ -7,15 +7,12 @@ import { useLanguage } from "@/contexts/LanguageContext";
  * Replace with real review count once app is live and reviews are collected.
  */
 const TrustBadge = () => {
-  const { language } = useLanguage();
-  const isFr = language === "fr";
+  const { t } = useLanguage();
 
   return (
     <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
       <Sparkles className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-      <span>
-        {isFr ? "Sois parmi les premiers" : "Be among the first"}
-      </span>
+      <span>{t('trust.tagline')}</span>
     </div>
   );
 };

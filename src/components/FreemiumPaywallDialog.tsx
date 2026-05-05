@@ -60,8 +60,7 @@ const PLANS = [
 
 export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDialogProps) {
   const navigate = useNavigate();
-  const { language, t } = useLanguage();
-  const isFr = language === 'fr';
+  const { t } = useLanguage();
   const [billing, setBilling] = useState<BillingPeriod>('yearly');
 
   const handleSelectPlan = (planId: string) => {
@@ -78,7 +77,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
             <div className="flex items-center gap-2">
               <Lock className="w-5 h-5 text-primary" />
               <AlertDialogTitle className="font-heading text-lg">
-                {isFr ? 'Débloquez vos résultats' : 'Unlock your results'}
+                {t('freemiumPaywall.unlockTitle')}
               </AlertDialogTitle>
             </div>
             <AlertDialogDescription className="text-sm text-muted-foreground">
@@ -90,9 +89,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
           <div className="mt-3 flex items-center gap-2 px-3 py-2 bg-background/60 rounded-lg border border-primary/20">
             <Sparkles className="w-4 h-4 text-primary shrink-0" />
             <p className="text-xs text-foreground/80">
-              {isFr
-                ? 'Votre Quantum Score est visible — découvrez le reste.'
-                : 'Your Quantum Score is visible — reveal the rest.'}
+              {t('freemiumPaywall.quantumTeaser')}
             </p>
           </div>
         </div>
@@ -108,9 +105,9 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
               }`}
               onClick={() => setBilling('yearly')}
             >
-              {isFr ? 'Annuel' : 'Yearly'}
+              {t('freemiumPaywall.yearly')}
               <span className="ml-1 text-primary text-[10px]">
-                {isFr ? '+ crédits offerts' : '+ bonus credits'}
+                {t('freemiumPaywall.yearlyBonus')}
               </span>
             </button>
             <button
@@ -121,7 +118,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
               }`}
               onClick={() => setBilling('monthly')}
             >
-              {isFr ? 'Mensuel' : 'Monthly'}
+              {t('freemiumPaywall.monthly')}
             </button>
           </div>
         </div>
@@ -152,7 +149,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
                     <span className="font-semibold text-sm">{plan.nameKey}</span>
                     {plan.hasTrial && billing === 'yearly' && (
                       <span className="text-[10px] font-medium bg-primary/20 text-primary px-1.5 py-0.5 rounded-full">
-                        {isFr ? '7j gratuits' : '7d free'}
+                        {t('freemiumPaywall.trialBadge')}
                       </span>
                     )}
                   </div>
@@ -177,16 +174,14 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
             className="w-full gradient-hero text-white btn-glow font-semibold"
             onClick={() => handleSelectPlan('essential')}
           >
-            {billing === 'yearly'
-              ? (isFr ? 'Essayer 7 jours gratuits' : 'Start 7-day free trial')
-              : (isFr ? 'Commencer — Essential' : 'Start — Essential')}
+            {billing === 'yearly' ? t('freemiumPaywall.startTrial') : t('freemiumPaywall.startEssential')}
           </Button>
           <Button
             variant="ghost"
             className="w-full text-xs text-muted-foreground"
             onClick={() => onOpenChange(false)}
           >
-            {isFr ? 'Continuer avec les résultats floutés' : 'Continue with blurred results'}
+            {t('freemiumPaywall.continueBlurred')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

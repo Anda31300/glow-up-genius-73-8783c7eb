@@ -32,7 +32,7 @@ interface LegalLayoutProps {
 
 const LegalLayout = ({ active, content, children }: LegalLayoutProps) => {
   const navigate = useNavigate();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isFr = language === "fr";
   const TABS = isFr ? TABS_FR : TABS_EN;
 
@@ -72,7 +72,7 @@ const LegalLayout = ({ active, content, children }: LegalLayoutProps) => {
         </Card>
 
         <p className="text-xs text-muted-foreground text-center">
-          {isFr ? "Pour toute question : " : "Any question? "}
+          {t('legal.contactPrefix')}
           <a href="mailto:support@glowrate.app" className="underline hover:text-foreground">support@glowrate.app</a>
         </p>
       </main>

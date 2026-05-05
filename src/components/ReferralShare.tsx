@@ -21,8 +21,7 @@ const BASE_URL = 'https://glowrate.app';
 
 const ReferralShare = ({ imageUrl, compact = false }: ReferralShareProps) => {
   const { user } = useAuth();
-  const { language } = useLanguage();
-  const isFr = language === 'fr';
+  const { language, t } = useLanguage();
 
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -50,16 +49,14 @@ const ReferralShare = ({ imageUrl, compact = false }: ReferralShareProps) => {
     if (!link) return;
     await navigator.clipboard.writeText(link);
     setCopied(true);
-    toast.success(isFr ? 'Lien copié ! Partage-le pour gagner 20 crédits.' : 'Link copied! Share it to earn 20 credits.');
+    toast.success(t('referral.toastCopied'));
     setTimeout(() => setCopied(false), 2500);
   };
 
   const handleShare = async () => {
     const link = await getLink();
     if (!link) return;
-    const text = isFr
-      ? `J'utilise GlowRate pour transformer mes photos avec l'IA ! Essaie gratuitement :`
-      : `I use GlowRate to transform my photos with AI! Try it for free:`;
+    const text = t('referral.shareText');
     if (navigator.share) {
       await navigator.share({ title: 'GlowRate', text, url: link }).catch(() => {});
     } else {
@@ -79,7 +76,7 @@ const ReferralShare = ({ imageUrl, compact = false }: ReferralShareProps) => {
         disabled={loading}
       >
         {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Share2 className="w-3 h-3" />}
-        {isFr ? 'Partager (+20cr)' : 'Share (+20 cr)'}
+        {t('referral.shareButtonCompact')}
       </Button>
     );
   }
@@ -89,13 +86,11 @@ const ReferralShare = ({ imageUrl, compact = false }: ReferralShareProps) => {
       <div className="flex items-center gap-2">
         <Zap className="w-4 h-4 text-primary shrink-0" />
         <p className="text-sm font-semibold">
-          {isFr ? 'Partage et gagne 20 crédits' : 'Share & earn 20 credits'}
+          {t('referral.shareTitle')}
         </p>
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        {isFr
-          ? 'Invite un ami avec ton lien. Quand il génère son premier glow-up, tu reçois 20 crédits automatiquement.'
-          : 'Invite a friend with your link. When they complete their first glow-up, you automatically get 20 credits.'}
+        {t('referral.shareDescription')}
       </p>
       <div className="flex gap-2">
         <Button
@@ -107,7 +102,7 @@ const ReferralShare = ({ imageUrl, compact = false }: ReferralShareProps) => {
           {loading
             ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
             : <Share2 className="w-3.5 h-3.5 mr-1.5" />}
-          {isFr ? 'Partager' : 'Share'}
+          {t('referral.shareButton')}
         </Button>
         <Button
           size="sm"

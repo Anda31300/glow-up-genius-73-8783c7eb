@@ -15,9 +15,7 @@ interface WaitlistFormProps {
  * Inserts into waitlist_emails table (public INSERT allowed, RLS).
  */
 const WaitlistForm = ({ source = 'landing', compact = false }: WaitlistFormProps) => {
-  const { language } = useLanguage();
-  const isFr = language === 'fr';
-  const isPt = language === 'pt';
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,7 +26,7 @@ const WaitlistForm = ({ source = 'landing', compact = false }: WaitlistFormProps
     e.preventDefault();
     const trimmed = email.trim().toLowerCase();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError(isFr ? 'Adresse email invalide.' : 'Invalid email address.');
+      setError(t('waitlist.errorInvalidEmail'));
       return;
     }
     setError('');
@@ -43,7 +41,7 @@ const WaitlistForm = ({ source = 'landing', compact = false }: WaitlistFormProps
       setDone(true);
     } catch (err) {
       console.error('[Waitlist] insert error:', err);
-      setError(isFr ? 'Une erreur est survenue. Réessaie.' : 'Something went wrong. Please try again.');
+      setError(t('waitlist.errorGeneric'));
     } finally {
       setLoading(false);
     }
@@ -53,13 +51,7 @@ const WaitlistForm = ({ source = 'landing', compact = false }: WaitlistFormProps
     return (
       <div className={`flex items-center gap-3 ${compact ? 'py-2' : 'py-4'} text-sm`}>
         <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
-        <span className="text-green-600 font-medium">
-          {isFr
-            ? "Tu es sur la liste ! On te prévient dès le lancement. 🚀"
-            : isPt
-              ? "Você está na lista! Avisaremos no lançamento. 🚀"
-              : "You're on the list! We'll notify you at launch. 🚀"}
-        </span>
+        <span className="text-green-600 font-medium">{t('waitlist.successMessage')}</span>
       </div>
     );
   }
@@ -71,7 +63,7 @@ const WaitlistForm = ({ source = 'landing', compact = false }: WaitlistFormProps
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder={isFr ? "ton@email.com" : "your@email.com"}
+          placeholder={t('waitlist.placeholder')}
           className="flex-1 min-w-0"
           disabled={loading}
           autoComplete="email"
@@ -83,15 +75,13 @@ const WaitlistForm = ({ source = 'landing', compact = false }: WaitlistFormProps
         >
           {loading
             ? <Loader2 className="h-4 w-4 animate-spin" />
-            : <><Sparkles className="h-3.5 w-3.5 mr-1.5" />{isFr ? "Rejoindre" : "Join"}</>
+            : <><Sparkles className="h-3.5 w-3.5 mr-1.5" />{t('waitlist.joinButton')}</>
           }
         </Button>
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
       <p className="text-[11px] text-muted-foreground">
-        {isFr
-          ? "Pas de spam. Juste l'essentiel au lancement."
-          : "No spam. Just the essential at launch."}
+        {t('waitlist.noSpam')}
       </p>
     </form>
   );

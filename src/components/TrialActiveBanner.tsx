@@ -15,9 +15,10 @@ interface TrialActiveBannerProps {
  * J+8 date = credits_period_start_at + 8 days.
  */
 const TrialActiveBanner = ({ credits, creditsPeriodStartAt, creditsIncludedPerMonth }: TrialActiveBannerProps) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const isFr = language === 'fr';
+  const localeMap: Record<string, string> = { fr: 'fr-FR', de: 'de-DE', es: 'es-ES', it: 'it-IT', pt: 'pt-PT' };
 
   const j8Date = creditsPeriodStartAt
     ? new Date(new Date(creditsPeriodStartAt).getTime() + 8 * 24 * 60 * 60 * 1000)
@@ -28,7 +29,7 @@ const TrialActiveBanner = ({ credits, creditsPeriodStartAt, creditsIncludedPerMo
     : null;
 
   const formattedDate = j8Date
-    ? j8Date.toLocaleDateString(isFr ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long' })
+    ? j8Date.toLocaleDateString(localeMap[language] ?? 'en-US', { day: 'numeric', month: 'long' })
     : null;
 
   if (credits > 20) return null;
@@ -41,7 +42,7 @@ const TrialActiveBanner = ({ credits, creditsPeriodStartAt, creditsIncludedPerMo
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-foreground mb-1">
-            {isFr ? "Votre essai est actif" : "Your trial is active"}
+            {t('trial.active')}
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             {credits <= 0
@@ -64,7 +65,7 @@ const TrialActiveBanner = ({ credits, creditsPeriodStartAt, creditsIncludedPerMo
           onClick={() => navigate('/plans')}
         >
           <Sparkles className="mr-1.5 h-3 w-3" />
-          {isFr ? "Démarrer le plan maintenant" : "Start full plan now"}
+          {t('trial.startPlan')}
         </Button>
       </div>
     </div>
