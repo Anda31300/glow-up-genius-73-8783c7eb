@@ -15,7 +15,7 @@ const HeroSection = () => {
   const haptic = useHaptic();
 
   return (
-    <section className="relative flex flex-col items-center px-4 pt-2 pb-20 safe-area-bottom">
+    <section className="relative flex flex-col items-center px-4 pt-2 pb-20 min-h-[calc(100dvh-72px)] safe-area-bottom">
       {/* Animated circles */}
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl hero-ambient-blur animate-float" />
       <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl hero-ambient-blur animate-float" style={{ animationDelay: "1s" }} />
