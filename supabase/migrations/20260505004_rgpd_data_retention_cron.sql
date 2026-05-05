@@ -151,10 +151,13 @@ BEGIN
 
     WITH deleted AS (
       DELETE FROM public.history
-      WHERE user_id = rec.uid
-        AND created_at < NOW() - ((rec.auto_delete_days + 7) || ' days')::INTERVAL
-        AND (processing_status IS NULL OR processing_status NOT IN ('pending', 'processing'))
-      LIMIT 500
+      WHERE id IN (
+        SELECT id FROM public.history
+        WHERE user_id = rec.uid
+          AND created_at < NOW() - ((rec.auto_delete_days + 7) || ' days')::INTERVAL
+          AND (processing_status IS NULL OR processing_status NOT IN ('pending', 'processing'))
+        LIMIT 500
+      )
       RETURNING id
     )
     SELECT COUNT(*) INTO deleted_count FROM deleted;
@@ -186,10 +189,13 @@ BEGIN
 
     WITH deleted AS (
       DELETE FROM public.history
-      WHERE user_id = rec.uid
-        AND created_at < NOW() - INTERVAL '180 days'
-        AND (processing_status IS NULL OR processing_status NOT IN ('pending', 'processing'))
-      LIMIT 500
+      WHERE id IN (
+        SELECT id FROM public.history
+        WHERE user_id = rec.uid
+          AND created_at < NOW() - INTERVAL '180 days'
+          AND (processing_status IS NULL OR processing_status NOT IN ('pending', 'processing'))
+        LIMIT 500
+      )
       RETURNING id
     )
     SELECT COUNT(*) INTO deleted_count FROM deleted;
@@ -214,13 +220,16 @@ BEGIN
 
   WITH deleted AS (
     DELETE FROM public.history
-    WHERE chosen_improved_url IS NULL
-      AND created_at < NOW() - INTERVAL '30 days'
-      AND (processing_status IS NULL OR processing_status NOT IN ('pending', 'processing'))
-      AND user_id IN (
-        SELECT id FROM public.profiles WHERE role != 'admin'
-      )
-    LIMIT 500
+    WHERE id IN (
+      SELECT id FROM public.history
+      WHERE chosen_improved_url IS NULL
+        AND created_at < NOW() - INTERVAL '30 days'
+        AND (processing_status IS NULL OR processing_status NOT IN ('pending', 'processing'))
+        AND user_id IN (
+          SELECT id FROM public.profiles WHERE role != 'admin'
+        )
+      LIMIT 500
+    )
     RETURNING id
   )
   SELECT COUNT(*) INTO deleted_count FROM deleted;
