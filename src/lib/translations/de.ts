@@ -417,6 +417,8 @@ export const de = {
       numberOfResults: 'Anzahl der zu generierenden Ergebnisse',
       crPerResult: 'Cr/Ergebnis',
       credits: 'Credits',
+      variantSingular: 'Variante',
+      variantPlural: 'Varianten',
     },
     history: {
       title: 'Verlauf',

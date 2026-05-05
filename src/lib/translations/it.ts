@@ -394,6 +394,8 @@ export const it = {
       numberOfResults: 'Numero di risultati da generare',
       crPerResult: 'cr/risultato',
       credits: 'crediti',
+      variantSingular: 'variante',
+      variantPlural: 'varianti',
     },
     history: {
       title: 'Cronologia',

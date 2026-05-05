@@ -389,6 +389,8 @@ export const es = {
       numberOfResults: 'Número de resultados a generar',
       crPerResult: 'cr/resultado',
       credits: 'créditos',
+      variantSingular: 'variante',
+      variantPlural: 'variantes',
     },
     history: {
       title: 'Historial',

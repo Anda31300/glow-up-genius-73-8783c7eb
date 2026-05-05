@@ -680,7 +680,7 @@ export const EnhancementFlow = ({
                 <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
                   <TabsTrigger value="combis">
-                    {iterationCount === 0 ? `🪄 ${requestedVariants} Variante${requestedVariants > 1 ? 's' : ''}` : '🪄 Progression'}
+                    {iterationCount === 0 ? `🪄 ${requestedVariants} ${requestedVariants > 1 ? t('enhancementFlow.variantPlural') : t('enhancementFlow.variantSingular')}` : '🪄 Progression'}
                   </TabsTrigger>
                   <TabsTrigger value="details">📊 {t('enhancement.tabDetails')}</TabsTrigger>
                 </TabsList>

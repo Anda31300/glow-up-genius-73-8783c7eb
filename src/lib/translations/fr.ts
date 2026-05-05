@@ -458,6 +458,8 @@ export const fr = {
       numberOfResults: 'Nombre de résultats à générer',
       crPerResult: 'cr/résultat',
       credits: 'crédits',
+      variantSingular: 'variante',
+      variantPlural: 'variantes',
     },
     history: {
       title: 'Historique',
