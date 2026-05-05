@@ -472,10 +472,10 @@ export const DetailsTab = memo(() => {
           </AccordionItem>
         )}
 
-        {currentAdvice && (
+        {currentAdvice && currentAdvice !== advice && (
           <AccordionItem value="advice">
             <AccordionTrigger className="text-sm font-semibold">
-              💡 {t('enhancement.nextAdviceTitle')}
+              {t('details.advicesForPhoto')}
             </AccordionTrigger>
             <AccordionContent>
               <ScrollArea className="max-h-[40vh] overflow-y-auto pr-4">

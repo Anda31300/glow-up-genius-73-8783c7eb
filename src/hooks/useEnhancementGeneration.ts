@@ -196,7 +196,7 @@ export async function executeGeneration(
   ctx.setEnhancing(true);
   ctx.setCurrentIterationFocus(null);
   ctx.setGenerationMessage('');
-  const expectedCount = ctx.iterationCount === 0 ? 4 : 2;
+  const expectedCount = ctx.iterationCount === 0 ? (ctx.requestedVariants ?? 4) : 2;
   ctx.setGenerationProgress({ current: 0, total: expectedCount });
 
   try {

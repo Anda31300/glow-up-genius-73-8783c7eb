@@ -1327,6 +1327,7 @@ export const es = {
       originalScores: 'Puntuaciones originales',
       diagnosis: 'Diagnóstico',
       improvementAdvice: 'Consejos de mejora',
+      advicesForPhoto: 'Consejos para esta foto',
       variantAnalysis: 'Variante seleccionada — Análisis de 16 criterios',
       characterBaselineBanner: 'Esta puntuación se convierte en la referencia de tu personaje activo.',
     },
@@ -1455,6 +1456,12 @@ export const es = {
     },
     freemiumPaywall: {
       resultsReady: 'Tus resultados están listos. Suscríbete para descubrir tus transformaciones.',
+    },
+    settings: {
+      privacy: 'Privacidad',
+      terms: 'Términos',
+      cookies: 'Cookies',
+      registre: 'Registro RGPD',
     },
     settingsHub: {
       profile: 'Perfil',

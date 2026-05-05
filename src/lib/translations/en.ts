@@ -1431,6 +1431,7 @@ export const en = {
       originalScores: 'Original Scores',
       diagnosis: 'Diagnosis',
       improvementAdvice: 'Improvement Advice',
+      advicesForPhoto: 'Advices for this specific picture',
       variantAnalysis: 'Selected Variant — 16-criteria Analysis',
       characterBaselineBanner: 'This score serves as your active character\'s reference baseline.',
     },
@@ -1559,6 +1560,12 @@ export const en = {
     },
     freemiumPaywall: {
       resultsReady: 'Your results are ready. Subscribe to reveal your transformations.',
+    },
+    settings: {
+      privacy: 'Privacy',
+      terms: 'Terms',
+      cookies: 'Cookies',
+      registre: 'GDPR Register',
     },
     settingsHub: {
       profile: 'Profile',
