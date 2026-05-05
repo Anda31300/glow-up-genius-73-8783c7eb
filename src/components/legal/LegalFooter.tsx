@@ -13,7 +13,7 @@ const LegalFooter = () => {
   ];
 
   return (
-    <footer className="mt-12 pt-6 pb-4 border-t border-border/50">
+    <footer className="mt-2 pt-3 pb-4 border-t border-border/50">
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
         {LINKS.map(({ to, label, icon: Icon }) => (
           <Link
