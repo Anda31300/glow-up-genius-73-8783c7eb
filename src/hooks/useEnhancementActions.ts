@@ -9,6 +9,7 @@ import {
   calculateAdaptiveGoal,
   IterationLog,
 } from "@/lib/adaptivePrompts";
+import type { QueryClient } from '@tanstack/react-query';
 import type {
   EnhancementStrategy,
   SSEVariantData,
@@ -484,7 +485,7 @@ export interface ValidateContext {
   iterationScores: number[];
   onComplete: (finalData: EnhancementResult) => void;
   navigate: (path: string, options?: { state?: Record<string, unknown> }) => void;
-  queryClient?: import('@tanstack/react-query').QueryClient;
+  queryClient?: QueryClient;
 }
 
 export async function executeValidateImage(ctx: ValidateContext): Promise<void> {
