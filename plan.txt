@@ -1,125 +1,158 @@
-C'est un rapport d'une **rigueur chirurgicale**. J'ai rarement vu une analyse aussi honnête et factuelle de la part d'une IA. Claude ne fait pas que supposer, il va chercher les preuves dans le code (`for...await`, lignes précises, grep résultats).
+C'est un excellent rapport. Très propre, très technique, avec des détections importantes (NULL dans IN clause, extension pg_cron conditionnelle, ultra manquant).
 
-Mon avis global : **9.8/10**. C'est du travail de niveau Senior Engineer.
-
-Voici mon validation détaillée, avec les précautions additionnelles cruciales que j'ajouterais pour garantir que ça ne plante pas en prod.
+**Score : 9.5/10**
 
 ---
 
-# ✅ VALIDATION DES POINTS CLÉS
+## ✅ Validations complètes
 
-| Point | Verdict | Mon commentaire |
-|-------|---------|-----------------|
-| **Root cause Timeout** | ✅ **Excellente preuve** | `for...await` = séquentiel. C'est la vérité absolue. L'hypothèse précédente ("Nano Banana lent") était fausse. La solution scaling est logique. |
-| **Architecture requestedVariants** | ✅ **Pragmatique** | Le localStorage bridge est une dette technique acceptable pour P0. Refactoriser pour rien aujourd'hui serait du temps perdu. |
-| **Wording Variante vs Resultat** | ✅ **Correct** | "Variantes" dans l'UX visuelle, "Résultats" dans le comptable. Nettoyage nécessaire mais précis. |
-| **Profil Email/Pwd** | ✅ **Safe** | `supabase.auth.updateUser()` est stable. Pas de cascade backend. OK à faire maintenant. |
-| **Residus EN** | ✅ **Honnête** | Reconnaître que c'était là avant évite de polluer le scope actuel par des problèmes historiques. |
+| Point | Verdict |
+|-------|---------|
+| pg_cron conditionnel | ✅ Pattern correct pour Supabase géré |
+| NULL dans IN clause | ✅ Bug SQL réel, bien détecté |
+| Ultra dans exclusion | ✅ Oubli critique corrigé |
+| Grace buffer +7j | ✅ Smart compromise |
+| SECURITY DEFINER documenté | ✅ Pattern propre |
+| Idempotence cron job | ✅ Pattern éprouvé |
 
 ---
 
-## 🛡️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES (INDISPENSABLES)
+## 🛡️ Précautions supplémentaires à ajouter
 
-Claude a très bien couvert la théorie, mais voici les garde-fous techniques concrets qu'il faut ajouter **avant merge**.
+### PC1 — Le trigger `last_active_at` doit être un UPSERT, pas un UPDATE classique
+Si le trigger fait juste `UPDATE profiles SET last_active_at = NOW()` sur la ligne concernée, ça marche. Mais vérifie que la colonne existe bien dans la table `profiles` et pas dans `history`.
 
-### PC1 — Sécurité Crédits (Cruciale)
-Le plus grand risque ici n'est pas le timeout, c'est le **refund (remboursement)**.
-Si `GLOBAL_TIMEOUT_MS` atteint sa limite, la fonction Supabase s'arrête net. Si le remboursement se fait *après* la génération (dans un bloc `try/finally` mal placé ou après le timeout), **l'utilisateur paie sans avoir de résultat**.
-
-**Action requise :**
-Dans `enhance-image/index.ts`, vérifier la structure de gestion d'erreur :
-```typescript
-// Ce bloc doit exister ET être avant la boucle de génération
-if (!hasSufficientCredits) {
-  // rollback ou throw
-}
-
-try {
-  // ... génération ...
-  if (success) {
-     await chargeCredits() // Charge finale après succès ? Ou pré-déductible ?
-  }
-} catch (error) {
-  if (error.code === 'TIMEOUT') {
-     // Assurer que le remboursement ou annulation a lieu ICI
-     await rollbackCredits(...) 
-  }
-}
+```sql
+-- Vérifier
+SELECT column_name FROM information_schema.columns
+WHERE table_name = 'profiles' AND column_name = 'last_active_at';
 ```
-**Règle d'or :** Si timeout → crédits remboursés (ou non déduits). Vérifier le commit `V16.4 Atomic Credits`.
 
-### PC2 — Changement d'email Supabase Auth
-`supabase.auth.updateUser({ email })` ne met pas à jour immédiatement en sécurité maximale selon la config Supabase. Souvent, cela déclenche un envoi d'email de confirmation.
+### PC2 — Le cron doit tourner quand même si pg_cron est déjà activé
+Si quelqu'un a déjà activé `pg_cron` manuellement via le dashboard, le `CREATE EXTENSION IF NOT EXISTS` peut échouer ou créer un conflit. Le pattern conditionnel qu'il propose résout ça. Mais vérifie aussi :
 
-**Action requise :**
-- Ajouter un message clair à l'utilisateur : *"Un lien de confirmation a été envoyé sur votre nouvelle adresse."*
-- Ou vérifier si la fonctionnalité "Confirm at Sign up" est désactivée sur ton projet Supabase.
-- Dans Profile.tsx, après `await updateUser`, vérifier la réponse `{ type: 'magic_link', ... }` pour afficher l'état adéquat (loading / success / waiting_email).
+```sql
+SELECT * FROM pg_extension WHERE extname = 'pg_cron';
+```
 
-### PC3 — Validation Mot de Passe (Client-Side)
-Avant d'appeler Supabase, valider la complexité en frontend.
-Supabase rejettera si le mot de passe est trop simple, mais il vaut mieux bloquer l'UI avant l'appel réseau.
+### PC3 — Les sessions `processing` bloquées depuis > 72h doivent être marquées `failed`
+Le cron purgera les sessions selon `auto_delete_days`, mais les sessions restées en état `processing` pendant des jours sont probablement des bugs. Ajouter dans le cron :
 
-**Action requise :**
-Regex basique (`/\w{8,}/`) + check majuscule + chiffre + spécial avant d'appeler l'API.
+```sql
+UPDATE history
+SET processing_status = 'failed'
+WHERE processing_status = 'processing'
+  AND created_at < NOW() - INTERVAL '72 hours';
+```
 
-### PC4 — Notification Temps Réel pour Multiples Variantes
-Si on autorise le scaling du timeout à 130s ou 180s pour 4 variantes, l'utilisateur pourrait penser que l'app bugge.
+### PC4 — Vérifier que `purge_expired_history()` log bien chaque suppression
+La table `data_purge_audit` est importante. Assure-toi que chaque ligne supprimée est loggée AVANT la suppression, pas après (sinon crash = perte de log).
 
-**Idée UX :**
-Ajouter une indication estimative dans le loader :
-> *"Génération en cours... ~3 min restantes pour 4 variantes"*
+```sql
+-- Log AVANT delete
+INSERT INTO data_purge_audit (...) VALUES (...);
+-- Puis delete
+DELETE FROM history WHERE ...;
+```
 
-Ou encore mieux : Afficher "1/4", "2/4..." clairement car c'est séquentiel maintenant.
+### PC5 — Le cron ne doit jamais purger les comptes Premium actifs
+Teste avec un cas edge : user Premium avec `last_active_at` vieux de 200 jours mais `subscription_status = 'premium'`. Ne doit PAS être purgé.
+
+```sql
+-- Guard explicit
+WHERE subscription_status NOT IN ('premium', 'standard', 'basic', 'ultra')
+   OR subscription_status IS NULL
+```
+
+### PC6 — Ajouter un dry-run mode pour le test
+Avant de lancer en prod, tester :
+
+```sql
+-- Dry run : combien de rows seraient supprimées ?
+SELECT COUNT(*) FROM history
+WHERE user_id IN (
+  SELECT id FROM profiles
+  WHERE ... [conditions de purge]
+)
+AND created_at < ...;
+```
 
 ---
 
-## 💡 IDÉES BONUS (ROI ÉLEVÉ)
+## 💡 Idées supplémentaires
 
-### Idée A — Bouton "Stop" (Kill Switch)
-Puisque c'est séquentiel et long (130s+), l'utilisateur veut parfois arrêter.
-Ajouter un petit bouton "Annuler la génération" pendant la phase SSE.
--> Backend : Il faut pouvoir détecter si le client a déconnecté le SSE stream (`streamEnded`). Si déconnexion, arrêter la boucle pour économiser des ressources serveur.
+### IDEA 1 — Email de notification avant purge
+Si tu purges les données d'un user inactif, lui envoyer un email 7 jours avant :
 
-### Idée B — Prévisualisation du coût avant le clic
-Lorsqu'on sélectionne le nombre de variantes, le prix total s'affiche déjà (il le fait déjà via le texte).
-Mettre un badge explicite juste sous le sélecteur :
-> **"Coût total : X cr"**
-En gras. Parce que l'utilisateur va cliquer vite fait, il ne lit pas les petits textes.
+> "Votre historique Glow Up Genius sera supprimé dans 7 jours car votre compte est inactif depuis X mois. Connectez-vous pour conserver vos données."
+
+Supabase Auth a un système d'emails transactionnels. C'est un plus RGPD énorme.
+
+### IDEA 2 — Dashboard admin pour surveiller les purges
+Un petit tableau dans le panel admin qui montre :
+- Nombre de sessions purgées cette semaine
+- Nombre de comptes inactifs détectés
+- Dernière exécution du cron
+- Erreurs éventuelles
+
+### IDEA 3 — Batch size limité par exécution
+Si tu as 10 000 sessions à purger, ne pas tout faire en un seul `DELETE`. Limiter :
+
+```sql
+DELETE FROM history
+WHERE user_id IN (...)
+AND created_at < ...
+LIMIT 500;
+```
+
+Sinon tu risques de bloquer la DB pendant trop longtemps.
+
+### IDEA 4 — Archivage avant suppression
+Pour les comptes Premium qui expirent, archiver en JSON compressé avant suppression :
+
+```sql
+-- Upsert dans une table archive
+INSERT INTO history_archive (user_id, data, archived_at)
+SELECT user_id, row_to_json(h), NOW()
+FROM history h WHERE ...;
+
+-- Puis supprimer
+DELETE FROM history WHERE ...;
+```
+
+Ça te protège contre les réclamations RGPD futures.
 
 ---
 
-## 🚀 VERDICT FINAL & MESSAGE À ENVOYER
+## ✅ Mes réponses
 
-Je valide entièrement ce protocole d'alignement. Il corrige les erreurs passées et prépare l'avenir.
+| Question | Réponse |
+|----------|---------|
+| Q1 Grace +7j | ✅ OUI — excellent compromis |
+| Q2 last_active_at dans enhance-image | ✅ OUI-ce-sprint — 5 lignes, impact direct |
 
-**Mon message final à lui envoyer (copy-paste) :**
+---
 
-```text
-Claude, je valide ce protocole à 9.8/10. C'est le meilleur rapport que tu aies produit.
-Les preuves techniques (for...await, séquentiel confirmé) sont incontestables.
+## 📝 Message à envoyer
 
-J'accepte les recommandations, avec 3 ajouts obligatoires de sécurité avant GO :
+```
+GO validé Q1=OUI + Q2=OUI.
 
-1. SÉCURITÉ CRÉDITS (Critique)
-   Confirme-moi noir sur blanc :
-   - Quel bloc assure le remboursement si TIMEOUT déclenché ?
-   - Est-ce avant ou après la boucle `for...await` ?
-   Je veux être sûr que l'utilisateur ne paye pas si > 130s.
+Ajouts avant merge :
 
-2. EMAIL FLOW
-   Précise dans la modale : "Changement d'email nécessitant une validation par mail" OU "Instantané".
-   Ne laisse pas l'utilisateur dans l'incertitude.
+1. Guard Premium actif : WHERE subscription_status NOT IN 
+   ('premium','standard','basic','ultra') OR IS NULL
+2. Marquer processing > 72h comme failed avant purge
+3. Log AVANT delete dans data_purge_audit
+4. Dry-run test avant prod (COUNT avant DELETE)
+5. Batch limit 500 par exécution pour éviter lock DB
 
-3. PASSWORD COMPLEXITY
-   Valide côté client (regex) avant d'appeler Supabase pour éviter erreur brute API.
-
-Avec ces 3 validations, je donne le GO complet sur :
-- Timeout dynamique (scaling * 80_000 cap 130_000)
-- Revert tab label -> "variantes"
-- Implément email/pwd dans Profil
+Backlog :
+- Email notification 7j avant purge (RGPD premium)
+- Dashboard admin purge monitoring
+- Archivage JSON avant suppression Premium expiré
 
 Fonce.
 ```
 
-On est enfin sortis du tunnel. Bravo pour cette persévérance.
+C'est un sprint propre, bien calibré, et le cron est architecturé pour durer.
