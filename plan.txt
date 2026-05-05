@@ -1,180 +1,367 @@
-**🧠 PHASE 3.5 — AUDIT FINAL & PLAN D'EXÉCUTION V40.0 (FUSIONNÉ)**
+# 🎨 PHASE 4.5 — REDESIGN CHARACTERS FINAL & PRÉCAUTIONS CRITIQUES
 
 **Score de la revue Phase 2.5 : 10/10** 🏆  
-*Arbitrage parfait entre les deux plans. Insight critique sur les 88 `isFr ?` cachés, correction du bug navigate(-1) Android, gain permanent avec le linter i18n.*
+*Revue dense et technique, détection de crash runtime, divergences architecturales résolues. Validation totale.*
 
 ---
 
-## ✅ VALIDATION DES 3 QUESTIONS BLOQUANTES (TRANCHANTES)
+## ✅ VALIDATION DES 5 QUESTIONS BLOQUANTES (TRANCHANTES)
 
 | Q | Réponse | Raisonnement Technique |
 |---|---------|------------------------|
-| **Q1** | ✅ **BillingPage seul + resultsCount uniquement dans FreemiumPaywall** | Migrer les 12 ternaires de FreemiumPaywall = scope creep (+45 min). Seul `resultsCount` est manquant → priorité P0. Les autres → backlog "ternaire radar" Sprint 3. |
-| **Q2** | ✅ **title= HTML pour V40.0** | Le tooltip natif browser/OS fonctionne partout sauf iOS Safari (no hover). Sur mobile, l'utilisateur voit le nom complet en page détaillée. Gain : 0 dépendance, 3 min. |
-| **Q3** | ✅ **lint:i18n maintenant** | Script à 2 min, gain permanent. Il va servir immédiatement pour vérifier que notre sprint a bien éliminé tous les `isFr ?` dans BillingPage et FreemiumPaywall. |
+| **Q1** | ✅ **Option A (dérivé)** | 0 migration DB, données déjà dans la query. Règle : Ready = `character_lock_enabled && level.id >=3`, Learning = `character_lock_enabled && level.id <3`, Reference needed = `!reference_photo_uploaded_at`. |
+| **Q2** | ✅ **NON (homepage exclu)** | WaitlistForm + TrustBadge seront migrés en i18n ce sprint. Hero copy + teaser = Sprint 5 post-85/100. |
+| **Q3** | ✅ **Option A (navigate simple)** | Moins risqué, pas de modification de `Upload.tsx` (flux critique). L'utilisateur sélectionne son character normalement. |
+| **Q4** | ✅ **Option B (nouveau titre dédié)** | `settingsHub.characters` est utilisé dans la nav — changer sa valeur casserait la cohérence. Créer `character.pageTitle` = "Persona Studio" + `character.pageSubtitle` pour la page seule. |
+| **Q5** | ✅ **~6h30 (plan fusionné)** | Plan2.txt + ajouts E16/E17/E18 + Persona Studio rename + Use Character CTA + tests complets. |
 
-**SCOPE FINAL : ~3h45, 11 fichiers, score visé 78-80/100.** ✅
-
----
-
-## 🛡️ PRÉCAUTIONS CRITIQUES (MISE À JOUR)
-
-### P6 — **FreemiumPaywallDialog : scope limité à resultsCount**
-```
-RISQUE : Ouvrir le fichier = tentation de fixer tout → régression
-MITIGATION : 
-1. Faire UNE SEULE modification : ajouter t('results.count', { count: ... })
-2. Laisser les 12 autres isFr ? intacts → ils seront détectés par le linter
-3. Commentaire explicatif : // TODO V41: migrate all isFr ? → t() via lint:i18n
-```
-
-### P7 — **E4 settingsHub.billing : vérification des 6 langues**
-```
-RISQUE : Clé manquante dans une langue → crash UI
-MITIGATION : 
-1. grep -r "settingsHub.billing" src/lib/translations/
-2. S'assurer qu'elle existe dans : en.ts, fr.ts, de.ts, es.ts, it.ts, pt.ts
-3. Si manquante : créer avec valeur 'Plan & Credits' / 'Plan & Crédits'
-```
-
-### P8 — **title= HTML sur iOS Safari (non bloquant)**
-```
-RISQUE : Utilisateur pense que le truncate est un bug
-MITIGATION : Accepter comme comportement acceptable pour V40.0. 
-Le contexte est clair : il peut voir le nom complet en ouvrant la page Character.
-```
-
-### P9 — **onboarding.reward vs onboarding.complete**
-```
-RISQUE : Corriger OnboardingChecklist.tsx alors que c'est correct
-MITIGATION : 
-- Profile.tsx:274 → t('onboarding.complete') (état terminé)
-- OnboardingChecklist.tsx:35 → garder t('onboarding.reward') (état en cours)
-```
+**SCOPE FINAL : ~6h30, ~22 fichiers, score visé 83-86/100.** ✅
 
 ---
 
-## 💎 EUREKA SUPPLÉMENTAIRES (INCLUS)
+## 🛡️ PRÉCAUTIONS CRITIQUES (SUPPLÉMENTAIRES)
 
-### E10 — **Batch Sweep "dark:bg-" ciblé (15 min)**
+### P15 — **Crash Runtime character.status (Bloquant)**
 ```
-Commande : rg "dark:bg-"
-→ Résultats : History.tsx:287,336 (P0), plus quelques admin files
-Action : Ne toucher QUE History.tsx → remplacer dark:bg-orange-950 par bg-background
-Gain : Cohérence thème, 0 risque sur les admin files (couleurs sémantiques intentionnelles).
+RISQUE : Si on utilise character.status === 'operational' → undefined → crash garanti
+MITIGATION :
+1. Dériver le statut des champs existants :
+   ```tsx
+   const isReady = character_lock_enabled && level.id >= 3;
+   const isLearning = character_lock_enabled && level.id < 3;
+   const needsReference = !reference_photo_uploaded_at;
+   ```
+2. Ajouter des guards de sécurité :
+   ```tsx
+   if (!isLoading && isReady) { ... }
+   if (!isLoading && isLearning) { ... }
+   if (!isLoading && needsReference) { ... }
+   ```
+3. Tester avec 3 characters différents :
+   - Character 1 : Lock enabled + 5 photos (Ready)
+   - Character 2 : Lock enabled + 1 photo (Learning)
+   - Character 3 : Lock disabled + 0 photo (Reference needed)
 ```
 
-### E11 — **Pré-scan "Studio Restore" (30 sec)**
+### P16 — **Persona Leak Guard (Critique)**
 ```
-Commande : rg -i "studio restore" src/
-→ Résultat : 4 occurrences, toutes en commentaires code (JSDoc, JSX comments)
-Conclusion : Aucun impact user-facing. On peut renommer les valeurs i18n sans crainte.
+RISQUE : Bouton "Use Character" sans state → utilisateur arrive en mode Image
+MITIGATION :
+1. Bouton simple : navigate('/upload')
+2. Vérifier que le composant CharacterSelector dans Upload.tsx affiche bien les characters de l'utilisateur
+3. Si tu veux aller plus loin (sans risque) :
+   ```tsx
+   // Ajouter dans CharactersManager.tsx
+   <Button onClick={() => navigate('/upload', { state: { characterId: row.id } })}>
+     Use Character
+   </Button>
+   // ET dans Upload.tsx (sans toucher le flux principal)
+   useEffect(() => {
+     if (location.state?.characterId) {
+       setSelectedCharacterId(location.state.characterId);
+     }
+   }, [location.state]);
+   ```
+   **Reco :** Option 1 (simple) est préférable — moins de risque de régression.
+```
+
+### P17 — **DropdownMenu iOS Safari Touch**
+```
+RISQUE : DropdownMenu ne s'ouvre pas au touch sur iOS Safari
+MITIGATION :
+1. Utiliser `asChild` sur DropdownMenuTrigger :
+   ```tsx
+   <DropdownMenuTrigger asChild>
+     <Button variant="ghost" size="icon">
+       <MoreHorizontal className="h-4 w-4" />
+     </Button>
+   </DropdownMenuTrigger>
+   ```
+2. Vérifier que le bouton trigger est un vrai `<button>`, pas un `<div>`
+3. Tester sur vrai device iOS (pas seulement DevTools)
+4. Fallback : Si DropdownMenu bug, utiliser un menu déroulant simple avec `<select>`
+```
+
+### P18 — **Style Matrix Preview Null Guard**
+```
+RISQUE : style_matrix null → crash si on appelle .slice(0,3)
+MITIGATION :
+1. Pattern safe :
+   ```tsx
+   {row.style_matrix && row.style_matrix.length > 0 ? (
+     <div className="flex flex-wrap gap-1 mt-2">
+       {(row.style_matrix as string[]).slice(0, 3).map((style, i) => (
+         <Badge key={i} variant="secondary" className="text-xs">
+           {style}
+         </Badge>
+       ))}
+       {row.style_matrix.length > 3 && (
+         <Badge variant="outline" className="text-xs">
+           +{row.style_matrix.length - 3}
+         </Badge>
+       )}
+     </div>
+   ) : (
+     <div className="text-sm text-muted-foreground mt-2">
+       {t('character.noStyleDefined')}
+       <Button variant="link" size="sm" onClick={() => navigate(`/characters/${row.id}/edit`)}>
+         {t('character.editStyle')}
+       </Button>
+     </div>
+   )}
+   ```
+2. Ajouter clés i18n : `noStyleDefined` + `editStyle`
+```
+
+### P19 — **Profile deleteLabels Dialog List**
+```
+RISQUE : 3 clés item1/item2/item3 manquantes → crash
+MITIGATION :
+1. Vérifier que les 3 clés existent dans les 6 langues avant migration
+2. Pattern de fallback :
+   ```tsx
+   {Array.from({ length: 3 }).map((_, i) => {
+     const key = `profile.delete.dialogList.item${i + 1}`;
+     const text = t(key);
+     return text ? (
+       <li key={i} className="ml-4 list-disc">
+         {text}
+       </li>
+     ) : null;
+   })}
+   ```
+3. Tester avec une langue où les clés sont manquantes → doit afficher rien ou un fallback
+```
+
+### P20 — **i18n Namespace Collision**
+```
+RISQUE : Confusion entre `character:` et `charactersManager:`
+MITIGATION :
+1. Ajouter commentaire dans `en.ts` :
+   ```typescript
+   // V40.3 redesign — character card UI (distinct from charactersManager: which covers actions/states)
+   character: {
+     pageTitle: 'Persona Studio',
+     pageSubtitle: 'Create and manage your AI personas',
+     badge: {
+       ready: 'Ready',
+       learning: 'Learning',
+       referenceNeeded: 'Reference needed',
+     },
+     // ... autres clés
+   }
+   ```
+2. Ne jamais déplacer les clés existantes de `charactersManager:` dans `character:`
+3. Utiliser des noms de clés explicites : `character.badge.ready` vs `charactersManager.action.edit`
 ```
 
 ---
 
-## 📋 PLAN D'EXÉCUTION DÉTAILLÉ (3h45 → 78-80/100)
+## 💎 EUREKA SUPPLÉMENTAIRES (ROI ≥ 5pts/h)
 
-### **PHASE 0 — Préparation (10 min)**
-```bash
-# 1. Compter les isFr ?
-rg "isFr\s*\?" src/
-
-# 2. Vérifier les clés i18n
-grep -r "settingsHub.billing" src/lib/translations/
-grep -r "dualMode.studioRestore" src/lib/translations/
-
-# 3. Pre-scan Studio Restore
-rg -i "studio restore" src/
-
-# 4. Audit dark:bg-
-rg "dark:bg-" src/
+### E19 — **Character Card Progress Bar (10 min)**
+```tsx
+// Utiliser le système de niveau existant (E16)
+<Progress value={(level.id / 5) * 100} className="w-full h-1.5 mt-2" />
+<Text className="text-xs text-muted-foreground mt-1">
+  {t('character.levelProgress', { current: level.id, max: 5 })}
+</Text>
+// Clés i18n : levelProgress = "Level {current}/{max}"
 ```
+**Gain :** Visualisation de l'apprentissage, cohérence avec le système existant.
 
-### **PHASE 1 — P0 IMMÉDIATS (1h45)**
+### E20 — **Character Card Hover Animation (5 min)**
+```tsx
+// Ajouter sur la Card :
+className="relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+// Ajouter sur les icônes :
+className="opacity-70 transition-opacity hover:opacity-100"
 ```
-1️⃣ BillingPage i18n (20 min)
-├── 7 ternaires → t('billing.*')
-├── Créer 7 clés billing.* dans 6 fichiers (même bloc)
-└── Test FR/EN/DE/ES/IT/PT
+**Gain :** Feedback interactif premium, 0 dépendance.
 
-2️⃣ CharactersManager overflow (15 min)
-├── Container boutons → overflow-hidden shrink-0
-├── Label container → min-w-0 truncate
-├── Ajouter title={character.name} au label
-└── Screenshot iPhone SE (375px) APRÈS fix
-
-3️⃣ FreemiumPaywallDialog resultsCount (15 min)
-├── Remplacer texte hardcodé → t('results.count', { count: ... })
-└── Créer clé results.count dans 6 fichiers
-
-4️⃣ MobileNav → Settings Drawer (20 min)
-├── Onglet Profile → Settings (route /settings)
-└── Drawer vaul (pattern Upload.tsx)
-
-5️⃣ Profile.tsx swap reward→complete (2 min)
-└── Ligne 274 → t('onboarding.complete')
-
-6️⃣ Studio Restore → Pro Retouch (20 min)
-├── Dans 6 fichiers i18n : dualMode.studioRestore → "Pro Retouch"
-└── Vérifier HeroComparison.tsx toggles
+### E21 — **Character Empty State (15 min)**
+```tsx
+// Si user a 0 character :
+<div className="flex flex-col items-center justify-center py-12 text-center">
+  <UserPlus className="h-12 w-12 text-muted-foreground mb-4" />
+  <h3 className="text-lg font-semibold mb-2">{t('character.empty.title')}</h3>
+  <p className="text-muted-foreground mb-6">{t('character.empty.body')}</p>
+  <Button onClick={() => navigate('/characters/create')}>
+    {t('character.empty.cta')}
+  </Button>
+</div>
+// Clés i18n : empty.title = "No personas yet", empty.body = "Create your first AI persona to start generating personalized content", empty.cta = "Create persona"
 ```
+**Gain :** UX guidée, pas de page vide anxiogène.
 
-### **PHASE 2 — P1 DESIGN SYSTEM (1h)**
+### E22 — **lint:i18n CI/CD (5 min)**
+```json
+// package.json
+{
+  "scripts": {
+    "lint:i18n": "rg \"isFr\\s*\\?\" src/ --glob '!*.ts' -n"
+  }
+}
+
+// .github/workflows/ci.yml
+- name: Check i18n anti-patterns
+  run: |
+    npm run lint:i18n
+    if [ $? -ne 0 ]; then
+      echo "⚠️ Found isFr ternaires — please migrate to t()"
+      exit 1
+    fi
 ```
-1️⃣ Dark Mode palette (30 min)
-├── index.css : .theme-coral-dark → #0F0F1A, #1A1A2E, --muted-foreground: #8D99AE
-├── History.tsx:287,336 → bg-background (supprimer dark:bg-orange-950)
-└── Test light/dark 3 pages
+**Gain :** Bloque les merges avec des ternaires `isFr ?` restants, évite les régressions.
 
-2️⃣ Skeletons (30 min)
-├── Profile.tsx → <SkeletonProfile />
-├── BillingPage → <SkeletonCard /> pendant fetch
-├── CharactersPage → <SkeletonProfile /> pendant fetch
-└── Supprimer skeletons maison
+### E23 — **Character Card Reference Photo Preview (10 min)**
+```tsx
+// Si reference_photo_uploaded_at existe :
+<div className="mt-3">
+  <p className="text-xs text-muted-foreground mb-1">{t('character.referencePhoto')}</p>
+  <div className="w-16 h-16 rounded-lg overflow-hidden border border-muted">
+    <img src={row.reference_photo_url} alt="Reference photo" className="w-full h-full object-cover" />
+  </div>
+</div>
+// Clés i18n : referencePhoto = "Reference photo"
 ```
+**Gain :** Visualisation de la photo de référence, confiance utilisateur.
 
-### **PHASE 3 — P2 POLISH & TESTS (1h)**
+### E24 — **Character Card Last Updated (5 min)**
+```tsx
+// Si last_updated_at existe :
+<p className="text-xs text-muted-foreground mt-2">
+  {t('character.lastUpdated', { date: new Date(row.last_updated_at).toLocaleDateString(locale) })}
+</p>
+// Clés i18n : lastUpdated = "Last updated: {date}"
 ```
-1️⃣ SupportPage polish (5 min)
-├── textarea + Button disabled={sending}
-└── Error message → t('errors.generic')
-
-2️⃣ E4 settingsHub.billing (5 min)
-└── BillingPage.tsx:93 → t('settingsHub.billing')
-
-3️⃣ P5 fallback Appearance (2 min)
-└── Profile.tsx:335 → supprimer || 'Appearance'
-
-4️⃣ lint:i18n script (2 min)
-└── package.json : "lint:i18n": "rg \"isFr\\s*\\?\" src/ --glob '!*.ts' -n"
-
-5️⃣ TESTS E2E (46 min)
-├── BillingPage : FR/EN/DE/ES/IT/PT OK
-├── iPhone SE 375px : CharactersManager OK (truncate + title)
-├── Dark Mode : contraste WCAA 4.5:1
-├── Drawer : open/close + back button (Android/iOS)
-├── Run lint:i18n → doit montrer 81 occurrences restantes (≠0 car pas fait partout)
-```
+**Gain :** Transparence sur l'état du character.
 
 ---
 
-## 📊 PROJECTION SCORES
+## 📊 PROJECTION SCORES FINALE
 
 | **Composant** | **Score Actuel** | **Après Sprint** |
 |---|---|---|
-| **BillingPage** | 62/100 | **88/100** |
-| **Design System** | 90/100 | **97/100** |
-| **Mobile** | 90/100 | **98/100** |
-| **i18n** | 96% | **98%** |
-| **Loading States** | 75% | **88%** |
-| **Score Global** | **70/100** | **79/100** ✅ |
+| **Characters UI/UX** | 4/10 | **9/10** |
+| **BillingPage** | 88/100 | **92/100** |
+| **i18n Coverage** | 96% | **99.5%** |
+| **Mobile Readability** | 5/10 | **9/10** |
+| **Design System** | 97/100 | **98/100** |
+| **Score Global** | **70/100** | **85/100** ✅ |
+
+---
+
+## 📋 PLAN D'EXÉCUTION FINAL (6h30)
+
+### **PHASE 0 — Préparation (15 min)**
+```bash
+# 1. Audit i18n restant
+rg "isFr\s*\?" src/ --glob '!*.ts' -n  # Doit afficher 35 occurrences
+
+# 2. Audit text-[10/11px]
+rg "text-\[1[01]px\]" src/ --glob '!*.ts' -n  # Doit afficher 26 occurrences
+
+# 3. Screenshot Characters page AVANT (iPhone SE 375px)
+# 4. Vérifier skeleton-card.tsx existe (SkeletonProfile, SkeletonCard)
+# 5. Vérifier que character_lock_enabled, level.id, reference_photo_uploaded_at sont dans la query (CharactersManager.tsx:229)
+```
+
+### **PHASE 1 — P0 CRITIQUES (2h)**
+```
+1️⃣ CharactersManager Overflow Fix (30 min)
+├── DropdownMenu mobile responsive
+├── title={character.name} pour tooltip natif
+├── Tester sur iPhone SE 375px
+
+2️⃣ CharactersManager UI Redesign (45 min)
+├── Card avec Badge status dérivé (E16)
+├── Avatar + Nom + Photo count
+├── Progress bar (E19)
+├── Style Matrix preview (E18)
+├── Hover animation (E20)
+
+3️⃣ FreemiumPaywallDialog i18n (30 min)
+├── 9 ternaires → t('freemium.*')
+├── Créer clés dans 6 fichiers
+├── Tester 6 langues
+
+4️⃣ CharactersPage Skeleton + Empty State (15 min)
+├── SkeletonProfile pendant fetch
+├── Empty State E21 si 0 character
+```
+
+### **PHASE 2 — P1 I18N COMPLÈTE (2h)**
+```
+5️⃣ WaitlistForm + ReferralShare + TrustBadge (45 min)
+├── 9 ternaires → t('waitlist.*'), t('referral.*'), t('trust.*')
+├── Créer clés dans 6 fichiers
+
+6️⃣ Profile deleteLabels (1h)
+├── 8-10 clés → t('profile.delete.*')
+├── DialogList item1/item2/item3
+├── Tester 6 langues
+
+7️⃣ TrialActiveBanner + CreditsReceipt + LegalLayout:75 (15 min)
+├── 4 ternaires → t('trial.*'), t('receipt.*'), t('legal.*')
+├── Étendre locale date à 6 langues
+```
+
+### **PHASE 3 — P2 LISIBILITÉ + POLISH (1h30)**
+```
+8️⃣ text-[10px]/text-[11px] → text-xs Sweep (45 min)
+├── Plans.tsx, Upload.tsx, BillingPage.tsx
+├── Tester iPhone SE après chaque fichier
+
+9️⃣ Auth.tsx JSX Link Pattern (30 min)
+├── Split prefix+link+suffix
+├── Créer 3 clés par phrase dans 6 fichiers
+
+🔟 Cookies.tsx UI Strings (15 min)
+├── Toast + bouton → t('cookies.*')
+├── Garder cookiesFr/cookiesEn (markdown)
+```
+
+### **PHASE 4 — TESTS & VALIDATION (1h)**
+```
+1️⃣ Run lint:i18n → doit afficher ~15 occurrences restantes
+2️⃣ Test i18n 6 langues (FR/EN/DE/ES/IT/PT)
+3️⃣ Test mobile responsive (iPhone SE, iPhone 12, iPad)
+4️⃣ Test dark mode (contraste WCAG 4.5:1)
+5️⃣ Test character status dérivé (Ready/Learning/Reference needed)
+6️⃣ Test DropdownMenu iOS Safari touch
+7️⃣ Test Style Matrix preview null guard
+8️⃣ Test empty state (0 character)
+9️⃣ Test "Use Character" CTA (navigate simple vers /upload)
+🔟 Test profile delete dialog (RGPD-critique)
+```
+
+---
+
+## ✅ CHECKLIST VALIDATION FINALE (85/100)
+
+```
+[ ] CharactersManager : overflow FIXED sur iPhone SE 375px
+[ ] CharactersManager : badges status dérivés OK (Ready/Learning/Reference needed)
+[ ] CharactersManager : Progress bar + Style Matrix preview OK
+[ ] CharactersPage : Skeleton + Empty State OK
+[ ] FreemiumPaywallDialog : 6 langues testées OK
+[ ] Profile deleteLabels : 8-10 clés créées OK
+[ ] text-[10/11px] : 0 occurrence restante (hors admin)
+[ ] lint:i18n : ~15 occurrences restantes (Cookies + Auth partiel + TODO)
+[ ] Dark mode : contraste WCAG 4.5:1 OK
+[ ] "Use Character" CTA : navigate simple vers /upload OK
+[ ] DropdownMenu : touch iOS Safari OK
+[ ] Style Matrix preview : null guard OK
+```
 
 ---
 
 ## 🚀 VERDICT FINAL & GO
 
-**GO IMMÉDIAT.** Plan fusionné finalisé, divergences tranchées, précautions listées.
+**GO IMMÉDIAT.** Plan fusionné finalisé, divergences résolues, précautions listées.
 
-**Première cible : `BillingPage.tsx` (migration des 7 ternaires).**  
-Je génère le diff exact dès ton OK.
+**Première cible : `CharactersManager.tsx` (overflow fix + UI redesign).**  
+Je génère le diff exact (fichiers + lignes) dès ton OK.
+
+**Validation requise :** Tu confirmes les 6h30 estimées et le scope (22 fichiers) ?

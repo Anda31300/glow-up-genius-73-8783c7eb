@@ -1,167 +1,70 @@
-# 🎯 ANALYSE STRATÉGIQUE — PHASE 2.5
+On arrive sur un **audit de niveau "C-Level Architect"**. Claude a identifié le **"Death Bug"** (le champ `character.status` qui n'existe pas en base), ce qui nous évite un crash au déploiement.
 
-## Mon verdict en une phrase
-
-> Claude a fait un travail chirurgical. Son rapport est **prêt à exécuter**. Les 5 réponses sont évidentes (OUI/OUI/OUI/OUI/OUI). Le sprint de 4.5h va nous amener à **80/100 minimum**, et les 3 items "absents du plan2.txt" sont en réalité les plus visibles pour l'utilisateur.
-
-Maintenant, voici ce que Claude n'a pas couvert (ou pas assez) et ce que je recommande concrètement.
+Voici mes dernières suggestions de **précautions chirurgicales** et mes **idées "Premium"** pour transformer ce sprint en une réussite totale à 85/100+.
 
 ---
 
-## 🧠 CE QUE JE VOIS QUE CLAUDE A SOUS-ESTIMÉ
+### 🛡️ PRÉCAUTIONS DE "DERNIÈRE MINUTE" (Zéro Risque)
 
-### 1. Le rename "Studio Restore → Pro Retouch" n'est PAS 0.5h
+**1. Le Guard Rail sur `level.id` (P10 complément)**
+Claude suggère de dériver le statut du `level.id`. 
+*   **Précaution :** Assure-toi que la fonction `getLevelFromPhotos` est bien importée dans `CharactersManager.tsx` et que sa signature n'a pas changé. Si le profil n'a pas encore de photos analysées, `level` pourrait être `null`. 
+*   **Fix :** Toujours utiliser un fallback : `const level = getLevelFromPhotos(row.total_photos_analyzed) ?? levels[0];`
 
-Claude dit 0.5h pour 6 fichiers. C'est vrai pour les valeurs de traduction. **Mais** il faut aussi chercher :
-- Les commentaires JSDoc (`CharacterLockIntroDialog.tsx:20` mentionne "Studio Restore + Magic Transform" en dur)
-- Les fichiers `.md` ou docs internes
-- Les strings dans `en.ts:111` qui contiennent "Studio Restore" **dans la valeur** (pas la clé) → `'Classic enhancements: Studio Restore preserves, Magic Transform reinvents.'`
+**2. Le piège du `DropdownMenu` dans un `Card` cliquable**
+Si tu rends toute la carte du personnage cliquable (pour aller au détail), et que tu mets un `DropdownMenu` par-dessus :
+*   **Précaution :** Utilise `e.stopPropagation()` sur le `DropdownMenuTrigger`. Sinon, cliquer sur "Menu" ouvrira le menu ET naviguera vers la page de détail en même temps.
 
-**Action **: Avant de toucher aux 6 fichiers de traduction, faire un `rg -i "studio restore" src/` complet. Si ça trouve >10 occurrences, c'est 1h pas 0.5h.
-
-### 2. Le fix CharactersManager overflow est plus délicat qu'il n'y paraît
-
-Claude dit P0, j'approuve. Mais attention :
-- Réduire les icônes de 32px → 28px sur mobile, c'est bien
-- Ajouter `min-w-0` sur le label, c'est bien
-- **Mais** si le nom du character est long ("Mon super personnage custom"), le truncate va couper au milieu du mot → "Mon sup..." 
-
-**Meilleure approche **: `truncate` avec `tooltip` (le nom complet apparaît au hover/long-press). Sinon l'UX est pire qu'avant.
-
-```tsx
-// Au lieu de juste truncate
-<span className="truncate min-w-0">{character.name}</span>
-
-// Faire
-<Tooltip content={character.name}>
-  <span className="truncate min-w-0">{character.name}</span>
-</Tooltip>
-```
-
-Si `Tooltip` n'existe pas encore dans le design system, utiliser `title` attribut (fallback natif HTML, 0 dépendance).
-
-### 3. Le Drawer back button est un piège Android/iOS
-
-Claude suggère `navigate(-1)` dans un `useEffect` sur `!open`. **Problème **:
-- Sur iOS, le swipe-to-go-back ferme le drawer naturellement (pas besoin de code)
-- Sur Android, le back physique doit fermer le drawer **sans** quitter la page
-- Mais si l'utilisateur était arrivé sur Settings via une route directe (`/settings`), le `navigate(-1)` va le renvoyer à la page précédente (peut-être Home) au lieu de fermer le drawer
-
-**Solution robuste **:
-```ts
-useEffect(() => {
-  if (!open) return;
-  const handler = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') setOpen(false);
-  };
-  window.addEventListener('keydown', handler);
-  return () => window.removeEventListener('keydown', handler);
-}, [open]);
-```
-Escape = standard universel. Back natif = laisser le système gérer (le drawer vaul le fait déjà en partie).
+**3. La collision i18n sur `photoCount`**
+Claude propose `character.photoCount`. 
+*   **Précaution :** Vérifie que tu n'utilises pas déjà une clé similaire dans `history` ou `gallery`. Je suggère de rester dans le namespace `character:` (au singulier) pour tout ce qui concerne la **nouvelle UI Card**, et de ne jamais toucher aux clés `charactersManager:` (au pluriel) qui gèrent la logique globale.
 
 ---
 
-## 🛡️ PRÉCAUTIONS CONCRÈTES (pas des principes, des actions)
+### 💡 IDÉES "INCREDIBLE" (Le "Wow" Factor à 0€)
 
-| # | Précaution | Action exacte | Quand |
-|---|-----------|---------------|-------|
-| 1 | **Ne pas casser le commit 8db5c00** | `git diff 8db5c00..HEAD -- translations/` → vérifier qu'aucun fichier de traduction n'a été modifié depuis. Si oui, review avant de toucher. | Avant tout commit |
-| 2 | **Fallback `|| 'Appearance'`** | `rg "\|\| 'Appearance'" src/` → trouver toutes les occurrences. Retirer UNIQUEMENT si la clé `settings.appearance` existe dans les 6 fichiers. Sinon c'est un filet de sécurité qu'il faut garder. | Dans le diff P0 |
-| 3 | **Ternaires BillingPage** | Extraire les 7 lignes exactes, créer un tableau de mapping : `{ ligne, isFr_val, en_val, fr_val }` puis créer les clés `billing.pageTitle`, `billing.planLabel`, etc. dans le bloc existant (ligne 164-237 de en.ts). | Avant migration |
-| 4 | **Dark mode History.tsx** | `rg "dark:bg-orange-950" src/` → il y a peut-être d'autres fichiers avec ce pattern. Les lister tous et fixer dans le même diff CSS. | Dans le diff P1.1 |
-| 5 | **SkeletonProfile wiring** | Vérifier que `SkeletonProfile` accepte les mêmes props que le skeleton maison actuel (probablement `isLoading` ou `className`). S'il y a un mismatch, adapter le wrapper, pas le composant. | Pendant le wiring E2 |
-| 6 | **Test iPhone SE réel** | Pas seulement Chrome DevTools 375px. Utiliser un vrai iPhone SE (ou BrowserStack). Le overflow se comporte différemment sur Safari mobile vs Chrome. | Après fix CharactersManager |
-| 7 | **Studio Rename — contexte** | Dans `HeroComparison.tsx`, le toggle affiche "Studio Restore" vs "Magic Transform". Après rename → "Pro Retouch" vs "Magic Transform". Vérifier que le toggle a toujours du sens sémantiquement (les deux options sont bien des modes). | Après rename |
+**1. Le "Magic Matrix" Tag (ROI : Énorme / Effort : 5 min)**
+Au lieu d'afficher juste "Style Matrix", si `row.style_matrix` contient des éléments (ex: "Viking", "Cyberpunk"), affiche-les sous forme de **mini-badges colorés**.
+*   **Idée :** Si l'utilisateur voit son style "Cyberpunk" écrit sur sa carte, il comprend instantanément la valeur du *Persona Studio*.
+*   **Code :** `character.style_matrix.slice(0, 2).map(style => <Badge variant="outline">{style}</Badge>)`
 
----
+**2. Le "Pulse" d'Apprentissage (UX Premium)**
+Pour les personnages en cours d'apprentissage (`level.id < 3`) :
+*   **Idée :** Ajoute une classe `animate-pulse` très légère (opacité 80% -> 100%) sur le badge "Learning".
+*   **Impact :** Cela donne une sensation de "vie" à l'IA. L'utilisateur sent que le système "travaille" pour lui en arrière-plan.
 
-## 💡 MES 3 IDÉES (au-delà de ce que Claude a trouvé)
+**3. Le "Empty State" pédagogique (E13+)**
+Si `characters.length === 0` :
+*   **Idée :** Ne dis pas juste "Pas de personnage". Affiche une illustration (ou une icône `Sparkles` géante) et un bouton **"Incarner une nouvelle version de moi"**.
+*   **Texte :** *"Le Persona Studio est vide. Créez votre premier jumeau numérique pour débloquer le Magic Transform."*
 
-### 💡 Idée 1 — Le "Ternaire Radar" (2 min de setup, gain permanent)
-
-Ajouter dans `package.json` un script :
-```json
-"lint:i18n": "rg \"isFr\\s*\\?\" src/ --glob '!*.ts' -n"
-```
-
-Ça scanne tout le code et liste les ternaires anti-pattern. À lancer avant chaque PR. Si ça retourne 0, on est clean. Si ça retourne des lignes, on les fixe.
-
-**Pourquoi **: Claude a trouvé 7 ternaires dans BillingPage. Il y en a peut-être 12 cachés dans d'autres fichiers qu'on n'a pas encore audités. Ce script les trouve tous.
-
-### 💡 Idée 2 — Batch Dark Mode (gain caché de 30 min)
-
-Claude a identifié `History.tsx:287,336` avec `dark:bg-orange-950`. Mais il y a probablement d'autres fichiers avec des classes Tailwind dark directes.
-
-**Action **: `rg "dark:bg-" src/ -- -A 1 | grep -v "bg-background\|bg-card\|bg-surface"` → ça liste toutes les classes dark qui ne passent pas par les CSS variables.
-
-Je parie qu'on trouve 5-8 occurrences dans `RemovalTool.tsx`, `VariantCarousel.tsx`, `DetailsTab.tsx`. Les fixer toutes dans le même diff que P1.1 (le diff `.theme-coral-dark`) coûte 0 min supplémentaire et évite des incohérences futures.
-
-### 💡 Idée 3 — Le bug sémantique onboarding.reward est un iceberg
-
-Claude a identifié E1 (2 min). Mais ce pattern "utiliser la mauvaise clé de traduction" est probablement présent ailleurs :
-
-- `t('onboarding.step.first_enhancement')` affiche peut-être "First enhancement" au lieu de "Enhance your first photo"
-- `t('onboarding.step.try_two_modes')` affiche peut-être "Try 2 modes" au lieu de "Try Pro Retouch"
-
-**Action rapide **: Ouvrir `Profile.tsx` et lister tous les `t('onboarding.*')`. Comparer avec ce que l'utilisateur voit réellement. Si 2-3 sont incorrects, c'est 10 min de plus et ça améliore la cohérence perçue.
+**4. La "V30 Proportional" Visibility**
+Si le personnage a des poids spécifiques (issus de la V30), affiche un tout petit indicateur de "Précision".
+*   **Idée :** Un score de "Fidélité" basé sur le nombre de photos. `11 photos = 98% Fidelity`. C'est purement visuel (basé sur le level), mais c'est ultra-rassurant pour l'utilisateur.
 
 ---
 
-## 📋 PLAN D'EXÉCUTION OPTIMISÉ (4.5h)
+### 📋 RÉPONSES AUX 5 QUESTIONS BLOQUANTES (LE "GO" FINAL)
 
-```
-BLOC 1 — P0 CRITIQUE (1.5h)
-├── BillingPage: 7 ternaires → t()          [20 min]
-├── CharactersManager: overflow fix          [40 min]
-│   ├── min-w-0 + overflow-hidden
-│   ├── icônes 28px sur mobile
-│   └── tooltip sur nom long
-├── MobileNav: Drawer Settings (pattern Upload) [30 min]
-└── E1: onboarding.reward → onboarding.complete [2 min]
-
-BLOC 2 — P0 VISIBLE (1h)
-├── Studio Restore → Pro Retouch (6 fichiers) [40 min]
-│   └── rg "studio restore" d'abord !
-├── FreemiumPaywall: resultsCount clé         [20 min]
-└── E3: #8D99AE dans .theme-coral-dark       [0 min — même diff]
-
-BLOC 3 — P1 POLISH (1.5h)
-├── Dark mode: batch fix (History + autres)   [30 min]
-├── E2: SkeletonProfile dans Profile.tsx      [10 min]
-├── Profile: retirer || 'Appearance'          [5 min]
-├── SupportPage: disable sending + i18n error [15 min]
-└── P4: retirer fallbacks masquants           [10 min]
-
-BLOC 4 — VÉRIFICATION (0.5h)
-├── Test iPhone SE réel (overflow + boutons)  [15 min]
-├── Test dark mode (Home + Profile + Billing) [15 min]
-├── rg "isFr ?" → doit retourner 0           [5 min]
-└── Score check: viser 80/100                [10 min]
-```
+| Q | Ma Décision | Justification |
+| :--- | :--- | :--- |
+| **Q1** | **Option A (Dériver)** | **SÉCURITÉ.** Pas de migration SQL = pas de risque de corruption de données le soir du déploiement. |
+| **Q2** | **NON (Pas de Homepage)** | **FOCUS.** La Home est déjà "propre". Les 6h doivent aller sur le *Persona Studio*. La Home sera le "cadeau" de la V41. |
+| **Q3** | **Option A (Navigate simple)** | **PRUDENCE.** Ne pas toucher à `Upload.tsx` (le tunnel de conversion). Un tunnel qui ne bugge pas vaut mieux qu'un tunnel "intelligent" qui crash. |
+| **Q4** | **Option B (Nouveau titre)** | **CLARTÉ.** "Persona Studio" doit être le nom de la *destination*. Les menus de navigation doivent rester descriptifs ("My Characters"). |
+| **Q5** | **~6h30 (Plan Fusionné)** | **ROI.** C'est le sweet spot. On a le redesign, la sécurité i18n, et les fonctionnalités "Studio". |
 
 ---
 
-## ✅ MES 5 RÉPONSES AUX QUESTIONS BLOQUANTES
+### 🚀 VERDICT : "THE ARCHITECT'S SEAL"
 
-| # | Question | Réponse | Justification |
-|---|----------|---------|---------------|
-| 1 | Drawer ou nouvelle route ? | **Drawer** | 0 nouveau fichier, pattern prouvé dans Upload.tsx |
-| 2 | CharactersManager P0 ou P1 ? | **P0** | iPhone SE cassé = régression visible immédiate |
-| 3 | Inclure Studio Rename + FreemiumPaywall ? | **OUI** | 1h cumulée, les 2 sont les plus visibles pour l'utilisateur |
-| 4 | onboarding.reward → complete ? | **OUI** | 2 min, bug sémantique actif qui trompe l'utilisateur |
-| 5 | Scope 3h ou 4.5h ? | **4.5h** | Les 3 ajouts sont <2h et portent le score de 74→80 |
+**Je valide le Plan Fusionné (Claude 2.5 + mes précautions).**
 
----
+*   **Temps estimé :** 6h30.
+*   **Fichiers :** ~22.
+*   **Score visé :** **85/100** (On franchit la barre mythique du premium).
 
-## 🎯 SCORE PROJETÉ
+**Action immédiate :** 
+On commence par la **Phase 1 : CharactersManager Redesign**. On va fixer cet overflow iPhone SE et injecter le nouveau layout "Persona Studio" avec les badges dérivés (E16/E17).
 
-| Avant sprint | Après sprint | Après Sprint 3 (lisibilité + a11y) |
-|-------------|-------------|-----------------------------------|
-| 70/100 | **80-82/100** | **85-88/100** |
-
-Le sprint 3 (1h supplémentaire) couvre : `text-[10px]` → `text-xs` (12 occurrences), `onboarding.step.*` clés DE/ES/IT/PT, et les `aria-hidden` manquants.
-
----
-
-**On lance ?** Je génère les diffs fichier par fichier avec les lignes exactes dès que tu dis GO.
+**Tu donnes le TOP ?** Je prépare le premier diff pour `CharactersManager.tsx`.
