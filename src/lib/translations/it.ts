@@ -204,6 +204,10 @@ export const it = {
       error: 'Errore nel salvare le impostazioni',
       codesPromos: 'Codici e Promozioni',
       appearance: 'Appearance',
+      privacy: 'Privacy',
+      terms: 'Termini',
+      cookies: 'Cookie',
+      registre: 'Registro GDPR',
       characterLock: {
         label: 'Character Lock',
         description: 'Stabilizza la tua identità tra le sessioni (incarnato, tratti, proporzioni) e riduce le derive dell\'IA.',
@@ -1472,12 +1476,6 @@ export const it = {
       reportingTitle: 'Supporto e segnalazioni',
       reportingDesc: 'Per segnalare contenuti inappropriati o contattare il supporto, usa il pulsante bandiera sui risultati.',
       prohibited: 'Contenuti vietati: minori, deepfake non consensuali, immagini di celebrità senza autorizzazione. Tempo di risposta: 48 ore lavorative.',
-    },
-    settings: {
-      privacy: 'Privacy',
-      terms: 'Termini',
-      cookies: 'Cookie',
-      registre: 'Registro GDPR',
     },
     settingsHub: {
       profile: 'Profilo',

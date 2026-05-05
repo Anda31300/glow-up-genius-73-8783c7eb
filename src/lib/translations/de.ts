@@ -204,6 +204,10 @@ export const de = {
       error: 'Fehler beim Speichern der Einstellungen',
       codesPromos: 'Codes & Promos',
       appearance: 'Appearance',
+      privacy: 'Datenschutz',
+      terms: 'AGB',
+      cookies: 'Cookies',
+      registre: 'DSGVO-Register',
       characterLock: {
         label: 'Character Lock',
         description: 'Stabilisiert Ihre Identität über Sitzungen hinweg (Teint, Züge, Proportionen) und reduziert KI-Abweichungen.',
@@ -1495,12 +1499,6 @@ export const de = {
       reportingTitle: 'Support & Meldung',
       reportingDesc: 'Um unangemessene Inhalte zu melden oder den Support zu kontaktieren, verwenden Sie die Flaggentaste bei den Ergebnissen.',
       prohibited: 'Verbotene Inhalte: Minderjährige, nicht einvernehmliche Deepfakes, Promibilder ohne Genehmigung. Antwortzeit: 48 Geschäftsstunden.',
-    },
-    settings: {
-      privacy: 'Datenschutz',
-      terms: 'AGB',
-      cookies: 'Cookies',
-      registre: 'DSGVO-Register',
     },
     settingsHub: {
       profile: 'Profil',

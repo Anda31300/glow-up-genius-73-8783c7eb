@@ -198,6 +198,10 @@ export const fr = {
       error: 'Erreur lors de la sauvegarde',
       codesPromos: 'Codes & Promos',
       appearance: 'Apparence',
+      privacy: 'Confidentialité',
+      terms: 'Conditions',
+      cookies: 'Cookies',
+      registre: 'Registre RGPD',
       characterLock: {
         label: 'Character Lock',
         description: 'Stabilise votre identité d\'une session à l\'autre (teint, traits, proportions) et réduit les dérives de l\'IA.',
@@ -1566,12 +1570,6 @@ export const fr = {
       reportingTitle: 'Support & Signalement',
       reportingDesc: 'Pour signaler du contenu inapproprié ou contacter le support, utilisez le bouton drapeau sur les résultats ou écrivez-nous.',
       prohibited: 'Contenu interdit : mineurs, deepfakes non consentis, images de célébrités sans autorisation. Délai de réponse : 48h ouvrées.',
-    },
-    settings: {
-      privacy: 'Confidentialité',
-      terms: 'Conditions',
-      cookies: 'Cookies',
-      registre: 'Registre RGPD',
     },
     settingsHub: {
       profile: 'Profil',

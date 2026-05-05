@@ -206,6 +206,10 @@ export const en = {
       error: 'Error saving settings',
       codesPromos: 'Codes & Promos',
       appearance: 'Appearance',
+      privacy: 'Privacy',
+      terms: 'Terms',
+      cookies: 'Cookies',
+      registre: 'GDPR Register',
       characterLock: {
         label: 'Character Lock',
         description: 'Stabilises your identity across sessions (complexion, features, proportions) and reduces AI drift.',
@@ -1571,12 +1575,6 @@ export const en = {
       reportingTitle: 'Support & Reporting',
       reportingDesc: 'To report inappropriate content or contact support, use the flag button on results or write to us.',
       prohibited: 'Prohibited content: minors, non-consensual deepfakes, celebrity images without authorization. Response time: 48 business hours.',
-    },
-    settings: {
-      privacy: 'Privacy',
-      terms: 'Terms',
-      cookies: 'Cookies',
-      registre: 'GDPR Register',
     },
     settingsHub: {
       profile: 'Profile',
