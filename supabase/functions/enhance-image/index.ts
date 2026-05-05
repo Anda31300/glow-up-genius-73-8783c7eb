@@ -3412,8 +3412,13 @@ serve(async (req) => {
 
                 // v16.1 AUTO-RESCUE: On RED, retry with -15% strength to reduce over-processing
                 // v35.6: skip rescue for multiChar — reducing strength would kill secondary subject generation
+                // isTimePressed: skip rescue if <90s remaining (not enough time for a full Nano generation)
+                const _rescueRemainingMs = globalTimeoutAt - Date.now();
+                const isTimePressed = _rescueRemainingMs < 90_000;
                 if (isMultiCharacterCompositionMode) {
                   console.log(`[Variant ${i}] 👥 v35.6 AUTO-RESCUE skipped (multiChar composition mode — strength floor must hold)`);
+                } else if (isTimePressed) {
+                  console.warn(`[Variant ${i}] ⏭️ AUTO-RESCUE skipped — time-pressed (${Math.round(_rescueRemainingMs / 1000)}s remaining < 90s needed)`);
                 } else {
                 const rescueStrength = Math.max(0.20, finalStrength * 0.85);
                 console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE: Retrying with strength ${(rescueStrength ?? 0).toFixed(2)} (was ${(finalStrength ?? 0).toFixed(2)})`);
@@ -3435,7 +3440,7 @@ serve(async (req) => {
                 } catch (rescueErr) {
                   console.warn(`[Variant ${i}] 🛡️ AUTO-RESCUE failed, keeping original variant:`, rescueErr);
                 }
-                } // end !isMultiCharacterCompositionMode
+                } // end !isMultiCharacterCompositionMode && !isTimePressed
               } else if (safetyCheck.safetyLevel === 'YELLOW') {
                 console.warn(`[Variant ${i}] 🛡️ YELLOW: ${safetyCheck.recommendation}`);
                 safetyWarning = safetyCheck.recommendation;
@@ -3622,8 +3627,11 @@ serve(async (req) => {
           const startIndex = autoPilotContinue ? continuationStartFrom
             : resumeFromVariant > 0 ? resumeFromVariant : 0;
 
-          const GLOBAL_TIMEOUT_MS = 120_000;
+          // Dynamic timeout: 90s/variant + 30s buffer, capped at 130s (20s under Supabase Pro 150s wall_clock)
+          const GLOBAL_TIMEOUT_MS = Math.min(requestedVariants * 90_000 + 30_000, 130_000);
           const globalTimeoutAt = Date.now() + GLOBAL_TIMEOUT_MS;
+          console.log(`[enhance-image] ⏱️ Timeout: ${GLOBAL_TIMEOUT_MS / 1000}s (${requestedVariants} variant(s) × 90s + 30s buffer, cap 130s)`);
+
 
           for (let i = startIndex; i < startIndex + effectiveIterations; i++) {
             // ⏱️ Check global timeout before each variant
@@ -3656,6 +3664,29 @@ serve(async (req) => {
                   }
                 } catch (refundErr) {
                   console.error('[Credits] ❌ SSE timeout refund exception:', refundErr);
+                  captureException(refundErr);
+                }
+              }
+              // 💳 PARTIAL REFUND: Reimburse skipped variants (user paid for N, received <N)
+              if (generatedCount > 0 && generatedCount < effectiveIterations && authenticatedUserId && operationId && !isRefinement) {
+                const skippedCount = effectiveIterations - generatedCount;
+                const partialRefundAmount = skippedCount * COST_PER_VARIANT;
+                try {
+                  const adminClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+                  const { data: refundResult } = await adminClient.rpc('refund_credits_sse_failure', {
+                    p_user_id: authenticatedUserId,
+                    p_amount: partialRefundAmount,
+                    p_operation_id: `${operationId}-partial`,
+                  });
+                  const refundRow = refundResult?.[0] || refundResult;
+                  if (refundRow?.success) {
+                    console.log(`[Credits] 💰 Partial timeout refund: ${partialRefundAmount} cr returned (${skippedCount} skipped variant(s), new balance: ${refundRow.new_balance})`);
+                  } else {
+                    console.error(`[Credits] ❌ Partial timeout refund failed: ${refundRow?.error_code}`);
+                    captureException(new Error(`Partial timeout refund failed: ${refundRow?.error_code}`));
+                  }
+                } catch (refundErr) {
+                  console.error('[Credits] ❌ Partial timeout refund exception:', refundErr);
                   captureException(refundErr);
                 }
               }
