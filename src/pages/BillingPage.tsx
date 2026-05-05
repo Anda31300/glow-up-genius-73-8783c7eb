@@ -22,7 +22,7 @@ interface BillingProfile {
 
 export default function BillingPage() {
   const { user } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const { credits, subscriptionStatus, isTrial, creditsPeriodStartAt, creditsIncludedPerMonth, loading: creditsLoading } = useCredits();
   const { trackPageView } = useAnalytics();
 
