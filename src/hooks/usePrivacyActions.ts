@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,6 +7,7 @@ import { toast } from "sonner";
 export function usePrivacyActions() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const queryClient = useQueryClient();
 
   const clearAllHistory = async (): Promise<boolean> => {
     if (!user) return false;
@@ -17,6 +19,7 @@ export function usePrivacyActions() {
       toast.error(t('dataControl.clearHistoryError'));
       return false;
     }
+    queryClient.invalidateQueries({ queryKey: ['history', user.id] });
     toast.success(t('dataControl.clearHistorySuccess'));
     return true;
   };
@@ -34,6 +37,7 @@ export function usePrivacyActions() {
 
       const payload = {
         exported_at: new Date().toISOString(),
+        warning: 'Image URLs (image_url, improved_images) are hosted on a third-party CDN and may expire after several days. Download images directly if you need permanent copies.',
         profile,
         identity_profile: identity,
         history: history ?? [],
@@ -58,7 +62,7 @@ export function usePrivacyActions() {
     }
   };
 
-  const resetCharacterLock = async (): Promise<boolean> => {
+  const resetAiLearning = async (): Promise<boolean> => {
     if (!user) return false;
     const { error } = await supabase
       .from('user_identity_profile')
@@ -75,10 +79,10 @@ export function usePrivacyActions() {
       })
       .eq('user_id', user.id);
     if (error) {
-      toast.error(t('dataControl.resetCharacterLockError'));
+      toast.error(t('dataControl.resetAiLearningError'));
       return false;
     }
-    toast.success(t('dataControl.resetCharacterLockSuccess'));
+    toast.success(t('dataControl.resetAiLearningSuccess'));
     return true;
   };
 
@@ -96,5 +100,5 @@ export function usePrivacyActions() {
     return true;
   };
 
-  return { clearAllHistory, exportMyData, resetCharacterLock, saveAutoDeletePref };
+  return { clearAllHistory, exportMyData, resetAiLearning, saveAutoDeletePref };
 }

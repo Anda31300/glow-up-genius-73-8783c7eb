@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Shield, FileText, Cookie, ScrollText, ChevronRight, Trash2, Download, UserX, Timer, Loader2 } from "lucide-react";
+import { Shield, FileText, Cookie, ScrollText, ChevronRight, Trash2, Download, RefreshCw, Timer, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -30,9 +30,9 @@ export default function PrivacyPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const { trackPageView } = useAnalytics();
-  const { clearAllHistory, exportMyData, resetCharacterLock, saveAutoDeletePref } = usePrivacyActions();
+  const { clearAllHistory, exportMyData, resetAiLearning, saveAutoDeletePref } = usePrivacyActions();
 
-  const [confirmDialog, setConfirmDialog] = useState<'clearHistory' | 'resetCharacterLock' | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<'clearHistory' | 'resetAiLearning' | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
   const [autoDeleteValue, setAutoDeleteValue] = useState<string>('never');
 
@@ -60,9 +60,9 @@ export default function PrivacyPage() {
     setLoading(null);
   };
 
-  const handleResetCharacterLock = async () => {
-    setLoading('resetCharacterLock');
-    await resetCharacterLock();
+  const handleResetAiLearning = async () => {
+    setLoading('resetAiLearning');
+    await resetAiLearning();
     setLoading(null);
     setConfirmDialog(null);
   };
@@ -147,6 +147,26 @@ export default function PrivacyPage() {
                 </Select>
               </div>
 
+              {/* Reset AI learning */}
+              <div className="flex items-center justify-between px-4 py-4">
+                <div className="flex items-start gap-3 flex-1 min-w-0">
+                  <RefreshCw className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-amber-600 dark:text-amber-400">{t('dataControl.resetAiLearning')}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t('dataControl.resetAiLearningDesc')}</p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-3 shrink-0 h-8 text-xs border-amber-300 text-amber-600 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/30"
+                  disabled={loading === 'resetAiLearning'}
+                  onClick={() => setConfirmDialog('resetAiLearning')}
+                >
+                  {loading === 'resetAiLearning' ? <Loader2 className="w-3 h-3 animate-spin" /> : t('dataControl.resetAiLearningAction')}
+                </Button>
+              </div>
+
               {/* Clear all history */}
               <div className="flex items-center justify-between px-4 py-4">
                 <div className="flex items-start gap-3 flex-1 min-w-0">
@@ -164,26 +184,6 @@ export default function PrivacyPage() {
                   onClick={() => setConfirmDialog('clearHistory')}
                 >
                   {loading === 'clearHistory' ? <Loader2 className="w-3 h-3 animate-spin" /> : t('common.delete')}
-                </Button>
-              </div>
-
-              {/* Reset Character Lock */}
-              <div className="flex items-center justify-between px-4 py-4">
-                <div className="flex items-start gap-3 flex-1 min-w-0">
-                  <UserX className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-destructive">{t('dataControl.resetCharacterLock')}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{t('dataControl.resetCharacterLockDesc')}</p>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  className="ml-3 shrink-0 h-8 text-xs opacity-90"
-                  disabled={loading === 'resetCharacterLock'}
-                  onClick={() => setConfirmDialog('resetCharacterLock')}
-                >
-                  {loading === 'resetCharacterLock' ? <Loader2 className="w-3 h-3 animate-spin" /> : t('common.delete')}
                 </Button>
               </div>
             </Card>
@@ -213,21 +213,21 @@ export default function PrivacyPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Confirm — Reset Character Lock */}
-      <AlertDialog open={confirmDialog === 'resetCharacterLock'} onOpenChange={(open) => !open && setConfirmDialog(null)}>
+      {/* Confirm — Reset AI learning */}
+      <AlertDialog open={confirmDialog === 'resetAiLearning'} onOpenChange={(open) => !open && setConfirmDialog(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t('dataControl.resetCharacterLockConfirmTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('dataControl.resetCharacterLockConfirmDesc')}</AlertDialogDescription>
+            <AlertDialogTitle>{t('dataControl.resetAiLearningConfirmTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('dataControl.resetAiLearningConfirmDesc')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={handleResetCharacterLock}
-              disabled={loading === 'resetCharacterLock'}
+              className="bg-amber-500 text-white hover:bg-amber-600"
+              onClick={handleResetAiLearning}
+              disabled={loading === 'resetAiLearning'}
             >
-              {loading === 'resetCharacterLock' ? <Loader2 className="w-4 h-4 animate-spin" /> : t('common.delete')}
+              {loading === 'resetAiLearning' ? <Loader2 className="w-4 h-4 animate-spin" /> : t('dataControl.resetAiLearningAction')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
