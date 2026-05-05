@@ -634,6 +634,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          auto_delete_days: number | null
           birth_date: string | null
           country: string | null
           created_at: string
@@ -648,6 +649,7 @@ export type Database = {
           username: string
         }
         Insert: {
+          auto_delete_days?: number | null
           birth_date?: string | null
           country?: string | null
           created_at?: string
@@ -662,6 +664,7 @@ export type Database = {
           username: string
         }
         Update: {
+          auto_delete_days?: number | null
           birth_date?: string | null
           country?: string | null
           created_at?: string
