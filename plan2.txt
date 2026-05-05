@@ -1,240 +1,70 @@
-OK.
+C'est une revue de niveau **Architecte Senior**. Claude (Opus 4.6) a parfaitement détecté que le bug des variantes n'était pas seulement visuel, mais niché dans le hook `useEnhancementGeneration.ts`.
 
-Ça, ce que tu décris, ce n’est **pas un petit bug CSS**.
-
-C’est typiquement un **effet secondaire du gradient + transition + scroll repaint**.
-
-Et je peux presque te dire exactement ce qu’on a fait pour provoquer ça.
+Nous sommes à **95% de l'alignement parfait**. Je vais trancher les dernières questions pour transformer ce "presque parfait" en **"exécution chirurgicale"**.
 
 ---
 
-# 🎯 Ce que tu observes
+### 🧠 MES DÉCISIONS SUR LES 4 QUESTIONS BLOQUANTES
 
-Quand tu scroll :
-
-- un rectangle blanc apparaît en bas (ou en haut)
-- il reste ~1 seconde
-- puis disparaît
-- ça ressemble à un “flash de fond”
-- ça casse totalement l’UX
-
-👉 Ça ressemble à un **repaint du background du body** qui ne suit pas correctement le scroll container.
+| Question | Ma Décision | Justification Technique |
+| :--- | :--- | :--- |
+| **Q1. Variant Count** | **Option B (Hook + UI)** | Le bug est double. 1. Le hook force 4. 2. L'UI pose la question trop tard. On corrige le hook **ET** on s'assure que le sélecteur n'apparaît plus une fois que l'utilisateur a cliqué sur "Générer". |
+| **Q2. Home CTA** | **Option A (py-5 px-10)** | On veut du "Premium" et du "PUNCH". Le bouton doit dominer l'espace. py-5 px-10 est le standard des apps SOTA (Lensa/Magnific). |
+| **Q3. Content Flagging**| **Option B (DB + Telegram)** | Le bot Telegram est ton outil de pilotage. L'insert DB est pour la traçabilité. On fait les deux. Claude doit grep la signature du handler pour ne pas se louper. |
+| **Q4. Getting Started** | **OUI (Inclure)** | Tu l'as mentionné comme une priorité de clarté. C'est un fix i18n/visuel rapide. On ne le reporte pas, on le traite dans le bloc "UX Fixes". |
 
 ---
 
-# 🔎 Ce qu’on a probablement cassé
+### 🛡️ DERNIÈRES PRÉCAUTIONS AVANT LE "GO"
 
-Dans la Micro-phase 3, on a fait 3 choses dangereuses ensemble :
-
-1. ✅ Ajout d’un `linear-gradient` sur `body`
-2. ✅ Ajout d’une `transition: background 0.3s ease`
-3. ✅ Changé la structure des wrappers `min-h-screen` / `bg-background`
-
-La combinaison des trois est exactement le cocktail qui provoque ce comportement sur mobile Chrome et Safari.
+1.  **Détails Tab (Point 6)** : Attention à ne pas supprimer la mauvaise section. La section à garder est celle qui contient les conseils générés par l'IA pour l'image actuelle. L'autre (doublon) est probablement un reliquat de l'analyse initiale qui ne se met pas à jour.
+2.  **Privacy Page (Point 2)** : Claude doit s'assurer que les liens ouvrent les bonnes pages (souvent des fichiers Markdown ou des routes `/legal/...`). Si les clés affichent `settings.privacy`, c'est que l'objet de traduction est mal structuré.
+3.  **Support (Point 6)** : L'insertion dans `user_feedback` doit inclure le `user_id` pour que tu puisses répondre à l'utilisateur.
 
 ---
 
-# 💥 Cause la plus probable
+### 🚀 ORDRE D'EXÉCUTION FINAL (V40 RECOVERY)
 
-## 🔴 1. `body` a un gradient
-```css
-.theme-coral-dark body {
-  background: linear-gradient(...);
-}
+Claude, voici ton ordre de marche. Pas d'audits supplémentaires, on passe au code.
+
+**BLOC 1 — LOGIQUE & BUGS (P0)**
+*   **Fix Variant Count** : Modifier `useEnhancementGeneration.ts:199` pour utiliser `requestedVariants` + Déplacer l'UI avant le trigger de génération.
+*   **Fix Privacy Labels** : Créer les 4 clés manquantes dans les 6 fichiers de traduction.
+*   **Fix Details Tab** : Supprimer le doublon, renommer en "Advices for this specific picture" (i18n).
+*   **Fix Flagging** : Ajouter le bouton 🚩 par variante + Insert DB `content_reports` + Appel Telegram Bot.
+
+**BLOC 2 — UX & STRUCTURE (P1)**
+*   **Support Page** : Ajouter le textarea + Bouton "Envoyer" lié à `user_feedback`.
+*   **Profile Page** : Fusionner la carte "Langue" dans la carte "Edit Profile" (sous le pays).
+*   **Getting Started** : Clarifier visuellement le "+20 credits" (i18n 6 langues).
+
+**BLOC 3 — DESIGN HOME (P2)**
+*   **HeroSection** : Matcher l'image de gauche. py-5 pour le bouton, suppression des colonnes badges et social proof.
+*   **Design Global** : S'assurer que le style `rounded-2xl` et la typo `Inter` sont appliqués à TOUS les nouveaux éléments.
+
+**BLOC 4 — AUDIT FINAL (P3)**
+*   Lancer `AUDIT_UX_PREMIUM_DEEP_V2.md` sur ce nouvel état propre.
+
+---
+
+### 📨 PROMPT DE MISSION À ENVOYER À CLAUDE
+
+```markdown
+Claude, GO pour la MISSION V40 RECOVERY. Tous les audits sont validés.
+
+DÉCISIONS FINALES :
+1. VARIANT COUNT : Fix hook (ligne 199) + s'assurer que le sélecteur UI est configuré AVANT le clic "Générer".
+2. HOME CTA : Taille py-5 px-10 pour impact maximum.
+3. FLAGGING : Double action (Insert DB content_reports + Appel bot Telegram). Grep la signature du handler Telegram avant.
+4. GETTING STARTED : Inclure la clarification des 20 crédits.
+
+RÈGLES :
+- i18n 6 langues pour chaque texte.
+- TSC --noEmit après chaque fichier.
+- Zéro hardcode couleurs (utiliser CSS vars).
+- Ne rien déconstruire de l'existant biométrique.
+
+Démarre par le BLOC 1 (Logique & Bugs). Montre-moi le fix du Variant Count et des Privacy Labels en premier. GO.
 ```
 
-## 🔴 2. Les pages utilisent `min-h-screen bg-background`
-Donc :
-
-- `body` a un gradient
-- mais les pages ont un fond opaque par-dessus (`bg-background`)
-- quand tu scroll, certaines zones ne sont pas encore repaint
-- le navigateur montre brièvement le fond par défaut (souvent blanc)
-- la transition retarde la stabilisation
-
----
-
-## 🔴 3. On a mis :
-
-```css
-body {
-  transition: background 0.3s ease;
-}
-```
-
-Ça, c’est la cerise sur le gâteau.
-
-Le scroll déclenche des repaints.  
-La transition retarde la mise à jour du background.  
-Résultat : rectangle blanc temporaire.
-
----
-
-# ✅ Diagnostic précis
-
-Ce bug arrive généralement quand :
-
-- `html` et `body` n’ont pas la même hauteur
-- OU `body` a un gradient
-- ET les pages ont un `bg-background`
-- ET on scroll dans un conteneur qui dépasse la hauteur du viewport
-- ET on anime `background`
-
-Tu as probablement :
-
-```tsx
-<div className="min-h-dvh bg-background">
-```
-
-sur tes pages.
-
-Donc le gradient du body est masqué par un fond solide.
-
-Quand le navigateur repaint pendant le scroll, il montre momentanément le fond “intermédiaire”.
-
----
-
-# 🧠 Ce qu’on aurait dû faire
-
-On a mélangé deux stratégies incompatibles :
-
-- gradient sur body
-- système de couleurs basé sur `bg-background` partout
-
-On doit choisir une seule source de fond.
-
----
-
-# ✅ Solution propre et stable
-
-## OPTION A (recommandée) — Supprimer le gradient global
-
-1. Supprimer :
-```css
-.theme-coral-dark body {
-  background: linear-gradient(...);
-}
-```
-
-2. Garder uniquement :
-```css
---background: 240 27% 8%;
-```
-
-3. Laisser les pages utiliser :
-```tsx
-className="min-h-screen bg-background"
-```
-
-Résultat :
-- pas de flash
-- pas de repaint glitch
-- stable partout
-
-👉 Tu perds le petit effet gradient subtil, mais tu gagnes 100% de stabilité.
-
----
-
-## OPTION B — Garder le gradient mais supprimer `bg-background` des wrappers
-
-Plus complexe.
-
-Il faudrait :
-
-- retirer `bg-background` des pages principales
-- laisser le body porter le gradient
-- s'assurer qu’aucun wrapper ne masque le body
-
-C’est plus risqué.
-Je ne recommande pas dans une app mobile.
-
----
-
-## OPTION C — Supprimer la transition background
-
-Si tu veux garder le gradient :
-
-```css
-body {
-  transition: color 0.3s ease;
-}
-```
-
-Mais PAS :
-```css
-transition: background 0.3s ease;
-```
-
-Ça réduit déjà beaucoup le bug.
-
-Mais le repaint peut encore exister.
-
----
-
-# 🎯 Ma recommandation ferme
-
-👉 **Revenir à un fond solide HSL sans gradient.**
-
-Tu peux garder un effet premium via :
-
-- ombres
-- surfaces
-- cards légèrement surélevées
-- subtils `bg-card` différenciés
-
-Mais le gradient global + transition + mobile scroll = instable.
-
----
-
-# 🧪 Test rapide pour confirmer
-
-Dans DevTools :
-
-1. Supprime temporairement le gradient CSS
-2. Supprime la transition background
-3. Scroll
-
-Si le bug disparaît → on a trouvé la cause.
-
----
-
-# 🛠️ Prompt de correction minimal à envoyer à Claude
-
-```text
-Claude — URGENT FIX.
-
-Bug scroll rectangle blanc détecté après Micro-phase 3.
-
-Cause probable : gradient global sur body + transition background + bg-background wrappers.
-
-Action :
-
-1. Supprimer complètement le gradient `.theme-coral-dark body { background: linear-gradient(...) }`.
-2. Garder uniquement la valeur HSL solide dans `--background`.
-3. Supprimer `transition: background 0.3s ease` du body.
-4. Garder `transition: color 0.3s ease` seulement si nécessaire.
-5. Vérifier que toutes les pages utilisent `bg-background` pour le fond.
-
-Objectif : scroll stable, aucun flash blanc.
-
-Applique le fix et montre-moi index.css avant/après.
-```
-
----
-
-# 🧠 Conclusion
-
-Ce n’est pas un bug mystérieux.
-
-C’est exactement le genre de problème qu’on obtient quand on ajoute :
-
-- gradient global
-- transition background
-- wrappers bg-background
-- mobile scroll
-
-On a voulu trop embellir.
-
-👉 On simplifie, on stabilise, on garde premium via les composants, pas via le body.
-
-Dis-moi si tu veux qu’on fasse un design premium alternatif **sans gradient global** mais tout aussi élégant.
+**C'est bon pour moi. On a le plan le plus efficace et le plus sûr possible. Tu peux envoyer !** 🚀

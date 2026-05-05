@@ -1,22 +1,310 @@
-Claude — GO FIX SCROLL BLANC.
+Oui — **là on est très bien**, et surtout **beaucoup mieux recalés sur le réel du code** qu’au début.  
+Le gros progrès ici, c’est que Claude ne raisonne plus “théorie UX”, il raisonne maintenant avec :
 
-RÉPONSES AUX 3 QUESTIONS :
-1. Q1 — Option A (abandonner gradient body) ✅
-2. Q2 — overscroll-behavior: contain ✅
-3. Q3 — html/#root background-color global (tous thèmes) ✅
+- les **audits terrain**
+- les **lignes exactes**
+- les **composants réellement existants**
+- les **tables déjà existantes** (`user_feedback`, `content_reports`, telegram handler, etc.)
 
-PRÉCAUTIONS À VÉRIFIER APRÈS FIX :
-1. Tester light mode ET dark mode → scroll stable sur les deux
-2. Vérifier que --gradient-card et --gradient-hero fonctionnent toujours (boutons, cards hero)
-3. Tester sur iOS Safari + Android Chrome si possible
+Donc globalement :
+> **oui, tu peux GO sur ce bloc de corrections**
+si tu suis ses recos par défaut.
 
-ACTION :
-- Supprimer .theme-coral-dark body { background: linear-gradient(...) }
-- Supprimer transition: background du body (garder color 0.3s)
-- Ajouter html, body, #root { background-color: hsl(var(--background)) } global
-- Ajouter body { overscroll-behavior: contain }
-- Ajouter body { min-height: 100dvh }
-- TSC
-- Test visuel scroll light + dark
+Mais j’ai encore **7 micro-précautions / idées** à ajouter pour rendre ça vraiment propre et éviter des régressions bêtes.
 
-Montre-moi index.css avant/après et confirme que le scroll est stable.
+---
+
+# ✅ Mes réponses aux 4 questions
+
+## Q1 — Variant count
+**Réponse : A = fix hook seulement**
+
+Claude a raison.  
+Si l’audit terrain dit que le sélecteur s’affiche déjà avant génération, alors déplacer l’UI est une fausse bonne idée.
+
+### Le vrai bug
+`useEnhancementGeneration.ts:199`
+- `expectedCount = 4`
+- il faut prendre `ctx.requestedVariants || 4`
+
+Donc :
+- fix ciblé
+- 0 déconstruction
+- 0 risque de casser le flow
+
+👉 **A**.
+
+---
+
+## Q2 — Home CTA
+**Réponse : A = agrandir**
+
+Oui, je suivrais Claude :
+- `py-5 px-10`
+- si full-width mobile déjà en place, c’est très bien
+
+Petit mais important :
+- agrandir légèrement renforce le poids visuel
+- ça aide à remplir l’espace laissé vide après suppression de la social proof
+- faible risque
+
+👉 **A**.
+
+---
+
+## Q3 — Content flagging
+**Réponse : B = DB + Telegram**, mais avec pré-check de signature
+
+Là aussi Claude a raison.
+
+Faire seulement la DB serait incomplet, puisque ton besoin réel est :
+- recevoir l’alerte vite
+- avoir l’image flaggée tout de suite dans ton bot Telegram
+
+Donc :
+- `insert content_reports`
+- puis `telegram-handler`
+- mais **uniquement après grep de signature**
+
+👉 **B**, conditionné à la vérification technique.
+
+---
+
+## Q4 — Getting Started +20 crédits
+**Réponse : NON, pas dans cette session**
+
+Très bonne reco de Claude.
+
+Pourquoi ?
+Parce que tu es en train de corriger :
+- Home
+- Settings / language
+- support
+- privacy labels
+- variant count
+- details duplicates
+- content flagging
+
+Rajouter en plus :
+- onboarding
+- crédits
+- récompense
+- backend persistance
+
+ça élargit trop le scope.
+
+👉 **NON**, backlog P2 / session suivante.
+
+---
+
+# 🛡️ 7 dernières précautions / idées que j’ajouterais
+
+## P1 — `expectedCount` : vérifier aussi tous les endroits qui lisent ce nombre
+Le fix à la ligne 199 est probablement le bon, mais attention :
+
+Si l’app a :
+- un header “2 Variantes”
+- un compteur SSE
+- une progress bar
+- un affichage de “1 variante générée sur 4”
+
+alors il faut vérifier que **tout le reste** lit la même source.
+
+### Mitigation
+grep à faire :
+```bash
+rg "expectedCount|requestedVariants|variantsToGenerate|variantCount|4 variantes|4 variants" src
+```
+
+Le danger, c’est de corriger la logique de fond mais de laisser un affichage résiduel faux.
+
+---
+
+## P2 — Home CTA : si tu agrandis, vérifie le wrap du texte sur petits écrans
+Sur certains petits devices,  
+**“Améliorer Votre Photo →”**  
+peut devenir trop large si le padding augmente.
+
+### Mitigation
+- test 320px / 360px
+- si besoin :
+  - `text-lg` OK
+  - mais padding horizontal un peu réduit en mobile seulement :
+```tsx
+px-6 sm:px-10
+```
+
+Comme ça tu gardes le poids visuel sans casser les petits écrans.
+
+---
+
+## P3 — `user_feedback` pour Support : prévoir un champ `type`
+Très important.
+
+Ne fais pas juste une textarea libre.  
+Ajoute un type minimal :
+
+- `bug_report`
+- `suggestion`
+- `other`
+
+Sinon dans Telegram ou Supabase, tout sera mélangé et moins exploitable.
+
+### Payload minimum recommandé
+```ts
+{
+  type: 'bug_report' | 'suggestion' | 'other',
+  message: string,
+  page: location.pathname,
+  language: currentLanguage,
+  platform: getClientPlatform(),
+  created_at: ...
+}
+```
+
+---
+
+## P4 — `content_reports` : il faut absolument inclure `variant_id` ou `image_url`
+Tu veux un bouton par variante. Très bien.
+
+Mais si tu enregistres juste :
+- user id
+- enhancement id
+
+ça ne suffit pas toujours à savoir **quelle variante** a été flaggée.
+
+### Mitigation
+Le report doit contenir au minimum :
+- `enhancement_id`
+- `variant_index` ou `variant_id`
+- `image_url`
+- `selected_reason` (optionnel plus tard)
+- `mode/category/derivative` si dispo
+
+Et le bot Telegram doit recevoir ces infos aussi.
+
+---
+
+## P5 — Support textarea : prévoir un max length + compteur
+Sinon :
+- certains users vont coller 3000 chars
+- tu vas avoir des messages inutilisables
+- et l’UI peut casser
+
+### Reco
+- `maxLength = 1000`
+- compteur discret
+- textarea auto-resize si possible
+
+Très simple, très utile.
+
+---
+
+## P6 — Privacy labels : ne pas hardcoder les 4 labels si les routes /legal ont déjà leurs propres titres
+Tu veux :
+- Privacy
+- Terms
+- Cookies
+- GDPR Register
+
+Parfait.
+
+Mais si tes pages `/legal/privacy`, `/legal/terms`, etc. ont déjà leurs titres i18n, mieux vaut :
+- réutiliser les mêmes clés si elles existent
+- ou au moins garder une nomenclature cohérente
+
+Sinon tu risques :
+- menu = “Privacy”
+- page = “Privacy Policy”
+- un peu incohérent
+
+Pas dramatique, mais à harmoniser.
+
+---
+
+## P7 — Le bouton “Signaler ce contenu” global doit être supprimé au même moment que le bouton per-variant
+Important.
+
+Si Claude ajoute le flag par variante mais oublie le bouton global en bas, tu te retrouves avec :
+- deux points d’entrée
+- confusion
+- report ambigu
+
+### Mitigation
+Dans le même ticket :
+- ajouter bouton per-variant
+- retirer le bouton global flottant / footer si plus pertinent
+
+---
+
+# 💡 Une idée bonus que j’aime beaucoup
+
+## Ajouter un mini “reason picker” pour le flag (mais optionnel)
+Pas maintenant si tu veux rester rapide, mais soon :
+
+Quand l’utilisateur clique sur le drapeau :
+- petit sheet/modal :
+  - Wrong person / identity issue
+  - Inappropriate content
+  - Visual glitch
+  - Other
+
+Même si tu n’en gardes que 3.
+
+### Pourquoi ?
+- Telegram devient beaucoup plus utile
+- tu peux prioriser les vrais problèmes
+- la modération devient intelligible
+
+Mais oui, ça peut attendre si tu veux rester dans les 9 fixes.
+
+---
+
+# Mon verdict final
+
+## Est-ce que je suis rassuré ?
+**Oui.**
+
+## Est-ce qu’on peut GO ?
+**Oui.**
+
+## Est-ce qu’il reste des blockers ?
+**Non**, pas si tu prends :
+- **Q1 = A**
+- **Q2 = A**
+- **Q3 = B**
+- **Q4 = NON**
+
+## Est-ce qu’il reste des précautions intelligentes ?
+**Oui**, celles ci-dessus, mais on est dans la catégorie :
+> “améliorer encore la qualité”
+pas
+> “éviter une catastrophe”
+
+---
+
+# Réponse courte à donner à Claude
+
+Tu peux lui répondre :
+
+```text
+GO avec tes recommandations par défaut :
+- Q1 = A (fix hook uniquement)
+- Q2 = A (agrandir le CTA)
+- Q3 = B (DB + Telegram, après vérification de la signature du telegram-handler)
+- Q4 = NON (reporter Getting Started +20 crédits)
+
+Ajouts demandés :
+1. grep complémentaire sur expectedCount/requestedVariants/variantCount/4 variants pour vérifier qu’aucun autre affichage ne reste faux.
+2. CTA : tester 320px/360px et utiliser px-6 sm:px-10 si nécessaire pour éviter le wrap.
+3. Support form : ajouter un champ type minimal (bug_report / suggestion / other), maxLength 1000 et compteur.
+4. Content report : inclure variant_id ou variant_index + image_url dans la DB et le payload Telegram.
+5. Supprimer le bouton global “Signaler ce contenu” au moment où le bouton per-variant est ajouté.
+6. Harmoniser les labels Privacy/Terms/Cookies/GDPR Register avec les titres réels des pages /legal si des clés existent déjà.
+
+Tu peux exécuter.
+```
+
+---
+
+Si tu veux, je peux maintenant te faire le **prompt final ultra propre, fusionné, prêt à copier-coller**, avec ces 6 ajouts déjà intégrés et formulés proprement pour Claude.
