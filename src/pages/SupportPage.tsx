@@ -95,7 +95,8 @@ export default function SupportPage() {
               onChange={(e) => setMessage(e.target.value.slice(0, MAX_LENGTH))}
               placeholder={t('support.messagePlaceholder')}
               rows={4}
-              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+              disabled={sending}
+              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground disabled:opacity-60"
             />
           </div>
 

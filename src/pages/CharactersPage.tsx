@@ -13,6 +13,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { SkeletonProfile } from "@/components/ui/skeleton-card";
 
 export default function CharactersPage() {
   const { user } = useAuth();
@@ -109,6 +110,17 @@ export default function CharactersPage() {
       setDeactivating(false);
     }
   };
+
+  if (loading) {
+    return (
+      <>
+        <SettingsPageLayout title={t('settingsHub.characters')}>
+          <SkeletonProfile />
+        </SettingsPageLayout>
+        <MobileNav />
+      </>
+    );
+  }
 
   return (
     <>

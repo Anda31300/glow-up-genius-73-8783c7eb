@@ -594,7 +594,7 @@ All colors MUST be HSL.
     --secondary-foreground: 0 0% 98%;
 
     --muted: 240 20% 16%;
-    --muted-foreground: 240 15% 65%;  /* Raised for readability on #1A1A2E */
+    --muted-foreground: 218 17% 62%;  /* #8D99AE — Midnight Coral muted text */
 
     --accent: 240 20% 20%;         /* Subtle navy accent */
     --accent-foreground: 0 0% 98%;

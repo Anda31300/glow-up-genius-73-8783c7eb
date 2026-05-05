@@ -764,7 +764,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
               ) : (
                 <>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-foreground truncate">{row.name}</span>
+                    <span className="text-sm font-semibold text-foreground truncate" title={row.name}>{row.name}</span>
                     {row.is_default && (
                       <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground">
                         {t("charactersManager.defaultBadge")}
@@ -818,7 +818,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8"
+                      className="h-7 w-7"
                       onClick={() => beginEdit(row)}
                       aria-label={t("charactersManager.actions.rename")}
                     >
@@ -827,7 +827,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8"
+                      className="h-7 w-7"
                       onClick={() => triggerPhotoUpload(row.id)}
                       disabled={!row.character_lock_enabled || saturated}
                       aria-label={t("charactersManager.actions.setPhoto")}
@@ -837,7 +837,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className={cn("h-8 w-8", personaOpen && "bg-primary/10 text-primary")}
+                      className={cn("h-7 w-7", personaOpen && "bg-primary/10 text-primary")}
                       onClick={() => openPersonaStudio(row)}
                       aria-label={t("charactersManager.actions.editPersona")}
                     >
@@ -846,7 +846,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8"
+                      className="h-7 w-7"
                       onClick={() => handleDuplicate(row)}
                       aria-label={t("charactersManager.actions.duplicate")}
                     >
@@ -855,7 +855,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8"
+                      className="h-7 w-7"
                       onClick={() => setConfirm({ characterId: row.id, characterName: row.name, kind: "reset" })}
                       aria-label={t("charactersManager.actions.reset")}
                     >
@@ -864,7 +864,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      className="h-7 w-7 text-destructive hover:text-destructive"
                       onClick={() => setConfirm({ characterId: row.id, characterName: row.name, kind: "delete" })}
                       aria-label={t("charactersManager.actions.delete")}
                     >

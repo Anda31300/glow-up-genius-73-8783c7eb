@@ -352,6 +352,40 @@ Produire un rapport `VERIFICATION_[SCOPE].md` dans `docs/audits/` contenant :
 
 ---
 
+### 🛡️ RÈGLE ANTI-DOUBLON i18n (v40.0 — leçon 8db5c00)
+
+**Déclencheur :** Toute modification d'un fichier `src/lib/translations/*.ts` — ajout de section, merge, refactor.
+
+**Le bug :** Ajouter un second bloc `settings: { ... }` au bas d'un fichier de traduction TS. JavaScript garde la **dernière** clé dupliquée → le premier bloc (avec toutes les clés) est silencieusement écrasé → `settings.username`, `settings.language`, etc. retournent `undefined` → **affichage des clés brutes** sur toutes les pages qui les utilisent (Characters, Profile, Settings...).
+
+**Règle d'or :** UN SEUL bloc par namespace de premier niveau dans chaque fichier `*.ts`.
+
+**Checklist OBLIGATOIRE après chaque modification de traduction :**
+```bash
+# 1. Vérifier l'unicité de chaque namespace top-level (0 ou 1 occurrence)
+grep -c "^    settings:" src/lib/translations/*.ts   # doit retourner 1 pour chaque fichier
+grep -c "^    profile:"  src/lib/translations/*.ts
+grep -c "^    auth:"     src/lib/translations/*.ts
+# → si count > 1 pour un fichier : STOP, merge immédiat avant commit
+
+# 2. Vérifier que les 6 fichiers sont synchronisés
+grep -c "username" src/lib/translations/*.ts   # doit être égal pour tous les fichiers
+```
+
+**Mitigation CI (recommandée) :** Ajouter un test dans `src/lib/__tests__/i18n_coverage.test.ts` :
+```typescript
+// Vérifie qu'aucun namespace n'est dupliqué
+for (const lang of ['en','fr','de','es','it','pt']) {
+  const raw = fs.readFileSync(`src/lib/translations/${lang}.ts`, 'utf8');
+  const matches = raw.match(/^\s{4}settings:/gm) ?? [];
+  expect(matches.length, `Duplicate settings: in ${lang}.ts`).toBe(1);
+}
+```
+
+**Pattern à risque :** Quand un sprint ajoute des clés dans un sous-namespace existant (ex: `settings.privacy`) et que le développeur crée un nouveau bloc `settings: { privacy: ... }` au lieu d'insérer dans le bloc existant → doublon silencieux garanti.
+
+---
+
 🎯 MISSION ACTUELLE : [NOM_DE_TA_MISSION]
 
 DESCRIPTION DU PROBLÈME :

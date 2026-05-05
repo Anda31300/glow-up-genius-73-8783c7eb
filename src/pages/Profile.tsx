@@ -271,7 +271,7 @@ const Profile = () => {
                 <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
                 <div>
                   <p className="text-sm font-semibold text-primary">{t('onboarding.title')}</p>
-                  <p className="text-xs text-muted-foreground">{t('onboarding.reward')}</p>
+                  <p className="text-xs text-muted-foreground">{t('onboarding.complete')}</p>
                 </div>
               </Card>
             ) : (
@@ -332,7 +332,7 @@ const Profile = () => {
 
             {/* Appearance — ThemeSelector */}
             <Card className="p-5 glass-card space-y-3">
-              <Label className="text-sm font-semibold">{t('settings.appearance') || 'Appearance'}</Label>
+              <Label className="text-sm font-semibold">{t('settings.appearance')}</Label>
               <ThemeSelector />
             </Card>
 

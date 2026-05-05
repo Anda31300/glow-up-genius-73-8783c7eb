@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Zap, ExternalLink, RefreshCw, Loader2, AlertTriangle, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SkeletonCard } from "@/components/ui/skeleton-card";
 import { SettingsPageLayout } from "@/components/layout/SettingsPageLayout";
 import MobileNav from "@/components/MobileNav";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,7 +23,7 @@ interface BillingProfile {
 export default function BillingPage() {
   const { user } = useAuth();
   const { language } = useLanguage();
-  const { credits, subscriptionStatus, isTrial, creditsPeriodStartAt, creditsIncludedPerMonth } = useCredits();
+  const { credits, subscriptionStatus, isTrial, creditsPeriodStartAt, creditsIncludedPerMonth, loading: creditsLoading } = useCredits();
   const { trackPageView } = useAnalytics();
 
   const [billingProfile, setBillingProfile] = useState<BillingProfile>({});
@@ -31,8 +32,7 @@ export default function BillingPage() {
   const platform = getClientPlatform();
   const isIOS = platform === 'ios';
   const isAndroid = platform === 'android';
-  const isFr = language === 'fr';
-  const locale = isFr ? 'fr-FR' : 'en-US';
+  const locale = language === 'fr' ? 'fr-FR' : language === 'de' ? 'de-DE' : language === 'es' ? 'es-ES' : language === 'it' ? 'it-IT' : language === 'pt' ? 'pt-PT' : 'en-US';
 
   useEffect(() => {
     trackPageView('/billing');
@@ -67,30 +67,40 @@ export default function BillingPage() {
 
       const result = res.data as { recovered: boolean; tier?: string; credits?: number };
       if (result.recovered) {
+        // TODO Sprint 3: use t() with interpolation once t() supports {vars}
         toast.success(
-          isFr
+          language === 'fr'
             ? `Abonnement restauré : plan ${result.tier} — ${result.credits} crédits disponibles.`
             : `Subscription restored: ${result.tier} plan — ${result.credits} credits available.`,
           { duration: 6000 }
         );
       } else {
-        toast.info(
-          isFr
-            ? 'Aucun abonnement actif trouvé. Si vous avez récemment souscrit, attendez quelques minutes et réessayez.'
-            : 'No active subscription found. If you subscribed recently, wait a few minutes and try again.',
-          { duration: 7000 }
-        );
+        toast.info(t('billing.noActiveSubscription'), { duration: 7000 });
       }
     } catch {
-      toast.error(isFr ? 'Erreur lors de la restauration. Contactez support@glowrate.app.' : 'Restore failed. Contact support@glowrate.app.');
+      toast.error(t('billing.restoreError'));
     } finally {
       setRestoringPurchases(false);
     }
   };
 
+  if (creditsLoading) {
+    return (
+      <>
+        <SettingsPageLayout title={t('settingsHub.billing')}>
+          <div className="space-y-4">
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+        </SettingsPageLayout>
+        <MobileNav />
+      </>
+    );
+  }
+
   return (
     <>
-      <SettingsPageLayout title={isFr ? 'Plan & Crédits' : 'Plan & Credits'}>
+      <SettingsPageLayout title={t('settingsHub.billing')}>
         <div className="space-y-4">
 
           {/* Plan & Credits card — paid users */}
@@ -103,7 +113,7 @@ export default function BillingPage() {
                 <div>
                   <p className="font-semibold text-sm capitalize">
                     {isTrial
-                      ? (isFr ? 'Essai gratuit actif' : 'Free trial active')
+                      ? t('billing.trialActive')
                       : `${subscriptionStatus.charAt(0).toUpperCase() + subscriptionStatus.slice(1)} plan`}
                   </p>
                   <p className="text-xs text-muted-foreground">GlowRate</p>
@@ -111,9 +121,7 @@ export default function BillingPage() {
                 <div className="ml-auto text-right">
                   <p className="text-xl font-bold tabular-nums">{(credits ?? 0).toLocaleString()}</p>
                   <p className="text-xs text-muted-foreground">
-                    {isTrial
-                      ? (isFr ? 'crédits d\'essai' : 'trial credits')
-                      : (isFr ? 'crédits restants' : 'credits left')}
+                    {isTrial ? t('billing.trialCredits') : t('billing.creditsLeft')}
                   </p>
                 </div>
               </div>
@@ -124,9 +132,7 @@ export default function BillingPage() {
                   <div className="flex items-start gap-2 py-2 px-3 mb-2 bg-destructive/10 border border-destructive/20 rounded-lg">
                     <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-destructive font-medium">
-                      {isFr
-                        ? `Problème de paiement — accès maintenu jusqu'au ${new Date(billingProfile.billing_grace_period_until).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
-                        : `Payment issue — access maintained until ${new Date(billingProfile.billing_grace_period_until).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`}
+                      {`${t('billing.gracePeriodLabel')} ${new Date(billingProfile.billing_grace_period_until).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}`}
                     </span>
                   </div>
                 )}
@@ -141,22 +147,22 @@ export default function BillingPage() {
                   return (
                     <>
                       <div className="flex items-center justify-between py-1.5 border-t border-border">
-                        <span>{isFr ? 'Aucun paiement avant le' : 'No payment before'}</span>
+                        <span>{t('billing.noPaymentBefore')}</span>
                         <span className="font-medium text-foreground">
-                          {trialEnd > now ? dateStr : (isFr ? 'Essai en cours de finalisation' : 'Trial being finalized')}
+                          {trialEnd > now ? dateStr : t('billing.trialFinalizing')}
                         </span>
                       </div>
                       {trialEnd > now && (
                         <div className="flex items-center justify-between py-1.5 border-t border-border">
-                          <span>{isFr ? 'Fin de l\'essai gratuit (7j)' : 'Free trial ends (7 days)'}</span>
+                          <span>{t('billing.trialEnds')}</span>
                           <span className="font-medium text-foreground">{dateStr}</span>
                         </div>
                       )}
                       {creditsIncludedPerMonth > 0 && (
                         <div className="flex items-center justify-between py-1.5 border-t border-border">
-                          <span>{isFr ? 'Après l\'essai' : 'After your trial'}</span>
+                          <span>{t('billing.afterTrial')}</span>
                           <span className="font-medium text-foreground">
-                            {creditsIncludedPerMonth.toLocaleString()} {isFr ? `crédits le ${nextRefillStr}` : `credits on ${nextRefillStr}`}
+                            {creditsIncludedPerMonth.toLocaleString()} {t('billing.creditsOn')} {nextRefillStr}
                           </span>
                         </div>
                       )}
@@ -169,20 +175,20 @@ export default function BillingPage() {
                   <>
                     {creditsIncludedPerMonth > 0 && (
                       <div className="flex items-center justify-between py-1.5 border-t border-border">
-                        <span>{isFr ? 'Crédits par renouvellement' : 'Credits per renewal'}</span>
-                        <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} {isFr ? 'crédits' : 'credits'}</span>
+                        <span>{t('billing.creditsPerRenewal')}</span>
+                        <span className="font-medium text-foreground">{creditsIncludedPerMonth.toLocaleString()} {t('billing.credits')}</span>
                       </div>
                     )}
                     {creditsPeriodStartAt && (
                       <div className="flex items-center justify-between py-1.5 border-t border-border">
-                        <span>{isFr ? 'Prochaine recharge (estimée)' : 'Next refill (estimated)'}</span>
+                        <span>{t('billing.nextRefill')}</span>
                         <span className="font-medium text-foreground">
                           {(() => { const d = new Date(creditsPeriodStartAt); d.setMonth(d.getMonth() + 1); return d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }); })()}
                         </span>
                       </div>
                     )}
                     <div className="flex items-center justify-between py-1.5 border-t border-border">
-                      <span>{isFr ? 'Renouvellement' : 'Renewal'}</span>
+                      <span>{t('billing.renewal')}</span>
                       <span className="font-medium text-foreground">
                         {isIOS ? 'App Store' : isAndroid ? 'Google Play' : 'App Store / Google Play'}
                       </span>
@@ -199,17 +205,17 @@ export default function BillingPage() {
                     <div className="mt-2 pt-2 border-t border-border space-y-1">
                       <p className="flex items-center gap-1.5 text-[11px] font-medium text-primary">
                         <Gift className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        {isFr ? 'Annual Welcome Bonus à venir' : 'Annual Welcome Bonus incoming'}
+                        {t('billing.annualBonus')}
                       </p>
                       {(billingProfile.yearly_bonus_j8_pending ?? 0) > 0 && (
                         <div className="flex items-center justify-between text-[11px]">
-                          <span>{isFr ? `+${billingProfile.yearly_bonus_j8_pending} crédits bonus le` : `+${billingProfile.yearly_bonus_j8_pending} bonus credits on`}</span>
+                          <span>+{billingProfile.yearly_bonus_j8_pending} {t('billing.bonusCreditsOn')}</span>
                           <span className="font-medium text-foreground">{j8Date}</span>
                         </div>
                       )}
                       {(billingProfile.yearly_bonus_j15_pending ?? 0) > 0 && (
                         <div className="flex items-center justify-between text-[11px]">
-                          <span>{isFr ? `+${billingProfile.yearly_bonus_j15_pending} crédits bonus le` : `+${billingProfile.yearly_bonus_j15_pending} bonus credits on`}</span>
+                          <span>+{billingProfile.yearly_bonus_j15_pending} {t('billing.bonusCreditsOn')}</span>
                           <span className="font-medium text-foreground">{j15Date}</span>
                         </div>
                       )}
@@ -218,9 +224,7 @@ export default function BillingPage() {
                 })()}
 
                 <p className="pt-2 text-[11px] leading-relaxed border-t border-border mt-1">
-                  {isFr
-                    ? 'Les crédits se rechargent à chaque renouvellement de votre abonnement.'
-                    : 'Credits renew at each billing cycle of your subscription.'}
+                  {t('billing.creditsRenewNote')}
                 </p>
               </div>
 
@@ -230,7 +234,7 @@ export default function BillingPage() {
                   <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full text-xs truncate">
                       <ExternalLink className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-                      {isFr ? 'Gérer (App Store)' : 'Manage (App Store)'}
+                      {t('billing.manageAppStore')}
                     </Button>
                   </a>
                 )}
@@ -238,7 +242,7 @@ export default function BillingPage() {
                   <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full text-xs truncate">
                       <ExternalLink className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-                      {isFr ? 'Gérer (Google Play)' : 'Manage (Google Play)'}
+                      {t('billing.manageGooglePlay')}
                     </Button>
                   </a>
                 )}
@@ -254,11 +258,9 @@ export default function BillingPage() {
                   <Zap className="h-4.5 w-4.5 text-primary" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">{isFr ? 'Compte gratuit' : 'Free account'}</p>
+                  <p className="font-semibold text-sm">{t('billing.freeAccount')}</p>
                   <p className="text-xs text-muted-foreground">
-                    {isFr
-                      ? `${(billingProfile.boost_credits ?? 0).toLocaleString()} crédits boost restants (achats antérieurs)`
-                      : `${(billingProfile.boost_credits ?? 0).toLocaleString()} boost credits remaining (past purchases)`}
+                    {(billingProfile.boost_credits ?? 0).toLocaleString()} {t('billing.boostCreditsRemaining')}
                   </p>
                 </div>
               </div>
@@ -269,11 +271,9 @@ export default function BillingPage() {
           <Card className="p-6 glass-card">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <p className="font-semibold text-sm">{isFr ? 'Restaurer les achats' : 'Restore Purchases'}</p>
+                <p className="font-semibold text-sm">{t('billing.restorePurchases')}</p>
                 <p className="text-xs text-muted-foreground">
-                  {isFr
-                    ? 'Si vous avez souscrit un abonnement et qu\'il n\'est pas actif, restaurez-le ici.'
-                    : 'If you subscribed and your plan is not active, restore it here.'}
+                  {t('billing.restoreDescription')}
                 </p>
               </div>
               <Button
@@ -286,7 +286,7 @@ export default function BillingPage() {
                 {restoringPurchases
                   ? <Loader2 className="w-4 h-4 animate-spin" />
                   : <RefreshCw className="w-4 h-4 mr-1.5" />}
-                {!restoringPurchases && (isFr ? 'Restaurer' : 'Restore')}
+                {!restoringPurchases && t('billing.restore')}
               </Button>
             </div>
           </Card>

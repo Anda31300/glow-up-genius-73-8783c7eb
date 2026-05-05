@@ -333,7 +333,7 @@ const History = () => {
           <div className="grid gap-6">
             {pendingHistory.map((item) => (
               <Card key={item.id} className="p-6 border-orange-500/50">
-                <Badge variant="outline" className="mb-4 bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200">
+                <Badge variant="outline" className="mb-4 bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-200">
                   {t('history.toSync')}
                 </Badge>
                 <div className="flex flex-col md:flex-row gap-6">
