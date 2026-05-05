@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Sparkles, Shield, BarChart3, Zap } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { HeroComparison } from "@/components/HeroComparison";
@@ -67,19 +67,6 @@ const HeroSection = () => {
           <TrustBadge />
         </div>
 
-        {/* Feature Pillars — stagger delay 650ms */}
-        <div className={`w-full max-w-md grid grid-cols-3 gap-1.5 ${STAGGER}`} style={{ animationDelay: '650ms' }}>
-          {([
-            { icon: Shield, key: 'hero.pillars.private' as const },
-            { icon: BarChart3, key: 'hero.pillars.quantum' as const },
-            { icon: Zap, key: 'hero.pillars.fast' as const },
-          ] as { icon: React.ElementType; key: string }[]).map(({ icon: Icon, key }) => (
-            <div key={key} className="flex flex-col items-center gap-0.5 rounded-xl bg-muted/40 px-1.5 py-1.5">
-              <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span className="text-[10px] sm:text-xs text-muted-foreground font-medium text-center leading-tight">{t(key)}</span>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
