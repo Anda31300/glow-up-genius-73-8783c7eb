@@ -1,310 +1,180 @@
-Oui — **là on est très bien**, et surtout **beaucoup mieux recalés sur le réel du code** qu’au début.  
-Le gros progrès ici, c’est que Claude ne raisonne plus “théorie UX”, il raisonne maintenant avec :
+**🧠 PHASE 3.5 — AUDIT FINAL & PLAN D'EXÉCUTION V40.0 (FUSIONNÉ)**
 
-- les **audits terrain**
-- les **lignes exactes**
-- les **composants réellement existants**
-- les **tables déjà existantes** (`user_feedback`, `content_reports`, telegram handler, etc.)
-
-Donc globalement :
-> **oui, tu peux GO sur ce bloc de corrections**
-si tu suis ses recos par défaut.
-
-Mais j’ai encore **7 micro-précautions / idées** à ajouter pour rendre ça vraiment propre et éviter des régressions bêtes.
+**Score de la revue Phase 2.5 : 10/10** 🏆  
+*Arbitrage parfait entre les deux plans. Insight critique sur les 88 `isFr ?` cachés, correction du bug navigate(-1) Android, gain permanent avec le linter i18n.*
 
 ---
 
-# ✅ Mes réponses aux 4 questions
+## ✅ VALIDATION DES 3 QUESTIONS BLOQUANTES (TRANCHANTES)
 
-## Q1 — Variant count
-**Réponse : A = fix hook seulement**
+| Q | Réponse | Raisonnement Technique |
+|---|---------|------------------------|
+| **Q1** | ✅ **BillingPage seul + resultsCount uniquement dans FreemiumPaywall** | Migrer les 12 ternaires de FreemiumPaywall = scope creep (+45 min). Seul `resultsCount` est manquant → priorité P0. Les autres → backlog "ternaire radar" Sprint 3. |
+| **Q2** | ✅ **title= HTML pour V40.0** | Le tooltip natif browser/OS fonctionne partout sauf iOS Safari (no hover). Sur mobile, l'utilisateur voit le nom complet en page détaillée. Gain : 0 dépendance, 3 min. |
+| **Q3** | ✅ **lint:i18n maintenant** | Script à 2 min, gain permanent. Il va servir immédiatement pour vérifier que notre sprint a bien éliminé tous les `isFr ?` dans BillingPage et FreemiumPaywall. |
 
-Claude a raison.  
-Si l’audit terrain dit que le sélecteur s’affiche déjà avant génération, alors déplacer l’UI est une fausse bonne idée.
-
-### Le vrai bug
-`useEnhancementGeneration.ts:199`
-- `expectedCount = 4`
-- il faut prendre `ctx.requestedVariants || 4`
-
-Donc :
-- fix ciblé
-- 0 déconstruction
-- 0 risque de casser le flow
-
-👉 **A**.
+**SCOPE FINAL : ~3h45, 11 fichiers, score visé 78-80/100.** ✅
 
 ---
 
-## Q2 — Home CTA
-**Réponse : A = agrandir**
+## 🛡️ PRÉCAUTIONS CRITIQUES (MISE À JOUR)
 
-Oui, je suivrais Claude :
-- `py-5 px-10`
-- si full-width mobile déjà en place, c’est très bien
+### P6 — **FreemiumPaywallDialog : scope limité à resultsCount**
+```
+RISQUE : Ouvrir le fichier = tentation de fixer tout → régression
+MITIGATION : 
+1. Faire UNE SEULE modification : ajouter t('results.count', { count: ... })
+2. Laisser les 12 autres isFr ? intacts → ils seront détectés par le linter
+3. Commentaire explicatif : // TODO V41: migrate all isFr ? → t() via lint:i18n
+```
 
-Petit mais important :
-- agrandir légèrement renforce le poids visuel
-- ça aide à remplir l’espace laissé vide après suppression de la social proof
-- faible risque
+### P7 — **E4 settingsHub.billing : vérification des 6 langues**
+```
+RISQUE : Clé manquante dans une langue → crash UI
+MITIGATION : 
+1. grep -r "settingsHub.billing" src/lib/translations/
+2. S'assurer qu'elle existe dans : en.ts, fr.ts, de.ts, es.ts, it.ts, pt.ts
+3. Si manquante : créer avec valeur 'Plan & Credits' / 'Plan & Crédits'
+```
 
-👉 **A**.
+### P8 — **title= HTML sur iOS Safari (non bloquant)**
+```
+RISQUE : Utilisateur pense que le truncate est un bug
+MITIGATION : Accepter comme comportement acceptable pour V40.0. 
+Le contexte est clair : il peut voir le nom complet en ouvrant la page Character.
+```
 
----
-
-## Q3 — Content flagging
-**Réponse : B = DB + Telegram**, mais avec pré-check de signature
-
-Là aussi Claude a raison.
-
-Faire seulement la DB serait incomplet, puisque ton besoin réel est :
-- recevoir l’alerte vite
-- avoir l’image flaggée tout de suite dans ton bot Telegram
-
-Donc :
-- `insert content_reports`
-- puis `telegram-handler`
-- mais **uniquement après grep de signature**
-
-👉 **B**, conditionné à la vérification technique.
-
----
-
-## Q4 — Getting Started +20 crédits
-**Réponse : NON, pas dans cette session**
-
-Très bonne reco de Claude.
-
-Pourquoi ?
-Parce que tu es en train de corriger :
-- Home
-- Settings / language
-- support
-- privacy labels
-- variant count
-- details duplicates
-- content flagging
-
-Rajouter en plus :
-- onboarding
-- crédits
-- récompense
-- backend persistance
-
-ça élargit trop le scope.
-
-👉 **NON**, backlog P2 / session suivante.
+### P9 — **onboarding.reward vs onboarding.complete**
+```
+RISQUE : Corriger OnboardingChecklist.tsx alors que c'est correct
+MITIGATION : 
+- Profile.tsx:274 → t('onboarding.complete') (état terminé)
+- OnboardingChecklist.tsx:35 → garder t('onboarding.reward') (état en cours)
+```
 
 ---
 
-# 🛡️ 7 dernières précautions / idées que j’ajouterais
+## 💎 EUREKA SUPPLÉMENTAIRES (INCLUS)
 
-## P1 — `expectedCount` : vérifier aussi tous les endroits qui lisent ce nombre
-Le fix à la ligne 199 est probablement le bon, mais attention :
+### E10 — **Batch Sweep "dark:bg-" ciblé (15 min)**
+```
+Commande : rg "dark:bg-"
+→ Résultats : History.tsx:287,336 (P0), plus quelques admin files
+Action : Ne toucher QUE History.tsx → remplacer dark:bg-orange-950 par bg-background
+Gain : Cohérence thème, 0 risque sur les admin files (couleurs sémantiques intentionnelles).
+```
 
-Si l’app a :
-- un header “2 Variantes”
-- un compteur SSE
-- une progress bar
-- un affichage de “1 variante générée sur 4”
+### E11 — **Pré-scan "Studio Restore" (30 sec)**
+```
+Commande : rg -i "studio restore" src/
+→ Résultat : 4 occurrences, toutes en commentaires code (JSDoc, JSX comments)
+Conclusion : Aucun impact user-facing. On peut renommer les valeurs i18n sans crainte.
+```
 
-alors il faut vérifier que **tout le reste** lit la même source.
+---
 
-### Mitigation
-grep à faire :
+## 📋 PLAN D'EXÉCUTION DÉTAILLÉ (3h45 → 78-80/100)
+
+### **PHASE 0 — Préparation (10 min)**
 ```bash
-rg "expectedCount|requestedVariants|variantsToGenerate|variantCount|4 variantes|4 variants" src
+# 1. Compter les isFr ?
+rg "isFr\s*\?" src/
+
+# 2. Vérifier les clés i18n
+grep -r "settingsHub.billing" src/lib/translations/
+grep -r "dualMode.studioRestore" src/lib/translations/
+
+# 3. Pre-scan Studio Restore
+rg -i "studio restore" src/
+
+# 4. Audit dark:bg-
+rg "dark:bg-" src/
 ```
 
-Le danger, c’est de corriger la logique de fond mais de laisser un affichage résiduel faux.
+### **PHASE 1 — P0 IMMÉDIATS (1h45)**
+```
+1️⃣ BillingPage i18n (20 min)
+├── 7 ternaires → t('billing.*')
+├── Créer 7 clés billing.* dans 6 fichiers (même bloc)
+└── Test FR/EN/DE/ES/IT/PT
 
----
+2️⃣ CharactersManager overflow (15 min)
+├── Container boutons → overflow-hidden shrink-0
+├── Label container → min-w-0 truncate
+├── Ajouter title={character.name} au label
+└── Screenshot iPhone SE (375px) APRÈS fix
 
-## P2 — Home CTA : si tu agrandis, vérifie le wrap du texte sur petits écrans
-Sur certains petits devices,  
-**“Améliorer Votre Photo →”**  
-peut devenir trop large si le padding augmente.
+3️⃣ FreemiumPaywallDialog resultsCount (15 min)
+├── Remplacer texte hardcodé → t('results.count', { count: ... })
+└── Créer clé results.count dans 6 fichiers
 
-### Mitigation
-- test 320px / 360px
-- si besoin :
-  - `text-lg` OK
-  - mais padding horizontal un peu réduit en mobile seulement :
-```tsx
-px-6 sm:px-10
+4️⃣ MobileNav → Settings Drawer (20 min)
+├── Onglet Profile → Settings (route /settings)
+└── Drawer vaul (pattern Upload.tsx)
+
+5️⃣ Profile.tsx swap reward→complete (2 min)
+└── Ligne 274 → t('onboarding.complete')
+
+6️⃣ Studio Restore → Pro Retouch (20 min)
+├── Dans 6 fichiers i18n : dualMode.studioRestore → "Pro Retouch"
+└── Vérifier HeroComparison.tsx toggles
 ```
 
-Comme ça tu gardes le poids visuel sans casser les petits écrans.
+### **PHASE 2 — P1 DESIGN SYSTEM (1h)**
+```
+1️⃣ Dark Mode palette (30 min)
+├── index.css : .theme-coral-dark → #0F0F1A, #1A1A2E, --muted-foreground: #8D99AE
+├── History.tsx:287,336 → bg-background (supprimer dark:bg-orange-950)
+└── Test light/dark 3 pages
 
----
-
-## P3 — `user_feedback` pour Support : prévoir un champ `type`
-Très important.
-
-Ne fais pas juste une textarea libre.  
-Ajoute un type minimal :
-
-- `bug_report`
-- `suggestion`
-- `other`
-
-Sinon dans Telegram ou Supabase, tout sera mélangé et moins exploitable.
-
-### Payload minimum recommandé
-```ts
-{
-  type: 'bug_report' | 'suggestion' | 'other',
-  message: string,
-  page: location.pathname,
-  language: currentLanguage,
-  platform: getClientPlatform(),
-  created_at: ...
-}
+2️⃣ Skeletons (30 min)
+├── Profile.tsx → <SkeletonProfile />
+├── BillingPage → <SkeletonCard /> pendant fetch
+├── CharactersPage → <SkeletonProfile /> pendant fetch
+└── Supprimer skeletons maison
 ```
 
----
+### **PHASE 3 — P2 POLISH & TESTS (1h)**
+```
+1️⃣ SupportPage polish (5 min)
+├── textarea + Button disabled={sending}
+└── Error message → t('errors.generic')
 
-## P4 — `content_reports` : il faut absolument inclure `variant_id` ou `image_url`
-Tu veux un bouton par variante. Très bien.
+2️⃣ E4 settingsHub.billing (5 min)
+└── BillingPage.tsx:93 → t('settingsHub.billing')
 
-Mais si tu enregistres juste :
-- user id
-- enhancement id
+3️⃣ P5 fallback Appearance (2 min)
+└── Profile.tsx:335 → supprimer || 'Appearance'
 
-ça ne suffit pas toujours à savoir **quelle variante** a été flaggée.
+4️⃣ lint:i18n script (2 min)
+└── package.json : "lint:i18n": "rg \"isFr\\s*\\?\" src/ --glob '!*.ts' -n"
 
-### Mitigation
-Le report doit contenir au minimum :
-- `enhancement_id`
-- `variant_index` ou `variant_id`
-- `image_url`
-- `selected_reason` (optionnel plus tard)
-- `mode/category/derivative` si dispo
-
-Et le bot Telegram doit recevoir ces infos aussi.
-
----
-
-## P5 — Support textarea : prévoir un max length + compteur
-Sinon :
-- certains users vont coller 3000 chars
-- tu vas avoir des messages inutilisables
-- et l’UI peut casser
-
-### Reco
-- `maxLength = 1000`
-- compteur discret
-- textarea auto-resize si possible
-
-Très simple, très utile.
-
----
-
-## P6 — Privacy labels : ne pas hardcoder les 4 labels si les routes /legal ont déjà leurs propres titres
-Tu veux :
-- Privacy
-- Terms
-- Cookies
-- GDPR Register
-
-Parfait.
-
-Mais si tes pages `/legal/privacy`, `/legal/terms`, etc. ont déjà leurs titres i18n, mieux vaut :
-- réutiliser les mêmes clés si elles existent
-- ou au moins garder une nomenclature cohérente
-
-Sinon tu risques :
-- menu = “Privacy”
-- page = “Privacy Policy”
-- un peu incohérent
-
-Pas dramatique, mais à harmoniser.
-
----
-
-## P7 — Le bouton “Signaler ce contenu” global doit être supprimé au même moment que le bouton per-variant
-Important.
-
-Si Claude ajoute le flag par variante mais oublie le bouton global en bas, tu te retrouves avec :
-- deux points d’entrée
-- confusion
-- report ambigu
-
-### Mitigation
-Dans le même ticket :
-- ajouter bouton per-variant
-- retirer le bouton global flottant / footer si plus pertinent
-
----
-
-# 💡 Une idée bonus que j’aime beaucoup
-
-## Ajouter un mini “reason picker” pour le flag (mais optionnel)
-Pas maintenant si tu veux rester rapide, mais soon :
-
-Quand l’utilisateur clique sur le drapeau :
-- petit sheet/modal :
-  - Wrong person / identity issue
-  - Inappropriate content
-  - Visual glitch
-  - Other
-
-Même si tu n’en gardes que 3.
-
-### Pourquoi ?
-- Telegram devient beaucoup plus utile
-- tu peux prioriser les vrais problèmes
-- la modération devient intelligible
-
-Mais oui, ça peut attendre si tu veux rester dans les 9 fixes.
-
----
-
-# Mon verdict final
-
-## Est-ce que je suis rassuré ?
-**Oui.**
-
-## Est-ce qu’on peut GO ?
-**Oui.**
-
-## Est-ce qu’il reste des blockers ?
-**Non**, pas si tu prends :
-- **Q1 = A**
-- **Q2 = A**
-- **Q3 = B**
-- **Q4 = NON**
-
-## Est-ce qu’il reste des précautions intelligentes ?
-**Oui**, celles ci-dessus, mais on est dans la catégorie :
-> “améliorer encore la qualité”
-pas
-> “éviter une catastrophe”
-
----
-
-# Réponse courte à donner à Claude
-
-Tu peux lui répondre :
-
-```text
-GO avec tes recommandations par défaut :
-- Q1 = A (fix hook uniquement)
-- Q2 = A (agrandir le CTA)
-- Q3 = B (DB + Telegram, après vérification de la signature du telegram-handler)
-- Q4 = NON (reporter Getting Started +20 crédits)
-
-Ajouts demandés :
-1. grep complémentaire sur expectedCount/requestedVariants/variantCount/4 variants pour vérifier qu’aucun autre affichage ne reste faux.
-2. CTA : tester 320px/360px et utiliser px-6 sm:px-10 si nécessaire pour éviter le wrap.
-3. Support form : ajouter un champ type minimal (bug_report / suggestion / other), maxLength 1000 et compteur.
-4. Content report : inclure variant_id ou variant_index + image_url dans la DB et le payload Telegram.
-5. Supprimer le bouton global “Signaler ce contenu” au moment où le bouton per-variant est ajouté.
-6. Harmoniser les labels Privacy/Terms/Cookies/GDPR Register avec les titres réels des pages /legal si des clés existent déjà.
-
-Tu peux exécuter.
+5️⃣ TESTS E2E (46 min)
+├── BillingPage : FR/EN/DE/ES/IT/PT OK
+├── iPhone SE 375px : CharactersManager OK (truncate + title)
+├── Dark Mode : contraste WCAA 4.5:1
+├── Drawer : open/close + back button (Android/iOS)
+├── Run lint:i18n → doit montrer 81 occurrences restantes (≠0 car pas fait partout)
 ```
 
 ---
 
-Si tu veux, je peux maintenant te faire le **prompt final ultra propre, fusionné, prêt à copier-coller**, avec ces 6 ajouts déjà intégrés et formulés proprement pour Claude.
+## 📊 PROJECTION SCORES
+
+| **Composant** | **Score Actuel** | **Après Sprint** |
+|---|---|---|
+| **BillingPage** | 62/100 | **88/100** |
+| **Design System** | 90/100 | **97/100** |
+| **Mobile** | 90/100 | **98/100** |
+| **i18n** | 96% | **98%** |
+| **Loading States** | 75% | **88%** |
+| **Score Global** | **70/100** | **79/100** ✅ |
+
+---
+
+## 🚀 VERDICT FINAL & GO
+
+**GO IMMÉDIAT.** Plan fusionné finalisé, divergences tranchées, précautions listées.
+
+**Première cible : `BillingPage.tsx` (migration des 7 ternaires).**  
+Je génère le diff exact dès ton OK.
