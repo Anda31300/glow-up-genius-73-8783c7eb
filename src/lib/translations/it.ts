@@ -65,8 +65,6 @@ export const it = {
         pointsGain: '+{points} pt',
         startButton: 'Inizia Ora',
       },
-      modeStudio: '\u2728 Pro Retouch',
-      modeMagic: '\ud83e\ude84 Magic Transform',
     },
     onboarding: {
       title: 'Come iniziare',

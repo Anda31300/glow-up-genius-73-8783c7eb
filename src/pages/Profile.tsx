@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -166,8 +167,27 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-dvh pb-20 flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">{t('profile.loading')}</div>
+      <div className="min-h-dvh pb-20">
+        <div className="container py-8 space-y-6">
+          <Skeleton className="h-9 w-32 rounded-xl" />
+          <Card className="p-8 space-y-4">
+            <div className="flex items-center gap-4">
+              <Skeleton className="w-20 h-20 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-7 w-40 rounded-lg" />
+                <Skeleton className="h-4 w-56 rounded-lg" />
+                <Skeleton className="h-4 w-24 rounded-lg" />
+              </div>
+            </div>
+          </Card>
+          <Card className="p-5 space-y-3">
+            <Skeleton className="h-4 w-24 rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-11 w-full rounded-2xl" />
+          </Card>
+        </div>
       </div>
     );
   }
