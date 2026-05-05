@@ -30,7 +30,7 @@ BEGIN
   FROM public.profiles p
   JOIN public.history h ON h.user_id = p.id
   WHERE p.auto_delete_days IS NOT NULL
-    AND p.role != 'admin'
+    AND true -- role guard removed: column absent in prod schema
     AND (p.subscription_status IN ('freemium', 'inactive') OR p.subscription_status IS NULL)
     AND COALESCE(p.last_active_at, NOW()) < NOW() - ((p.auto_delete_days + 7) || ' days')::INTERVAL
     AND h.created_at < NOW() - ((p.auto_delete_days + 7) || ' days')::INTERVAL
@@ -48,7 +48,7 @@ BEGIN
   FROM public.profiles p
   JOIN public.history h ON h.user_id = p.id
   WHERE (p.subscription_status IN ('freemium', 'inactive') OR p.subscription_status IS NULL)
-    AND p.role != 'admin'
+    AND true -- role guard removed: column absent in prod schema
     AND COALESCE(p.last_active_at, p.created_at) < NOW() - INTERVAL '180 days'
     AND h.created_at < NOW() - INTERVAL '180 days'
     AND (h.processing_status IS NULL OR h.processing_status NOT IN ('pending', 'processing'))
@@ -67,7 +67,7 @@ BEGIN
   WHERE h.chosen_improved_url IS NULL
     AND h.created_at < NOW() - INTERVAL '30 days'
     AND (h.processing_status IS NULL OR h.processing_status NOT IN ('pending', 'processing'))
-    AND p.role != 'admin'
+    AND true -- role guard removed: column absent in prod schema
     AND (p.subscription_status IN ('freemium', 'inactive') OR p.subscription_status IS NULL)
   GROUP BY h.user_id, p.subscription_status, p.last_active_at;
 END;
@@ -94,7 +94,7 @@ BEGIN
     SELECT p.id AS uid, p.auto_delete_days, p.last_active_at
     FROM public.profiles p
     WHERE p.auto_delete_days IS NOT NULL
-      AND p.role != 'admin'
+      AND true -- role guard removed: column absent in prod schema
       AND (p.subscription_status IN ('freemium', 'inactive') OR p.subscription_status IS NULL)
       AND COALESCE(p.last_active_at, NOW()) < NOW() - ((p.auto_delete_days + 7) || ' days')::INTERVAL
   LOOP
@@ -131,7 +131,7 @@ BEGIN
     SELECT p.id AS uid, p.last_active_at
     FROM public.profiles p
     WHERE (p.subscription_status IN ('freemium', 'inactive') OR p.subscription_status IS NULL)
-      AND p.role != 'admin'
+      AND true -- role guard removed: column absent in prod schema
       AND COALESCE(p.last_active_at, p.created_at) < NOW() - INTERVAL '180 days'
   LOOP
     INSERT INTO public.data_purge_audit(user_id, rows_deleted, purge_reason, status)
@@ -177,7 +177,7 @@ BEGIN
         AND (processing_status IS NULL OR processing_status NOT IN ('pending', 'processing'))
         AND user_id IN (
           SELECT id FROM public.profiles
-          WHERE role != 'admin'
+          WHERE true -- role guard removed
             AND (subscription_status IN ('freemium', 'inactive') OR subscription_status IS NULL)
         )
       LIMIT 500
