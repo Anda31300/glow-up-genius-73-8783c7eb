@@ -977,7 +977,7 @@ const Upload = () => {
 
         <LocalErrorBoundary name="AnalyzingStep">
         {step === 'analyzing' && (
-          <Card className="max-w-2xl mx-auto p-12 space-y-6 animate-fade-in">
+          <Card className="max-w-2xl mx-auto p-4 sm:p-8 md:p-12 space-y-6 animate-fade-in">
             {/* 3.17: Cinematic AI loading sequence */}
             <PrestigeLoader
               category={category}

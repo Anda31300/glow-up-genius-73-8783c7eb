@@ -394,6 +394,7 @@ export type Database = {
           score_technical: number | null
           score_theme: number | null
           processing_status: string | null
+          source_mode: string | null
           quantum_scores: Json | null
           selected_model: string | null
           selected_recipe: Json | null
@@ -438,6 +439,7 @@ export type Database = {
           score_technical?: number | null
           score_theme?: number | null
           processing_status?: string | null
+          source_mode?: string | null
           quantum_scores?: Json | null
           selected_model?: string | null
           selected_recipe?: Json | null
@@ -482,6 +484,7 @@ export type Database = {
           score_technical?: number | null
           score_theme?: number | null
           processing_status?: string | null
+          source_mode?: string | null
           quantum_scores?: Json | null
           selected_model?: string | null
           selected_recipe?: Json | null

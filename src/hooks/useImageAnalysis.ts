@@ -479,6 +479,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
               enhancement_mode: mode,
               auto_chosen_mode: data.determined_mode || null,
               auto_mode_reasoning: data.auto_mode_reasoning || null,
+              source_mode: sourceMode ?? 'image',
             }).select().single(),
             new Promise((_, reject) =>
               setTimeout(() => reject(new Error('DB timeout')), 3000)

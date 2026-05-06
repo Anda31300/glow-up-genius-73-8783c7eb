@@ -1,403 +1,250 @@
-Oui, là on est sur un très bon niveau de réflexion.  
-Franchement, ce plan est beaucoup plus mature que les précédents parce qu’il prend enfin en compte :
-- les contraintes réelles Supabase,
-- la sécurité RGPD,
-- les pièges SQL (`NULL IN (...)`),
-- les jobs idempotents,
-- et surtout la capacité à rollback.
+# 🎯 DIAGNOSTIC PRÉCIS — BUG DARK MODE GRIS vs BLEU FONCÉ
 
-Je valide globalement à ~9.5/10.
+## Ce que je vois sur les screenshots
 
-Mais il y a encore quelques précautions et idées importantes que j’ajouterais avant GO.
+**Screenshots 1 & 2 (Brave — buggé) :**
+- Cards gris clair `~#8E8E8E` ou `#9E9E9E`
+- Inputs gris moyen sur fond gris
+- Contraste catastrophique
+- Le thème dark n'est pas respecté
 
----
+**Screenshots 3 & 4 (autre navigateur — correct) :**
+- Background profond `~#0F0F1A` ou `#12121F`
+- Cards bleu-foncé subtil `~#1A1A2E` ou `#1C1C2E`
+- Inputs encore plus foncés `~#14141F`
+- Hiérarchie visuelle claire
 
-# ✅ CE QUE JE VALIDE À 100%
+## Cause racine probable
 
-## 1. `pg_cron` conditionnel
-Très bon point de Claude.
+Ce bug arrive quand le navigateur a une **préférence système dark mode** qui force ses propres couleurs sur les éléments HTML natifs (`input`, `select`, `textarea`), en ignorant les variables CSS Tailwind.
 
-Sur Supabase managed :
-```sql
-CREATE EXTENSION pg_cron
-```
-peut échouer selon le plan/projet.
-
-✅ Le pattern :
-```sql
-IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'cron')
-```
-est beaucoup plus safe.
+Brave en particulier peut forcer `background-color: -webkit-control-background` sur les inputs, ce qui bypasse tes classes CSS.
 
 ---
 
-## 2. `NULL` dans `IN (...)`
-Excellent catch.
+## 🔍 PLAN D'AUDIT AUTOMATIQUE POUR CLAUDE
 
-```sql
-IN ('freemium', 'inactive', NULL)
+### PHASE 0 — Détection automatique (commandes grep)
+
+```bash
+# 1. Trouver tous les bg-gray- dans le projet
+grep -rn "bg-gray-\|bg-slate-\|bg-neutral-\|bg-zinc-" src/ --include="*.tsx" --include="*.ts"
+
+# 2. Trouver les éléments qui utilisent des couleurs hardcodées (pas des variables CSS)
+grep -rn "background-color.*#\|backgroundColor.*#" src/ --include="*.tsx" --include="*.css"
+
+# 3. Trouver les inputs sans className dark mode explicite
+grep -rn "<[Ii]nput\|<[Tt]extarea\|<[Ss]elect" src/ --include="*.tsx" | grep -v "className"
+
+# 4. Vérifier les variables CSS du thème coral-dark
+grep -n "coral-dark\|--background\|--card\|--muted\|--input" src/index.css
+
+# 5. Trouver les classes Tailwind qui pourraient être en conflit
+grep -rn "bg-white\|bg-black\|text-gray-\|text-slate-" src/ --include="*.tsx"
 ```
 
-est un piège SQL classique :
-- `NULL` n’est jamais matché par `IN`.
+### PHASE 1 — Fix CSS Variables (Root cause)
 
-✅ Il faut :
-```sql
-(status IN (...) OR status IS NULL)
-```
+**Fichier principal :** `src/index.css`
 
-Très important sinon certains comptes ne seront jamais purgés.
+**Le problème :** Le thème `.theme-coral-dark` a des variables qui pointent vers des couleurs grises au lieu de bleu foncé.
 
----
+**Ce qui doit être corrigé :**
 
-## 3. `ultra` oublié
-Très bonne détection.
-
-Sans ça :
-- les users Ultra deviennent purgeables comme des freemium.
-
-✅ Il faut explicitement exclure :
-```sql
-basic, standard, pro, ultra
-```
-
----
-
-## 4. Grace buffer +7j
-Je suis totalement d’accord avec Claude.
-
-C’est un excellent compromis :
-- pas de colonne supplémentaire,
-- pas de soft-delete complet,
-- mais rollback humain possible.
-
-✅ Très bonne approche MVP.
-
----
-
-# ✅ MES RÉPONSES AUX QUESTIONS
-
-| Question | Réponse |
-|---|---|
-| Q1 — Grace +7j | ✅ OUI |
-| Q2 — update `last_active_at` dans enhance-image | ✅ OUI |
-
----
-
-# ⚠️ PRÉCAUTIONS CRITIQUES SUPPLÉMENTAIRES
-
-## PC1 — Le cron ne doit JAMAIS supprimer des sessions encore “processing”
-Très important.
-
-Tu as maintenant :
-- `processing_status`,
-- des sessions interrompues,
-- des générations longues,
-- du timeout scaling.
-
-Donc dans la purge :
-
-```sql
-WHERE processing_status IS DISTINCT FROM 'processing'
-```
-
-ou :
-
-```sql
-AND (processing_status IS NULL OR processing_status != 'processing')
-```
-
-✅ Obligatoire.
-
-Sinon :
-- un user lance une génération,
-- la session reste “processing”,
-- le cron passe,
-- supprime la session en plein traitement.
-
-Catastrophe UX.
-
----
-
-## PC2 — Exclure explicitement les users admin/staff
-Très important.
-
-Même si :
-- admin n’est pas un subscription_status,
-- ou même si l’admin est “inactive”,
-
-je recommande :
-
-```sql
-AND NOT EXISTS (
-  SELECT 1
-  FROM user_roles
-  WHERE user_roles.user_id = profiles.user_id
-  AND role IN ('admin', 'staff')
-)
-```
-
-Pourquoi ?
-- les comptes admin ont souvent des historiques de debug,
-- des tests,
-- des sessions artificielles,
-- qu’on ne veut jamais purger automatiquement.
-
----
-
-## PC3 — Logguer AUSSI les erreurs de purge
-Très important.
-
-Tu as :
-```sql
-data_purge_audit
-```
-
-✅ bien.
-
-Mais il faut aussi :
-- logguer les échecs du cron.
-
-Exemple :
-```sql
-status = 'failed'
-error_message = SQLERRM
-```
-
-Sinon :
-- le cron peut échouer silencieusement,
-- personne ne le voit,
-- et tu crois que les purges tournent.
-
----
-
-## PC4 — `last_active_at` ne doit PAS dépendre uniquement de génération
-Claude a raison que c’est le cas principal.
-
-Mais attention :
-un Premium qui :
-- consulte son historique,
-- télécharge,
-- partage,
-- exporte ses données,
-- utilise les characters,
-
-sans générer pendant 6 mois,
-pourrait être considéré “inactif”.
-
-Donc :
-
-✅ P0 :
-- update dans `enhance-image`
-
-✅ Mais backlog obligatoire :
-- update aussi sur :
-  - login,
-  - history consult,
-  - profile open,
-  - export data,
-  - character use.
-
----
-
-## PC5 — Le cron doit être DRY RUNNABLE
-Très important.
-
-Avant d’exécuter le vrai DELETE :
-
-Pouvoir faire :
-```sql
-SELECT COUNT(*)
-```
-
-ou :
-
-```sql
-SELECT user_id, created_at
-```
-
-des rows qui seraient supprimées.
-
-Exemple :
-
-```sql
-CREATE OR REPLACE FUNCTION preview_expired_history()
-RETURNS TABLE (...) AS $$
-```
-
-✅ énorme sécurité.
-
----
-
-## PC6 — Attention aux timezones SQL
-Très important.
-
-Toujours comparer avec :
-
-```sql
-NOW() AT TIME ZONE 'UTC'
-```
-
-ou stocker en UTC.
-
-Sinon :
-- purge anticipée,
-- ou retardée,
-selon timezone serveur.
-
----
-
-## PC7 — Les exports JSON doivent être timestampés
-Très utile.
-
-Nom :
-```txt
-glowrate-export-2026-05-06.json
-```
-
-Et dans le JSON :
-```json
-{
-  "exported_at": "...",
-  "version": "V41.2"
+```css
+/* src/index.css — CIBLE : trouver ce bloc */
+.theme-coral-dark {
+  --background: ?;    /* Doit être ~#0F0F1A */
+  --card: ?;          /* Doit être ~#1A1A2E */
+  --muted: ?;         /* Doit être ~#1C1C2E */
+  --input: ?;         /* Doit être ~#14141F */
+  --border: ?;        /* Doit être ~#2A2A3E */
 }
 ```
 
-Très utile pour le futur support/debug.
+**Valeurs cibles exactes (basées sur screenshot 3 "correct") :**
 
----
+| Variable CSS | Valeur actuelle (prob) | Valeur cible |
+|---|---|---|
+| `--background` | `hsl(0, 0%, 12%)` gris | `hsl(240, 20%, 8%)` bleu très foncé |
+| `--card` | `hsl(0, 0%, 18%)` gris | `hsl(240, 18%, 14%)` bleu foncé |
+| `--muted` | `hsl(0, 0%, 22%)` gris | `hsl(240, 15%, 18%)` bleu foncé léger |
+| `--input` | `hsl(0, 0%, 16%)` gris | `hsl(240, 20%, 11%)` bleu très foncé |
+| `--border` | `hsl(0, 0%, 25%)` gris | `hsl(240, 16%, 22%)` bleu subtil |
 
-# 💡 IDÉES HAUT ROI
+### PHASE 2 — Fix inputs natifs (Brave-specific)
 
-## IDEA 1 — “Historique protégé”
-Très bon futur ajout.
+**Problème Brave :** Les inputs HTML natifs reçoivent des styles forcés par le moteur du navigateur.
 
-Permettre :
-```txt
-⭐ Protéger cette session
+**Fix CSS obligatoire :**
+
+```css
+/* src/index.css — Ajouter dans .theme-coral-dark ou global dark */
+
+/* Force les inputs à respecter le thème */
+.dark input,
+.dark textarea,
+.dark select,
+[data-theme="coral-dark"] input,
+[data-theme="coral-dark"] textarea,
+[data-theme="coral-dark"] select {
+  background-color: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+  color-scheme: dark;
+}
+
+/* WebKit autofill override (important pour Brave) */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--input)) inset !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  caret-color: hsl(var(--foreground)) !important;
+}
+
+/* Forcer color-scheme pour tout le dark mode */
+.dark {
+  color-scheme: dark;
+}
 ```
 
-➡️ exemptée du cron auto-delete.
+### PHASE 3 — Fix classes hardcodées dans les composants
 
-Backend :
-```sql
-protected_from_auto_delete boolean default false
+**Fichiers à corriger :**
+
+```bash
+# Claude doit chercher et remplacer ces patterns
+# dans Profile.tsx, Settings.tsx, CharactersManager.tsx, etc.
 ```
 
-Très premium.
+**Remplacements :**
 
----
+| Classe actuelle | Classe correcte |
+|---|---|
+| `bg-gray-50` | `bg-muted/50` |
+| `bg-gray-100` | `bg-muted` |
+| `bg-gray-200` | `bg-muted/80` |
+| `bg-gray-700` | `bg-muted/40` |
+| `bg-gray-800` | `bg-card` |
+| `bg-gray-900` | `bg-background` |
+| `border-gray-200` | `border-border/50` |
+| `border-gray-700` | `border-border` |
 
-## IDEA 2 — “Historique compressé”
-Pour vieux historiques :
-- garder metadata,
-- supprimer images.
+### PHASE 4 — Fix shadcn/ui components
 
-Très RGPD/storage-friendly.
+Les composants shadcn (`Input`, `Card`, `Select`) utilisent normalement `hsl(var(--...))` mais peuvent avoir des overrides.
 
-Exemple :
-```txt
-Session de 2025 archivée
-(images supprimées, metadata conservées)
-```
-
----
-
-## IDEA 3 — Audit trail du cron
-Dans `data_purge_audit` :
-- combien de sessions supprimées,
-- combien de users touchés,
-- durée d’exécution,
-- erreurs.
-
-Très utile long terme.
-
----
-
-## IDEA 4 — Simulation mode
-Pouvoir lancer :
-
-```sql
-SELECT * FROM preview_expired_history();
-```
-
-avant le vrai cron.
-
-✅ énorme sécurité.
-
----
-
-# ⚠️ UNE CHOSE TRÈS IMPORTANTE
-
-## Le cron ne doit PAS être lancé immédiatement après merge
-Très important.
-
-Je recommande :
-
-### Étape 1
-Déployer :
-- colonne `last_active_at`,
-- trigger,
-- fonction purge,
-- table audit.
-
-### Étape 2
-NE PAS activer le cron.
-
-### Étape 3
-Faire :
-```sql
-SELECT * FROM preview_expired_history();
-```
-
-et regarder :
-- combien de rows seraient supprimées,
-- quels users,
-- quels statuts.
-
-### Étape 4
-Seulement ensuite :
-```sql
-SELECT cron.schedule(...)
-```
-
-Sinon :
-tu peux accidentellement purger trop de données immédiatement.
-
----
-
-# Ce que je dirais à Claude
-
-```text
-Je valide :
-- Q1 = OUI (grace +7j)
-- Q2 = OUI (update last_active_at dans enhance-image)
-
-Ajouts obligatoires avant merge :
-
-1. Exclure explicitement processing_status='processing' des purges
-2. Exclure explicitement admin/staff des purges automatiques
-3. Logger les erreurs de purge dans data_purge_audit
-4. Ajouter une fonction preview_expired_history() avant activation réelle du cron
-5. Déployer les fonctions AVANT d’activer le cron
-6. Toujours utiliser UTC pour les comparaisons temporelles
-7. Prévoir backlog P1.5 pour update last_active_at au login/history consult
-8. Prévoir futur flag protected_from_auto_delete
-
-Je veux aussi une confirmation explicite :
-- le cron n’est PAS activé automatiquement au merge
-- on fera d’abord un dry-run SQL de preview
+**Fichiers à vérifier :**
+```bash
+grep -rn "bg-gray-\|bg-slate-" src/components/ui/ --include="*.tsx"
 ```
 
 ---
 
-# Verdict final
+## 🛡️ PRÉCAUTIONS CRITIQUES
 
-✅ Oui, très bon plan  
-✅ Très bonne architecture MVP  
-✅ Très bon découpage UI vs infra  
-✅ Très bon niveau RGPD  
-✅ Très peu de dette technique dangereuse
+### PC1 — Ne pas utiliser `!important` en masse
+Le `!important` sur les inputs/autofill est OK car c'est un override navigateur spécifique.  
+Mais **ne pas mettre `!important`** sur les variables générales → ça casserait les overrides locaux légitimes.
 
-Mais :
-⚠️ ne jamais activer un cron destructeur sans preview/dry-run קודם.
+### PC2 — Tester sur les 2 navigateurs AVANT de merger
+Après chaque phase, vérifier :
+- Brave (dark mode forcé par OS)
+- Autre navigateur (référence)
+
+### PC3 — `color-scheme: dark` est obligatoire
+Sans `color-scheme: dark`, le navigateur peut forcer ses propres couleurs d'inputs même si tu overrides via CSS. C'est la vraie cause du problème Brave.
+
+```css
+/* À ajouter impérativement */
+.dark { color-scheme: dark; }
+```
+
+### PC4 — Ne pas toucher aux composants shadcn/ui directement
+Les fichiers dans `src/components/ui/` sont générés. Les modifier directement peut être écrasé lors d'un `shadcn add`.  
+Préférer des overrides dans `index.css` ou des wrappers.
+
+### PC5 — Vérifier la classe dark mode appliquée
+Il faut identifier comment le dark mode est activé dans ton app :
+```bash
+grep -rn "dark\|coral-dark\|theme" src/App.tsx src/contexts/ThemeContext.tsx
+```
+Si c'est via une classe `.dark` sur `<html>` → `color-scheme: dark` sur `html.dark`.  
+Si c'est via `.theme-coral-dark` → ajouter `color-scheme: dark` dans ce sélecteur.
+
+### PC6 — Audit post-fix obligatoire
+Après correction, lancer :
+```bash
+grep -rn "bg-gray-\|bg-slate-\|bg-neutral-\|bg-zinc-\|bg-white" src/ --include="*.tsx" | grep -v "//\|node_modules"
+# Résultat attendu : 0 ou seulement dans les composants admin/légitimes
+```
+
+---
+
+## 💡 IDÉES BONUS
+
+### Idée 1 — CSS Variable debugger
+Ajouter temporairement un composant dev-only qui affiche les valeurs CSS actuelles :
+```tsx
+{import.meta.env.DEV && (
+  <div className="fixed top-0 right-0 text-[8px] bg-red-500 z-50">
+    {getComputedStyle(document.documentElement).getPropertyValue('--card')}
+  </div>
+)}
+```
+
+### Idée 2 — Forcer les styles Tailwind avec `[&]:` prefix
+Pour les composants shadcn récalcitrants :
+```tsx
+<Input className="[&]:bg-[hsl(var(--input))] [&]:text-foreground" />
+```
+
+### Idée 3 — Tester avec le flag Brave
+Brave a un flag `brave://flags/#color-provider-redirection` — mais le vrai fix doit être côté code, pas navigateur.
+
+---
+
+## 📝 MESSAGE À ENVOYER À CLAUDE
+
+```
+Bug dark mode : sur Brave (et certains navigateurs avec dark mode OS activé), 
+les cards et inputs apparaissent en gris clair au lieu du bleu foncé 
+qui est le rendu correct.
+
+CAUSE PROBABLE : 
+1. Variables CSS --background/--card/--muted du thème coral-dark 
+   pointent vers des grises au lieu de bleu foncé
+2. Absence de color-scheme: dark
+3. Inputs natifs non overridés → Brave force ses propres couleurs
+
+PHASE 1 — Audit automatique :
+grep -rn "bg-gray-\|bg-slate-\|bg-neutral-\|bg-zinc-" src/ --include="*.tsx"
+grep -n "coral-dark\|--background\|--card\|--muted\|--input" src/index.css
+
+PHASE 2 — Fix CSS obligatoires :
+1. Ajouter color-scheme: dark dans le sélecteur dark mode
+2. Corriger les variables --background/--card/--muted/--input/--border 
+   pour qu'elles soient bleu foncé (pas grises)
+3. Ajouter override WebKit autofill pour Brave
+
+PHASE 3 — Remplacer bg-gray-* par bg-muted/bg-card/bg-background :
+Fichiers prioritaires : Profile.tsx, Settings.tsx, CharactersManager.tsx
+
+VALEURS CIBLES (from screenshot "correct") :
+--background : hsl(240, 20%, 8%)   -- bleu très foncé
+--card       : hsl(240, 18%, 14%)  -- bleu foncé
+--muted      : hsl(240, 15%, 18%)  -- bleu foncé léger
+--input      : hsl(240, 20%, 11%)  -- bleu très foncé
+--border     : hsl(240, 16%, 22%)  -- bleu subtil
+
+PRÉCAUTIONS :
+- Ne pas !important sur les variables globales
+- Tester sur Brave ET autre navigateur avant merge
+- Ne pas toucher src/components/ui/ directement
+- color-scheme: dark est OBLIGATOIRE
+
+VALIDATION POST-FIX :
+grep -rn "bg-gray-\|bg-slate-\|bg-neutral-\|bg-zinc-" src/ --include="*.tsx"
+# Doit retourner 0 occurrence (hors admin/légitimes)
+```

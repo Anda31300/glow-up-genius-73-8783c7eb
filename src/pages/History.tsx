@@ -23,7 +23,7 @@ import { t_quantum } from "@/lib/translations";
 
 export const historyQueryKey = (userId?: string) => ['history', userId] as const;
 
-const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status";
+const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status, source_mode";
 
 const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: string; className?: string; onClick?: () => void }) => {
   const [failed, setFailed] = useState(false);
@@ -88,6 +88,7 @@ interface HistoryItem {
   improved_images?: string[];
   quantum_scores?: { variants: QuantumVariant[] } | null;
   processing_status?: string | null;
+  source_mode?: string | null;
 }
 
 const History = () => {
@@ -531,44 +532,53 @@ const History = () => {
               return (
                 <Card key={item.id} className="p-6">
                   <div className="flex flex-col md:flex-row gap-6">
-                    <div className="md:w-1/3 space-y-4">
-                      <div className="space-y-2">
-                        <p className="text-sm text-muted-foreground">{t('beforeAfter.before')}</p>
-                        <div className="relative">
-                          <HistoryImage
-                            src={item.image_url}
-                            alt="Original"
-                            className="w-full rounded-lg border-2 border-border"
-                          />
-                          <div className="absolute top-4 left-4 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-                            <span className="text-xl font-bold">{item.score_original}/10</span>
+                    <div className="md:w-1/3">
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1">
+                          <p className="text-xs text-muted-foreground text-center">{t('beforeAfter.before')}</p>
+                          <div className="relative h-[120px] sm:h-[140px]">
+                            {item.source_mode === 'character' ? (
+                              <div className="w-full h-full flex flex-col items-center justify-center bg-muted/30 rounded-lg border-2 border-border gap-1">
+                                <Sparkles className="w-6 h-6 text-muted-foreground/60" />
+                                <span className="text-[10px] text-muted-foreground text-center px-1">{t('history.characterMode')}</span>
+                              </div>
+                            ) : (
+                              <HistoryImage
+                                src={item.image_url}
+                                alt="Original"
+                                className="w-full h-full object-cover rounded-lg border-2 border-border"
+                              />
+                            )}
+                            <div className="absolute bottom-1 left-1 bg-background/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
+                              <span className="text-xs font-bold tabular-nums">{item.score_original}/10</span>
+                            </div>
                           </div>
                         </div>
+
+                        {item.chosen_improved_url && (
+                          <div className="space-y-1">
+                            <p className="text-xs text-primary font-medium text-center">{t('beforeAfter.after')}</p>
+                            <div className="relative h-[120px] sm:h-[140px]">
+                              <HistoryImage
+                                src={item.chosen_improved_url!}
+                                alt="Enhanced"
+                                className="w-full h-full object-cover rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
+                                onClick={() => navigate(`/before-after?id=${item.id}`)}
+                              />
+                              {item.final_score && (
+                                <div className="absolute bottom-1 left-1 bg-primary/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
+                                  <span className="text-xs font-bold text-white tabular-nums">{item.final_score}/10</span>
+                                </div>
+                              )}
+                              {item.final_score && item.final_score > item.score_original && (
+                                <div className="absolute bottom-1 right-1 bg-green-500/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
+                                  <span className="text-xs font-bold text-white tabular-nums">+{((item.final_score ?? 0) - (item.score_original ?? 0)).toFixed(1)}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      
-                      {item.chosen_improved_url && (
-                        <div className="space-y-2">
-                          <p className="text-sm text-primary font-medium">{t('beforeAfter.after')}</p>
-                          <div className="relative">
-                            <HistoryImage
-                              src={item.chosen_improved_url!}
-                              alt="Enhanced"
-                              className="w-full rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
-                              onClick={() => navigate(`/before-after?id=${item.id}`)}
-                            />
-                            {item.final_score && (
-                              <div className="absolute top-4 left-4 bg-primary/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-                                <span className="text-xl font-bold text-white">{item.final_score}/10</span>
-                              </div>
-                            )}
-                            {item.final_score && item.final_score > item.score_original && (
-                              <div className="absolute top-4 right-4 bg-green-500/95 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg">
-                                <span className="text-sm font-bold text-white">+{item.final_score - item.score_original}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
                     </div>
 
                     <div className="flex-1 space-y-4">
@@ -635,15 +645,37 @@ const History = () => {
                               <div key={key} className="space-y-1.5">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-medium">{label}</span>
-                                  <span className={`text-xs font-bold ${scoreColorClass(data.score)}`}>
-                                    {data.score.toFixed(1)}
-                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs text-muted-foreground tabular-nums">~{item.score_original?.toFixed(1)}</span>
+                                    <span className="text-xs text-muted-foreground">→</span>
+                                    <span className={`text-xs font-bold tabular-nums ${scoreColorClass(data.score)}`}>
+                                      {data.score.toFixed(1)}
+                                    </span>
+                                    {item.score_original != null && (
+                                      <span className={`text-xs font-bold tabular-nums ${data.score > item.score_original ? 'text-blue-500' : data.score < item.score_original ? 'text-red-500' : 'text-muted-foreground'}`}>
+                                        ({data.score > item.score_original ? '+' : ''}{(data.score - item.score_original).toFixed(1)})
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
-                                <div className="h-1.5 bg-muted/40 rounded-full overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full ${barColorClass(data.score)}`}
-                                    style={{ width: `${(data.score / 10) * 100}%` }}
-                                  />
+                                <div className="relative h-1.5 bg-muted/40 rounded-full overflow-hidden">
+                                  {item.score_original != null && data.score >= item.score_original ? (
+                                    <>
+                                      <div
+                                        className={`absolute h-full ${barColorClass(data.score)} rounded-full`}
+                                        style={{ width: `${(item.score_original / 10) * 100}%` }}
+                                      />
+                                      <div
+                                        className="absolute h-full bg-blue-500 rounded-r-full"
+                                        style={{ left: `${(item.score_original / 10) * 100}%`, width: `${((data.score - item.score_original) / 10) * 100}%` }}
+                                      />
+                                    </>
+                                  ) : (
+                                    <div
+                                      className={`h-full rounded-full ${barColorClass(data.score)}`}
+                                      style={{ width: `${(data.score / 10) * 100}%` }}
+                                    />
+                                  )}
                                 </div>
                                 {/* v17: Sub-scores per category */}
                                 {data.subScores && (
