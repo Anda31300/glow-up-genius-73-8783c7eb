@@ -13,6 +13,7 @@ import { ArrowLeft, Share2, Download } from "lucide-react";
 import { sanitizeAiText, formatSummary } from "@/lib/utils";
 import { useShare } from "@/hooks/useShare";
 import { useHaptic } from "@/hooks/useHaptic";
+import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 
 const BeforeAfter = () => {
   const [searchParams] = useSearchParams();
@@ -195,6 +196,27 @@ const BeforeAfter = () => {
           </div>
 
           <Card className="p-4 md:p-8" id="before-after-content">
+            {/* Pro Retouch + upload → inline before/after slider */}
+            {(historyData.render_mode as string | undefined) === 'faithful' && !isCharacterMode && enhancedUrl ? (
+              <div className="max-w-2xl mx-auto space-y-4">
+                <BeforeAfterSlider
+                  inline
+                  beforeSrc={historyData.image_url as string}
+                  afterSrc={enhancedUrl}
+                />
+                <div className="flex justify-center gap-4 text-sm">
+                  <span className="text-muted-foreground">
+                    {t('beforeAfter.before')} — <span className="font-bold">{(historyData.score_original as number).toFixed(1)}/10</span>
+                  </span>
+                  {finalScore && (
+                    <span className="text-primary font-medium">
+                      {t('beforeAfter.after')} — <span className="font-bold">{finalScore.toFixed(1)}/10</span>
+                      {scoreImprovement > 0 && <span className="ml-1 text-green-500 font-bold">+{scoreImprovement.toFixed(1)}</span>}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
             <div className={isCharacterMode ? "max-w-md mx-auto" : "grid md:grid-cols-2 gap-4 md:gap-6"}>
               {/* V32.10 — In Character mode, the "Before" side is the character's
                   reference photo (internal anchor only) and must NOT be displayed.
@@ -205,12 +227,12 @@ const BeforeAfter = () => {
                     <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
                     <div className="relative aspect-square">
                       <img
-                        src={historyData.image_url}
+                        src={historyData.image_url as string}
                         alt="Original"
                         className="w-full h-full object-cover rounded-lg border-2 border-border"
                       />
                       <div className="absolute top-2 md:top-4 left-2 md:left-4 bg-background/95 backdrop-blur-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full shadow-lg">
-                        <span className="text-xl md:text-2xl font-bold">{historyData.score_original.toFixed(1)}/10</span>
+                        <span className="text-xl md:text-2xl font-bold">{(historyData.score_original as number).toFixed(1)}/10</span>
                       </div>
                     </div>
                   </div>
@@ -246,6 +268,7 @@ const BeforeAfter = () => {
                 </div>
               </div>
             </div>
+            )}
 
             <div className="mt-6 md:mt-8 p-3 md:p-4 bg-muted/50 rounded-lg">
               <h3 className="font-semibold mb-3 text-sm md:text-base">{t('beforeAfter.improvementsSummary')}</h3>

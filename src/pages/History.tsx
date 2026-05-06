@@ -20,10 +20,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { sanitizeAiText } from "@/lib/utils";
 import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
 import { t_quantum } from "@/lib/translations";
+import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
+import { SplitSquareHorizontal } from "lucide-react";
 
 export const historyQueryKey = (userId?: string) => ['history', userId] as const;
 
-const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status, source_mode";
+const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status, source_mode, render_mode";
 
 const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: string; className?: string; onClick?: () => void }) => {
   const [failed, setFailed] = useState(false);
@@ -89,6 +91,7 @@ interface HistoryItem {
   quantum_scores?: { variants: QuantumVariant[] } | null;
   processing_status?: string | null;
   source_mode?: string | null;
+  render_mode?: string | null;
 }
 
 const History = () => {
@@ -533,52 +536,103 @@ const History = () => {
                 <Card key={item.id} className="p-6">
                   <div className="flex flex-col md:flex-row gap-6">
                     <div className="md:w-1/3">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="space-y-1">
-                          <p className="text-xs text-muted-foreground text-center">{t('beforeAfter.before')}</p>
-                          <div className="relative h-[120px] sm:h-[140px]">
-                            {item.source_mode === 'character' ? (
-                              <div className="w-full h-full flex flex-col items-center justify-center bg-muted/30 rounded-lg border-2 border-border gap-1">
-                                <Sparkles className="w-6 h-6 text-muted-foreground/60" />
-                                <span className="text-[10px] text-muted-foreground text-center px-1">{t('history.characterMode')}</span>
+                      {item.render_mode === 'faithful' && item.chosen_improved_url ? (
+                        /* Pro Retouch — mini 50/50 static preview, click → full slider dialog */
+                        <BeforeAfterSlider
+                          beforeSrc={item.image_url}
+                          afterSrc={item.chosen_improved_url}
+                          trigger={
+                            <div className="relative h-[140px] sm:h-[160px] cursor-pointer rounded-lg overflow-hidden group">
+                              {/* Before — left half */}
+                              <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'inset(0 50% 0 0)' }}>
+                                <HistoryImage
+                                  src={item.image_url}
+                                  alt="Before"
+                                  className="w-full h-full object-cover"
+                                />
                               </div>
-                            ) : (
-                              <HistoryImage
-                                src={item.image_url}
-                                alt="Original"
-                                className="w-full h-full object-cover rounded-lg border-2 border-border"
-                              />
-                            )}
-                            <div className="absolute bottom-1 left-1 bg-background/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
-                              <span className="text-xs font-bold tabular-nums">{item.score_original}/10</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {item.chosen_improved_url && (
-                          <div className="space-y-1">
-                            <p className="text-xs text-primary font-medium text-center">{t('beforeAfter.after')}</p>
-                            <div className="relative h-[120px] sm:h-[140px]">
-                              <HistoryImage
-                                src={item.chosen_improved_url!}
-                                alt="Enhanced"
-                                className="w-full h-full object-cover rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
-                                onClick={() => navigate(`/before-after?id=${item.id}`)}
-                              />
+                              {/* After — right half */}
+                              <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'inset(0 0 0 50%)' }}>
+                                <HistoryImage
+                                  src={item.chosen_improved_url}
+                                  alt="After"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              {/* Divider */}
+                              <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-white z-10" />
+                              {/* Handle */}
+                              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 bg-white rounded-full shadow-lg z-20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <SplitSquareHorizontal className="w-4 h-4 text-gray-600" />
+                              </div>
+                              {/* Scores */}
+                              <div className="absolute bottom-1 left-1 bg-background/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm z-10">
+                                <span className="text-xs font-bold tabular-nums">{item.score_original}/10</span>
+                              </div>
                               {item.final_score && (
-                                <div className="absolute bottom-1 left-1 bg-primary/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
+                                <div className="absolute bottom-1 right-1 bg-primary/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm z-10">
                                   <span className="text-xs font-bold text-white tabular-nums">{item.final_score}/10</span>
                                 </div>
                               )}
-                              {item.final_score && item.final_score > item.score_original && (
-                                <div className="absolute bottom-1 right-1 bg-green-500/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
-                                  <span className="text-xs font-bold text-white tabular-nums">+{((item.final_score ?? 0) - (item.score_original ?? 0)).toFixed(1)}</span>
+                              {/* Labels */}
+                              <div className="absolute top-1.5 left-2 text-[10px] font-medium text-white bg-black/50 px-1.5 py-0.5 rounded z-10">
+                                {t('beforeAfter.before')}
+                              </div>
+                              <div className="absolute top-1.5 right-2 text-[10px] font-medium text-white bg-primary/80 px-1.5 py-0.5 rounded z-10">
+                                {t('beforeAfter.after')}
+                              </div>
+                            </div>
+                          }
+                        />
+                      ) : (
+                        /* Magic Transform + other modes — 2-column grid (before + after) */
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground text-center">{t('beforeAfter.before')}</p>
+                            <div className="relative h-[120px] sm:h-[140px]">
+                              {item.source_mode === 'character' ? (
+                                <div className="w-full h-full flex flex-col items-center justify-center bg-muted/30 rounded-lg border-2 border-border gap-1">
+                                  <Sparkles className="w-6 h-6 text-muted-foreground/60" />
+                                  <span className="text-[10px] text-muted-foreground text-center px-1">{t('history.characterMode')}</span>
                                 </div>
+                              ) : (
+                                <HistoryImage
+                                  src={item.image_url}
+                                  alt="Original"
+                                  className="w-full h-full object-cover rounded-lg border-2 border-border"
+                                />
                               )}
+                              <div className="absolute bottom-1 left-1 bg-background/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
+                                <span className="text-xs font-bold tabular-nums">{item.score_original}/10</span>
+                              </div>
                             </div>
                           </div>
-                        )}
-                      </div>
+
+                          {item.chosen_improved_url && (
+                            <div className="space-y-1">
+                              <p className="text-xs text-primary font-medium text-center">{t('beforeAfter.after')}</p>
+                              <div className="relative h-[120px] sm:h-[140px]">
+                                <HistoryImage
+                                  src={item.chosen_improved_url!}
+                                  alt="Enhanced"
+                                  className="w-full h-full object-cover rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
+                                  onClick={() => navigate(`/before-after?id=${item.id}`)}
+                                />
+                                {item.final_score && (
+                                  <div className="absolute bottom-1 left-1 bg-primary/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
+                                    <span className="text-xs font-bold text-white tabular-nums">{item.final_score}/10</span>
+                                  </div>
+                                )}
+                                {item.final_score && item.final_score > item.score_original && (
+                                  <div className="absolute bottom-1 right-1 bg-green-500/90 backdrop-blur-sm px-2 py-0.5 rounded-full shadow-sm">
+                                    <span className="text-xs font-bold text-white tabular-nums">+{((item.final_score ?? 0) - (item.score_original ?? 0)).toFixed(1)}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex-1 space-y-4">
