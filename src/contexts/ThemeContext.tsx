@@ -182,6 +182,10 @@ const applyTheme = (theme: ThemeMode) => {
   } else if (theme !== 'blue-light') {
     // All other themes use 'theme-{name}' pattern
     root.classList.add(`theme-${theme}`);
+    // Dark variants also need .dark so all .dark .xxx selectors in index.css match
+    if (theme.endsWith('-dark')) {
+      root.classList.add('dark');
+    }
   }
   // blue-light = :root defaults, no class needed
 
