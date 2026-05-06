@@ -195,10 +195,11 @@ const BeforeAfter = () => {
           </div>
 
           <Card className="p-4 md:p-8" id="before-after-content">
-            <div className={(isCharacterMode || historyData.render_mode !== 'faithful') ? "max-w-md mx-auto" : "grid md:grid-cols-2 gap-4 md:gap-6"}>
-              {/* V32.10 — Before image hidden in Character mode (reference photo only).
-                  Also hidden for non-Pro Retouch (creative): comparison not meaningful. */}
-              {!isCharacterMode && historyData.render_mode === 'faithful' && (
+            <div className={isCharacterMode ? "max-w-md mx-auto" : "grid md:grid-cols-2 gap-4 md:gap-6"}>
+              {/* V32.10 — In Character mode, the "Before" side is the character's
+                  reference photo (internal anchor only) and must NOT be displayed.
+                  Layout collapses to single column showing only the generated result. */}
+              {!isCharacterMode && (
                 <div className="space-y-4">
                   <div className="text-center">
                     <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
@@ -218,7 +219,7 @@ const BeforeAfter = () => {
 
               <div className="space-y-4">
                 <div className="text-center">
-                  <p className="text-sm text-primary font-medium mb-2">{isCharacterMode ? t('beforeAfter.result') : historyData.render_mode === 'faithful' ? t('beforeAfter.after') : t('beforeAfter.result')}</p>
+                  <p className="text-sm text-primary font-medium mb-2">{isCharacterMode ? t('beforeAfter.result') || 'Result' : t('beforeAfter.after')}</p>
                   <div className="relative aspect-square">
                     {enhancedUrl ? (
                       <img
