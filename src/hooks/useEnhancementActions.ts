@@ -542,6 +542,7 @@ export async function executeValidateImage(ctx: ValidateContext): Promise<void> 
       selected_model: ctx.selectedModel,
       explanation: ctx.currentExplanation,
       iteration_scores: ctx.iterationScores,
+      render_mode: ctx.renderMode,
     };
 
     ctx.onComplete({
