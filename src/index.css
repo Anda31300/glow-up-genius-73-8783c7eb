@@ -352,6 +352,8 @@ All colors MUST be HSL.
 
   .dark {
     /* Blue Dark Theme - CyberGlow Pro Dark - Restrained Cyberpunk Dark Mode */
+    color-scheme: dark;
+    accent-color: hsl(var(--primary));
     --background: 230 22% 6%;     /* #0D0E14 - CG Dark 1 */
     --foreground: 210 20% 98%;    /* #F9FAFB - CG Text Dark */
 
@@ -595,6 +597,10 @@ All colors MUST be HSL.
 
   .theme-coral-dark {
     /* GlowRate Coral Dark Theme — V40.0 Navy Premium */
+    /* ⚠️ DO NOT MODIFY HSL values — calibrated navy, validated Brave/Chrome/Firefox.
+       If inputs look gray, check color-scheme:dark and webkit-autofill overrides below. */
+    color-scheme: dark;
+    accent-color: hsl(var(--primary));
     --background: 240 27% 8%;      /* #0F0F1A dark navy */
     --foreground: 0 0% 98%;        /* #FAFAFA clean white */
 
@@ -1181,6 +1187,35 @@ All colors MUST be HSL.
     --layout-label-style: normal;
     --layout-label-tracking: 0;
     --layout-label-weight: 700;
+  }
+
+  /* ─── Dark mode: native input overrides (Brave / Chrome OS-dark) ─── */
+  /* Prevents browser-forced gray on inputs when color-scheme was absent  */
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus,
+  .dark textarea:-webkit-autofill,
+  .dark select:-webkit-autofill,
+  .theme-coral-dark input:-webkit-autofill,
+  .theme-coral-dark input:-webkit-autofill:hover,
+  .theme-coral-dark input:-webkit-autofill:focus,
+  .theme-coral-dark textarea:-webkit-autofill,
+  .theme-coral-dark select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px hsl(var(--input)) inset !important;
+    -webkit-text-fill-color: hsl(var(--foreground)) !important;
+    caret-color: hsl(var(--foreground)) !important;
+    transition: background-color 5000s ease-in-out 0s; /* anti-flash on focus */
+  }
+
+  /* focus-visible ring — WCAG 2.4.7 (invisible on navy without this) */
+  .dark input:focus-visible,
+  .dark textarea:focus-visible,
+  .dark select:focus-visible,
+  .theme-coral-dark input:focus-visible,
+  .theme-coral-dark textarea:focus-visible,
+  .theme-coral-dark select:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   /* Warm themes: editorial vibe — medium radius, golden warmth */
