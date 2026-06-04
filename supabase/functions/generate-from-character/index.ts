@@ -98,6 +98,22 @@ serve(async (req) => {
       );
     }
 
+    // P0.10: Subscription gate — character generation requires Pro plan or higher.
+    const { data: profileRow } = await supabase
+      .from('profiles')
+      .select('subscription_status')
+      .eq('id', user.id)
+      .single();
+    const sub = (profileRow?.subscription_status ?? 'freemium').toLowerCase();
+    const ALLOWED_PLANS = ['pro', 'elite', 'standard', 'ultra', 'trialing'];
+    if (!ALLOWED_PLANS.includes(sub)) {
+      console.warn(`[generate-from-character][${correlationId}] P0.10 subscription gate: user=${user.id} sub="${sub}" → 403`);
+      return new Response(
+        JSON.stringify({ error: 'PRO_REQUIRED', correlationId }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { data: row, error: rowError } = await supabase
       .from('characters')
       .select(

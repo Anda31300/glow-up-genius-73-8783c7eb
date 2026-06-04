@@ -75,9 +75,9 @@ const Plans = () => {
     {
       tier: "essential",
       name: "Essential",
-      monthlyPrice: "€9.99",
+      monthlyPrice: "€7.99",
       // TODO: replace with package.product.priceString from RC Offerings when App Store Connect is configured
-      yearlyPrice: "€109.99",
+      yearlyPrice: "€95.99",
       yearlyBonus: "+200 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Check,
@@ -97,8 +97,8 @@ const Plans = () => {
     {
       tier: "pro",
       name: "Pro",
-      monthlyPrice: "€15.99",
-      yearlyPrice: "€175.99",
+      monthlyPrice: "€13.99",
+      yearlyPrice: "€155.99",
       yearlyBonus: "+400 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Crown,
@@ -118,8 +118,8 @@ const Plans = () => {
     {
       tier: "elite",
       name: "Elite",
-      monthlyPrice: "€27.99",
-      yearlyPrice: "€307.99",
+      monthlyPrice: "€25.99",
+      yearlyPrice: "€289.99",
       yearlyBonus: "+600 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Rocket,

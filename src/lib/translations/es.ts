@@ -158,6 +158,8 @@ export const es = {
         explanation: 'Explicación',
         tips: 'Consejos de Mejora',
         analyzeAnother: 'Analizar Otra Foto',
+        enhanceButton: '🪄 Mejorar mi foto',
+        newAnalysis: 'Nuevo análisis',
         tabs: {
           summary: 'Resumen',
           scores: 'Puntuaciones',
@@ -322,7 +324,7 @@ export const es = {
         optionalSuffix: '(optional)',
         urlPlaceholder: 'HTTPS reference image URL',
         uploadAria: 'Upload an image from your device',
-        aestheticLabel: 'General aesthetic', aestheticPromptPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
+        aestheticLabel: 'General aesthetic', aestheticPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
         artLabel: 'Art style', artPlaceholder: 'e.g. Renaissance oil painting',
         clothesLabel: 'Clothing', clothesPlaceholder: 'e.g. viking armor and fur cape',
         architectureLabel: 'Architecture', architecturePlaceholder: 'e.g. gothic cathedral, industrial loft',
@@ -1318,7 +1320,7 @@ export const es = {
       freemiumLimits: '20 créditos uso único',
       essentialFeature1: '400 créditos/mes',
       essentialFeature2: 'Modelo IA Nano',
-      essentialFeature3: '1 persona por sesión',
+      essentialFeature3: 'Cola prioritaria — resultados garantizados en minutos',
       essentialFeature4: 'Quantum Scores completos',
       essentialFeature5: 'Historial completo',
       essentialLimits: '400 cr/mes • ≈80 imágenes Nano',
@@ -1700,5 +1702,8 @@ export const es = {
       autoDelete365: 'Después de 1 año',
       autoDeleteSaved: 'Preferencia guardada',
       autoDeleteError: 'Error al guardar',
+    },
+    characters: {
+      proRequired: 'El entrenamiento de personajes requiere un plan Pro o superior.',
     },
   };

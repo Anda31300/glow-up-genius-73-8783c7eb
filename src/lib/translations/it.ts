@@ -163,6 +163,8 @@ export const it = {
         explanation: 'Spiegazione',
         tips: 'Suggerimenti per il Miglioramento',
         analyzeAnother: 'Analizza Un\'Altra Foto',
+        enhanceButton: '🪄 Migliora la mia foto',
+        newAnalysis: 'Nuova analisi',
         tabs: {
           summary: 'Riepilogo',
           scores: 'Punteggi',
@@ -327,7 +329,7 @@ export const it = {
         optionalSuffix: '(optional)',
         urlPlaceholder: 'HTTPS reference image URL',
         uploadAria: 'Upload an image from your device',
-        aestheticLabel: 'General aesthetic', aestheticPromptPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
+        aestheticLabel: 'General aesthetic', aestheticPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
         artLabel: 'Art style', artPlaceholder: 'e.g. Renaissance oil painting',
         clothesLabel: 'Clothing', clothesPlaceholder: 'e.g. viking armor and fur cape',
         architectureLabel: 'Architecture', architecturePlaceholder: 'e.g. gothic cathedral, industrial loft',
@@ -1323,7 +1325,7 @@ export const it = {
       freemiumLimits: '20 crediti uso unico',
       essentialFeature1: '400 crediti/mese',
       essentialFeature2: 'Modello IA Nano',
-      essentialFeature3: '1 persona per sessione',
+      essentialFeature3: 'Coda prioritaria — risultati garantiti in pochi minuti',
       essentialFeature4: 'Quantum Scores completi',
       essentialFeature5: 'Cronologia completa',
       essentialLimits: '400 cr/mese • ≈80 immagini Nano',
@@ -1705,5 +1707,8 @@ export const it = {
       autoDelete365: 'Dopo 1 anno',
       autoDeleteSaved: 'Preferenza salvata',
       autoDeleteError: 'Errore durante il salvataggio',
+    },
+    characters: {
+      proRequired: "L'addestramento dei personaggi richiede un piano Pro o superiore.",
     },
   };

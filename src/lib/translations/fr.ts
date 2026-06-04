@@ -337,7 +337,7 @@ export const fr = {
         urlPlaceholder: 'URL HTTPS d\'une image de référence',
         uploadAria: 'Téléverser une image depuis ton appareil',
         aestheticLabel: 'Esthétique générale',
-        aestheticPromptPlaceholder: 'Ex : éclairage cinématique chaud, ambiance dorée',
+        aestheticPlaceholder: 'Ex : éclairage cinématique chaud, ambiance dorée',
         aestheticUrlPlaceholder: 'URL d\'une image de référence (HTTPS, optionnel)',
         artLabel: 'Style artistique',
         artPlaceholder: 'Ex : peinture à l\'huile Renaissance, illustration manga, photo argentique',
@@ -1416,7 +1416,7 @@ export const fr = {
       freemiumLimits: '20 crédits usage unique',
       essentialFeature1: '400 crédits/mois',
       essentialFeature2: 'Modèle IA Nano',
-      essentialFeature3: '1 personne par session',
+      essentialFeature3: 'File prioritaire — résultats garantis en quelques minutes',
       essentialFeature4: 'Quantum Scores complets',
       essentialFeature5: 'Historique complet',
       essentialLimits: '400 cr/mois • ≈80 images Nano',
@@ -1798,5 +1798,8 @@ export const fr = {
       autoDelete365: 'Après 1 an',
       autoDeleteSaved: 'Préférence enregistrée',
       autoDeleteError: 'Erreur lors de la sauvegarde',
+    },
+    characters: {
+      proRequired: "L'entraînement de personnages nécessite un abonnement Pro ou supérieur.",
     },
   };

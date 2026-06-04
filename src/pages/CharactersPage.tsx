@@ -11,14 +11,28 @@ import MobileNav from "@/components/MobileNav";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { useCredits } from "@/hooks/useCredits";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import { SkeletonProfile } from "@/components/ui/skeleton-card";
 
 export default function CharactersPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { trackPageView } = useAnalytics();
+  const { subscriptionStatus, isLoading: creditsLoading } = useCredits();
+  const navigate = useNavigate();
+
+  // P0.10: Gate Characters to Pro plan minimum
+  // freemium and essential cannot create/manage characters (storage + compute cost)
+  useEffect(() => {
+    if (creditsLoading) return;
+    if (subscriptionStatus === 'freemium' || subscriptionStatus === 'essential') {
+      toast.info(t('characters.proRequired') || 'Character training requires a Pro plan or higher.');
+      navigate('/plans');
+    }
+  }, [subscriptionStatus, creditsLoading, navigate, t]);
 
   const [characterLockEnabled, setCharacterLockEnabled] = useState(false);
   const [clConfidence, setClConfidence] = useState(0);

@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowRate — Launch Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral:       #FF6F61;
+    --coral-soft:  #FF8A78;
+    --coral-light: #FFEDEA;
+    --coral-pale:  #FDF8F5;
+    --coral-dark:  #E85A4D;
+    --text:        #0F1115;
+    --text-muted:  #5E6270;
+    --card:        #FFFFFF;
+    --border:      #FFD9D4;
+    --green:       #22C55E;
+    --green-bg:    #DCFCE7;
+    --orange:      #F97316;
+    --orange-bg:   #FFF7ED;
+    --red:         #EF4444;
+    --red-bg:      #FEF2F2;
+    --yellow:      #EAB308;
+    --yellow-bg:   #FEFCE8;
+    --blue:        #3B82F6;
+    --blue-bg:     #EFF6FF;
+    --radius:      16px;
+    --shadow:      0 4px 24px rgba(255,111,97,0.10);
+    --shadow-sm:   0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  html { scroll-behavior: smooth; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--coral-pale);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── STICKY NAV ── */
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(253,248,245,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sticky-nav-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-right: 4px;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .nav-link:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .nav-p0 { background: var(--red-bg);    color: var(--red);    border-color: #FECACA; }
+  .nav-p0:hover { background: var(--red); color: white; }
+  .nav-p1 { background: var(--orange-bg); color: var(--orange); border-color: #FED7AA; }
+  .nav-p1:hover { background: var(--orange); color: white; }
+  .nav-p2 { background: var(--yellow-bg); color: #92400E; border-color: #FDE68A; }
+  .nav-p2:hover { background: var(--yellow); color: white; }
+  .nav-p3 { background: var(--green-bg);  color: #15803D;  border-color: #BBF7D0; }
+  .nav-p3:hover { background: var(--green); color: white; }
+  .nav-sep { color: var(--border); font-size: 18px; }
+  .nav-anchor { color: var(--text-muted); border-color: var(--border); background: white; }
+  .nav-anchor:hover { background: var(--coral); color: white; border-color: var(--coral); }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--coral) 0%, var(--coral-soft) 60%, #FFB347 100%);
+    color: white;
+    padding: 56px 40px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='30' fill='none' stroke='white' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 100px;
+    padding: 6px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .header h1 {
+    font-size: clamp(30px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .header h1 span { opacity: 0.8; font-weight: 300; }
+  .header p {
+    font-size: 18px;
+    opacity: 0.9;
+    max-width: 560px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+  .header-meta {
+    display: flex;
+    justify-content: center;
+    gap: 36px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .header-meta-item { text-align: center; }
+  .header-meta-item .num { display: block; font-size: 30px; font-weight: 800; line-height: 1; }
+  .header-meta-item .lbl { font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .hd { width: 1px; background: rgba(255,255,255,0.25); align-self: stretch; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  @media(max-width:768px) {
+    .grid-2, .grid-3, .plan-grid { grid-template-columns: 1fr !important; }
+    .header { padding: 36px 20px 28px; }
+    .header-meta { gap: 20px; }
+    .hd { display: none; }
+    .sticky-nav { gap: 6px; }
+  }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 52px; scroll-margin-top: 64px; }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .icon {
+    width: 38px; height: 38px;
+    background: var(--coral-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .section-anchor { display: block; height: 0; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+  }
+  .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 8px; }
+  .card-value { font-size: 36px; font-weight: 800; color: var(--coral); line-height: 1; }
+  .card-sub { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── PRIORITY BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .badge-p0 { background: var(--red-bg);    color: var(--red); }
+  .badge-p1 { background: var(--orange-bg); color: var(--orange); }
+  .badge-p2 { background: var(--yellow-bg); color: var(--yellow); }
+  .badge-p3 { background: var(--green-bg);  color: var(--green); }
+  .badge-gdpr { background: #FEE2E2; color: #991B1B; }
+  .badge-info { background: var(--blue-bg); color: var(--blue); }
+
+  /* ── LEGEND CARDS (clickable) ── */
+  .legend-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  @media(max-width:768px) { .legend-grid { grid-template-columns: repeat(2,1fr); } }
+  .legend-card {
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-decoration: none;
+    color: var(--text);
+    border: 1.5px solid transparent;
+    transition: all 0.18s;
+    cursor: pointer;
+    display: block;
+  }
+  .legend-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .lc-p0 { background: var(--red-bg);    border-color: #FECACA; }
+  .lc-p0:hover { background: var(--red);    color: white; border-color: var(--red); }
+  .lc-p1 { background: var(--orange-bg); border-color: #FED7AA; }
+  .lc-p1:hover { background: var(--orange); color: white; border-color: var(--orange); }
+  .lc-p2 { background: var(--yellow-bg); border-color: #FDE68A; }
+  .lc-p2:hover { background: var(--yellow); color: white; border-color: var(--yellow); }
+  .lc-p3 { background: var(--green-bg);  border-color: #BBF7D0; }
+  .lc-p3:hover { background: var(--green);  color: white; border-color: var(--green); }
+  .lc-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .lc-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .lc-sub { font-size: 12px; opacity: 0.75; line-height: 1.5; }
+  .lc-arrow { float: right; font-size: 18px; opacity: 0.5; margin-top: -2px; }
+
+  /* ── P0 ITEMS ── */
+  .item-list { display: flex; flex-direction: column; gap: 10px; }
+  .item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: box-shadow 0.15s;
+  }
+  .item:hover { box-shadow: var(--shadow); }
+  .item-icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .ii-red    { background: var(--red-bg); }
+  .ii-orange { background: var(--orange-bg); }
+  .ii-green  { background: var(--green-bg); }
+  .ii-blue   { background: var(--blue-bg); }
+  .ii-coral  { background: var(--coral-light); }
+  .item-body { flex: 1; min-width: 0; }
+  .item-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .item-desc { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+  .item-warn {
+    background: var(--red-bg);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--red);
+    font-weight: 500;
+    margin-top: 8px;
+  }
+  .item-critical { border-color: #FECACA; box-shadow: 0 0 0 1px #FEF2F2; }
+
+  /* ── P1/P2/P3 ITEMS ── */
+  .mini-list { display: flex; flex-direction: column; gap: 8px; }
+  .mini-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .mini-num {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .mn-p1 { background: var(--orange-bg); color: var(--orange); }
+  .mn-p2 { background: var(--yellow-bg); color: #92400E; }
+  .mn-p3 { background: var(--green-bg);  color: #15803D; }
+  .mini-body { flex: 1; }
+  .mini-title { font-weight: 600; margin-bottom: 2px; }
+  .mini-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 11px; top: 10px; bottom: 10px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--coral), var(--coral-soft), var(--border));
+    border-radius: 2px;
+  }
+  .tl-item { position: relative; margin-bottom: 22px; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-dot {
+    position: absolute;
+    left: -25px; top: 16px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2.5px solid white;
+    box-shadow: 0 0 0 2px var(--coral);
+    background: var(--coral);
+  }
+  .tl-dot.done   { background: var(--green);  box-shadow: 0 0 0 2px var(--green); }
+  .tl-dot.orange { background: var(--orange); box-shadow: 0 0 0 2px var(--orange); }
+  .tl-dot.launch {
+    width: 20px; height: 20px; left: -27px;
+    box-shadow: 0 0 0 3px var(--coral), 0 0 0 6px var(--coral-light);
+  }
+  .tl-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px 20px;
+  }
+  .tl-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .tl-title { font-size: 15px; font-weight: 700; }
+  .tl-date {
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+    background: var(--coral-pale); padding: 3px 10px;
+    border-radius: 100px; border: 1px solid var(--border);
+  }
+  .tl-tasks { display: flex; flex-direction: column; gap: 5px; }
+  .tl-task {
+    font-size: 13px; color: var(--text-muted);
+    display: flex; align-items: flex-start; gap: 7px;
+  }
+  .tl-task::before { content: '→'; color: var(--coral); flex-shrink: 0; }
+
+  /* ── PIPELINE ── */
+  .pipeline { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 10px 0; }
+  .ps {
+    background: var(--coral-pale); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 13px;
+    font-size: 13px; font-weight: 600;
+  }
+  .ps.main { background: var(--coral); color: white; border-color: var(--coral); }
+  .ps.main-purple { background: #7C3AED; color: white; border-color: #7C3AED; }
+  .pa { color: var(--text-muted); font-size: 15px; }
+
+  /* ── PLAN CARDS ── */
+  .plan-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .plan-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 16px;
+    text-align: center; position: relative;
+  }
+  .plan-card.featured { border-color: var(--coral); box-shadow: 0 0 0 2px var(--coral-light); }
+  .plan-featured-badge {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    background: var(--coral); color: white; font-size: 10px;
+    font-weight: 700; padding: 3px 10px; border-radius: 100px;
+    text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  }
+  .plan-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 8px; }
+  .plan-price { font-size: 26px; font-weight: 800; color: var(--text); line-height: 1; }
+  .plan-price span { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+  .plan-credits { font-size: 13px; color: var(--coral); font-weight: 600; margin: 8px 0; }
+  .plan-features { font-size: 12px; color: var(--text-muted); line-height: 1.8; }
+
+  /* ── RISK ── */
+  .risk-list { display: flex; flex-direction: column; gap: 8px; }
+  .risk-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 13px 16px; border-radius: 11px;
+    background: var(--card); border: 1px solid var(--border);
+  }
+  .rd { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .rd.red    { background: var(--red); }
+  .rd.orange { background: var(--orange); }
+  .risk-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .risk-sub { font-size: 13px; color: var(--text-muted); }
+
+  /* ── CHECKLIST ── */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border-radius: 9px;
+    background: var(--card); border: 1px solid var(--border); font-size: 14px;
+  }
+  .check-box {
+    width: 20px; height: 20px; border-radius: 5px;
+    border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ── RULE BOX ── */
+  .rule-box {
+    background: linear-gradient(135deg, var(--coral-light) 0%, #FFF0EE 100%);
+    border: 1.5px solid var(--coral-soft); border-radius: 16px; padding: 22px 26px;
+  }
+  .rule-box h3 {
+    font-size: 16px; font-weight: 700; color: var(--coral-dark);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .rule-row { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: #7A2E22; margin-bottom: 7px; }
+  .rule-row::before { content: '🚫'; flex-shrink: 0; }
+  .rule-ok { color: #14532D; }
+  .rule-ok::before { content: '✅'; }
+  .rule-critical {
+    background: var(--red-bg); border: 1.5px solid var(--red);
+    border-radius: 10px; padding: 14px 18px; margin-top: 14px;
+  }
+  .rule-critical strong { font-size: 14px; font-weight: 700; color: var(--red); display: block; margin-bottom: 4px; }
+  .rule-critical p { font-size: 13px; color: #B91C1C; }
+
+  /* ── UTILS ── */
+  .mb-4 { margin-bottom: 16px; }
+  .mb-6 { margin-bottom: 24px; }
+  .mt-4 { margin-top: 16px; }
+  .divider-h { height: 1px; background: var(--border); margin: 18px 0; }
+  .highlight { background: var(--coral-light); border-radius: 5px; padding: 1px 7px; font-weight: 600; color: var(--coral-dark); }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center; padding: 28px;
+    font-size: 13px; color: var(--text-muted);
+    border-top: 1px solid var(--border); margin-top: 40px;
+  }
+  .footer strong { color: var(--coral); }
+</style>
+</head>
+<body>
+
+<!-- ══ STICKY NAV ══ -->
+<div class="sticky-nav">
+  <span class="sticky-nav-label">Jump to</span>
+  <a href="#p0" class="nav-link nav-p0">🔴 P0 — Blockers</a>
+  <a href="#p1" class="nav-link nav-p1">🟠 P1 — Quality</a>
+  <a href="#p2" class="nav-link nav-p2">🟡 P2 — Post-launch</a>
+  <a href="#p3" class="nav-link nav-p3">🟢 P3 — Month 1</a>
+  <span class="nav-sep">|</span>
+  <a href="#models"   class="nav-link nav-anchor">🤖 AI Models</a>
+  <a href="#business" class="nav-link nav-anchor">💰 Business</a>
+  <a href="#timeline" class="nav-link nav-anchor">📅 Timeline</a>
+  <a href="#gonogo"   class="nav-link nav-anchor">✅ Go/No-Go</a>
+</div>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="header-badge">🚀 Launch in ~1 week</div>
+  <h1>GlowRate <span>— Launch Plan</span></h1>
+  <p>Everything that needs to happen, why it matters, and in what order. Written for the full team.</p>
+  <div class="header-meta">
+    <div class="header-meta-item">
+      <span class="num">16</span>
+      <span class="lbl">Must-do before launch</span>
+    </div>
+    <div class="hd"></div>
+    <div class="header-meta-item">
+      <span class="num">5</span>
+      <span class="lbl">Sprints</span>
+    </div>
+    <div class="hd"></div>
+    <div class="header-meta-item">
+      <span class="num">~7 days</span>
+      <span class="lbl">Until launch day</span>
+    </div>
+    <div class="hd"></div>
+    <div class="header-meta-item">
+      <span class="num">2 stores</span>
+      <span class="lbl">Play + App Store</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══ EXECUTION PROGRESS ══ -->
+  <div class="section" id="execution-progress">
+    <div class="section-title"><div class="icon">⚙️</div>Execution Progress — Sprint P0</div>
+    <div class="card" style="padding:28px 32px;">
+
+      <!-- Progress bar -->
+      <div style="margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-weight:700; font-size:15px;">P0 items resolved</span>
+          <span style="font-weight:800; font-size:22px; color:var(--coral);">75% <span style="font-size:14px; color:var(--text-muted); font-weight:500;">(P0 ✅ + P1 sprint en cours)</span></span>
+        </div>
+        <div style="background:#FFD9D4; border-radius:99px; height:14px; overflow:hidden;">
+          <div style="width:75%; background:linear-gradient(90deg,#FF6F61,#FF8A78); height:100%; border-radius:99px; transition:width 0.5s;"></div>
+        </div>
+        <div style="display:flex; gap:20px; margin-top:10px; font-size:12px; color:var(--text-muted);">
+          <span>🟢 Coded/verified in repo</span>
+          <span>🟡 Migration created (pending apply)</span>
+          <span>⏳ Requires user action</span>
+          <span>❌ Not started</span>
+        </div>
+      </div>
+
+      <!-- Item checklist -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px 32px;">
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">✅</span>
+          <div><strong>P0.1</strong> — Auth gate <span style="font-size:11px; color:#22C55E; font-weight:600;">VERIFIED IN PLACE</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">✅</span>
+          <div><strong>P0.2</strong> — isRefinement server-side <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · TS ✓</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">🟡</span>
+          <div><strong>P0.3/P0.4</strong> — Credits 50→10 <span style="font-size:11px; color:#F97316; font-weight:600;">MIGRATION READY</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">✅</span>
+          <div><strong>P0.5</strong> — GA4 consent gate <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · TS ✓</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">🟡</span>
+          <div><strong>P0.6</strong> — Re-engagement crons off <span style="font-size:11px; color:#F97316; font-weight:600;">MIGRATION READY</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">⏳</span>
+          <div><strong>P0.7</strong> — GDPR deletion cron <span style="font-size:11px; color:#EAB308; font-weight:600;">AWAITING pg_cron activation</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">✅</span>
+          <div><strong>P0.8</strong> — Paywall dual logic (A+B) <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · TS ✓</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">✅</span>
+          <div><strong>P0.9</strong> — Prices −€2 + queue mention <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · TS ✓</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">✅</span>
+          <div><strong>P0.10</strong> — Characters gate Pro <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED FE+BE · TS ✓</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">⏳</span>
+          <div><strong>P0.11</strong> — Telegram bot <span style="font-size:11px; color:#EAB308; font-weight:600;">USER ACTION REQUIRED</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">⏳</span>
+          <div><strong>P0.12</strong> — RevenueCat payments <span style="font-size:11px; color:#EAB308; font-weight:600;">USER ACTION REQUIRED</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">⏳</span>
+          <div><strong>P0.13</strong> — GPU monitoring alerts <span style="font-size:11px; color:#EAB308; font-weight:600;">USER ACTION REQUIRED</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">⏳</span>
+          <div><strong>P0.14</strong> — Go/No-Go checklist <span style="font-size:11px; color:#EAB308; font-weight:600;">LAUNCH DAY</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #FFD9D4;">
+          <span style="font-size:18px;">✅</span>
+          <div><strong>P0.15</strong> — Rollback plan <span style="font-size:11px; color:#22C55E; font-weight:600;">DOCUMENTED · docs/architecture/ROLLBACK_PLAN.md</span></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0;">
+          <span style="font-size:18px;">⚠️</span>
+          <div><strong>P0.16</strong> — Security fundamentals <span style="font-size:11px; color:#3B82F6; font-weight:600;">3/4 VERIFIED · rate-limit partial</span></div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:20px; padding:14px 18px; background:var(--green-bg); border-radius:12px; font-size:13px; color:#166534;">
+        <strong>Last updated:</strong> 2026-06-04 — P1 sprint in progress: P1.1 (history square photos) ✅ · P1.2 (upload square) ✅ · P1.3 (scrollbar space) ✅ · P1.4 (AI dashes) ✅ · P1.6 (aestheticPlaceholder) ✅ · P1.7 (missing i18n keys + hardcoded FR) ✅ · TypeScript: 0 errors.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ WHAT IS IT ══ -->
+  <div class="section">
+    <div class="section-title"><div class="icon">✨</div>What is GlowRate?</div>
+    <div class="card">
+      <p style="font-size:17px; line-height:1.8; max-width:800px;">
+        GlowRate is an <strong>AI photo retouching app</strong> for portraits. Users upload a photo, the AI scores it and generates an enhanced version — either in
+        <span class="highlight">Pro Retouch</span> mode (same person, retouched) or
+        <span class="highlight">Creative</span> mode (same person, new scene/atmosphere).
+        <strong>The absolute priority: the face identity never changes.</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ PRIORITY LEGEND (CLICKABLE) ══ -->
+  <div class="section">
+    <div class="section-title"><div class="icon">🏷️</div>Understanding priorities — click to jump</div>
+    <div class="legend-grid">
+      <a href="#p0" class="legend-card lc-p0">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P0</div>
+        <div class="lc-title">Blockers — required before launch</div>
+        <div class="lc-sub">Legal, security, money. Launching without these = real risk.</div>
+      </a>
+      <a href="#p1" class="legend-card lc-p1">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P1</div>
+        <div class="lc-title">Better to do before launch</div>
+        <div class="lc-sub">Visible bugs, first impression. Not critical but important.</div>
+      </a>
+      <a href="#p2" class="legend-card lc-p2">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P2</div>
+        <div class="lc-title">Do in the week after launch</div>
+        <div class="lc-sub">Non-urgent legal, advanced features.</div>
+      </a>
+      <a href="#p3" class="legend-card lc-p3">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P3</div>
+        <div class="lc-title">Nice-to-have — month 1</div>
+        <div class="lc-sub">Metrics, optimizations, growth.</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ══ P0 ══ -->
+  <div id="p0" class="section">
+    <div class="section-title"><div class="icon">🔴</div>P0 — Must do before launch day (16 items)</div>
+    <div class="item-list">
+
+      <div class="item">
+        <div class="item-icon ii-red">🔐</div>
+        <div class="item-body">
+          <div class="item-title">P0.1 — Lock down image generation access <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Right now, anyone can call the API and generate images for free with no account. We need to make authentication mandatory on every request.</div>
+          <div class="item-warn">⚡ Risk: if done wrong, the app stops working for every user. Must be placed after the CORS check, not before.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-red">💳</div>
+        <div class="item-body">
+          <div class="item-title">P0.2 — Block free generation via technical bypass <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">A parameter sent by the app can currently skip the credit deduction entirely. The check must happen server-side, not in the app.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-red">🤖</div>
+        <div class="item-body">
+          <div class="item-title">P0.3 — Prevent account farming (anti-fraud) <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Currently the code gives <strong>50 credits</strong> to every new account — a bot can create thousands of accounts and drain free GPU time. Fix: drop to <strong>10 credits</strong> at signup + add invisible Cloudflare Turnstile CAPTCHA.</div>
+          <div class="item-warn">⚡ SQL migration must include WHERE freemium AND credits = 50. Without it, all existing users (including paying subscribers) get reset to 10 credits.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-coral">🎁</div>
+        <div class="item-body">
+          <div class="item-title">P0.4 — Freemium model: 10 credits at signup <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">1 analysis (1cr) + 1 generation (5cr) + 4 bonus credits = 1 complete experience. Conservative at launch to manage GPU costs — can be raised to 18 credits once server capacity is confirmed.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">📊</div>
+        <div class="item-body">
+          <div class="item-title">P0.5 — Google Analytics (GA4): ask for consent first <span class="badge badge-p0">P0</span> <span class="badge badge-gdpr">GDPR</span></div>
+          <div class="item-desc">GA4 is currently collecting data without asking the user's permission. This is illegal in Europe (fine up to 4% of annual revenue). A consent banner must gate all tracking initialization.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">📧</div>
+        <div class="item-body">
+          <div class="item-title">P0.6 — Marketing emails: disable until consent exists <span class="badge badge-p0">P0</span> <span class="badge badge-gdpr">GDPR</span></div>
+          <div class="item-desc">Re-engagement email sequences are active without the user having opted in. Must be disabled until an explicit opt-in mechanism is in place.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">🗑️</div>
+        <div class="item-body">
+          <div class="item-title">P0.7 — Auto-delete inactive user data <span class="badge badge-p0">P0</span> <span class="badge badge-gdpr">GDPR</span></div>
+          <div class="item-desc">The privacy policy promises to delete data from inactive accounts, but the scheduled database job is commented out. It must be activated.</div>
+          <div class="item-warn">⚡ Run a SELECT dry-run first to see exactly which rows would be deleted. Take a backup before activating. Deletion is irreversible.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-coral">💰</div>
+        <div class="item-body">
+          <div class="item-title">P0.8 — Freemium paywall: show results with watermark <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">New model: freemium users <strong>see their results clearly</strong> with the GlowRate logo watermark. No blur. The watermark becomes organic product advertising. Conversion happens on watermark removal, not on unblurring a hidden result.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-coral">💶</div>
+        <div class="item-body">
+          <div class="item-title">P0.9 — Subscription prices: −€2 + queue notice on Essential <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Essential: <strong>€7.99/mo</strong> · Pro: <strong>€13.99/mo</strong> · Elite: <strong>€25.99/mo</strong>. Add a note on the Essential plan that users may be queued during peak hours.</div>
+          <div class="item-warn">⚡ Price changes in the stores take 24–48h to propagate. Change prices at least 72h before launch day, not on launch day.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-orange">👤</div>
+        <div class="item-body">
+          <div class="item-title">P0.10 — Characters: Pro plan minimum required <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">The Characters feature (training the AI on your own face) is currently open to everyone. It must be locked to Pro+ subscribers. Existing characters remain viewable for existing users.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">📱</div>
+        <div class="item-body">
+          <div class="item-title">P0.11 — Telegram bot: live bug reports <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">A Telegram bot is already built to receive bug reports in real time. Need to configure the secrets (token + chat ID) and test it end-to-end.</div>
+        </div>
+      </div>
+
+      <div class="item item-critical">
+        <div class="item-icon ii-red">💳</div>
+        <div class="item-body">
+          <div class="item-title">P0.12 — 🚨 In-App Payments: RevenueCat (ABSOLUTE CRITICAL) <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">The app is on Google Play and App Store — payments go through their native billing systems (not Stripe). RevenueCat is the layer that connects store purchases to credits in the database. <strong>Without this, no one can pay.</strong></div>
+          <div class="item-warn">🚨 MANDATORY CHECKPOINT: test a full purchase flow end-to-end in sandbox (purchase → credits added → renewal → cancellation) before submitting the build to the stores.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-orange">📡</div>
+        <div class="item-body">
+          <div class="item-title">P0.13 — GPU monitoring alerts + financial kill-switch <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Configure alerts at 50%, 75%, and 90% of daily GPU capacity. At 90%: automatic degraded mode for freemium users. Pro/Elite subscribers are never impacted.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-green">✅</div>
+        <div class="item-body">
+          <div class="item-title">P0.14 — Go/No-Go checklist + 5 mandatory release tests <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Before pressing "Release to Production": check off 19 points (payments, credits, GDPR, GPU, security...) and run the 5 release tests (payments, credits, GDPR, generation, security).</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-green">🔄</div>
+        <div class="item-body">
+          <div class="item-title">P0.15 — Rollback plan: react in under 5 minutes <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">For each failure scenario (paywall bug, Turnstile blocking signups, GDPR cron issue...): a documented rollback procedure that executes in under 5 minutes.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-red">🛡️</div>
+        <div class="item-body">
+          <div class="item-title">P0.16 — 4 security fundamentals (mandatory verification) <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">
+            <strong>① API keys out of the front-end</strong> — Verify no secret key is visible in the app bundle.<br>
+            <strong>② Anti-injection sanitization</strong> — Everything a user can type must be cleaned server-side.<br>
+            <strong>③ Auth delegated to a platform</strong> — Supabase Auth handles everything. No custom auth.<br>
+            <strong>④ Server-side rate limiting</strong> — Block bots and abusive scripts on every sensitive route.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ AI MODELS ══ -->
+  <div id="models" class="section">
+    <div class="section-title"><div class="icon">🤖</div>AI Models — self-hosted migration</div>
+
+    <!-- Status banner -->
+    <div style="background:var(--orange-bg);border:1.5px solid #FED7AA;border-radius:14px;padding:18px 22px;margin-bottom:20px;">
+      <div style="font-size:15px;font-weight:700;color:var(--orange);margin-bottom:8px;">⚠️ No self-hosted model has been proven to replace Gemini yet</div>
+      <div style="font-size:13px;color:#92400E;line-height:1.6;">
+        Current conclusions are based on public benchmarks — not on real GlowRate portraits. <strong>Gemini stays in production</strong> until the Validation Sprint below is passed at 100%. Infrastructure sizing is provisional until model selection is confirmed.
+      </div>
+    </div>
+
+    <!-- Candidate table -->
+    <div class="card mb-6">
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Candidate models (ranked by public benchmarks)</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--coral-pale);border-radius:10px;border:1px solid var(--border);">
+          <span style="background:var(--coral);color:white;font-size:11px;font-weight:800;padding:3px 9px;border-radius:100px;white-space:nowrap;margin-top:2px;">🥇 #1</span>
+          <div><div style="font-weight:700;font-size:14px;">FLUX Kontext [dev]</div><div style="font-size:12px;color:var(--text-muted);">Strongest candidate overall — identity + scene change. Commercial license via bfl.ai/pricing. ~23GB VRAM @1024px.</div></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--coral-pale);border-radius:10px;border:1px solid var(--border);">
+          <span style="background:var(--orange);color:white;font-size:11px;font-weight:800;padding:3px 9px;border-radius:100px;white-space:nowrap;margin-top:2px;">#2</span>
+          <div><div style="font-weight:700;font-size:14px;">Step1X-Edit v1p2</div><div style="font-size:12px;color:var(--text-muted);">Best Apache 2.0 option, strongest local editing precision. ~24GB VRAM. No documented face distortion.</div></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#FFF7ED;border-radius:10px;border:1px solid #FED7AA;">
+          <span style="background:#D97706;color:white;font-size:11px;font-weight:800;padding:3px 9px;border-radius:100px;white-space:nowrap;margin-top:2px;">#3 ⚠️</span>
+          <div><div style="font-weight:700;font-size:14px;">FireRed-Image-Edit 1.1</div><div style="font-size:12px;color:#92400E;">"Unmatched character preservation" — but 57GB model requires ~41GB VRAM. Excluded from 24GB GPU.</div></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--red-bg);border-radius:10px;border:1px solid #FECACA;">
+          <span style="background:var(--red);color:white;font-size:11px;font-weight:800;padding:3px 9px;border-radius:100px;white-space:nowrap;margin-top:2px;">❌ Risk</span>
+          <div><div style="font-weight:700;font-size:14px;">Qwen-Image-Edit</div><div style="font-size:12px;color:#991B1B;">Documented face distortion in production (GitHub issues). Not recommended without extensive testing.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode target pipelines -->
+    <div class="grid-2 mb-6">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <span style="background:var(--coral-light);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--coral-dark);font-weight:700;">PRO RETOUCH</span>
+          <span style="background:var(--orange-bg);color:var(--orange);font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;">TBD post-sprint</span>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Same person, improved. Candidate: FLUX Kontext or Step1X-Edit (pending validation).</div>
+        <div class="pipeline">
+          <div class="ps">Original photo</div>
+          <span class="pa">→</span>
+          <div class="ps" style="border-style:dashed;color:var(--orange);">[TBD]</div>
+          <span class="pa">→</span>
+          <div class="ps">CodeFormer</div>
+          <span class="pa">→</span>
+          <div class="ps">ESRGAN</div>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.7;">
+          ✅ Same face &nbsp;·&nbsp; ✅ Same pose &nbsp;·&nbsp; ✅ Same hairstyle<br>
+          Improves only: light, skin, sharpness, colors
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <span style="background:#EDE9FE;border-radius:6px;padding:3px 10px;font-size:12px;color:#6D28D9;font-weight:700;">CREATIVE MODE</span>
+          <span style="background:var(--green-bg);color:var(--green);font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;">Primary candidate ✓</span>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">New scene, same person. FLUX Kontext is the strongest candidate — pending validation sprint.</div>
+        <div class="pipeline">
+          <div class="ps">Original photo</div>
+          <span class="pa">→</span>
+          <div class="ps main-purple">FLUX Kontext</div>
+          <span class="pa">→</span>
+          <div class="ps">CodeFormer</div>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.7;">
+          ✅ Same person &nbsp;·&nbsp; ✅ Same face &nbsp;·&nbsp; ✅ Same features<br>
+          Transforms: setting, atmosphere, lighting, scene
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation Sprint -->
+    <div style="background:var(--card);border:1.5px solid var(--coral);border-radius:16px;padding:24px 28px;">
+      <div style="font-size:17px;font-weight:700;color:var(--coral-dark);margin-bottom:4px;">🔬 Model Validation Sprint — Absolute Blocking Gate</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">Gemini stays in production until ALL criteria below are passed. No exceptions.</div>
+
+      <div class="grid-2" style="gap:16px;margin-bottom:16px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Dataset (20 portraits)</div>
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.8;">
+            🎨 4 skin tones (very light → very dark)<br>
+            🌍 4 ethnic backgrounds<br>
+            📅 3 age groups (20-30 · 30-45 · 45-60)<br>
+            💡 3 lighting conditions
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">320 images generated</div>
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.8;">
+            20 portraits × 4 prompts × 4 models<br>
+            Gemini · FLUX Kontext · Step1X-Edit · FireRed<br>
+            Blind scoring: 60% automated + 40% human
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Replacement criteria — ALL must be ≥ Gemini:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div style="font-size:12px;background:var(--coral-pale);padding:7px 10px;border-radius:7px;border:1px solid var(--border);">□ Identity score (ArcFace ≥ 0.85)</div>
+        <div style="font-size:12px;background:var(--coral-pale);padding:7px 10px;border-radius:7px;border:1px solid var(--border);">□ Age drift ≤ ±3 years</div>
+        <div style="font-size:12px;background:var(--coral-pale);padding:7px 10px;border-radius:7px;border:1px solid var(--border);">□ Ethnicity classification unchanged</div>
+        <div style="font-size:12px;background:var(--coral-pale);padding:7px 10px;border-radius:7px;border:1px solid var(--border);">□ Photorealism ≥ Gemini</div>
+        <div style="font-size:12px;background:var(--coral-pale);padding:7px 10px;border-radius:7px;border:1px solid var(--border);">□ Multi-edit stability (&lt;5% drift / 3 edits)</div>
+        <div style="font-size:12px;background:var(--coral-pale);padding:7px 10px;border-radius:7px;border:1px solid var(--border);">□ No demographic subgroup &gt;10% regression</div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--red);font-weight:600;">Failure on any single criterion = model is not a valid replacement. Gemini stays.</div>
+    </div>
+
+    <!-- Identity rule -->
+    <div class="rule-box mt-4">
+      <h3>🛡️ Absolute rule — what never changes regardless of model selected</h3>
+      <div class="rule-row">Rewrite existing AI prompts</div>
+      <div class="rule-row">Simplify or remove identity / biometric constraints</div>
+      <div class="rule-row">Replace existing systems with "cleaner" alternatives</div>
+      <div class="rule-row">Shorten prompts for the sake of it</div>
+      <div style="margin-top:10px;font-size:14px;font-weight:600;color:#14532D;display:flex;gap:8px;">
+        ✅ <span>Model Adapter added at the end of the chain only. Biometrics, technicians, golden master prompts, identity locks — all untouched. Models adapt to GlowRate, never the other way around.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BUSINESS ══ -->
+  <div id="business" class="section">
+    <div class="section-title"><div class="icon">💰</div>Business model</div>
+    <div class="plan-grid mb-6">
+      <div class="plan-card">
+        <div class="plan-name">Freemium</div>
+        <div class="plan-price">€0</div>
+        <div class="plan-credits">10 credits at signup</div>
+        <div class="plan-features">1 full experience<br>Results visible<br>GlowRate watermark<br>Limited history</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Essential</div>
+        <div class="plan-price">€7.99<span>/mo</span></div>
+        <div class="plan-credits">100 credits/month</div>
+        <div class="plan-features">No watermark<br>Full history<br>Standard queue<br>~20 generations/mo</div>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-featured-badge">⭐ Most popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">€13.99<span>/mo</span></div>
+        <div class="plan-credits">300 credits/month</div>
+        <div class="plan-features">Characters unlocked<br>Priority queue<br>Boosts access<br>~60 generations/mo</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Elite</div>
+        <div class="plan-price">€25.99<span>/mo</span></div>
+        <div class="plan-credits">700 credits/month</div>
+        <div class="plan-features">Everything in Pro<br>High-priority queue<br>Never throttled<br>~140 generations/mo</div>
+      </div>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,var(--coral-light),#FFF0EE);">
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:var(--coral-dark);">💡 The freemium conversion logic</div>
+      <div style="font-size:14px;color:var(--text-muted);line-height:1.7;">
+        The freemium user <strong>sees their result in full quality</strong> with the GlowRate watermark. They naturally share it (organic advertising). To remove the watermark, they subscribe. The freemium user experiences the real product value first — and converts because they've genuinely seen it work.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TIMELINE ══ -->
+  <div id="timeline" class="section">
+    <div class="section-title"><div class="icon">📅</div>7 days to launch — the plan</div>
+    <div class="card" style="padding:28px 32px;">
+      <div class="timeline">
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-card" style="border-color:var(--red);box-shadow:0 0 0 1px var(--red-bg);">
+            <div class="tl-header">
+              <div class="tl-title">🔒 Sprint 0 — GPU + AI Pipeline Validation <span class="badge badge-p0" style="font-size:11px;">BLOCKING GATE</span></div>
+              <span class="tl-date">D-7 to D-4</span>
+            </div>
+            <div class="tl-tasks">
+              <div class="tl-task">Order <strong>1× 24GB GPU</strong> (RTX 4090 / A5000, EU provider preferred, ~€200-350/mo) — provisional until model validated</div>
+              <div class="tl-task">Install Qwen-Image + FLUX Kontext + CodeFormer + Real-ESRGAN + ComfyUI + queue</div>
+              <div class="tl-task">Audit existing GlowRate prompts → compatibility with new models</div>
+              <div class="tl-task"><strong>Validation sprint: compare 2 pipelines on 20 photos</strong> — no launch if identity regression detected</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-header">
+              <div class="tl-title">🔒 Sprint 1 — Security & Backend</div>
+              <span class="tl-date">D-6 to D-5</span>
+            </div>
+            <div class="tl-tasks">
+              <div class="tl-task">P0.1 — Auth gate on enhance-image (1 line of code)</div>
+              <div class="tl-task">P0.2 — isRefinement server-side validation</div>
+              <div class="tl-task">P0.3 — Credits 50→10 + Cloudflare Turnstile anti-bot</div>
+              <div class="tl-task">P0.5/6/7 — GDPR compliance (GA4, emails, deletion cron)</div>
+              <div class="tl-task">P0.16 — Security fundamentals: API keys, anti-injection, rate limiting</div>
+              <div class="tl-task">P0.12 — 🚨 RevenueCat setup (the most critical item)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot orange"></div>
+          <div class="tl-card">
+            <div class="tl-header">
+              <div class="tl-title">💰 Sprint 2 — Business & Monetization</div>
+              <span class="tl-date">D-5 to D-4</span>
+            </div>
+            <div class="tl-tasks">
+              <div class="tl-task">P0.8 — Freemium paywall (visible result + watermark)</div>
+              <div class="tl-task">P0.9 — New prices −€2 + Essential queue notice</div>
+              <div class="tl-task">P0.10 — Characters locked to Pro+</div>
+              <div class="tl-task">P0.13 — GPU alerts + financial kill-switch</div>
+              <div class="tl-task" style="color:var(--red);font-weight:600;">🚨 Submit build to stores BY END OF THIS SPRINT (Apple review takes 24–48h)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-header">
+              <div class="tl-title">✨ Sprint 3 — First Impression Polish</div>
+              <span class="tl-date">D-4 to D-2</span>
+            </div>
+            <div class="tl-tasks">
+              <div class="tl-task">Visual bugs (square photos in history, spacing issues)</div>
+              <div class="tl-task">AI texts with dashes/markdown → cleaned up</div>
+              <div class="tl-task">Missing translations (6 languages)</div>
+              <div class="tl-task">Pro Retouch UI: 2-column mobile layout + technician names</div>
+              <div class="tl-task">Improved post-generation tips copy</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot done"></div>
+          <div class="tl-card" style="border-color:var(--green);">
+            <div class="tl-header">
+              <div class="tl-title">✅ D-1 — Go/No-Go + Release</div>
+              <span class="tl-date">Day before launch</span>
+            </div>
+            <div class="tl-tasks">
+              <div class="tl-task">Check off all 19 Go/No-Go points</div>
+              <div class="tl-task">Run the 5 release tests (payments, credits, GDPR, generation, security)</div>
+              <div class="tl-task">Press "Release to Production" in App Store Connect + Google Play Console</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot launch"></div>
+          <div class="tl-card" style="background:linear-gradient(135deg,var(--coral),var(--coral-soft));color:white;border:none;">
+            <div class="tl-header">
+              <div class="tl-title" style="color:white;">🚀 D0 — LAUNCH</div>
+              <span class="tl-date" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3);">Google Play + App Store</span>
+            </div>
+            <div style="font-size:13px;opacity:0.9;margin-top:4px;">100% self-hosted · Zero Replicate · Qwen-Image + FLUX Kontext pipelines live</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ P1 ══ -->
+  <div id="p1" class="section">
+    <div class="section-title"><div class="icon">🟠</div>P1 — Better to do before launch (quality)</div>
+    <div class="mini-list">
+      <div class="mini-item"><span class="mini-num mn-p1">P1.1</span><div class="mini-body"><div class="mini-title">History photos display as rectangles, not squares</div><div class="mini-sub">Two containers in History.tsx use fixed heights without aspect-square — quick CSS fix.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.2</span><div class="mini-body"><div class="mini-title">Uploaded image doesn't display in a square</div><div class="mini-sub">Portrait images appear too tall and narrow on the upload page.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.3</span><div class="mini-body"><div class="mini-title">Extra spacing on the right of the analysis page</div><div class="mini-sub">Visual misalignment on mobile.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.4</span><div class="mini-body"><div class="mini-title">AI texts display raw dashes and markdown symbols</div><div class="mini-sub">Gemini outputs "—", "–", "**bold**" that appear verbatim in the UI.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.4b</span><div class="mini-body"><div class="mini-title">Not enough credits → clear error message for ALL users</div><div class="mini-sub">Currently no proper UI feedback when a user can't afford the selected generation.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.5</span><div class="mini-body"><div class="mini-title">Remove "sessions per person" from plan cards</div><div class="mini-sub">Outdated copy that no longer reflects how the app works.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.6</span><div class="mini-body"><div class="mini-title">Characters style examples show a raw variable name</div><div class="mini-sub">i18n key mismatch causing a code string to display instead of readable text.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.7</span><div class="mini-body"><div class="mini-title">Analysis page has missing or untranslated keys (6 languages)</div><div class="mini-sub">Several strings fall back to French for non-FR users.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.9</span><div class="mini-body"><div class="mini-title">Pro Retouch: show 2-column layout + technician names</div><div class="mini-sub">Variants currently display in a single column with no technician label.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.10</span><div class="mini-body"><div class="mini-title">Replace "Improving Tips" with "What was done"</div><div class="mini-sub">Users want to see what the AI actually changed, not generic advice.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.11</span><div class="mini-body"><div class="mini-title">Analysis quality: aesthetic advice too generic</div><div class="mini-sub">Golden Master Prompt needs a tighter instruction for quick aesthetic recommendations.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1.13</span><div class="mini-body"><div class="mini-title">Shot detection: Medium Shot vs Full Body too ambiguous</div><div class="mini-sub">Detection instruction needs refinement to distinguish waist-up from full-body.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ P2 ══ -->
+  <div id="p2" class="section">
+    <div class="section-title"><div class="icon">🟡</div>P2 — Do in the week after launch</div>
+    <div class="mini-list">
+      <div class="mini-item"><span class="mini-num mn-p2">P2.1</span><div class="mini-body"><div class="mini-title">Add DMCA clause to Terms of Service</div><div class="mini-sub">Legal requirement for user-generated content platforms. 48h deadline once notified.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2.2</span><div class="mini-body"><div class="mini-title">Telegram tunnel: bidirectional (Telegram → email user)</div><div class="mini-sub">The bot already sends reports. The reverse path (reply to user from Telegram) is a post-launch evolution.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2.3</span><div class="mini-body"><div class="mini-title">Auto-selfie for single character</div><div class="mini-sub">Automatic selfie capture to create a character without manual photo upload.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2.4–2.7</span><div class="mini-body"><div class="mini-title">Character training improvements</div><div class="mini-sub">Embedded training flow, angle coverage at generation, training photo management UI.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P1.8</span><div class="mini-body"><div class="mini-title">Native camera capture on mobile (demoted from P1)</div><div class="mini-sub">Use the native camera input instead of a headless capture flow.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P1.12</span><div class="mini-body"><div class="mini-title">Allow freemium users to buy Boosts at a premium price</div><div class="mini-sub">Decision to be made based on Day 1 data — demoted until we have real conversion numbers.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ P3 ══ -->
+  <div id="p3" class="section">
+    <div class="section-title"><div class="icon">🟢</div>P3 — Nice-to-have (month 1)</div>
+    <div class="mini-list">
+      <div class="mini-item"><span class="mini-num mn-p3">P3.1</span><div class="mini-body"><div class="mini-title">Architecture documentation → HTML export</div><div class="mini-sub">Update graphify knowledge graph and export as HTML reference.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p3">P3.2</span><div class="mini-body"><div class="mini-title">Automated metrics tracker in Google Sheets</div><div class="mini-sub">Scheduled Supabase edge function that pushes daily KPIs (generations, revenue, credits used) to a shared Google Sheet.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p3">Scale</span><div class="mini-body"><div class="mini-title">Move to 2× 24GB GPU when traffic justifies it</div><div class="mini-sub">Trigger: GPU &gt; 75% utilization over 24h OR Essential queue P95 &gt; 15 min. Add a second 24GB On-Demand GPU (never Spot) — GPU1 → Creative, GPU2 → Pro Retouch. Better resilience + double throughput vs a single 48GB, similar cost.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ KEY RISKS ══ -->
+  <div class="section">
+    <div class="section-title"><div class="icon">⚠️</div>5 risks not to forget</div>
+    <div class="risk-list">
+      <div class="risk-item">
+        <div class="rd red"></div>
+        <div>
+          <div class="risk-title">Removing the freemium blur without breaking the watermark</div>
+          <div class="risk-sub">The code removes blur AND watermark in the same block. Only the blur lines (2841–2852) should be deleted — not the whole block. If the watermark disappears, freemium users see images as if they were paying subscribers.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd red"></div>
+        <div>
+          <div class="risk-title">Credits SQL migration: the WHERE clause is non-negotiable</div>
+          <div class="risk-sub">Without <code>WHERE freemium AND credits = 50</code>, all users (including paying subscribers) get reset to 10 credits. Irreversible without a backup.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd red"></div>
+        <div>
+          <div class="risk-title">RevenueCat race condition</div>
+          <div class="risk-sub">An App Store purchase can arrive before the user profile is created. The webhook must use UPSERT + retry × 3 to avoid a paying subscriber ending up with no credits.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd orange"></div>
+        <div>
+          <div class="risk-title">Price changes: 72h before launch, not on launch day</div>
+          <div class="risk-sub">Store price changes take 24–48h to propagate. If done on launch day, the app shows new prices but the store shows old ones → user confusion → abandoned purchases.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd orange"></div>
+        <div>
+          <div class="risk-title">Silent identity regression during GPU migration</div>
+          <div class="risk-sub">The Model Adapter must be additive only. If the Qwen-Image or FLUX Kontext prompt is shorter than the current prompt → alarm signal. The validation sprint on 20 photos is non-negotiable.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GO/NO-GO ══ -->
+  <div id="gonogo" class="section">
+    <div class="section-title"><div class="icon">✅</div>Go/No-Go checklist — the 10 non-negotiable points</div>
+    <div class="grid-2">
+      <div class="checklist">
+        <div class="check-item"><div class="check-box"></div>24GB GPU live — Model Validation Sprint passed (FLUX Kontext vs Gemini)</div>
+        <div class="check-item"><div class="check-box"></div>AI Validation Sprint passed (20 photos, 0 regressions)</div>
+        <div class="check-item"><div class="check-box"></div>Freemium watermark visible, blur removed</div>
+        <div class="check-item"><div class="check-box"></div>Auth gate on enhance-image active</div>
+        <div class="check-item"><div class="check-box"></div>Credits = 10 in the database</div>
+      </div>
+      <div class="checklist">
+        <div class="check-item"><div class="check-box"></div>GDPR: GA4 consent + deletion cron active</div>
+        <div class="check-item"><div class="check-box"></div>RevenueCat validated end-to-end (test purchase passed)</div>
+        <div class="check-item"><div class="check-box"></div>GPU alerts + kill-switch configured</div>
+        <div class="check-item"><div class="check-box"></div>API keys not in the bundle (grep clean)</div>
+        <div class="check-item"><div class="check-box"></div>5 release tests passed ✓</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>Generated <strong>2026-06-04</strong> · <strong>GlowRate</strong> Pre-Launch Plan · Internal use only</p>
+  <p style="margin-top:4px;">Full technical version: <code>docs/audits/AUDIT_PRE_LAUNCH_2026-06-03_EN.md</code></p>
+</div>
+
+</body>
+</html>

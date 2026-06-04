@@ -142,6 +142,27 @@ serve(async (req) => {
       });
     }
 
+    // P0.10: Subscription gate — character creation/management requires Pro plan or higher.
+    // Blocks direct API calls bypassing the CharactersPage UI redirect.
+    // Read-only actions (delete, deactivate_and_purge) remain accessible for existing chars.
+    const CHARACTER_WRITE_ACTIONS = ['create_character', 'set_reference_photo', 'update_style_matrix', 'duplicate_character'];
+    if (CHARACTER_WRITE_ACTIONS.includes(action)) {
+      const { data: profileRow } = await supabase
+        .from('profiles')
+        .select('subscription_status')
+        .eq('id', user.id)
+        .single();
+      const sub = (profileRow?.subscription_status ?? 'freemium').toLowerCase();
+      const ALLOWED_PLANS = ['pro', 'elite', 'standard', 'ultra', 'trialing'];
+      if (!ALLOWED_PLANS.includes(sub)) {
+        console.warn(`[manage-character][${correlationId}] P0.10 subscription gate: user=${user.id} sub="${sub}" action="${action}" → 403`);
+        return new Response(JSON.stringify({ error: 'PRO_REQUIRED', correlationId }), {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     // ════════════════════════════════════════════════════════════════════════
     // V32.8 wire-up — create_character (user-driven from Settings UI)
     // No characterId required ; we create a brand new non-default character.

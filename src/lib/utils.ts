@@ -40,9 +40,15 @@ export function sanitizeAiText(text: string | undefined | null): string {
   // Normalize to NFC (canonical composition)
   cleaned = cleaned.normalize("NFC");
   
+  // P1.4: Strip AI markdown formatting — bold, italic, bullet dashes, em/en dashes
+  cleaned = cleaned.replace(/\*\*(.+?)\*\*/g, '$1');   // **bold**
+  cleaned = cleaned.replace(/\*(.+?)\*/g, '$1');        // *italic*
+  cleaned = cleaned.replace(/^[\-\*•]\s+/gm, '');       // bullet dashes
+  cleaned = cleaned.replace(/—|–/g, '-');               // em/en dashes
+
   // Trim whitespace
   cleaned = cleaned.trim();
-  
+
   return cleaned;
 }
 

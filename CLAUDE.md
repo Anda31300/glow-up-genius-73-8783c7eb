@@ -1,5 +1,43 @@
 # Glow Up Genius — Project Instructions
 
+## PROTOCOL HIERARCHY — HIÉRARCHIE DOCUMENTAIRE OFFICIELLE
+
+En cas de conflit entre documents, l'ordre d'autorité est :
+
+```
+1. CLAUDE.md
+   Orchestrateur de session.
+   Définit l'ordre de chargement des documents.
+   Ne contient pas les règles métier détaillées.
+
+2. MASTER_MISSION_PROTOCOL.md
+   Gouverne l'analyse, l'audit et la planification.
+   S'applique avant toute implémentation.
+
+3. docs/architecture/COMPLIANCE_PROTOCOL.md
+   Gouverne l'exécution, la modification du code et les validations.
+   S'applique dès qu'une implémentation est envisagée.
+
+4. docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md
+   Contraintes d'architecture, prompt engineering et règles transverses.
+
+5. MEMORY.md
+   Contexte projet persistant.
+   Ne peut pas contredire les protocoles supérieurs.
+
+6. Documentation d'architecture
+   Référence métier et technique.
+
+7. Mission utilisateur
+   Doit respecter tous les niveaux supérieurs.
+```
+
+**Principe de domaine :** toute déclaration "prime sur tout" dans un document
+s'entend comme "prime sur tout **dans son domaine de responsabilité**" —
+jamais comme annulation de l'autorité des protocoles de rang supérieur.
+
+---
+
 ## TOKEN-SHIELD PROTOCOL (PRIORITY RULE — EVERY ACTION, NO EXCEPTION)
 
 **Always use the Token-Shield protocol: Grep before read, use sub-agents for exploration, and use Line Range for large files.**
@@ -20,18 +58,55 @@ Three pillars — enforced on every tool call:
 
 ## AUTO-PROTOCOL — START OF SESSION (EVERY SESSION, NO EXCEPTION)
 
-At the start of EVERY session and EVERY task on this project, automatically apply the
-glow-up-protocol skill. No user request needed. This means:
+### SESSION START — 5 étapes obligatoires dans cet ordre
 
-0. ACTIVATE TOKEN SHIELD (Phase -1) — `rtk` on ALL bash, grep-before-read on files >300 lines, range reading only
-1. READ `MASTER_MISSION_PROTOCOL.md` for current mission directives
-2. READ `docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md` (apply A-to-Z, every phase, every rule) before any code
-3. Apply 30 TO 3 methodology for all significant decisions
-4. Double-confirm before touching Creative or Faithful modes
-5. Verify file cascade after every change
-6. Update architecture doc after every commit
+1. **Lire `MASTER_MISSION_PROTOCOL.md`** — directives de mission, DNA rules, 30 TO 3, Phase 2.5
+2. **Lire `docs/architecture/COMPLIANCE_PROTOCOL.md`** — workflow PRE/POST-COMPLIANCE, RÈGLE DE VÉRACITÉ, SIGNAL ≠ VIOLATION
+3. **Lire `MEMORY.md`** (si présent) — historique des bugs résolus, leçons, contexte projet
+4. **Lire les documents d'architecture référencés** — `docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md` (A-to-Z), audits récents
+5. **Activer TOKEN SHIELD (Phase -1)** — `rtk` sur TOUS les bash, grep-before-read sur fichiers >300 lignes, range reading uniquement
 
-**The full protocol is in `.claude/skills/glow-up-protocol/SKILL.md`**
+### Workflow de session (après SESSION START)
+
+```
+Mission reçue
+↓
+DOCUMENT INGESTION REPORT   (si nouveau document — COMPLIANCE_PROTOCOL Phase 1)
+↓
+Audit                       (MASTER_MISSION_PROTOCOL Phase 1/1.5)
+↓
+30→3 Planning               (MASTER_MISSION_PROTOCOL Phase 2)
+↓
+── STATE 4 : WAITING USER VALIDATION ──
+↓
+BUSINESS IMPACT GATE        (COMPLIANCE_PROTOCOL Phase 2)
+  → P0/P1 → continuer
+  → P2/P3 → reporter, STOP
+↓
+PROOF OF NECESSITY          (COMPLIANCE_PROTOCOL Phase 2)
+↓
+PRE-COMPLIANCE              (COMPLIANCE_PROTOCOL Phase 2)
+↓
+USER VALIDATION CHECK       (autorisation explicite requise)
+↓
+Implémentation              (COMPLIANCE_PROTOCOL Phase 3)
+↓
+POST-COMPLIANCE             (COMPLIANCE_PROTOCOL Phase 4)
+↓
+VALIDATION LEVEL            (COMPLIANCE_PROTOCOL Phase 4b)
+↓
+HYPOTHESIS AUDIT            (COMPLIANCE_PROTOCOL Phase 4c)
+↓
+SELF AUDIT                  (COMPLIANCE_PROTOCOL Phase 5)
+↓
+CONFIDENCE SCORE            (COMPLIANCE_PROTOCOL Phase 5b)
+```
+
+**INTERDICTION ABSOLUE :** passer de Planning → Implémentation sans STATE 4 + USER VALIDATION CHECK.
+
+Aucune étape ne peut être sautée. Aucun code avant PRE-COMPLIANCE. Aucune tâche terminée sans POST-COMPLIANCE.
+
+**Skill glow-up-protocol :** `.claude/skills/glow-up-protocol/SKILL.md` — appliquer automatiquement.
 
 ## AUTO-PROTOCOL — END OF SESSION (EVERY SESSION, NO EXCEPTION)
 

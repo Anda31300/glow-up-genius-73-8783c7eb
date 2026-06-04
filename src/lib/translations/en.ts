@@ -162,6 +162,8 @@ export const en = {
         explanation: 'Explanation',
         tips: 'Improvement Tips',
         analyzeAnother: 'Analyze Another Photo',
+        enhanceButton: '🪄 Enhance my photo',
+        newAnalysis: 'New analysis',
         tabs: {
           summary: 'Summary',
           scores: 'Scores',
@@ -344,7 +346,7 @@ export const en = {
         urlPlaceholder: 'HTTPS reference image URL',
         uploadAria: 'Upload an image from your device',
         aestheticLabel: 'General aesthetic',
-        aestheticPromptPlaceholder: 'e.g. warm cinematic lighting, golden mood',
+        aestheticPlaceholder: 'e.g. warm cinematic lighting, golden mood',
         aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
         artLabel: 'Art style',
         artPlaceholder: 'e.g. Renaissance oil painting, manga illustration, film photo',
@@ -1421,7 +1423,7 @@ export const en = {
       freemiumLimits: '20 credits one-time',
       essentialFeature1: '400 credits/month',
       essentialFeature2: 'Nano AI model',
-      essentialFeature3: '1 person per session',
+      essentialFeature3: 'Priority queue — results guaranteed within minutes',
       essentialFeature4: 'Full Quantum Scores',
       essentialFeature5: 'Full history',
       essentialLimits: '400 cr/month • ≈80 Nano images',
@@ -1803,5 +1805,8 @@ export const en = {
       autoDelete365: 'After 1 year',
       autoDeleteSaved: 'Preference saved',
       autoDeleteError: 'Error while saving',
+    },
+    characters: {
+      proRequired: 'Character training requires a Pro plan or higher.',
     },
   };

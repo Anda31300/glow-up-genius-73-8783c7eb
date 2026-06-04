@@ -300,7 +300,15 @@ serve(async (req) => {
     const originalImageBase64 = body.originalImageBase64 || null; // 🔐 v12.9.4: Original image base64 for Identity Pass
 
     // 🔬 QUANTUM SCORING v2.0: Atomic Refinement Loop parameters
-    const isRefinement = body.isRefinement || false;
+    // P0.2: isRefinement is server-side derived — requires a non-empty refinementGoal
+    // AND a non-empty historyId (ownership verified below, after auth block).
+    // Both must be present: goal-only or historyId-only cannot unlock the refinement path.
+    const isRefinement = !!(body.isRefinement === true &&
+      body.refinementGoal &&
+      typeof body.refinementGoal === 'string' &&
+      body.refinementGoal.length > 0 &&
+      body.historyId &&
+      typeof body.historyId === 'string');
     const refinementGoal = body.refinementGoal || null; // 16 atomic goals: fix_osteological, fix_feature_fidelity, etc.
     const refinementDiagnosis = body.refinementDiagnosis || '';
     const secondaryRefinementGoals = body.secondaryRefinementGoals || null; // v25.1: Multi-criteria top 3
@@ -505,6 +513,28 @@ serve(async (req) => {
       if (!rateLimitResult.isAllowed) {
         console.warn(`[RateLimit] 🚫 User ${authenticatedUserId.substring(0, 8)}... tier="${subscriptionStatus}" blocked (${rateLimitResult.remaining}/${maxRequests} remaining, reset in ${rateLimitResult.resetInSeconds}s)`);
         return createRateLimitResponse(rateLimitResult.remaining, rateLimitResult.resetInSeconds, corsHeaders);
+      }
+    }
+
+    // =========================================================
+    // 🛡 P0.2: isRefinement OWNERSHIP CHECK — verify historyId belongs to user
+    // Prevents `isRefinement: true` bypass by forging another user's historyId
+    // Must run BEFORE daily budget guard and credit deduction
+    // =========================================================
+    // historyId is guaranteed non-null here (included in isRefinement derivation above)
+    if (isRefinement && authenticatedUserId) {
+      const { data: histRow } = await supabase
+        .from('history')
+        .select('id')
+        .eq('id', historyId)
+        .eq('user_id', authenticatedUserId)
+        .maybeSingle();
+      if (!histRow) {
+        console.warn(`[P0.2] 🚨 isRefinement=true but historyId "${historyId}" not owned by user ${authenticatedUserId.substring(0, 8)}...`);
+        return new Response(
+          JSON.stringify({ error: 'Invalid refinement request', code: 'INVALID_REFINEMENT' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
     }
 

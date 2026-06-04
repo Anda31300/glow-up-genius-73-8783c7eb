@@ -163,6 +163,8 @@ export const de = {
         explanation: 'Erklärung',
         tips: 'Verbesserungstipps',
         analyzeAnother: 'Anderes Foto Analysieren',
+        enhanceButton: '🪄 Mein Foto verbessern',
+        newAnalysis: 'Neue Analyse',
         tabs: {
           summary: 'Zusammenfassung',
           scores: 'Bewertungen',
@@ -334,7 +336,7 @@ export const de = {
         optionalSuffix: '(optional)',
         urlPlaceholder: 'HTTPS reference image URL',
         uploadAria: 'Upload an image from your device',
-        aestheticLabel: 'General aesthetic', aestheticPromptPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
+        aestheticLabel: 'General aesthetic', aestheticPlaceholder: 'e.g. warm cinematic lighting, golden mood', aestheticUrlPlaceholder: 'Reference image URL (HTTPS, optional)',
         artLabel: 'Art style', artPlaceholder: 'e.g. Renaissance oil painting, manga illustration',
         clothesLabel: 'Clothing', clothesPlaceholder: 'e.g. viking armor and fur cape, three-piece suit',
         architectureLabel: 'Architecture', architecturePlaceholder: 'e.g. gothic cathedral, industrial loft',
@@ -1346,7 +1348,7 @@ export const de = {
       freemiumLimits: '20 Credits einmalig',
       essentialFeature1: '400 Credits/Monat',
       essentialFeature2: 'Nano KI-Modell',
-      essentialFeature3: '1 Person pro Sitzung',
+      essentialFeature3: 'Prioritätswarteschlange — Ergebnisse in wenigen Minuten garantiert',
       essentialFeature4: 'Vollständige Quantum Scores',
       essentialFeature5: 'Vollständiger Verlauf',
       essentialLimits: '400 Cr/Monat • ≈80 Nano-Bilder',
@@ -1728,5 +1730,8 @@ export const de = {
       autoDelete365: 'Nach 1 Jahr',
       autoDeleteSaved: 'Einstellung gespeichert',
       autoDeleteError: 'Fehler beim Speichern',
+    },
+    characters: {
+      proRequired: 'Character-Training erfordert einen Pro-Plan oder höher.',
     },
   };

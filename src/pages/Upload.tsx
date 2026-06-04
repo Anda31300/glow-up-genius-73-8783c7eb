@@ -44,6 +44,7 @@ import { useCharacterCreatePrompt } from "@/hooks/useCharacterCreatePrompt";
 import CharacterTrainingResult from "@/components/CharacterTrainingResult";
 import { cn } from "@/lib/utils";
 import TrialActiveBanner from "@/components/TrialActiveBanner";
+import { FreemiumPaywallDialog } from "@/components/FreemiumPaywallDialog";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -53,6 +54,8 @@ const Upload = () => {
   const { backendUp } = useBackendStatus();
   const { compressImage } = useImageCompression();
   const [step, setStep] = useState<'upload' | 'category' | 'mode' | 'analyzing' | 'result'>('upload');
+  // P0.8 Case B: paywall shown BEFORE generation when user has insufficient credits
+  const [showEarlyPaywall, setShowEarlyPaywall] = useState(false);
   const [imageData, setImageData] = useState<string>("");
   const [imageConsentChecked, setImageConsentChecked] = useState(false);
 
@@ -832,11 +835,13 @@ const Upload = () => {
                     {t('upload.before')}
                   </span>
                 </div>
-                <img
-                  src={imageData}
-                  alt="Preview"
-                  className="w-full rounded-2xl shadow-elegant max-h-[40vh] object-cover"
-                />
+                <div className="aspect-square w-full max-w-[300px] mx-auto overflow-hidden rounded-2xl shadow-elegant">
+                  <img
+                    src={imageData}
+                    alt="Preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
                 <ImageViewer src={imageData} alt="Preview" />
               </div>
             )}
@@ -958,11 +963,11 @@ const Upload = () => {
                 <DrawerContent className="max-h-[90vh]">
                   {/* P0.10 — sr-only DrawerTitle satisfies Radix a11y requirement without altering mobile UX */}
                   <DrawerTitle className="sr-only">
-                    {language === 'fr' ? 'Choisir une catégorie' : 'Choose a category'}
+                    {t('upload.title.zone')}
                   </DrawerTitle>
-                  <ScrollArea className="h-[70vh] px-4 py-6">
+                  <div className="h-[70vh] overflow-y-auto px-4 py-6">
                     <CategorySelector onSelect={handleCategorySelect} renderMode={renderMode} lockedToGroup={selectedCharacterIds.length > 1} />
-                  </ScrollArea>
+                  </div>
                 </DrawerContent>
               </Drawer>
             </div>
@@ -1018,11 +1023,11 @@ const Upload = () => {
                 </TabsList>
 
                 <TabsContent value="summary" className="space-y-4">
-                  <div className="relative">
+                  <div className="relative aspect-square w-full max-w-[300px] mx-auto overflow-hidden rounded-lg border-2 border-border">
                     <img
                       src={imageData}
                       alt="Original"
-                      className="w-full max-h-[40vh] object-cover rounded-lg border-2 border-border"
+                      className="w-full h-full object-cover"
                     />
                     <ImageViewer src={imageData} alt="Original" />
                   </div>
@@ -1081,6 +1086,15 @@ const Upload = () => {
 
               <Button
                 onClick={() => {
+                  // P0.8 Case B: if user cannot afford the generation, show paywall before any GPU call
+                  if (!isAdmin && credits !== null) {
+                    const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
+                    const totalCost = costPerVariant * requestedVariants;
+                    if (credits < totalCost) {
+                      setShowEarlyPaywall(true);
+                      return;
+                    }
+                  }
                   navigate('/enhance/' + result.historyId, {
                     state: {
                       historyId: result.historyId,
@@ -1130,7 +1144,7 @@ const Upload = () => {
                 className="w-full mt-4"
                 size="lg"
               >
-                🚀 Générer les Améliorations
+                {t('upload.result.enhanceButton') || '🚀 Générer les Améliorations'}
               </Button>
             </Card>
 
@@ -1157,6 +1171,12 @@ const Upload = () => {
         open={characterCreatePrompt.open}
         onCreate={handleCreateCharacterFromPrompt}
         onLater={() => characterCreatePrompt.dismiss(true)}
+      />
+
+      {/* P0.8 Case B: early paywall when credits insufficient before generation */}
+      <FreemiumPaywallDialog
+        open={showEarlyPaywall}
+        onOpenChange={setShowEarlyPaywall}
       />
     </div>
   );

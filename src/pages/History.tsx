@@ -542,7 +542,7 @@ const History = () => {
                           beforeSrc={item.image_url}
                           afterSrc={item.chosen_improved_url}
                           trigger={
-                            <div className="relative h-[140px] sm:h-[160px] cursor-pointer rounded-lg overflow-hidden group">
+                            <div className="relative aspect-square w-full cursor-pointer rounded-lg overflow-hidden group">
                               {/* Before — left half */}
                               <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'inset(0 50% 0 0)' }}>
                                 <HistoryImage
@@ -589,7 +589,7 @@ const History = () => {
                         <div className="grid grid-cols-2 gap-2">
                           <div className="space-y-1">
                             <p className="text-xs text-muted-foreground text-center">{t('beforeAfter.before')}</p>
-                            <div className="relative h-[120px] sm:h-[140px]">
+                            <div className="relative aspect-square w-full">
                               {item.source_mode === 'character' ? (
                                 <div className="w-full h-full flex flex-col items-center justify-center bg-muted/30 rounded-lg border-2 border-border gap-1">
                                   <Sparkles className="w-6 h-6 text-muted-foreground/60" />
@@ -611,7 +611,7 @@ const History = () => {
                           {item.chosen_improved_url && (
                             <div className="space-y-1">
                               <p className="text-xs text-primary font-medium text-center">{t('beforeAfter.after')}</p>
-                              <div className="relative h-[120px] sm:h-[140px]">
+                              <div className="relative aspect-square w-full">
                                 <HistoryImage
                                   src={item.chosen_improved_url!}
                                   alt="Enhanced"

@@ -15,15 +15,39 @@ export function initGA4() {
   ReactGA.initialize(GA4_ID);
 }
 
+/** P0.5: Check analytics consent from CookieBanner localStorage (GDPR Art. 7) */
+function hasAnalyticsConsent(): boolean {
+  try {
+    const raw = localStorage.getItem('glowrate_cookie_consent');
+    if (!raw) return false;
+    const stored = JSON.parse(raw);
+    return stored?.analytics === true;
+  } catch {
+    return false;
+  }
+}
+
 /** Custom hook for tracking analytics events */
 export function useAnalytics() {
   const initialized = useRef(false);
 
   useEffect(() => {
-    if (!initialized.current && GA4_ID) {
+    // P0.5: Only init GA4 if user has given analytics consent
+    if (!initialized.current && GA4_ID && hasAnalyticsConsent()) {
       initGA4();
       initialized.current = true;
     }
+
+    // P0.5: Listen for late consent (user accepts cookies after page load)
+    const handleConsentChange = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.analytics === true && !initialized.current && GA4_ID) {
+        initGA4();
+        initialized.current = true;
+      }
+    };
+    window.addEventListener('glowrate:cookie-consent-change', handleConsentChange);
+    return () => window.removeEventListener('glowrate:cookie-consent-change', handleConsentChange);
   }, []);
 
   const trackEvent = useCallback((action: string, params?: Record<string, string | number | boolean>) => {
