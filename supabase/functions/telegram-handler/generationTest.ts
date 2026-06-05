@@ -172,7 +172,10 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  // `bytes as BufferSource`: a Uint8Array is a valid BufferSource at runtime. The cast only
+  // satisfies the lib's stricter `ArrayBufferView<ArrayBuffer>` generic (Uint8Array<ArrayBufferLike>);
+  // we pass the exact view (correct offset/length) — never `.buffer`, which could hash extra bytes.
+  const digest = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 

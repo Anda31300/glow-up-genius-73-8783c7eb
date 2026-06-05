@@ -460,7 +460,10 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
         const sseCat = (sseRequestBody as Record<string, unknown>)?.category as string | undefined;
         const sseSub = (sseRequestBody as Record<string, unknown>)?.subCategory as string | undefined;
         const sseDeriv = ((sseRequestBody as Record<string, unknown>)?.derivatives as string[] | undefined)?.[0];
-        const activeOv = await getOverrides(oracleSupa, sseCat, sseSub, sseDeriv);
+        // Narrow cast (pre-existing typing debt surfaced by deno check): the full SupabaseClient
+        // generic is excessively deep vs getOverrides' minimal duck-typed OverrideSupabaseClient.
+        // oracleSupa really exposes .from().select().eq().or() at runtime → shape satisfied. No behavior change.
+        const activeOv = await getOverrides(oracleSupa as unknown as Parameters<typeof getOverrides>[0], sseCat, sseSub, sseDeriv);
         if (activeOv.size > 0) {
           overridesSection = `\nOverrides actifs (${activeOv.size}): ${Array.from(activeOv.entries()).map(([k, v]) => `${k}=${v}`).join(', ')}`;
         }
