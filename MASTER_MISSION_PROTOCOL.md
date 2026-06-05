@@ -445,9 +445,9 @@ Un rapport formel est OBLIGATOIRE quand :
 
 📋 PROTOCOLE POST-RESOLUTION
 
-> **→ Voir `docs/architecture/COMPLIANCE_PROTOCOL.md` — Phases 4 à 5b + RÈGLES D'IMPLÉMENTATION pour le protocole complet.**
+> **→ Voir `docs/architecture/POST_VERIFICATION_PROTOCOL.md` (v1.0) — protocole complet de validation après exécution.**
 
-Rappel : après chaque batch de corrections, déclencher automatiquement les 4 agents parallèles (Audit-Source, Regression, Type-Safety, Cross-Module) définis dans COMPLIANCE_PROTOCOL.md.
+Rappel : après chaque batch de corrections, déclencher automatiquement les 6 étapes (Vérification croisée 4-agents · Before/After Scoring · Conflict Detection · Expert Validation · Launch Readiness Assessment · Verification Report). Obligatoire avant toute clôture de mission.
 
 ---
 

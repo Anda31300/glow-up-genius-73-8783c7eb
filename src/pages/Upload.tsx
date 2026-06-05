@@ -1017,9 +1017,9 @@ const Upload = () => {
             <Card className="p-6">
               <Tabs defaultValue="summary" className="w-full">
                 <TabsList className="grid w-full grid-cols-3 mb-6">
-                  <TabsTrigger value="summary">📸 Résumé</TabsTrigger>
-                  <TabsTrigger value="scores">📊 Scores</TabsTrigger>
-                  <TabsTrigger value="advice">✨ Combis</TabsTrigger>
+                  <TabsTrigger value="summary">📸 {t('upload.result.tabs.summary')}</TabsTrigger>
+                  <TabsTrigger value="scores">📊 {t('upload.result.tabs.scores')}</TabsTrigger>
+                  <TabsTrigger value="advice">✨ {t('upload.result.combisTab')}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="summary" className="space-y-4">
@@ -1079,7 +1079,7 @@ const Upload = () => {
                       )}
                     />
                   ) : (
-                    <p className="text-center text-muted-foreground">Aucune stratégie disponible</p>
+                    <p className="text-center text-muted-foreground">{t('upload.result.noStrategy')}</p>
                   )}
                 </TabsContent>
               </Tabs>
@@ -1177,6 +1177,7 @@ const Upload = () => {
       <FreemiumPaywallDialog
         open={showEarlyPaywall}
         onOpenChange={setShowEarlyPaywall}
+        variant="caseB"
       />
     </div>
   );

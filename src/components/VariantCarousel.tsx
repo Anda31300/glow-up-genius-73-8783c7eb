@@ -341,7 +341,7 @@ export const VariantCarousel = memo(({
           const isVictory = isTopVariant && scoreDisplay >= VICTORY_SCORE_THRESHOLD;
 
           return (
-            <CarouselItem key={idx} className="pl-6 basis-4/5 sm:basis-3/4 md:basis-1/2">
+            <CarouselItem key={idx} className="pl-6 basis-1/2">
               <div className="space-y-3">
                 {/* Image miniature avec loupe — wrap victory-glow si top + score >= 8.5 (P1.3) */}
                 <div className={`relative group ${isVictory ? 'victory-glow rounded-2xl' : ''}`}>

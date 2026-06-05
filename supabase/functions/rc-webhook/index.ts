@@ -63,10 +63,17 @@ Deno.serve(async (req) => {
     return new Response('Method not allowed', { status: 405, headers: corsHeaders });
   }
 
-  // Validate RevenueCat shared secret
+  // Validate RevenueCat shared secret — FAIL-CLOSED.
+  // SECURITY: a missing secret must REJECT (not accept), otherwise a forged webhook
+  // could grant a paid subscription to any known profile UUID. The secret MUST be set
+  // in Supabase (matching the RevenueCat Dashboard webhook secret) for webhooks to pass.
   const secret = Deno.env.get('REVENUECAT_WEBHOOK_SECRET');
   const rcSecret = req.headers.get('rc-webhook-secret') || req.headers.get('x-revenuecat-secret');
-  if (secret && rcSecret !== secret) {
+  if (!secret) {
+    console.error('[rc-webhook] 🔴 REVENUECAT_WEBHOOK_SECRET not configured — rejecting (fail-closed)');
+    return new Response('Webhook secret not configured', { status: 401, headers: corsHeaders });
+  }
+  if (rcSecret !== secret) {
     console.warn('[rc-webhook] Invalid shared secret');
     return new Response('Unauthorized', { status: 401, headers: corsHeaders });
   }

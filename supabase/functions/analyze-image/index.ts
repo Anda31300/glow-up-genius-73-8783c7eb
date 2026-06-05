@@ -186,6 +186,12 @@ function normalizeFraming(input: string | null | undefined): FramingEnum {
     'plein_pied': 'FULL_BODY',
     'full_length': 'FULL_BODY',
     'whole_body': 'FULL_BODY',
+    // P1.13: 3/4 body shots — knees visible → FULL_BODY (not MEDIUM)
+    'three_quarter': 'FULL_BODY',
+    'three_quarters': 'FULL_BODY',
+    '3_4_body': 'FULL_BODY',
+    'knees_up': 'FULL_BODY',
+    'cowboy_shot': 'FULL_BODY',
 
     // LONG_SHOT variations
     'long_shot': 'LONG_SHOT',

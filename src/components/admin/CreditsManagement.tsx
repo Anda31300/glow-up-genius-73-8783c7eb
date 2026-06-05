@@ -7,6 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Loader2, RefreshCw, Plus, Minus, Ban } from "lucide-react";
 
+// Phase B: admin-only RPCs are not in the generated Database types yet.
+// Mirror the repo's untyped-access pattern (cf. AdminOracle untypedFrom).
+const untypedRpc = (fn: string, args: Record<string, unknown>) =>
+  (supabase as unknown as { rpc: (f: string, a: Record<string, unknown>) => Promise<{ error: unknown }> }).rpc(fn, args);
+
 interface UserCreditRow {
   id: string;
   email: string;
@@ -81,10 +86,7 @@ export default function CreditsManagement() {
       const user = users.find(u => u.id === userId);
       if (!user) return;
       const newCredits = Math.max(0, user.credits + delta);
-      const { error } = await supabase
-        .from('profiles')
-        .update({ credits: newCredits })
-        .eq('id', userId);
+      const { error } = await untypedRpc('admin_set_credits', { p_user_id: userId, p_credits: newCredits });
       if (error) throw error;
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, credits: newCredits } : u));
       setAdjustments(prev => ({ ...prev, [userId]: '' }));
@@ -99,10 +101,7 @@ export default function CreditsManagement() {
   const toggleBlock = async (userId: string, currentlyBlocked: boolean) => {
     setSaving(userId);
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ is_blocked: !currentlyBlocked })
-        .eq('id', userId);
+      const { error } = await untypedRpc('admin_set_blocked', { p_user_id: userId, p_blocked: !currentlyBlocked });
       if (error) throw error;
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, is_blocked: !currentlyBlocked } : u));
       toast.success(currentlyBlocked ? 'User unblocked' : 'User blocked');

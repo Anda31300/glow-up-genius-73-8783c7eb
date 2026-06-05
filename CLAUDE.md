@@ -14,27 +14,59 @@ En cas de conflit entre documents, l'ordre d'autorité est :
    Gouverne l'analyse, l'audit et la planification.
    S'applique avant toute implémentation.
 
-3. docs/architecture/COMPLIANCE_PROTOCOL.md
-   Gouverne l'exécution, la modification du code et les validations.
-   S'applique dès qu'une implémentation est envisagée.
+3. docs/architecture/STRATEGIC_VALIDATION_PROTOCOL.md
+   Gouverne la priorisation, l'impact business, le coût d'opportunité, la validation des hypothèses.
+   S'applique APRÈS audit/planification, AVANT toute exécution.
 
-4. docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md
+4. docs/architecture/COMPLIANCE_PROTOCOL.md
+   Gouverne l'exécution, la modification du code et les validations.
+   S'applique dès qu'une implémentation est envisagée (décision stratégique déjà prise).
+
+5. docs/architecture/POST_VERIFICATION_PROTOCOL.md
+   Gouverne la validation APRÈS exécution (post-resolution, launch readiness).
+   S'applique automatiquement après chaque batch de corrections.
+
+6. docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md
    Contraintes d'architecture, prompt engineering et règles transverses.
 
-5. MEMORY.md
+7. MEMORY.md
    Contexte projet persistant.
    Ne peut pas contredire les protocoles supérieurs.
 
-6. Documentation d'architecture
+8. Documentation d'architecture
    Référence métier et technique.
 
-7. Mission utilisateur
+9. Mission utilisateur
    Doit respecter tous les niveaux supérieurs.
 ```
 
 **Principe de domaine :** toute déclaration "prime sur tout" dans un document
 s'entend comme "prime sur tout **dans son domaine de responsabilité**" —
 jamais comme annulation de l'autorité des protocoles de rang supérieur.
+
+### 🔒 AUTHORITY LOCK — bootstrap vs domain (définitif)
+
+**BOOTSTRAP AUTHORITY — CLAUDE.md est l'autorité suprême UNIQUEMENT sur :**
+- le chargement des protocoles (quels fichiers, dans quel ordre)
+- la hiérarchie de résolution des conflits
+- le workflow global de session
+
+CLAUDE.md ne contient JAMAIS de règles métier détaillées — il les référence.
+
+**DOMAIN AUTHORITY — chaque protocole spécialisé est souverain dans son domaine :**
+- `MASTER_MISSION_PROTOCOL.md` → analyse, audit, planification (30→3, Phase 2.5)
+- `STRATEGIC_VALIDATION_PROTOCOL.md` → priorisation, impact business, coût d'opportunité, validation hypothèses
+- `COMPLIANCE_PROTOCOL.md` → exécution, modification du code, validation pendant exécution
+- `POST_VERIFICATION_PROTOCOL.md` → validation après correction, launch readiness
+- autres protocoles → leur domaine respectif
+
+**Résolution de conflit (ordre strict) :**
+1. Identifier le domaine concerné
+2. Le protocole du domaine gagne (CLAUDE.md s'y soumet sur le fond)
+3. CLAUDE.md ne reprend jamais les règles métier détaillées — seulement le routage
+
+> **CLAUDE.md = orchestrateur mince (kernel). Les protocoles = modules souverains.**
+> CLAUDE.md est lu en premier (bootstrap) mais délègue toute autorité métier.
 
 ---
 
@@ -77,13 +109,13 @@ Audit                       (MASTER_MISSION_PROTOCOL Phase 1/1.5)
 ↓
 30→3 Planning               (MASTER_MISSION_PROTOCOL Phase 2)
 ↓
+STRATEGIC VALIDATION        (STRATEGIC_VALIDATION_PROTOCOL — 7 étapes)
+  Hypothesis · Evidence · Opportunity Cost · Business Impact Score
+  · Launch Classification · Kill Test · Strategic Recommendation
+  → Build Now/Soon → continuer
+  → Build Later/Do Not Build → reporter, STOP
+↓
 ── STATE 4 : WAITING USER VALIDATION ──
-↓
-BUSINESS IMPACT GATE        (COMPLIANCE_PROTOCOL Phase 2)
-  → P0/P1 → continuer
-  → P2/P3 → reporter, STOP
-↓
-PROOF OF NECESSITY          (COMPLIANCE_PROTOCOL Phase 2)
 ↓
 PRE-COMPLIANCE              (COMPLIANCE_PROTOCOL Phase 2)
 ↓
@@ -100,9 +132,21 @@ HYPOTHESIS AUDIT            (COMPLIANCE_PROTOCOL Phase 4c)
 SELF AUDIT                  (COMPLIANCE_PROTOCOL Phase 5)
 ↓
 CONFIDENCE SCORE            (COMPLIANCE_PROTOCOL Phase 5b)
+↓
+── POST VERIFICATION GATE (obligatoire après tout batch de corrections) ──
+↓
+POST VERIFICATION           (POST_VERIFICATION_PROTOCOL — 4 agents + conflict detection)
+↓
+LAUNCH READINESS ASSESSMENT (POST_VERIFICATION_PROTOCOL Étape 5 — 3 scores)
+↓
+VERIFICATION REPORT         (docs/audits/VERIFICATION_[SCOPE].md)
+↓
+MISSION COMPLETE            (uniquement si Execution + Verification + Readiness + Report ✅)
 ```
 
-**INTERDICTION ABSOLUE :** passer de Planning → Implémentation sans STATE 4 + USER VALIDATION CHECK.
+**INTERDICTION ABSOLUE :**
+- Passer de Planning → Implémentation sans STATE 4 + USER VALIDATION CHECK.
+- Déclarer une mission `Completed ✅` sans POST VERIFICATION + LAUNCH READINESS + VERIFICATION REPORT.
 
 Aucune étape ne peut être sautée. Aucun code avant PRE-COMPLIANCE. Aucune tâche terminée sans POST-COMPLIANCE.
 
@@ -148,11 +192,8 @@ Savings table is in `docs/architecture/PROMPT_UNIVERSAL_INSTRUCTIONS.md` Phase -
 
 ## TypeScript Baseline
 
-```bash
-rtk npx tsc --noEmit   # or: node_modules/.bin/tsc --noEmit
-```
-
-Zero errors required before any commit.
+> **→ Règle de validation détenue par `COMPLIANCE_PROTOCOL.md` (Validation Bash) et `POST_VERIFICATION_PROTOCOL.md` (Agent Type-Safety).**
+> Rappel orchestrateur : `tsc --noEmit` zéro erreur avant tout commit. La règle détaillée vit dans les protocoles de domaine.
 
 ## Architecture
 

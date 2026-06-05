@@ -508,7 +508,7 @@ const History = () => {
                       </div>
                       {item.advice && (
                         <div>
-                          <h4 className="font-semibold mb-1">{t('upload.result.tips')}</h4>
+                          <h4 className="font-semibold mb-1">{item.render_mode === 'creative' ? t('history.creativeVisionApplied') : t('history.whatWasRetouched')}</h4>
                           <p className="text-sm text-muted-foreground whitespace-pre-line">{sanitizeAiText(item.advice)}</p>
                         </div>
                       )}
@@ -671,7 +671,7 @@ const History = () => {
 
                         {item.advice && (
                           <div>
-                            <h4 className="font-semibold mb-1">{t('upload.result.tips')}</h4>
+                            <h4 className="font-semibold mb-1">{item.render_mode === 'creative' ? t('history.creativeVisionApplied') : t('history.whatWasRetouched')}</h4>
                             <p className="text-sm text-muted-foreground whitespace-pre-line">{sanitizeAiText(item.advice)}</p>
                           </div>
                         )}

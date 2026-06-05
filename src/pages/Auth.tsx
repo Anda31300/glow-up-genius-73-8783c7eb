@@ -12,6 +12,7 @@ import Logo from "@/components/Logo";
 import { LogIn, UserPlus, Mail, Lock, User, Calendar, Globe } from "lucide-react";
 import { z } from "zod";
 import { isDisposableEmail } from "@/lib/disposableEmailGuard";
+import { TurnstileWidget, isTurnstileEnabled } from "@/components/TurnstileWidget";
 
 const LegalConsentMention = () => {
   const { t } = useLanguage();
@@ -57,6 +58,9 @@ const Auth = () => {
     country: "",
   });
   
+  // P0.3: Turnstile token (only used when feature flag enabled via VITE_TURNSTILE_SITE_KEY)
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
+
   // Login state
   const [loginData, setLoginData] = useState({
     email: "",
@@ -73,6 +77,22 @@ const Auth = () => {
       if (isDisposableEmail(validated.email)) {
         toast.error(t('auth.disposableEmailToast'));
         return;
+      }
+
+      // P0.3: Turnstile anti-bot (only when feature flag enabled — soft-fail otherwise)
+      if (isTurnstileEnabled()) {
+        if (!turnstileToken) {
+          toast.error(t('auth.turnstileRequired'));
+          return;
+        }
+        const { data: tsResult } = await supabase.functions.invoke('verify-turnstile', {
+          body: { token: turnstileToken },
+        });
+        if (!tsResult?.success) {
+          toast.error(t('auth.turnstileFailed'));
+          setTurnstileToken("");
+          return;
+        }
       }
 
       setLoading(true);
@@ -357,6 +377,8 @@ const Auth = () => {
 
                 <LegalConsentMention />
 
+                {/* P0.3: Turnstile widget — renders only when feature flag enabled */}
+                <TurnstileWidget onToken={setTurnstileToken} onExpire={() => setTurnstileToken("")} />
 
                 <Button
                   type="submit"

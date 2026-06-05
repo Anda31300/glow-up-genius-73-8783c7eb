@@ -78,13 +78,11 @@ Toute modification doit suivre :
 ```
 DOCUMENT INGESTION REPORT  (si document fourni)
 ↓
-AUDIT
+AUDIT                              (MASTER)
 ↓
-BUSINESS IMPACT GATE       ← est-ce nécessaire maintenant ?
+STRATEGIC VALIDATION               (STRATEGIC_VALIDATION_PROTOCOL — faut-il le faire, maintenant ?)
 ↓
-PROOF OF NECESSITY         ← impact si non corrigé ?
-↓
-PRE-COMPLIANCE             ← comment le faire proprement ?
+PRE-COMPLIANCE             ← comment le faire proprement ?   [Compliance commence ici]
 ↓
 USER VALIDATION CHECK      ← autorisation explicite
 ↓
@@ -100,6 +98,9 @@ SELF AUDIT
 ↓
 CONFIDENCE SCORE
 ```
+
+> La question « faut-il le faire / est-ce le bon problème » est traitée AVANT Compliance,
+> par `STRATEGIC_VALIDATION_PROTOCOL.md`. Compliance assume que la décision stratégique est prise.
 
 L'ordre est obligatoire. Aucune étape ne peut être sautée.
 
@@ -189,66 +190,41 @@ Pourquoi la modification respecte toutes les règles concernées.
 
 ---
 
-## BUSINESS IMPACT GATE (obligatoire — avant toute implémentation)
+## VALIDATION STRATÉGIQUE (Business Impact / Proof of Necessity)
 
-Pour chaque item à implémenter, évaluer :
-
-```
-BUSINESS IMPACT GATE
-
-Impact utilisateur réel :   [nul / faible / modéré / critique]
-Impact revenu réel :        [nul / faible / modéré / critique]
-Impact sécurité réel :      [nul / faible / modéré / critique]
-Probabilité du risque :     [< 1% / 1-10% / 10-50% / > 50%]
-Horizon temporel :          [aujourd'hui / semaine 1 / mois 1 / post-croissance]
-
-Catégorie :
-P0 = bloque le lancement
-P1 = doit être fait avant croissance
-P2 = peut attendre après les premiers utilisateurs
-P3 = optimisation future
-
-Décision : IMPLÉMENTER / REPORTER
-```
-
-**Règle absolue :** ne jamais proposer de corriger un P2/P3 avant qu'un P0/P1
-validé dans le plan ne soit terminé.
-
-**Contexte de lancement à toujours garder en tête :**
-- Aucun utilisateur → probabilité d'attaque = quasi nulle
-- Aucun trafic → problèmes de performance = théoriques
-- Aucune charge → rate limiting = prématuré
-- Aucun revenu → optimisations = post-lancement
+> **→ Déplacé vers `docs/architecture/STRATEGIC_VALIDATION_PROTOCOL.md` (v1.0).**
+> La priorisation, l'impact business, le coût d'opportunité et la validation des hypothèses
+> relèvent de la **Strategic Authority**, pas de l'exécution. Ce protocole s'exécute AVANT
+> Compliance : MASTER → STRATEGIC_VALIDATION → COMPLIANCE.
+> Il comprend : Hypothesis Audit · Evidence Audit · Opportunity Cost · Business Impact Score ·
+> Launch Classification · Kill Test · Strategic Recommendation (Build Now/Soon/Later/Do Not Build).
+>
+> COMPLIANCE ne traite plus la question « faut-il le faire » — seulement « comment le faire proprement ».
 
 ---
 
-## PROOF OF NECESSITY (obligatoire pour tout gap détecté)
+## RÈGLE : 30→3 RECONSIDÉRATION (jugement, non systématique)
 
-Prouver qu'un gap DOIT être corrigé maintenant — pas seulement qu'il peut l'être.
+Après une analyse approfondie d'un fichier ou d'un module, si tu détectes que ta compréhension du problème a **significativement évolué** par rapport au plan initial :
 
+**Déclencher un nouveau 30→3 avant tout code si :**
+- L'architecture réelle est différente de ce que le plan supposait
+- Un meilleur plan émerge clairement de l'analyse (gains ≥ 30% impact ou ≥ 30% risque en moins)
+- Une dépendance cachée invalide l'approche prévue
+
+**Ne pas déclencher si :**
+- Le changement est chirurgical et l'audit l'a déjà analysé précisément
+- Il s'agit d'un remplacement de valeur, CSS, ou string sans choix architectural
+- L'approche est identique à un pattern déjà validé en production
+
+**Format si reconsidération déclenchée :**
 ```
-PROOF OF NECESSITY
-
-Gap identifié :    [description]
-
-Impact si non corrigé :
-  - Scénario concret : ...
-  - Qui est affecté : ...
-  - Quand : ...
-
-Probabilité réelle :    [%] — justification
-Conséquence business :  [perte revenu / perte utilisateur / faille légale / crash]
-
-Décision :
-  ✅ Corriger maintenant — car [raison spécifique]
-  ⏳ Reporter à [P1/P2/P3] — car [raison spécifique]
+⚠️ 30→3 RECONSIDÉRÉ — raison : [ce qui a changé dans la compréhension]
+→ Nouveau plan A / B / C
+→ MISSION STATUS (attente validation utilisateur)
 ```
 
-**Distinction fondamentale :**
-- Ingénieur : "Est-ce qu'on peut le faire ?" → faisabilité
-- Tech lead : "Est-ce qu'on doit le faire maintenant ?" → nécessité
-
-Un gap sans PROOF OF NECESSITY ne génère aucune action.
+**Interdiction de coder sans repasser par STATE 4 si le 30→3 est déclenché.**
 
 ---
 
@@ -508,67 +484,15 @@ Le Juge 16 points (quantum scoring) confirme l'absence de régression de score a
 
 ---
 
-## PROTOCOLE POST-RESOLUTION — 4 agents parallèles
+## PROTOCOLE POST-RESOLUTION
 
-Déclencher automatiquement après chaque sprint de corrections issu d'un rapport d'audit.
-
-### Étape 1 — Vérification croisée (4 agents parallèles)
-
-| Agent | Mission |
-|-------|---------|
-| **Audit-Source** | Vérifier item par item si la résolution est EFFECTIVE (grep dans le code, pas juste "on l'a fait") |
-| **Regression** | Vérifier que chaque changement n'a PAS cassé de fonctionnalité existante |
-| **Type-Safety** | `tsc --noEmit` + vérifier que les nouvelles interfaces sont cohérentes avec les existantes |
-| **Cross-Module** | Vérifier les connexions inter-modules (SSE events, props, state, DB queries) |
-
-### Étape 2 — Scoring before/after
-
-- Documenter le score AVANT (rapport d'audit original)
-- Évaluer le score APRÈS avec les mêmes critères
-- Justifier le delta avec des preuves (lignes de code, grep results)
-- Si delta < +0.5 → questionner si la résolution était suffisante
-
-### Étape 3 — Détection de conflits générés
-
-```
-- [ ] Nouveau champ SSE → optionnel (`field?: type`) avec fallback frontend ?
-- [ ] Mutation d'état existant → modifié ou seulement ajouté ?
-- [ ] Changement scoring → calculateRefinementGoal() impacté ?
-- [ ] Changement UI → 3 vues (carousel, DetailsTab, ScoreBreakdown) cohérentes ?
-- [ ] Changement i18n → 6 langues à jour ?
-- [ ] Changement backend → SSE handler frontend reçoit le nouveau champ ?
-- [ ] Suppression de code → aucun consommateur n'en dépendait ?
-```
-
-### Étape 4 — Recherche experte (si domaine spécialisé)
-
-| Domaine | Source | Quoi chercher |
-|---------|--------|---------------|
-| Scoring/ML | arXiv, Gemini docs | Multi-criteria scoring best practices |
-| Image Processing | Replicate docs, FLUX/Nano | Paramètres optimaux, edge cases |
-| SSE/Streaming | MDN EventSource, Supabase | Reconnexion, timeout, format |
-| Security/DB | OWASP, Supabase RLS | Race conditions, atomic ops |
-| i18n | MDN Intl, CLDR | Pluralization, RTL |
-
-Toute recherche externe résumée en ≤5 lignes AVANT application au code.
-
-### Étape 5 — Rapport de vérification
-
-Produire `VERIFICATION_[SCOPE].md` dans `docs/audits/` :
-- Scorecard before→after par axe
-- Items résolus avec preuve
-- Items NON résolus avec plan exact
-- Anticipation des conflits pour les prochaines résolutions
-- Matrice Pareto (P0/P1/P2)
-
-### Anti-patterns post-résolution
-
-- ❌ "On a commité, c'est bon" → Vérifier que le changement est EFFECTIF dans le code
-- ❌ Résoudre un problème et en créer un autre → Checklist conflits OBLIGATOIRE
-- ❌ Oublier les 6 langues i18n → Toute modif i18n = 6 fichiers simultanément
-- ❌ Champs SSE non-optionnels → TOUJOURS `field?: type` pour backward compat
-- ❌ Modifier le scoring sans vérifier `calculateRefinementGoal()` → Cascade check
-- ❌ "Probablement résolu" sans grep de confirmation → Preuve ou rien
+> **→ Déplacé vers `docs/architecture/POST_VERIFICATION_PROTOCOL.md` (v1.0).**
+> Ce protocole concerne la validation APRÈS exécution. Il s'exécute automatiquement
+> après chaque batch de corrections (audit, review, conformité, mission de correction)
+> et comprend 6 étapes : Vérification croisée 4-agents · Before/After Scoring ·
+> Conflict Detection · Expert Validation · **Launch Readiness Assessment** · Verification Report.
+>
+> Aucune mission ne peut être `Completed ✅` sans avoir traversé ce protocole.
 
 ---
 

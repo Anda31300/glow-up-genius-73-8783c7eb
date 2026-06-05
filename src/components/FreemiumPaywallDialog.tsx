@@ -15,6 +15,8 @@ import { Sparkles, Lock, Star, Zap, Crown } from "lucide-react";
 interface FreemiumPaywallDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  // P0.8 Case B: shown at analysis (insufficient credits to generate) vs default post-generation
+  variant?: 'default' | 'caseB';
 }
 
 type BillingPeriod = 'yearly' | 'monthly';
@@ -58,10 +60,13 @@ const PLANS = [
   },
 ] as const;
 
-export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDialogProps) {
+export function FreemiumPaywallDialog({ open, onOpenChange, variant = 'default' }: FreemiumPaywallDialogProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [billing, setBilling] = useState<BillingPeriod>('yearly');
+  // P0.8: Case B copy (at analysis) vs default (post-generation, blurred results)
+  const titleKey = variant === 'caseB' ? 'freemiumPaywall.caseBTitle' : 'freemiumPaywall.unlockTitle';
+  const descKey = variant === 'caseB' ? 'freemiumPaywall.caseBDesc' : 'freemiumPaywall.resultsReady';
 
   const handleSelectPlan = (planId: string) => {
     navigate('/plans', { state: { selectedPlan: planId, billing } });
@@ -77,11 +82,11 @@ export function FreemiumPaywallDialog({ open, onOpenChange }: FreemiumPaywallDia
             <div className="flex items-center gap-2">
               <Lock className="w-5 h-5 text-primary" />
               <AlertDialogTitle className="font-heading text-lg">
-                {t('freemiumPaywall.unlockTitle')}
+                {t(titleKey)}
               </AlertDialogTitle>
             </div>
             <AlertDialogDescription className="text-sm text-muted-foreground">
-              {t('freemiumPaywall.resultsReady')}
+              {t(descKey)}
             </AlertDialogDescription>
           </AlertDialogHeader>
 

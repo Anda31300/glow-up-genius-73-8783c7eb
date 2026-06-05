@@ -9,6 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Loader2, Search, Shield, User } from "lucide-react";
 
+// Phase B: admin-only RPCs are not in the generated Database types yet.
+// Mirror the repo's untyped-access pattern (cf. AdminOracle untypedFrom).
+const untypedRpc = (fn: string, args: Record<string, unknown>) =>
+  (supabase as unknown as { rpc: (f: string, a: Record<string, unknown>) => Promise<{ error: unknown }> }).rpc(fn, args);
+
 const UsersManagement = () => {
   const [users, setUsers] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,10 +85,7 @@ const UsersManagement = () => {
 
   const updateUserCredits = async (userId: string, newCredits: number) => {
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ credits: newCredits })
-        .eq('id', userId);
+      const { error } = await untypedRpc('admin_set_credits', { p_user_id: userId, p_credits: newCredits });
 
       if (error) throw error;
       

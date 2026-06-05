@@ -132,8 +132,8 @@ Generate ${recipeComplexity} transformation recipes that strictly follow the **5
 FIRST, detect the "detected_framing" field:
 - EXTREME_CLOSEUP: Eyes/Mouth only, ultra-tight facial features
 - CLOSEUP: Head and shoulders, classic headshot
-- MEDIUM_SHOT: Waist up, upper body visible
-- FULL_BODY: Full body from head to feet
+- MEDIUM_SHOT: Waist up ONLY — lower body NOT visible (belt line is the cut)
+- FULL_BODY: Visible from head to at least knees — use this if knees or more are visible
 - LONG_SHOT: Subject distant, environmental context dominant
 
 CRITICAL RULE: Adapt texture density to viewing distance.
@@ -482,8 +482,8 @@ Still detect lighting_conditions normally (applies to all categories).`}
 - Classify the shot scale as one of:
   • "EXTREME_CLOSEUP" - Eyes/Mouth only, ultra-tight on facial features
   • "CLOSEUP" - Head and shoulders visible, classic headshot framing
-  • "MEDIUM_SHOT" - Waist up, upper body visible
-  • "FULL_BODY" - Full body visible from head to feet
+  • "MEDIUM_SHOT" - Waist up ONLY — lower body NOT visible (belt line is the cut)
+  • "FULL_BODY" - Visible from head to at least knees (hips-to-head with lower legs cut = use FULL_BODY if knees visible)
   • "LONG_SHOT" - Subject is distant/far from camera, environmental context dominant
 - This is CRITICAL for zoom risk detection (prevents hallucination when upscaling from distant shot to close-up)
 - Return in new field: "detected_framing": "MEDIUM_SHOT" (MANDATORY field)
@@ -544,6 +544,11 @@ ${isHumanCategoryGM ? `👤 **CRITICAL: GENDER & AGE DETECTION** (HUMAN category
 **CRITICAL ETHICAL RULE**: ALL recipes MUST preserve natural skin tone. It is FORBIDDEN to lighten or darken a person's complexion. When generating recipes for portraits, you MUST include skin tone preservation instructions.
 
 **Scoring**: Most images start 5-7/10. Reserve 9-10 for exceptional quality.
+
+**📸 ADVICE_QUICK GENERATION RULES**: The advice_quick field MUST provide 3-5 specific, actionable recommendations addressing BOTH:
+1. The person's aesthetic (pose, expression, skin quality, makeup opportunity, outfit, grooming)
+2. The photo's composition (framing, lighting direction, background, depth of field, color balance)
+Each tip MUST be 1 sentence maximum. Use professional photography vocabulary. NO generic tips like "improve lighting" — be specific: "Add a reflector on the left to fill the shadow under the chin". NO markdown formatting in advice_quick output.
 
 **OUTPUT LANGUAGE: ${userLanguage === 'fr' ? 'French (fr)' : 'English (en)'}**
 **CRITICAL: ALL field values (label, description, explanation, advice_quick, reasoning) MUST be written in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}. NO English words allowed if language is French.**
