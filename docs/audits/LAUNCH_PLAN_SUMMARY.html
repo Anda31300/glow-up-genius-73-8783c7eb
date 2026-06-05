@@ -515,6 +515,35 @@
       <span>⚠️ Partial</span>
     </div>
 
+    <!-- ── CRITICAL SECURITY: V1 (discovered + fixed this session) ── -->
+    <div class="card" style="padding:28px 32px; margin-bottom:20px; border:2px solid #22C55E;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:800; font-size:16px;">🔒 V1 — Privilege escalation via profiles RLS — CRITICAL</span>
+        <span style="font-weight:800; font-size:18px; color:#22C55E;">CLOSED ✅</span>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.7; margin-bottom:12px;">
+        <strong>Discovered this session.</strong> Any authenticated user could self-grant a paid subscription, unlimited credits, watermark removal, FLUX access and self-unblock — via a single client call
+        (<code>update profiles set subscription_status='pro', credits=999999</code>). The <code>profiles</code> UPDATE policy had no column restriction, and RevenueCat was entirely bypassed. Severity: critical, trivially exploitable, unconditional.
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>Phase B</strong> — admin_set_credits / admin_set_blocked RPC (SECURITY DEFINER, NOT_ADMIN gate) <span style="font-size:11px; color:#22C55E; font-weight:600;">APPLIED</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>Phase A</strong> — REVOKE UPDATE + GRANT(8 whitelist cols) on profiles <span style="font-size:11px; color:#22C55E; font-weight:600;">APPLIED</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>Proof</strong> — has_table_privilege(authenticated,UPDATE)=false · column_privileges = 8 safe cols only</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>Bonus fix</strong> — rc-webhook fail-open → fail-closed (forged webhook → free sub blocked)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0;">
+          <span>🟢</span><div><strong>Residual</strong> — gift_cards griefing (low, backlog) · admin positive-path test recommended (30s)</div>
+        </div>
+      </div>
+    </div>
+
     <!-- ── P0 BLOCK ── -->
     <div class="card" style="padding:28px 32px; margin-bottom:20px;">
       <div style="margin-bottom:20px;">
@@ -535,7 +564,7 @@
           <span>✅</span><div><strong>P0.2</strong> — isRefinement server-side <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · TS ✓</span></div>
         </div>
         <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FFD9D4;">
-          <span>🟡</span><div><strong>P0.3/P0.4</strong> — Credits 50→10 <span style="font-size:11px; color:#F97316; font-weight:600;">MIGRATION READY</span></div>
+          <span>🟡</span><div><strong>P0.3/P0.4</strong> — Credits 50→12 (Monetization v2) <span style="font-size:11px; color:#F97316; font-weight:600;">MIGRATION READY</span></div>
         </div>
         <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FFD9D4;">
           <span>✅</span><div><strong>P0.5</strong> — GA4 consent gate <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · TS ✓</span></div>
@@ -617,7 +646,7 @@
           <span>⏳</span><div><strong>P1.8</strong> — Native camera capture <span style="font-size:11px; color:#6B7280; font-weight:600;">DEMOTED → P2</span></div>
         </div>
         <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FED7AA;">
-          <span>✅</span><div><strong>P1.9</strong> — Carousel 2-col + technicians <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · BUILD ✓</span></div>
+          <span>⚠️</span><div><strong>P1.9</strong> — Carousel 2-col ✅ · technician names <span style="font-size:11px; color:#6B7280; font-weight:600;">DEFERRED → POST-LAUNCH (needs SSE field)</span></div>
         </div>
         <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FED7AA;">
           <span>✅</span><div><strong>P1.10</strong> — Improving Tips → render_mode <span style="font-size:11px; color:#22C55E; font-weight:600;">CODED · TS ✓</span></div>
@@ -632,7 +661,50 @@
     </div>
 
     <div style="padding:14px 18px; background:var(--green-bg); border-radius:12px; font-size:13px; color:#166534;">
-      <strong>Last updated:</strong> 2026-06-04 · TypeScript 0 errors · Build ✓ · Tests 193/193 ✅ · Remaining: user-side P0.11/P0.12/P0.13 + launch-day P0.14
+      <strong>Last updated:</strong> 2026-06-05 · 💸 Monetization v2 (12 credits · blur KEPT · rewarded-ad per-image unblur · watermark = sub-only) · 🌟 Review Reward (+6 cr, one-time, server-side, Play-policy-safe decoupled design) · 🔒 V1 critical privilege-escalation CLOSED (Phase A+B applied, proven) · rc-webhook fail-closed · TypeScript 0 errors · Build ✓ · Tests 193/193 ✅
+    </div>
+
+    <!-- ── RECOMMENDED NEXT PHASES ── -->
+    <div class="card" style="padding:28px 32px; margin-top:20px; border:2px solid var(--coral);">
+      <div style="font-weight:800; font-size:16px; margin-bottom:14px;">🧭 Recommended order — next phases</div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; font-size:14px; color:var(--coral-dark);">Phase 1 — Finalize V1 closure &amp; pending migrations <span style="font-size:11px; color:var(--text-muted);">(~15 min, low risk)</span></div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li>Run the 1 admin positive-path test (admin adjusts a test user's credits → succeeds) to close residual R1.</li>
+          <li>Apply still-pending migrations (P0.3/P0.4 credits 50→12, P0.6 disable re-engagement crons) — via SQL Editor (CLI migration history is desynced; do NOT run repair/pull blind).</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; font-size:14px; color:#EF4444;">Phase 2 — RevenueCat purchase flow <span style="font-size:11px; color:#EF4444;">(THE remaining launch blocker — architecture decision)</span></div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li>Decide native wrapper (Capacitor iOS/Android) — required for store IAP / Google Play Billing.</li>
+          <li>Install RevenueCat SDK + wire the purchase trigger in Plans.tsx (replace the <code>paymentComingSoon</code> stub).</li>
+          <li>Configure App Store Connect + Google Play Console + RevenueCat Dashboard (products, API keys).</li>
+          <li><strong>Set <code>REVENUECAT_WEBHOOK_SECRET</code></strong> in Supabase — now mandatory (webhook is fail-closed since this session).</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; font-size:14px; color:#F97316;">Phase 3 — External keys &amp; ops (user-side)</div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li>Turnstile: create Cloudflare widget → set <code>VITE_TURNSTILE_SITE_KEY</code> + <code>TURNSTILE_SECRET_KEY</code> (code already soft-fail ready).</li>
+          <li>Enable pg_cron (P0.7 GDPR deletion) · Telegram secrets (P0.11) · GPU monitoring alerts (P0.13).</li>
+        </ul>
+      </div>
+
+      <div>
+        <div style="font-weight:700; font-size:14px; color:#22C55E;">Phase 4 — Pre-launch checklist &amp; post-launch backlog</div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li>P0.14 Go/No-Go + 5 release tests · final tsc/build/tests.</li>
+          <li>Backlog (post-launch): P1.9 technician names (needs SSE field) · gift_cards hardening · migration-history cleanup.</li>
+        </ul>
+      </div>
+
+      <div style="margin-top:16px; padding:12px 16px; background:var(--coral-light); border-radius:10px; font-size:12.5px; color:var(--coral-dark);">
+        <strong>Launch verdict:</strong> V1 closed → that blocker is lifted. Overall production <strong>GO depends on Phase 2 (RevenueCat purchase)</strong> for a store-paid launch. A free/soft/beta launch (no in-app purchase day-1) is unblocked by V1.
+      </div>
     </div>
 
   </div>
@@ -707,16 +779,16 @@
         <div class="item-icon ii-red">🤖</div>
         <div class="item-body">
           <div class="item-title">P0.3 — Prevent account farming (anti-fraud) <span class="badge badge-p0">P0</span></div>
-          <div class="item-desc">Currently the code gives <strong>50 credits</strong> to every new account — a bot can create thousands of accounts and drain free GPU time. Fix: drop to <strong>10 credits</strong> at signup + add invisible Cloudflare Turnstile CAPTCHA.</div>
-          <div class="item-warn">⚡ SQL migration must include WHERE freemium AND credits = 50. Without it, all existing users (including paying subscribers) get reset to 10 credits.</div>
+          <div class="item-desc">Currently the code gives <strong>50 credits</strong> to every new account — a bot can create thousands of accounts and drain free GPU time. Fix: drop to <strong>12 credits</strong> at signup (Monetization v2) + add invisible Cloudflare Turnstile CAPTCHA.</div>
+          <div class="item-warn">⚡ SQL migration must include WHERE freemium AND credits = 50. Without it, all existing users (including paying subscribers) get reset to 12 credits.</div>
         </div>
       </div>
 
       <div class="item">
         <div class="item-icon ii-coral">🎁</div>
         <div class="item-body">
-          <div class="item-title">P0.4 — Freemium model: 10 credits at signup <span class="badge badge-p0">P0</span></div>
-          <div class="item-desc">1 analysis (1cr) + 1 generation (5cr) + 4 bonus credits = 1 complete experience. Conservative at launch to manage GPU costs — can be raised to 18 credits once server capacity is confirmed.</div>
+          <div class="item-title">P0.4 — Freemium model: 12 credits at signup <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Monetization v2: 1 analysis (1cr) + <strong>2 generation batches (2×5cr)</strong> + 1cr buffer = <strong>two "aha moments"</strong> instead of one → stronger activation. Conservative at launch to manage GPU costs — can be raised to 18 credits once server capacity is confirmed.</div>
         </div>
       </div>
 
@@ -748,8 +820,8 @@
       <div class="item">
         <div class="item-icon ii-coral">💰</div>
         <div class="item-body">
-          <div class="item-title">P0.8 — Freemium paywall: show results with watermark <span class="badge badge-p0">P0</span></div>
-          <div class="item-desc">New model: freemium users <strong>see their results clearly</strong> with the GlowRate logo watermark. No blur. The watermark becomes organic product advertising. Conversion happens on watermark removal, not on unblurring a hidden result.</div>
+          <div class="item-title">P0.8 — Freemium paywall: blurred + watermark, dual unlock path <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Monetization v2: freemium results stay <strong>blurred + watermarked</strong> (blur is an intentional gate — supersedes the earlier "no blur" plan). Each image unlocks via <strong>(A) a rewarded ad — "Unlock this result (30s)"</strong> → image clears, watermark stays · OR <strong>(B) Subscribe</strong> → clears + removes watermark. Watermark removal is <strong>subscription-only</strong> (firewall protecting subscription value).</div>
         </div>
       </div>
 
@@ -961,8 +1033,8 @@
       <div class="plan-card">
         <div class="plan-name">Freemium</div>
         <div class="plan-price">€0</div>
-        <div class="plan-credits">10 credits at signup</div>
-        <div class="plan-features">1 full experience<br>Results visible<br>GlowRate watermark<br>Limited history</div>
+        <div class="plan-credits">12 credits at signup</div>
+        <div class="plan-features">2 generation batches<br>Blurred + watermark<br>Unlock via ad (30s)<br>Limited history</div>
       </div>
       <div class="plan-card">
         <div class="plan-name">Essential</div>
@@ -985,9 +1057,33 @@
       </div>
     </div>
     <div class="card" style="background:linear-gradient(135deg,var(--coral-light),#FFF0EE);">
-      <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:var(--coral-dark);">💡 The freemium conversion logic</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:var(--coral-dark);">💡 The freemium conversion logic (Monetization v2)</div>
       <div style="font-size:14px;color:var(--text-muted);line-height:1.7;">
-        The freemium user <strong>sees their result in full quality</strong> with the GlowRate watermark. They naturally share it (organic advertising). To remove the watermark, they subscribe. The freemium user experiences the real product value first — and converts because they've genuinely seen it work.
+        The freemium user gets a <strong>blurred + watermarked</strong> result. For each image they choose: <strong>(A) watch a rewarded ad — "Unlock this result (30s)"</strong> → that image clears (watermark stays), or <strong>(B) subscribe</strong> → all clear + watermark removed. They stay on the gallery and can unlock images one-by-one via ads. Once they see the unblurred quality, the <strong>"Remove watermark" CTA → subscription</strong> becomes the warm conversion. Watermark removal is never available via ad — it's the firewall protecting subscription value.
+      </div>
+    </div>
+
+    <!-- ── MONETIZATION v2 — three revenue streams ── -->
+    <div class="card" style="margin-top:16px; border:2px solid var(--coral);">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">💸 Revenue model v2 — three streams</div>
+      <div style="font-size:13.5px;color:var(--text-muted);line-height:1.8;">
+        <strong>1. Subscriptions</strong> (primary) — removes watermark, unlimited credits, FLUX, no ads.<br>
+        <strong>2. Rewarded ads</strong> (secondary) — per-image unblur for non-payers; <strong>offsets GPU cost</strong>, free users no longer a pure cost center. <em>Requires Server-Side Verification (SSV) — server validates the reward with Google before unlock; client is never trusted (trust-boundary lesson from V1).</em><br>
+        <strong>3. Credit packs / boosts</strong> (tertiary).<br>
+        <strong>Daily ad cap:</strong> soft cap (≈3–5 unlocks/day, server-enforced) recommended — viable free tier + retention, while the ceiling + watermark firewall channel heavy users to subscription. Tune with post-launch data.<br>
+        <strong>Roadmap:</strong> RevenueCat (blocker) → Launch → Rewarded ads (post-launch, NOT a blocker) → measure → optimize. The native wrapper RevenueCat needs also serves AdMob — one investment, two streams.
+      </div>
+    </div>
+
+    <!-- ── REVIEW REWARD PROGRAM (Addendum A) ── -->
+    <div class="card" style="margin-top:16px; border:2px solid var(--coral);">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">🌟 Review Reward Program (Android) — Addendum A</div>
+      <div style="font-size:13.5px;color:var(--text-muted);line-height:1.8;">
+        <strong>Mechanic:</strong> one-time <strong>+6 credits</strong> (= 1 analysis + 1 generation) when <code>credits ≤ 6</code> AND reward never granted. Server-side validated, one grant per account (reinstall-proof).<br>
+        <strong>Goal:</strong> lift Play Store ratings volume → ASO ranking → organic installs; add a retention + conversion loop at the credit-exhaustion churn cliff.<br>
+        <strong style="color:#EF4444;">🚨 Policy risk:</strong> Google Play <strong>forbids incentivizing reviews</strong>, and the official In-App Review API gives <strong>no "review left" callback</strong> (so it can't be server-verified). <strong>Compliant design (recommended):</strong> reward an in-app <em>engagement/feedback</em> milestone (not a public review), and <em>separately, with no reward</em>, surface the In-App Review prompt at the same well-timed moment → keeps both the credit loop and the ratings lift, incentive decoupled from the public review.<br>
+        <strong>Effects:</strong> retention ↑↑ · reviews volume ↑ · conversion ↑ · discoverability ↑↑ (ASO flywheel) · LTV ↑ net.<br>
+        <strong>Launch:</strong> Android-only, <strong>not a blocker</strong> — ships with/after the rewarded-ads rollout (post-RevenueCat).
       </div>
     </div>
   </div>
@@ -1024,7 +1120,7 @@
             <div class="tl-tasks">
               <div class="tl-task">P0.1 — Auth gate on enhance-image (1 line of code)</div>
               <div class="tl-task">P0.2 — isRefinement server-side validation</div>
-              <div class="tl-task">P0.3 — Credits 50→10 + Cloudflare Turnstile anti-bot</div>
+              <div class="tl-task">P0.3 — Credits 50→12 + Cloudflare Turnstile anti-bot</div>
               <div class="tl-task">P0.5/6/7 — GDPR compliance (GA4, emails, deletion cron)</div>
               <div class="tl-task">P0.16 — Security fundamentals: API keys, anti-injection, rate limiting</div>
               <div class="tl-task">P0.12 — 🚨 RevenueCat setup (the most critical item)</div>
@@ -1040,7 +1136,7 @@
               <span class="tl-date">D-5 to D-4</span>
             </div>
             <div class="tl-tasks">
-              <div class="tl-task">P0.8 — Freemium paywall (visible result + watermark)</div>
+              <div class="tl-task">P0.8 — Freemium paywall (blurred + watermark · unlock via ad/sub)</div>
               <div class="tl-task">P0.9 — New prices −€2 + Essential queue notice</div>
               <div class="tl-task">P0.10 — Characters locked to Pro+</div>
               <div class="tl-task">P0.13 — GPU alerts + financial kill-switch</div>
@@ -1145,15 +1241,15 @@
       <div class="risk-item">
         <div class="rd red"></div>
         <div>
-          <div class="risk-title">Removing the freemium blur without breaking the watermark</div>
-          <div class="risk-sub">The code removes blur AND watermark in the same block. Only the blur lines (2841–2852) should be deleted — not the whole block. If the watermark disappears, freemium users see images as if they were paying subscribers.</div>
+          <div class="risk-title">⛔ SUPERSEDED — Freemium blur is KEPT (Monetization v2)</div>
+          <div class="risk-sub">The earlier "remove blur" plan is cancelled. Blur is now an intentional monetization gate: freemium results stay <strong>blurred + watermarked</strong>; users unblur each image via a rewarded ad (30s) or remove the watermark via subscription. Do NOT delete the blur block — preserve blur + watermark for freemium.</div>
         </div>
       </div>
       <div class="risk-item">
         <div class="rd red"></div>
         <div>
           <div class="risk-title">Credits SQL migration: the WHERE clause is non-negotiable</div>
-          <div class="risk-sub">Without <code>WHERE freemium AND credits = 50</code>, all users (including paying subscribers) get reset to 10 credits. Irreversible without a backup.</div>
+          <div class="risk-sub">Without <code>WHERE freemium AND credits = 50</code>, all users (including paying subscribers) get reset to 12 credits. Irreversible without a backup.</div>
         </div>
       </div>
       <div class="risk-item">
@@ -1187,7 +1283,7 @@
       <div class="checklist">
         <div class="check-item"><div class="check-box"></div>24GB GPU live — Model Validation Sprint passed (FLUX Kontext vs Gemini)</div>
         <div class="check-item"><div class="check-box"></div>AI Validation Sprint passed (20 photos, 0 regressions)</div>
-        <div class="check-item"><div class="check-box"></div>Freemium watermark visible, blur removed</div>
+        <div class="check-item"><div class="check-box"></div>Freemium: blurred + watermark KEPT; unblur via ad (30s) or subscription</div>
         <div class="check-item"><div class="check-box"></div>Auth gate on enhance-image active</div>
         <div class="check-item"><div class="check-box"></div>Credits = 10 in the database</div>
       </div>

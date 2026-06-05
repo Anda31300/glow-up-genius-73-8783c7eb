@@ -10,6 +10,163 @@
 
 ---
 
+## 🔄 STATUS UPDATE — 2026-06-05 (current real situation)
+
+> This banner reflects the **actual state** after the remediation sprints. See `VERIFICATION_PRE_LAUNCH_FINAL.md` + `VERIFICATION_PRE_LAUNCH_RETROACTIVE.md` for evidence.
+
+### 🔒 V1 — Critical privilege escalation (NEW finding, NOW CLOSED)
+Discovered this session, **not in the original 40-item plan**: the `profiles` UPDATE RLS policy had **no column restriction** → any authenticated user could `update profiles set subscription_status='pro', credits=999999, is_blocked=false` in one client call → free premium + unlimited credits + watermark off + FLUX + self-unblock, **bypassing RevenueCat entirely**.
+- **Phase B applied** — `admin_set_credits` / `admin_set_blocked` RPC (SECURITY DEFINER + `has_role(admin)` gate, NOT_ADMIN confirmed) replace the admin UI's direct profile writes.
+- **Phase A applied** — `REVOKE UPDATE ON profiles FROM authenticated` + `GRANT UPDATE (8 whitelist cols)`. Proof: `has_table_privilege(authenticated, profiles, UPDATE)=false` · `column_privileges` = 8 safe columns only.
+- **Bonus** — `rc-webhook` changed fail-open → **fail-closed** (forged webhook can no longer grant a free subscription if the secret is set).
+- **Status: V1 = CLOSED** (engine-enforced). Residual: gift_cards griefing (low, backlog) + a 30s admin positive-path test recommended.
+
+### Coded/applied since 2026-06-03
+- ✅ P0.1, P0.2, P0.5, P0.8, P0.9, P0.10, P0.15 · P1.1–P1.7, P1.10, P1.11, P1.13 (TypeScript 0 err, build ✓, 193/193 tests)
+- 🟡 Migrations ready (apply via SQL Editor — CLI history desynced): P0.3/P0.4 credits 50→12 (Monetization v2), P0.6 disable re-engagement crons
+- ⚠️ P0.3 Turnstile: code-ready (soft-fail), needs external keys
+- 🟢 P1.9 technician names: **only the 2-col layout shipped** — names deferred post-launch (needs SSE field)
+- ⏳ User-side: P0.7 pg_cron, P0.11 Telegram, P0.12 RevenueCat, P0.13 GPU, P0.14 launch-day
+
+### 🧭 Recommended order — next phases
+1. **Finalize V1 + pending migrations** (~15 min): admin positive-path test + apply P0.3/P0.4/P0.6 via SQL Editor.
+2. **RevenueCat purchase flow** (THE remaining launch blocker): Capacitor wrapper + SDK + wire Plans.tsx (replace `paymentComingSoon` stub) + stores config + **set `REVENUECAT_WEBHOOK_SECRET`** (webhook now fail-closed).
+3. **External keys & ops** (user-side): Turnstile keys, pg_cron, Telegram, GPU monitoring.
+4. **Pre-launch checklist + backlog**: P0.14 Go/No-Go; backlog = P1.9 names, gift_cards hardening, migration-history cleanup.
+
+### Launch verdict (current)
+- **V1 blocker: lifted.**
+- **Production GO** for a store-paid launch still **gated by Phase 2 (RevenueCat purchase flow)** — currently a stub, no SDK/Capacitor. A free/soft/beta launch (no IAP day-1) is unblocked by V1.
+
+---
+
+## 💸 MONETIZATION v2 — Freemium funnel, rewarded ads & revenue model (2026-06-05)
+
+> **Strategic plan update — no implementation.** This section is the new source of truth for the freemium/monetization/onboarding/revenue/retention/user-journey assumptions. Where it conflicts with older sections, **this section wins** (older blur-removal and 10-credit assumptions are superseded).
+
+### Original assumptions impacted → New assumptions
+
+| # | Original assumption | New assumption (v2) |
+|---|---------------------|---------------------|
+| 1 | Free users = **10** credits | Free users = **12** credits → 1 analysis + **2** generation batches (two "aha moments") |
+| 2 | Plan to **remove blur** (clear + watermark) | **Blur KEPT** — intentional monetization gate (blurred + watermarked) |
+| 3 | Single conversion path: blur → **Subscribe** | **Dual path**: blurred result → **(A) `Unlock this result (30s)` rewarded ad** OR **(B) Subscribe** |
+| 4 | Unblur only via subscription | **Per-image** unblur via rewarded ad (watermark **stays**); subscription unblurs **and** removes watermark |
+| 5 | Watermark = passive ad | Watermark removal = **primary premium trigger**, **subscription-only** (never via ad) — strategic firewall |
+| 6 | — | After an ad-unlock, user **stays on the results gallery**; remaining images unlock one-by-one via additional ads |
+| 7 | Free users = **pure cost center** | **3 revenue streams**: Subscriptions (primary) · Rewarded ads (secondary, offsets GPU) · Credit packs (tertiary) |
+| 8 | — | **Server-Side Verification (SSV) mandatory** — server validates the reward with Google before unlock; never trust client |
+| 9 | — | Daily unlock cap = **analyzed below** (recommendation: soft cap) |
+| 10 | RevenueCat = launch blocker | Unchanged: **RevenueCat = blocker**; rewarded ads = **post-launch**, NOT a blocker |
+
+### New user journey (canonical)
+```
+Free user (12 cr)
+  → Analysis (1 cr)
+  → Generation batch (5 cr)  ×2 possible
+  → Blurred + watermarked results gallery
+      ├─ [A] "Unlock this result (30s)"  → rewarded video → THIS image clears · watermark STAYS · gallery stays
+      │        └─ then CTA "Remove watermark" → Subscribe only (no ad path)
+      └─ [B] "Subscribe" → all clear · watermark removed · unlimited credits · FLUX · no ads
+  → remaining images unlock one-by-one via additional ads (capped — see Decision 9)
+```
+
+### Business impact
+- Freemium shifts from **pure cost** to **partially self-funding**: rewarded-ad revenue offsets per-generation GPU cost.
+- 12 credits → **2× activation events** per new user → stronger D0 "aha", better top-of-funnel.
+- Watermark-removal firewall **protects subscription ARPU** while ads monetize the ~95% who never subscribe.
+
+### Revenue impact
+- **Stream 1 — Subscriptions (primary):** unchanged value prop, now reinforced by the post-unblur "Remove watermark" CTA (a warmer, post-value-experienced conversion point).
+- **Stream 2 — Rewarded ads (secondary):** new, non-zero revenue from non-payers. Directional (assumption, to validate): rewarded-video eCPM ~$10–30 tier-1; per free user ~2–8 unlocks lifetime → modest absolute, but **offsets GPU + funds the free tier**.
+- **Stream 3 — Credit packs (tertiary):** unchanged.
+- Net: total LTV rises because the previously-$0 non-payer segment now generates ad revenue, **without** cannibalizing the watermark-removal premium.
+
+### Retention impact
+- 2 batches + per-image ad-unlock → **more sessions, more "wins"** → expected ↑ D1/D7 for non-payers.
+- Ad-supported free tier is **viable long-term** → keeps non-payers in the ecosystem (word-of-mouth, virality).
+- Risk: **ad fatigue** if uncapped → addressed by Decision 9.
+
+### Conversion impact
+- Two opposing forces: ad path is a **soft alternative** to subscribing (cannibalization risk) **vs.** the post-unblur CTA is a **second, warmer** conversion trigger.
+- Net expected: **total monetized-user rate (ads + subs) ↑**; pure-subscription conversion may dip slightly if the ad path is too frictionless — **watermark-only-via-subscription is the firewall** that holds subscription value.
+- Microcopy decision: button reads **`Unlock this result (30s)`** (value-forward, per-image, duration shown) → higher ad-completion vs "Watch ad" → more value exposure → more "Remove watermark" conversions.
+
+### Risk analysis
+| Risk | Severity | Mitigation |
+|------|----------|------------|
+| **Ad cannibalizes subscriptions** | 🟠 High | Watermark removal = subscription-only (firewall) · per-image ad friction · daily cap · credit wall |
+| **Client-forged "ad watched" → free unlocks** | 🔴 Critical | **SSV mandatory** (Decision 8) — same trust-boundary class as V1/rc-webhook; never trust client |
+| **Ad-unlock farming via multi-account** | 🟠 | Turnstile (P0.3) + `deviceFingerprint` + per-account daily cap |
+| **Ad fatigue → churn** | 🟡 | Soft daily cap + clean UX + cap-reached → "Subscribe to unlock all" |
+| **`(30s)` promise broken (long/no-fill ad)** | 🟡 | Graceful fallback ("No ad available — try again") without consuming the cap |
+| **GPU cost from 2nd free batch** | 🟡 | Offset by ad revenue + kill-switch (12→6 via feature flag) |
+
+### Decision 9 — Daily cap analysis (no cap assumed)
+| Strategy | Revenue | Conversion | Retention | Abuse | Verdict |
+|----------|---------|-----------|-----------|-------|---------|
+| **No cap** | Max short-term ad revenue | ↓ (ads fully substitute subs) | ↓ (fatigue) | High (farming) | ❌ Cannibalizes subs |
+| **Hard cap** (e.g. 2/day) | Low ad revenue | ↑ (forces subs fast) | ↓ (free tier feels stingy) | Low | ⚠️ Too aggressive at launch |
+| **Soft cap** (e.g. 3–5/day, resets daily) | Balanced | ↑ (cap-reached → Subscribe CTA) | ↑ (viable free tier) | Low–med | ✅ **RECOMMENDED** |
+
+**Recommendation: SOFT CAP (3–5 unlocks/day, server-enforced).** Enough free value to retain + generate ad revenue, while the daily ceiling + watermark firewall channel heavy users toward subscription. Tune the exact number with post-launch data (start at 3, raise if retention-positive and not cannibalizing). The cap is **server-side** (same SSV endpoint) — never client-trusted.
+
+### Updated launch recommendation
+1. **RevenueCat subscription flow** — *the* launch blocker (Capacitor + SDK + wire `Plans.tsx`, replace `paymentComingSoon`; set `REVENUECAT_WEBHOOK_SECRET`).
+2. **Launch** with the credits(12) + blur + subscribe funnel → measure **baseline subscription conversion** (no ads yet).
+3. **Rewarded ads rollout** (post-launch fast-follow) — AdMob in the **same Capacitor wrapper** + **SSV endpoint** + soft cap.
+4. **Measure** subscription impact (cannibalization before/after).
+5. **Optimize** ad strategy (cap tuning, placement, eCPM).
+
+> **Rewarded ads are NOT a launch blocker. RevenueCat remains the blocker.** Synergy: the native wrapper required for RevenueCat also serves AdMob — one infrastructure investment, two revenue streams.
+
+---
+
+## 🌟 Monetization v2 — Addendum A: Review Reward Program (Android / Google Play)
+
+> **Strategic update — no implementation.** One-time **+6-credit** reward tied to the review/feedback flow, to lift Play Store ratings volume, ASO ranking, retention and conversion. Part of the Monetization v2 source of truth.
+
+### Mechanic
+- **Reward:** **+6 credits**, **one-time per account**, **server-side** granted & validated.
+- **Eligibility:** `remaining_credits ≤ 6` **AND** reward never granted **AND** flow not yet completed.
+- **Display:** on a new session when eligible; recurs each session until **(A)** completed or **(B)** permanently dismissed (dismissal flag stored **server-side**).
+- **+6 credits = 1 analysis (1cr) + 1 generation (5cr) = one extra full experience cycle.**
+
+### 🚨 Google Play policy risk (CRITICAL — read before building)
+- Google Play **prohibits incentivizing reviews/ratings** ("Don't offer incentives in exchange for reviews"). Rewarding "+6 credits for completing the review flow" as a **public Play review is a policy violation → app suspension/removal risk.**
+- The official **Play In-App Review API returns NO callback** indicating whether the user actually left a review (by design, to prevent incentivization). So **"successfully completed the review flow" is NOT server-verifiable** via the official API → the reward cannot be compliantly gated on "review left."
+- **Compliant design (RECOMMENDED — Option C, decouple):**
+  1. Grant the **+6 credits** for completing an **in-app engagement / feedback milestone** (NOT a public review), keyed server-side to the account.
+  2. **Separately and with no reward**, surface the **Play In-App Review API** at the same well-timed, satisfied moment (credits low + value just received).
+  3. Result: keep **both** the retention/credit loop **and** the ratings lift, with the incentive **decoupled** from the public review → policy-safe.
+- Alternatives: **(A)** In-App Review prompt with **no reward** (compliant, ratings only, no credit loop); **(B)** reward an internal NPS/star step decoupled from Play.
+
+### Server-side fraud prevention
+- `review_reward_granted` + `review_prompt_dismissed` flags stored **server-side on the profile** (never localStorage). One-time **atomic** grant (mirror the `redeem_gift_card_v2` row-lock pattern). Reinstall / local-storage reset **cannot** re-trigger (account-keyed). Consistent with the V1 / SSV trust-boundary lessons.
+
+### Expected effects
+| Dimension | Effect | Why |
+|-----------|--------|-----|
+| **Retention** | ↑↑ | Intercepts at the **credit-exhaustion churn cliff**; +1 full cycle pulls the user back → ↑ D7/D14/D30 |
+| **Reviews volume** | ↑ (compliant version) | Prompt fires at a satisfied, high-value moment → more ratings |
+| **Conversion** | ↑ marginal | One extra value cycle → more exposure to the blurred→ad/subscribe funnel before the hard paywall |
+| **Discoverability** | ↑↑ | Higher ratings volume + average → Play ranking/ASO → ↑ organic installs (compounding) |
+| **LTV** | ↑ net | +6cr GPU cost (bounded, one-time) offset by retention + deeper funnel; the ASO halo lowers blended CAC |
+
+### Updated free-user lifecycle
+```
+12 signup credits → Analysis → Generations → credits approach 0
+   → [eligible: credits ≤ 6, reward never granted, not completed]
+   → Engagement/feedback reward (+6 cr, one-time, server-validated)
+        ‖ In-App Review prompt (NO reward, decoupled — policy-safe)
+   → +1 analysis + generation → blurred result
+   → rewarded-ad unlock (30s)  OR  Subscribe (removes watermark)
+   → hard paywall
+```
+This inserts **another retention + conversion loop before the hard paywall**, and feeds the **ASO flywheel** (ratings → ranking → installs). **Launch impact:** Android-only, **not a launch blocker** (post-RevenueCat); ships with or after the rewarded-ads rollout.
+
+---
+
 ## 🎯 LAUNCH CRITERION
 
 > **The project can be launched as soon as all P0s are completed and validated.**
@@ -98,8 +255,8 @@ These answers can only be obtained in production. **Launch fast, learn fast.**
 - **🔬 Model Selection Gate** — No self-hosted model has been proven to replace Gemini yet. FLUX Kontext = strongest candidate. Blocking validation sprint required before any migration decision. *(See dedicated section at end of doc)*
 - **⚠️ Infrastructure provisional** — All GPU sizing remains provisional until the Model Validation Sprint is completed.
 - **⚠️ EXECUTION RISK ANALYSIS** (R01-R14): read before touching any code
-- **Freemium**: generated images **VISIBLE IN CLEAR + GlowRate watermark** (NO blur — blur removed). The watermark IS the product's advertisement.
-- **Initial credits = 10** (conservative launch value, upgradeable to 18 after GPU capacity validation)
+- **Freemium**: generated images **BLURRED + GlowRate watermark** (blur KEPT — see Monetization v2, Decision 2). Blur is an intentional monetization gate; the watermark IS the product's advertisement. *(Supersedes the earlier "remove blur" recommendation — R01.)*
+- **Initial credits = 12** (Monetization v2, Decision 1 — enables 1 analysis + 2 generation batches = two "aha moments"; supersedes the previous 10)
 - **P0.16 — Security fundamentals**: 4 mandatory pre-launch checks (API keys, anti-injection, auth, server-side rate limiting)
 - Subscription prices reduced by €2 each (monthly + yearly)
 - Queue mention on the Essential plan (first paid plan)
@@ -488,15 +645,16 @@ Assume hidden dependencies exist.
 
 ---
 
-## R01 — 🔴 FREEMIUM BLUR REMOVAL (enhance-image/index.ts:2839-2862)
+## R01 — ⛔ SUPERSEDED — ~~FREEMIUM BLUR REMOVAL~~ → BLUR IS KEPT (Monetization v2, Decision 2)
 
-**What could break:** the `if (shouldApplyWatermark)` block (line 2839) contains TWO sequential steps — blur (lines 2841-2852) THEN watermark (lines 2854-2861). If the entire block or the `shouldApplyWatermark` guard is accidentally deleted, the watermark disappears too. Result: freemium users see images like paying subscribers — **total loss of the conversion barrier**.
+> **STATUS 2026-06-05: This recommendation is CANCELLED.** Blur is now an **intentional monetization mechanism**, not a defect to remove. The freemium result stays **blurred + watermarked**; the user unblurs each image via a rewarded ad (`Unlock this result (30s)`) or removes the watermark via subscription. **Do NOT delete the blur block** (`enhance-image/index.ts:2869-2877`, `blurImage.blur(20)`). The earlier "remove blur" plan below is retained only for historical traceability — it must not be executed.
 
-**Execution precaution:**
-- Delete ONLY the blur try/catch (lines 2841-2852 — `blurImage.blur(20)`)
-- Leave intact: the `if (shouldApplyWatermark)` guard, the watermark step 2 (2854-2861), and the `Watermark applied` log
-- Verify after modification: `shouldApplyWatermark` must still be `true` for freemium (line 470)
-- Mandatory test: generate with a freemium account → image must be visible WITH watermark, WITHOUT blur
+**Current (verified) behaviour to PRESERVE:** `if (shouldApplyWatermark)` block → blur (`blur(20)`) THEN watermark, `is_blurred=true` flag. This is exactly the desired freemium gate. Any future change must keep blur + watermark intact for freemium.
+
+<details><summary>Historical (cancelled) recommendation</summary>
+
+~~Delete ONLY the blur try/catch — leave the watermark step intact.~~ **No longer valid.**
+</details>
 
 ---
 
@@ -511,23 +669,23 @@ Assume hidden dependencies exist.
 
 ---
 
-## R03 — 🔴 SQL CREDITS MIGRATION 50 → 10 (P0.3)
+## R03 — 🔴 SQL CREDITS MIGRATION 50 → 12 (P0.3) *(updated: 10 → 12 per Monetization v2, Decision 1)*
 
-**What could break:** a poorly written SQL migration like `UPDATE profiles SET credits = 10` (no WHERE clause) **overwrites credits of ALL existing users** — including paying subscribers. Irreversible without a backup.
+**What could break:** a poorly written SQL migration like `UPDATE profiles SET credits = 12` (no WHERE clause) **overwrites credits of ALL existing users** — including paying subscribers. Irreversible without a backup.
 
 **Execution precaution:**
 ```sql
 -- ✅ CORRECT — changes DEFAULT for new accounts only
-ALTER TABLE profiles ALTER COLUMN credits SET DEFAULT 10;
+ALTER TABLE profiles ALTER COLUMN credits SET DEFAULT 12;
 
 -- ✅ CORRECT — reset only untouched freemium accounts
 UPDATE profiles
-SET credits = 10
+SET credits = 12
 WHERE subscription_status = 'freemium'
   AND credits = 50;
 
 -- ❌ FORBIDDEN — overwrites everyone
--- UPDATE profiles SET credits = 10;
+-- UPDATE profiles SET credits = 12;
 ```
 - Run a `SELECT` preview before any `UPDATE`
 
@@ -669,9 +827,9 @@ The Model Adapter is ADDITIVE. It reformats. It does not replace. It does not si
 
 | # | Plan item | Risk | Level | Key precaution |
 |---|-----------|------|-------|----------------|
-| R01 | Blur removal | Watermark deleted too if whole block removed | 🔴 | Delete lines 2841-2852 ONLY, test watermark intact |
+| R01 | ⛔ ~~Blur removal~~ SUPERSEDED — blur KEPT (Monetization v2) | N/A — do NOT remove blur | — | Preserve blur+watermark; unblur via ad/sub |
 | R02 | Auth gate P0.1 | 401 before CORS preflight = app 100% down | 🔴 | Place after `OPTIONS` check, test expired session |
-| R03 | SQL credits 50→10 | UPDATE without WHERE = paying subscribers' credits wiped | 🔴 | `WHERE freemium AND credits=50`, SELECT preview first |
+| R03 | SQL credits 50→12 | UPDATE without WHERE = paying subscribers' credits wiped | 🔴 | `WHERE freemium AND credits=50`, SELECT preview first |
 | R04 | isRefinement P0.2 | Double-deduction or timing bug | 🟠 | Validate BEFORE preventive check (before line 516) |
 | R05 | GDPR cron P0.7 | Irreversible deletion of active data | 🔴 | SELECT dry-run + backup before activation |
 | R06 | GPU migration Sprint 0 | Silent SSE stream corruption | 🔴 | Identical SSE format, Gemini fallback during validation |
@@ -775,9 +933,9 @@ Authentication is **optional** — if no `Authorization` header is provided, `au
 
 ---
 
-## P0.3 — SECURITY: Multi-account farming (current code = DEFAULT 50 → to fix: 10)
+## P0.3 — SECURITY: Multi-account farming (current code = DEFAULT 50 → to fix: 12)
 
-**Investigation:** `handle_new_user()` trigger → `DEFAULT 50` credits **in the current code** (not yet fixed). Disposable email check = client-side only (`disposableEmailGuard.ts`). No CAPTCHA, no IP verification. With 50 credits, an attacker creates N accounts and generates multiple watermarked sessions per account for free. **The target fix: DEFAULT 10** (= 1 analysis + 1 generation + 4cr bonus — conservative launch value, cf. P0.4 — upgradeable to 18 after GPU capacity validation).
+**Investigation:** `handle_new_user()` trigger → `DEFAULT 50` credits **in the current code** (not yet fixed). Disposable email check = client-side only (`disposableEmailGuard.ts`). No CAPTCHA, no IP verification. With 50 credits, an attacker creates N accounts and generates multiple watermarked sessions per account for free. **The target fix: DEFAULT 12** (Monetization v2, Decision 1 = 1 analysis + 2 generation batches; supersedes the previous 10). **Note:** with the rewarded-ad unblur model, farming economics shift — the abuse vector becomes *ad-unlock farming*, mitigated by Server-Side Verification (Decision 8) + daily caps (Decision 9), not just the initial credit count.
 
 **plan.txt item validation:** ✅ CORRECT (mentioned implicitly in the security section).
 
@@ -787,16 +945,16 @@ Authentication is **optional** — if no `Authorization` header is provided, `au
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ 🏆 PLAN A (RECOMMENDED) — Reduce initial credits + Turnstile CAPTCHA  │
 │   Impact: 9/10 | Feasibility: 8/10 | Effort/Value: 8/10              │
-│   1. Lower initial credits from 50 → 10 (cf. P0.4 — conservative      │
-│      launch value, upgradeable to 18 after GPU capacity validation)   │
+│   1. Lower initial credits from 50 → 12 (cf. P0.4 + Monetization v2,  │
+│      Decision 1 — 1 analysis + 2 generation batches)                  │
 │   2. Add Cloudflare Turnstile (free, invisible) on the signup          │
 │      page → server-side verification in handle_new_user()              │
-│   Files: SQL migration (DEFAULT 10), Auth.tsx (turnstile widget)       │
+│   Files: SQL migration (DEFAULT 12), Auth.tsx (turnstile widget)       │
 │   Supabase edge function or Postgres trigger (token verification)      │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ PLAN B — Initial credits = 0, unlocked after email confirmation        │
 │   Impact: 8/10 | Feasibility: 8/10 | Effort/Value: 7/10             │
-│   The 10 credits are added by a Supabase auth webhook                  │
+│   The 12 credits are added by a Supabase auth webhook                  │
 │   (event: USER_EMAIL_CONFIRMED). Impossible to use without a real email.│
 │   Safer but slightly more friction in onboarding.                     │
 ├─────────────────────────────────────────────────────────────────────────┤
@@ -806,7 +964,7 @@ Authentication is **optional** — if no `Authorization` header is provided, `au
 │   Too heavy for the launch.                                            │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
-**Verdict: Plan A (invisible Turnstile = zero friction + credits 50→10). P0.**
+**Verdict: Plan A (invisible Turnstile = zero friction + credits 50→12). P0.**
 
 ---
 
@@ -819,20 +977,23 @@ Authentication is **optional** — if no `Authorization` header is provided, `au
 | Option | Credits | What it gives | Risk |
 |--------|---------|---------------|------|
 | 18cr | 3 analyses + 3 generations | Full experience × 3 | GPU saturated if strong freemium adoption |
-| **10cr** ← reco | 1 analysis + 1 generation (1 variant) + 4cr bonus | 1 full experience, 1 bonus | Balanced |
+| **12cr** ← reco (v2) | 1 analysis + 2 generation batches (11cr) + 1cr buffer | **Two "aha moments"** → stronger activation | Balanced; +1 batch GPU vs 10cr, offset by rewarded-ad revenue |
+| ~~10cr~~ (v1, superseded) | 1 analysis + 1 generation + 4cr bonus | 1 full experience | Only one "aha moment" |
 | 5cr | 1 analysis only OR 1 generation without analysis | Too frustrating | Too restrictive |
+
+> **Monetization v2 (Decision 1):** baseline raised **10 → 12**. Rationale: 12cr = 1 analysis (1cr) + 2 generation batches (2×5cr) = 11cr used + 1cr buffer → the user reaches the "aha moment" **twice**, which materially improves activation. The extra GPU cost of the 2nd batch is now **partially offset by rewarded-ad revenue** (Decision 7) and throttled by daily caps (Decision 9).
 
 ### 30 TO 3
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ 🏆 PLAN A (RECOMMENDED) — 10 initial credits                          │
-│   Impact: 8/10 | Feasibility: 10/10 | Effort/Value: 10/10            │
-│   1 analysis (1cr) + 1 generation at 1 variant (5cr) = 6cr used.     │
-│   4cr remaining = bonus to explore (2nd analysis).                    │
+│ 🏆 PLAN A (RECOMMENDED) — 12 initial credits (Monetization v2)        │
+│   Impact: 9/10 | Feasibility: 10/10 | Effort/Value: 10/10            │
+│   1 analysis (1cr) + 2 generation batches (2×5cr) = 11cr used.       │
+│   1cr remaining = buffer (2nd analysis). TWO "aha moments".           │
 │   Conservative at launch → increase to 18cr after validation.         │
-│   → SQL migration: DEFAULT 10 in profiles                             │
-│   → Kill-switch: if freemium abuse, reduce to 5 via feature flag      │
+│   → SQL migration: DEFAULT 12 in profiles                             │
+│   → Kill-switch: if freemium abuse, reduce to 6 via feature flag      │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ PLAN B — 18 credits (previous plan)                                   │
 │   Impact: 9/10 | Feasibility: 10/10 | Effort/Value: 7/10           │
@@ -844,7 +1005,7 @@ Authentication is **optional** — if no `Authorization` header is provided, `au
 │   Too frustrating — 1 analysis with no generation possible = frustrated user.│
 └─────────────────────────────────────────────────────────────────────────┘
 ```
-**Verdict: Plan A. SQL DEFAULT 50 → DEFAULT 10. Increase to 18 after GPU capacity validation. P0.**
+**Verdict: Plan A. SQL DEFAULT 50 → DEFAULT 12 (Monetization v2). Increase to 18 after GPU capacity validation. P0.**
 
 ---
 
@@ -1144,7 +1305,7 @@ Yearly to recalculate (proportional reduction ~€2×12 = €24).
 ```
 □ 24GB GPU operational — FLUX Kontext [dev] + CodeFormer + Real-ESRGAN + queue + kill-switch active (Sprint 0)
 □ AI Validation Sprint passed (Nano Banana vs Qwen-Image vs FLUX Kontext) — blocking gate
-□ Freemium Gaussian blur removed — results visible + watermark (plan2.txt)
+□ Freemium blur KEPT — results blurred + watermark; unblur via rewarded ad (30s) or subscription (Monetization v2)
 □ enhance-image auth gate active (P0.1)
 □ isRefinement validated server-side (P0.2)
 □ Initial credits = 10 in DB (P0.3/P0.4)
@@ -2330,7 +2491,7 @@ Keep Gemini for analysis as long as the bill is < $40/month. At that scale (~8,0
 ## 🔒 Sprint 1 — Security & Backend (D-6 to D-5)
 1. **P0.1** — enhance-image auth gate (1 line)
 2. **P0.2** — Validate isRefinement server-side (~5 lines)
-3. **P0.3** — Credits DEFAULT 50 → 10 + Cloudflare Turnstile
+3. **P0.3** — Credits DEFAULT 50 → 12 + Cloudflare Turnstile
 4. **P0.5** — GA4 consent gate (5 lines)
 5. **P0.6** — Disable re-engagement emails (1 line SQL)
 6. **P0.7** — Enable GDPR pg_cron (Supabase config)
@@ -2339,7 +2500,7 @@ Keep Gemini for analysis as long as the bill is < $40/month. At that scale (~8,0
 8. **P0.12** — 🚨🚨 **RevenueCat (ABSOLUTE CRITICAL)** — Configure products in App Store Connect + Google Play Console, link to RevenueCat, retrieve API keys, integrate Supabase webhook (~2h)
 
 ## 💰 Sprint 2 — Business & Monetization (D-5 to D-4)
-9. **P0.4** — Freemium = 10 credits confirmed in DB
+9. **P0.4** — Freemium = 12 credits confirmed in DB
 10. **P0.8** — Paywall Case A/B (dual logic)
 11. **P0.9** — Prices -€2 + Essential queue mention
 12. **P0.10** — Gate Character to Pro min

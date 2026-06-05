@@ -1,74 +1,46 @@
-Le plan est désormais considéré comme validé.
+MISSION — TypeScript Error Triage
 
-Nous quittons la phase AUDIT et entrons dans la phase REMÉDIATION.
+Do not fix anything yet.
 
-IMPORTANT :
+I pasted a large type-check output showing hundreds of TypeScript/Deno errors across frontend files.
 
-Tu dois maintenant suivre strictement le workflow de remédiation défini pour ce projet.
+Goal:
+Separate tooling noise from real production risk.
 
-À partir de maintenant :
+Scope:
+- Do not touch the Telegram Generation Test feature.
+- Do not modify files.
+- Do not fix code yet.
+- Produce a triage report only.
 
-* ne code rien immédiatement,
-* ne crée aucune migration,
-* ne modifie aucun fichier,
-* ne lance aucune implémentation.
+Tasks:
 
-Étape actuelle = PRE-COMPLIANCE.
+1. Identify which command produced these errors and whether it is the correct command for this repo.
+2. Identify the correct validation commands for:
+   - frontend React/Vite
+   - Supabase Edge Functions
+   - Telegram handler
+3. Classify the errors into categories:
+   A. Wrong tool / false positives
+   B. Supabase generated types stale
+   C. Real frontend type mismatch
+   D. Missing DB tables/types
+   E. Node/Deno import compatibility
+   F. Potential runtime bug
+4. For each category:
+   - list representative files
+   - explain risk level
+   - say whether it can break production
+   - say whether it blocks launch
+5. Identify the top 10 errors that are most likely to represent real runtime risk.
+6. Identify which errors are safe to postpone.
+7. Recommend a cleanup plan:
+   - P0 fix before launch
+   - P1 fix soon
+   - P2 technical debt
+8. Do not implement anything.
+9. Do not change code.
+10. Do not update docs.
 
-Je veux :
-
-1. La PRE-COMPLIANCE complète de Phase B uniquement.
-
-Pour chaque modification prévue :
-
-* fichier exact,
-* lignes concernées,
-* diff logique attendu,
-* dépendances,
-* risques,
-* validations prévues,
-* impacts potentiels,
-* rollback possible.
-
-2. Vérifie à nouveau que chaque changement de Phase B est strictement nécessaire pour corriger V1.
-
-3. Vérifie qu'aucun changement de Phase B ne dépend implicitement d'une hypothèse non démontrée.
-
-4. Produis la checklist d'exécution Phase B.
-
-Aucun code.
-
-Aucune migration.
-
-Aucune modification.
-
-Aucune implémentation.
-
-À la fin, attends explicitement la validation PRE-COMPLIANCE avant toute génération de code.
-
-READ ONLY.
-
-Autre chose importante :
-
-Vu tout ce que tu as trouvé, je ne lancerais pas Phase A et Phase B dans la même conversation logique.
-
-Je ferais :
-
-PRE-COMPLIANCE B
-IMPLÉMENTATION B
-POST-COMPLIANCE B
-VALIDATION B
-seulement après → PRE-COMPLIANCE A
-
-Ça paraît plus lent.
-
-Mais pour une faille qui permet :
-
-abonnement premium gratuit,
-crédits illimités,
-suppression du watermark,
-accès FLUX,
-
-je préfère largement deux cycles complets qu'un seul gros déploiement.
-
-À ce stade, l'audit me paraît solide. Le risque principal n'est plus de découvrir une nouvelle faille ; c'est d'introduire une régression pendant le correctif. C'est précisément là que le workflow doit prendre le relais
+Output:
+A clear evidence-based triage report with file paths, examples, and priority.

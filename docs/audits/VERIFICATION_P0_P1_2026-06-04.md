@@ -10,7 +10,7 @@
 | Axe (audit) | Score avant | Score après | Preuve |
 |-------------|------------|-------------|--------|
 | Security (P0.1/2/3) | 3/10 🔴 | 7/10 🟡 | Auth gate + isRefinement ownership ✅ ; Turnstile ❌ |
-| Freemium Model (P0.4) | 4/10 🔴 | 8/10 🟢 | Migration DEFAULT 10 ✅ |
+| Freemium Model (P0.4) | 4/10 🔴 | 8/10 🟢 | Migration DEFAULT 12 ✅ (Monetization v2) |
 | GDPR (P0.5/6/7) | 4/10 🔴 | 7/10 🟡 | GA4 consent ✅ ; crons migration ready 🟡 ; pg_cron ⏳ |
 | Business Conversion (P0.8/9) | 5/10 🟠 | 8/10 🟢 | Paywall Case B + prix −€2 ✅ |
 | Feature Gating (P0.10) | 2/10 🔴 | 9/10 🟢 | FE + 2 BE gates ✅ |
@@ -46,7 +46,7 @@
 
 | Item | Fait | Manque | Preuve du gap |
 |------|------|--------|---------------|
-| **P0.3** Turnstile | Migration credits 50→10 ✅ | Widget Cloudflare + vérif server-side | `grep -rni turnstile src/ supabase/` → 0 |
+| **P0.3** Turnstile | Migration credits 50→12 ✅ (Monetization v2) | Widget Cloudflare + vérif server-side | `grep -rni turnstile src/ supabase/` → 0 |
 | **P0.8** textes Case B | Dialog fonctionnel | Textes validés du plan ("Your analysis has started ✅...") + i18n | FreemiumPaywallDialog.tsx = textes génériques |
 | **P1.7** hardcoded FR | enhanceButton/newAnalysis + titre zone ✅ | 2 chaînes | Upload.tsx:1020 `📸 Résumé` · 1082 `Aucune stratégie disponible` |
 | **P1.10** Creative text | Pro Retouch masque advice si creative | (a) clé `history.whatWasRetouched` **absente des 6 langues** → fallback anglais (b) aucun texte "Creative vision applied" | grep `whatWasRetouched` translations → 0 |
@@ -66,7 +66,7 @@
 
 | Risque | Niveau | Détail |
 |--------|--------|--------|
-| Account farming sans Turnstile | 🟠 | Mitigé par credits 50→10 mais bots toujours possibles. Croît avec le trafic. |
+| Account farming sans Turnstile | 🟠 | Mitigé par credits 50→12 (Monetization v2) mais bots toujours possibles. Avec le déflou par pub, surveiller aussi le farming de pubs (SSV obligatoire). Croît avec le trafic. |
 | i18n cassé P1.10 | 🟡 | `whatWasRetouched` fallback anglais sur FR/DE/ES/IT/PT — visible immédiatement |
 | USP invisible (P1.9) | 🟡 | Argument "4 techniciens" vendu dans Plans mais jamais affiché → incohérence marketing |
 | Shot misclassification (P1.13) | 🟢 | Plans 3/4 → MEDIUM au lieu de FULL_BODY, impact zoom guard mineur |

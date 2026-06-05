@@ -111,7 +111,7 @@ Recommandation :       BUILD LATER — ne pas toucher le contrat SSE d'un god-mo
 
 **Business Risk Score : HIGH sur le revenu uniquement**
 - Revenu 🔴 : impossible d'encaisser (achat non câblé, wrapper natif absent)
-- Coût 🟢 : Turnstile code-ready + credits 50→10 limitent le farming
+- Coût 🟢 : Turnstile code-ready + credits 50→12 (Monetization v2) limitent le farming
 - Acquisition 🟢 · Rétention 🟢 · Sécurité 🟢
 
 ### Reclassification finale des gaps

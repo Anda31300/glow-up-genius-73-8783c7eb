@@ -10,6 +10,109 @@
 
 ---
 
+## 💸 MONÉTISATION v2 — Funnel freemium, pubs récompensées & modèle de revenus (2026-06-05)
+
+> **Mise à jour stratégique — aucune implémentation.** Cette section est la nouvelle source de vérité pour le freemium / la monétisation / l'onboarding / les revenus / la rétention / le parcours utilisateur. En cas de conflit avec des sections plus anciennes, **cette section prime** (les hypothèses « retrait du flou » et « 10 crédits » sont caduques). Version EN détaillée + analyses chiffrées : voir `AUDIT_PRE_LAUNCH_2026-06-03_EN.md` § Monetization v2.
+
+### Décisions actées (10)
+| # | Ancienne hypothèse | Nouvelle hypothèse (v2) |
+|---|--------------------|-------------------------|
+| 1 | Free = **10** crédits | Free = **12** crédits → 1 analyse + **2 batchs** de génération (deux « aha moments ») |
+| 2 | **Retirer le flou** (clair + watermark) | **Flou CONSERVÉ** — gate de monétisation intentionnelle (flouté + watermark) |
+| 3 | Chemin unique : flou → **S'abonner** | **Double chemin** : résultat flouté → **(A) `Unlock this result (30s)` pub récompensée** OU **(B) S'abonner** |
+| 4 | Déflou via abonnement uniquement | **Déflou par image** via pub (watermark **reste**) ; abonnement = déflou **+** retrait watermark |
+| 5 | Watermark = pub passive | Retrait watermark = **déclencheur premium n°1, abonnement uniquement** (jamais par pub) — **firewall** |
+| 6 | — | Après un déflou pub, l'user **reste sur la galerie** ; déblocage image par image via pubs additionnelles |
+| 7 | Free = **pur centre de coût** | **3 flux** : Abonnements (primaire) · Pubs récompensées (secondaire, compense GPU) · Packs crédits (tertiaire) |
+| 8 | — | **Server-Side Verification (SSV) obligatoire** — le serveur valide la récompense auprès de Google avant déblocage ; **jamais** confiance au client |
+| 9 | — | Cap journalier de déblocages = **analysé ci-dessous** (reco : soft cap) |
+| 10 | RevenueCat = blocker | Inchangé : **RevenueCat = blocker** ; pubs récompensées = **post-lancement**, PAS un blocker |
+
+### Parcours utilisateur (canonique)
+```
+Free (12 cr) → Analyse (1cr) → Batch génération (5cr) ×2 possible
+  → Galerie résultats floutés + watermark
+      ├─ [A] « Unlock this result (30s) » → pub récompensée → CETTE image en clair · watermark RESTE · galerie reste
+      │        └─ puis CTA « Remove watermark » → Abonnement uniquement (jamais de pub)
+      └─ [B] « S'abonner » → tout en clair · watermark retiré · crédits illimités · FLUX · sans pub
+  → images restantes débloquées une par une via pubs additionnelles (cap — Décision 9)
+```
+
+### Impacts (synthèse)
+- **Business** : le freemium passe de coût pur à **partiellement auto-financé** (les pubs compensent le coût GPU) ; 12 crédits = **2× activation** → meilleur haut de funnel.
+- **Revenus** : 3 flux. La pub monétise les ~95 % non-abonnés sans cannibaliser le premium (firewall watermark). LTV totale ↑ (segment auparavant à 0 €).
+- **Rétention** : 2 batchs + déblocage par image → plus de sessions/« wins » → ↑ D1/D7 ; risque fatigue pub → cap.
+- **Conversion** : la pub est une alternative douce (risque cannibalisation) **mais** le CTA post-déflou est une 2e conversion plus chaude ; total monétisé (pub+sub) ↑. Microcopy : **`Unlock this result (30s)`** (value-forward, durée affichée → meilleur taux de complétion).
+
+### Risques & garde-fous
+| Risque | Sév. | Mitigation |
+|--------|------|-----------|
+| Pub cannibalise l'abonnement | 🟠 | Watermark = abonnement-only (firewall) · friction par image · cap · mur de crédits |
+| Client forge « ad watched » → déblocages gratuits | 🔴 | **SSV obligatoire** (Décision 8) — même classe de faille que V1/rc-webhook ; jamais confiance au client |
+| Farming pub multi-compte | 🟠 | Turnstile (P0.3) + `deviceFingerprint` + cap journalier/compte |
+| Fatigue pub → churn | 🟡 | Soft cap + UX propre + cap atteint → « S'abonner pour tout débloquer » |
+| Promesse `(30s)` non tenue (pub longue/no-fill) | 🟡 | Fallback gracieux sans consommer le cap |
+
+### Décision 9 — Analyse du cap journalier (aucun cap présupposé)
+| Stratégie | Revenu | Conversion | Rétention | Abus | Verdict |
+|-----------|--------|-----------|-----------|------|---------|
+| Aucun cap | Max court terme | ↓ (pub remplace sub) | ↓ (fatigue) | Élevé | ❌ Cannibalise |
+| Hard cap (2/j) | Faible | ↑ (force sub vite) | ↓ (free radin) | Faible | ⚠️ Trop agressif au lancement |
+| **Soft cap (3–5/j)** | Équilibré | ↑ (cap atteint → CTA Sub) | ↑ (free viable) | Faible-moyen | ✅ **RECOMMANDÉ** |
+
+**Reco : SOFT CAP (3–5 déblocages/j, côté serveur).** Assez de valeur gratuite pour retenir + générer du revenu pub, le plafond + firewall watermark canalisant les heavy users vers l'abonnement. Démarrer à 3, ajuster avec les données post-lancement.
+
+### Reco de lancement mise à jour
+1. **RevenueCat** (LE blocker) → 2. **Lancer** (funnel 12cr + flou + abonnement, mesurer la baseline) → 3. **Pubs récompensées** (fast-follow post-lancement, AdMob dans le **même wrapper Capacitor** + endpoint **SSV** + soft cap) → 4. **Mesurer** la cannibalisation → 5. **Optimiser**.
+> **Les pubs récompensées ne sont PAS un blocker. RevenueCat reste le blocker.** Synergie : le wrapper natif requis par RevenueCat sert aussi AdMob — un investissement, deux flux.
+
+---
+
+## 🌟 Monétisation v2 — Addendum A : Programme de récompense d'avis (Android / Google Play)
+
+> **Mise à jour stratégique — aucune implémentation.** Récompense **one-time de +6 crédits** liée au flow d'avis/feedback, pour augmenter le volume de notes Play Store, le ranking ASO, la rétention et la conversion. Partie intégrante de la source de vérité Monétisation v2.
+
+### Mécanique
+- **Récompense :** **+6 crédits**, **une seule fois par compte**, accordée & validée **côté serveur**.
+- **Éligibilité :** `crédits restants ≤ 6` **ET** récompense jamais accordée **ET** flow non complété.
+- **Affichage :** à une nouvelle session quand éligible ; récurrent à chaque session jusqu'à **(A)** complété ou **(B)** rejet permanent (flag stocké **côté serveur**).
+- **+6 crédits = 1 analyse (1cr) + 1 génération (5cr) = un cycle d'expérience complet supplémentaire.**
+
+### 🚨 Risque politique Google Play (CRITIQUE — à lire avant de construire)
+- Google Play **interdit d'inciter aux avis/notes** (« Don't offer incentives in exchange for reviews »). Récompenser « +6 crédits pour avoir complété le flow d'avis » comme **avis public Play = violation → risque de suspension/retrait.**
+- L'**In-App Review API officielle ne renvoie AUCUN callback** indiquant si l'user a réellement laissé un avis (volontaire, pour empêcher l'incitation). Donc *« avoir complété avec succès le flow »* **n'est pas vérifiable côté serveur** via l'API officielle → la récompense ne peut pas être conditionnée à « avis laissé » de façon conforme.
+- **Conception conforme (RECOMMANDÉE — Option C, découpler) :**
+  1. Accorder les **+6 crédits** pour un **jalon d'engagement / feedback in-app** (PAS un avis public), clé serveur sur le compte.
+  2. **Séparément et sans récompense**, déclencher l'**In-App Review API** au même moment bien choisi (crédits bas + valeur reçue).
+  3. Résultat : on garde **la boucle rétention/crédits ET le lift de notes**, l'incitation étant **découplée** de l'avis public → conforme.
+- Alternatives : **(A)** prompt In-App Review **sans récompense** (conforme, notes seulement) ; **(B)** récompenser une étape NPS/étoiles interne découplée de Play.
+
+### Prévention de fraude côté serveur
+- Flags `review_reward_granted` + `review_prompt_dismissed` stockés **côté serveur sur le profil** (jamais localStorage). Octroi **atomique** one-time (miroir du verrou `redeem_gift_card_v2`). Réinstall / reset localStorage **ne peut pas** re-déclencher (clé sur le compte). Cohérent avec les leçons trust-boundary V1 / SSV.
+
+### Effets attendus
+| Dimension | Effet | Pourquoi |
+|-----------|-------|----------|
+| **Rétention** | ↑↑ | Intercepte à la **falaise de churn** (crédits bas) ; +1 cycle ramène l'user → ↑ D7/D14/D30 |
+| **Volume d'avis** | ↑ (version conforme) | Prompt à un moment satisfait, haute valeur → plus de notes |
+| **Conversion** | ↑ marginal | Un cycle de valeur en plus → plus d'exposition au funnel flou→pub/abonnement avant le hard paywall |
+| **Découvrabilité** | ↑↑ | Plus de volume + meilleure moyenne → ranking/ASO Play → ↑ installs organiques (effet composé) |
+| **LTV** | ↑ net | Coût +6cr GPU (borné, one-time) compensé par rétention + funnel plus profond ; le halo ASO baisse le CAC mixte |
+
+### Cycle de vie free-user mis à jour
+```
+12 crédits signup → Analyse → Générations → crédits proches de 0
+   → [éligible : crédits ≤ 6, récompense jamais accordée, non complété]
+   → Récompense engagement/feedback (+6 cr, one-time, validée serveur)
+        ‖ Prompt In-App Review (SANS récompense, découplé — conforme)
+   → +1 analyse + génération → résultat flouté
+   → déflou pub (30s)  OU  abonnement (retire watermark)
+   → hard paywall
+```
+Insère **une boucle rétention + conversion de plus avant le hard paywall**, et alimente le **flywheel ASO** (notes → ranking → installs). **Impact lancement :** Android-only, **pas un blocker** (post-RevenueCat) ; livré avec ou après le rollout des pubs récompensées.
+
+---
+
 ## 🎯 CRITÈRE DE LANCEMENT
 
 > **Le projet peut être lancé dès que tous les P0 sont terminés et validés.**
@@ -97,7 +200,7 @@ Ces réponses ne s'obtiennent qu'en production. **Lancer vite, apprendre vite.**
 ## NOUVEAUX ÉLÉMENTS INTÉGRÉS (session actuelle)
 - **🔬 Model Selection Gate** — Aucun modèle self-hosted n'est encore validé pour remplacer Gemini. FLUX Kontext = candidat le plus fort. Sprint de validation bloquant avant toute décision de migration. *(Voir section dédiée en fin de doc)*
 - **⚠️ Infrastructure provisoire** — Tout le sizing GPU reste provisoire jusqu'à la fin du Sprint de Validation Modèle.
-- Freemium = images générées **VISIBLES EN CLAIR + watermark GlowRate** (PAS de flou — le flou est retiré). Le watermark = la publicité du produit.
+- Freemium = images générées **FLOUTÉES + watermark GlowRate** (flou CONSERVÉ — cf. Monétisation v2, Décision 2). Le flou est une gate de monétisation ; déflou par pub récompensée (`Unlock this result (30s)`) ou par abonnement (qui retire aussi le watermark). *(Supersède l'ancienne reco « retirer le flou » — R01.)*
 - Prix d'abonnement réduits de 2€ chacun (monthly + yearly)
 - Mention file d'attente sur le plan Essential (premier plan payant)
 - Magic Transform : déjà branché sur les techniciens ✅ (confirmé par investigation)
@@ -490,15 +593,16 @@ Supposer que des dépendances cachées existent.
 
 ---
 
-## R01 — 🔴 SUPPRESSION DU BLUR FREEMIUM (enhance-image/index.ts:2839-2862)
+## R01 — ⛔ CADUC — ~~SUPPRESSION DU BLUR FREEMIUM~~ → LE FLOU EST CONSERVÉ (Monétisation v2, Décision 2)
 
-**Ce qui pourrait casser :** le bloc `if (shouldApplyWatermark)` (ligne 2839) contient DEUX étapes séquentielles — blur (lines 2841-2852) PUIS watermark (lines 2854-2861). Si on supprime accidentellement tout le bloc ou le guard `shouldApplyWatermark`, le watermark disparaît aussi. Résultat : les utilisateurs freemium voient les images comme des abonnés payants — **perte totale de la barrière de conversion**.
+> **STATUT 2026-06-05 : recommandation ANNULÉE.** Le flou est désormais une **gate de monétisation intentionnelle**, pas un défaut à retirer. Le résultat freemium reste **flouté + watermark** ; l'user défloute chaque image via une pub récompensée (`Unlock this result (30s)`) ou retire le watermark via abonnement. **NE PAS supprimer le bloc de flou** (`enhance-image/index.ts:2869-2877`, `blurImage.blur(20)`). L'ancien plan « retirer le flou » ci-dessous est conservé uniquement pour la traçabilité — il ne doit pas être exécuté.
 
-**Précaution d'exécution :**
-- Supprimer UNIQUEMENT le try/catch blur (lignes 2841-2852 — `blurImage.blur(20)`)
-- Laisser intact : le guard `if (shouldApplyWatermark)`, le step 2 watermark (2854-2861), et le log `Watermark applied`
-- Vérifier après modification : `shouldApplyWatermark` doit toujours valoir `true` pour freemium (ligne 470 : `shouldApplyWatermark = !(isAdmin || isPaidSubscription)`)
-- Test obligatoire : générer avec un compte freemium → l'image doit être visible AVEC watermark, SANS flou
+**Comportement actuel (vérifié) à PRÉSERVER :** bloc `if (shouldApplyWatermark)` → flou (`blur(20)`) PUIS watermark, flag `is_blurred=true`. C'est exactement la gate freemium souhaitée. Toute évolution future doit garder flou + watermark intacts pour le freemium.
+
+<details><summary>Recommandation historique (annulée)</summary>
+
+~~Supprimer UNIQUEMENT le try/catch flou — laisser le watermark intact.~~ **Plus valide.**
+</details>
 
 ---
 
@@ -516,23 +620,23 @@ De plus, si le frontend oublie de passer le header `Authorization` dans UN SEUL 
 
 ---
 
-## R03 — 🔴 MIGRATION SQL CRÉDITS DEFAULT 50 → 10 (P0.3)
+## R03 — 🔴 MIGRATION SQL CRÉDITS DEFAULT 50 → 12 (P0.3) *(mis à jour : 10 → 12, Monétisation v2 Décision 1)*
 
-**Ce qui pourrait casser :** une migration SQL mal écrite du type `UPDATE profiles SET credits = 10` (sans clause WHERE) **écrase les crédits de TOUS les utilisateurs existants** — abonnés payants inclus, admins inclus. Irréversible sans backup.
+**Ce qui pourrait casser :** une migration SQL mal écrite du type `UPDATE profiles SET credits = 12` (sans clause WHERE) **écrase les crédits de TOUS les utilisateurs existants** — abonnés payants inclus, admins inclus. Irréversible sans backup.
 
 **Précaution d'exécution :**
 ```sql
 -- ✅ CORRECT — change uniquement le DEFAULT pour les nouveaux comptes
-ALTER TABLE profiles ALTER COLUMN credits SET DEFAULT 10;
+ALTER TABLE profiles ALTER COLUMN credits SET DEFAULT 12;
 
 -- ✅ CORRECT — reset uniquement les comptes freemium qui n'ont pas encore utilisé leurs crédits
 UPDATE profiles
-SET credits = 10
+SET credits = 12
 WHERE subscription_status = 'freemium'
   AND credits = 50;  -- seulement ceux intacts, pas ceux qui ont déjà consommé
 
 -- ❌ INTERDIT — écrase TOUT le monde
--- UPDATE profiles SET credits = 10;
+-- UPDATE profiles SET credits = 12;
 ```
 - Vérifier AVANT de lancer : `SELECT COUNT(*) FROM profiles WHERE subscription_status != 'freemium'` — ces profils NE DOIVENT PAS être touchés
 - Faire un `SELECT` de prévisualisation avant tout `UPDATE`
@@ -697,9 +801,9 @@ Le Model Adapter est ADDITIF. Il reformate. Il ne remplace pas. Il ne simplifie 
 
 | # | Item plan | Risque | Niveau | Précaution clé |
 |---|-----------|--------|--------|----------------|
-| R01 | Blur freemium | Watermark disparaît si bloc entier supprimé | 🔴 | Supprimer UNIQUEMENT lignes 2841-2852, tester watermark intact |
+| R01 | ⛔ ~~Blur freemium~~ CADUC — flou CONSERVÉ (Monétisation v2) | N/A — NE PAS retirer le flou | — | Préserver flou+watermark ; déflou via pub/abonnement |
 | R02 | Auth gate P0.1 | 401 avant CORS preflight = app 100% cassée | 🔴 | Placer après `OPTIONS` check, tester session expirée |
-| R03 | SQL credits 50→10 | UPDATE sans WHERE = crédits abonnés payants écrasés | 🔴 | Clause `WHERE subscription_status='freemium' AND credits=50` |
+| R03 | SQL credits 50→12 | UPDATE sans WHERE = crédits abonnés payants écrasés | 🔴 | Clause `WHERE subscription_status='freemium' AND credits=50` |
 | R04 | isRefinement P0.2 | Double-déduction ou timing bug | 🟠 | Valider AVANT déduction préventive (avant ligne 516) |
 | R05 | Cron RGPD P0.7 | Suppression irréversible données actives | 🔴 | SELECT dry-run + backup avant activation |
 | R06 | GPU migration Sprint 0 | Corruption SSE stream silencieuse | 🔴 | Format SSE identique, fallback Gemini pendant validation |
@@ -803,9 +907,9 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 
 ---
 
-## P0.3 — SÉCURITÉ : Farming multi-comptes (code actuel = DEFAULT 50 → à corriger : 10)
+## P0.3 — SÉCURITÉ : Farming multi-comptes (code actuel = DEFAULT 50 → à corriger : 12)
 
-**Investigation :** `handle_new_user()` trigger → `DEFAULT 50` crédits **dans le code actuel** (pas encore corrigé). Check disposable email = côté client uniquement (`disposableEmailGuard.ts`). Aucun CAPTCHA, aucune vérification IP. Avec 50 crédits, un attaquant crée N comptes et génère plusieurs sessions watermarkées par compte gratuitement. **La correction visée : DEFAULT 10** (= 1 analyse + 1 génération + 4cr bonus, valeur conservatrice de lancement, cf. P0.4 — augmentable à 18 après validation de la capacité GPU).
+**Investigation :** `handle_new_user()` trigger → `DEFAULT 50` crédits **dans le code actuel** (pas encore corrigé). Check disposable email = côté client uniquement (`disposableEmailGuard.ts`). Aucun CAPTCHA, aucune vérification IP. Avec 50 crédits, un attaquant crée N comptes et génère plusieurs sessions watermarkées par compte gratuitement. **La correction visée : DEFAULT 12** (Monétisation v2 = 1 analyse + 2 batchs de génération ; supersède l'ancien 10). **Note :** avec le modèle de déflou par pub, le vecteur d'abus devient le *farming de pubs*, mitigé par la Server-Side Verification (Décision 8) + caps journaliers (Décision 9), pas seulement le nombre de crédits initial.
 
 **Validation item plan.txt :** ✅ CORRECT (mentionné en creux dans la section sécurité).
 
@@ -815,16 +919,16 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ 🏆 PLAN A (RECOMMANDÉ) — Réduire crédits initiaux + Turnstile CAPTCHA │
 │   Impact: 9/10 | Faisabilité: 8/10 | Effort/Valeur: 8/10             │
-│   1. Passer les crédits initiaux de 50 → 10 (cf. P0.4 — valeur de     │
+│   1. Passer les crédits initiaux de 50 → 12 (cf. P0.4 + Monét. v2)    │
 │      lancement conservatrice, augmentable à 18 après validation GPU)  │
 │   2. Ajouter Cloudflare Turnstile (gratuit, invisible) sur la page     │
 │      signup → vérification côté serveur dans handle_new_user()         │
-│   Fichiers : migration SQL (DEFAULT 10), Auth.tsx (turnstile widget)   │
+│   Fichiers : migration SQL (DEFAULT 12), Auth.tsx (turnstile widget)   │
 │   Supabase edge function ou Postgres trigger (vérif token)             │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ PLAN B — Crédits initiaux = 0, débloqués après confirmation email      │
 │   Impact: 8/10 | Faisabilité: 8/10 | Effort/Valeur: 7/10            │
-│   Les 10 crédits sont ajoutés par webhook Supabase auth                │
+│   Les 12 crédits sont ajoutés par webhook Supabase auth                │
 │   (event: USER_EMAIL_CONFIRMED). Impossible d'utiliser sans email réel.│
 │   Plus sûr mais friction légèrement supérieure à l'onboarding.        │
 ├─────────────────────────────────────────────────────────────────────────┤
@@ -834,7 +938,7 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 │   Trop lourd pour le lancement.                                        │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
-**Verdict : Plan A (Turnstile invisible = friction nulle + crédits 50→10). P0.**
+**Verdict : Plan A (Turnstile invisible = friction nulle + crédits 50→12). P0.**
 
 ---
 
@@ -847,20 +951,23 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 | Option | Crédits | Ce que ça donne | Risque |
 |--------|---------|-----------------|--------|
 | 18cr | 3 analyses + 3 générations | Expérience complète × 3 | GPU saturé si forte adoption freemium |
-| **10cr** ← reco | 1 analyse + 1 génération (1 variante) + 4cr bonus | 1 expérience complète, 1 bonus | Équilibré |
+| **12cr** ← reco (v2) | 1 analyse + 2 batchs de génération (11cr) + 1cr buffer | **Deux « aha moments »** → meilleure activation | Équilibré ; +1 batch GPU vs 10cr, compensé par revenu pub |
+| ~~10cr~~ (v1, caduc) | 1 analyse + 1 génération + 4cr bonus | 1 expérience complète | Un seul « aha moment » |
 | 5cr | 1 analyse uniquement OU 1 génération sans analyse | Trop frustrant | Trop restrictif |
+
+> **Monétisation v2 (Décision 1) :** baseline 10 → 12. 12cr = 1 analyse + 2 batchs (11cr) + 1cr buffer → l'user atteint l'« aha moment » **deux fois** → activation nettement renforcée. Le coût GPU du 2e batch est partiellement compensé par le revenu pub (Décision 7) + throttle par cap journalier (Décision 9).
 
 ### 30 TO 3
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ 🏆 PLAN A (RECOMMANDÉ) — 10 crédits initiaux                          │
-│   Impact: 8/10 | Faisabilité: 10/10 | Effort/Valeur: 10/10           │
-│   1 analyse (1cr) + 1 génération à 1 variante (5cr) = 6cr utilisés.  │
-│   4cr restants = bonus pour explorer (2e analyse).                    │
+│ 🏆 PLAN A (RECOMMANDÉ) — 12 crédits initiaux (Monétisation v2)        │
+│   Impact: 9/10 | Faisabilité: 10/10 | Effort/Valeur: 10/10           │
+│   1 analyse (1cr) + 2 batchs génération (2×5cr) = 11cr utilisés.     │
+│   1cr restant = buffer (2e analyse). DEUX « aha moments ».            │
 │   Conservateur au lancement → augmenter à 18cr après validation.      │
-│   → Migration SQL : DEFAULT 10 dans profiles                          │
-│   → Kill-switch : si freemium abuse, réduire à 5 via feature flag     │
+│   → Migration SQL : DEFAULT 12 dans profiles                          │
+│   → Kill-switch : si freemium abuse, réduire à 6 via feature flag     │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ PLAN B — 18 crédits (plan précédent)                                  │
 │   Impact: 9/10 | Faisabilité: 10/10 | Effort/Valeur: 7/10           │
@@ -872,7 +979,7 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 │   Trop frustrant — 1 analyse sans génération possible = user frustré. │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
-**Verdict : Plan A. SQL DEFAULT 50 → DEFAULT 10. Augmenter à 18 après validation de la capacité GPU. P0.**
+**Verdict : Plan A. SQL DEFAULT 50 → DEFAULT 12 (Monétisation v2). Augmenter à 18 après validation de la capacité GPU. P0.**
 
 ---
 
@@ -979,11 +1086,11 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 
 **Investigation :** `src/components/EnhancementFlow.tsx:316–326`
 
-**Logique clarifiée (post-discussion + plan2.txt — le flou est SUPPRIMÉ) :**
-- **Cas A** — user a encore ≥5 crédits (peut générer) → paywall apparaît **après génération**, sur les résultats **visibles en clair + watermark GlowRate** (PAS de flou)
+**Logique clarifiée (Monétisation v2 — le flou est CONSERVÉ) :**
+- **Cas A** — user a encore ≥5 crédits (peut générer) → après génération, résultats **floutés + watermark** → double chemin : **(A) pub `Unlock this result (30s)`** défloute l'image (watermark reste) · **(B) abonnement** défloute + retire watermark
 - **Cas B** — user a <5 crédits (peut analyser mais pas générer) → paywall apparaît **à l'analyse**, avant de lancer
 
-> ⚠️ **Pré-requis P0 (cf. item freemium watermark) :** retirer le flou Gaussien serveur (`enhance-image/index.ts:2833-2862`). Le freemium voit l'image en clair avec watermark — le watermark EST la publicité du produit. La conversion se fait sur le retrait du watermark + déblocage premium, PAS sur le défloutage.
+> ⚠️ **Mise à jour Monétisation v2 :** NE PAS retirer le flou (annule l'ancien pré-requis). Le freemium voit l'image **floutée + watermark** ; le déflou se fait par pub récompensée (SSV obligatoire) ou abonnement. La conversion premium se fait sur le **retrait du watermark** (abonnement uniquement), le déflou par pub étant le revenu secondaire.
 
 ### 30 TO 3
 
@@ -992,7 +1099,7 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 │ 🏆 PLAN A (RECOMMANDÉ) — Double logique : post-gen OU à l'analyse      │
 │   Impact: 9/10 | Faisabilité: 8/10 | Effort/Valeur: 9/10             │
 │   Cas A (crédits ≥ 5) : générer normalement → paywall sur résultats   │
-│   visibles + watermark (flou retiré — EnhancementFlow.tsx:316)        │
+│   floutés + watermark → déflou par pub (30s) ou abonnement           │
 │   Cas B (crédits < 5) : à onAnalysisComplete → setShowPaywallDialog() │
 │   avant de déclencher la génération. Aucun temps GPU gaspillé.        │
 │   Fichiers : useImageAnalysis.ts + EnhancementFlow.tsx                 │
@@ -1010,7 +1117,7 @@ L'authentification est **optionnelle** — si aucun header `Authorization` n'est
 
 ### Textes validés par le plan
 
-**Cas A — après génération (résultats visibles + watermark) :**
+**Cas A — après génération (résultats floutés + watermark ; déflou par pub `Unlock this result (30s)` ou abonnement) :**
 > *"Ta transformation est prête 🎯*
 > *Tu as utilisé tes 3 créations gratuites. Passe au plan payant pour continuer — sans filigrane."*
 > Bouton : **Voir mes plans** · Lien secondaire : *Continuer avec filigrane*
@@ -1175,7 +1282,7 @@ Yearly à recalculer (réduction proportionnelle ~2€×12 = 24€).
 ```
 □ GPU 24GB opérationnel — FLUX Kontext [dev] + CodeFormer + Real-ESRGAN + queue + kill-switch actifs (Sprint 0)
 □ Sprint Validation IA passé (Nano Banana vs Qwen-Image vs FLUX Kontext) — gate bloquant
-□ Flou Gaussien freemium retiré — résultats visibles + watermark (plan2.txt)
+□ Flou freemium CONSERVÉ — résultats floutés + watermark ; déflou via pub récompensée (30s) ou abonnement (Monétisation v2)
 □ Auth gate enhance-image actif (P0.1)
 □ isRefinement validé serveur (P0.2)
 □ Crédits initiaux = 10 en DB (P0.3/P0.4)
@@ -2378,7 +2485,7 @@ Garder Gemini pour l'analyse tant que la facture est < $40/mois. À cette échel
 ## 🔒 Sprint 1 — Sécurité & Backend (J-6 à J-5)
 1. **P0.1** — Auth gate enhance-image (1 ligne)
 2. **P0.2** — Valider isRefinement server-side (~5 lignes)
-3. **P0.3** — Credits DEFAULT 50 → 10 + Cloudflare Turnstile
+3. **P0.3** — Credits DEFAULT 50 → 12 + Cloudflare Turnstile
 4. **P0.5** — GA4 consent gate (5 lignes)
 5. **P0.6** — Désactiver emails re-engagement (1 ligne SQL)
 6. **P0.7** — Activer pg_cron RGPD (config Supabase)
@@ -2387,7 +2494,7 @@ Garder Gemini pour l'analyse tant que la facture est < $40/mois. À cette échel
 8. **P0.12** — 🚨🚨 **RevenueCat (CRITIQUE ABSOLU)** — Configurer produits dans App Store Connect + Google Play Console, lier à RevenueCat, récupérer clés API, intégrer webhook Supabase (~2h)
 
 ## 💰 Sprint 2 — Business & Monétisation (J-5 à J-4)
-9. **P0.4** — Freemium = 10 crédits confirmé en DB
+9. **P0.4** — Freemium = 12 crédits confirmé en DB
 10. **P0.8** — Paywall Cas A/B (logique double)
 11. **P0.9** — Prix -2€ + mention file d'attente Essential
 12. **P0.10** — Gate Character à Pro min

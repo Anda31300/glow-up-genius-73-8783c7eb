@@ -4,6 +4,7 @@ import { initSentry, captureException, flush as sentryFlush } from "../_shared/s
 import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 import { getOverrides } from "../_shared/overrideReader.ts";
 import { buildCompactOraclePrompt } from "../_shared/oracleKnowledge.ts";
+import { isGenTestUpdate, handleGenTestUpdate } from "./generationTest.ts";
 
 /**
  * Phase 7: Nexus Oracle — TELEGRAM COMMAND CENTER
@@ -1007,6 +1008,23 @@ Deno.serve(async (req: Request) => {
           });
         }
       }
+    }
+
+    // 🧪 Generation Test feature (Model Selection Gate harness) — additive routing.
+    // Handles /start menu, incoming photos, and gt:* callbacks. Restricted to the
+    // admin chat for cost safety (GEN_API + analyze-image are billable).
+    if (isGenTestUpdate(body)) {
+      const gtChatId = String(
+        ((body.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id ??
+        (((body.callback_query as Record<string, unknown>)?.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id ??
+        ''
+      );
+      if (gtChatId !== TELEGRAM_CHAT_ID) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      const gtSupabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      await handleGenTestUpdate(body, { tg: telegramApi, supabase: gtSupabase, botToken: TELEGRAM_BOT_TOKEN });
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
     // Detect mode: Telegram webhook (has update_id/callback_query) vs app notification (has action)
