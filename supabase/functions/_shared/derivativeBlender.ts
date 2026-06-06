@@ -733,15 +733,17 @@ function createPassthroughProfile(
 ): BlendedProfile {
   const { intensityMode, renderMode, category, imageContext, framingType, focus, skinTone } = input;
 
-  const contextualPrompt = generateContextualDerivativePrompt({
-    derivative: dw.derivative,
-    intensityMode,
-    renderMode: renderMode as 'faithful' | 'creative',
-    category,
-    imageContext,
-    framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
-    focus,
-  });
+  const contextualPrompt = imageContext
+    ? generateContextualDerivativePrompt({
+        derivative: dw.derivative,
+        intensityMode,
+        renderMode: renderMode as 'faithful' | 'creative',
+        category,
+        imageContext,
+        framingType: framingType as 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none',
+        focus,
+      })
+    : '';
 
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
   const palette = getDerivativeColorPalette(dw.derivative, category, skinToneBucket, intensityMode);

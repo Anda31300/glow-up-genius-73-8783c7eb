@@ -182,7 +182,8 @@
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb\" -Recurse -Filter \"*History*\")",
       "Bash(Select-Object FullName)",
       "Bash(ls src/lib/translations/)",
-      "Bash(wc -l src/lib/translations.ts)"
+      "Bash(wc -l src/lib/translations.ts)",
+      "Bash(Get-ChildItem -Path . -Force)"
     ],
     "deny": [],
     "ask": []

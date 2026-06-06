@@ -11,6 +11,11 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/comp
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import LegalFooter from "@/components/legal/LegalFooter";
+import { getClientPlatform } from "@/lib/platform";
+
+const BOOST_SKU_FROM_CREDITS: Record<number, string> = {
+  80: 'boost_s', 200: 'boost_m', 400: 'boost_l', 650: 'boost_xl', 1250: 'boost_xxl',
+};
 
 const Plans = () => {
   const navigate = useNavigate();
@@ -19,6 +24,8 @@ const Plans = () => {
   const [currentPlan, setCurrentPlan] = useState("freemium");
   const [isAdmin, setIsAdmin] = useState(false);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const platform = getClientPlatform();
 
   useEffect(() => {
     if (user) loadUserPlan();
@@ -52,6 +59,30 @@ const Plans = () => {
     }
   };
 
+  const handleWebCheckout = async (sku: string) => {
+    if (!sku || checkoutLoading) return;
+    setCheckoutLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { sku },
+      });
+      if (error) throw error;
+      if (data?.checkout_url) {
+        window.location.href = data.checkout_url as string;
+      } else {
+        throw new Error('No checkout URL returned');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg === 'ALREADY_ON_PLAN') {
+        toast.info(t('plans.alreadyOnPlan'));
+      } else {
+        toast.error(t('plans.checkoutError') || 'Checkout unavailable. Please try again.');
+      }
+      setCheckoutLoading(false);
+    }
+  };
+
   const plans = [
     {
       tier: "freemium",
@@ -75,9 +106,9 @@ const Plans = () => {
     {
       tier: "essential",
       name: "Essential",
-      monthlyPrice: "€7.99",
+      monthlyPrice: "€9.99",
       // TODO: replace with package.product.priceString from RC Offerings when App Store Connect is configured
-      yearlyPrice: "€95.99",
+      yearlyPrice: "€119.99",
       yearlyBonus: "+200 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Check,
@@ -97,7 +128,7 @@ const Plans = () => {
     {
       tier: "pro",
       name: "Pro",
-      monthlyPrice: "€13.99",
+      monthlyPrice: "€15.99",
       yearlyPrice: "€155.99",
       yearlyBonus: "+400 cr bonus",
       period: t('plans.periodMonthly'),
@@ -118,7 +149,7 @@ const Plans = () => {
     {
       tier: "elite",
       name: "Elite",
-      monthlyPrice: "€25.99",
+      monthlyPrice: "€29.99",
       yearlyPrice: "€289.99",
       yearlyBonus: "+600 cr bonus",
       period: t('plans.periodMonthly'),
@@ -330,11 +361,18 @@ const Plans = () => {
                   onClick={() => {
                     if (isCurrent) {
                       toast.info(t('plans.alreadyOnPlan'));
+                    } else if (platform === 'web') {
+                      // Yearly billing is only available for Essential in Sprint 2
+                      if (billingCycle === 'yearly' && plan.tier !== 'essential') {
+                        toast.info(t('plans.yearlyComingSoon') || 'Yearly billing for this plan is coming soon.');
+                      } else {
+                        handleWebCheckout(`${plan.tier}_${billingCycle}`);
+                      }
                     } else {
-                      toast.info(t('plans.paymentComingSoon'));
+                      toast.info(t('plans.mobileAppRequired') || 'Open the mobile app to subscribe');
                     }
                   }}
-                  disabled={isCurrent}
+                  disabled={isCurrent || checkoutLoading}
                 >
                   {isCurrent ? t('plans.currentPlan') : t('plans.choosePlan')}
                 </Button>
@@ -388,7 +426,14 @@ const Plans = () => {
                     size="sm"
                     variant="outline"
                     className="w-full h-6 text-xs mt-1"
-                    onClick={() => toast.info(t('plans.paymentComingSoon'))}
+                    onClick={() => {
+                      if (platform === 'web') {
+                        handleWebCheckout(BOOST_SKU_FROM_CREDITS[boost.credits] ?? '');
+                      } else {
+                        toast.info(t('plans.mobileAppRequired') || 'Open the mobile app to buy boosts');
+                      }
+                    }}
+                    disabled={checkoutLoading}
                   >
                     {t('plans.boostBuy')}
                   </Button>

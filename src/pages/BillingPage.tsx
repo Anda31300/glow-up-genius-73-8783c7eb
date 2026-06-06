@@ -267,29 +267,31 @@ export default function BillingPage() {
             </Card>
           )}
 
-          {/* Restore Purchases — Apple §3.1.1 mandatory */}
-          <Card className="p-6 glass-card">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <p className="font-semibold text-sm">{t('billing.restorePurchases')}</p>
-                <p className="text-xs text-muted-foreground">
-                  {t('billing.restoreDescription')}
-                </p>
+          {/* Restore Purchases — Apple §3.1.1 mandatory — mobile only */}
+          {(isIOS || isAndroid) && (
+            <Card className="p-6 glass-card">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <p className="font-semibold text-sm">{t('billing.restorePurchases')}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('billing.restoreDescription')}
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRestorePurchases}
+                  disabled={restoringPurchases}
+                  className="shrink-0 ml-4"
+                >
+                  {restoringPurchases
+                    ? <Loader2 className="w-4 h-4 animate-spin" />
+                    : <RefreshCw className="w-4 h-4 mr-1.5" />}
+                  {!restoringPurchases && t('billing.restore')}
+                </Button>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleRestorePurchases}
-                disabled={restoringPurchases}
-                className="shrink-0 ml-4"
-              >
-                {restoringPurchases
-                  ? <Loader2 className="w-4 h-4 animate-spin" />
-                  : <RefreshCw className="w-4 h-4 mr-1.5" />}
-                {!restoringPurchases && t('billing.restore')}
-              </Button>
-            </div>
-          </Card>
+            </Card>
+          )}
 
         </div>
       </SettingsPageLayout>

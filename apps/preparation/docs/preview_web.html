@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowRate — Web PWA Launch Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#FF6F61;--coral-soft:#FF8A78;--coral-light:#FFEDEA;--pale:#FDF8F5;--text:#111827;--muted:#6B7280;--card:#FFF;--border:#FFD9D4;--red:#EF4444;--red-bg:#FEF2F2;--orange:#F97316;--orange-bg:#FFF7ED;--yellow:#EAB308;--yellow-bg:#FEFCE8;--green:#22C55E;--green-bg:#DCFCE7;--blue:#3B82F6;--blue-bg:#EFF6FF;--shadow:0 8px 30px rgba(255,111,97,.12);--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:Inter,system-ui,sans-serif;background:var(--pale);color:var(--text);line-height:1.6}.nav{position:sticky;top:0;z-index:50;background:rgba(253,248,245,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.nav span{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.nav a{text-decoration:none;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;border:1px solid var(--border);background:#fff;color:var(--text)}.nav a:hover{background:var(--coral);color:white}.header{background:linear-gradient(135deg,var(--coral),var(--coral-soft),#FFB347);color:#fff;text-align:center;padding:58px 24px 48px}.badge-top{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}.header h1{font-size:clamp(32px,6vw,56px);line-height:1.05;font-weight:800;letter-spacing:-1.2px}.header p{font-size:18px;max-width:720px;margin:16px auto 28px;opacity:.92}.meta{display:flex;justify-content:center;gap:34px;flex-wrap:wrap}.meta div{min-width:120px}.meta strong{display:block;font-size:30px;line-height:1}.meta small{text-transform:uppercase;font-size:11px;opacity:.82;font-weight:700}.container{max-width:1120px;margin:0 auto;padding:42px 22px 80px}.section{margin-bottom:48px;scroll-margin-top:80px}.section h2{font-size:25px;margin-bottom:18px;display:flex;align-items:center;gap:10px}.icon{width:40px;height:40px;border-radius:12px;background:var(--coral-light);display:inline-flex;align-items:center;justify-content:center}.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}@media(max-width:850px){.g2,.g3,.g4{grid-template-columns:1fr}.header{padding:40px 18px}.meta{gap:18px}.nav{padding:8px 12px}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:0 3px 14px rgba(0,0,0,.05)}.card h3{font-size:16px;margin-bottom:8px}.card p,.card li{font-size:14px;color:var(--muted)}.card ul{padding-left:18px;margin-top:8px}.kpi{font-size:34px;color:var(--coral);font-weight:800}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;text-transform:uppercase}.p0{background:var(--red-bg);color:var(--red)}.p1{background:var(--orange-bg);color:var(--orange)}.p2{background:var(--yellow-bg);color:#92400E}.p3{background:var(--green-bg);color:#15803D}.info{background:var(--blue-bg);color:var(--blue)}.item{background:white;border:1px solid var(--border);border-radius:14px;padding:17px 18px;margin-bottom:10px}.item-title{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:800;margin-bottom:5px}.item p{color:var(--muted);font-size:14px}.warn{border-left:4px solid var(--red);background:var(--red-bg);padding:10px 14px;border-radius:10px;margin-top:10px;color:#991B1B;font-size:13px;font-weight:600}.timeline{position:relative;padding-left:28px}.timeline:before{content:"";position:absolute;left:9px;top:5px;bottom:5px;width:2px;background:linear-gradient(var(--coral),var(--border))}.tl{position:relative;margin-bottom:16px}.tl:before{content:"";position:absolute;left:-25px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--coral-light)}.table{width:100%;border-collapse:collapse;background:white;border-radius:14px;overflow:hidden;border:1px solid var(--border)}.table th,.table td{padding:12px 14px;text-align:left;border-bottom:1px solid #F3D8D4;font-size:14px}.table th{background:var(--coral-light);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.footer{text-align:center;color:var(--muted);font-size:13px;padding:30px}
+</style>
+</head>
+<body>
+<nav class="nav"><span>Jump</span><a href="#summary">Summary</a><a href="#decision">Decision</a><a href="#hybrid">Architecture</a><a href="#p0">P0</a><a href="#p1">P1</a><a href="#timeline">Timeline</a><a href="#cash">Cashflow</a><a href="#seo">SEO/PWA</a><a href="#security">Security</a><a href="#ui">UI</a><a href="#folders">Folders</a><a href="#mobile">Mobile</a></nav>
+<header class="header">
+  <div class="badge-top">GlowRate Web-First Strategy</div>
+  <h1>Web PWA Launch Plan</h1>
+  <p>A simplified associate-friendly roadmap: preserve the mobile app, launch the web/PWA first, keep Supabase backend, prioritize SEO, payments, privacy and AI cost control.</p>
+  <div class="meta"><div><strong>PWA</strong><small>installable web app</small></div><div><strong>SEO</strong><small>organic acquisition</small></div><div><strong>Safe</strong><small>cashflow + data</small></div><div><strong>Mobile</strong><small>preserved later</small></div></div>
+</header>
+<main class="container">
+<section id="summary" class="section">
+  <h2><span class="icon">🎯</span>Executive Summary</h2>
+  <div class="grid g3">
+    <div class="card"><h3>What changes?</h3><p>GlowRate launches web-first as an installable PWA instead of launching mobile stores first.</p></div>
+    <div class="card"><h3>What stays?</h3><p>Supabase backend, core AI logic, credits concept, user accounts, image privacy principles.</p></div>
+    <div class="card"><h3>What is protected?</h3><p>The existing mobile app remains frozen and preserved for future App Store / Play Store launch.</p></div>
+  </div>
+</section>
+<section id=”decision” class=”section”>
+  <h2><span class=”icon”>🧭</span>Recommended Strategy</h2>
+  <div class=”card”>
+    <h3>Best initial architecture</h3>
+    <p><strong>Public SEO website (static/SSR) + Private authenticated PWA + shared Supabase backend.</strong></p>
+    <div class=”warn”>Do not simply “make the mobile app responsive”. This must be a clean web track with an explicit public/private split.</div>
+  </div>
+</section>
+
+<section id=”hybrid” class=”section”>
+  <h2><span class=”icon”>🏗️</span>Architecture Cible Hybride — Direction Long Terme</h2>
+  <div class=”grid g2” style=”margin-bottom:16px”>
+    <div class=”card”>
+      <h3>1. Public SEO Website</h3>
+      <p style=”margin-bottom:8px”><strong>Routes :</strong> /, /plans, /before-after, /how-it-works, /faq, landing pages SEO futures</p>
+      <p style=”margin-bottom:8px”><strong>Objectifs :</strong> SEO · conversion · contenu indexable · structured data · performance initiale · confiance</p>
+      <p style=”margin-bottom:8px”><strong>Architecture cible :</strong> Astro ou Next.js · HTML pré-rendu · SSG/SSR · pages publiques rapides · crawlable</p>
+      <div class=”pill info” style=”margin-top:6px”>À migrer ultérieurement</div>
+    </div>
+    <div class=”card”>
+      <h3>2. Private Web App</h3>
+      <p style=”margin-bottom:8px”><strong>Routes :</strong> /upload, /enhance/*, /history, /profile, /billing, /settings</p>
+      <p style=”margin-bottom:8px”><strong>Objectifs :</strong> app interactive · user session · génération IA · historique · paiement/account · noindex</p>
+      <p style=”margin-bottom:8px”><strong>Architecture :</strong> SPA React/Vite actuelle · auth required · backend-enforced security</p>
+      <div class=”pill p3” style=”margin-top:6px”>Stack actuelle — conservée</div>
+    </div>
+  </div>
+  <div class=”item”>
+    <div class=”item-title”><span class=”pill p2”>⚠️ Décision Sprint Actuel</span>Ne pas migrer maintenant vers Astro/Next.js</div>
+    <p>Pour respecter Pareto et éviter de casser le projet, on garde React/Vite pour l'intégralité du sprint. La migration vers une stack hybride (Astro pour le SEO public + React/Vite pour la PWA privée) reste la direction long terme confirmée.</p>
+  </div>
+  <div class=”item”>
+    <div class=”item-title”><span class=”pill p0”>🚨 Règle de garde</span>Signaler toute décision qui bloquerait l'extraction future</div>
+    <p>Si une décision Sprint 2 ou Sprint 3 rend plus difficile la future extraction des pages SEO publiques vers Astro/Next.js (ex: couplage fort public/private, shared state global, CSS global non modulaire), elle doit être signalée AVANT de coder.</p>
+  </div>
+  <div style=”margin-top:12px”>
+    <table class=”table”>
+      <tr><th>Principe de séparation</th><th>Statut actuel</th><th>Objectif migration</th></tr>
+      <tr><td>Routes publiques clairement identifiées</td><td><span class=”pill p3”>✅ Oui</span></td><td>Extraire vers Astro/Next</td></tr>
+      <tr><td>Routes privées isolées (noindex, auth)</td><td><span class=”pill p3”>✅ Oui</span></td><td>Garder React/Vite</td></tr>
+      <tr><td>Design tokens / composants partagés</td><td><span class=”pill p2”>⚠️ Partiel</span></td><td>Packageable si besoin</td></tr>
+      <tr><td>Zéro dépendance forte public→private state</td><td><span class=”pill p2”>⚠️ À surveiller</span></td><td>Guard actif</td></tr>
+      <tr><td>Supabase backend = partagé et neutre</td><td><span class=”pill p3”>✅ Oui</span></td><td>Aucun changement</td></tr>
+    </table>
+  </div>
+</section>
+<section class="section">
+  <h2><span class="icon">📊</span>Initial Scorecard</h2>
+  <div class="grid g4">
+    <div class="card"><div class="kpi">7.5</div><p>AI Product</p></div>
+    <div class="card"><div class="kpi">3</div><p>Web Readiness</p></div>
+    <div class="card"><div class="kpi">2</div><p>SEO Base</p></div>
+    <div class="card"><div class="kpi">5</div><p>Security Base</p></div>
+  </div>
+</section>
+<section id="p0" class="section">
+  <h2><span class="icon">🔴</span>P0 — Must Be Done Before Web Launch</h2>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>Freeze mobile app</div><p>Branch/tag the current mobile app. Create a do-not-touch list and separate mobile/web tracks.</p></div>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>Choose web architecture</div><p>Decide framework, PWA setup, hosting, routing, and public/private split before coding.</p></div>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>Mandatory account before generation</div><p>No anonymous heavy AI generation. Protect costs and user data.</p></div>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>Web payments + server-side credits</div><p>Checkout, signed webhooks, credit ledger, refunds/chargebacks policy.</p></div>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>AI cost controls</div><p>Daily caps, user limits, provider kill-switch, alerts, no unlimited free generation.</p></div>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>Private image storage</div><p>Private buckets, signed URLs, retention/deletion rules, no private indexing.</p></div>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>Legal minimum</div><p>Privacy, Terms, Cookie, Refund, AI processing consent, account deletion.</p></div>
+  <div class="item"><div class="item-title"><span class="pill p0">P0</span>SEO/PWA baseline</div><p>Custom domain, HTTPS, sitemap, robots, canonical, manifest, service worker.</p></div>
+</section>
+<section id="p1" class="section">
+  <h2><span class="icon">🟠</span>P1 — Better Before Launch</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Quality</h3><ul><li>CI typecheck/build</li><li>Smoke tests</li><li>Payment failure monitoring</li><li>Clear error states</li></ul></div>
+    <div class="card"><h3>Conversion</h3><ul><li>Pricing polish</li><li>FAQ/support</li><li>Before/after examples</li><li>Install prompt UX</li></ul></div>
+  </div>
+</section>
+<section id="timeline" class="section">
+  <h2><span class="icon">🗓️</span>Chronological Roadmap</h2>
+  <div class="timeline">
+    <div class="tl"><div class="card"><h3>Phase 0 — Audit & Freeze <span class="pill p3" style="margin-left:6px">✅ Done</span></h3><p>Mobile app preserved. Repo classifié. Do-not-touch list active. Architecture décision prise.</p></div></div>
+    <div class="tl"><div class="card"><h3>Phase 1 — Architecture Decision <span class="pill p3" style="margin-left:6px">✅ Done</span></h3><p>Stack : React/Vite conservée. Direction hybride confirmée (Astro/Next public + React/Vite private). Supabase backend partagé.</p></div></div>
+    <div class="tl"><div class="card"><h3>Sprint 1A — Web Technical Foundation <span class="pill p3" style="margin-left:6px">✅ Committé e43fe960</span></h3><p>PWA manifest · Service Worker · og:image · sitemap · robots · CSP/Cloudflare headers.</p></div></div>
+    <div class="tl"><div class="card"><h3>Sprint 1B — Desktop SEO Layout <span class="pill p3" style="margin-left:6px">✅ Committé f8b4bab2</span></h3><p>TopNav · SidebarNav · MobileNav lg:hidden · Plans 4-col · HowItWorks · TrustFaq · noindex routes privées.</p></div></div>
+    <div class="tl"><div class="card"><h3>Sprint 2 — Web Payments LemonSqueezy <span class="pill p2" style="margin-left:6px">⏳ Attente GO commit</span></h3><p>Webhook HMAC · create-checkout Edge Function · migrations lm_orders/lm_subscriptions · Plans.tsx CTA · BillingPage guard.</p></div></div>
+    <div class="tl"><div class="card"><h3>Sprint 3 — Launch Hardening <span class="pill info" style="margin-left:6px">À planifier</span></h3><p>LS sandbox E2E · deno check · Pro/Elite Yearly variants · BillingPage Customer Portal · CI typecheck.</p></div></div>
+    <div class="tl"><div class="card"><h3>Sprint 4+ — SEO & Conversion <span class="pill info" style="margin-left:6px">Futur</span></h3><p>Before/After pages · landing pages SEO · structured data · Core Web Vitals · A/B pricing.</p></div></div>
+    <div class="tl"><div class="card"><h3>Sprint N — Migration Hybride <span class="pill info" style="margin-left:6px">Long terme</span></h3><p>Extraction routes publiques vers Astro/Next.js. React/Vite conservé pour la PWA privée. Design tokens partagés.</p></div></div>
+  </div>
+</section>
+<section id="cash" class="section">
+  <h2><span class="icon">💸</span>Cashflow & Monetization</h2>
+  <table class="table"><tr><th>Topic</th><th>Decision</th></tr>
+    <tr><td>Payment web</td><td><strong>LemonSqueezy (Merchant of Record)</strong> — TVA EU automatique. Webhook HMAC-SHA256, checkout server-side (Edge Function <code>create-checkout</code>). <span style="color:var(--green);font-weight:700">Sprint 2 ✅</span></td></tr>
+    <tr><td>Payment mobile</td><td>RevenueCat (App Store + Play Store) — track séparé, inchangé.</td></tr>
+    <tr><td>Free tier</td><td>Very controlled. No unlimited AI generation.</td></tr>
+    <tr><td>Credits</td><td>Server-side only. Generation requires confirmed credits. Idempotency: INSERT pending BEFORE credit logic.</td></tr>
+    <tr><td>Pricing web</td><td>Essential €9.99/mo · €119.99/yr — Pro €15.99/mo — Elite €29.99/mo. Pro/Elite yearly = Sprint 3.</td></tr>
+    <tr><td>AI costs</td><td>Daily caps, user caps, provider kill-switch, alerts.</td></tr>
+    <tr><td>Payouts</td><td>Do not rely on instant payouts. Maintain treasury buffer.</td></tr>
+  </table>
+</section>
+<section id="seo" class="section">
+  <h2><span class="icon">🔎</span>SEO & PWA</h2>
+  <div class="grid g2">
+    <div class="card"><h3>SEO pages</h3><p>Homepage, pricing, how it works, AI photo retouch, AI profile picture, before/after, FAQ, legal pages.</p></div>
+    <div class="card"><h3>PWA baseline</h3><p>Manifest, icons, HTTPS, safe service worker, offline fallback, installability test.</p></div>
+  </div>
+</section>
+<section id="security" class="section">
+  <h2><span class="icon">🛡️</span>Security & Privacy</h2>
+  <div class="grid g3">
+    <div class="card"><h3>User data</h3><p>Private buckets, signed URLs, deletion policy, no private indexing.</p></div>
+    <div class="card"><h3>Payments</h3><p>Signed webhooks, no client-trusted credits, chargeback/refund handling.</p></div>
+    <div class="card"><h3>Web risks</h3><p>CSP, CORS, XSS, CSRF review, upload validation, rate limits.</p></div>
+  </div>
+</section>
+
+<section id="ui" class="section">
+  <h2><span class="icon">🎨</span>UI Strategy — Mobile App as Asset</h2>
+  <div class="card">
+    <h3>Key clarification</h3>
+    <p>The current mobile app UI is not discarded. It becomes the reference baseline for the mobile viewport of the web PWA. A phone user opening the website should get an experience as polished and phone-adapted as the current mobile app.</p>
+    <div class="warn">Do not stretch mobile UI to desktop. Mobile web should preserve the proven app-like flow; desktop/tablet need proper web layouts.</div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3>Mobile PWA</h3><p>Reuse/adapt current mobile UX: upload, generation, results, gallery, account, thumb-friendly navigation.</p></div>
+    <div class="card"><h3>Desktop Web</h3><p>Redesign for larger screens: drag & drop, larger previews, before/after viewer, pricing clarity, dashboard panels.</p></div>
+    <div class="card"><h3>SEO Public UI</h3><p>Separate marketing UI: homepage, pricing, use cases, trust, FAQ, legal, fast and indexable.</p></div>
+  </div>
+</section>
+<section id="folders" class="section">
+  <h2><span class="icon">🗂️</span>Folder Strategy — Do Not Move Everything</h2>
+  <div class="card">
+    <h3>Decision</h3>
+    <p>Do not manually put the whole repo into a <code>mobile-app/</code> folder. The safe approach is: classify first, duplicate intelligently second, move only after proof.</p>
+  </div>
+  <table class="table" style="margin-top:16px"><tr><th>Folder</th><th>Classification</th><th>Action</th></tr>
+    <tr><td>supabase</td><td>Shared backend</td><td>Do not move</td></tr>
+    <tr><td>src</td><td>Current frontend / mobile-like</td><td>Audit, then copy/adapt</td></tr>
+    <tr><td>public</td><td>Assets</td><td>Split later</td></tr>
+    <tr><td>scripts/docs</td><td>Project tooling/docs</td><td>Classify mobile/web/shared</td></tr>
+    <tr><td>node_modules, dist</td><td>Dependencies/build output</td><td>Never move</td></tr>
+    <tr><td>.github, .claude, .vscode, .wrangler</td><td>Global tooling/config</td><td>Keep at root</td></tr>
+  </table>
+  <div class="warn">Target later: apps/mobile + apps/web + packages/shared + shared Supabase backend. But only after audit and validation.</div>
+</section>
+
+<section id="mobile" class="section">
+  <h2><span class="icon">📱</span>Mobile App Preserved</h2>
+  <div class="card"><p>The mobile app is not deleted, not mutated, and not mixed with the web launch. App Store / Play Store, RevenueCat mobile, native rewarded ads and app review logic are postponed to a separate mobile track.</p></div>
+</section>
+<section class="section">
+  <h2><span class="icon">✅</span>Final Message</h2>
+  <div class="card"><p><strong>Launch web first, but do it cleanly.</strong> The goal is not speed at any cost. The goal is Pareto speed with strong foundations: SEO, payments, user privacy, AI cost control, and mobile preservation.</p></div>
+</section>
+</main>
+<footer class="footer">GlowRate — Web PWA Launch Plan · Simplified Associate Version</footer>
+</body>
+</html>

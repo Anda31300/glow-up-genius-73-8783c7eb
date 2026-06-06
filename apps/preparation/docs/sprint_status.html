@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowRate — Sprint Status Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#FF6F61;--coral-soft:#FF8A78;--coral-light:#FFEDEA;--pale:#FDF8F5;--text:#111827;--muted:#6B7280;--card:#FFF;--border:#FFD9D4;--red:#EF4444;--red-bg:#FEF2F2;--orange:#F97316;--orange-bg:#FFF7ED;--yellow:#EAB308;--yellow-bg:#FEFCE8;--green:#22C55E;--green-bg:#DCFCE7;--blue:#3B82F6;--blue-bg:#EFF6FF;--purple:#8B5CF6;--purple-bg:#F5F3FF;--shadow:0 8px 30px rgba(255,111,97,.12);--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:Inter,system-ui,sans-serif;background:var(--pale);color:var(--text);line-height:1.6}.nav{position:sticky;top:0;z-index:50;background:rgba(253,248,245,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.nav span{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.nav a{text-decoration:none;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;border:1px solid var(--border);background:#fff;color:var(--text)}.nav a:hover{background:var(--coral);color:white}.header{background:linear-gradient(135deg,var(--coral),var(--coral-soft),#FFB347);color:#fff;text-align:center;padding:58px 24px 48px}.badge-top{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 18px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}.header h1{font-size:clamp(32px,6vw,56px);line-height:1.05;font-weight:800;letter-spacing:-1.2px}.header p{font-size:18px;max-width:720px;margin:16px auto 28px;opacity:.92}.meta{display:flex;justify-content:center;gap:34px;flex-wrap:wrap}.meta div{min-width:120px}.meta strong{display:block;font-size:30px;line-height:1}.meta small{text-transform:uppercase;font-size:11px;opacity:.82;font-weight:700}.container{max-width:1120px;margin:0 auto;padding:42px 22px 80px}.section{margin-bottom:48px;scroll-margin-top:80px}.section h2{font-size:25px;margin-bottom:18px;display:flex;align-items:center;gap:10px}.icon{width:40px;height:40px;border-radius:12px;background:var(--coral-light);display:inline-flex;align-items:center;justify-content:center}.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}@media(max-width:850px){.g2,.g3,.g4{grid-template-columns:1fr}.header{padding:40px 18px}.meta{gap:18px}.nav{padding:8px 12px}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:0 3px 14px rgba(0,0,0,.05)}.card h3{font-size:16px;margin-bottom:8px}.card p,.card li{font-size:14px;color:var(--muted)}.card ul{padding-left:18px;margin-top:8px}.kpi{font-size:34px;color:var(--coral);font-weight:800}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;text-transform:uppercase}.p0{background:var(--red-bg);color:var(--red)}.p1{background:var(--orange-bg);color:var(--orange)}.p2{background:var(--yellow-bg);color:#92400E}.p3{background:var(--green-bg);color:#15803D}.info{background:var(--blue-bg);color:var(--blue)}.done{background:var(--green-bg);color:#15803D}.wait{background:var(--purple-bg);color:var(--purple)}.item{background:white;border:1px solid var(--border);border-radius:14px;padding:17px 18px;margin-bottom:10px}.item-title{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:800;margin-bottom:5px}.item p{color:var(--muted);font-size:14px}.warn{border-left:4px solid var(--red);background:var(--red-bg);padding:10px 14px;border-radius:10px;margin-top:10px;color:#991B1B;font-size:13px;font-weight:600}.note{border-left:4px solid var(--blue);background:var(--blue-bg);padding:10px 14px;border-radius:10px;margin-top:10px;color:#1D4ED8;font-size:13px;font-weight:600}.ok{border-left:4px solid var(--green);background:var(--green-bg);padding:10px 14px;border-radius:10px;margin-top:10px;color:#15803D;font-size:13px;font-weight:600}.timeline{position:relative;padding-left:28px}.timeline:before{content:"";position:absolute;left:9px;top:5px;bottom:5px;width:2px;background:linear-gradient(var(--coral),var(--border))}.tl{position:relative;margin-bottom:16px}.tl:before{content:"";position:absolute;left:-25px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--coral-light)}.tl.done-tl:before{background:var(--green)}.tl.wait-tl:before{background:var(--purple)}.tl.next-tl:before{background:#D1D5DB}.table{width:100%;border-collapse:collapse;background:white;border-radius:14px;overflow:hidden;border:1px solid var(--border)}.table th,.table td{padding:12px 14px;text-align:left;border-bottom:1px solid #F3D8D4;font-size:14px}.table th{background:var(--coral-light);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.mono{font-family:monospace;font-size:13px;background:#F9FAFB;padding:2px 6px;border-radius:6px;border:1px solid #E5E7EB}.footer{text-align:center;color:var(--muted);font-size:13px;padding:30px}
+.sprint-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}.sprint-badge{font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;border:2px solid currentColor}.commit-badge{font-family:monospace;font-size:12px;background:#111827;color:#F9FAFB;padding:4px 10px;border-radius:8px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <span>Jump</span>
+  <a href="#scorecard">Score</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#decisions">Decisions</a>
+  <a href="#sprint1a">Sprint 1A</a>
+  <a href="#sprint1b">Sprint 1B</a>
+  <a href="#sprint2">Sprint 2</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#secrets">Secrets</a>
+  <a href="#next">Next</a>
+  <a href="#donottouche">Do-Not-Touch</a>
+</nav>
+
+<header class="header">
+  <div class="badge-top">GlowRate Web — Live Status Board</div>
+  <h1>Sprint Progress Tracker</h1>
+  <p>Où on en est : ce qui est committé, ce qui attend le GO, ce qui reste à faire avant le premier déploiement.</p>
+  <div class="meta">
+    <div><strong>2/3</strong><small>sprints committé</small></div>
+    <div><strong>1</strong><small>sprint en attente</small></div>
+    <div><strong>€0</strong><small>revenus web actuels</small></div>
+    <div><strong>LemonSqueezy</strong><small>payment provider</small></div>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- ─── SCORECARD ──────────────────────────────────────────────────────────────── -->
+<section id="scorecard" class="section">
+  <h2><span class="icon">📊</span>Scorecard — Avant vs Maintenant</h2>
+  <div class="grid g4">
+    <div class="card"><div class="kpi">3 → 8</div><p>Web Readiness<br><small style="color:var(--green)">+5 pts (Sprint 1A+1B)</small></p></div>
+    <div class="card"><div class="kpi">2 → 8</div><p>SEO Base<br><small style="color:var(--green)">+6 pts (sitemap, canonical, hreflang, noindex)</small></p></div>
+    <div class="card"><div class="kpi">0 → 8</div><p>Web Payments<br><small style="color:var(--purple)">+8 pts (Sprint 2 — attente commit)</small></p></div>
+    <div class="card"><div class="kpi">5 → 7</div><p>Security Base<br><small style="color:var(--purple)">+2 pts (CSP, HMAC, RLS — attente commit)</small></p></div>
+  </div>
+</section>
+
+<!-- ─── ARCHITECTURE CIBLE ─────────────────────────────────────────────────────── -->
+<section id="architecture" class="section">
+  <h2><span class="icon">🏗️</span>Architecture Cible — Direction Long Terme</h2>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card">
+      <h3>1. Public SEO Website <span class="pill info" style="margin-left:6px;vertical-align:middle">Futur : Astro / Next.js</span></h3>
+      <p style="margin-bottom:6px"><strong>Routes :</strong> <span class="mono">/</span> · <span class="mono">/plans</span> · <span class="mono">/before-after</span> · <span class="mono">/how-it-works</span> · <span class="mono">/faq</span> · landing pages SEO</p>
+      <p style="margin-bottom:6px"><strong>Objectifs :</strong> SEO · conversion · contenu indexable · structured data · performance initiale · confiance</p>
+      <p><strong>Architecture cible :</strong> SSG/SSR (Astro ou Next.js) · HTML pré-rendu · pages rapides et crawlables</p>
+    </div>
+    <div class="card">
+      <h3>2. Private Web App <span class="pill done" style="margin-left:6px;vertical-align:middle">Actuel : React/Vite</span></h3>
+      <p style="margin-bottom:6px"><strong>Routes :</strong> <span class="mono">/upload</span> · <span class="mono">/enhance/*</span> · <span class="mono">/history</span> · <span class="mono">/profile</span> · <span class="mono">/billing</span> · <span class="mono">/settings</span></p>
+      <p style="margin-bottom:6px"><strong>Objectifs :</strong> app interactive · user session · génération IA · historique · paiement/account · noindex</p>
+      <p><strong>Architecture :</strong> SPA React/Vite actuelle · auth required · backend-enforced security</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill p2">⚠️ Décision Sprint Actuel</span>Ne pas migrer maintenant — conserver React/Vite</div>
+    <p>Pour respecter Pareto et éviter de casser le projet, la stack React/Vite est conservée pour tous les sprints actuels. La migration vers une architecture hybride (Astro/Next.js pour le public + React/Vite pour le private) reste la direction long terme confirmée, mais n'est pas dans le scope des sprints 2 et 3.</p>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill p0">🚨 Règle de garde active</span>Signaler avant de coder tout ce qui bloquerait l'extraction</div>
+    <p>Si une décision Sprint 2 ou Sprint 3 rend plus difficile la future extraction des routes publiques vers Astro/Next.js (couplage fort, shared global state, CSS non modulaire), elle doit être signalée AVANT toute implémentation.</p>
+  </div>
+
+  <table class="table" style="margin-top:16px">
+    <tr><th>Principe de séparation</th><th>Statut</th><th>Objectif migration</th></tr>
+    <tr><td>Routes publiques clairement identifiées</td><td><span class="pill done">✅ Oui</span></td><td>Extraire vers Astro/Next.js</td></tr>
+    <tr><td>Routes privées isolées (noindex, auth required)</td><td><span class="pill done">✅ Oui — Sprint 1B</span></td><td>Conserver React/Vite</td></tr>
+    <tr><td>Design tokens / composants partagés</td><td><span class="pill p2">⚠️ Partiel</span></td><td>Packageable si besoin</td></tr>
+    <tr><td>Zéro dépendance forte public→private state</td><td><span class="pill p2">⚠️ À surveiller</span></td><td>Guard actif sur chaque sprint</td></tr>
+    <tr><td>Supabase backend partagé et neutre</td><td><span class="pill done">✅ Oui</span></td><td>Aucun changement</td></tr>
+  </table>
+</section>
+
+<!-- ─── DECISIONS ──────────────────────────────────────────────────────────────── -->
+<section id="decisions" class="section">
+  <h2><span class="icon">🧭</span>Décisions Architecturales Verrouillées</h2>
+
+  <div class="item">
+    <div class="item-title"><span class="pill done">✅ Verrouillé</span>Provider de paiement web : LemonSqueezy</div>
+    <p>Merchant of Record (MoR) — gestion automatique TVA EU. Pas Stripe, pas RevenueCat (mobile only). Checkout redirect (pas d'overlay JS en Sprint 2).</p>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill done">✅ Verrouillé</span>Architecture checkout : Option B — Edge Function <span class="mono">create-checkout</span></div>
+    <p>Le frontend envoie un SKU à <span class="mono">create-checkout</span>, le backend valide JWT + SKU + is_blocked, construit l'URL avec user_id + email côté serveur, retourne <span class="mono">checkout_url</span>. Zéro variant ID exposé en frontend. Zéro variable <span class="mono">VITE_LEMONSQUEEZY_*</span>.</p>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill done">✅ Verrouillé</span>Idempotency : INSERT pending AVANT tout crédit</div>
+    <p>La row <span class="mono">lm_orders(status='pending')</span> est insérée AVANT tout appel à <span class="mono">applyPurchaseEvent</span>. Un crash mid-processing laisse la row 'pending' qui bloque les retries — aucun chemin de double-crédit possible.</p>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill done">✅ Verrouillé</span>Trial web : aucun trial LS natif en Sprint 2</div>
+    <p>LemonSqueezy = paid checkout only. La logique GlowRate free credits / onboarding existante est préservée inchangée. <span class="mono">TRIAL_CREDITS</span> dans <span class="mono">creditAmounts.ts</span> non modifié.</p>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill done">✅ Verrouillé</span>Refund policy : Option A (MIN, pas de balance négative)</div>
+    <p>Boost refund : <span class="mono">MIN(credits_granted, current_balance)</span>. Subscription refund : <span class="mono">credits=0 + freemium</span> (accès révoqué). Pas de blocage automatique au premier remboursement. <span class="mono">is_blocked</span> = outil admin manuel pour les abus.</p>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill done">✅ Verrouillé</span>RC path : <span class="mono">applyPurchaseEvent.ts</span> non modifié</div>
+    <p><span class="mono">rc-webhook/index.ts</span> et <span class="mono">applyPurchaseEvent.ts</span> sont absents de tous les diffs Sprint 2. Le webhook LS appelle <span class="mono">applyPurchaseEvent</span> en passant les SKUs LS directement — <span class="mono">classifyProductId()</span> les gère nativement par substring matching.</p>
+  </div>
+
+  <div class="item">
+    <div class="item-title"><span class="pill p2">⚠️ Décidé</span>Pro Yearly / Elite Yearly : hors Sprint 2</div>
+    <p>Pas de variants Pro Yearly / Elite Yearly dans LS en Sprint 2. La CTA yearly sur Plans.tsx affiche "Yearly billing for this plan is coming soon" si <span class="mono">billingCycle === 'yearly' && tier !== 'essential'</span>. Backend rejette également <span class="mono">pro_yearly/elite_yearly</span> (hors <span class="mono">ALLOWED_SKUS</span>).</p>
+  </div>
+</section>
+
+<!-- ─── SPRINT 1A ──────────────────────────────────────────────────────────────── -->
+<section id="sprint1a" class="section">
+  <div class="sprint-header">
+    <h2><span class="icon">🔴</span>Sprint 1A — Web Technical Foundation</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="sprint-badge" style="color:var(--green);border-color:var(--green)">✅ Committé</span>
+      <span class="commit-badge">e43fe960</span>
+    </div>
+  </div>
+
+  <table class="table">
+    <tr><th>Livrable</th><th>Fichier</th><th>Statut</th></tr>
+    <tr><td>PWA manifest link dans <span class="mono">index.html</span></td><td><span class="mono">index.html</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>Service Worker pass-through (network-only, clear cache)</td><td><span class="mono">public/sw.js</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>SW register (remplace l'unregister loop)</td><td><span class="mono">src/main.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>og:image PNG 1200×630 (généré via sharp)</td><td><span class="mono">public/og-image.png</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>og:image SVG source</td><td><span class="mono">public/og-image.svg</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>Sitemap XML (5 URLs, hreflang ×6)</td><td><span class="mono">public/sitemap.xml</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>Robots.txt + directive Sitemap</td><td><span class="mono">public/robots.txt</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>Cloudflare <span class="mono">_headers</span> — CSP complet (GA4, Gemini, Replicate, FAL)</td><td><span class="mono">public/_headers</span></td><td><span class="pill done">✅</span></td></tr>
+  </table>
+
+  <div class="ok">PWA installability prerequisites présents. Browser runtime check toujours requis (non testé en CI).</div>
+</section>
+
+<!-- ─── SPRINT 1B ──────────────────────────────────────────────────────────────── -->
+<section id="sprint1b" class="section">
+  <div class="sprint-header">
+    <h2><span class="icon">🟠</span>Sprint 1B — Desktop SEO Layout</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="sprint-badge" style="color:var(--green);border-color:var(--green)">✅ Committé</span>
+      <span class="commit-badge">f8b4bab2</span>
+    </div>
+  </div>
+
+  <table class="table">
+    <tr><th>Livrable</th><th>Fichier</th><th>Statut</th></tr>
+    <tr><td>TopNav sticky (public routes — desktop only)</td><td><span class="mono">src/components/TopNav.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>SidebarNav fixe 64px (routes privées — desktop only)</td><td><span class="mono">src/components/SidebarNav.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>MobileNav <span class="mono">lg:hidden</span> (propagation automatique aux 18 usages)</td><td><span class="mono">src/components/MobileNav.tsx:56</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>App.tsx container <span class="mono">lg:max-w-none</span> + injection TopNav/SidebarNav</td><td><span class="mono">src/App.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>noindex sur routes privées (/upload, /enhance/*, /history, /admin/*…)</td><td><span class="mono">src/App.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>HowItWorksSection (3 étapes, responsive)</td><td><span class="mono">src/components/HowItWorksSection.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>TrustFaqSection (4 FAQ accordion + 3 trust badges)</td><td><span class="mono">src/components/TrustFaqSection.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>Index.tsx — header <span class="mono">lg:hidden</span> + sections ajoutées</td><td><span class="mono">src/pages/Index.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>Plans.tsx — grille 4 plans <span class="mono">lg:grid-cols-2 xl:grid-cols-4</span></td><td><span class="mono">src/pages/Plans.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>History, Upload, Enhance — <span class="mono">lg:pl-16</span> + grille desktop</td><td><span class="mono">src/pages/History.tsx</span> · <span class="mono">Upload.tsx</span> · <span class="mono">Enhance.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+    <tr><td>CookieBanner <span class="mono">lg:!bottom-4</span> (override inline style)</td><td><span class="mono">src/components/CookieBanner.tsx</span></td><td><span class="pill done">✅</span></td></tr>
+  </table>
+</section>
+
+<!-- ─── SPRINT 2 ──────────────────────────────────────────────────────────────── -->
+<section id="sprint2" class="section">
+  <div class="sprint-header">
+    <h2><span class="icon">🟡</span>Sprint 2 — Web Payment / LemonSqueezy</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="sprint-badge" style="color:var(--purple);border-color:var(--purple)">⏳ Attente GO commit</span>
+    </div>
+  </div>
+
+  <table class="table" style="margin-bottom:16px">
+    <tr><th>Livrable</th><th>Fichier</th><th>Statut</th></tr>
+    <tr><td>Table <span class="mono">lm_orders</span> (audit log, idempotency)</td><td><span class="mono">migrations/20260606001_lm_orders.sql</span></td><td><span class="pill wait">⏳ Non appliqué</span></td></tr>
+    <tr><td>Table <span class="mono">lm_subscriptions</span> (état abonnement)</td><td><span class="mono">migrations/20260606001_lm_orders.sql</span></td><td><span class="pill wait">⏳ Non appliqué</span></td></tr>
+    <tr><td>Colonne <span class="mono">profiles.lemonsqueezy_customer_id</span></td><td><span class="mono">migrations/20260606002_lm_customer_id.sql</span></td><td><span class="pill wait">⏳ Non appliqué</span></td></tr>
+    <tr><td>HMAC-SHA256 validator + SKU resolver + event mapping</td><td><span class="mono">_shared/lemonsqueezyClient.ts</span></td><td><span class="pill done">✅ Code prêt</span></td></tr>
+    <tr><td>Webhook handler — 9 events LS → applyPurchaseEvent</td><td><span class="mono">functions/lemonsqueezy-webhook/index.ts</span></td><td><span class="pill done">✅ Code prêt</span></td></tr>
+    <tr><td>Checkout Edge Function — JWT + SKU → URL backend-only</td><td><span class="mono">functions/create-checkout/index.ts</span></td><td><span class="pill done">✅ Code prêt</span></td></tr>
+    <tr><td>Plans.tsx — CTA web checkout (sub + boost) + guard yearly Pro/Elite</td><td><span class="mono">src/pages/Plans.tsx</span></td><td><span class="pill done">✅ Code prêt</span></td></tr>
+    <tr><td>BillingPage.tsx — Restore Purchases masqué sur web</td><td><span class="mono">src/pages/BillingPage.tsx</span></td><td><span class="pill done">✅ Code prêt</span></td></tr>
+  </table>
+
+  <div class="grid g2">
+    <div>
+      <div class="ok">tsc --noEmit : 0 erreur ✅</div>
+      <div class="ok" style="margin-top:8px">RC path (rc-webhook + applyPurchaseEvent) : 0 modification ✅</div>
+      <div class="note" style="margin-top:8px">deno check : impossible en local (deno absent du PATH) — obligatoire avant déploiement, non bloquant pour le commit.</div>
+    </div>
+    <div>
+      <div class="warn">Aucune fonctionnalité n'est active avant : (1) commit GO, (2) supabase db push, (3) setup LS sandbox + secrets Supabase.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:24px;margin-bottom:12px;font-size:17px">Idempotency contract (critique — validé)</h3>
+  <table class="table">
+    <tr><th>Scénario</th><th>Comportement</th></tr>
+    <tr><td>Même webhook reçu 2×</td><td>INSERT échoue (unique constraint) → 200 "already_processed" — zéro double-crédit</td></tr>
+    <tr><td>Crash APRÈS crédits accordés</td><td>Row reste 'pending' → retry bloqué → 200 sans retraitement</td></tr>
+    <tr><td>Crash AVANT INSERT pending</td><td>Aucune row → 500 → LS retente → traitement complet</td></tr>
+    <tr><td>Erreur business (ex: PROFILE_FETCH_FAILED)</td><td>UPDATE 'failed' → retries bloqués → 200 → admin investigate</td></tr>
+  </table>
+</section>
+
+<!-- ─── PRICING ──────────────────────────────────────────────────────────────── -->
+<section id="pricing" class="section">
+  <h2><span class="icon">💰</span>Pricing Final — Sprint 2</h2>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <div>
+      <h3 style="margin-bottom:12px;font-size:16px">Subscriptions (récurrents)</h3>
+      <table class="table">
+        <tr><th>Plan</th><th>Mensuel</th><th>Annuel</th><th>Crédits/mois</th></tr>
+        <tr><td>Freemium</td><td>€0</td><td>—</td><td>—</td></tr>
+        <tr><td>Essential</td><td>€9.99</td><td>€119.99</td><td>400</td></tr>
+        <tr><td>Pro</td><td>€15.99</td><td>— (Sprint 3)</td><td>650</td></tr>
+        <tr><td>Elite</td><td>€29.99</td><td>— (Sprint 3)</td><td>1250</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px;font-size:16px">Boost packs (one-time)</h3>
+      <table class="table">
+        <tr><th>Pack</th><th>Prix</th><th>Crédits</th></tr>
+        <tr><td>Boost S</td><td>€2.99</td><td>80 cr</td></tr>
+        <tr><td>Boost M</td><td>€5.99</td><td>200 cr</td></tr>
+        <tr><td>Boost L</td><td>€9.99</td><td>400 cr</td></tr>
+        <tr><td>Boost XL</td><td>€15.99</td><td>650 cr</td></tr>
+        <tr><td>Boost XXL</td><td>€27.99</td><td>1250 cr</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="note">Pro Yearly et Elite Yearly sont hors Sprint 2. Sur Plans.tsx, yearly toggle pour Pro/Elite affiche "Yearly billing for this plan is coming soon." — sprint 3+.</div>
+</section>
+
+<!-- ─── SECRETS ──────────────────────────────────────────────────────────────── -->
+<section id="secrets" class="section">
+  <h2><span class="icon">🔐</span>Secrets Supabase — À configurer avant E2E</h2>
+  <p style="margin-bottom:14px;color:var(--muted);font-size:14px">Ces secrets doivent être configurés dans <strong>Supabase Dashboard → Edge Functions → Secrets</strong> après création des variants dans le dashboard LS sandbox.</p>
+
+  <table class="table">
+    <tr><th>Variable</th><th>Source</th><th>Statut</th></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_WEBHOOK_SECRET</span></td><td>LS Dashboard → Webhooks → Signing Secret</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_API_KEY</span></td><td>LS Dashboard → Settings → API</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_STORE_ID</span></td><td>LS Dashboard → Settings → General</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_STORE_SLUG</span></td><td>Subdomain LS (ex: <span class="mono">glowrate</span>)</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_VARIANT_ESSENTIAL_MONTHLY</span></td><td>ID numérique du variant LS</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_VARIANT_ESSENTIAL_YEARLY</span></td><td>ID numérique du variant LS</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_VARIANT_PRO_MONTHLY</span></td><td>ID numérique du variant LS</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_VARIANT_ELITE_MONTHLY</span></td><td>ID numérique du variant LS</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">LEMONSQUEEZY_VARIANT_BOOST_S</span> → <span class="mono">_BOOST_XXL</span></td><td>5 IDs numériques de variants LS</td><td><span class="pill p0">❌ Manquant</span></td></tr>
+    <tr><td><span class="mono">REVENUECAT_WEBHOOK_SECRET</span></td><td>Déjà configuré — RC mobile</td><td><span class="pill done">✅ OK</span></td></tr>
+    <tr><td><span class="mono">SUPABASE_URL</span> / <span class="mono">SUPABASE_SERVICE_ROLE_KEY</span></td><td>Déjà configuré</td><td><span class="pill done">✅ OK</span></td></tr>
+  </table>
+</section>
+
+<!-- ─── NEXT ──────────────────────────────────────────────────────────────── -->
+<section id="next" class="section">
+  <h2><span class="icon">🗓️</span>Prochaines Étapes</h2>
+  <div class="timeline">
+
+    <div class="tl wait-tl">
+      <div class="card">
+        <h3>🔜 GO commit Sprint 2 <span class="pill wait" style="margin-left:8px">En attente</span></h3>
+        <p>11 fichiers — migrations + Edge Functions + frontend. Message suggéré : <span class="mono">"Implement Sprint 2 LemonSqueezy web payment (checkout + webhook + migrations)"</span>.</p>
+        <div class="note" style="margin-top:8px">deno check reste obligatoire avant déploiement. Marquer clairement dans le commit message si deno check est pending.</div>
+      </div>
+    </div>
+
+    <div class="tl next-tl">
+      <div class="card">
+        <h3>⬜ Setup LemonSqueezy Sandbox</h3>
+        <p>Créer compte → store "GlowRate" → 9 billing variants (Essential M/Y, Pro M, Elite M, Boost ×5) → webhook URL → copier signing secret + variant IDs → alimenter les 13 secrets Supabase.</p>
+        <div class="warn" style="margin-top:8px">Bloquant pour tout test E2E. Aucune fonctionnalité payment n'est testable sans ces secrets.</div>
+      </div>
+    </div>
+
+    <div class="tl next-tl">
+      <div class="card">
+        <h3>⬜ <span class="mono">supabase db push</span> — appliquer migrations Sprint 2</h3>
+        <p>Appliquer <span class="mono">20260606001_lm_orders.sql</span> et <span class="mono">20260606002_lm_customer_id.sql</span> sur la DB de production (ou staging). Les tables <span class="mono">lm_orders</span>, <span class="mono">lm_subscriptions</span> et la colonne <span class="mono">lemonsqueezy_customer_id</span> doivent exister avant tout webhook.</p>
+      </div>
+    </div>
+
+    <div class="tl next-tl">
+      <div class="card">
+        <h3>⬜ Déploiement Edge Functions Sprint 2</h3>
+        <p><span class="mono">supabase functions deploy lemonsqueezy-webhook create-checkout</span>. Vérifier deno check avant deploy. Tester avec les cartes sandbox LS (4242 4242 4242 4242).</p>
+      </div>
+    </div>
+
+    <div class="tl next-tl">
+      <div class="card">
+        <h3>⬜ Validation E2E Sandbox</h3>
+        <p>Checkout Essential Monthly → vérifier webhook reçu → crédits accordés → <span class="mono">lm_orders.status = 'completed'</span>. Test idempotency (2× même webhook → 200 skip). Test refund boost → MIN reversal.</p>
+      </div>
+    </div>
+
+    <div class="tl next-tl">
+      <div class="card">
+        <h3>⬜ Sprint 3+ — Future</h3>
+        <ul style="padding-left:18px;margin-top:8px;color:var(--muted);font-size:14px">
+          <li>Pro Yearly + Elite Yearly (LS variants + ALLOWED_SKUS extension)</li>
+          <li>Overlay checkout (LS embed, pas de redirect)</li>
+          <li>BillingPage web — lien Customer Portal LS (gérer abonnement)</li>
+          <li>Mobile App Store / Play Store launch (track séparé)</li>
+          <li>CI typecheck + build + deno check automatique</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── DO-NOT-TOUCH ──────────────────────────────────────────────────────────── -->
+<section id="donottouche" class="section">
+  <h2><span class="icon">🚫</span>Do-Not-Touch — Absolu</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>God Modules AI</h3>
+      <ul>
+        <li><span class="mono">_shared/aiClient.ts</span> (4481 lignes)</li>
+        <li><span class="mono">enhance-image/index.ts</span> (2957 lignes)</li>
+        <li><span class="mono">_shared/goldenMasterPrompt.ts</span></li>
+        <li><span class="mono">_shared/universalMatrix.ts</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Payment RC (mobile)</h3>
+      <ul>
+        <li><span class="mono">rc-webhook/index.ts</span></li>
+        <li><span class="mono">_shared/applyPurchaseEvent.ts</span></li>
+        <li><span class="mono">_shared/creditAmounts.ts</span></li>
+        <li><span class="mono">_shared/productUtils.ts</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Scoring / Prompt Engine</h3>
+      <ul>
+        <li><span class="mono">_shared/signatureBlend.ts</span></li>
+        <li><span class="mono">_shared/faithfulEngine.ts</span></li>
+        <li><span class="mono">_shared/creativeEngine.ts</span></li>
+        <li><span class="mono">types/gemini.ts</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Autres</h3>
+      <ul>
+        <li>Capacitor / mobile app code</li>
+        <li>Telegram handler</li>
+        <li><span class="mono">src/components/HeroSection.tsx</span></li>
+        <li>Sprint 1A / 1B fichiers committé</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Règle Git</h3>
+      <p>Jamais de <span class="mono">git push --force</span> sur main. Commit uniquement sur GO explicite. Migrations appliquées via <span class="mono">supabase db push</span> — jamais manuellement.</p>
+    </div>
+    <div class="card">
+      <h3>Secrets — Jamais dans le code</h3>
+      <p>API keys jamais logguées. Jamais dans <span class="mono">callback_data</span> Telegram. Jamais dans le bundle frontend. Toujours dans Supabase Secrets.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="footer">GlowRate — Sprint Status Board · Mis à jour 2026-06-06 · Sprint 1A ✅ Sprint 1B ✅ Sprint 2 ⏳</footer>
+</body>
+</html>

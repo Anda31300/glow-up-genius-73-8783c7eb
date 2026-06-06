@@ -1,22 +1,90 @@
-🚀 MISSION : SOUVERAINETÉ HIGGSFIELD & SÉCURITÉ FLUX (V15.8)
-Claude, ALERTE CRITIQUE : La migration Higgsfield a échoué (401 Auth Error) et a provoqué des crashs de variables. Ta mission est de faire de Higgsfield le moteur EXCLUSIF et SOUVERAIN pour Nano Banana (Standard & Pro) et le Master Canvas. On supprime tout fallback vers Replicate pour ces modèles.
-🛑 RÈGLE D'OR : ZÉRO FALLBACK REPLICATE (BANANA)
-Si Higgsfield échoue pour un modèle Banana, tu ne dois PAS appeler Replicate. Tu dois renvoyer une erreur explicite [Higgsfield API Error]. Replicate est réservé UNIQUEMENT à FLUX et ESRGAN.
-📋 ACTIONS DE RÉPARATION & VERROUILLAGE :
-1. [FIX] AUTHENTIFICATION CHIRURGICALE (aiClient.ts)
-Le Bug : Higgsfield renvoie 401: Invalid credentials.
-L'Action : Dans callHiggsfieldGeneration, assure-toi d'extraire l'ID et le SECRET depuis le secret HIGGSFIELD_API_KEY (format ID:SECRET).
-Header Strict : Le header doit être exactement : Authorization: Key ${KEY_ID}:${KEY_SECRET}.
-Validation : Supprime tout espace invisible ou caractère \n qui pourrait polluer la chaîne.
-2. [FIX] TDZ & INITIALISATION (currentStage)
-Le Bug : ReferenceError: Cannot access 'currentStage' before initialization.
-L'Action : Dans enhance-image/index.ts, déplace la déclaration let currentStage = 'initializing'; au sommet absolu du handler SSE, avant tout appel à heartbeat ou sendEvent.
-3. [LOGIC] SUPPRESSION DES FALLBACKS BANANA
-Action : Dans enhance-image/index.ts, supprime le bloc SHADOW RETRY on Nano Banana.
-Consigne : Si model === 'banana' ou 'banana-pro', le code ne doit avoir qu'un seul chemin : Higgsfield. Si Higgsfield répond mal, le variant doit être marqué en error.
-4. [MASTER CANVAS] ROUTAGE HIGGSFIELD
-Action : Assure-toi que le Master Canvas (lorsqu'il utilise Nano Banana) passe lui aussi par Higgsfield et non Replicate.
-Note : Utilise la technique du "Ghost Mask" (v15.7) pour compenser l'absence de paramètre mask natif chez Higgsfield.
-5. [TEST] BASH VALIDATION (INDISPENSABLE)
-Exécute un test curl simulé vers Higgsfield. Le test est validé si tu obtiens un code autre que 401.
-Ne déploie PAS si la connectivité Higgsfield n'est pas prouvée dans tes logs
+comme mentionné precedemment, nous allons devoir convertir l'app mobile en website (garder la version mobile app intacte de coté pour les launch sur plateforme mobiles plus tard) 
+
+il faut analyser tout c'que ca implique : 
+
+ce qui etait relevant pour app mobile qui ne l'est plus pour website, voir même déconseillé pour ce genre de conversion, 
+que ce soit en terme de securité, legislation, monetisation, UI, UX et a part ca je sais pas c'est a toi d'me dire exactement tout c'que ca pourrait concerner stp il ne faut aucun oubli
+
+mais également ce qui etait irrelevant pour une app mobile qui le serait maintenant pour website, voir meme conseillé pour ce genre de conversion, exactements sur les memes points que mentionnés precedemment.
+
+En guise de completion, il peut egalement s'aider de chaque audit les plus recents pour chaque aspect, le but est de tout couvrir a 100%, aucun hasard permis, le site doit partir d'une base ultra saine avec un code qui sera des plus propres possibles 
+
+il va falloir appliquer les 2 memes logique sur le pre launch audit/plan de pre-lancement, alors conserver celle pour l'app qui nous servira pour la sortie de l'app plus tard mais re-ajuster en faisant une nouvelle version pour le launch sur web, en mettant potentiellement ce qu'il faudrait corriger (qu'on aurait potentiellement déjà appliqué, meme si ce qui a été appliqué et qu'il a fallut qui soit appliqué pour l'app, doit le rester) ce qui me fait penser qu'on doit partir sur une base vierge pour la version web, il faut que ce soit totalement séparé de tout c'qu'on a fait de l'app, uniquement ce qui est necessaire voir au moins applicable sera dupliqué vers la version web.
+
+Par rapport à notre code actuelle, il doit verifier si toutes les conditions citees dans le texte suivant sont bien respecter. il doit suivreprotocol comme d'habitude de A a Z, pour une parfaite élaboration de plan : " Si on vibe code sans connaissances préalables en développement de logiciels tôt ou tard on aura des soucis. C´est comme rouler sans permis.
+
+La maintenance continue est importante mais il faut de bonnes bases pour la rendre possible. 
+
+On parle d´architecture logicielle, de structure, de design patterns, de SDLC (Software Development Life Cycle) de CI/CD (Continuous Integration Continuous Development). Clean Architecture. Frameworks.
+
+Questions à se poser :
+
+- est ce que le code est compréhensible par un dev qui ne connaît pas le projet sans IA ?
+
+- est-ce que les responsabilités dans les différentes parties de ton code sont séparées ?
+
+- est ce qu’il y a un minimum de couverture de test ?
+
+- est-ce qu’il est facilement évolutif ?
+Facilement maintenable ?
+
+- est-ce qu’il ne contient pas trop de dépendance inutile qui vont me coûter 1001 migrations à venir ?
+
+- est-ce qu’il y’a les bases en terme de sécurité ?
+
+- est ce que c’est performant ? 
+
+
+et tout cela va etre a la fois applicable pour l'application (y'aura surement des differences avec la version web) et pour la version web, pour l'application on rajoutera juste tout ce qu'il faut au pre launch plan pour plus tard, pour le web aussi on va le mettre dans le prelaunch plan mais on va se focus sur ca au niveau de l'execution vu qu'on va maintenant launch via web en premier
+
+aussi j'devais envoyer ca a claude hier mais je l'avais pas fais : 
+
+MISSION — TypeScript Error Triage
+
+Do not fix anything yet.
+
+I pasted a large type-check output showing hundreds of TypeScript/Deno errors across frontend files.
+
+Goal:
+Separate tooling noise from real production risk.
+
+Scope:
+- Do not touch the Telegram Generation Test feature.
+- Do not modify files.
+- Do not fix code yet.
+- Produce a triage report only.
+
+Tasks:
+
+1. Identify which command produced these errors and whether it is the correct command for this repo.
+2. Identify the correct validation commands for:
+   - frontend React/Vite
+   - Supabase Edge Functions
+   - Telegram handler
+3. Classify the errors into categories:
+   A. Wrong tool / false positives
+   B. Supabase generated types stale
+   C. Real frontend type mismatch
+   D. Missing DB tables/types
+   E. Node/Deno import compatibility
+   F. Potential runtime bug
+4. For each category:
+   - list representative files
+   - explain risk level
+   - say whether it can break production
+   - say whether it blocks launch
+5. Identify the top 10 errors that are most likely to represent real runtime risk.
+6. Identify which errors are safe to postpone.
+7. Recommend a cleanup plan:
+   - P0 fix before launch
+   - P1 fix soon
+   - P2 technical debt
+8. Do not implement anything.
+9. Do not change code.
+10. Do not update docs.
+
+Output:
+A clear evidence-based triage report with file paths, examples, and priority.
+
+
+du coup ca c'etait juste pour l'appli mobile et j'suis pas sur que ca aurait couvert tous les conflits, problemes, failles de securité, etc.. et bien maintenant il va falloir l'etre car on veut faire le site en one shot et apprendre des erreurs passés sur mon appli, pour maximiser la vitesse de build; n'oublions pas qu'on veut respecter la loi pareto, tout en garantissant, securité, securité pour nous (financier), securité users (leurs données), sécurité contre tout potentiel hacking, et pour assurer le bon fonctionnement et la qualité de l'app. si j'ai oublié des choses complete moi mais je pense que tu as compris l'extreme importance de l'extreme rigueur qu'il faut avoir pour cette mission, on ne doit rien laisser au hasard. alors si t'as des questions également, n'hesite pas a me les poser (meme claude devra respecter cela en + que tous les protocoles prevu dans notre workflow, a chaque fois qu'il a une zone d'ombre, d'autant plus que c'est lui qui a la vision et accees sur la totalité du projet) avant de structurer n'importe quel prompt pour comment cette transition de conversion, pour qu'elle soit la plus smooth, safe, efficace possible le tout en la rendant encore plus belle et performante que ce que ca n'aura jamais été auparavant.
