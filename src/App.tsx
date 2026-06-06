@@ -9,6 +9,8 @@ import { MaintenanceBanner } from "@/components/MaintenanceBanner";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import CookieBanner from "@/components/CookieBanner";
+import TopNav from "@/components/TopNav";
+import SidebarNav from "@/components/SidebarNav";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import PlasmaBackground from "@/components/PlasmaBackground";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -55,6 +57,16 @@ const ROUTE_TITLES: Record<string, string> = {
   '/legal/registre': 'Registre RGPD — GlowRate',
 };
 
+// Routes privées — noindex,nofollow (Sprint 1B)
+const NOINDEX_ROUTES = new Set([
+  '/upload', '/history', '/profile', '/billing', '/characters',
+  '/promos', '/support', '/privacy', '/auth', '/settings',
+  '/appearance', '/language', '/admin', '/admin/diagnostics',
+  '/admin/scoring', '/admin/oracle',
+]);
+const isNoindexRoute = (p: string) =>
+  NOINDEX_ROUTES.has(p) || p.startsWith('/enhance') || p.startsWith('/admin');
+
 // v18: Supported hreflang languages
 const HREFLANG_LOCALES = ['fr', 'en', 'de', 'es', 'it', 'pt'] as const;
 // P0-2: canonical domain unified to glowrate.app (was glowupgenius.com)
@@ -94,6 +106,7 @@ function DynamicHelmet() {
       <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
       {/* v18: JSON-LD structured data */}
       <script type="application/ld+json">{JSON.stringify(JSON_LD_SCHEMA)}</script>
+      {isNoindexRoute(pathname) && <meta name="robots" content="noindex,nofollow" />}
     </Helmet>
   );
 }
@@ -112,13 +125,15 @@ const App = () => {
       <div className="min-h-dvh relative">
         <PlasmaBackground />
         
-        {/* Mobile viewport container - constrains app to 480px on desktop */}
-        <main id="main-content" role="main" className="mx-auto max-w-[480px] relative z-10 mobile-viewport-container">
+        {/* Mobile viewport container — 480px on mobile, full-width on desktop (lg+) */}
+        <main id="main-content" role="main" className="mx-auto max-w-[480px] lg:max-w-none relative z-10 mobile-viewport-container">
           <QueryClientProvider client={queryClient}>
             <TooltipProvider>
               <Toaster />
               <Sonner />
               <BrowserRouter>
+                <TopNav />
+                <SidebarNav />
                 <DynamicHelmet />
                 <MaintenanceBanner show={!backendUp} />
                 <Suspense fallback={<div className="flex items-center justify-center min-h-dvh" role="status" aria-label="Loading"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>

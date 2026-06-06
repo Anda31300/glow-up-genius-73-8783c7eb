@@ -386,7 +386,7 @@ const History = () => {
   );
 
   return (
-    <div className="min-h-dvh pb-20 animate-fade-in">
+    <div className="min-h-dvh pb-20 animate-fade-in lg:pl-16">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -776,7 +776,7 @@ const History = () => {
                             </Button>
                           </CollapsibleTrigger>
                           <CollapsibleContent className="mt-4">
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                               {variants.map((variant: { url?: string; score?: number } | string, idx: number) => {
                                 const variantUrl = typeof variant === 'string' ? variant : variant?.url || '';
                                 return (

@@ -1,5 +1,7 @@
 import Logo from "@/components/Logo";
 import HeroSection from "@/components/HeroSection";
+import HowItWorksSection from "@/components/HowItWorksSection";
+import TrustFaqSection from "@/components/TrustFaqSection";
 import MobileNav from "@/components/MobileNav";
 import CreditsCounter from "@/components/CreditsCounter";
 import { InstallPWA } from "@/components/InstallPWA";
@@ -11,7 +13,8 @@ const Index = () => {
   return (
     <div className="min-h-dvh">
       <ThemeColorManager />
-      <header className="sticky top-0 z-40 depth-top-bar">
+      {/* Mobile/tablet header — TopNav replaces it on desktop */}
+      <header className="sticky top-0 z-40 depth-top-bar lg:hidden">
         <div className="container py-2 sm:py-4 flex items-center justify-between gap-4">
           <Logo />
           <CreditsCounter />
@@ -20,6 +23,8 @@ const Index = () => {
 
       <main>
         <HeroSection />
+        <HowItWorksSection />
+        <TrustFaqSection />
       </main>
 
       <BuildStamp />

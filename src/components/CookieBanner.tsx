@@ -156,7 +156,7 @@ const CookieBanner = () => {
           // Wrapper de centrage : 480px max, centré sur le viewport (même pattern que MobileNav).
           // Le centrage statique (-translate-x-1/2) est isolé du child animé (slide-in-from-bottom)
           // pour éviter le conflit Tailwind transform.
-          className="fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 px-3 pointer-events-none"
+          className="fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 px-3 pointer-events-none lg:!bottom-4"
           style={{
             bottom: hasMobileNav
               ? "calc(64px + env(safe-area-inset-bottom, 0px) + 8px)"

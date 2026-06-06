@@ -53,7 +53,7 @@ const MobileNav = () => {
 
   return (
     <>
-      <nav aria-label="Main navigation" className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] depth-bottom-bar z-50 safe-area-bottom">
+      <nav aria-label="Main navigation" className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] depth-bottom-bar z-50 safe-area-bottom lg:hidden">
         {/* grid 4 colonnes = cellules strictement égales */}
         <div className="grid grid-cols-4 items-center h-16 px-2">
           {navItems.map((item) => {
