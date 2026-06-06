@@ -207,7 +207,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-dvh pb-20">
+    <div className="min-h-dvh pb-20 lg:pb-8 lg:pl-16">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center gap-4">
           <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => navigate(-1)}>
@@ -217,7 +217,7 @@ const Profile = () => {
         </div>
       </header>
       
-      <main className="container py-8 space-y-6">
+      <main className="container py-8 space-y-6 lg:max-w-2xl">
         <h1 className="text-3xl font-heading font-bold tracking-tight">{t('profile.title')}</h1>
         
         {!user ? (

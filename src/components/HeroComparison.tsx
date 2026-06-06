@@ -140,9 +140,9 @@ export const HeroComparison = () => {
   };
 
   return (
-    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-1.5">
+    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-1.5 lg:max-w-none lg:w-full">
       {/* Category selector pills */}
-      <div className="flex gap-1 flex-wrap justify-center">
+      <div className="flex gap-1 flex-wrap justify-center order-1 lg:order-2">
         {HERO_CATEGORIES.map(cat => {
           const Icon = categoryIcons[cat];
           const isActive = category === cat;
@@ -164,7 +164,7 @@ export const HeroComparison = () => {
       </div>
 
       {/* Mode toggle */}
-      <div className="flex gap-1 bg-muted/40 rounded-full p-1">
+      <div className="flex gap-1 bg-muted/40 rounded-full p-1 order-2 lg:order-3">
         <button
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
             mode === "studio"
@@ -192,7 +192,8 @@ export const HeroComparison = () => {
       {/* Image comparison card */}
       <div
         ref={containerRef}
-        className="relative aspect-square h-[200px] sm:h-[240px] mx-auto rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
+        data-hero-card=""
+        className="relative aspect-square h-[200px] sm:h-[240px] lg:h-[clamp(300px,_40vh,_460px)] mx-auto rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none order-3 lg:order-1"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

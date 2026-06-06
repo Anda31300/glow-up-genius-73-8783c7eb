@@ -542,7 +542,7 @@ const Upload = () => {
   }, [step, result, sourceMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="min-h-dvh pb-28 lg:pl-16">
+    <div className="min-h-dvh pb-28 lg:pb-8 lg:pl-16">
       <LocalErrorBoundary name="Header">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
@@ -595,7 +595,7 @@ const Upload = () => {
       )}
 
       <LocalErrorBoundary name="MainContent">
-      <main className="container py-8">
+      <main className="container py-8 lg:py-4">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-heading font-bold tracking-tight mb-2">
             {step === 'upload' && t('upload.title.upload')}

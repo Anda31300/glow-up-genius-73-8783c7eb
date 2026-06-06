@@ -386,7 +386,7 @@ const History = () => {
   );
 
   return (
-    <div className="min-h-dvh pb-20 animate-fade-in lg:pl-16">
+    <div className="min-h-dvh pb-20 lg:pb-8 animate-fade-in lg:pl-16">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">

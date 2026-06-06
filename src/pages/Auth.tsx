@@ -206,7 +206,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-dvh flex flex-col">
-      <header className="p-4">
+      <header className="p-4 lg:hidden">
         <Logo />
       </header>
       

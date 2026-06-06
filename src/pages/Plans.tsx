@@ -175,8 +175,8 @@ const Plans = () => {
   const YEARLY_BONUS_TOTAL: Record<string, number> = { essential: 200, pro: 400, elite: 600 };
 
   return (
-    <div className="min-h-dvh pb-20">
-      <header className="sticky top-0 z-40 depth-top-bar">
+    <div className="min-h-dvh pb-20 lg:pb-8">
+      <header className="sticky top-0 z-40 depth-top-bar lg:hidden">
         <div className="container py-4 flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="w-5 h-5" />
@@ -187,10 +187,6 @@ const Plans = () => {
 
       <main className="container py-8 px-4">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-full mx-auto mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs font-medium text-primary">{t('plans.badge') || 'Choose Your Plan'}</span>
-          </div>
           <h1 className="text-3xl font-heading font-bold tracking-tight mb-3">
             {t('plans.title')} <span className="text-primary">{t('plans.titleHighlight')}</span>
           </h1>
@@ -232,12 +228,12 @@ const Plans = () => {
           )}
         </div>
 
-        <div className="space-y-4 max-w-md mx-auto card-stagger lg:grid lg:grid-cols-2 xl:grid-cols-4 lg:gap-6 lg:space-y-0 lg:max-w-5xl xl:max-w-none">
+        <div className="space-y-4 max-w-md mx-auto card-stagger lg:grid lg:grid-cols-2 xl:grid-cols-4 lg:gap-6 lg:space-y-0 lg:max-w-5xl xl:max-w-6xl">
           {plans.map((plan) => {
             const Icon = plan.icon;
             const isCurrent = plan.tier === currentPlan;
             const displayPrice = getDisplayPrice(plan);
-            const isYearlyPaid = billingCycle === 'yearly' && plan.tier !== 'freemium';
+            const isYearlyPaid = billingCycle === 'yearly' && plan.tier === 'essential';
             const yearlyNum   = parseFloat(plan.yearlyPrice.replace('€', ''));
             const monthlyNum  = parseFloat(plan.monthlyPrice.replace('€', ''));
             const effectiveMonthly = isYearlyPaid ? (yearlyNum / 12).toFixed(2) : null;
@@ -319,7 +315,7 @@ const Plans = () => {
                 )}
 
                 {/* Bonus badge — mutually exclusive: upgrade differential OR welcome bonus, never both */}
-                {billingCycle === 'yearly' && plan.tier !== 'freemium' && 'yearlyBonus' in plan && (() => {
+                {billingCycle === 'yearly' && plan.tier === 'essential' && 'yearlyBonus' in plan && (() => {
                   const isUpgrade = currentPlan !== 'freemium'
                     && !!TIER_ORDER[currentPlan]
                     && TIER_ORDER[plan.tier] > TIER_ORDER[currentPlan];

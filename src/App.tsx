@@ -86,7 +86,7 @@ const JSON_LD_SCHEMA = {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'EUR',
-    description: 'Free tier with 20 credits',
+    description: 'Free tier with 10 credits',
   },
 };
 
@@ -126,7 +126,7 @@ const App = () => {
         <PlasmaBackground />
         
         {/* Mobile viewport container — 480px on mobile, full-width on desktop (lg+) */}
-        <main id="main-content" role="main" className="mx-auto max-w-[480px] lg:max-w-none relative z-10 mobile-viewport-container">
+        <main id="main-content" role="main" className="mx-auto max-w-[480px] lg:max-w-none relative z-10 mobile-viewport-container lg:rounded-none lg:shadow-none lg:overflow-visible">
           <QueryClientProvider client={queryClient}>
             <TooltipProvider>
               <Toaster />

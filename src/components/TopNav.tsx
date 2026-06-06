@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import Logo from "@/components/Logo";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const PUBLIC_ROUTES = new Set(['/', '/plans', '/before-after', '/auth']);
@@ -18,11 +18,8 @@ const TopNav = () => {
       aria-label="Site navigation"
       className="hidden lg:flex items-center justify-between h-16 px-8 sticky top-0 z-50 border-b border-border/50 backdrop-blur-md bg-background/95"
     >
-      <Link to="/" className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center">
-          <Sparkles className="w-4 h-4 text-primary" />
-        </div>
-        <span className="font-heading font-bold text-lg tracking-tight">GlowRate</span>
+      <Link to="/">
+        <Logo />
       </Link>
 
       <nav className="flex items-center gap-6">

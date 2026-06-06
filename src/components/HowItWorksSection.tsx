@@ -34,9 +34,9 @@ const HowItWorksSection = () => {
   return (
     <section
       aria-labelledby="how-it-works-heading"
-      className="px-4 py-12 lg:py-16 max-w-4xl mx-auto"
+      className="px-4 py-12 lg:py-16 max-w-5xl mx-auto"
     >
-      <div className="text-center mb-8 lg:mb-12">
+      <div className="text-center lg:text-left mb-8 lg:mb-12">
         <h2
           id="how-it-works-heading"
           className="text-2xl lg:text-3xl font-heading font-bold tracking-tight mb-2"
@@ -52,7 +52,7 @@ const HowItWorksSection = () => {
         {steps.map(({ icon: Icon, titleKey, titleFallback, descKey, descFallback, step }, i) => (
           <div
             key={step}
-            className="flex lg:flex-col items-start lg:items-center lg:text-center gap-4 lg:gap-3 flex-1"
+            className="flex lg:flex-col items-start lg:items-start lg:text-left gap-4 lg:gap-3 flex-1"
           >
             <div className="relative shrink-0">
               <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">

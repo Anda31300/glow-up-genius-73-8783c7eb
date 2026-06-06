@@ -11,7 +11,7 @@ export function SettingsPageLayout({ title, subtitle, children }: SettingsPageLa
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col lg:pl-16">
       <header
         className="sticky top-0 z-40 flex items-center gap-3 px-4 border-b border-border bg-background/95 backdrop-blur-sm"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: '0.75rem', paddingLeft: 'max(1rem, env(safe-area-inset-left))' }}
@@ -29,7 +29,7 @@ export function SettingsPageLayout({ title, subtitle, children }: SettingsPageLa
         </div>
       </header>
       <main
-        className="flex-1 px-4 py-4"
+        className="flex-1 px-4 py-4 lg:max-w-2xl lg:mx-auto"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 5rem)' }}
       >
         {children}
