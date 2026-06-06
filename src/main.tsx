@@ -158,13 +158,9 @@ if (import.meta.env.PROD) {
   setInterval(checkBuildVersion, BUILD_CHECK_INTERVAL);
 }
 
-// v15.11: SW disabled — pass-through only, unregister any existing SW
+// PWA: register pass-through SW for installability (network-only, no caching)
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then((registrations) => {
-    for (const registration of registrations) {
-      registration.unregister();
-    }
-  });
+  navigator.serviceWorker.register('/sw.js');
 }
 
 createRoot(document.getElementById("root")!).render(
