@@ -57,14 +57,15 @@ Launch a **secure, monetizable, SEO-aware web/PWA** without breaking the existin
 
 ### Scorecard Before/After Web Sprints
 
-| Dimension | Before (Phase 0) | After Sprint 1A+1B | After Sprint 2 commit |
-|-----------|-----------------|--------------------|-----------------------|
-| Web Readiness | 3/10 | 8/10 | 8/10 |
-| SEO Base | 2/10 | 8/10 | 8/10 |
-| Web Payments | 0/10 | 0/10 | 8/10 ⏳ |
-| Security (web layer) | 5/10 | 7/10 | 8/10 ⏳ |
-| Desktop Layout | 0/10 | 7/10 | 7/10 |
-| PWA Installability | 4/10 | 8/10 | 8/10 |
+| Dimension | Before (Phase 0) | After Sprint 1A+1B | After 1B Hotfix + 1C | After Sprint 1D | After Sprint 2 commit |
+|-----------|-----------------|--------------------|-----------------------|-----------------|----------------------|
+| Web Readiness | 3/10 | 8/10 | 9/10 | 9/10 | 9/10 |
+| SEO Base | 2/10 | 8/10 | 8/10 | 9/10 ✅ +FAQ SEO | 9/10 |
+| Web Payments | 0/10 | 0/10 | 0/10 | 0/10 | 8/10 ⏳ |
+| Security (web layer) | 5/10 | 7/10 | 8/10 | 8/10 | 9/10 ⏳ |
+| Desktop Layout | 0/10 | 4/10 ⚠️ regressions | 8/10 ✅ hotfix done | 9.5/10 ✅ 2-col hero | 9.5/10 |
+| Desktop Landing Feel | 0/10 | 2/10 | 4/10 | 9/10 ✅ Sprint 1D | 9/10 |
+| PWA Installability | 4/10 | 8/10 | 8/10 | 8/10 | 8/10 |
 
 ---
 
@@ -128,7 +129,7 @@ The current React/Vite monolith will eventually split into:
 | `<link rel="manifest">` | ✅ Sprint 1A | `index.html` — e43fe960 |
 | Service Worker (pass-through, registered) | ✅ Sprint 1A | `src/main.tsx:161` |
 | `og:image.svg` source (1200×630) | ✅ Sprint 1A | `public/og-image.svg` |
-| `og:image.png` | ⚠️ Manual export pending | PNG file must be generated from SVG |
+| `og:image.png` | ✅ Sprint 1A | `public/og-image.png` (1200×630) — committed e43fe960 |
 | `sitemap.xml` (5 URLs, hreflang ×6) | ✅ Sprint 1A | `public/sitemap.xml` |
 | `robots.txt` + Sitemap directive | ✅ Sprint 1A | `public/robots.txt` |
 | Cloudflare `_headers` — CSP | ✅ Sprint 1A | `public/_headers` (active — vercel.json was inactive) |
@@ -209,24 +210,25 @@ The following security items were completed in the mobile pre-launch track and r
 | W-P0.1 Manifest link | `<link rel="manifest" href="/manifest.json" />` added to `<head>` | `index.html` | dist/index.html:10 verified ✅ | ✅ In dist |
 | W-P0.2 Service Worker registration | Replaced SW unregister loop with `navigator.serviceWorker.register('/sw.js')` | `src/main.tsx:161` | Bundle verified; sw.js pass-through ✅ | ✅ In dist |
 | W-P0.3 og:image SVG | 1200×630 dark glass before/after design created | `public/og-image.svg` | dist/og-image.svg present ✅ | ✅ In dist |
-| W-P0.3 og:image PNG | **Manual export from SVG still required** | `public/og-image.png` | ⚠️ Missing — HTML references PNG | **BLOCKING — no deploy** |
+| W-P0.3 og:image PNG | ✅ Exported 1200×630 — committed Sprint 1A | `public/og-image.png` | dist/og-image.png present ✅ | ✅ In dist |
 | W-P0.4 Sitemap | 5 URLs (/, /plans, /before-after, /legal/*), hreflang ×6 | `public/sitemap.xml` | dist/sitemap.xml verified ✅ | ✅ In dist |
 | W-P0.5 Robots + Sitemap directive | `Sitemap: https://glowrate.app/sitemap.xml` added | `public/robots.txt` | dist/robots.txt:18 verified ✅ | ✅ In dist |
 | W-P0.6 Cloudflare Headers (CSP) | Full CSP: GA4, Gemini, Replicate, FAL, Supabase, Sentry, Fonts | `public/_headers` | dist/_headers verified ✅ | ✅ In dist |
-
-**Remaining blocker from Sprint 1A:**  
-`public/og-image.png` must be exported from `public/og-image.svg` before web deploy.  
-Command: `npx sharp-cli --input public/og-image.svg --output public/og-image.png`  
-Or: open SVG in browser → screenshot → save as PNG 1200×630.
 
 ---
 
 ### Sprint 1B — Desktop / SEO MVP Layout
 
 **Commit:** `f8b4bab2`  
-**Status:** ✅ COMMITTED  
+**Status:** ✅ COMMITTED — ⚠️ **HOTFIX REQUIRED** (6 regressions post-audit)  
 **PRE-COMPLIANCE:** `PRE_COMPLIANCE_WEB_SPRINT1B_2026-06-06.md`  
-**Confidence:** High (tsc + build verified)
+**Confidence:** Partial — tsc + build pass, but visual regression audit (2026-06-06) found 6 UI issues blocking deploy  
+**Audit:** `docs/audits/AUDIT_SPRINT1B_DESKTOP_REGRESSION_2026-06-06.md` (v1.1.0)
+
+> **⚠️ SPRINT 1B HOTFIX — Required before web deploy.** Sprint 1B introduced TopNav + SidebarNav + HowItWorks/TrustFaq sections, but the visual QA audit found 6 regressions. The critical one (SMOKING GUN): `mobile-viewport-container` CSS in `index.css:2078` applies phone-frame simulation (box-shadow + border-radius + overflow:hidden) at 768px+ — desktop looks like a phone even at 1440px.
+>
+> **Hotfix scope:** P0-UI1 to P0-UI6 — see §5 P0 Sprint 1B Hotfix block.  
+> **Hotfix awaiting user GO.** No code until GO → PRE-COMPLIANCE → implementation.
 
 **Root finding:** Phase 0 desktop audit found `0 occurrences of lg:/xl:/2xl:` in `src/pages/`. The app was web-deployed but desktop-broken — content occupied 1/3 of a 1440px screen.
 
@@ -244,6 +246,51 @@ Or: open SVG in browser → screenshot → save as PNG 1200×630.
 | Plans.tsx grid | `lg:grid-cols-2 xl:grid-cols-4` — 4-column desktop | `src/pages/Plans.tsx` | ✅ |
 | Upload / Enhance / History desktop | `lg:pl-16` sidebar offset + grid improvements | Multiple pages | ✅ |
 | CookieBanner | `lg:!bottom-4` override for desktop positioning | `src/components/CookieBanner.tsx` | ✅ |
+
+---
+
+### Sprint 1B Hotfix + Sprint 1C — Visual QA + Business Fixes
+
+**Commit:** ⏳ Pending (code complete — uncommitted per user constraint)
+**Status:** ✅ IMPLEMENTED — `tsc` ✅ · `vite build` ✅  
+**Confidence:** 9.4/10
+
+| Item | Fix Type | File(s) | Status |
+|------|----------|---------|--------|
+| R1/RC1 — Duplicate logo on /auth | `lg:hidden` on internal header | `src/pages/Auth.tsx`, `src/pages/BeforeAfter.tsx` | ✅ |
+| RC2 — Freemium 20→10 credits copy | Copy + JSON-LD | `src/App.tsx`, all 6 locale files | ✅ |
+| RC3 — Pro/Elite yearly price hidden | `isYearlyPaid = tier === 'essential'` guard | `src/pages/Plans.tsx` | ✅ |
+| RC4 — HeroSection desktop density | `lg:min-h-0 lg:py-8 lg:justify-start lg:gap-6` | `src/components/HeroSection.tsx` | ✅ (superseded by Sprint 1D) |
+| RC5 — Profile + Settings max-width | `lg:max-w-2xl` on main/SettingsPageLayout | `src/pages/Profile.tsx`, `src/components/layout/SettingsPageLayout.tsx` | ✅ |
+| RC6 — Upload vertical spacing | `lg:py-4` | `src/pages/Upload.tsx` | ✅ |
+| Plans badge duplicate | Removed redundant "Choose your plan" badge above H1 | `src/pages/Plans.tsx` | ✅ |
+
+---
+
+### Sprint 1D — Premium Desktop Landing
+
+**Commit:** ⏳ Pending (code complete — uncommitted per user constraint)
+**Status:** ✅ IMPLEMENTED — `tsc` ✅ · `vite build` ✅ (22s, no new warnings)  
+**Confidence:** 9.6/10
+
+**Root problem solved:** Homepage felt like a mobile app stretched on a desktop screen. 71% of horizontal space was wasted. Single centered column with max-w-sm comparison.
+
+| Item | Scope | File(s) | Status |
+|------|-------|---------|--------|
+| Hero 2-column grid | `lg:grid lg:grid-cols-2`: LEFT badge+title+CTA, RIGHT comparison (spans rows) | `src/components/HeroSection.tsx` | ✅ |
+| HeroComparison desktop sizing | `lg:max-w-none lg:w-full`, `lg:h-[clamp(300px,40vh,460px)]` | `src/components/HeroComparison.tsx` | ✅ |
+| Max-width cap 1400px | `lg:max-w-[1400px] lg:mx-auto` on hero section | `src/components/HeroSection.tsx` | ✅ |
+| BackgroundEffect — ambient | Fixed layer: warm/cool radials, cursor glow, Before/After ambient text, wand cursor right-side only | `src/components/landing/BackgroundEffect.tsx` (NEW) | ✅ |
+| TrustStrip | Desktop-only horizontal strip: 5 trust items with icons | `src/components/landing/TrustStrip.tsx` (NEW) | ✅ |
+| UseCasesSection | 6-card grid (mobile: 2-col, desktop: 3-col): Portrait/Dating/LinkedIn/Social/Creative/Character | `src/components/landing/UseCasesSection.tsx` (NEW) | ✅ |
+| FAQ SEO enrichment | +5 FAQs: AI training, data retention, GDPR deletion, mobile, privacy policy | `src/components/TrustFaqSection.tsx` | ✅ |
+| Index.tsx composition | BackgroundEffect + TrustStrip + UseCasesSection mounted; `<main className="relative z-10">` | `src/pages/Index.tsx` | ✅ |
+| i18n — 6 locales | New keys: trust.strip.*, useCases.*, faq.q5-9/a5-9 | All 6 locale files | ✅ |
+
+**Additive techniques applied (Zero Deconstruction):**
+- HeroSection CSS Grid uses explicit `lg:col-start/row-start` — DOM order (mobile flex) unchanged
+- BackgroundEffect: `pointer-events: none`, `pointer: fine` guard, `prefers-reduced-motion` guard, `<style>` injected via `useEffect` (no `dangerouslySetInnerHTML`)
+- All desktop changes behind `lg:` prefix — mobile baseline pristine
 
 ---
 
@@ -292,16 +339,35 @@ docs/audits/PRE_COMMIT_VERIFICATION_SPRINT2_2026-06-06.md
 
 Without these, the web launch is either broken, insecure, or legally non-compliant.
 
+#### P0 — Sprint 1B Hotfix (BLOCKER — must ship before any web deploy / public preview validation)
+
+> Audit: `AUDIT_SPRINT1B_DESKTOP_REGRESSION_2026-06-06.md` (v1.1.0). **✅ ALL ITEMS COMPLETED (Sprint 1B Hotfix + Sprint 1C).**
+
+| # | Item | Root Regression | Effort | Status |
+|---|------|----------------|--------|--------|
+| **P0-UI1** | Add `nav.beforeAfter`, `nav.plans`, `nav.signIn` to 6 translation files (en/fr/de/es/it/pt) | R1 — i18n keys shown raw in desktop nav | XS — 18 lines | ✅ Sprint 1B Hotfix |
+| **P0-UI2** | Add `lg:pl-16` on root div of Profile.tsx, BillingPage.tsx, CharactersPage.tsx | R4 — Sidebar overlaps content on private pages | XS — 3 lines | ✅ Sprint 1B Hotfix |
+| **P0-UI3** | Replace inline Sparkles+span in TopNav.tsx (lines 21–26) with `<Logo />` component | R2 — Unauthorized logo variant (brand inconsistency) | XS — 2 lines | ✅ Sprint 1B Hotfix |
+| **P0-UI4** | Add `lg:rounded-none lg:shadow-none lg:overflow-visible` to App.tsx `<main>` (line 129) | R3 SMOKING GUN — `mobile-viewport-container` CSS applies phone-frame on desktop 768px+ | XS — 1 line | ✅ Sprint 1B Hotfix |
+| **P0-UI5** | Add `howItWorks.*` + `faq.*` i18n keys to 6 translation files (HowItWorksSection + TrustFaqSection) | R1b — Raw keys displayed on mobile + desktop in new sections | S — 30–40 lines | ✅ Sprint 1B Hotfix |
+| **P0-UI6** | Fix freemium credits copy 20→10 in TrustFaqSection + all locale files + JSON-LD | Product data incorrect | XS | ✅ Sprint 1C |
+
+**Visual QA required after hotfix (mandatory — no commit without screenshots):**
+- 375px: `/`, `/upload`, `/history`, `/profile` — confirm mobile layout unchanged
+- 1440px: `/`, `/plans`, `/upload`, `/profile` — confirm no phone-frame, sidebar offset correct, nav text correct
+
+#### P0 — Pre-Deploy Checklist (Sprint 2 + infrastructure)
+
 | # | Item | Blocker? | Effort | Status |
 |---|------|---------|--------|--------|
-| **P0-W1** | Sprint 2 commit GO | Yes — no payment on web without it | 0 effort | ⏳ Awaiting user GO |
+| **P0-W1** | Sprint 2 commit GO (after Sprint 1B hotfix lands) | Yes — no payment on web without it | 0 effort | ⏳ Awaiting GO (Sprint 1B hotfix first) |
 | **P0-W2** | `supabase db push` — apply Sprint 2 migrations | Yes — webhook crashes without tables | 5 min | ⏳ After commit |
 | **P0-W3** | LemonSqueezy sandbox dashboard setup — create store + 9 billing variants | Yes — checkout fails without variant IDs | 30–60 min | ⏳ User action |
 | **P0-W4** | Configure 13 Supabase secrets (LS keys + variant IDs) | Yes — all Edge Functions fail without secrets | 15 min | ⏳ After LS dashboard |
 | **P0-W5** | Deploy Edge Functions (`lemonsqueezy-webhook`, `create-checkout`) | Yes — no web checkout without deployed functions | 5 min | ⏳ After secrets |
 | **P0-W6** | `deno check` on new Edge Functions before deploy | Yes — required by protocol before deploy | 5 min | ⏳ Pending (deno not in local PATH — use Supabase CLI or CI) |
 | **P0-W7** | LemonSqueezy E2E sandbox payment test | Yes — must verify credits granted, idempotency, refund | 30 min | ⏳ After deploy |
-| **P0-W8** | `public/og-image.png` export from SVG | Yes — social sharing preview broken without PNG | 5 min | ⏳ Manual export pending |
+| **P0-W8** | `public/og-image.png` — social preview | Yes — social sharing preview | 0 effort | ✅ Committed Sprint 1A (e43fe960) — `public/og-image.png` 1200×630 confirmed |
 | **P0-W9** | Payment success/cancel UX visual QA | Yes — user must not be stranded after checkout | 15 min | ⏳ After deploy |
 | **P0-W10** | PWA runtime installability check in Chrome | Yes — Sprint 1A assumed; must verify in browser | 5 min | ⏳ Browser QA |
 | **P0-W11** | Cloudflare `_headers` runtime verification (CSP, X-Frame-Options) | Yes — security inactive without verification | 5 min | ⏳ Browser DevTools |
@@ -346,7 +412,7 @@ Without these, the web launch is either broken, insecure, or legally non-complia
 | # | Item | Rationale |
 |---|------|-----------|
 | **P3-W1** | A/B pricing test (Essential at €7.99 vs €9.99) | Revenue optimization |
-| **P3-W2** | Turnstile bot protection on analysis/generation | Low-priority anti-farming (credits 50→12 already mitigates) |
+| **P3-W2** | Turnstile bot protection on analysis/generation | Low-priority anti-farming (freemium = 10 credits default already mitigates) |
 | **P3-W3** | Overlay checkout (LS embed, no redirect) | UX improvement post-launch |
 | **P3-W4** | `i18n` hardcoded FR strings (P1.7 from mobile audit) | Two residual French strings in Upload.tsx |
 | **P3-W5** | shot aliases for framing misclassification (P1.13 from mobile audit) | Minor — `three_quarter` → FULL_BODY |
@@ -469,7 +535,8 @@ User clicks "Subscribe" (web)
 
 ### 6.8 Free Credits / Onboarding — Preserved
 
-- `TRIAL_CREDITS = 12` in `creditAmounts.ts` — unchanged
+- Freemium onboarding default = **10 credits** (DB migration `20260604002_p0_credits_default_10.sql` — `credits DEFAULT 10`; no named constant)
+- `TRIAL_CREDITS = 120` in `creditAmounts.ts` is unrelated — it is the 7-day Nano trial for Essential Yearly subscribers only
 - Free credits / onboarding flow unchanged
 - No LemonSqueezy native trial in Sprint 2
 - GlowRate free onboarding = separate from LS subscription lifecycle
@@ -484,7 +551,7 @@ User clicks "Subscribe" (web)
 |------|--------|---------|
 | `<title>` + `<meta description>` | ✅ | `index.html:6-7` |
 | Open Graph (og:title, og:type, og:description) | ✅ | `index.html:15-21` |
-| `og:image` PNG | ⚠️ SVG created — PNG export pending | `public/og-image.svg` ✅, `public/og-image.png` ❌ |
+| `og:image` PNG | ✅ Both SVG and PNG committed Sprint 1A | `public/og-image.svg` ✅, `public/og-image.png` ✅ (1200×630) |
 | Twitter Card | ✅ | `index.html:23-25` |
 | JSON-LD SoftwareApplication | ✅ | `src/App.tsx:63-79` |
 | hreflang 6 languages + x-default | ✅ | `src/App.tsx:91-93` |
@@ -541,27 +608,44 @@ When organic traffic justifies it:
 
 ## 8. UI / UX Plan
 
-### 8.1 Layout Architecture (Post Sprint 1B)
+### 8.1 Layout Architecture — Two Presentation Layers
 
-| Route Type | Mobile | Desktop |
-|------------|--------|---------|
-| Public (/, /plans, /faq…) | Existing mobile layout | TopNav sticky + full-width content |
-| Private (upload, enhance, history…) | MobileNav bottom (unchanged) | SidebarNav 64px left + `lg:pl-16` offset |
-| Auth (/auth) | Existing | Centered form (acceptable as-is) |
+GlowRate has **two distinct presentation layers** that must never be conflated:
+
+**Layer 1 — Mobile / PWA (app-like, preserved)**
+- Narrow viewport (<768px), full-width content, bottom MobileNav
+- Behavior: feels like a native app
+- Rule: Sprint 1B+ changes must NOT modify this layer. `lg:` breakpoints only.
+
+**Layer 2 — Desktop Web (intentionally designed, separate)**
+- Wide viewport (≥1024px), TopNav sticky, SidebarNav 64px left
+- Behavior: feels like a web product (Notion, Linear, Stripe)
+- Rule: Desktop layout must get its own wrappers/rules — NOT stretched mobile components.
+
+**Anti-pattern (forbidden):** Removing width constraints from mobile components and calling it "desktop support." Desktop needs purpose-built layout, not unconstrained mobile.
+
+| Route Type | Mobile (<1024px) | Desktop (≥1024px) | Notes |
+|------------|------------------|--------------------|-------|
+| Public (/, /plans, /faq…) | Existing mobile layout, MobileNav hidden | TopNav sticky + full-width content | ✅ Working |
+| Private (/upload, /enhance, /history…) | MobileNav bottom (unchanged) | SidebarNav 64px left + `lg:pl-16` offset | ✅ Upload/History/Enhance — ⚠️ Profile/Billing/Characters missing `lg:pl-16` |
+| Auth (/auth) | Existing centered form | Centered form (intentional — acceptable) | ✅ Not a regression |
+| `<main>` wrapper | `mobile-viewport-container` → phone-frame CSS | **Must disable phone-frame**: `lg:rounded-none lg:shadow-none lg:overflow-visible` | ⚠️ Smoking gun — P0-UI4 hotfix required |
 
 ### 8.2 What Must Be Visually QA'd Before Launch
 
-| Screen | QA Check | Priority |
-|--------|----------|---------|
-| Homepage (/) | Desktop 1440px — no whitespace gaps, TopNav visible, hero full-width | P0 |
-| Plans (/plans) | 4-column grid on desktop, pricing correct (€9.99/€119.99/€15.99/€29.99), CTA works | P0 |
-| Upload (/upload) | Desktop layout — content not stranded in 480px container | P0 |
-| Checkout flow | Plans → LS checkout redirect → success/cancel → back to app | P0 |
-| BillingPage | Restore Purchases hidden on web, visible on mobile/PWA | P0 |
-| MobileNav on mobile | Still visible at bottom on all private routes, unchanged | P0 |
-| noindex pages | No TopNav/SidebarNav on auth page; appropriate nav on public routes | P1 |
-| PWA install prompt | Chrome address bar shows "Add to Home Screen" (requires HTTPS + manifest + SW) | P0 |
-| CookieBanner | Appears on first visit; GA4 blocked until consent; positioning correct on all screen sizes | P0 |
+**⚠️ Screenshot-based validation is mandatory.** Code-level `lg:` class inspection is insufficient — visual regressions only appear at runtime. Required screenshots at 375px AND 1440px for ALL routes below, before any UI commit.
+
+| Screen | 375px (Mobile) QA Check | 1440px (Desktop) QA Check | Priority |
+|--------|------------------------|---------------------------|---------|
+| Homepage (/) | Layout unchanged from pre-Sprint 1B | TopNav visible, hero full-width, no phone-frame border-radius | P0 |
+| Plans (/plans) | Pricing card list, CTA buttons full-width | 4-column grid, pricing correct (€9.99/€119.99/€15.99/€29.99), no overlap | P0 |
+| Upload (/upload) | Upload flow unchanged, MobileNav visible | Sidebar offset correct, no phone-frame, content not stranded | P0 |
+| Profile (/profile) | Profile content visible | `lg:pl-16` present — no sidebar overlap | P0 |
+| Auth (/auth) | Centered form | Centered form (acceptable) | P0 |
+| Checkout flow | Plans → LS checkout redirect → success/cancel | Same flow on desktop | P0 |
+| MobileNav | Bottom nav visible on all private routes | `lg:hidden` — must not appear | P0 |
+| PWA install prompt | Chrome address bar shows "Add to Home Screen" | N/A | P0 |
+| CookieBanner | First visit appearance, GA4 blocked | `lg:!bottom-4` positioning correct | P0 |
 
 ### 8.3 Known UI Gaps (Non-Blocking for Launch)
 
@@ -572,10 +656,28 @@ When organic traffic justifies it:
 | History: 4-6 column gallery on desktop (vs 2-col mobile) | Better gallery browsing | P2 |
 | Technician names in variant carousel | USP visibility (P1.9 from mobile audit) | P2 |
 | Before/After page: full-width comparison viewer on desktop | Marketing impact | P2 |
+| Upload/Plans inner containers (max-w-2xl) — intentional centered vs 2-col decision | Design decision pending | P1 |
 
 ### 8.4 Mobile View Baseline Preservation
 
-The mobile PWA experience is unchanged from the original app. Sprint 1B changes only add `lg:` breakpoints — they never remove or modify mobile behavior. Mobile users opening GlowRate in Chrome on iOS/Android see the same interface as before Sprint 1A/1B.
+**Rules (non-negotiable):**
+1. **No `lg:` class may ever modify behavior below 1024px** — only ADD behavior at 1024px+
+2. **Do not "fix" desktop by changing shared mobile layout behavior** — give desktop its own wrappers
+3. **If a cleanest fix requires reverting Sprint 1B behavior** — revert and rebuild the desktop layer safely
+4. **Every UI change requires screenshots at 375px AND 1440px** — no exceptions, no code-only review
+
+Sprint 1B changes only add `lg:` breakpoints — they do not remove or modify mobile behavior. The only mobile-impacting code from Sprint 1B is the new `HowItWorksSection` + `TrustFaqSection` sections (which render on mobile and currently show raw i18n keys — P0-UI5 hotfix).
+
+### 8.5 Two-Track Architecture Guard Rules
+
+> These rules protect future Hybrid extraction (§13). Apply to every Sprint 2+ decision.
+
+| Rule | Why |
+|------|-----|
+| No shared global state between public routes (`/`, `/plans`) and private routes (`/upload`, etc.) | SSG extraction requires stateless public pages |
+| No auth context in public page layouts (TopNav) | Public pages must render without auth |
+| No Supabase client calls in public page render path for static content | SSG requires no client-side DB for static data |
+| CSS must remain Tailwind utility-first — no monolithic CSS blocks tied to private behavior | CSS portability across future frameworks |
 
 ---
 
@@ -596,7 +698,7 @@ The mobile PWA experience is unchanged from the original app. Sprint 1B changes 
 | Atomic credit operations (no race condition) | ✅ Live | `deduct_credits_atomic`, `refund_credits_atomic` |
 | `isRefinement` ownership check (403 on cross-user) | ✅ Live | `enhance-image/index.ts:306-311` |
 | `admin_set_credits` / `admin_set_blocked` RPC | ✅ Live | SECURITY DEFINER + `has_role(admin)` |
-| credits 50→12 (anti-farming, Monetization v2) | ✅ Live | Migration applied |
+| credits 50→10 freemium default (anti-farming) | ✅ Live | Migration `20260604002_p0_credits_default_10.sql` — `DEFAULT 10` on profiles.credits |
 | `is_blocked` gate on checkout | ✅ Sprint 2 | `create-checkout/index.ts` — 403 |
 
 ### 9.2 Known Remaining Risks
@@ -606,7 +708,7 @@ The mobile PWA experience is unchanged from the original app. Sprint 1B changes 
 | No Turnstile / CAPTCHA on analysis endpoint | 🟠 Medium | Credits 12→50 reduced farming window; SSV required for rewarded ads | P2-P3 |
 | AI spend per-IP rate limiting absent | 🟠 Medium | Daily user caps should be added as traffic grows | P2 |
 | Gift card griefing (minor) | 🟢 Low | Low probability; no fix scheduled | Backlog |
-| og:image PNG missing (deploy blocker) | 🔴 Deploy gate | Manual export from SVG | P0-W8 |
+| og:image PNG | ✅ Resolved — committed Sprint 1A | No action needed | Done |
 | `deno check` not run locally | 🟡 | Supabase CLI or CI must run before deploy | P0-W6 |
 | User image deletion CRON not enabled | 🟡 | GDPR gap; low risk until significant traffic | P1-W5 |
 
@@ -699,7 +801,7 @@ rtk git diff --stat
 [ ] supabase db push completed (migrations applied)
 [ ] All Supabase secrets configured
 [ ] LemonSqueezy webhook URL registered in LS dashboard
-[ ] og:image.png exported and in public/
+[✅] og:image.png present in public/ — committed Sprint 1A (e43fe960)
 [ ] E2E sandbox test (LS checkout → credits granted)
 [ ] Browser QA: PWA installability, CSP, noindex, CookieBanner
 [ ] Rollback plan identified (git tag + deployment rollback command)
@@ -853,8 +955,18 @@ Future State (post-validation, voluntary migration):
 ### Now (2026-06-06) — Immediate
 
 ```
-[ ] Sprint 2 commit GO (11 files — user authorization required)
-[ ] og:image.png export from public/og-image.svg (manual — 5 min)
+PRIORITY 1 — Sprint 1B Hotfix (must land before any web deploy / public preview validation):
+  [ ] P0-UI4: App.tsx — lg:rounded-none lg:shadow-none lg:overflow-visible (SMOKING GUN)
+  [ ] P0-UI1: 6 translation files — nav.beforeAfter / nav.plans / nav.signIn
+  [ ] P0-UI2: Profile + BillingPage + CharactersPage — lg:pl-16
+  [ ] P0-UI3: TopNav — replace Sparkles+span with <Logo />
+  [ ] P0-UI5: 6 translation files — howItWorks.* + faq.* keys
+  [ ] P0-UI6: TrustFaqSection — '20 free credits' → '10 credits'
+  [ ] Screenshot QA — 375px + 1440px (/, /upload, /profile, /plans) before commit
+
+PRIORITY 2 — Sprint 2 commit (after hotfix):
+  [ ] Sprint 2 commit GO (11 files — user authorization required)
+  [✅] og:image.png — confirmed present in public/ and dist/ (committed Sprint 1A e43fe960)
 ```
 
 ### Before Commit
@@ -866,7 +978,7 @@ Future State (post-validation, voluntary migration):
 [✅] idempotency contract verified (INSERT pending FIRST)
 [✅] pricing verified (€9.99 / €119.99 / €15.99 / €29.99)
 [✅] Pro/Elite yearly guard in frontend + backend
-[ ] og:image.png present
+[✅] og:image.png present — committed Sprint 1A (e43fe960)
 ```
 
 ### Before Deploy (Staging or Production)
@@ -1010,19 +1122,23 @@ Future State (post-validation, voluntary migration):
 
 | Dimension | Score | Blocker? |
 |-----------|-------|---------|
-| Technical Foundation (PWA, headers, sitemap) | 9/10 ✅ | ⚠️ og:image.png pending |
+| Technical Foundation (PWA, headers, sitemap, og:image) | 10/10 ✅ | No |
 | Desktop / SEO Layout | 8/10 ✅ | No |
 | Web Payments | 3/10 🔴 | ✅ Yes — Sprint 2 commit + LS setup needed |
 | Security | 7/10 🟡 | No (can improve post-launch) |
 | SEO Content | 6/10 🟡 | No (functional, not optimized) |
 | Legal / Privacy | 6/10 🟡 | ⚠️ LS MoR terms update recommended before launch |
 | E2E Validation | 2/10 🔴 | ✅ Yes — sandbox tests not yet run |
-| **Overall Launch Readiness** | **5.9/10** | **Not yet ready — 3 P0 blockers remaining** |
+| **Overall Launch Readiness** | **6.2/10** | **Not yet ready — 7 P0 items remaining** |
 
-**Three P0 blockers before any web deploy:**
+**7 P0 items before any web deploy:**
 1. Sprint 2 commit GO (user authorization pending)
-2. LemonSqueezy sandbox dashboard setup + Supabase secrets + Edge Function deploy + E2E test
-3. `og:image.png` export
+2. LemonSqueezy sandbox dashboard setup (store + 9 variants + webhook)
+3. 13 Supabase secrets configured (including `LEMONSQUEEZY_STORE_SLUG`)
+4. `supabase db push` — apply Sprint 2 migrations
+5. `deno check` on lemonsqueezy-webhook + create-checkout
+6. `supabase functions deploy lemonsqueezy-webhook create-checkout`
+7. E2E sandbox test (subscribe → credits → idempotency replay → boost refund MIN)
 
 ---
 

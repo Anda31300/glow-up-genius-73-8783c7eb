@@ -53,6 +53,7 @@ const TrustFaqSection = () => {
 
   return (
     <section
+      id="faq"
       aria-labelledby="faq-heading"
       className="px-4 py-12 lg:py-16 max-w-5xl mx-auto pb-24 lg:pb-16"
     >
@@ -92,9 +93,9 @@ const TrustFaqSection = () => {
         </div>
 
         {/* Trust badges column */}
-        <div className="mt-10 lg:mt-0 flex flex-col justify-center">
+        <div className="mt-10 lg:mt-0 flex flex-col justify-start">
           <h3 className="text-lg font-heading font-semibold mb-4 lg:mb-6">
-            {t('trust.title') || 'Your privacy, guaranteed'}
+            {t('trust.title') || 'Built for privacy'}
           </h3>
           <div className="space-y-3">
             {trustBadges.map(({ icon: Icon, label }) => (

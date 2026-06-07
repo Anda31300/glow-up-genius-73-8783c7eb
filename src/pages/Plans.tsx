@@ -194,6 +194,21 @@ const Plans = () => {
             {t('plans.subtitle')}
           </p>
 
+          {/* How credits work */}
+          <div className="mt-2 mb-6 max-w-md mx-auto">
+            <Card className="p-5 glass-card border-primary/20">
+              <h3 className="font-heading font-bold text-sm mb-3 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary" />
+                {t('plans.creditsTitle')}
+              </h3>
+              <ul className="space-y-1.5 text-xs text-muted-foreground">
+                <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsAnalysis')}</li>
+                <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsEnhancement')}</li>
+                <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsNoRollover')}</li>
+              </ul>
+            </Card>
+          </div>
+
           {/* Billing cycle toggle */}
           <div className="inline-flex items-center gap-1 p-1 bg-muted rounded-full border border-border">
             <button
@@ -215,9 +230,6 @@ const Plans = () => {
               }`}
             >
               {t('plans.yearlyBilling') || 'Yearly'}
-              <span className="px-1.5 py-0.5 bg-primary/15 text-primary text-xs font-bold rounded-full">
-                ≈ 1 month free 🎁
-              </span>
             </button>
           </div>
 
@@ -291,9 +303,11 @@ const Plans = () => {
                         <span className="text-xs text-muted-foreground/70 block">
                           {t('plans.billedAnnually')} ({plan.yearlyPrice}/yr)
                         </span>
-                        <span className="text-xs text-primary font-semibold block">
-                          Save €{yearlySaving}/yr ≈ 1 month free
-                        </span>
+                        {parseFloat(yearlySaving ?? '0') > 0 && (
+                          <span className="text-xs text-primary font-semibold block">
+                            Save €{yearlySaving}/yr
+                          </span>
+                        )}
                       </>
                     ) : (
                       <>
@@ -382,20 +396,6 @@ const Plans = () => {
             {t('plans.yearlyBonusDisclaimer') || '* Annual Welcome Bonus distributed in first 2 weeks (Day 8 + Day 15). Renewed yearly on renewal.'}
           </p>
         )}
-
-        <div className="mt-8 max-w-md mx-auto">
-          <Card className="p-5 glass-card border-primary/20">
-            <h3 className="font-heading font-bold text-sm mb-3 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-primary" />
-              {t('plans.creditsTitle')}
-            </h3>
-            <ul className="space-y-1.5 text-xs text-muted-foreground">
-              <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsAnalysis')}</li>
-              <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsEnhancement')}</li>
-              <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsNoRollover')}</li>
-            </ul>
-          </Card>
-        </div>
 
         {currentPlan !== 'freemium' && (
           <div className="mt-8 max-w-md mx-auto">

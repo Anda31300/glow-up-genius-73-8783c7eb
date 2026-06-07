@@ -1,778 +1,103 @@
-MISSION — Rewrite Founder Agreement from previous 10% Marketing Operator Agreement
+Important payment provider clarification.
 
-Context:
-We previously had a “GlowRate Marketing Operator Agreement (10% Structure)”.
-
-That agreement was based on:
-
-* Founder / Lead Developer keeping control
-* Marketing Operator receiving 10% of Net Distributable Profit
-* Marketing Operator contributing 10% of approved shared operational costs
-* Marketing Operator having creative autonomy but limited business/legal/product responsibility
-
-New business decision:
-We want to revise the structure completely.
-
-New intended structure:
-
-* Founder / CTO / Lead Developer: 51%
-* CEO / Growth & Business Lead: 49%
+Before we commit fully to Lemon Squeezy, I want to evaluate FastSpring as an alternative Merchant of Record.
 
 Reason:
-The original founder built the product and will continue leading development, AI systems, product architecture, AI prompting, infrastructure and technical operations.
-The business partner may take the CEO role because he is better suited for business leadership, marketing, growth, go-to-market, external execution and CEO-level business responsibility.
+FastSpring may be more mature for SaaS/software/digital products, international tax compliance, subscription billing, fraud prevention and support. It may be a better long-term fit for GlowRate than Lemon Squeezy, but I do not want a blind rewrite.
 
-Important:
-This is no longer a simple marketing operator agreement.
-Rewrite it as a Founder / CEO / CTO Collaboration Agreement or Founder Share Agreement.
+Do not change code yet.
+Do not remove Lemon Squeezy implementation.
+Do not refactor payment code.
+No commit.
+No deploy.
 
-Use the previous contract as a base for tone and principles, but update the substance completely.
+Mission:
+Produce a Payment Provider Decision Addendum:
 
-Title:
-GLOWRATE — FOUNDER & CEO COLLABORATION AGREEMENT
-51% / 49% STRUCTURE
+FASTSPRING vs LEMON SQUEEZY — Web Payment Provider Decision
 
-Tone:
-Clear, professional, founder-friendly, fair, not aggressive.
-Do not make it sound hostile.
+Compare both providers for GlowRate’s exact needs:
 
-Include serious protections for:
+1. Merchant of Record
 
-* vesting
-* IP ownership
-* confidentiality
-* shared costs
-* role-specific costs
-* reserved matters
-* role clarity
-* termination
-* acquisition
-* dispute resolution
-* revenue allocation
-* reinvestment logic
-
-Use:
-
-* Founder / CTO / Lead Developer
-* CEO / Growth & Business Lead
-
----
-
-# 1. Roles
-
----
-
-### Founder / CTO / Lead Developer Responsibilities
-
-* Product development
-* AI prompting systems
-* AI model strategy
-* Application architecture
-* Database, backend and infrastructure
-* Technical security
-* Deployment and release management
-* Technical troubleshooting
-* Product quality assurance
-* AI generation cost optimization
-* Technical roadmap
-* Technical decision-making
-* Protection of core AI and product systems
-
-### CEO / Growth & Business Lead Responsibilities
-
-* Business leadership
-* Go-to-market strategy
-* Marketing execution
-* Brand positioning
-* Content strategy
-* Creator and influencer strategy
-* Partnerships
-* User acquisition
-* Growth experiments
-* Business development
-* Monetization strategy together with Founder
-* Investor and funding outreach when relevant
-* Operational reporting
-* CEO-level accountability
-* Launch strategy
-* Business execution
-* External growth opportunities
-
----
-
-# 2. Ownership Structure & Vesting
-
----
-
-### Target Ownership Structure
-
-* Founder / CTO / Lead Developer: 51%
-* CEO / Growth & Business Lead: 49%
-
-The Founder's 51% is fully recognized from inception.
-
-The CEO's 49% participation is earned through active contribution and vests progressively over twelve (12) months.
-
-### Vesting Mechanism
-
-The CEO does not immediately receive entitlement to 49% of Net Distributable Profit.
-
-Instead, the CEO progressively unlocks participation rights over a twelve-month period.
-
-The CEO's participation vests monthly as follows:
-
-* Month 1: 8.33% of the CEO allocation vested
-* Month 2: 16.66% vested
-* Month 3: 24.99% vested
-* Month 4: 33.32% vested
-* Month 5: 41.65% vested
-* Month 6: 49.98% vested
-* Month 7: 58.31% vested
-* Month 8: 66.64% vested
-* Month 9: 74.97% vested
-* Month 10: 83.30% vested
-* Month 11: 91.63% vested
-* Month 12: 100% vested
-
-For clarity:
-
-The CEO is entitled each month only to the vested portion of his 49% participation in Net Distributable Profit.
-
-Example:
-
-If the CEO has completed six months:
-
-* CEO vested percentage = 49% × 50% = 24.5%
-* Founder receives the remaining distributable amount
-
-After twelve months:
-
-* Founder receives 51%
-* CEO receives 49%
-
-of Net Distributable Profit.
-
-### Good Leaver
-
-Examples include:
-
-* illness
-* disability
-* mutual separation
-* unavoidable personal circumstances
-* agreed transition to advisor role
-
-Good leavers retain vested participation rights.
-
-### Bad Leaver
-
-Examples include:
-
-* abandonment of responsibilities
-* prolonged inactivity
-* fraud
-* breach of confidentiality
-* IP misuse
-* direct competition
-* refusal to perform CEO duties
-* harmful conduct toward GlowRate
-
-Consequences:
-
-* all unvested participation rights are forfeited
-* vested rights may be subject to buyback provisions where legally permissible and reviewed by counsel
-
-### Acquisition During Vesting
-
-If GlowRate is sold before vesting is complete:
-
-* vested participation remains vested
-* unvested participation does not automatically accelerate
-* any acceleration requires written approval from both parties
-
-Business rationale:
-
-The Founder accepts a one-year vesting schedule because meaningful CEO contribution over twelve months should create sufficient alignment toward long-term growth, profitability, acquisition opportunities or strategic outcomes.
-
----
-
-# 3. Pre-Revenue Cost Sharing
-
----
-
-Before GlowRate generates sufficient revenue to sustain operations:
-
-Both parties contribute equally only to approved common operational costs required for the product to function.
-
-Common operational costs are shared:
-
-* 51% Founder
-* 49% CEO
-
-Examples include:
-
-* database costs
-* backend hosting
-* website hosting
-* domains
-* Supabase or equivalent services
-* serverless functions
-* AI generation costs advanced before payouts arrive
-* storage
-* monitoring tools
-* payment infrastructure
-* critical operational services
-
-Excluded unless jointly approved:
-
-* personal tools
-* role-specific tools
-* optional software
-* travel
-* personal devices
-* speculative spending
-* freelancers
-* agencies
-* productivity subscriptions
-
----
-
-# 4. Role-Specific Tools
-
----
-
-Tools primarily serving one role should normally be paid entirely by the person using them.
-
-### Founder / CTO Examples
-
-* coding tools
-* AI coding assistants
-* debugging tools
-* development environments
-* technical research tools
-
-### CEO Examples
-
-* marketing tools
-* outreach tools
-* scheduling tools
-* social media tools
-* editing software
-* content creation tools
-* growth analytics tools
-
-Exception:
-
-A role-specific tool may become a shared expense only if both parties agree in writing that it is essential to GlowRate's operations.
-
-Rules:
-
-* role-specific tools are normally paid by the user
-* shared infrastructure is paid 50/50 before sustainable revenue
-* all shared expenses require approval
-* invoices must be available to both parties
-* spending must be tracked transparently
-* monthly spending caps should be defined
-* emergency spending above cap requires approval unless service continuity is at risk
-
----
-
-# 5. Sustainable Revenue Allocation Framework
-
----
-
-Once GlowRate generates recurring revenue, revenue shall be allocated according to a sustainability-first model.
-
-The objective is:
-
-* maintain operations
-* maintain growth
-* preserve runway
-* avoid premature founder withdrawals
-
-Revenue allocation order:
-
-### Tier 1 — Mandatory Deductions
-
-100% coverage required before any distributions:
-
-1. Platform and payment fees
-2. Refunds and chargebacks
-3. Taxes, VAT and legal obligations
-4. AI generation costs
-5. Hosting, infrastructure and backend costs
-
-### Tier 2 — Operational Tools
-
-Recommended range:
-
-* 3% to 8% of gross revenue
-
-Includes:
-
-* technical tools
-* growth tools
-* analytics tools
-* approved operational software
-
-### Tier 3 — Marketing Allocation
-
-Recommended range:
-
-* 10% to 25% of gross revenue
-
-Adjusted according to:
-
-* growth stage
-* CAC
-* retention
-* profitability
-* available cashflow
-
-### Tier 4 — Treasury Reserve
-
-Recommended range:
-
-* minimum 10%
-* target 15% to 25%
-
-Treasury protects:
-
-* runway
-* scaling costs
-* AI costs
-* refunds
-* infrastructure growth
-* future opportunities
-
-### Tier 5 — Net Distributable Profit
-
-Only after all previous allocations are funded.
-
-No distributions should occur if doing so would:
-
-* threaten operations
-* reduce runway below agreed thresholds
-* impair growth capacity
-* create liquidity risk
-
----
-
-# 6. Revenue, Profit Distribution & Vesting Participation
-
----
-
-The previous 10% profit-sharing structure is removed entirely.
-
-### Net Distributable Profit Definition
-
-Net Distributable Profit equals:
-
-Revenue actually received
-
-minus:
-
-* platform fees
-* payment processing fees
+* EU VAT / global tax
+* invoices
 * refunds
 * chargebacks
-* taxes
-* VAT
-* legal obligations
-* AI generation costs
-* hosting
-* infrastructure
-* databases
-* approved operational tools
-* approved role-required tools
-* approved marketing allocation
-* treasury allocation
-* approved GlowRate expenses
-
-### Distribution Logic
-
-During vesting:
-
-The CEO receives only the vested portion of his 49% participation.
-
-The Founder receives:
-
-* his permanent 51%
-* plus any unvested portion of the CEO allocation
-
-Example:
-
-If Net Distributable Profit equals $10,000 and the CEO is 50% vested:
-
-* CEO entitlement = 24.5% = $2,450
-* Founder entitlement = 75.5% = $7,550
-
-After month 12:
-
-* Founder = 51%
-* CEO = 49%
-
-### Reinvestment Principle
-
-Both parties acknowledge that:
-
-* distributions may be delayed
-* treasury preservation takes priority
-* growth investment may take priority
-* AI liquidity requirements take priority
-
-All payouts must be transparent and supported by financial records.
-
----
-
-# 7. Decision Rights
-
----
-
-The Founder retains final authority over:
-
-* technical architecture
-* infrastructure
-* AI systems
-* security
-* product engineering
-
-The CEO retains operational authority over:
-
-* growth execution
-* marketing execution
-* partnerships
-* business development
-
-Reserved matters requiring written approval from both parties:
-
-* sale of the company
-* acquisition offers
-* fundraising
-* issuing shares
-* dilution
-* debt
-* hiring employees
-* hiring contractors
-* major pricing changes
-* ownership changes
-* shutdown decisions
-* licensing core IP
-* changing AI providers
-* changing production AI systems
-* major spending above agreed limits
-* legal commitments
-* commercial contracts
-* exclusive partnerships
-* asset transfers
-* payout policy changes
-* treasury policy changes
-
----
-
-# 8. CEO Authority Limits
-
----
-
-The CEO may lead:
-
-* growth
-* marketing
-* partnerships
-* business development
-* launch strategy
-* communications
-* branding
-* investor outreach
-
-The CEO may not unilaterally:
-
-* sell GlowRate
-* issue equity
-* incur debt
-* alter technical architecture
-* alter production AI systems
-* commit major expenditures
-* override security decisions
-* access sensitive credentials unnecessarily
-* alter ownership structure
-* remove Founder authority
-* reuse GlowRate IP externally
-
----
-
-# 9. Founder / CTO Protection
-
----
-
-The agreement shall recognize that:
-
-* the Founder is the original creator of GlowRate
-* the Founder built the initial product
-* the Founder created the technical architecture
-* the Founder created the AI prompting foundation
-
-All GlowRate-related:
-
-* code
-* prompts
-* systems
-* architecture
-* infrastructure
-
-belong exclusively to GlowRate.
-
-Neither party may reuse GlowRate intellectual property outside GlowRate without written approval.
-
-The CEO shall only access sensitive technical systems when necessary and approved.
-
-The Founder shall provide the CEO with business information reasonably required to perform CEO duties.
-
----
-
-# 10. CEO Performance Expectations
-
----
-
-The CEO is accountable for:
-
-* weekly growth execution
-* launch planning
-* content pipeline management
-* outreach pipeline management
-* creator/brands partnerships
-
-- influencer outreach
-- acquisition experiments
-- analytics reviews
-- weekly reporting
-- monetization initiatives
-- maintaining momentum
-- market feedback analysis
-- competitive research
-- growth strategy updates
-
-Performance is evaluated based on:
-
-* execution quality
-* consistency
-* accountability
-* initiative
-* communication
-* strategic thinking
-* contribution to growth momentum
-
-Not on guaranteed viral outcomes.
-
----
-
-# 11. Founder Performance Expectations
-
----
-
-The Founder is accountable for:
-
-* product delivery
-* technical maintenance
-* AI quality
-* infrastructure reliability
-* bug resolution
-* launch readiness
-* deployment
-* cost optimization
-* security
-* roadmap execution
-* AI generation quality
-* backend reliability
-* payment implementation
-
----
-
-# 12. Workload Realism
-
----
-
-GlowRate is an early-stage venture.
-
-Both parties acknowledge:
-
-* limited capital
-* limited resources
-* evolving responsibilities
-
-Expectations should scale according to:
-
-* revenue
-* traction
-* workload
-* funding
-* user growth
-* operational complexity
-
----
-
-# 13. Deadlock & Disputes
-
----
-
-Deadlock process:
-
-1. Good-faith discussion
-2. Written summary of disagreement
-3. Cooling-off period
-4. Trusted advisor or mediator
-5. Formal legal resolution if necessary
-
-Reserved matters cannot proceed without required approvals.
-
-Founder retains final authority over technical matters.
-
-CEO retains authority over growth execution.
-
----
-
-# 14. Exit & Acquisition
-
----
-
-Acquisition proceeds shall be distributed according to vested participation rights at the time of closing.
-
-Before distributions:
-
-* debts
-* taxes
-* legal fees
-* transaction costs
-* obligations
-
-must be paid.
-
-Unvested participation remains unvested unless both parties agree otherwise.
-
-Neither party may force a sale without required approvals.
-
-Both parties agree to cooperate in good faith during acquisition discussions.
-
----
-
-# 15. Termination & Role Changes
-
----
-
-Include provisions for:
-
-* voluntary departure
-* inactivity
-* failure to perform
-* misconduct
-* mutual separation
-* CEO-to-advisor transition
-* forfeiture of unvested participation
-* treatment of vested participation
-* removal from CEO role
-* transition planning
-* access revocation where necessary
-
----
-
-# 16. Confidentiality & Intellectual Property
-
----
-
-Confidential information includes:
-
-* AI prompts
-* model strategy
-* source code
-* architecture
-* financial information
-* user data
-* marketing strategy
-* partnerships
-* acquisition discussions
-* infrastructure
-* dashboards
-* API keys
-* credentials
-
-All GlowRate-related:
-
-* code
-* prompts
-* designs
-* systems
-* campaigns
-* brand assets
-* business materials
-
-created by either party for GlowRate belong exclusively to GlowRate.
-
----
-
-# 17. Legal Disclaimer
-
----
-
-This document is an internal working draft only.
-
-It is not legal advice and should not be relied upon as a final legal agreement.
-
-Before signature, incorporation, issuance of equity, profit-sharing implementation, acquisition discussions or fundraising activities, this agreement must be reviewed and approved by a qualified lawyer familiar with startup, corporate, tax and intellectual property law.
-
-Output:
-
-Create a full revised agreement in English.
-
-Title:
-
-GLOWRATE — FOUNDER & CEO COLLABORATION AGREEMENT
-51% / 49% STRUCTURE
-
-Do not include the old 10% structure.
-
-Do not refer to the CEO as a Marketing Operator.
-
-Ensure all provisions reflect a true Founder / CEO / CTO collaboration structure with progressive vesting, sustainable revenue allocation and long-term alignment.
-
-
-Additional adjustments to include:
-
-1. Clarify that pre-revenue common operational costs are shared 50/50, not 51/49, unless both parties later agree otherwise in writing.
-
-2. Add a clause stating that if GlowRate is not yet incorporated, this agreement defines intended economic participation and future ownership structure, but actual equity issuance must be handled through proper incorporation documents and legal review.
-
-3. Add a clause stating that vesting starts only from the official signature date or official CEO start date, not retroactively.
-
-4. Add a clause stating that vesting can pause during prolonged inactivity, abandonment, or materially reduced contribution.
-
-5. Add a 90-day review period for the CEO role, allowing both parties to reassess whether the 51/49 structure is functioning as intended.
-
-6. Add a non-payment / cash contribution clause:
-If one party cannot pay their share of approved common operational costs, the parties must discuss before the expense is incurred. Any extra payment by one party is treated as a temporary advance or reimbursable contribution only if agreed in writing. It does not automatically change ownership.
-
-7. Add an AI generation cost control clause:
-AI generation costs must be managed through caps, monitoring, provider limits, and emergency stop mechanisms. No large AI cost exposure may be created without both parties’ approval.
-
-8. Add an accounts and access clause:
-Core business accounts, domains, payment accounts, app store accounts, backend accounts, analytics, AI provider accounts, and social accounts should belong to GlowRate/company where possible. Access must be role-based. No party may lock the other out of critical company assets.
-
-9. Add a CEO apparent authority limitation:
-The CEO title does not authorize unilateral legal, financial, debt, equity, hiring, acquisition, or long-term commercial commitments unless approved under reserved matters.
-
-10. Add a role-specific tool cap:
-Role-specific tools paid by GlowRate after revenue must be reasonable, necessary, approved, and proportionate to revenue.
-
-11. Clarify acquisition / departure logic:
-If the CEO leaves after full vesting, he keeps vested economic rights unless bad-leaver provisions apply, but loses CEO authority and operational access. If the parties want active involvement at acquisition to be required, state that explicitly as a separate optional clause.
-
-12. Avoid broad non-compete language. Prefer confidentiality, IP non-use, non-solicitation, and no direct competing clone using GlowRate confidential information.
-
-concretement, est-ce que ce modele economique est de partage est vraiment honnête and fair pour lui comme pour moi, en fonction des responsabilités respectives etablies? dis-moi tres honnetement, ne prends partie ni pour moi, ni pour lui stp. 
-
-faudrait aussi mieux expliquer le vesting, a un moment ca dit que j'ai le droit a toucher a son vesting, mais qu'on soit bien clair, un vesting c'est censé etre comme si chaque mois il mettait 49% de coté sauf qu'il touche qu'un pourcentage progressif jusqu'a ce qu'il puisse tout toucher on est d'accord? c'est à dire que si il exit au bout de 6 mois, ca fait 6 x 8.33 et ca nous donne le pourcentage qu'il prend, il n'y a que si il reste un an entier qu'il unlock les 49% de tout les mois precedents depuis le debut c'est bien ca? est-ce que j'ai bien ou mal compris? est-ce que ce genre de choses se font couramment ? 
-
-aussi est-ce que c'est une bonne idée selon toi? mon profil : quelqu'un de tres creatif, avec de bonnes idées et tres travailleur mais parfois un peu volatile, je switch d'une idee a une autre assez facilement, manque de rigueur parfois a maintenir mon focus sur une seule chose a la foi. 
-
-
-
-lui est plus terre à terre, prends + de temps pour prendre des decisions mais elles sont plutot bien reflechies 
+* compliance burden
+
+2. Payout and cashflow
+
+* payout schedule
+* payout methods
+* reserve / hold risk
+* account review risk
+* suitability for a new AI app
+
+3. Product fit
+   GlowRate needs:
+
+* monthly subscriptions
+* yearly subscriptions later
+* one-time credit packs
+* user metadata / custom fields
+* webhook events
+* customer portal / subscription management
+* refund handling
+* plan changes
+* possible future usage-based billing
+
+4. Technical integration
+   Compare:
+
+* checkout creation
+* hosted checkout / redirect
+* webhook security / signature
+* API quality
+* sandbox/test mode
+* variant/product mapping
+* custom metadata support
+* customer management
+* subscription lifecycle events
+
+5. Risk
+
+* which provider is less likely to block launch
+* which provider is easier to integrate quickly
+* which provider is safer for EU/international launch
+* which provider is better for long-term SaaS quality
+* which provider creates less vendor lock-in
+
+6. Current code impact
+   We already implemented Lemon Squeezy Sprint 2 architecture:
+
+* create-checkout
+* webhook
+* idempotency
+* variant mapping
+* credit allocation
+* subscription sync
+* refund handling
+
+Analyze:
+
+* what can be reused if switching to FastSpring
+* what must be replaced
+* whether we should rename to generic payment adapter later
+* whether to commit Lemon Squeezy as-is or pause before commit
+* safest path to avoid wasting work
+
+7. Recommendation
+   Give one of these:
+   A. Keep Lemon Squeezy for launch
+   B. Switch to FastSpring before launch
+   C. Keep Lemon Squeezy code but abstract provider layer before deploy
+   D. Pause Sprint 2 commit until FastSpring onboarding is confirmed
+
+Important:
+No code.
+No file edits.
+No provider migration.
+Report only.
+
+Stop after the addendum.

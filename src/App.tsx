@@ -28,6 +28,8 @@ const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
 const AdminScoringDiagnostics = lazy(() => import("./pages/AdminScoringDiagnostics"));
 const AdminOracle = lazy(() => import("./pages/AdminOracle"));
 const BeforeAfter = lazy(() => import("./pages/BeforeAfter"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
+const Faq = lazy(() => import("./pages/Faq"));
 const Enhance = lazy(() => import("./pages/Enhance"));
 const LegalPrivacy = lazy(() => import("./pages/legal/Privacy"));
 const LegalTerms = lazy(() => import("./pages/legal/Terms"));
@@ -50,6 +52,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/profile': 'Profile — Glow Up Genius',
   '/settings': 'Settings — Glow Up Genius',
   '/before-after': 'Before & After — Glow Up Genius',
+  '/how-it-works': 'How It Works — GlowRate',
+  '/faq': 'FAQ — GlowRate',
   '/admin': 'Admin — Glow Up Genius',
   '/legal/privacy': 'Politique de confidentialité — GlowRate',
   '/legal/terms': 'Conditions Générales d\'Utilisation — GlowRate',
@@ -143,6 +147,8 @@ const App = () => {
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/plans" element={<Plans />} />
                     <Route path="/before-after" element={<BeforeAfter />} />
+                    <Route path="/how-it-works" element={<HowItWorks />} />
+                    <Route path="/faq" element={<Faq />} />
                     {/* Legal routes (public) */}
                     <Route path="/legal/privacy" element={<LegalPrivacy />} />
                     <Route path="/legal/terms" element={<LegalTerms />} />

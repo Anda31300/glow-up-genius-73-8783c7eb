@@ -33,6 +33,7 @@ const HowItWorksSection = () => {
 
   return (
     <section
+      id="how-it-works"
       aria-labelledby="how-it-works-heading"
       className="px-4 py-12 lg:py-16 max-w-5xl mx-auto"
     >
@@ -44,7 +45,7 @@ const HowItWorksSection = () => {
           {t('howItWorks.title') || 'How It Works'}
         </h2>
         <p className="text-sm text-muted-foreground">
-          {t('howItWorks.subtitle') || '3 steps. Under 60 seconds.'}
+          {t('howItWorks.subtitle') || '3 steps. Results in minutes.'}
         </p>
       </div>
 

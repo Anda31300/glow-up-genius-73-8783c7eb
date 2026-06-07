@@ -1,90 +1,411 @@
-comme mentionné precedemment, nous allons devoir convertir l'app mobile en website (garder la version mobile app intacte de coté pour les launch sur plateforme mobiles plus tard) 
+We need to stop patching visually one issue at a time.
 
-il faut analyser tout c'que ca implique : 
+Do not code yet.
+Do not commit.
+Do not deploy.
+Do not push.
 
-ce qui etait relevant pour app mobile qui ne l'est plus pour website, voir même déconseillé pour ce genre de conversion, 
-que ce soit en terme de securité, legislation, monetisation, UI, UX et a part ca je sais pas c'est a toi d'me dire exactement tout c'que ca pourrait concerner stp il ne faut aucun oubli
+Produce a CORRECTIVE PRE-COMPLIANCE first.
 
-mais également ce qui etait irrelevant pour une app mobile qui le serait maintenant pour website, voir meme conseillé pour ce genre de conversion, exactements sur les memes points que mentionnés precedemment.
+This is not a simple UI tweak.
+This is a root-cause realignment of:
+1. homepage premium desktop design
+2. interactive hero background
+3. legal/FAQ/trust copy safety
+4. responsive behavior across all screen sizes
+5. shared layout issues across public/private pages
 
-En guise de completion, il peut egalement s'aider de chaque audit les plus recents pour chaque aspect, le but est de tout couvrir a 100%, aucun hasard permis, le site doit partir d'une base ultra saine avec un code qui sera des plus propres possibles 
+You must behave like a senior frontend lead + product designer + QA owner.
 
-il va falloir appliquer les 2 memes logique sur le pre launch audit/plan de pre-lancement, alors conserver celle pour l'app qui nous servira pour la sortie de l'app plus tard mais re-ajuster en faisant une nouvelle version pour le launch sur web, en mettant potentiellement ce qu'il faudrait corriger (qu'on aurait potentiellement déjà appliqué, meme si ce qui a été appliqué et qu'il a fallut qui soit appliqué pour l'app, doit le rester) ce qui me fait penser qu'on doit partir sur une base vierge pour la version web, il faut que ce soit totalement séparé de tout c'qu'on a fait de l'app, uniquement ce qui est necessaire voir au moins applicable sera dupliqué vers la version web.
+────────────────────────────────────────
+MISSION
+────────────────────────────────────────
 
-Par rapport à notre code actuelle, il doit verifier si toutes les conditions citees dans le texte suivant sont bien respecter. il doit suivreprotocol comme d'habitude de A a Z, pour une parfaite élaboration de plan : " Si on vibe code sans connaissances préalables en développement de logiciels tôt ou tard on aura des soucis. C´est comme rouler sans permis.
+The latest screenshots show that the product is improved, but still not launch-quality.
 
-La maintenance continue est importante mais il faut de bonnes bases pour la rendre possible. 
+Problems:
+- homepage still feels partly like a mobile app adapted to desktop
+- hero is better but still not premium enough
+- background effect is not close to the intended design
+- bubbles do not yet follow the correct product logic
+- mobile spacing is often too loose
+- some desktop pages may still feel over-centered, sparse, stretched, or zoom-dependent
+- FAQ/legal/trust copy must not contain unsafe or inaccurate claims
 
-On parle d´architecture logicielle, de structure, de design patterns, de SDLC (Software Development Life Cycle) de CI/CD (Continuous Integration Continuous Development). Clean Architecture. Frameworks.
+Your job is to identify the root causes and propose the smallest number of high-leverage fixes.
 
-Questions à se poser :
+Do not propose random page-by-page patches if a shared fix can solve multiple pages.
 
-- est ce que le code est compréhensible par un dev qui ne connaît pas le projet sans IA ?
+────────────────────────────────────────
+ABSOLUTE RULES
+────────────────────────────────────────
 
-- est-ce que les responsabilités dans les différentes parties de ton code sont séparées ?
+No code yet.
 
-- est ce qu’il y a un minimum de couverture de test ?
+Do not touch:
+- Supabase functions
+- AI/generation/scoring logic
+- prompts
+- payment provider code
+- RevenueCat
+- Telegram
+- upload/generation business logic
+- history logic
+- profile logic
+- billing logic
+- MobileNav
+- broad global CSS rewrite
+- index.css unless absolutely necessary and explicitly justified
 
-- est-ce qu’il est facilement évolutif ?
-Facilement maintenable ?
+Do not deconstruct existing app flows.
 
-- est-ce qu’il ne contient pas trop de dépendance inutile qui vont me coûter 1001 migrations à venir ?
+Everything must be additive, controlled, and verified.
 
-- est-ce qu’il y’a les bases en terme de sécurité ?
+────────────────────────────────────────
+LEGAL / FAQ / TRUST COPY
+────────────────────────────────────────
 
-- est ce que c’est performant ? 
+Re-audit every public claim.
 
+Claims involving:
+- credits
+- free credits
+- storage
+- privacy
+- retention
+- deletion
+- training data
+- no ads
+- no resale
+- GDPR
+- security/encryption
+- speed claims
+- mobile availability
 
-et tout cela va etre a la fois applicable pour l'application (y'aura surement des differences avec la version web) et pour la version web, pour l'application on rajoutera juste tout ce qu'il faut au pre launch plan pour plus tard, pour le web aussi on va le mettre dans le prelaunch plan mais on va se focus sur ca au niveau de l'execution vu qu'on va maintenant launch via web en premier
+must be checked against:
+- Terms
+- Privacy Policy
+- Cookie/GDPR docs
+- actual code/config/migrations
+- actual product behavior
 
-aussi j'devais envoyer ca a claude hier mais je l'avais pas fais : 
+For each claim, provide:
 
-MISSION — TypeScript Error Triage
+Claim:
+File:
+Where shown:
+Risk level:
+Supported by docs/product behavior? yes/no/unclear
+Recommended wording:
 
-Do not fix anything yet.
+Do not invent legal answers.
+Do not overclaim.
+Do not say “no photo storage” unless strictly true.
+Do not say “never share with third parties” if processors/DPA partners exist.
+Do not claim 10 or 12 free credits unless proven from the real source of truth.
 
-I pasted a large type-check output showing hundreds of TypeScript/Deno errors across frontend files.
+If unclear, flag it.
 
-Goal:
-Separate tooling noise from real production risk.
+────────────────────────────────────────
+INTERACTIVE BACKGROUND — FINAL TARGET
+────────────────────────────────────────
+
+The homepage background must be a hero-only premium interactive layer.
+
+It must not apply globally.
 
 Scope:
-- Do not touch the Telegram Generation Test feature.
-- Do not modify files.
-- Do not fix code yet.
-- Produce a triage report only.
+- homepage only
+- hero area only or strongly faded immediately after hero
+- no visible effect behind HowItWorks, UseCases, FAQ
+- no effect on /auth, /plans, /upload, /history, /profile, /billing
+- desktop-first
+- simplified or disabled on mobile
+- disabled/simplified for prefers-reduced-motion
 
-Tasks:
+Current issue:
+The current background is too weak visually, but the wrong elements repeat too much.
+The colored cursor halo must be removed.
 
-1. Identify which command produced these errors and whether it is the correct command for this repo.
-2. Identify the correct validation commands for:
-   - frontend React/Vite
-   - Supabase Edge Functions
-   - Telegram handler
-3. Classify the errors into categories:
-   A. Wrong tool / false positives
-   B. Supabase generated types stale
-   C. Real frontend type mismatch
-   D. Missing DB tables/types
-   E. Node/Deno import compatibility
-   F. Potential runtime bug
-4. For each category:
-   - list representative files
-   - explain risk level
-   - say whether it can break production
-   - say whether it blocks launch
-5. Identify the top 10 errors that are most likely to represent real runtime risk.
-6. Identify which errors are safe to postpone.
-7. Recommend a cleanup plan:
-   - P0 fix before launch
-   - P1 fix soon
-   - P2 technical debt
-8. Do not implement anything.
-9. Do not change code.
-10. Do not update docs.
+Desired visual mood:
+- like the attached top-right soft gradient reference
+- cream / soft white / pale pink base
+- coral close to GlowRate coral
+- soft flowing waves
+- refined motion reacting to cursor movement
+- no cyberpunk
+- no gaming
+- no neon
+- no blob following the cursor
 
-Output:
-A clear evidence-based triage report with file paths, examples, and priority.
+The cursor should not have a big colored circle.
+Instead, the background itself should gently react to cursor movement with waves/light motion.
 
+Magic wand:
+- only on homepage hero
+- only on the right “After” side
+- never on the left “Before” side
+- never below hero
+- never on other routes
+- never on mobile/touch
 
-du coup ca c'etait juste pour l'appli mobile et j'suis pas sur que ca aurait couvert tous les conflits, problemes, failles de securité, etc.. et bien maintenant il va falloir l'etre car on veut faire le site en one shot et apprendre des erreurs passés sur mon appli, pour maximiser la vitesse de build; n'oublions pas qu'on veut respecter la loi pareto, tout en garantissant, securité, securité pour nous (financier), securité users (leurs données), sécurité contre tout potentiel hacking, et pour assurer le bon fonctionnement et la qualité de l'app. si j'ai oublié des choses complete moi mais je pense que tu as compris l'extreme importance de l'extreme rigueur qu'il faut avoir pour cette mission, on ne doit rien laisser au hasard. alors si t'as des questions également, n'hesite pas a me les poser (meme claude devra respecter cela en + que tous les protocoles prevu dans notre workflow, a chaque fois qu'il a une zone d'ombre, d'autant plus que c'est lui qui a la vision et accees sur la totalité du projet) avant de structurer n'importe quel prompt pour comment cette transition de conversion, pour qu'elle soit la plus smooth, safe, efficace possible le tout en la rendant encore plus belle et performante que ce que ca n'aura jamais été auparavant.
+────────────────────────────────────────
+BUBBLE SYSTEM — FINAL LOGIC
+────────────────────────────────────────
+
+This must be elegant, not gamified.
+
+All bubbles:
+- behind content
+- same transparency family
+- more transparent than current references
+- small
+- premium glassmorphism
+- different sizes within a restrained range for depth
+- elegant typography
+- not plain text in a shape
+- not too big
+- not distracting
+- pointer-events none
+
+LEFT / BEFORE SIDE:
+- on page load, randomly show between 1 and 4 bubbles
+- these remain the base state
+- lower scores, e.g. 5/10, 6/10
+- round dark/black translucent bubbles
+- gentle floating motion
+- cursor proximity creates soft repulsion
+- movement must be slow, damped, not chaotic
+
+MIDDLE TRANSITION:
+- only when crossing the imaginary center line
+- rounded-rectangle glass bubbles
+- green when moving left → right
+- red when moving right → left
+- show +1/10, +2/10, +3/10 or -1/10, -2/10, -3/10
+- number of transition bubbles must match the number of active left bubbles
+- they appear near the middle, fall down, then disappear
+
+RIGHT / AFTER SIDE:
+- round coral GlowRate score bubbles
+- improved scores
+- same transparency family
+- appear based on the left scores + transition gains
+- fade/clear when returning left
+
+LOGIC EXAMPLE:
+If left side has:
+5/10 and 6/10
+
+When crossing right:
+middle could show +2 and +1.
+
+The lowest starting score should receive the highest gain:
+5 + 2 = 7
+6 + 1 = 7
+
+Right side shows:
+7/10 and 7/10.
+
+When crossing back left:
+middle shows -2 and -1
+and left returns to:
+5/10 and 6/10.
+
+The score mapping must be stable and coherent.
+
+No random incoherent scores.
+
+────────────────────────────────────────
+HOMEPAGE LAYOUT
+────────────────────────────────────────
+
+The homepage must stop feeling like a mobile app adapted to desktop.
+
+Hero desktop must feel like a real premium landing page.
+
+LEFT HERO:
+- strong headline
+- subtitle
+- 2 or 3 compact benefit bullets
+- CTA
+- compact trust/privacy line
+- no clutter
+- legal/footer must not dominate the hero
+
+RIGHT HERO:
+The product visual needs rethinking.
+
+Current issue:
+The example image and mode buttons are not ordered ideally for desktop.
+
+Evaluate:
+- image above buttons if it improves clarity
+- better hierarchy between product image, mode toggles, and controls
+- desktop product showcase should feel polished, not like mobile controls pasted into web
+
+TRUST STRIP:
+- keep idea
+- make it feel premium, not like a technical checklist
+- integrate better with hero
+
+HOW IT WORKS:
+- currently too generic
+- make it tighter, more premium, more connected to the hero
+
+USE CASES:
+- reduce placeholder feeling
+- improve hierarchy
+- avoid overly wide cards
+- better rhythm and spacing
+
+FAQ / TRUST:
+- legally accurate
+- visually clean
+- no overclaims
+- no unsafe badges
+
+────────────────────────────────────────
+GLOBAL RESPONSIVE SYSTEM
+────────────────────────────────────────
+
+Do not only fix homepage.
+
+Audit shared layout issues across:
+PUBLIC:
+- /
+- /auth
+- /plans
+- /before-after
+
+PRIVATE:
+- /upload
+- /history
+- /profile
+- /billing
+- /characters
+- generation/enhance flow if relevant
+
+Find grouped fixes:
+- shared public page container strategy
+- shared private content width strategy
+- shared section spacing scale
+- shared mobile spacing compression
+- shared desktop max-width rules
+- shared vertical rhythm rules
+- shared button width rules if needed
+
+Mobile issue:
+Several mobile screens have too much vertical spacing.
+Reduce dead space while keeping breathing room.
+
+Desktop issue:
+Some screens still feel over-centered, stretched, sparse, or zoom-dependent.
+No page should require browser zoom-out to feel usable.
+
+────────────────────────────────────────
+VIEWPORTS TO AUDIT
+────────────────────────────────────────
+
+Mobile:
+- 320×568
+- 375×812
+- 430×932
+
+Tablet:
+- 768×1024
+
+Desktop:
+- 1024×768
+- 1280×800
+- 1366×768
+- 1440×900
+- 1536×864
+- 1920×1080
+
+At 100% browser zoom.
+
+If a page only works when zoomed out, it fails.
+
+────────────────────────────────────────
+REPORT REQUIRED BEFORE CODING
+────────────────────────────────────────
+
+Return:
+
+# CORRECTIVE PRE-COMPLIANCE — Sprint 1D Realignment
+
+## 1. Audit-source verification
+- current modified files
+- current new files
+- which are active/imported
+- BackgroundEffect scope
+- PricingTeaser status
+- particles status
+
+## 2. Legal/copy audit
+Claim-by-claim table.
+
+## 3. Runtime visual findings
+Based on latest screenshots:
+- homepage
+- background
+- bubbles
+- mobile spacing
+- desktop layout
+- private page risks
+
+## 4. Root-cause analysis
+Group issues by shared cause.
+Identify grouped fixes that solve multiple pages at once.
+
+## 5. Interactive background correction design
+- final behavior
+- bubble logic
+- gradient/wave reaction
+- cursor/wand behavior
+- reduced-motion behavior
+- mobile fallback
+- performance strategy
+
+## 6. Homepage correction plan
+- hero left
+- hero right
+- image/buttons order
+- trust strip
+- how it works
+- use cases
+- FAQ/trust
+- footer/legal placement
+
+## 7. Global responsive correction plan
+- public pages
+- private pages
+- generation flow pages
+- mobile spacing
+- desktop width
+- shared wrappers/classes/components to adjust
+
+## 8. Files likely affected
+Only actual repo paths.
+No guessing.
+
+## 9. Do-not-touch confirmation
+Explicitly confirm all forbidden areas remain untouched.
+
+## 10. Validation plan
+Exact post-fix checklist for all viewport sizes and key routes.
+
+## 11. Approval boundary
+Separate:
+- confirmed
+- newly proposed
+- risky
+- requires explicit approval before coding
+
+Stop after the report.
+
+No code.
+No commit.
+No deploy.
+No push.

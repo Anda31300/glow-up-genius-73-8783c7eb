@@ -140,60 +140,58 @@ export const HeroComparison = () => {
   };
 
   return (
-    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-1.5 lg:max-w-none lg:w-full">
-      {/* Category selector pills */}
-      <div className="flex gap-1 flex-wrap justify-center order-1 lg:order-2">
-        {HERO_CATEGORIES.map(cat => {
-          const Icon = categoryIcons[cat];
-          const isActive = category === cat;
-          return (
-            <button
-              key={cat}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
-                isActive
-                  ? "bg-foreground text-background shadow-sm"
-                  : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-              onClick={() => switchCategory(cat)}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {t(`category.categories.${cat}`)}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Mode toggle */}
-      <div className="flex gap-1 bg-muted/40 rounded-full p-1 order-2 lg:order-3">
-        <button
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
-            mode === "studio"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          onClick={() => switchMode("studio")}
-        >
-          <Sparkles className="w-3 h-3" />
-          Pro Retouch
-        </button>
-        <button
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
-            mode === "magic"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          onClick={() => switchMode("magic")}
-        >
-          <Wand2 className="w-3 h-3" />
-          Magic Transform
-        </button>
+    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-0 lg:max-w-none lg:w-full">
+      {/* Unified segmented control bar — flex-1 buttons fill the full width */}
+      <div className="flex items-center order-1 lg:order-2 w-full">
+        <div className="flex items-center w-full px-1.5 py-1.5 bg-muted/35 rounded-b-2xl border-t border-border/15 lg:rounded-none lg:rounded-b-2xl">
+          {HERO_CATEGORIES.map(cat => {
+            const Icon = categoryIcons[cat];
+            const isActive = category === cat;
+            return (
+              <button
+                key={cat}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+                  isActive
+                    ? "bg-foreground text-background shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                onClick={() => switchCategory(cat)}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{t(`category.categories.${cat}`)}</span>
+              </button>
+            );
+          })}
+          <div className="w-px h-5 bg-border/40 mx-1 shrink-0" />
+          <button
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+              mode === "studio"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+            onClick={() => switchMode("studio")}
+          >
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Pro Retouch</span>
+          </button>
+          <button
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+              mode === "magic"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+            onClick={() => switchMode("magic")}
+          >
+            <Wand2 className="w-3.5 h-3.5 shrink-0" />
+            <span>Magic Transform</span>
+          </button>
+        </div>
       </div>
 
       {/* Image comparison card */}
       <div
         ref={containerRef}
-        data-hero-card=""
-        className="relative aspect-square h-[200px] sm:h-[240px] lg:h-[clamp(300px,_40vh,_460px)] mx-auto rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none order-3 lg:order-1"
+        className="relative w-full h-[200px] sm:h-[260px] lg:h-[clamp(320px,_42vh,_460px)] rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none order-3 lg:order-1"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

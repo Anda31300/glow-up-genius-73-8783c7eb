@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowRate — Web / PWA Launch Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral:       #FF6F61;
+    --coral-soft:  #FF8A78;
+    --coral-light: #FFEDEA;
+    --coral-pale:  #FDF8F5;
+    --coral-dark:  #E85A4D;
+    --text:        #0F1115;
+    --text-muted:  #5E6270;
+    --card:        #FFFFFF;
+    --border:      #FFD9D4;
+    --green:       #22C55E;
+    --green-bg:    #DCFCE7;
+    --orange:      #F97316;
+    --orange-bg:   #FFF7ED;
+    --red:         #EF4444;
+    --red-bg:      #FEF2F2;
+    --yellow:      #EAB308;
+    --yellow-bg:   #FEFCE8;
+    --blue:        #3B82F6;
+    --blue-bg:     #EFF6FF;
+    --purple:      #8B5CF6;
+    --purple-bg:   #F5F3FF;
+    --radius:      16px;
+    --shadow:      0 4px 24px rgba(255,111,97,0.10);
+    --shadow-sm:   0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  html { scroll-behavior: smooth; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { font-family: 'Inter', sans-serif; background: var(--coral-pale); color: var(--text); line-height: 1.6; min-height: 100vh; }
+
+  /* ── STICKY NAV ── */
+  .sticky-nav { position: sticky; top: 0; z-index: 100; background: rgba(253,248,245,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sticky-nav-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-right: 4px; }
+  .nav-link { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 100px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1.5px solid transparent; transition: all 0.15s; cursor: pointer; }
+  .nav-link:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .nav-p0 { background: var(--red-bg); color: var(--red); border-color: #FECACA; }
+  .nav-p0:hover { background: var(--red); color: white; }
+  .nav-p1 { background: var(--orange-bg); color: var(--orange); border-color: #FED7AA; }
+  .nav-p1:hover { background: var(--orange); color: white; }
+  .nav-p2 { background: var(--yellow-bg); color: #92400E; border-color: #FDE68A; }
+  .nav-p2:hover { background: var(--yellow); color: white; }
+  .nav-p3 { background: var(--green-bg); color: #15803D; border-color: #BBF7D0; }
+  .nav-p3:hover { background: var(--green); color: white; }
+  .nav-sep { color: var(--border); font-size: 18px; }
+  .nav-anchor { color: var(--text-muted); border-color: var(--border); background: white; }
+  .nav-anchor:hover { background: var(--coral); color: white; border-color: var(--coral); }
+
+  /* ── HEADER ── */
+  .header { background: linear-gradient(135deg, var(--coral) 0%, var(--coral-soft) 60%, #FFB347 100%); color: white; padding: 56px 40px 48px; text-align: center; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='30' fill='none' stroke='white' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E"); }
+  .header-badge { display: inline-block; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.35); border-radius: 100px; padding: 6px 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 20px; position: relative; }
+  .header h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; position: relative; }
+  .header h1 span { opacity: 0.8; font-weight: 300; }
+  .header p { font-size: 18px; opacity: 0.9; max-width: 600px; margin: 0 auto 28px; position: relative; }
+  .header-meta { display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; position: relative; }
+  .header-meta-item { text-align: center; }
+  .header-meta-item .num { display: block; font-size: 30px; font-weight: 800; line-height: 1; }
+  .header-meta-item .lbl { font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.06em; }
+  .hd { width: 1px; background: rgba(255,255,255,0.25); align-self: stretch; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  @media(max-width:768px) { .grid-2,.grid-3,.grid-4,.plan-grid { grid-template-columns: 1fr !important; } .header { padding: 36px 20px 28px; } .header-meta { gap: 20px; } .hd { display: none; } .sticky-nav { gap: 6px; } }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 52px; scroll-margin-top: 64px; }
+  .section-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title .icon { width: 38px; height: 38px; background: var(--coral-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+
+  /* ── CARD ── */
+  .card { background: var(--card); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+  .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 8px; }
+  .card-value { font-size: 36px; font-weight: 800; color: var(--coral); line-height: 1; }
+  .card-sub { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── BADGES ── */
+  .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 100px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; flex-shrink: 0; }
+  .badge-p0 { background: var(--red-bg); color: var(--red); }
+  .badge-p1 { background: var(--orange-bg); color: var(--orange); }
+  .badge-p2 { background: var(--yellow-bg); color: var(--yellow); }
+  .badge-p3 { background: var(--green-bg); color: var(--green); }
+  .badge-done { background: var(--green-bg); color: #15803D; }
+  .badge-wait { background: var(--purple-bg); color: var(--purple); }
+  .badge-info { background: var(--blue-bg); color: var(--blue); }
+  .badge-warn { background: var(--orange-bg); color: var(--orange); }
+
+  /* ── LEGEND CARDS ── */
+  .legend-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  @media(max-width:768px) { .legend-grid { grid-template-columns: repeat(2,1fr); } }
+  .legend-card { border-radius: 14px; padding: 18px 16px; text-decoration: none; color: var(--text); border: 1.5px solid transparent; transition: all 0.18s; cursor: pointer; display: block; }
+  .legend-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .lc-p0 { background: var(--red-bg); border-color: #FECACA; }
+  .lc-p0:hover { background: var(--red); color: white; border-color: var(--red); }
+  .lc-p1 { background: var(--orange-bg); border-color: #FED7AA; }
+  .lc-p1:hover { background: var(--orange); color: white; border-color: var(--orange); }
+  .lc-p2 { background: var(--yellow-bg); border-color: #FDE68A; }
+  .lc-p2:hover { background: var(--yellow); color: white; border-color: var(--yellow); }
+  .lc-p3 { background: var(--green-bg); border-color: #BBF7D0; }
+  .lc-p3:hover { background: var(--green); color: white; border-color: var(--green); }
+  .lc-badge { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .lc-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .lc-sub { font-size: 12px; opacity: 0.75; line-height: 1.5; }
+  .lc-arrow { float: right; font-size: 18px; opacity: 0.5; margin-top: -2px; }
+
+  /* ── ITEM LIST ── */
+  .item-list { display: flex; flex-direction: column; gap: 10px; }
+  .item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: flex; align-items: flex-start; gap: 14px; transition: box-shadow 0.15s; }
+  .item:hover { box-shadow: var(--shadow); }
+  .item-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+  .ii-red { background: var(--red-bg); }
+  .ii-orange { background: var(--orange-bg); }
+  .ii-green { background: var(--green-bg); }
+  .ii-blue { background: var(--blue-bg); }
+  .ii-coral { background: var(--coral-light); }
+  .ii-purple { background: var(--purple-bg); }
+  .item-body { flex: 1; min-width: 0; }
+  .item-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .item-desc { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+  .item-warn { background: var(--red-bg); border-left: 3px solid var(--red); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--red); font-weight: 500; margin-top: 8px; }
+  .item-note { background: var(--blue-bg); border-left: 3px solid var(--blue); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--blue); font-weight: 500; margin-top: 8px; }
+  .item-ok { background: var(--green-bg); border-left: 3px solid var(--green); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: #166534; font-weight: 500; margin-top: 8px; }
+  .item-critical { border-color: #FECACA; box-shadow: 0 0 0 1px #FEF2F2; }
+
+  /* ── MINI LIST ── */
+  .mini-list { display: flex; flex-direction: column; gap: 8px; }
+  .mini-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+  .mini-num { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 100px; flex-shrink: 0; margin-top: 2px; }
+  .mn-p1 { background: var(--orange-bg); color: var(--orange); }
+  .mn-p2 { background: var(--yellow-bg); color: #92400E; }
+  .mn-p3 { background: var(--green-bg); color: #15803D; }
+  .mini-body { flex: 1; }
+  .mini-title { font-weight: 600; margin-bottom: 2px; }
+  .mini-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before { content: ''; position: absolute; left: 11px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(to bottom, var(--green), var(--coral), var(--coral-soft), var(--border)); border-radius: 2px; }
+  .tl-item { position: relative; margin-bottom: 22px; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-dot { position: absolute; left: -25px; top: 16px; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid white; box-shadow: 0 0 0 2px var(--coral); background: var(--coral); }
+  .tl-dot.done { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
+  .tl-dot.orange { background: var(--orange); box-shadow: 0 0 0 2px var(--orange); }
+  .tl-dot.grey { background: #D1D5DB; box-shadow: 0 0 0 2px #D1D5DB; }
+  .tl-dot.launch { width: 20px; height: 20px; left: -27px; box-shadow: 0 0 0 3px var(--coral), 0 0 0 6px var(--coral-light); }
+  .tl-card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 16px 20px; }
+  .tl-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tl-title { font-size: 15px; font-weight: 700; }
+  .tl-date { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--coral-pale); padding: 3px 10px; border-radius: 100px; border: 1px solid var(--border); }
+  .tl-tasks { display: flex; flex-direction: column; gap: 5px; }
+  .tl-task { font-size: 13px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 7px; }
+  .tl-task::before { content: '→'; color: var(--coral); flex-shrink: 0; }
+  .tl-task.done { color: #166534; }
+  .tl-task.done::before { content: '✅'; }
+
+  /* ── PIPELINE ── */
+  .pipeline { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 10px 0; }
+  .ps { background: var(--coral-pale); border: 1px solid var(--border); border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 600; }
+  .ps.main { background: var(--coral); color: white; border-color: var(--coral); }
+  .ps.main-blue { background: var(--blue); color: white; border-color: var(--blue); }
+  .ps.main-green { background: var(--green); color: white; border-color: var(--green); }
+  .pa { color: var(--text-muted); font-size: 15px; }
+
+  /* ── PLAN CARDS ── */
+  .plan-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .plan-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 16px; text-align: center; position: relative; }
+  .plan-card.featured { border-color: var(--coral); box-shadow: 0 0 0 2px var(--coral-light); }
+  .plan-featured-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--coral); color: white; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .plan-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 8px; }
+  .plan-price { font-size: 26px; font-weight: 800; color: var(--text); line-height: 1; }
+  .plan-price span { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+  .plan-yearly { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .plan-credits { font-size: 13px; color: var(--coral); font-weight: 600; margin: 8px 0; }
+  .plan-features { font-size: 12px; color: var(--text-muted); line-height: 1.8; }
+
+  /* ── RISK ── */
+  .risk-list { display: flex; flex-direction: column; gap: 8px; }
+  .risk-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border-radius: 11px; background: var(--card); border: 1px solid var(--border); }
+  .rd { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .rd.red { background: var(--red); }
+  .rd.orange { background: var(--orange); }
+  .rd.yellow { background: var(--yellow); }
+  .rd.green { background: var(--green); }
+  .risk-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .risk-sub { font-size: 13px; color: var(--text-muted); }
+
+  /* ── CHECKLIST ── */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: 9px; background: var(--card); border: 1px solid var(--border); font-size: 14px; }
+  .check-done { background: var(--green-bg); border-color: #BBF7D0; }
+  .check-box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px; }
+  .check-box.ticked { background: var(--green); border-color: var(--green); display: flex; align-items: center; justify-content: center; color: white; font-size: 13px; }
+
+  /* ── RULE BOX ── */
+  .rule-box { background: linear-gradient(135deg, var(--coral-light) 0%, #FFF0EE 100%); border: 1.5px solid var(--coral-soft); border-radius: 16px; padding: 22px 26px; }
+  .rule-box h3 { font-size: 16px; font-weight: 700; color: var(--coral-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .rule-row { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: #7A2E22; margin-bottom: 7px; }
+  .rule-row::before { content: '🚫'; flex-shrink: 0; }
+  .rule-ok { color: #14532D; }
+  .rule-ok::before { content: '✅'; }
+
+  /* ── UTILS ── */
+  .mb-4 { margin-bottom: 16px; }
+  .mb-6 { margin-bottom: 24px; }
+  .mt-4 { margin-top: 16px; }
+  .divider-h { height: 1px; background: var(--border); margin: 18px 0; }
+  .highlight { background: var(--coral-light); border-radius: 5px; padding: 1px 7px; font-weight: 600; color: var(--coral-dark); }
+  .mono { font-family: monospace; font-size: 12px; background: #F9FAFB; padding: 2px 7px; border-radius: 5px; border: 1px solid #E5E7EB; }
+
+  /* ── FOOTER ── */
+  .footer { text-align: center; padding: 28px; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 40px; }
+  .footer strong { color: var(--coral); }
+</style>
+</head>
+<body>
+
+<!-- ══ STICKY NAV ══ -->
+<div class="sticky-nav">
+  <span class="sticky-nav-label">Jump to</span>
+  <a href="#progress" class="nav-link nav-anchor">⚙️ Progress</a>
+  <a href="#p0" class="nav-link nav-p0">🔴 P0 Blockers</a>
+  <a href="#p1" class="nav-link nav-p1">🟠 P1 Before launch</a>
+  <a href="#p2" class="nav-link nav-p2">🟡 P2 Post-launch</a>
+  <a href="#p3" class="nav-link nav-p3">🟢 P3 Future</a>
+  <span class="nav-sep">|</span>
+  <a href="#payment"   class="nav-link nav-anchor">💰 Payment</a>
+  <a href="#pricing"   class="nav-link nav-anchor">🏷️ Pricing</a>
+  <a href="#timeline"  class="nav-link nav-anchor">📅 Timeline</a>
+  <a href="#arch"      class="nav-link nav-anchor">🏗️ Architecture</a>
+  <a href="#gonogo"    class="nav-link nav-anchor">✅ Go/No-Go</a>
+</div>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="header-badge">🌐 Web / PWA — Strategic Pivot</div>
+  <h1>GlowRate <span>— Web Launch Plan</span></h1>
+  <p>From mobile-first to Web/PWA-first. Everything that needs to happen, in order, before the first real user pays on the web.</p>
+  <div class="header-meta">
+    <div class="header-meta-item">
+      <span class="num">2</span>
+      <span class="lbl">Sprints committed</span>
+    </div>
+    <div class="hd"></div>
+    <div class="header-meta-item">
+      <span class="num">1</span>
+      <span class="lbl">Pending commit GO</span>
+    </div>
+    <div class="hd"></div>
+    <div class="header-meta-item">
+      <span class="num" style="color:var(--coral);">13</span>
+      <span class="lbl">P0 items remaining (6 UI hotfix + 7 infra)</span>
+    </div>
+    <div class="hd"></div>
+    <div class="header-meta-item">
+      <span class="num">LemonSqueezy</span>
+      <span class="lbl">Web MoR payment</span>
+    </div>
+    <div class="hd"></div>
+    <div class="header-meta-item">
+      <span class="num">Cloudflare</span>
+      <span class="lbl">Hosting / CDN</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══ EXECUTION PROGRESS ══ -->
+  <div id="progress" class="section">
+    <div class="section-title"><div class="icon">⚙️</div>Execution Progress — Sprint by Sprint</div>
+
+    <div style="display:flex; gap:20px; margin-bottom:20px; font-size:12px; color:var(--text-muted); flex-wrap:wrap;">
+      <span>✅ Coded &amp; committed to main</span>
+      <span>⏳ Code ready — awaiting action</span>
+      <span>⚠️ Partial — needs follow-up</span>
+      <span>❌ Not started</span>
+    </div>
+
+    <!-- ── SECURITY BASELINE — ALREADY DONE ── -->
+    <div class="card" style="padding:28px 32px; margin-bottom:20px; border:2px solid #22C55E;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:800; font-size:16px;">🔒 Security Baseline — From Mobile Pre-Launch Audit</span>
+        <span style="font-weight:800; font-size:18px; color:#22C55E;">INHERITED ✅</span>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px; line-height:1.7;">The following security items were fixed in prior sessions and remain active. They are not web-sprint deliverables — they are guaranteed baselines.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>V1 Closed</strong> — profiles RLS privilege escalation (SECURITY DEFINER RPCs + column restrictions)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>rc-webhook fail-closed</strong> — forged webhook can no longer grant free subscription</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>Auth gate on enhance-image</strong> — 401 without JWT (any generate call)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>Atomic credits</strong> — <span class="mono">deduct_credits_atomic</span> / <span class="mono">refund_credits_atomic</span> + audit trail</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>isRefinement server-side</strong> — cross-user generation ownership 403</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0;">
+          <span>✅</span><div><strong>Credits 50→10</strong> — anti-farming (Monetization v2) + GA4 consent gate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SPRINT 1A ── -->
+    <div class="card" style="padding:28px 32px; margin-bottom:20px;">
+      <div style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span style="font-weight:700; font-size:16px;">🔴 Sprint 1A — Technical Web Foundation</span>
+            <span style="margin-left:10px; font-family:monospace; font-size:12px; background:#111827; color:#F9FAFB; padding:3px 9px; border-radius:6px;">e43fe960</span>
+          </div>
+          <span style="font-weight:800; font-size:22px; color:var(--green);">100% <span style="font-size:13px; color:var(--text-muted); font-weight:500;">(all committed — og:image.png ✅)</span></span>
+        </div>
+        <div style="background:#DCFCE7; border-radius:99px; height:12px; overflow:hidden;">
+          <div style="width:100%; background:linear-gradient(90deg,#22C55E,#4ADE80); height:100%; border-radius:99px;"></div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>W-P0.1</strong> — <span class="mono">&lt;link rel="manifest"&gt;</span> in index.html — PWA installable</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>W-P0.2</strong> — Service Worker registered (pass-through, replaces unregister loop)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>W-P0.3a</strong> — og:image SVG created 1200×630 (dark glass before/after)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>W-P0.3b</strong> — og:image.png exported 1200×630 — committed in Sprint 1A</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>W-P0.4</strong> — sitemap.xml (5 URLs, hreflang ×6)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>W-P0.5</strong> — robots.txt + Sitemap directive</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0;">
+          <span>✅</span><div><strong>W-P0.6</strong> — Cloudflare <span class="mono">_headers</span> — full CSP (GA4, Gemini, Replicate, FAL, Supabase)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SPRINT 1B ── -->
+    <div class="card" style="padding:28px 32px; margin-bottom:20px;">
+      <div style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span style="font-weight:700; font-size:16px;">🟠 Sprint 1B — Desktop / SEO MVP Layout</span>
+            <span style="margin-left:10px; font-family:monospace; font-size:12px; background:#111827; color:#F9FAFB; padding:3px 9px; border-radius:6px;">f8b4bab2</span>
+          </div>
+          <span style="font-weight:800; font-size:22px; color:#F59E0B;">Committed ⚠️ <span style="font-size:13px; color:var(--coral); font-weight:600;">HOTFIX REQUIRED</span></span>
+        </div>
+        <div style="background:#FEF3C7; border-radius:99px; height:12px; overflow:hidden;">
+          <div style="width:100%; background:linear-gradient(90deg,#22C55E,#4ADE80); height:100%; border-radius:99px;"></div>
+        </div>
+      </div>
+      <div style="background:#FEF9C3; border:1.5px solid #F59E0B; border-radius:10px; padding:12px 16px; margin-bottom:14px; font-size:13px; color:#92400E; line-height:1.7;">
+        <strong>⚠️ Visual QA audit (2026-06-06) found 6 regressions — hotfix P0-UI1→6 required before deploy.</strong><br>
+        <strong>SMOKING GUN (P0-UI4):</strong> <span style="font-family:monospace;">mobile-viewport-container</span> CSS in <span style="font-family:monospace;">index.css:2078</span> applies phone-frame simulation (<span style="font-family:monospace;">box-shadow + border-radius + overflow:hidden</span>) at 768px+ — desktop looks like a phone at any width. Fix: add <span style="font-family:monospace;">lg:rounded-none lg:shadow-none lg:overflow-visible</span> to <span style="font-family:monospace;">App.tsx:129</span>.<br>
+        See <span style="font-family:monospace;">AUDIT_SPRINT1B_DESKTOP_REGRESSION_2026-06-06.md</span> v1.1.0 — 6 P0-UI items in §5 below.
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px; line-height:1.7;"><strong>Root finding:</strong> Phase 0 audit found <strong>0 occurrences of <span class="mono">lg:</span> / <span class="mono">xl:</span></strong> in <span class="mono">src/pages/</span>. Content occupied 1/3 of a 1440px screen. Sprint 1B introduced desktop nav + sections — hotfix repairs 6 UI regressions introduced.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FEF08A; background:#FEFCE8; border-radius:6px; padding-left:8px;">
+          <span title="Committed but regression — P0-UI1 (i18n) + P0-UI3 (logo) — hotfix required">⚠️</span><div><strong>TopNav</strong> — sticky public-routes desktop navigation <span style="font-size:11px; color:var(--coral);">R1 i18n + R2 logo — hotfix P0-UI1/3</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FEF08A; background:#FEFCE8; border-radius:6px; padding-left:8px;">
+          <span title="Committed but regression — P0-UI2 (Profile/Billing/Characters missing lg:pl-16) — hotfix required">⚠️</span><div><strong>SidebarNav</strong> — fixed 64px private-routes sidebar <span style="font-size:11px; color:var(--coral);">R4 — Profile/Billing/Characters missing lg:pl-16 — hotfix P0-UI2</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>MobileNav <span class="mono">lg:hidden</span></strong> — propagated to 18 usages (single change)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FEF08A; background:#FEFCE8; border-radius:6px; padding-left:8px;">
+          <span title="Committed but SMOKING GUN regression — mobile-viewport-container CSS still applies phone-frame on desktop — hotfix P0-UI4">🔥</span><div><strong>App.tsx</strong> — <span class="mono">lg:max-w-none</span> + noindex <span style="font-size:11px; color:var(--coral);">R3 SMOKING GUN — phone-frame CSS still active on desktop — hotfix P0-UI4</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FEF08A; background:#FEFCE8; border-radius:6px; padding-left:8px;">
+          <span title="Committed but i18n keys missing — shows raw key strings — hotfix P0-UI5">⚠️</span><div><strong>HowItWorksSection</strong> — 3-step marketing section <span style="font-size:11px; color:var(--coral);">R1b — howItWorks.* keys missing — hotfix P0-UI5</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #FEF08A; background:#FEFCE8; border-radius:6px; padding-left:8px;">
+          <span title="Committed but i18n keys missing + wrong credit copy — hotfix P0-UI5/6">⚠️</span><div><strong>TrustFaqSection</strong> — FAQ accordion + trust badges <span style="font-size:11px; color:var(--coral);">faq.* keys missing + "20 credits" → "10 free credits" — hotfix P0-UI5/6</span></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #DCFCE7;">
+          <span>✅</span><div><strong>Plans.tsx</strong> — 4-column desktop grid (<span class="mono">xl:grid-cols-4</span>)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0;">
+          <span>✅</span><div><strong>Upload / History / Enhance</strong> — <span class="mono">lg:pl-16</span> sidebar offset + grids</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SPRINT 2 ── -->
+    <div class="card" style="padding:28px 32px; margin-bottom:20px; border:2px solid var(--purple);">
+      <div style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+          <span style="font-weight:700; font-size:16px;">🟡 Sprint 2 — Web Payment / LemonSqueezy</span>
+          <span style="font-weight:800; font-size:22px; color:var(--purple);">Code 100% <span style="font-size:13px; color:var(--text-muted); font-weight:500;">(commit + deploy pending)</span></span>
+        </div>
+        <div style="background:var(--purple-bg); border-radius:99px; height:12px; overflow:hidden;">
+          <div style="width:55%; background:linear-gradient(90deg,var(--purple),#A78BFA); height:100%; border-radius:99px;"></div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">55% = code done. Remaining: commit GO → db push → LS dashboard → secrets → deploy → E2E test</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #EDE9FE;">
+          <span>✅</span><div><strong>HMAC-SHA256 validator</strong> + SKU resolver + event mapping (<span class="mono">lemonsqueezyClient.ts</span>)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #EDE9FE;">
+          <span>✅</span><div><strong>Webhook handler</strong> — 9 events → <span class="mono">applyPurchaseEvent</span> + idempotency INSERT-pending-FIRST</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #EDE9FE;">
+          <span>✅</span><div><strong>create-checkout Edge Function</strong> — JWT + SKU whitelist + server-side URL</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #EDE9FE;">
+          <span>✅</span><div><strong>lm_orders + lm_subscriptions</strong> tables migration (RLS = service role only)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #EDE9FE;">
+          <span>✅</span><div><strong>lemonsqueezy_customer_id</strong> column on profiles</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #EDE9FE;">
+          <span>✅</span><div><strong>Plans.tsx</strong> — web checkout CTAs + Pro/Elite yearly "coming soon" guard</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #EDE9FE;">
+          <span>✅</span><div><strong>BillingPage.tsx</strong> — Restore Purchases hidden on web (mobile-only guard)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding:7px 0;">
+          <span>✅</span><div><strong>Pricing updated</strong> — €9.99/€119.99/€15.99/€29.99 (verified in Plans.tsx)</div>
+        </div>
+      </div>
+      <div style="margin-top:16px; padding:12px 16px; background:var(--purple-bg); border-radius:10px; font-size:12.5px; color:var(--purple);">
+        <strong>RC path confirmed untouched:</strong> rc-webhook + applyPurchaseEvent + creditAmounts.ts + productUtils.ts — zero diff in Sprint 2. RevenueCat mobile path is fully preserved.
+      </div>
+    </div>
+
+    <!-- RECOMMENDED NEXT PHASES -->
+    <div class="card" style="padding:28px 32px; border:2px solid var(--coral);">
+      <div style="font-weight:800; font-size:16px; margin-bottom:14px;">🧭 Recommended order — next phases</div>
+
+      <div style="margin-bottom:14px; background:#FEF3C7; border:1.5px solid #F59E0B; border-radius:10px; padding:12px 16px;">
+        <div style="font-weight:700; font-size:14px; color:#92400E;">Phase 0 — Sprint 1B Hotfix <span style="font-size:11px; color:#92400E;">(BLOCKER — must ship before any web deploy / public preview validation)</span></div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:#78350F; line-height:1.7;">
+          <li><strong>P0-UI4 SMOKING GUN:</strong> Add <span class="mono">lg:rounded-none lg:shadow-none lg:overflow-visible</span> to <span class="mono">App.tsx:129</span> — disables phone-frame CSS on desktop (1 line)</li>
+          <li><strong>P0-UI1:</strong> 6 translation files — add <span class="mono">nav.beforeAfter</span> / <span class="mono">nav.plans</span> / <span class="mono">nav.signIn</span> + <span class="mono">howItWorks.*</span> + <span class="mono">faq.*</span> keys</li>
+          <li><strong>P0-UI2:</strong> Profile + BillingPage + CharactersPage root div → add <span class="mono">lg:pl-16</span></li>
+          <li><strong>P0-UI3:</strong> TopNav lines 21–26 → replace Sparkles+span with <span class="mono">&lt;Logo /&gt;</span></li>
+          <li><strong>P0-UI5/6:</strong> TrustFaqSection — "20 credits" → "10 free credits" (confirmed wording) + faq.* keys</li>
+          <li>📸 Screenshot QA at 375px + 1440px: /, /upload, /profile, /plans before commit</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; font-size:14px; color:var(--red);">Phase 1 — Sprint 2 commit GO <span style="font-size:11px; color:var(--text-muted);">(single authorization — after Phase 0)</span></div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li>Authorize commit of 11 Sprint 2 files (tsc ✅ — RC path ✅ — idempotency ✅ — og:image.png already committed in Sprint 1A ✅)</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; font-size:14px; color:var(--orange);">Phase 2 — LemonSqueezy sandbox dashboard setup <span style="font-size:11px; color:var(--orange);">(payment stack blocker)</span></div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li>Create LS account → store "GlowRate" → 9 billing variants (Essential M/Y, Pro M, Elite M, Boost ×5)</li>
+          <li>Create webhook endpoint → copy Signing Secret → note all 9 variant IDs</li>
+          <li>Configure all 13 Supabase secrets (LS keys + variant IDs + store slug)</li>
+          <li><strong>Run <span class="mono">supabase db push</span></strong> — apply Sprint 2 migrations (lm_orders, lm_subscriptions, lemonsqueezy_customer_id)</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; font-size:14px; color:#F97316;">Phase 3 — Deploy + deno check + E2E sandbox test</div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li><span class="mono">deno check</span> on lemonsqueezy-webhook + create-checkout (must pass before deploy)</li>
+          <li><span class="mono">supabase functions deploy lemonsqueezy-webhook create-checkout</span></li>
+          <li>E2E sandbox test: subscribe → credits verified → idempotency replay → boost refund MIN test</li>
+        </ul>
+      </div>
+
+      <div>
+        <div style="font-weight:700; font-size:14px; color:#22C55E;">Phase 4 — Browser QA + Go/No-Go checklist</div>
+        <ul style="margin:6px 0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          <li>PWA installability in Chrome (manifest + SW + HTTPS = "Add to Home Screen")</li>
+          <li>Cloudflare _headers CSP runtime verify (DevTools → Network → Response headers)</li>
+          <li>noindex on private routes · CookieBanner first visit · payment success/cancel UX</li>
+        </ul>
+      </div>
+
+      <div style="margin-top:16px; padding:12px 16px; background:var(--coral-light); border-radius:10px; font-size:12.5px; color:var(--coral-dark);">
+        <strong>Launch verdict:</strong> Sprint 1A committed ✅. Sprint 1B committed ✅. Sprint 1B Hotfix + 1C + 1D code complete ✅ — pending user commit GO. Sprint 2 code complete ✅ — awaiting commit GO. <strong>Critical path: commit 1B Hotfix+1C+1D → Sprint 2 commit → LS dashboard → deploy → E2E QA.</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ WHAT IS IT ══ -->
+  <div class="section">
+    <div class="section-title"><div class="icon">✨</div>What is GlowRate? (Web/PWA Version)</div>
+    <div class="card">
+      <p style="font-size:17px; line-height:1.8; max-width:800px;">
+        GlowRate is an <strong>AI photo retouching web app</strong>. Users upload a portrait, the AI scores it and generates enhanced versions in either <span class="highlight">Pro Retouch</span> mode (same person, retouched) or <span class="highlight">Creative</span> mode (same scene, new atmosphere). <strong>Face identity never changes.</strong>
+      </p>
+      <div class="divider-h"></div>
+      <div class="grid-3" style="gap:14px; margin-top:0;">
+        <div style="font-size:13px;"><strong style="display:block; margin-bottom:4px;">Web-first now</strong><span style="color:var(--text-muted);">React/Vite SPA deployed on Cloudflare Workers. Capacitor preserved for future App Store / Play Store launch.</span></div>
+        <div style="font-size:13px;"><strong style="display:block; margin-bottom:4px;">Payment = LemonSqueezy</strong><span style="color:var(--text-muted);">Merchant of Record — EU VAT auto-handled. Backend-generated checkout URL. No secrets in frontend.</span></div>
+        <div style="font-size:13px;"><strong style="display:block; margin-bottom:4px;">Mobile app preserved</strong><span style="color:var(--text-muted);">RC webhook + applyPurchaseEvent untouched. Plans.tsx mobile branch co-exists with web branch.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PRIORITY LEGEND ══ -->
+  <div class="section">
+    <div class="section-title"><div class="icon">🏷️</div>Understanding priorities — click to jump</div>
+    <div class="legend-grid">
+      <a href="#p0" class="legend-card lc-p0">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P0</div>
+        <div class="lc-title">Blockers before web deploy</div>
+        <div class="lc-sub">Payment, security, legal. No deploy without these.</div>
+      </a>
+      <a href="#p1" class="legend-card lc-p1">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P1</div>
+        <div class="lc-title">Before soft launch</div>
+        <div class="lc-sub">UX, legal updates, customer portal, source tagging.</div>
+      </a>
+      <a href="#p2" class="legend-card lc-p2">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P2</div>
+        <div class="lc-title">Post-launch sprint 3+</div>
+        <div class="lc-sub">Pro/Elite Yearly, CI/CD, A/B pricing.</div>
+      </a>
+      <a href="#p3" class="legend-card lc-p3">
+        <span class="lc-arrow">↓</span>
+        <div class="lc-badge">P3</div>
+        <div class="lc-title">Future / long-term</div>
+        <div class="lc-sub">Hybrid SSG/SSR migration, mobile stores, rewarded ads.</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ══ P0 ══ -->
+  <div id="p0" class="section">
+    <div class="section-title"><div class="icon">🔴</div>P0 — Required before web deploy (23 items — 6 hotfix + 17 infra)</div>
+    <div class="item-list">
+
+      <!-- Sprint 1B Hotfix Block -->
+      <div style="background:#FEF3C7; border:2px solid #F59E0B; border-radius:14px; padding:16px 20px; margin-bottom:18px;">
+        <div style="font-weight:700; font-size:15px; color:#92400E; margin-bottom:10px;">⚠️ Sprint 1B Hotfix — Must land BEFORE any web deploy / public preview validation</div>
+        <div style="font-size:12.5px; color:#78350F; margin-bottom:14px; line-height:1.7;">6 UI regressions from Sprint 1B visual QA audit. All P0 — hotfix is chirurgical (&lt;45 min). No code until GO → PRE-COMPLIANCE. See <span style="font-family:monospace;">AUDIT_SPRINT1B_DESKTOP_REGRESSION_2026-06-06.md</span> v1.1.0.</div>
+
+        <div class="item item-critical" style="margin-bottom:10px; border-left:3px solid #F59E0B; background:#FFFBEB;">
+          <div class="item-icon" style="background:#F59E0B20; color:#92400E;">🔥</div>
+          <div class="item-body">
+            <div class="item-title">P0-UI4 — SMOKING GUN: Disable phone-frame CSS on desktop <span class="badge badge-p0">P0</span></div>
+            <div class="item-desc"><span class="mono">mobile-viewport-container</span> CSS in <span class="mono">index.css:2078</span> — <span class="mono">@media (min-width: 768px)</span> applies <span class="mono">box-shadow: 0 0 80px rgba(0,0,0,0.3)</span> + <span class="mono">border-radius: 24px</span> + <span class="mono">overflow: hidden</span>. Sprint 1B added <span class="mono">lg:max-w-none</span> but forgot to disable the device-frame simulation CSS. Fix: add <span class="mono">lg:rounded-none lg:shadow-none lg:overflow-visible</span> to <span class="mono">App.tsx:129</span> &lt;main&gt;. XS effort — 1 line.</div>
+          </div>
+        </div>
+
+        <div class="item" style="margin-bottom:10px; background:#FFFBEB;">
+          <div class="item-icon" style="background:#F59E0B20; color:#92400E;">🌐</div>
+          <div class="item-body">
+            <div class="item-title">P0-UI1 — Fix raw i18n keys in TopNav + new sections <span class="badge badge-p0">P0</span></div>
+            <div class="item-desc">3 keys missing in 6 translation files → <span class="mono">nav.beforeAfter</span>, <span class="mono">nav.plans</span>, <span class="mono">nav.signIn</span> display as raw keys (LanguageContext returns key string when missing — truthy → || fallback never fires). Also add <span class="mono">howItWorks.*</span> + <span class="mono">faq.*</span> keys for HowItWorksSection + TrustFaqSection (show raw keys on mobile + desktop). Files: en/fr/de/es/it/pt. XS–S effort.</div>
+          </div>
+        </div>
+
+        <div class="item" style="margin-bottom:10px; background:#FFFBEB;">
+          <div class="item-icon" style="background:#F59E0B20; color:#92400E;">📐</div>
+          <div class="item-body">
+            <div class="item-title">P0-UI2 — Add <span class="mono">lg:pl-16</span> on Profile + BillingPage + CharactersPage <span class="badge badge-p0">P0</span></div>
+            <div class="item-desc">SidebarNav is <span class="mono">fixed w-16</span> (64px). Sprint 1B added <span class="mono">lg:pl-16</span> on Upload/History/Enhance but missed Profile/Billing/Characters → sidebar overlaps content on those routes. XS — 3 lines.</div>
+          </div>
+        </div>
+
+        <div class="item" style="margin-bottom:10px; background:#FFFBEB;">
+          <div class="item-icon" style="background:#F59E0B20; color:#92400E;">🪪</div>
+          <div class="item-body">
+            <div class="item-title">P0-UI3 — Replace Sparkles inline logo in TopNav with <span class="mono">&lt;Logo /&gt;</span> <span class="badge badge-p0">P0</span></div>
+            <div class="item-desc">TopNav uses unauthorized Sparkles icon + hardcoded "GlowRate" span instead of the <span class="mono">&lt;Logo /&gt;</span> component. Brand inconsistency — the design system has a unified logo component. XS — 2 lines.</div>
+          </div>
+        </div>
+
+        <div class="item" style="margin-bottom:10px; background:#FFFBEB;">
+          <div class="item-icon" style="background:#F59E0B20; color:#92400E;">📝</div>
+          <div class="item-body">
+            <div class="item-title">P0-UI5 + UI6 — Fix TrustFaqSection copy + i18n keys <span class="badge badge-p0">P0</span></div>
+            <div class="item-desc"><strong>P0-UI6:</strong> Credit copy must use confirmed wording: badge/pill → <span class="mono">10 free credits</span> · phrase → <span class="mono">Start with 10 free credits — no credit card required.</span> · FAQ answer → <span class="mono">You start with 10 free credits when you create your account. No credit card is required to try GlowRate.</span> Source: migration <span class="mono">20260604002_p0_credits_default_10.sql</span> (DEFAULT 10). <strong>P0-UI5:</strong> Add faq.* + howItWorks.* i18n keys to 6 translation files.</div>
+          </div>
+        </div>
+
+        <div style="font-size:12px; color:#92400E; background:#FEF9C3; border-radius:8px; padding:10px 14px; margin-top:4px;">
+          📸 <strong>Visual QA mandatory before hotfix commit:</strong> screenshots at 375px + 1440px for /, /upload, /profile, /plans. Desktop must show no phone-frame border-radius + no sidebar overlap + correct nav text.
+        </div>
+      </div>
+
+      <div class="item item-critical">
+        <div class="item-icon ii-purple">🚀</div>
+        <div class="item-body">
+          <div class="item-title">P0-W1 — Sprint 2 commit GO <span class="badge badge-p0">P0</span> <span class="badge badge-wait">Awaiting authorization (after Sprint 1B hotfix)</span></div>
+          <div class="item-desc">11 files are code-complete and verified (tsc ✅ · RC path ✅ · idempotency ✅ · pricing ✅ · Pro/Elite yearly guard ✅). Committing them unblocks the entire payment stack.</div>
+          <div class="item-warn">🚨 Sprint 1B hotfix must be committed FIRST. Then: nothing below (P0-W3 through P0-W16) can be tested or deployed without Sprint 2 commit.</div>
+        </div>
+      </div>
+
+      <div class="item item-critical">
+        <div class="item-icon ii-red">🍋</div>
+        <div class="item-body">
+          <div class="item-title">P0-W3 — LemonSqueezy sandbox dashboard setup <span class="badge badge-p0">P0</span> <span class="badge badge-p0">CRITICAL — USER ACTION</span></div>
+          <div class="item-desc">Create LS account → store "GlowRate" → 9 billing variants (Essential Monthly €9.99 · Essential Yearly €119.99 · Pro Monthly €15.99 · Elite Monthly €29.99 · Boost S/M/L/XL/XXL) → webhook endpoint → copy Signing Secret + note all 9 variant IDs.</div>
+          <div class="item-warn">🚨 Checkout URL generation fails silently if any variant ID is missing. Test ALL 9 variants in sandbox before going live.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-red">🔑</div>
+        <div class="item-body">
+          <div class="item-title">P0-W4 — Configure 13 Supabase secrets <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">In Supabase Dashboard → Edge Functions → Secrets: set <span class="mono">LEMONSQUEEZY_WEBHOOK_SECRET</span> · <span class="mono">LEMONSQUEEZY_API_KEY</span> · <span class="mono">LEMONSQUEEZY_STORE_ID</span> · <span class="mono">LEMONSQUEEZY_STORE_SLUG</span> + 9 variant IDs. Edge Functions crash with a 500 without these.</div>
+          <div class="item-note">ℹ️ <span class="mono">LEMONSQUEEZY_STORE_SLUG</span> was added during implementation (not in original PRE-COMPLIANCE) — required for <span class="mono">checkoutUrlFromSku()</span> to build the checkout URL.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">🗃️</div>
+        <div class="item-body">
+          <div class="item-title">P0-W5 — Apply Sprint 2 DB migrations <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Run <span class="mono">supabase db push</span> to apply <span class="mono">20260606001_lm_orders.sql</span> (creates <span class="mono">lm_orders</span> + <span class="mono">lm_subscriptions</span>) and <span class="mono">20260606002_lm_customer_id.sql</span> (adds <span class="mono">profiles.lemonsqueezy_customer_id</span>). The webhook crashes with a 500 on first event without these tables.</div>
+          <div class="item-warn">⚡ Run a dry-run SELECT first if possible. Both tables have <span class="mono">USING (false)</span> RLS — they're never client-accessible.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">⚙️</div>
+        <div class="item-body">
+          <div class="item-title">P0-W6 — deno check on Edge Functions <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Required before deploy by protocol. Run: <span class="mono">deno check supabase/functions/lemonsqueezy-webhook/index.ts</span> and <span class="mono">deno check supabase/functions/create-checkout/index.ts</span>. Deno is not in local PATH — use Supabase CLI or CI environment.</div>
+          <div class="item-note">ℹ️ Not blocking the commit (marked clearly in PRE-COMMIT report), but mandatory before <span class="mono">supabase functions deploy</span>.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">🚀</div>
+        <div class="item-body">
+          <div class="item-title">P0-W7 — Deploy Edge Functions <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Run <span class="mono">supabase functions deploy lemonsqueezy-webhook create-checkout</span>. Both functions must be live before the LS webhook can reach them and before any checkout URL can be generated.</div>
+        </div>
+      </div>
+
+      <div class="item item-critical">
+        <div class="item-icon ii-red">💳</div>
+        <div class="item-body">
+          <div class="item-title">P0-W8 — E2E sandbox payment test (subscribe → credits granted) <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Full flow in LS sandbox: click Subscribe Essential → complete with test card 4242 → verify webhook received → <span class="mono">lm_orders.status = 'completed'</span> → <span class="mono">profiles.credits += 400</span> → <span class="mono">subscription_status = 'essential'</span>.</div>
+          <div class="item-warn">🚨 MANDATORY CHECKPOINT: never go live without a fully traced payment → credits flow. If the webhook doesn't fire or credits aren't added, the product doesn't work.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-orange">🔁</div>
+        <div class="item-body">
+          <div class="item-title">P0-W9 — Idempotency test (replay same webhook twice) <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Send the same webhook payload twice (replay via LS dashboard or curl). Second execution must return <span class="mono">200 { skipped: 'already_processed' }</span> with no change to credits or subscription status. This validates the INSERT-pending-first guarantee.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-orange">💸</div>
+        <div class="item-body">
+          <div class="item-title">P0-W10 — Boost refund test (MIN reversal, no negative) <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Trigger <span class="mono">order_refunded</span> for a Boost S. Verify: if user has 60 credits remaining (used 20 of 80 granted), revoke exactly 60 (not 80). <span class="mono">MIN(80, 60) = 60</span>. Balance must never go negative.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">📱</div>
+        <div class="item-body">
+          <div class="item-title">P0-W11 — PWA installability runtime check in Chrome <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Open glowrate.app in Chrome on mobile → address bar should show "Add to Home Screen" prompt. DevTools Lighthouse → PWA audit must show no critical failures. Requires manifest link ✅ + registered SW ✅ + HTTPS ✅ — all committed in Sprint 1A.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">🛡️</div>
+        <div class="item-body">
+          <div class="item-title">P0-W12 — Cloudflare _headers CSP runtime verification <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Open glowrate.app → DevTools → Network → any request → Response Headers. Must show: <span class="mono">Content-Security-Policy</span>, <span class="mono">X-Frame-Options: DENY</span>, <span class="mono">X-Content-Type-Options: nosniff</span>. The previous <span class="mono">vercel.json</span> headers were inactive (wrong platform) — <span class="mono">_headers</span> is the active file since Sprint 1A.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-green">🤖</div>
+        <div class="item-body">
+          <div class="item-title">P0-W13 — noindex validation on all private routes <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Verify that <span class="mono">/upload</span>, <span class="mono">/enhance/*</span>, <span class="mono">/history</span>, <span class="mono">/profile</span>, <span class="mono">/billing</span>, <span class="mono">/admin/*</span>, <span class="mono">/characters</span> all serve <span class="mono">&lt;meta name="robots" content="noindex,nofollow"&gt;</span>. Confirm public routes (<span class="mono">/</span>, <span class="mono">/plans</span>, <span class="mono">/faq</span>) do NOT have noindex.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">🍪</div>
+        <div class="item-body">
+          <div class="item-title">P0-W14 — Cookie banner first-visit + GA4 consent gate <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Open glowrate.app in incognito → cookie banner must appear. Decline → GA4 must not fire (DevTools → Network → no requests to <span class="mono">google-analytics.com</span>). Accept → GA4 initializes. CookieBanner is pre-existing — this is a runtime verification.</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-coral">✅</div>
+        <div class="item-body">
+          <div class="item-title">P0-W15 — Payment success/cancel UX test <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">After sandbox checkout: user must land on <span class="mono">/billing?checkout=success</span> with a confirmation message and updated credit balance visible. For cancel: must return to <span class="mono">/plans?checkout=cancelled</span> with a clean state (no stuck loading, no error toast).</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-green">🔄</div>
+        <div class="item-body">
+          <div class="item-title">P0-W16 — Rollback plan tested <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Before go-live: verify rollback procedures for each failure scenario. Bad Cloudflare deploy → <span class="mono">wrangler rollback</span>. Edge Function crash → <span class="mono">supabase functions deploy</span> prior version. Bad migration → apply rollback migration. LS config wrong → update secrets (no code change needed).</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="item-icon ii-blue">🔍</div>
+        <div class="item-body">
+          <div class="item-title">P0-W17 — Google Search Console — submit sitemap <span class="badge badge-p0">P0</span></div>
+          <div class="item-desc">Submit <span class="mono">https://glowrate.app/sitemap.xml</span> to Google Search Console. Verify 5 URLs are detected. Check robots.txt is parsed correctly. This starts Google's indexation of the public pages immediately after launch.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ PAYMENT ARCHITECTURE ══ -->
+  <div id="payment" class="section">
+    <div class="section-title"><div class="icon">💰</div>Payment Architecture — LemonSqueezy</div>
+
+    <div style="background:var(--card); border:1.5px solid var(--coral); border-radius:16px; padding:24px 28px; margin-bottom:20px;">
+      <div style="font-size:17px; font-weight:700; color:var(--coral-dark); margin-bottom:4px;">Why LemonSqueezy (not Stripe)?</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height:1.7;">LemonSqueezy is a Merchant of Record — it handles EU VAT automatically across all 27 EU member states. Stripe Tax requires additional configuration and can still leave the seller liable. For a European-first launch, MoR is the correct choice.</div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Checkout Flow (Option B — Backend-generated)</div>
+          <div class="pipeline">
+            <div class="ps">Frontend click</div>
+            <span class="pa">→</span>
+            <div class="ps main">create-checkout</div>
+            <span class="pa">→</span>
+            <div class="ps">LS redirect</div>
+            <span class="pa">→</span>
+            <div class="ps main-green">Credits ✅</div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.7;">
+            ✅ No variant IDs in frontend bundle<br>
+            ✅ user_id + email from JWT (never from body)<br>
+            ✅ SKU whitelist validated server-side<br>
+            ✅ is_blocked gate → 403 before URL generation
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Webhook Flow (Idempotency Contract)</div>
+          <div class="pipeline">
+            <div class="ps">LS Event</div>
+            <span class="pa">→</span>
+            <div class="ps main-blue">HMAC ✓</div>
+            <span class="pa">→</span>
+            <div class="ps">INSERT pending</div>
+            <span class="pa">→</span>
+            <div class="ps main">applyPurchase</div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.7;">
+            ✅ Raw body signed BEFORE JSON parse<br>
+            ✅ INSERT pending FIRST (no double-credit on crash)<br>
+            ✅ UNIQUE constraint blocks replay attacks<br>
+            ✅ Fail → UPDATE failed → retries blocked → 200
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">13 Supabase Secrets Required</div>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_WEBHOOK_SECRET</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_API_KEY</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_STORE_ID</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_STORE_SLUG</span> <span style="font-size:11px; color:var(--orange);">(new — not in original PRE-COMPLIANCE)</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_VARIANT_ESSENTIAL_MONTHLY</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_VARIANT_ESSENTIAL_YEARLY</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_VARIANT_PRO_MONTHLY</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_VARIANT_ELITE_MONTHLY</span></div>
+          <div style="display:flex; gap:8px; align-items:center; font-size:13px;"><span style="color:var(--red);">●</span> <span class="mono">LEMONSQUEEZY_VARIANT_BOOST_S</span> through <span class="mono">_BOOST_XXL</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Refund Logic (Confirmed)</div>
+        <div style="font-size:13px; line-height:1.9; margin-top:8px; color:var(--text-muted);">
+          <div style="margin-bottom:6px;"><strong style="color:var(--text);">Boost refund</strong> → <span class="mono">MIN(credits_granted, current_balance)</span> — no negative balance, no auto-block</div>
+          <div style="margin-bottom:6px;"><strong style="color:var(--text);">Subscription refund</strong> → <span class="mono">CANCELLATION + isRefund=true</span> → freemium + credits=0 (same as RevenueCat)</div>
+          <div style="margin-bottom:6px;"><strong style="color:var(--text);">is_blocked</strong> → manual admin tool only (never auto-triggered)</div>
+          <div><strong style="color:var(--text);">Free credits</strong> → 10 freemium default (migration <span class="mono">20260604002_p0_credits_default_10.sql</span>) · TRIAL_CREDITS = 120 is separate (7-day Nano trial, Essential Yearly only) — neither reset by LS events</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PRICING ══ -->
+  <div id="pricing" class="section">
+    <div class="section-title"><div class="icon">🏷️</div>Pricing — Final (Sprint 2)</div>
+
+    <div class="plan-grid mb-6">
+      <div class="plan-card">
+        <div class="plan-name">Freemium</div>
+        <div class="plan-price">€0</div>
+        <div class="plan-yearly" style="color:transparent;">—</div>
+        <div class="plan-credits">10 credits freemium default</div>
+        <div class="plan-features">1 analysis + 2 generation batches<br>Blurred + watermarked results<br>Web access</div>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-featured-badge">⭐ Most Popular</div>
+        <div class="plan-name">Essential</div>
+        <div class="plan-price">€9.99 <span>/mo</span></div>
+        <div class="plan-yearly">€119.99/year</div>
+        <div class="plan-credits">400 credits / month</div>
+        <div class="plan-features">Pro Retouch + Creative<br>Unblurred + no watermark<br>Standard priority queue<br>Web + mobile</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">€15.99 <span>/mo</span></div>
+        <div class="plan-yearly" style="color:var(--orange);">Yearly — Sprint 3+</div>
+        <div class="plan-credits">650 credits / month</div>
+        <div class="plan-features">All Essential +<br>Characters feature (Pro+)<br>Higher priority queue<br>Web + mobile</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Elite</div>
+        <div class="plan-price">€29.99 <span>/mo</span></div>
+        <div class="plan-yearly" style="color:var(--orange);">Yearly — Sprint 3+</div>
+        <div class="plan-credits">1250 credits / month</div>
+        <div class="plan-features">All Pro +<br>FLUX generation<br>Top priority queue<br>Web + mobile</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700; font-size:14px; margin-bottom:12px;">Boost Packs (one-time, available to all tiers)</div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <div style="background:var(--coral-pale); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13px; text-align:center;"><strong>Boost S</strong><br>€2.99<br><span style="color:var(--coral);">80 cr</span></div>
+        <div style="background:var(--coral-pale); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13px; text-align:center;"><strong>Boost M</strong><br>€5.99<br><span style="color:var(--coral);">200 cr</span></div>
+        <div style="background:var(--coral-pale); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13px; text-align:center;"><strong>Boost L</strong><br>€9.99<br><span style="color:var(--coral);">400 cr</span></div>
+        <div style="background:var(--coral-pale); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13px; text-align:center;"><strong>Boost XL</strong><br>€15.99<br><span style="color:var(--coral);">650 cr</span></div>
+        <div style="background:var(--coral-pale); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:13px; text-align:center;"><strong>Boost XXL</strong><br>€27.99<br><span style="color:var(--coral);">1250 cr</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TIMELINE ══ -->
+  <div id="timeline" class="section">
+    <div class="section-title"><div class="icon">📅</div>Chronological Roadmap</div>
+    <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-card" style="border-color:var(--green);">
+          <div class="tl-header">
+            <div class="tl-title">🔒 Security Baseline + Monetization v2</div>
+            <span class="tl-date" style="background:var(--green-bg); border-color:#BBF7D0; color:#15803D;">Done — Before web sprints</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task done">V1 closed — profiles RLS privilege escalation (critical, trivially exploitable)</div>
+            <div class="tl-task done">rc-webhook fail-closed · atomic credits · auth gate enhance-image</div>
+            <div class="tl-task done">Credits 50→10 (Monetization v2 — anti-farming) · GA4 consent gate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-card" style="border-color:var(--green);">
+          <div class="tl-header">
+            <div class="tl-title">✅ Sprint 1A — Technical Web Foundation</div>
+            <span class="tl-date" style="background:var(--green-bg); border-color:#BBF7D0; color:#15803D;">Committed — e43fe960</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task done">Manifest link · Service Worker · og:image SVG + PNG (1200×630) · sitemap.xml · robots.txt · Cloudflare _headers CSP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-card" style="border:2px solid #22C55E;">
+          <div class="tl-header">
+            <div class="tl-title">✅ Sprint 1B Hotfix + Sprint 1C — Visual QA &amp; Business Fixes</div>
+            <span class="tl-date" style="background:#DCFCE7; border-color:#BBF7D0; color:#15803D;">Code complete — pending commit</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task done">P0-UI4 SMOKING GUN resolved: App.tsx lg:rounded-none lg:shadow-none lg:overflow-visible</div>
+            <div class="tl-task done">P0-UI1/2/3/5: i18n keys · sidebar offsets · TopNav Logo · HowItWorks + FAQ translations</div>
+            <div class="tl-task done">RC1 Auth+BeforeAfter duplicate logo (lg:hidden) · RC2 freemium 10 credits · RC3 yearly price guard</div>
+            <div class="tl-task done">RC5 Profile + Settings max-width · RC6 Upload spacing · Plans badge dedup</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-card" style="border:2px solid #E879A0;">
+          <div class="tl-header">
+            <div class="tl-title">✅ Sprint 1D — Premium Desktop Landing</div>
+            <span class="tl-date" style="background:#FCE7F3; border-color:#F9A8D4; color:#BE185D;">Code complete — pending commit · tsc ✅ · build ✅</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task done">Hero 2-column CSS Grid: LEFT title+CTA, RIGHT comparison slider — desktop horizontal composition</div>
+            <div class="tl-task done">BackgroundEffect: ambient before/after glow, wand cursor right-side, pointer:fine + reduced-motion safe</div>
+            <div class="tl-task done">TrustStrip (desktop-only, 5 items) · UseCasesSection (6 cards, 3-col desktop)</div>
+            <div class="tl-task done">FAQ SEO +5 questions (AI training, data retention, GDPR, mobile, privacy) · all 6 locales</div>
+            <div class="tl-task done">max-w-[1400px] ultrawide cap · clamp() fluid sizing · Zero Deconstruction (all changes additive)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-card" style="border-color:#D1D5DB;">
+          <div class="tl-header">
+            <div class="tl-title">✅ Sprint 1B — Desktop / SEO MVP Layout (committed)</div>
+            <span class="tl-date" style="background:#F3F4F6; border-color:#D1D5DB; color:#6B7280;">f8b4bab2</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task done">TopNav + SidebarNav + MobileNav lg:hidden · Plans 4-col · noindex private routes</div>
+            <div class="tl-task done">HowItWorksSection + TrustFaqSection · Upload/History/Enhance desktop layout</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot orange"></div>
+        <div class="tl-card" style="border:2px solid var(--purple);">
+          <div class="tl-header">
+            <div class="tl-title">⏳ Sprint 2 — LemonSqueezy Web Payment</div>
+            <span class="tl-date" style="background:var(--purple-bg); border-color:#DDD6FE; color:var(--purple);">Code 100% — Awaiting commit GO</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task">Authorize commit → <span class="mono">supabase db push</span> → LS dashboard setup → 13 secrets → deploy functions</div>
+            <div class="tl-task">E2E sandbox: subscribe → credits → idempotency replay → boost refund MIN</div>
+            <div class="tl-task">Browser QA: PWA install · CSP headers · noindex · cookie banner · payment success/cancel UX</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <div class="tl-title">🔜 Sprint 3 — Launch Hardening</div>
+            <span class="tl-date">After Sprint 2 E2E passes</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task">BillingPage Customer Portal link (LS subscription management)</div>
+            <div class="tl-task">/billing?checkout=success confirmation page UX</div>
+            <div class="tl-task">Privacy + Terms updated for LemonSqueezy (EU VAT, MoR, refund policy)</div>
+            <div class="tl-task">CI/CD Cloudflare auto-deploy (GitHub Actions) · <span class="mono">deno check</span> in CI</div>
+            <div class="tl-task">Lighthouse performance audit · social link preview test (og:image on WhatsApp/LinkedIn)</div>
+            <div class="tl-task">Google Search Console — submit sitemap · verify 5 URLs indexed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot launch"></div>
+        <div class="tl-card" style="background:linear-gradient(135deg,var(--coral),var(--coral-soft)); color:white; border:none;">
+          <div class="tl-header">
+            <div class="tl-title" style="color:white;">🚀 Web / PWA Soft Launch</div>
+            <span class="tl-date" style="background:rgba(255,255,255,0.2); color:white; border-color:rgba(255,255,255,0.3);">After all P0 items clear</span>
+          </div>
+          <div style="font-size:13px; opacity:0.9; margin-top:4px;">LemonSqueezy live · PWA installable · SEO public routes indexed · Credits system verified end-to-end</div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot grey"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <div class="tl-title">📱 Mobile App Store Launch — Separate Track</div>
+            <span class="tl-date">Future — timing TBD</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task">RevenueCat SDK integration (replace <span class="mono">trialEligibility.ts</span> stub)</div>
+            <div class="tl-task">Apple IAP + Google Play Billing configuration</div>
+            <div class="tl-task">App Store Connect + Play Console submission</div>
+            <div class="tl-task">Reference: <span class="mono">AUDIT_PRE_LAUNCH_2026-06-03_EN.md</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot grey"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <div class="tl-title">🏗️ Hybrid Architecture Migration — Long-Term</div>
+            <span class="tl-date">When organic traffic justifies it</span>
+          </div>
+          <div class="tl-tasks">
+            <div class="tl-task">Extract public SEO routes → Astro / Next.js (SSG/SSR, pre-rendered HTML)</div>
+            <div class="tl-task">Keep React/Vite SPA for private authenticated routes</div>
+            <div class="tl-task">Trigger: Lighthouse SEO failing on key pages OR measurable organic → conversion ROI</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ P1 ══ -->
+  <div id="p1" class="section">
+    <div class="section-title"><div class="icon">🟠</div>P1 — Before soft launch (quality)</div>
+    <div class="mini-list">
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W1</span><div class="mini-body"><div class="mini-title">BillingPage — LemonSqueezy Customer Portal link</div><div class="mini-sub">Lets users manage / cancel their subscription themselves. Prevents support tickets. Required for a clean billing experience.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W2</span><div class="mini-body"><div class="mini-title">/billing?checkout=success — confirmation UX</div><div class="mini-sub">After LS checkout redirect, user must see: confirmation message + updated credit balance + what they subscribed to. Currently no UX for this URL.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W3</span><div class="mini-body"><div class="mini-title">Privacy Policy + Terms: update for LemonSqueezy</div><div class="mini-sub">Add LS as payment processor. Mention EU VAT / MoR handling. Reference lemon squeezy.com/privacy. Required for legal compliance as MoR.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W4</span><div class="mini-body"><div class="mini-title">Refund policy surfaced in UI</div><div class="mini-sub">Add /legal/refund or visible refund section in checkout confirmation + BillingPage. EU consumer rights require 14-day cooling off period mention for digital services.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W5</span><div class="mini-body"><div class="mini-title">GA4 source tagging (source=web vs source=app)</div><div class="mini-sub">Without this, all analytics mix web + PWA installed traffic. Attribution is wrong from day one. 1h effort, high data quality impact.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W6</span><div class="mini-body"><div class="mini-title">Image retention CRON enabled (GDPR)</div><div class="mini-sub">Migration is ready but pg_cron is not enabled. Privacy policy promises deletion of inactive user data. Low risk until significant traffic but should be active before public launch.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W7</span><div class="mini-body"><div class="mini-title">Lighthouse performance sanity check</div><div class="mini-sub">Run Lighthouse on mobile + desktop for /, /plans, /upload. Score below 50 on any public page signals a regression. No specific optimization needed — just catch any Sprint-introduced regressions.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p1">P1-W8</span><div class="mini-body"><div class="mini-title">Soft PWA install prompt post-generation</div><div class="mini-sub">Show "Add to Home Screen" nudge 30s after user sees first result. Drives PWA installs from the highest-intent moment. Reuses InstallPWA component already in src/components/.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ P2 ══ -->
+  <div id="p2" class="section">
+    <div class="section-title"><div class="icon">🟡</div>P2 — Post-launch Sprint 3+</div>
+    <div class="mini-list">
+      <div class="mini-item"><span class="mini-num mn-p2">P2-W1</span><div class="mini-body"><div class="mini-title">Pro Yearly + Elite Yearly variants</div><div class="mini-sub">Create LS variants → extend ALLOWED_SKUS → remove "coming soon" guard. Validate monthly demand first before adding yearly SKUs.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2-W2</span><div class="mini-body"><div class="mini-title">CI/CD auto-deploy (GitHub Actions → Cloudflare)</div><div class="mini-sub">Eliminates manual wrangler deploy. Also add: tsc --noEmit + vite build + deno check on every PR. Prevents regressions reaching main.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2-W3</span><div class="mini-body"><div class="mini-title">Rate limiting on AI generation (per-IP + per-user)</div><div class="mini-sub">Daily generation caps grow with traffic. Credits 50→10 mitigates farming but doesn't protect against legitimate heavy users draining GPU budget.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2-W4</span><div class="mini-body"><div class="mini-title">JSON-LD Pricing schema (rich snippets)</div><div class="mini-sub">Add Offer / SoftwareApplication pricing markup to /plans. Enables Google rich results with price badges in search.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2-W5</span><div class="mini-body"><div class="mini-title">Before/After gallery — real licensed examples</div><div class="mini-sub">High-intent organic keyword. Need owned/licensed before/after portrait pairs. Currently the page exists but lacks compelling real-world content.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2-W6</span><div class="mini-body"><div class="mini-title">Homepage SEO-optimized copy</div><div class="mini-sub">Target: "AI photo editing", "AI profile picture", "AI portrait retouching". Current copy is functional but not keyword-optimized. High organic traffic leverage.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p2">P2-W7</span><div class="mini-body"><div class="mini-title">Staging environment separate from production</div><div class="mini-sub">Eliminates production smoke testing. Current flow is: code → build → deploy to prod. Risk of visible regressions on first deploy.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ P3 ══ -->
+  <div id="p3" class="section">
+    <div class="section-title"><div class="icon">🟢</div>P3 — Future / long-term</div>
+    <div class="mini-list">
+      <div class="mini-item"><span class="mini-num mn-p3">P3-W1</span><div class="mini-body"><div class="mini-title">Rewarded ads (SSV mandatory) + watermark path</div><div class="mini-sub">Monetization v2: rewarded ad unblurs per image; watermark removal stays subscription-only. Server-Side Verification mandatory before activation. Post-launch only.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p3">P3-W2</span><div class="mini-body"><div class="mini-title">Overlay checkout (LS embed, no redirect)</div><div class="mini-sub">Better UX than redirect — user stays on glowrate.app during checkout. Redirect is simpler and more reliable for launch. Overlay = Sprint 4+.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p3">P3-W3</span><div class="mini-body"><div class="mini-title">Turnstile / CAPTCHA on analysis endpoint</div><div class="mini-sub">Anti-farming beyond freemium default of 10 credits (was 50). Cloudflare Turnstile code is ready (soft-fail). Needs external keys from Cloudflare dashboard. Low urgency at launch volume.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p3">P3-W4</span><div class="mini-body"><div class="mini-title">A/B pricing test</div><div class="mini-sub">Validate Essential at €9.99 vs alternative. Need enough traffic volume to get statistical significance. Not relevant at soft launch.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p3">P3-W5</span><div class="mini-body"><div class="mini-title">Hybrid architecture extraction (Astro / Next.js)</div><div class="mini-sub">Extract public SEO routes to SSG/SSR. Trigger: Lighthouse SEO consistently failing OR organic → conversion ROI proven. Keep React/Vite for private app. No migration now.</div></div></div>
+      <div class="mini-item"><span class="mini-num mn-p3">P3-W6</span><div class="mini-body"><div class="mini-title">User account deletion via UI (GDPR right to erasure)</div><div class="mini-sub">Currently support-driven. Add a "Delete my account" button in /settings. Required eventually under GDPR Art. 17.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ ARCHITECTURE TARGET ══ -->
+  <div id="arch" class="section">
+    <div class="section-title"><div class="icon">🏗️</div>Architecture Target — Hybrid (Long-Term)</div>
+
+    <div class="grid-2 mb-6">
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+          <span style="background:var(--blue-bg); border-radius:6px; padding:3px 10px; font-size:12px; color:var(--blue); font-weight:700;">PUBLIC SEO WEBSITE</span>
+          <span style="background:var(--orange-bg); color:var(--orange); font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px;">Future — Astro / Next.js</span>
+        </div>
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Routes: / · /plans · /before-after · /how-it-works · /faq · /legal/* · future SEO landing pages</div>
+        <div class="pipeline">
+          <div class="ps" style="border-style:dashed;">HTML source request</div>
+          <span class="pa">→</span>
+          <div class="ps main-blue">SSG / SSR</div>
+          <span class="pa">→</span>
+          <div class="ps">Pre-rendered HTML</div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.7;">
+          ✅ Crawlable by Google<br>
+          ✅ Core Web Vitals: excellent<br>
+          ✅ Structured data (JSON-LD) pre-rendered<br>
+          ⏳ Trigger: organic traffic + conversion data justify migration
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+          <span style="background:var(--coral-light); border-radius:6px; padding:3px 10px; font-size:12px; color:var(--coral-dark); font-weight:700;">PRIVATE WEB APP</span>
+          <span style="background:var(--green-bg); color:#15803D; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px;">Current — React/Vite ✅</span>
+        </div>
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Routes: /upload · /enhance/* · /history · /profile · /billing · /settings · /admin/*</div>
+        <div class="pipeline">
+          <div class="ps">Auth check</div>
+          <span class="pa">→</span>
+          <div class="ps main">React SPA</div>
+          <span class="pa">→</span>
+          <div class="ps">Supabase API</div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.7;">
+          ✅ noindex on all routes<br>
+          ✅ Auth-gated (Supabase Auth)<br>
+          ✅ Capacitor-wrapped for future mobile stores<br>
+          ✅ No migration planned — current stack stays
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-box">
+      <h3>🚨 Guard Rule — Active on Every Sprint</h3>
+      <div class="rule-row">Create shared global state between public pages and the private app (blocks future extraction)</div>
+      <div class="rule-row">Depend on auth context in public page layout components</div>
+      <div class="rule-row">Couple public page CSS to private-only components in non-portable ways</div>
+      <div class="rule-row">Migrate to Astro / Next.js before organic traffic justifies it</div>
+      <div class="rule-ok">Keep public routes stateless or URL-only state (portable to any SSG)</div>
+      <div class="rule-ok">Keep TopNav free of auth dependencies for public-route rendering</div>
+      <div class="rule-ok">Use Tailwind utility classes everywhere (portable across frameworks)</div>
+      <div class="rule-ok">Signal any decision that makes future extraction harder BEFORE coding</div>
+    </div>
+  </div>
+
+  <!-- ══ KEY RISKS ══ -->
+  <div class="section">
+    <div class="section-title"><div class="icon">⚠️</div>Key risks before launch</div>
+    <div class="risk-list">
+      <div class="risk-item">
+        <div class="rd red"></div>
+        <div>
+          <div class="risk-title">🚨 No payment on web if Sprint 2 is not deployed</div>
+          <div class="risk-sub">The entire checkout + webhook stack is code-complete but not deployed. Users who try to subscribe on web see "Coming soon" CTAs until P0-W1 through P0-W7 are completed.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd red"></div>
+        <div>
+          <div class="risk-title">🚨 Double-credit risk if idempotency test is skipped</div>
+          <div class="risk-sub">The INSERT-pending-first contract is implemented but not runtime-proven. If the webhook fires twice and the test was never run, double credits are theoretically possible on a LemonSqueezy retry storm.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd green"></div>
+        <div>
+          <div class="risk-title">✅ Social previews — og:image.png committed in Sprint 1A</div>
+          <div class="risk-sub">public/og-image.png (1200×630) confirmed present and committed in e43fe960. WhatsApp / LinkedIn / Twitter link previews are unblocked.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd orange"></div>
+        <div>
+          <div class="risk-title">⚠️ Privacy + Terms not yet updated for LemonSqueezy</div>
+          <div class="risk-sub">LemonSqueezy as MoR must be disclosed in the Privacy Policy (payment processor) and Terms (refund policy, EU VAT handling). Operating without this update after collecting payments is a legal gap.</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div class="rd yellow"></div>
+        <div>
+          <div class="risk-title">AI spend protection is minimal at launch</div>
+          <div class="risk-sub">Credits 50→10 reduces farming. No per-IP rate limiting exists yet. As traffic grows, one heavy user or a small bot wave can spike Gemini + Replicate costs. P2 — acceptable at soft launch scale.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DO-NOT-TOUCH ══ -->
+  <div class="section">
+    <div class="section-title"><div class="icon">🚫</div>Absolute Do-Not-Touch List</div>
+    <div class="rule-box">
+      <h3>🔴 These files must not be modified during web sprints</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px 30px;">
+        <div>
+          <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--coral-dark);">AI Pipeline (God Modules)</div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">_shared/aiClient.ts</span> (4481 lines)</div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">enhance-image/index.ts</span> (2957 lines)</div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">_shared/goldenMasterPrompt.ts</span></div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">_shared/universalMatrix.ts</span></div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">_shared/signatureBlend.ts</span> / <span class="mono">faithfulEngine.ts</span></div>
+        </div>
+        <div>
+          <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--coral-dark);">Mobile Payment Path</div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">rc-webhook/index.ts</span> — RevenueCat handler</div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">_shared/applyPurchaseEvent.ts</span></div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">_shared/creditAmounts.ts</span></div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">_shared/productUtils.ts</span></div>
+          <div class="rule-row" style="margin-bottom:4px;"><span class="mono">capacitor.config.json</span></div>
+        </div>
+      </div>
+      <div style="margin-top:14px; padding:12px 16px; background:var(--red-bg); border-radius:10px; font-size:12.5px; color:#B91C1C; border:1px solid #FECACA;">
+        <strong>Absolute rules:</strong> API keys never logged / never in Telegram callback_data / never in frontend bundle. <span class="mono">_shared/*</span> never modified without explicit PRE-COMPLIANCE + user approval. No commit without explicit GO.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GO/NO-GO ══ -->
+  <div id="gonogo" class="section">
+    <div class="section-title"><div class="icon">✅</div>Go / No-Go — Web Deploy Checklist</div>
+    <div class="checklist">
+      <div class="check-item"><div class="check-box"></div><div><strong>Sprint 2 committed</strong> — 11 files on main</div></div>
+      <div class="check-item check-done"><div class="check-box ticked">✅</div><div><strong>og:image.png</strong> 1200×630 — committed in Sprint 1A (e43fe960)</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>LemonSqueezy sandbox dashboard</strong> created — store + 9 billing variants</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>13 Supabase secrets</strong> configured (including LEMONSQUEEZY_STORE_SLUG)</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>supabase db push</strong> — lm_orders + lm_subscriptions + lemonsqueezy_customer_id applied</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>deno check</strong> — lemonsqueezy-webhook + create-checkout: zero errors</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>supabase functions deploy</strong> — lemonsqueezy-webhook + create-checkout live</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>E2E sandbox</strong> — subscribe → credits → idempotency replay → boost refund MIN</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>tsc --noEmit</strong> → 0 errors</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>vite build</strong> → clean</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>PWA installability</strong> — Chrome "Add to Home Screen" visible on glowrate.app mobile</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>Cloudflare _headers</strong> — CSP + X-Frame-Options visible in DevTools on production</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>noindex validation</strong> — /upload, /enhance/*, /history, /profile, /billing, /admin/* all noindex</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>Cookie banner</strong> — appears on first incognito visit; GA4 blocked before consent</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>Payment success/cancel UX</strong> — /billing?checkout=success + /plans?checkout=cancelled both clean</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>Rollback plan tested</strong> — wrangler rollback + supabase functions deploy previous version verified</div></div>
+      <div class="check-item"><div class="check-box"></div><div><strong>Social preview test</strong> — paste glowrate.app on WhatsApp / LinkedIn → og:image renders</div></div>
+      <div class="check-item check-done"><div class="check-box ticked">✅</div><div><strong>RC path untouched</strong> — rc-webhook + applyPurchaseEvent confirmed 0 diff in Sprint 2</div></div>
+      <div class="check-item check-done"><div class="check-box ticked">✅</div><div><strong>HMAC-SHA256 before JSON parse</strong> — constant-time XOR, raw body validated first</div></div>
+      <div class="check-item check-done"><div class="check-box ticked">✅</div><div><strong>Idempotency code</strong> — INSERT pending FIRST contract implemented and verified</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  GlowRate — Web / PWA Launch Plan · <strong>2026-06-06</strong> · Sprint 1A ✅ e43fe960 · Sprint 1B ✅ f8b4bab2 ⚠️ hotfix required (6 P0-UI) · Sprint 2 ⏳ pending commit GO · 13 P0 items remaining (6 UI hotfix + 7 infra)
+</div>
+
+</body>
+</html>
