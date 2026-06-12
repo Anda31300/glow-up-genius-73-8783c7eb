@@ -9,9 +9,10 @@ import { useHaptic } from "@/hooks/useHaptic";
 
 interface UploadZoneProps {
   onUpload: (base64: string) => void;
+  value?: string;
 }
 
-const UploadZone = ({ onUpload }: UploadZoneProps) => {
+const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
   const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
   const { compressImage, isCompressing } = useImageCompression();
@@ -123,69 +124,89 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
           />
 
           {/* P1.7 — drag-over gets primary ring glow + pulse; resting hover gets subtle primary border + bg */}
-          <div className={`p-8 md:p-12 border-2 border-dashed rounded-2xl transition-all duration-300 ${
+          <div className={`border-2 border-dashed rounded-2xl transition-all duration-300 overflow-hidden ${
             isDragging
               ? "border-primary bg-primary/10 shadow-coral ring-4 ring-primary/30 ring-offset-2 ring-offset-background animate-pulse"
+              : value
+              ? "border-primary/40 hover:border-primary hover:shadow-lg"
               : "border-border hover:border-primary hover:bg-primary/5 hover:shadow-lg"
           }`}>
-            <div className="flex flex-col items-center gap-4 text-center">
-              <div className={`w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center transition-all duration-300 ${
-                isDragging ? "scale-110 bg-primary/20 shadow-glow" : "group-hover:scale-105"
-              }`}>
-                {isDragging ? (
-                  <Upload className="w-8 h-8 text-primary animate-bounce" />
-                ) : (
-                  <ImageIcon className="w-8 h-8 text-primary" />
-                )}
+            {value ? (
+              <div className="relative group">
+                <img
+                  src={value}
+                  alt="preview"
+                  className="w-full max-h-72 object-cover"
+                />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                  <span className="text-white text-sm font-medium flex items-center gap-2">
+                    <Upload className="w-4 h-4" />
+                    {t('uploadZone.chooseFile')}
+                  </span>
+                </div>
               </div>
-              
-              <div className="space-y-2">
-                <p className="text-lg font-semibold">
-                  {isDragging ? t('uploadZone.drop') : t('uploadZone.upload')}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {t('uploadZone.dragDrop')}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t('uploadZone.supports')}
-                </p>
+            ) : (
+              <div className="p-8 md:p-12">
+                <div className="flex flex-col items-center gap-4 text-center">
+                  <div className={`w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center transition-all duration-300 ${
+                    isDragging ? "scale-110 bg-primary/20 shadow-glow" : "group-hover:scale-105"
+                  }`}>
+                    {isDragging ? (
+                      <Upload className="w-8 h-8 text-primary animate-bounce" />
+                    ) : (
+                      <ImageIcon className="w-8 h-8 text-primary" />
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-lg font-semibold">
+                      {isDragging ? t('uploadZone.drop') : t('uploadZone.upload')}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {t('uploadZone.dragDrop')}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t('uploadZone.supports')}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto mt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex-1 sm:flex-none"
+                      disabled={isCompressing || isCapturing}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (fileInputRef.current) {
+                          fileInputRef.current.click();
+                        }
+                      }}
+                    >
+                      <Upload className="w-4 h-4 mr-2" />
+                      {t('uploadZone.chooseFile')}
+                    </Button>
+
+                    {isCameraSupported && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleCamera();
+                        }}
+                        className="flex-1 sm:flex-none"
+                        disabled={isCapturing || isCompressing}
+                      >
+                        <Camera className="w-4 h-4 mr-2" />
+                        {isCapturing ? 'Opening...' : 'Camera'}
+                      </Button>
+                    )}
+                  </div>
+                </div>
               </div>
-              
-              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto mt-2">
-                <Button 
-                  type="button"
-                  variant="outline"
-                  className="flex-1 sm:flex-none"
-                  disabled={isCompressing || isCapturing}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (fileInputRef.current) {
-                      fileInputRef.current.click();
-                    }
-                  }}
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  {t('uploadZone.chooseFile')}
-                </Button>
-                
-                {isCameraSupported && (
-                  <Button 
-                    type="button"
-                    variant="outline"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleCamera();
-                    }}
-                    className="flex-1 sm:flex-none"
-                    disabled={isCapturing || isCompressing}
-                  >
-                    <Camera className="w-4 h-4 mr-2" />
-                    {isCapturing ? 'Opening...' : 'Camera'}
-                  </Button>
-                )}
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

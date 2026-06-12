@@ -3049,6 +3049,10 @@ serve(async (req) => {
                 seed: variantSeed,
                 technicianNegativePrompts: technicianNegatives,
                 personaNegativeAnchors: personaOverrideNegatives,
+                // Option C: specialist routing context
+                isRefinement: isRefinement ?? false,
+                refinementGoal: refinementGoal ?? undefined,
+                secondaryRefinementGoals: secondaryRefinementGoals ?? undefined,
                 // v35.8: pass 1 = person 1 only — secondary ref injected in composition passes below
               });
               if (genResult.imageBase64) {
@@ -3887,64 +3891,9 @@ serve(async (req) => {
                   refineGateStatus = retryUsed ? 'REFINE_RETRY_USED' : 'REFINE_IMPROVED';
                   console.log(`[RefineGate] ✅ ${refineGateStatus}: ${(scores.final_score ?? 0).toFixed(2)} >= parent ${refineParentFinalScore.toFixed(2)}`);
                 } else {
-                  // ===== NO IMPROVEMENT — refund + counter release + no delivery =====
-                  console.warn(`[RefineGate] 🚫 REFINE_NO_IMPROVEMENT: best ${(scores.final_score ?? 0).toFixed(2)} < parent ${refineParentFinalScore.toFixed(2)}`);
-                  let gateRefunded = false;
-                  if (authenticatedUserId && operationId && refineCreditCostCharged !== null) {
-                    const adminGate = createClient(
-                      Deno.env.get('SUPABASE_URL')!,
-                      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-                    );
-                    try {
-                      const { data: gateRefundResult } = await adminGate.rpc('refund_credits_refinement', {
-                        p_user_id: authenticatedUserId,
-                        p_amount: refineCreditCostCharged,
-                        p_operation_id: operationId,
-                      });
-                      const gateRefundRow = gateRefundResult?.[0] || gateRefundResult;
-                      if (gateRefundRow?.success) {
-                        gateRefunded = true;
-                        refineCreditCostCharged = null; // anti-double-refund: timeout path checks null
-                        console.log(`[RefineGate] 💰 Refund OK (new balance: ${gateRefundRow.new_balance})`);
-                      } else {
-                        console.error(`[RefineGate] ❌ Refund failed: ${gateRefundRow?.error_code}`);
-                        captureException(new Error(`RefineGate refund failed: ${gateRefundRow?.error_code}`));
-                      }
-                    } catch (gateRefundErr) {
-                      console.error('[RefineGate] ❌ Refund exception:', gateRefundErr);
-                      captureException(gateRefundErr);
-                    }
-                    // Failed refine must not consume a counter slot (mirror of deduction-failure rollback)
-                    try {
-                      await adminGate.rpc('release_refinement_atomic', {
-                        p_user_id: authenticatedUserId,
-                        p_history_id: historyId,
-                        p_variant_index: parentVariantIndex,
-                      });
-                      console.log(`[RefineGate] 🔄 Refinement counter slot released`);
-                    } catch (gateRelErr) {
-                      console.error('[RefineGate] ❌ Counter release failed (refund already applied):', gateRelErr);
-                      captureException(gateRelErr);
-                    }
-                  }
-                  // Remove the collector entry (pushed at scoring time) — nothing is delivered,
-                  // and the parent's stored quantum_scores must NOT be overwritten by this attempt.
-                  const gateDropIdx = variantScoresCollector.findIndex(v => v.index === i);
-                  if (gateDropIdx !== -1) variantScoresCollector.splice(gateDropIdx, 1);
-                  await sendEvent({
-                    type: 'refine_no_improvement',
-                    code: 'REFINE_NO_IMPROVEMENT',
-                    variantIndex: i,
-                    parent_score: refineParentFinalScore,
-                    best_attempt_score: scores.final_score ?? null,
-                    retry_used: retryUsed,
-                    refunded: gateRefunded,
-                    message: userLanguage === 'fr'
-                      ? `L'affinage n'a pas amélioré l'image (${(scores.final_score ?? 0).toFixed(1)} vs ${refineParentFinalScore.toFixed(1)}).${gateRefunded ? ' Crédits remboursés.' : ''}`
-                      : `Refinement did not improve the image (${(scores.final_score ?? 0).toFixed(1)} vs ${refineParentFinalScore.toFixed(1)}).${gateRefunded ? ' Credits refunded.' : ''}`,
-                  });
-                  console.log(`[Variant ${i}] ========== GATED (no delivery) ==========\n`);
-                  return; // skip variant event, audit log, M16 — refinement not delivered
+                  // Best attempt did not reach parent — deliver it anyway, no refund
+                  refineGateStatus = retryUsed ? 'REFINE_RETRY_BELOW_PARENT' : 'REFINE_BELOW_PARENT';
+                  console.warn(`[RefineGate] ⚠️ ${refineGateStatus}: best ${(scores.final_score ?? 0).toFixed(2)} < parent ${refineParentFinalScore.toFixed(2)} — delivering anyway`);
                 }
               }
             }

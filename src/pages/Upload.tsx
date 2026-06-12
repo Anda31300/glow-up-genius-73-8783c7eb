@@ -649,7 +649,7 @@ const Upload = () => {
             {/* Mode-specific content */}
             {sourceMode === 'image' && (
               <div className="space-y-3">
-                <UploadZone onUpload={handleImageUpload} />
+                <UploadZone onUpload={handleImageUpload} value={imageData || undefined} />
                 {imageData && (
                   <>
                     <label className="flex items-start gap-2 cursor-pointer group">
@@ -752,7 +752,7 @@ const Upload = () => {
                       </Button>
                     </div>
                   ) : (
-                    <UploadZone onUpload={(base64) => setImageData(base64)} />
+                    <UploadZone onUpload={(base64) => setImageData(base64)} value={imageData || undefined} />
                   )}
                 </div>
                 <div className="space-y-1">
