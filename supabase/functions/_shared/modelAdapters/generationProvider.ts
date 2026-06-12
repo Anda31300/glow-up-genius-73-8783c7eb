@@ -2,7 +2,7 @@
 //
 // Provider order (2026-06-12):
 //   refinement → FAL Kontext (ENABLE_REFINEMENT_KONTEXT) → Gemini → STOP
-//   NB2 (nano-banana-pro) → FAL fal-ai/nano-banana-2/edit → Replicate google/nano-banana-2 → Gemini
+//   NB2 (nano-banana-pro) → Replicate google/nano-banana-2 → FAL fal-ai/nano-banana-2/edit → Gemini (last resort)
 //   intense    → Replicate nano-banana (ENABLE_INTENSE_REPLICATE) → FAL (ENABLE_INTENSE_FAL) → Gemini
 //   subtle/balanced → Gemini (validated baseline)
 // Quota fallbacks (ENABLE_FAL_FALLBACK / ENABLE_REPLICATE_FALLBACK) remain after Gemini.
@@ -40,7 +40,7 @@ function isFalKontextEnabled(): boolean {
 //
 // Routing logic:
 //   1. refinement → FAL Kontext (condensed prompt), fallback below
-//   2. NB2 → FAL fal-ai/nano-banana-2/edit → Replicate google/nano-banana-2 → Gemini
+//   2. NB2 → Replicate google/nano-banana-2 → FAL fal-ai/nano-banana-2/edit → Gemini (last resort)
 //   3. intense → Replicate nano-banana (full prompt + prompt_strength), fallback Gemini
 //   4. Gemini (subtle/balanced primary, intense fallback)
 //   5. Quota fallbacks: FAL nano-banana (ENABLE_FAL_FALLBACK) → Replicate (ENABLE_REPLICATE_FALLBACK)
@@ -66,35 +66,39 @@ export async function generateImageWithFallback(
     }
   }
 
-  // ── NB2 PRIMARY PATH: FAL fal-ai/nano-banana-2/edit → Replicate (all modes) ─
-  // NB2 is DEFINED as FAL/Replicate — never Gemini. falAdapter.ts and
-  // replicateAdapter.ts both detect model==='nano-banana-pro' and route to the
-  // correct NB2 endpoints automatically.
+  // ── NB2 PRIMARY PATH: Replicate google/nano-banana-2 → FAL (all modes) ──────
+  // Replicate is PRIMARY for NB2 — proven in production (2026-06-12 matrix run:
+  // requests reached google/nano-banana-2 and generated correctly). FAL is kept
+  // as secondary: its NB2 requests were not registering on FAL's side (rejected
+  // before the app layer — root cause TBD), so it must never gate the premium
+  // tier. Both adapters detect model==='nano-banana-pro' and route to the
+  // correct NB2 endpoints automatically. Gemini is the LAST resort only.
   if (options.model === 'nano-banana-pro' && !options.isRefinement) {
-    console.log('[Provider] NB2 → FAL fal-ai/nano-banana-2/edit (primary, all modes)');
-    try {
-      const nb2FalResult = await generateWithFal(prompt, imageBase64, options);
-      if (nb2FalResult.imageBase64) {
-        console.log('[Provider] NB2 FAL SUCCESS | provider_used: fal_nano_banana_2');
-        return nb2FalResult;
-      }
-      console.warn('[Provider] NB2 FAL null — falling through to Replicate');
-    } catch (nb2FalErr) {
-      const msg = nb2FalErr instanceof Error ? nb2FalErr.message.substring(0, 200) : String(nb2FalErr);
-      console.warn(`[Provider] NB2 FAL error: ${msg} — falling through to Replicate`);
-    }
-    console.log('[Provider] NB2 → Replicate google/nano-banana-2 (fallback)');
+    console.log('[Provider] NB2 → Replicate google/nano-banana-2 (primary, all modes)');
     try {
       const nb2RepResult = await generateWithReplicate(prompt, imageBase64, options);
       if (nb2RepResult.imageBase64) {
         console.log('[Provider] NB2 Replicate SUCCESS | provider_used: replicate_nano_banana_2');
         return nb2RepResult;
       }
-      console.warn('[Provider] NB2 Replicate null — falling through to Gemini');
+      console.warn('[Provider] NB2 Replicate null — falling through to FAL');
     } catch (nb2RepErr) {
       const msg = nb2RepErr instanceof Error ? nb2RepErr.message.substring(0, 200) : String(nb2RepErr);
-      console.warn(`[Provider] NB2 Replicate error: ${msg} — falling through to Gemini`);
+      console.warn(`[Provider] NB2 Replicate error: ${msg} — falling through to FAL`);
     }
+    console.log('[Provider] NB2 → FAL fal-ai/nano-banana-2/edit (fallback)');
+    try {
+      const nb2FalResult = await generateWithFal(prompt, imageBase64, options);
+      if (nb2FalResult.imageBase64) {
+        console.log('[Provider] NB2 FAL SUCCESS | provider_used: fal_nano_banana_2');
+        return nb2FalResult;
+      }
+      console.warn('[Provider] NB2 FAL null — falling through to Gemini (LAST RESORT)');
+    } catch (nb2FalErr) {
+      const msg = nb2FalErr instanceof Error ? nb2FalErr.message.substring(0, 200) : String(nb2FalErr);
+      console.warn(`[Provider] NB2 FAL error: ${msg} — falling through to Gemini (LAST RESORT)`);
+    }
+    console.warn('[Provider] ⚠️ NB2 → Gemini last resort — both same-tier providers (Replicate, FAL) failed');
   }
 
   // ── INTENSE SPECIALIST: Replicate nano-banana (pre-v35.4 parity) ────────────
