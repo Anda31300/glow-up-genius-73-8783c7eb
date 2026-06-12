@@ -10,7 +10,7 @@ import type { GenerationOptions, GenerationResult } from './types.ts';
 // callGeminiImageGeneration via the `model` option.
 const MODEL_DISPLAY: Record<string, string> = {
   'nano-banana':     'gemini-2.5-flash-image',
-  'nano-banana-pro': 'gemini-3-pro-image-preview',
+  'nano-banana-pro': 'gemini-3.1-flash-image-preview', // Nano Banana 2 (2026-06-12 — Pro model removed)
 };
 
 // Thin wrapper around the existing callGeminiImageGeneration.

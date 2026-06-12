@@ -2569,12 +2569,14 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
 // v16: Fallback when Web-Bridge fails. Calls Google's Gemini API directly.
 // Nano Banana IS Gemini Flash Image (same model, direct API access, $0).
 // Supported models:
-//   - gemini-2.5-flash-image       → Nano Banana Standard (speed-optimized)
-//   - gemini-3-pro-image-preview   → Nano Banana Pro (professional quality)
+//   - gemini-2.5-flash-image           → Nano Banana Standard (speed-optimized)
+//   - gemini-3.1-flash-image-preview   → Nano Banana 2 (premium tier — replaced
+//     gemini-3-pro-image-preview 2026-06-12: ~95% of Pro quality, 3-5× faster,
+//     ~33% cheaper. Internal key stays 'nano-banana-pro' for tier compatibility.)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const GEMINI_IMAGE_MODEL_STANDARD = 'gemini-2.5-flash-image';
-const GEMINI_IMAGE_MODEL_PRO = 'gemini-3-pro-image-preview';
+const GEMINI_IMAGE_MODEL_PRO = 'gemini-3.1-flash-image-preview';
 
 export async function callGeminiImageGeneration(
   prompt: string,

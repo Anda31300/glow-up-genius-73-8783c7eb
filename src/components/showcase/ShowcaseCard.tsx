@@ -73,16 +73,17 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {/* Before */}
+        {/* Before — objectPosition MUST be identical to After: any difference
+            shifts the two layers against each other at the slider line */}
         <img
           src={example.beforeImage}
           alt="Before enhancement"
           className="absolute inset-0 w-full h-full object-cover"
-          style={{ objectPosition: 'top' }}
+          style={{ objectPosition: 'center 15%' }}
           draggable={false}
         />
 
-        {/* After — clipped to right of split */}
+        {/* After — clipped to right of split (clip-path = no zoom, same box) */}
         <img
           src={example.afterImage}
           alt="After enhancement"

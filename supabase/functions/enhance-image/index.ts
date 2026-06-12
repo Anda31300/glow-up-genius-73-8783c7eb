@@ -2506,7 +2506,7 @@ serve(async (req) => {
 
                 if (renderMode === 'faithful' && signatureBlend
                     && (!removalPoints || removalPoints.length === 0)  // v18.12 GUARD: Magic Eraser is surgical — no mood injection
-                    && !masterCanvasUsed) {                             // v18.12 GUARD: Master Canvas is self-sufficient — no mood injection
+                    && !requiresMasterCanvas) {                         // v18.12 GUARD: Master Canvas is self-sufficient — no mood injection
                   // v18.11 FAITHFUL QUARANTINE: engine is self-sufficient — inject ONLY the Fusion Bridge.
                   // Short, technical, derivative-aware. No mood descriptions. No DA vocab.
                   const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
@@ -3040,7 +3040,9 @@ serve(async (req) => {
               // ═══════════════════════════════════════════════════════════
               console.log(`[Variant ${i}] 🔀 Routing to provider dispatcher...`);
               const genResult = await generateImageWithFallback(variantPrompt, workingImage, {
-                model: bananaModel as 'nano-banana' | 'nano-banana-pro',
+                // CRITICAL: runtime values are 'banana'/'banana-pro' — a cast is NOT a mapping.
+                // Unmapped, premium users silently got the STANDARD Gemini model (bug found 2026-06-12).
+                model: bananaModel === 'banana-pro' ? 'nano-banana-pro' : 'nano-banana',
                 mode: intensityMode,
                 strength: finalStrength,
                 aspectRatio: targetAspectRatio,
@@ -3099,7 +3101,7 @@ serve(async (req) => {
                   console.log(`[Variant ${i}] 👥 v35.9 COMPOSITION PASS ${pass + 1}/${secondaryReferenceImages.length}: ${sc.name ?? sc.id} (${imgCount} imgs, markers=${!!sc.markers_jsonb})`);
                   try {
                     const passResult = await callGeminiImageGeneration(compositionPrompt, compositionSource, {
-                      model: bananaModel as 'nano-banana' | 'nano-banana-pro',
+                      model: bananaModel === 'banana-pro' ? 'nano-banana-pro' : 'nano-banana',
                       aspectRatio: targetAspectRatio,
                       renderMode: 'creative',
                       seed: variantSeed + pass + 1,
@@ -3523,6 +3525,7 @@ serve(async (req) => {
                   identityPrompt,
                   generatedImageUrl, // Input: the enhanced variant
                   {
+                    model: bananaModel === 'banana-pro' ? 'nano-banana-pro' : 'nano-banana',
                     strength: identityStrength,
                     aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
                     renderMode: 'faithful' // Always faithful for identity pass
@@ -3638,6 +3641,7 @@ serve(async (req) => {
                     bioPrompt,
                     generatedImageUrl, // Enhanced variant as input — corrective pass refines this
                     {
+                      model: bananaModel === 'banana-pro' ? 'nano-banana-pro' : 'nano-banana',
                       strength: 0.22, // v23.1: Surgical precision — face correction only
                       aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
                       renderMode: 'faithful' // Always faithful for identity correction
@@ -3731,6 +3735,7 @@ serve(async (req) => {
                 console.log(`[Variant ${i}] 🛡️ AUTO-RESCUE: Retrying with strength ${(rescueStrength ?? 0).toFixed(2)} (was ${(finalStrength ?? 0).toFixed(2)})`);
                 try {
                   const rescueResult = await correctiveGenerator(variantPrompt, workingImage, {
+                    model: bananaModel === 'banana-pro' ? 'nano-banana-pro' : 'nano-banana',
                     mode: intensityMode,
                     strength: rescueStrength,
                     aspectRatio: targetAspectRatio,
@@ -3792,6 +3797,7 @@ serve(async (req) => {
                         : '🛡️ Quality guarantee: retrying refinement...',
                     });
                     const retryImage = await correctiveGenerator(variantPrompt, workingImage, {
+                      model: bananaModel === 'banana-pro' ? 'nano-banana-pro' : 'nano-banana',
                       mode: intensityMode,
                       strength: finalStrength,
                       aspectRatio: targetAspectRatio,

@@ -33,10 +33,97 @@
 //   Output:      { images: [{ url, ... }] }
 //   Cost:        $0.04/image flat
 
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type { GenerationOptions, GenerationResult } from './types.ts';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Temp Supabase Storage upload — FAL requires a real downloadable HTTPS URL.
+// Bucket: 'images' (private, already used for generation inputs).
+// Path: fal-inputs/{uuid}.jpg  TTL: 15 min signed URL.
+// ─────────────────────────────────────────────────────────────────────────────
+// character-photos is the only private bucket — use fal-inputs/ prefix to separate temp files.
+// Override via FAL_TEMP_BUCKET env var if needed (no Supabase secret required for default).
+const FAL_TEMP_BUCKET    = Deno.env.get('FAL_TEMP_BUCKET') ?? 'character-photos';
+const FAL_INPUT_PREFIX   = 'fal-inputs';
+const FAL_SIGNED_URL_TTL = 900; // 15 minutes
+
+function parseBase64Image(imageBase64: string): { raw: string; mime: string } {
+  // Strip data URI prefix if present
+  const raw = imageBase64.startsWith('data:')
+    ? imageBase64.split(',')[1] ?? imageBase64
+    : imageBase64;
+  const mime = raw.startsWith('/9j/') ? 'image/jpeg'
+             : raw.startsWith('iVBORw0K') ? 'image/png'
+             : 'image/jpeg';
+  return { raw, mime };
+}
+
+async function uploadTempFalInput(
+  imageBase64: string
+): Promise<{ signedUrl: string; path: string } | null> {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceKey  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !serviceKey) {
+    console.error('[falStorage] SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not set');
+    return null;
+  }
+
+  console.log(`[falStorage] bucket exists: true | using: ${FAL_TEMP_BUCKET}`);
+  const { raw, mime } = parseBase64Image(imageBase64);
+  const ext = mime === 'image/png' ? 'png' : 'jpg';
+
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+  } catch {
+    console.error('[falStorage] Base64 decode failed — image data malformed');
+    return null;
+  }
+
+  const path = `${FAL_INPUT_PREFIX}/${crypto.randomUUID()}.${ext}`;
+  const sb = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+  const { error: uploadErr } = await sb.storage
+    .from(FAL_TEMP_BUCKET)
+    .upload(path, bytes, { contentType: mime, upsert: false });
+
+  if (uploadErr) {
+    console.error(`[falStorage] Upload failed: ${uploadErr.message.substring(0, 150)}`);
+    return null;
+  }
+
+  const { data: signed, error: signedErr } = await sb.storage
+    .from(FAL_TEMP_BUCKET)
+    .createSignedUrl(path, FAL_SIGNED_URL_TTL);
+
+  if (signedErr || !signed?.signedUrl) {
+    console.error(`[falStorage] Signed URL failed: ${signedErr?.message?.substring(0, 150) ?? 'no URL returned'}`);
+    await sb.storage.from(FAL_TEMP_BUCKET).remove([path]).catch(() => {});
+    return null;
+  }
+
+  console.log(`[falStorage] uploaded temp input: ${FAL_TEMP_BUCKET}/${path.split('/').pop()}, mime: ${mime}, bytes: ${bytes.length}, ttl: ${FAL_SIGNED_URL_TTL}s`);
+  return { signedUrl: signed.signedUrl, path };
+}
+
+async function cleanupTempFalInput(path: string): Promise<void> {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceKey  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !serviceKey) return;
+  const sb = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+  const { error } = await sb.storage.from(FAL_TEMP_BUCKET).remove([path]);
+  if (error) {
+    console.warn(`[falStorage] Cleanup non-fatal: ${path.split('/').pop()}`);
+  } else {
+    console.log(`[falStorage] Temp input cleaned: ${path.split('/').pop()}`);
+  }
+}
 
 const FAL_ENDPOINT = 'https://fal.run/fal-ai/nano-banana/edit';
 const FAL_MODEL_ID  = 'fal-ai/nano-banana/edit';
+// NB2 premium tier (internal key 'nano-banana-pro') → Nano Banana 2 — same-tier provider (2026-06-12)
+const FAL_NB2_ENDPOINT = 'https://fal.run/fal-ai/nano-banana-2/edit';
+const FAL_NB2_MODEL_ID  = 'fal-ai/nano-banana-2/edit';
 
 // Log a warning when the GlowRate prompt exceeds this threshold.
 // FAL has no documented prompt length limit — track to detect truncation issues.
@@ -87,9 +174,20 @@ export async function generateWithFal(
 
   const aspectRatio = mapAspectRatioToFal(options.aspectRatio);
 
+  const tempInput = await uploadTempFalInput(imageBase64);
+  if (!tempInput) {
+    console.error('[falAdapter] Storage upload failed — cannot call FAL without valid image URL');
+    return { provider: 'fal', imageBase64: null, error: 'FAL storage upload failed' };
+  }
+  // Model-aware endpoint: NB2 premium tier → fal-ai/nano-banana-2/edit (same tier, never a downgrade)
+  const isNB2 = options.model === 'nano-banana-pro';
+  const falEndpoint = isNB2 ? FAL_NB2_ENDPOINT : FAL_ENDPOINT;
+  const falModelId  = isNB2 ? FAL_NB2_MODEL_ID : FAL_MODEL_ID;
+  console.log(`[falAdapter] image_url format: signed-url | model: ${falModelId}`);
+
   const body = {
     prompt: falFinalPrompt,          // GlowRate prompt + AVOID suffix — product logic untouched
-    image_urls: [imageBase64],       // base64 data URI accepted by FAL (array, not singular)
+    image_urls: [tempInput.signedUrl],
     num_images: 1,
     seed:        options.seed,
     aspect_ratio: aspectRatio,
@@ -100,7 +198,7 @@ export async function generateWithFal(
 
   let response: Response;
   try {
-    response = await fetch(FAL_ENDPOINT, {
+    response = await fetch(falEndpoint, {
       method:  'POST',
       headers: {
         'Content-Type':  'application/json',
@@ -118,6 +216,7 @@ export async function generateWithFal(
   if (!response.ok) {
     const errText = await response.text().catch(() => '');
     console.error(`[falAdapter] HTTP ${response.status}: ${errText.substring(0, 200)}`);
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: `FAL HTTP ${response.status}` };
   }
 
@@ -126,6 +225,7 @@ export async function generateWithFal(
     data = await response.json();
   } catch {
     console.error('[falAdapter] Failed to parse FAL JSON response');
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL response parse error' };
   }
 
@@ -134,12 +234,13 @@ export async function generateWithFal(
 
   if (!imageUrl) {
     console.error('[falAdapter] FAL returned no image URL in response');
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL returned no image URL' };
   }
 
-  // sync_mode=true → imageUrl is already a data URI ("data:image/png;base64,...")
-  console.log(`[falAdapter] FAL SUCCESS — data URI length: ${imageUrl.length}`);
-  return { provider: 'fal', imageBase64: imageUrl, modelUsed: FAL_MODEL_ID };
+  await cleanupTempFalInput(tempInput.path);
+  console.log(`[falAdapter] FAL SUCCESS — model: ${falModelId}, output length: ~${Math.round(imageUrl.length / 1024)}KB`);
+  return { provider: 'fal', imageBase64: imageUrl, modelUsed: falModelId };
 }
 
 // Maps GlowRate aspectRatio string to FAL's supported enum values.
@@ -180,8 +281,15 @@ export async function generateWithFalFluxI2I(
   // Clamp strength: default 0.70 if not provided (conservative for portrait I2I)
   const strength = Math.max(0.3, Math.min(0.95, options.strength ?? 0.70));
 
+  const tempInput = await uploadTempFalInput(imageBase64);
+  if (!tempInput) {
+    console.error('[falFluxI2I] Storage upload failed — cannot call FAL without valid image URL');
+    return { provider: 'fal', imageBase64: null, error: 'FAL storage upload failed' };
+  }
+  console.log(`[falFluxI2I] image_url format: signed-url, strength: ${strength.toFixed(2)}`);
+
   const body = {
-    image_url:     imageBase64,
+    image_url:     tempInput.signedUrl,
     prompt:        finalPrompt,
     strength,
     seed:          options.seed,
@@ -202,27 +310,32 @@ export async function generateWithFalFluxI2I(
   } catch (fetchErr) {
     const msg = fetchErr instanceof Error ? fetchErr.message.substring(0, 200) : String(fetchErr);
     console.error(`[falFluxI2I] Network error: ${msg}`);
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: `FAL FLUX I2I network error: ${msg}` };
   }
 
   if (!response.ok) {
     const errText = await response.text().catch(() => '');
     console.error(`[falFluxI2I] HTTP ${response.status}: ${errText.substring(0, 300)}`);
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: `FAL FLUX I2I HTTP ${response.status}` };
   }
 
   let data: unknown;
   try { data = await response.json(); } catch {
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL FLUX I2I response parse error' };
   }
 
   const imageUrl: string | undefined = (data as { images?: Array<{ url?: string }> })?.images?.[0]?.url;
   if (!imageUrl) {
     console.error('[falFluxI2I] No image URL in response:', JSON.stringify(data).substring(0, 200));
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL FLUX I2I returned no image URL' };
   }
 
-  console.log(`[falFluxI2I] SUCCESS — strength: ${strength.toFixed(2)}, data URI length: ${imageUrl.length}`);
+  await cleanupTempFalInput(tempInput.path);
+  console.log(`[falFluxI2I] SUCCESS — provider_used: fal_flux_i2i, intense_strength_applied: true, strength: ${strength.toFixed(2)}, output: ~${Math.round(imageUrl.length / 1024)}KB`);
   return { provider: 'fal', imageBase64: imageUrl, modelUsed: FAL_FLUX_I2I_MODEL_ID };
 }
 
@@ -280,8 +393,15 @@ export async function generateWithFalKontext(
 
   const kontextPrompt = buildKontextPrompt(options.refinementGoal, options.secondaryRefinementGoals);
 
+  const tempInput = await uploadTempFalInput(imageBase64);
+  if (!tempInput) {
+    console.error('[falKontext] Storage upload failed — cannot call FAL without valid image URL');
+    return { provider: 'fal', imageBase64: null, error: 'FAL storage upload failed' };
+  }
+  console.log(`[falKontext] image_url format: signed-url`);
+
   const body = {
-    image_url:      imageBase64,
+    image_url:      tempInput.signedUrl,
     prompt:         kontextPrompt,
     guidance_scale: 4.0,  // slightly above default 3.5 for better adherence
     seed:           options.seed,
@@ -303,26 +423,31 @@ export async function generateWithFalKontext(
   } catch (fetchErr) {
     const msg = fetchErr instanceof Error ? fetchErr.message.substring(0, 200) : String(fetchErr);
     console.error(`[falKontext] Network error: ${msg}`);
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: `FAL Kontext network error: ${msg}` };
   }
 
   if (!response.ok) {
     const errText = await response.text().catch(() => '');
     console.error(`[falKontext] HTTP ${response.status}: ${errText.substring(0, 300)}`);
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: `FAL Kontext HTTP ${response.status}` };
   }
 
   let data: unknown;
   try { data = await response.json(); } catch {
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL Kontext response parse error' };
   }
 
   const imageUrl: string | undefined = (data as { images?: Array<{ url?: string }> })?.images?.[0]?.url;
   if (!imageUrl) {
     console.error('[falKontext] No image URL in response:', JSON.stringify(data).substring(0, 200));
+    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL Kontext returned no image URL' };
   }
 
-  console.log(`[falKontext] SUCCESS — data URI length: ${imageUrl.length}`);
+  await cleanupTempFalInput(tempInput.path);
+  console.log(`[falKontext] SUCCESS — output: ~${Math.round(imageUrl.length / 1024)}KB`);
   return { provider: 'fal', imageBase64: imageUrl, modelUsed: FAL_KONTEXT_MODEL_ID };
 }

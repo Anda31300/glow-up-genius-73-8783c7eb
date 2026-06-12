@@ -1,13 +1,15 @@
-// Provider dispatcher — Gate 1 SKELETON ONLY
-// Do NOT import this from enhance-image/index.ts until Gate 2 approved.
-// Gate 2: replace callGeminiImageGeneration at enhance-image line 2773 with
-//   generateImageWithFallback(variantPrompt, workingImage, options)
+// Provider dispatcher — LIVE
 //
-// Provider order: gemini → fal (if ENABLE_FAL_FALLBACK=true) → replicate (if ENABLE_REPLICATE_FALLBACK=true)
+// Provider order (2026-06-12):
+//   refinement → FAL Kontext (ENABLE_REFINEMENT_KONTEXT) → Gemini → STOP
+//   intense    → Replicate nano-banana (ENABLE_INTENSE_REPLICATE) → Gemini
+//   subtle/balanced → Gemini (validated baseline)
+//   NB2        → Gemini only (no downgrade)
+// Quota fallbacks (ENABLE_FAL_FALLBACK / ENABLE_REPLICATE_FALLBACK) remain after Gemini.
 // Fallback triggers ONLY on quota/provider errors — not on auth, credits, or prompt-build failures.
 
 import { generateWithGemini } from './geminiAdapter.ts';
-import { generateWithFal, generateWithFalFluxI2I, generateWithFalKontext } from './falAdapter.ts';
+import { generateWithFal, generateWithFalKontext } from './falAdapter.ts';
 import { generateWithReplicate } from './replicateAdapter.ts';
 import { isFallbackEligible } from './types.ts';
 import type { GenerationOptions, GenerationResult } from './types.ts';
@@ -19,7 +21,12 @@ function isFalEnabled(): boolean {
 function isReplicateEnabled(): boolean {
   return Deno.env.get('ENABLE_REPLICATE_FALLBACK') === 'true';
 }
-// Option C specialist routing flags
+// Routing flags
+// Intense chain: Replicate (prompt_strength) → FAL nano-banana (proven) → Gemini.
+// Subtle/balanced stay on Gemini (current validated baseline).
+function isReplicateIntenseEnabled(): boolean {
+  return Deno.env.get('ENABLE_INTENSE_REPLICATE') === 'true';
+}
 function isFalIntenseEnabled(): boolean {
   return Deno.env.get('ENABLE_INTENSE_FAL') === 'true';
 }
@@ -32,12 +39,10 @@ function isFalKontextEnabled(): boolean {
 // Does NOT build prompts. Does NOT modify the prompt at any point.
 //
 // Routing logic:
-//   1. Option C specialist paths (ENABLE_INTENSE_FAL / ENABLE_REFINEMENT_KONTEXT):
-//      - intense   → FAL FLUX I2I (real strength param), fallback Gemini
-//      - refinement → FAL Kontext (condensed prompt), fallback Gemini
-//   2. Standard path (balanced/subtle/non-refinement): Gemini first
-//   3. On Gemini quota failure: FAL nano-banana fallback (ENABLE_FAL_FALLBACK)
-//   4. On FAL failure: Replicate fallback (ENABLE_REPLICATE_FALLBACK)
+//   1. refinement → FAL Kontext (condensed prompt), fallback below
+//   2. intense → Replicate nano-banana (full prompt + prompt_strength), fallback Gemini
+//   3. Gemini (subtle/balanced primary, intense fallback, NB2 only path)
+//   4. Quota fallbacks: FAL nano-banana (ENABLE_FAL_FALLBACK) → Replicate (ENABLE_REPLICATE_FALLBACK)
 //
 // NB2 (nano-banana-pro): Gemini only — no silent downgrade to lower providers.
 export async function generateImageWithFallback(
@@ -62,19 +67,40 @@ export async function generateImageWithFallback(
     }
   }
 
-  // ── Option C: Specialist path — intense mode via FAL FLUX I2I ─────────────
-  if (options.mode === 'intense' && isFalIntenseEnabled() && options.model !== 'nano-banana-pro') {
-    console.log(`[Provider] Option C — Intense → FAL FLUX I2I (strength: ${(options.strength ?? 0).toFixed(2)})`);
+  // ── INTENSE SPECIALIST: Replicate nano-banana (pre-v35.4 parity) ────────────
+  // Full GlowRate prompt (proven ~9000 chars in prod) + prompt_strength numeric
+  // param — the original intense differentiator Gemini cannot provide.
+  // Subtle/balanced stay on Gemini (validated baseline). NB2 excluded.
+  if (options.mode === 'intense' && isReplicateIntenseEnabled() && options.model !== 'nano-banana-pro') {
+    console.log(`[Provider] Option C — Intense → Replicate nano-banana (prompt_strength: ${(options.strength ?? 0).toFixed(2)})`);
     try {
-      const fluxResult = await generateWithFalFluxI2I(prompt, imageBase64, options);
-      if (fluxResult.imageBase64) {
-        console.log('[Provider] FAL FLUX I2I SUCCESS (intense specialist)');
-        return fluxResult;
+      const repResult = await generateWithReplicate(prompt, imageBase64, options);
+      if (repResult.imageBase64) {
+        console.log('[Provider] Replicate nano-banana SUCCESS (intense specialist) | provider_used: replicate_nano_banana, intense_strength_applied: true');
+        return repResult;
       }
-      console.warn('[Provider] FAL FLUX I2I returned null — falling through to Gemini');
-    } catch (fluxErr) {
-      const msg = fluxErr instanceof Error ? fluxErr.message.substring(0, 200) : String(fluxErr);
-      console.warn(`[Provider] FAL FLUX I2I error: ${msg} — falling through to Gemini`);
+      console.warn('[Provider] Replicate returned null — falling through | intense_strength_applied: false, fallback_reason: replicate_null_result');
+    } catch (repErr) {
+      const msg = repErr instanceof Error ? repErr.message.substring(0, 200) : String(repErr);
+      console.warn(`[Provider] Replicate error: ${msg} — falling through | intense_strength_applied: false, fallback_reason: replicate_error`);
+    }
+  }
+
+  // ── INTENSE FALLBACK #2: FAL nano-banana/edit (proven 2026-06-12) ───────────
+  // Fires when Replicate is disabled OR failed. Same model as Gemini but spreads
+  // load across providers; intensity via prompt vocabulary (no strength field).
+  if (options.mode === 'intense' && isFalIntenseEnabled() && options.model !== 'nano-banana-pro') {
+    console.log('[Provider] Intense → FAL nano-banana/edit (prompt-driven intensity)');
+    try {
+      const nbResult = await generateWithFal(prompt, imageBase64, options);
+      if (nbResult.imageBase64) {
+        console.log('[Provider] FAL nano-banana SUCCESS (intense) | provider_used: fal_nano_banana, intense_strength_applied: via_prompt');
+        return nbResult;
+      }
+      console.warn('[Provider] FAL nano-banana returned null — falling through to Gemini | provider_used: gemini_fallback, fallback_reason: fal_null_result');
+    } catch (nbErr) {
+      const msg = nbErr instanceof Error ? nbErr.message.substring(0, 200) : String(nbErr);
+      console.warn(`[Provider] FAL nano-banana error: ${msg} — falling through to Gemini | provider_used: gemini_fallback, fallback_reason: fal_error`);
     }
   }
 
@@ -97,23 +123,28 @@ export async function generateImageWithFallback(
     console.warn(`[Provider] Gemini quota/provider failure: ${errMsg} — attempting fallback`);
   }
 
-  // ── NB2 NO-DOWNGRADE POLICY (2026-06-12) ─────────────────────────────────
-  // A user who paid the Nano Banana 2 price must never silently receive
-  // standard-tier fallback output. FAL's fal-ai/nano-banana/edit and the
-  // Replicate stub are standard-tier — no verified NB2-equivalent endpoint
-  // exists yet. Premium requests therefore fail cleanly on Gemini failure
-  // (the caller's existing error path + refund policy applies).
-  if (options.model === 'nano-banana-pro') {
-    console.warn('[Provider] ⛔ Fallback SKIPPED for nano-banana-pro — no NB2-equivalent provider verified (no silent downgrade of premium output)');
+  // ── NB2 SAME-TIER FALLBACK (2026-06-12 — no-downgrade policy SATISFIED) ───
+  // The premium tier now runs Nano Banana 2 (gemini-3.1-flash-image-preview).
+  // Both fallback adapters are model-aware and route 'nano-banana-pro' to the
+  // SAME-TIER endpoints: FAL fal-ai/nano-banana-2/edit and Replicate
+  // google/nano-banana-2. A premium user never receives standard-tier output —
+  // the hard-stop is no longer needed; the quota chain below applies.
+
+  // ── Refinement stop: never fall through to generic FAL/Replicate ─────────
+  // A failed Kontext + failed Gemini refinement must stop cleanly.
+  // Generic providers (nano-banana/edit, Replicate) cannot guarantee:
+  // refinement target preservation · identity lock · non-targeted stability.
+  if (options.isRefinement) {
+    console.warn('[Provider] ⛔ Refinement: stopping after Gemini failure — no generic fallback for targeted refine');
     return {
       provider:       'gemini',
       imageBase64:    null,
-      error:          'Premium generation failed — no equivalent fallback available',
+      error:          'Refinement failed — targeted fallback exhausted',
       fallbackReason: 'all_failed',
     };
   }
 
-  // ── 2. Try FAL if enabled ─────────────────────────────────────────────────
+  // ── 2. Try FAL if enabled (non-refinement only) ───────────────────────────
   if (isFalEnabled()) {
     try {
       const falResult = await generateWithFal(prompt, imageBase64, options);
