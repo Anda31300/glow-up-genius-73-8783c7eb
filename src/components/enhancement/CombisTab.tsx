@@ -72,7 +72,7 @@ export const CombisTab = memo(() => {
     return (
       <div className="space-y-4" aria-busy={enhancing} role="region" aria-label={t('enhancement.variantsGenerated')}>
         {/* v15.4 V3.6: Skeleton placeholders during generation */}
-        {enhancing && enhancedImages.length < 4 && (
+        {enhancing && enhancedImages.length < (generationProgress?.total ?? 4) && (
           <div className="space-y-4">
             <div className="text-center space-y-2" aria-live="polite">
               <h3 className="font-semibold text-primary">
@@ -86,7 +86,7 @@ export const CombisTab = memo(() => {
             </div>
             {/* Skeleton grid: show placeholder for remaining slots */}
             <div className="grid grid-cols-2 gap-3" role="list" aria-label={t('combis.variantsGenerating')}>
-              {Array.from({ length: 4 }, (_, i) => (
+              {Array.from({ length: generationProgress?.total ?? 4 }, (_, i) => (
                 <div key={i} className="relative overflow-hidden border struct-radius" role="listitem">
                   {enhancedImages[i] ? (
                     <img
