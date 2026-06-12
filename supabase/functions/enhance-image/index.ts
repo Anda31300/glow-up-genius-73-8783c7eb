@@ -3764,9 +3764,9 @@ serve(async (req) => {
             // Decision uses REAL quantum scores only (estimated → gate bypassed,
             // current behavior preserved). Exactly 1 retry — straight-line code,
             // no loop. If neither attempt beats the parent: refund + counter
-            // release + refine_no_improvement event + NO variant delivery.
+            // deliver best attempt regardless — no refund, no block.
             // =========================================================
-            let refineGateStatus: 'REFINE_IMPROVED' | 'REFINE_RETRY_USED' | null = null;
+            let refineGateStatus: 'REFINE_IMPROVED' | 'REFINE_RETRY_USED' | 'REFINE_BELOW_PARENT' | 'REFINE_RETRY_BELOW_PARENT' | null = null;
             if (isRefinement && refineParentFinalScore !== null) {
               const scoresAreReal = scores.isEstimated === false
                 && (scores as { isQuantum?: boolean }).isQuantum !== false;
