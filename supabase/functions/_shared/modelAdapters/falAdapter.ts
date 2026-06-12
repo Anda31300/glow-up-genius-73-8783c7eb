@@ -188,20 +188,22 @@ export async function generateWithFal(
 
   const aspectRatio = mapAspectRatioToFal(options.aspectRatio);
 
-  const tempInput = await uploadTempFalInput(imageBase64);
-  if (!tempInput) {
-    console.error('[falAdapter] Storage upload failed — cannot call FAL without valid image URL');
-    return { provider: 'fal', imageBase64: null, error: 'FAL storage upload failed' };
-  }
+  // Pass base64 data URI directly — nano-banana/edit and nano-banana-2/edit both
+  // accept data URIs in image_urls (confirmed in Gate 0b schema findings, line 12).
+  // Storage upload is skipped: simpler, faster, no bucket permission dependency.
+  const imageDataUri = imageBase64.startsWith('data:')
+    ? imageBase64
+    : `data:image/jpeg;base64,${imageBase64}`;
+
   // Model-aware endpoint: NB2 premium tier → fal-ai/nano-banana-2/edit (same tier, never a downgrade)
   const isNB2 = options.model === 'nano-banana-pro';
   const falEndpoint = isNB2 ? FAL_NB2_ENDPOINT : FAL_ENDPOINT;
   const falModelId  = isNB2 ? FAL_NB2_MODEL_ID : FAL_MODEL_ID;
-  console.log(`[falAdapter] image_url format: signed-url | model: ${falModelId}`);
+  console.log(`[falAdapter] image_url format: base64-data-uri | model: ${falModelId}`);
 
   const body = {
     prompt: falFinalPrompt,          // GlowRate prompt + AVOID suffix — product logic untouched
-    image_urls: [tempInput.signedUrl],
+    image_urls: [imageDataUri],
     num_images: 1,
     seed:        options.seed,
     aspect_ratio: aspectRatio,
@@ -230,7 +232,6 @@ export async function generateWithFal(
   if (!response.ok) {
     const errText = await response.text().catch(() => '');
     console.error(`[falAdapter] HTTP ${response.status}: ${errText.substring(0, 200)}`);
-    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: `FAL HTTP ${response.status}` };
   }
 
@@ -239,7 +240,6 @@ export async function generateWithFal(
     data = await response.json();
   } catch {
     console.error('[falAdapter] Failed to parse FAL JSON response');
-    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL response parse error' };
   }
 
@@ -248,11 +248,9 @@ export async function generateWithFal(
 
   if (!imageUrl) {
     console.error('[falAdapter] FAL returned no image URL in response');
-    await cleanupTempFalInput(tempInput.path);
     return { provider: 'fal', imageBase64: null, error: 'FAL returned no image URL' };
   }
 
-  await cleanupTempFalInput(tempInput.path);
   console.log(`[falAdapter] FAL SUCCESS — model: ${falModelId}, output length: ~${Math.round(imageUrl.length / 1024)}KB`);
   return { provider: 'fal', imageBase64: imageUrl, modelUsed: falModelId };
 }
