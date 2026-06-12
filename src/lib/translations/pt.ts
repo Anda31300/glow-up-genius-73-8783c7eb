@@ -39,10 +39,10 @@ export const pt = {
     },
     hero: {
       badge: 'Motor de Aprimoramento IA',
-      title: 'Transforme sua foto',
-      titleIntro: 'na',
-      titleAccent: 'melhor versão',
-      subtitle: 'Pontuação IA, retoque profissional e melhoria natural em uma experiência fluida.',
+      title: 'Suas fotos,',
+      titleIntro: '',
+      titleAccent: 'mas melhor.',
+      subtitle: 'Pontuação IA, Retoque Pro, Melhoria Natural : Tudo em um clique.',
       startButton: 'Aprimorar Sua Foto',
       secondaryCta: 'Ver Antes e Depois',
       benefit1: '4 agentes especialistas em retoque',
@@ -1141,9 +1141,9 @@ export const pt = {
     },
     bananaModel: {
       label: 'Modelo de geração',
-      nanoBananaDescription: 'Nano Banana - Modelo padrão confiável',
-      fluxMaxDescription: 'FLUX 2 MAX - Modelo de alta qualidade de nova geração',
-      fluxMaxLocked: 'Atualize para Standard ou Pro para desbloquear FLUX 2 MAX',
+      nanoBananaDescription: 'Nano Banana - Modelo padrão confiável (5 créditos)',
+      fluxMaxDescription: 'Nano Banana 2 - Qualidade premium de nova geração (10 créditos)',
+      fluxMaxLocked: 'Atualize para Standard ou Pro para desbloquear Nano Banana 2',
     },
     dualMode: {
       studioRestore: 'Pro Retouch',

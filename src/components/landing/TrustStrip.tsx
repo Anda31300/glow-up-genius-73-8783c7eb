@@ -11,13 +11,19 @@ const ITEMS = [
 export function TrustStrip() {
   const { t } = useLanguage();
   return (
-    <div className="hidden lg:flex items-center justify-center py-2 px-4 xl:px-8">
-      <div className="flex items-stretch w-full max-w-[1440px] bg-white/40 backdrop-blur-sm rounded-2xl border border-white/30 shadow-none overflow-hidden">
+    <div className="hidden lg:flex items-center justify-center pt-0 pb-6 px-10 xl:px-16">
+      <div
+        className="flex items-stretch w-full max-w-[1400px] bg-white rounded-2xl overflow-hidden"
+        style={{
+          border: '1px solid rgba(0,0,0,0.06)',
+          boxShadow: '0 4px 24px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04)',
+        }}
+      >
         {ITEMS.map(({ icon: Icon, key, fallback }, i) => (
           <div
             key={key}
-            className={`flex flex-1 items-center justify-center gap-2 px-3 py-3.5 text-[12.5px] text-muted-foreground relative ${
-              i < ITEMS.length - 1 ? 'border-r border-white/35' : ''
+            className={`flex flex-1 items-center justify-center gap-2 px-3 py-3.5 text-[12.5px] text-muted-foreground ${
+              i < ITEMS.length - 1 ? 'border-r border-black/[0.06]' : ''
             }`}
           >
             <Icon className="w-4 h-4 text-primary shrink-0" />

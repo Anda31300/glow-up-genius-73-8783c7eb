@@ -1,21 +1,23 @@
-import { Camera } from "lucide-react";
+import { Link } from 'react-router-dom';
+import logoAsset from '@/assets/brand/glowrate-logo-final-coral-true-transparent.png';
 
-const Logo = () => {
-  return (
-    <a
-      href="/"
-      className="flex items-center gap-2 transition-smooth hover:scale-105 no-underline"
-      aria-label="GlowRate Home"
-    >
-      <div className="relative w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-coral">
-        <Camera className="w-6 h-6 text-primary-foreground" strokeWidth={2.5} />
-        <div className="absolute inset-0 bg-primary rounded-full animate-ping opacity-20" style={{ animationIterationCount: 3 }} />
-      </div>
-      <span className="text-xl font-bold text-foreground">
-        Glow<span className="text-primary">Rate</span>
-      </span>
-    </a>
-  );
-};
+interface LogoProps {
+  className?: string;
+}
+
+const Logo = ({ className = '' }: LogoProps) => (
+  <Link
+    to="/"
+    className={`flex items-center shrink-0 no-underline hover:opacity-90 transition-opacity ${className}`}
+    aria-label="GlowRate Home"
+  >
+    <img
+      src={logoAsset}
+      alt="GlowRate"
+      className="w-[168px] max-h-[54px] lg:w-[196px] lg:max-h-[64px] h-auto object-contain"
+      draggable={false}
+    />
+  </Link>
+);
 
 export default Logo;

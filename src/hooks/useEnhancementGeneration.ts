@@ -1034,6 +1034,8 @@ export async function executeRefinement(
           renderMode: 'faithful',
           bananaModel: ctx.bananaModel || 'banana',
           isRefinement: true,
+          // P0.4: identifies the variant being refined — backend counter/billing key
+          parentVariantIndex: variantIndex,
           refinementGoal: refinementResult.goal,
           refinementDiagnosis: refinementResult.diagnosis,
           secondaryRefinementGoals: refinementResult.secondaryGoals || null, // v25.1: Multi-criteria top 3

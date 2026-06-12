@@ -39,10 +39,10 @@ export const fr = {
     },
     hero: {
       badge: 'Moteur d\'Amélioration IA',
-      title: 'Transformez chaque photo',
-      titleIntro: 'en sa',
-      titleAccent: 'meilleure version',
-      subtitle: 'Score IA, retouche pro et amélioration naturelle, en une expérience fluide.',
+      title: 'Vos photos,',
+      titleIntro: '',
+      titleAccent: 'en mieux.',
+      subtitle: 'Score IA, Retouche Pro, Amélioration Naturelle : En un seul clic.',
       startButton: 'Améliorer Votre Photo',
       secondaryCta: 'Voir Avant & Après',
       benefit1: '4 agents experts en retouche',
@@ -1262,9 +1262,9 @@ export const fr = {
     },
     bananaModel: {
       label: 'Modèle de génération',
-      nanoBananaDescription: 'Nano Banana - Modèle standard fiable',
-      fluxMaxDescription: 'FLUX 2 MAX - Modèle next-gen haute qualité',
-      fluxMaxLocked: 'Passez à Standard ou Pro pour débloquer FLUX 2 MAX',
+      nanoBananaDescription: 'Nano Banana - Modèle standard fiable (5 crédits)',
+      fluxMaxDescription: 'Nano Banana 2 - Qualité premium next-gen (10 crédits)',
+      fluxMaxLocked: 'Passez à Standard ou Pro pour débloquer Nano Banana 2',
     },
     dualMode: {
       studioRestore: 'Pro Retouch',

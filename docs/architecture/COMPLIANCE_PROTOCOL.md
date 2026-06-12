@@ -153,6 +153,34 @@ Puis seulement reprendre le travail.
 
 ---
 
+# PHASE 1.5 — REVUE CRITIQUE DU PLAN UTILISATEUR (si plan.txt fourni)
+
+**Déclenchement automatique** dès qu'un plan.txt, plan inline, ou fichier de spécification est fourni dans la session.
+
+> **→ Délégué à `MASTER_MISSION_PROTOCOL.md` Phase 2.5 pour la structure complète.**
+> Ce sont 5 sections OBLIGATOIRES dans cet ordre :
+> 1. ⚠️ DIVERGENCES CRITIQUES À TRANCHER — tableau paramètre | plan.txt | code actuel | conséquence + reco Claude
+> 2. 💡 EUREKA — 3-5 ajouts haut ROI absents du plan (filtrés Pareto 20% effort → 80% impact)
+> 3. ⚠️ PRÉCAUTIONS CRITIQUES — 3-5 risques concrets ignorés par le plan + mitigation
+> 4. 📋 MATRICE PLAN.txt vs AUDIT — tableau Item | Plan.txt | Audit | Reco (✅ ⚠️ ➕ ⏳ 🔄)
+> 5. ❓ QUESTIONS BLOQUANTES — 2-5 questions avec reco Claude + projection d'effort
+
+**Règle PREUVE OBLIGATOIRE** (v16.6) — pour tout item déclaré "déjà implémenté" :
+```
+✅ [Item] — DÉJÀ IMPLÉMENTÉ
+  Fichier : [path:lignes]
+  Code    : [extrait]
+  Preuve  : [pourquoi c'est suffisant]
+  Limites : [ce qui reste non couvert]
+```
+Un item déclaré implémenté sans fichier:lignes + extrait = NON VALIDÉ.
+
+**Anti-pattern** : sauter cette revue parce que le plan "semble aligné" → INTERDIT. La Phase 2.5 a attrapé des divergences critiques (V30 : thresholds 50/20/10 vs code 55/30/15) que l'alignement apparent aurait laissé passer en prod.
+
+Cette revue doit être faite **AVANT** Phase 2 (PRE-COMPLIANCE) et **APRÈS** Phase 1 (Ingestion). Elle est distincte du PRE-COMPLIANCE — son rôle est de remettre en question le plan, pas de le formatter.
+
+---
+
 # PHASE 2 — PRE-COMPLIANCE
 
 Avant toute modification.

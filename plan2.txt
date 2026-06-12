@@ -1,844 +1,217 @@
-We are changing method from now on.
-
-We will redesign / refine the product page by page, one page at a time.
-
-For each page:
-
-1. We select visual references.
-2. We choose the best architecture.
-3. We define exactly what to keep, add, remove, and adapt.
-4. You produce a PRE-COMPLIANCE.
-5. Only after approval, you implement.
-6. Then POST-COMPLIANCE + visual validation.
-7. No commit/deploy/push until explicit approval.
-
-Current page:
-HOMEPAGE `/`
-
-Reference decision:
-
-* Primary reference: A
-* Secondary visual inspiration: B
-* Do not use D
-* Do not use the dark direction
-* Do not use experimental bubbles/wand for V1
-
-A is the master reference because it has the best:
-
-* architecture
-* hierarchy
-* conversion logic
-* product demonstration
-* trust-building
-* premium but clean design
-
-B is only secondary inspiration for:
-
-* soft premium background
-* subtle coral/cream wave texture
-* slightly more elegant ambient depth
-
-The goal:
-Rebuild the homepage so it feels like a real premium product landing page, not a mobile app stretched to desktop.
-
-The final result must make people think:
-“OK, this is clean, trustworthy, premium, and serious.”
-
-Do not code immediately.
-First produce a PRE-COMPLIANCE for this homepage redesign pass.
-
-No commit.
-No deploy.
-No push.
-
-────────────────────────────────────────
-
-1. HOMEPAGE DESIGN TARGET
-   ────────────────────────────────────────
-
-The homepage must feel:
-
-* premium
-* warm
-* clean
-* trustworthy
-* conversion-oriented
-* beautiful
-* product-led
-* not gimmicky
-* not over-designed
-* not dark
-* not cyberpunk
-* not generic SaaS
-* not like a stretched mobile app
-
-Brand identity to preserve:
-
-* GlowRate logo
-* coral / pink accent
-* cream / soft white / pale pink base
-* rounded cards
-* soft glassmorphism
-* subtle shadows
-* light premium feel
-* AI photo enhancement / self-improvement / natural retouching
-
-No experimental background:
-
-* no score bubbles
-* no delta bubbles
-* no wand cursor
-* no cursor interaction
-* no Before/After watermark
-* no visible gimmick effect
-
-V1 background must be:
-
-* soft
-* premium
-* gradient-only / ambient only
-* visually present but not distracting
-* close to reference B / A background mood
-* cream / pale pink / coral
-* subtle flowing wave texture if possible
-* no huge pink band
-* no hard blob
-* no animated object following cursor
-
-────────────────────────────────────────
-2. DESKTOP HOMEPAGE STRUCTURE
-────────────────────────────────────────
-
-Follow reference A very closely structurally.
-
-Expected desktop order:
-
-1. Top navigation
-2. Hero section
-3. Trust strip
-4. Social proof / credibility block
-5. Then current lower sections can continue after that:
-
-   * How It Works
-   * Use Cases
-   * FAQ / Privacy
-
-But this sprint should prioritize the hero/top area quality.
-
-────────────────────────────────────────
-3. TOP NAVIGATION
-────────────────────────────────────────
-
-Desktop nav should resemble reference A:
-
-Left:
-
-* GlowRate logo
-
-Center/right links:
-
-* Before & After
-* How It Works
-* Pricing
-* FAQ
-
-Right:
-
-* Sign in
-* Primary pill CTA: “Get Started” or “Enhance Your Photo”
-
-Recommended:
-
-* use “Get Started” if the button leads to onboarding/auth
-* use “Enhance Your Photo” if it directly starts upload
-* do not use confusing multiple CTAs with same destination
-
-Visual style:
-
-* height around 72–88px depending current layout
-* clean white/cream translucent background
-* subtle bottom border
-* no heavy shadow
-* nav links medium weight, dark gray
-* active hover in coral
-* CTA coral rounded pill
-* CTA has arrow icon if existing icon system supports it
-* CTA shadow soft, not glossy
-
-Mobile nav:
-
-* preserve existing mobile nav if it is already part of the app shell
-* do not modify MobileNav unless absolutely necessary
-* mobile top hero header should not duplicate logos or conflict with bottom nav
-
-────────────────────────────────────────
-4. HERO DESKTOP — MASTER STRUCTURE
-────────────────────────────────────────
-
-Hero must be two-column desktop layout.
-
-Left column:
-
-* eyebrow badge
-* strong H1
-* subtitle
-* benefit row
-* CTA row
-* micro trust line
-
-Right column:
-
-* large before/after product visual card
-* controls below image
-* card styled like a polished product showcase
-
-Hero should fit elegantly in first viewport at 1366×768 and 1440×900 without needing zoom-out.
-
-No element should feel cramped, but no huge empty spaces.
-
-Recommended desktop container:
-
-* max-width around 1180–1280px
-* centered
-* horizontal padding 32–48px
-* vertical hero padding balanced around 64–88px top/bottom, depending nav
-* grid columns around 48% / 52% or 45% / 55%
-* align-items center
-* gap around 48–72px
-
-Important:
-At 1024×768, the hero must still fit without becoming oversized.
-Use clamp values, not rigid huge sizes.
-
-────────────────────────────────────────
-5. HERO LEFT COLUMN DETAILS
-────────────────────────────────────────
-
-Eyebrow badge:
-Text:
-“AI Enhancement Engine”
-
-Style:
-
-* pill badge
-* soft pale coral background
-* coral text
-* small sparkle icon if already available
-* border 1px soft coral/rose
-* rounded-full
-* not too tall
-* subtle, premium
-
-H1:
-Use reference A direction.
-
-Recommended H1:
-“Transform Any Photo Into Its Best Version”
-
-Highlight:
-“Best Version” in GlowRate coral gradient or solid coral.
-
-Typography:
-
-* very strong weight, around 700–800
-* tight line-height
-* desktop size approx clamp(42px, 5vw, 68px)
-* 1024 desktop should not wrap awkwardly
-* mobile size approx 34–42px depending viewport
-* color near #0f172a / dark navy-black
-* coral highlight matches existing app coral
-
-Do not use fake overly dramatic wording.
-Do not say unrealistic claims.
-
-Subtitle:
-Recommended:
-“AI scoring, pro retouch, and natural enhancement in one seamless experience.”
-
-Style:
-
-* max-width around 460–540px
-* muted dark gray
-* readable line-height
-* not too small
-* desktop approx 18–20px
-* mobile approx 14–16px
-
-Benefit row:
-Use 4 compact benefits like reference A.
-
-Recommended:
-
-* 4 AI variants
-* 16-point scoring
-* Fast results
-* Private by design
-
-Style:
-
-* inline row on desktop
-* icons in coral
-* small but readable
-* gap around 22–32px
-* wrap gracefully at 1024 if needed
-* on mobile: 2×2 grid or compact wrap, not too much vertical space
-
-Do not use “Under 60 seconds”.
-Do not use “Results in seconds”.
-Use “Fast results”.
-
-CTA row:
-Primary CTA:
-“Enhance Your Photo”
-
-Secondary CTA:
-“See Before & After”
-
-Primary style:
-
-* coral filled button
-* rounded-xl or rounded-2xl
-* height around 56–64px desktop
-* strong but not oversized
-* white text
-* medium/bold
-* arrow icon on the right
-* soft coral shadow
-* hover slightly brighter / lifted if current design supports it
-
-Secondary style:
-
-* white/cream glass button
-* subtle border
-* dark text
-* small image/gallery icon if available
-* similar height to primary
-* lower visual priority
-
-CTA row desktop:
-
-* horizontal
-* gap around 16–20px
-* not full width unless mobile
-
-CTA row mobile:
-
-* primary can be full width
-* secondary can be full width or hidden if too much clutter
-* avoid huge vertical gap
-
-Micro trust line below CTAs:
-Recommended:
-“GDPR compliant · Private by default · No in-app ads”
-
-Alternative if “Private by default” is safer than “No training data”.
-Do not use “No training data” unless legal docs support it exactly.
-Do not use “guaranteed”.
-Do not use “no photo storage”.
-Do not use “never share”.
-
-Style:
-
-* small muted text
-* shield icon optional
-* subtle
-* not like a footer
-* should support conversion, not clutter
-
-Remove legal footer links from hero if they clutter the hero.
-Legal links can stay lower/footer if already present elsewhere.
-The hero should not look like a legal footer.
-
-────────────────────────────────────────
-6. HERO RIGHT PRODUCT VISUAL
-────────────────────────────────────────
-
-The right side should be a polished product showcase like reference A.
-
-Core:
-
-* large before/after comparison image
-* score badges top-left and top-right
-* before/after labels bottom-left and bottom-right
-* central slider handle
-* controls below image in one clean glass control bar
-
-Important:
-The image must be above the controls on desktop.
-
-Desktop right card:
-
-* rounded-3xl
-* subtle glass background
-* soft white border
-* premium shadow
-* image large and dominant
-* card width around 520–640px depending viewport
-* image ratio approx 4:3 or current comparison ratio
-* avoid tiny image
-* avoid oversized image that breaks 1024×768
-
-Controls below image:
-
-* Selfie / Portrait
-* Couple / Group
-* Pro Retouch
-* Magic Transform
-
-Style:
-
-* one horizontal segmented control area below image
-* active pill black/dark or coral depending current state
-* inactive controls subtle
-* use icons if already available
-* keep readable but secondary
-* no clutter
-
-On mobile:
-
-* image should remain central and not too small
-* controls can be above or below depending current UX, but spacing must be tighter
-* if controls below image make mobile too tall, preserve the existing mobile order
-* do not break mobile layout
-
-Hero right mobile:
-
-* no giant desktop card shadow
-* comparison image around 240–300px wide depending screen
-* centered
-* CTA should remain visible without excessive scrolling
-
-────────────────────────────────────────
-7. BACKGROUND
-────────────────────────────────────────
-
-Use A as structure and B as background refinement.
-
-Background style:
-
-* base: cream / soft white / pale pink
-* soft coral gradient mostly from top-right / right side
-* subtle wave line texture from B
-* very light mesh depth
-* no hard sections
-* no visible huge pink band
-* no blobs that look like circles
-* no cursor effects
-* no bubbles
-* no watermark text
-
-Implementation:
-
-* keep BackgroundEffect simple
-* CSS-only if possible
-* no JS interaction
-* no requestAnimationFrame
-* no physics
-* no cursor classes
-* no custom cursor
-* no random score logic
-* no score bubbles
-
-The background must support the content.
-It must not become the content.
-
-Opacity:
-
-* more visible than current nearly-white background
-* still subtle enough behind text
-* test at 1024, 1366, 1440, 1920
-
-Reduced motion:
-
-* if animated waves exist, respect prefers-reduced-motion
-* static fallback must look good
-
-────────────────────────────────────────
-8. TRUST STRIP
-────────────────────────────────────────
-
-Below hero, use a trust strip like reference A.
-
-Recommended items:
-
-* Private by design
-* GDPR compliant
-* Fast results
-* Natural-looking edits
-* TLS 1.3 encrypted
-
-But verify legal/product accuracy.
-
-Possible safer version:
-
-* Private by design
-* GDPR compliant
-* Fast results
-* Natural-looking edits
-* Secure processing
-
-Do not say “TLS 1.3 encrypted” unless this is true and supported by infrastructure.
-If unsure, use “Secure processing”.
-
-Style:
-
-* horizontal glass card
-* centered
-* max-width aligned with hero container
-* white translucent background
-* rounded-2xl or rounded-3xl
-* subtle border
-* soft shadow
-* 5 evenly spaced items
-* icons muted/coral
-* separators between items on desktop
-* mobile: either hide, scroll horizontally, or wrap into 2 rows if clean
-* should not feel like a technical checklist
-
-────────────────────────────────────────
-9. SOCIAL PROOF / CREDIBILITY BLOCK
-────────────────────────────────────────
-
-Reference A includes a review/testimonial block.
-
-Important:
-Do not invent fake metrics.
-
-If we do not have real users/reviews:
-Do not use:
-
-* “Trusted by thousands”
-* “12,500 reviews”
-* fake names
-* fake verified users
-* fake star ratings
-* fake “10M+ enhancements”
-
-Instead use a safe early-stage credibility block.
-
-Option A safe wording:
-“Built for natural-looking photo enhancement”
-“Fast, private, and easy to use.”
-
-Option B safe testimonial-like block:
-If no real testimonial exists, do not create fake one.
-Use generic product promise, not fake social proof.
-
-Recommended V1 block:
-
-* left: “Designed for natural-looking results”
-* middle: “AI scoring + pro retouch in one flow”
-* right: “Privacy-first by design”
-
-Or:
-
-* “Early access”
-* “Built for privacy-first AI photo enhancement”
-* “No ads in-app · No data resale · Character references stay tied to your own experience”
-
-If any actual real testimonial exists, use it. Otherwise keep it as product credibility, not fake social proof.
-
-Style:
-
-* glass card below trust strip
-* not too tall
-* elegant
-* can include small stars only if not implying fake reviews
-* no fake avatars
-
-If this block feels forced, it can be simplified.
-
-────────────────────────────────────────
-10. HOW IT WORKS / USE CASES / FAQ BELOW
-────────────────────────────────────────
-
-Keep lower sections but adapt to the new homepage hierarchy.
-
-How It Works:
-
-* should come after hero/trust/proof
-* title clean
-* subtitle:
-  “3 steps. Results in minutes.”
-* not “under 60 seconds”
-* visually tighter and more premium
-* not too much empty space
-
-Use Cases:
-
-* cards should not feel like placeholders
-* keep soft card style
-* avoid huge gaps
-* desktop max-width aligned with hero/trust
-* mobile spacing tighter
-
-FAQ / Privacy:
-
-* right privacy block should align cleanly with FAQ
-* title should be “Built for privacy”, not “Your privacy, guaranteed”
-* avoid legal overclaims
-* FAQ answers must match Terms/Privacy/product behavior
-* no “moderation queue” wording unless real user-facing feature exists
-* Character FAQ:
-  Recommended:
-  “GlowRate does not use your photos to train general AI models. If you choose Character features, your reference photos may be used only for your own character experience and identity consistency.”
-
-────────────────────────────────────────
-11. MOBILE HOMEPAGE DESIGN
-────────────────────────────────────────
-
-Mobile must be specifically designed, not just desktop stacked.
-
-Mobile target:
-
-* compact
-* polished
-* not overly spaced
-* CTA visible early
-* no excessive vertical gaps
-* no duplicated logo/header
-* bottom nav preserved if part of app shell
-* no need to scroll through huge empty spaces
-
-Mobile structure:
-
-1. top logo/header
-2. eyebrow badge
-3. H1
-4. subtitle
-5. compact benefits, maybe 2×2 or horizontal wrap
-6. product visual
-7. primary CTA
-8. micro trust line
-9. optional trust strip simplified
-
-Spacing:
-
-* reduce excessive gaps between title / controls / image / CTA
-* avoid `justify-between` style vertical stretching
-* use predictable `gap` scale
-* target around 16–24px between major blocks
-* CTA should not be pushed too low
-* product visual should not be tiny
-* do not over-compress text
-
-Mobile H1:
-
-* around 34–40px
-* line-height tight but readable
-* highlight remains coral
-* centered if current mobile design works better
-* desktop left-aligned, mobile centered is acceptable
-
-Mobile CTA:
-
-* full width or near full width
-* height around 52–56px
-* primary only may be enough
-* secondary CTA can be hidden or below if it does not clutter
-
-Mobile background:
-
-* simpler
-* less animated
-* no waves that create noise
-* no bubbles
-* no cursor effects
-
-Mobile trust:
-
-* micro trust line under CTA
-* avoid long footer/legal links inside hero
-* legal links can be lower
-
-Test:
-
-* 320×568
-* 375×812
-* 430×932
-
-The page must feel intentional on each, not just acceptable.
-
-────────────────────────────────────────
-12. COPY / LEGAL GUARDRAILS
-────────────────────────────────────────
-
-Do not use:
-
-* under 60 seconds
-* results in seconds
-* guaranteed
-* no photo storage
-* never store
-* never share
-* no training data if too broad
-* trusted by thousands unless true
-* fake reviews
-* fake users
-* fake metrics
-* 1 month free if mathematically false
-* save if saving <= 0
-
-Use safer alternatives:
-
-* Fast results
-* Results in minutes
-* Built for privacy
-* Private by design
-* No data resale
-* No in-app ads
-* Privacy-first processing
-* No general AI model training
-* Character references used only for your own character experience
-
-All translations must preserve the same legal strength as English.
-No locale should make stronger promises.
-
-────────────────────────────────────────
-13. FILE SCOPE
-────────────────────────────────────────
-
-Before coding, inspect actual repo paths and list exact files.
-
-Likely files:
-
-* src/pages/Index.tsx
-* src/components/HeroSection.tsx
-* src/components/HeroComparison.tsx
-* src/components/landing/BackgroundEffect.tsx
-* src/components/TrustFaqSection.tsx
-* src/components/HowItWorksSection.tsx
-* src/components/landing/UseCasesSection.tsx
-* src/lib/translations/en.ts
-* src/lib/translations/fr.ts
-* src/lib/translations/de.ts
-* src/lib/translations/es.ts
-* src/lib/translations/it.ts
-* src/lib/translations/pt.ts
-
-Maybe:
-
-* TopNav if nav labels / CTA need adjustment
-
-Do not touch:
-
-* Supabase
-* AI/scoring logic
-* prompts
-* payment provider logic
-* RevenueCat
-* Telegram
-* MobileNav
-* index.css broad rewrite
-* backend functions
-* private app flows
-
-If you need to touch a file outside the likely list, explain why before coding.
-
-────────────────────────────────────────
-14. REQUIRED PRE-COMPLIANCE BEFORE CODING
-────────────────────────────────────────
-
-Do not code immediately.
-
-Return a PRE-COMPLIANCE with:
-
-1. Reference interpretation
-
-* what from A will be copied structurally
-* what from B will be borrowed visually
-* what will be avoided from C/D
-
-2. Homepage architecture
-
-* desktop structure
-* mobile structure
-* section order
-* hero layout
-* trust strip
-* credibility block
-* lower sections
-
-3. Exact copy plan
-
-* H1
-* subtitle
-* benefits
-* CTAs
-* trust line
-* trust strip items
-* HowItWorks subtitle
-* FAQ/privacy title
-* any copy removed/replaced
-
-4. Design details
-
-* typography scale
-* button styles
-* card styles
-* background style
-* spacing system
-* desktop widths
-* mobile spacing
-
-5. Legal / claim safety
-
-* list any risky claims avoided
-* list safe replacements
-* explain whether social proof is real or replaced by safe credibility copy
-
-6. Files likely touched
-
-* exact repo paths only
-
-7. Responsive validation plan
-   Viewports:
-
-* 320×568
-* 375×812
-* 430×932
-* 768×1024
-* 1024×768
-* 1280×800
-* 1366×768
-* 1440×900
-* 1536×864
-* 1920×1080
-
-8. Do-not-touch confirmation
-
-9. Approval boundary
-   End with:
-   “No code until user approves this PRE-COMPLIANCE.”
-
-No code.
-No commit.
-No deploy.
-No push.
-
-Je confirme cette direction comme référence homepage finale.
-
-
-
-Utilise cette image comme référence principale pour la homepage desktop (7a2f53e4-9cc7-4d61-a50e-2fa7ff6dc3a8.png)
-
-Objectif :
-reproduire au maximum cette architecture, cette hiérarchie, ce niveau de finition, ce style de background, ce style de hero, ce style de boutons, ce style de trust strip et ce niveau premium.
-
-À adapter uniquement si nécessaire pour respecter :
-- les composants existants
-- le responsive mobile
-- les vraies contraintes produit
-- les textes légalement sûrs
-- les routes existantes
-
-Ne réintroduis pas :
-- bulles interactives
-- curseur custom
-- wand
-- watermark Before/After
-- fake reviews
-- fake metrics
-- claims risqués
-
-Cette image est la direction validée.
+ Rapport — NB2 Pro rollout +
+  Inventaire des secrets
+
+  (Max 4 refinements confirmé — 
+  l'implémentation P0.4 était 
+  déjà alignée, zéro correction   nécessaire.)
+  NB2 — §12 (réponses exactes)
+  Item: Fichiers modifiés
+  Réponse:
+  enhance-image/index.ts
+    (2 ternaires coût + gate
+    Pro+), generationProvider.ts
+    (no-downgrade),
+    BananaModelSelector.tsx,
+    Upload.tsx (2 miroirs coût),
+    6× translations/*.ts
+  ──────────────────────────────  ─
+  Item: Tiers autorisés
+  Réponse: ['pro', 'standard',
+    'elite', 'ultra'] — vérifié
+    contre le ladder réel
+    TIERED_LIMITS
+    (essential/basic <
+    pro/standard < elite/ultra).
+    standard est bien
+    l'équivalent Pro (rate limit
+    20/min identique à pro).
+    ultra manquait du gate UI
+    legacy — corrigé des deux
+    côtés
+  ──────────────────────────────  ─
+  Item: Gate backend
+  Réponse: Nouveau bloc après le
+    TrialLock : banana-pro +
+    non-admin + tier hors liste
+  →
+     403  NB2_REQUIRES_PRO avant
+     toute déduction. L'édition
+    de payload ne peut plus
+    contourner. Trialing :
+    downgrade silencieux
+    pré-existant préservé
+    (inchangé)
+  ──────────────────────────────  ─
+  Item: Coût implémenté
+  Réponse: costPerVariantUnit =
+    banana-pro ? 10 : 5 (20→10,
+    enhance-image:372) + audit
+    log (3762) + 2 miroirs
+    frontend Upload.tsx +
+    COST_PER_VARIANT (refund
+    partiel) suit
+  automatiquement
+  ──────────────────────────────  ─
+  Item: Label frontend
+  Réponse: "FLUX 2 MAX" → "Nano
+    Banana 2" (composant +  6
+    langues), coûts affichés :
+    badge "5 cr"/"10 cr" sous
+    chaque modèle + "(5/10
+    crédits)" dans les
+    descriptions, lock conservé
+  ──────────────────────────────  ─
+  Item: Chemin banana-pro
+    réutilisé
+  Réponse: OUI — zéro chemin
+    parallèle. Interne
+  banana-pro
+     →
+  gemini-3-pro-image-preview
+     inchangé
+  ──────────────────────────────  ─
+  Item: Prix génération 20→10
+  Réponse: OUI, fait (4 sites
+    synchronisés FE+BE)
+  ──────────────────────────────  ─
+  Item: Pricing refine
+  Réponse: Correct par
+    construction : base
+    banana-pro ? 10 : 5 ×
+  2^(n-1)
+     → NB2 : 10/20/40/80, max 4
+  ──────────────────────────────  ─
+  Item: Fallback NB2
+  Réponse: NON disponible —
+  guard
+     ajouté dans le dispatcher :
+    requête nano-banana-pro →
+    fallback FAL/Replicate sauté
+    avec log explicite, échec
+    propre (chemin refund
+    existant s'applique). Aucun
+    downgrade silencieux
+  ──────────────────────────────  ─
+  Item: Clés requises
+  Réponse: Voir inventaire
+    ci-dessous
+
+  ⚠️  Cost control (§9) — à lire
+  honnêtement
+
+  - NB2 utilisateur : 10
+  crédits/variant (~0,08 € en
+  valorisation interne 0.008
+  €/crédit). Le coût Gemini 3
+  Pro image est de l'ordre de
+  0,10-0,15 $/image, et chaque
+  variant peut déclencher
+  Identity Pass/Biometric
+  Fortress (appels pro
+  supplémentaires) + scoring. À
+  10 crédits, la marge NB2 est
+  probablement négative ou nulle  — c'était la raison probable
+  du 20 initial. Décision
+  produit appliquée telle
+  quelle, mais je la signale
+  formellement.
+  - Retry interne Gemini (2
+  retries empty-parts) peut
+  multiplier le coût provider
+  sur échec ; un échec
+  génération refund les crédits
+  utilisateur mais le coût
+  provider est déjà encouru (non  récupérable).
+  - Issue pré-existante signalée  (non corrigée, hors scope) :
+  un user trialing envoyant
+  banana-pro par API directe est  facturé au tarif pro PUIS
+  downgradé nano (mispricing
+  UI-unreachable, sévérité
+  faible).
+
+  📋 Inventaire des secrets (§6
+  — aucun nécessaire MAINTENANT)
+  SECRET: GEMINI_API_KEY
+     — déjà en place,
+  fonctionne. NE PAS fournir.
+  SECRET: FAL_API_KEY
+     — Provider: FAL.AI |
+  Where: Supabase secrets
+    Purpose: fallback génération  standard
+  (fal-ai/nano-banana/edit, Gate  3 prêt)
+    Required now: NON | Gen
+  fallback: OUI | Scoring
+  fallback: NON
+    Can be absent: OUI → adapter  log + échec propre,
+  Gemini-only
+  SECRET: ENABLE_FAL_FALLBACK
+     — flag "true" pour activer
+  FAL. Required now: NON
+  (défaut: désactivé)
+  SECRET: FAL_MODEL_NB2
+     — N'EXISTE PAS côté FAL
+  (aucun endpoint NB2-équivalent  vérifié).
+    Politique implémentée: NB2 =  Gemini only, échec propre. Ne
+  rien fournir.
+  SECRET: REPLICATE_API_TOKEN
+     — Required now: NON (Gate
+  4 non implémenté: upload
+  Storage + polling manquants)
+  SECRET:
+  ENABLE_REPLICATE_FALLBACK —
+  Required now: NON
+  SECRET: OPENAI_API_KEY /
+  ANTHROPIC_API_KEY /
+  OPENROUTER_API_KEY — NON
+  RECOMMANDÉS
+    (scoring fallback: scores
+  non calibrés sur l'échelle
+  Gemini → drift silencieux.
+     Reco Pareto: retry [fait,
+  Gate 3c] → tier Gemini frère →  Gemini-via-Replicate
+     [vérifier responseSchema
+  avant]. Aucune clé à fournir
+  maintenant.)
+  SECRET: SUPABASE_REFRESH_TOKEN     — env var PowerShell,
+  requis À CHAQUE run du
+  showcase
+    (jamais en fichier). C'est
+  LE seul secret dont j'ai
+  besoin que tu poses, dans TA
+  session.
+
+  Conclusion clés : tu n'as rien  à me fournir aujourd'hui.
+  FAL_API_KEY ne deviendra utile  que si tu veux activer le
+  fallback standard.
+
+  Validations §10 — état
+
+  Points 3-8, 10-12 : prouvés
+  par construction (tsc OK, gate  avant déduction, refund T3,
+  labels synchronisés,
+  no-downgrade, SQL local).
+  Points 1-2, 5-7, 9 (preuves
+  runtime : payload-edit rejeté,  refine facturé 10 puis 20, 5e
+  rejeté, refund réel)
+  nécessitent le déploiement de
+  la migration + edge — non
+  approuvé, donc en attente.
+  Rien n'est activable en prod
+  tant que tu n'autorises pas le  deploy (ordre : migration →
+  edge functions).
+
+  ---
+  🎯 Prochaine étape : le
+  one-image test (§11 — showcase  recovery)
+
+  Tout le code est prêt et
+  validé. Dans ton PowerShell :
+
+  python run_showcase.py
+
+  Preuve de parité → one-image
+  test (12 critères) → batch 102  conditionnel → top 10/40.
+  Colle-moi l'output.
+
+  Aucun commit, aucun deploy,
+  aucun push.

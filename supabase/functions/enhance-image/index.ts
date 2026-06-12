@@ -46,6 +46,8 @@ import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 // 🔀 v19.0: Smart Derivative Blending — fuses multiple derivatives intelligently
 import { blendDerivatives, normalizeWeights, buildDerivativeContract, buildWeightReminderEnd, type BlendedProfile } from "../_shared/derivativeBlender.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
+// 🔀 Provider dispatcher — Gemini first, FAL/Replicate behind env flags (Gate 2)
+import { generateImageWithFallback } from "../_shared/modelAdapters/generationProvider.ts";
 
 // ========================================
 // 🎨 WATERMARK CONFIGURATION
@@ -57,6 +59,42 @@ const WATERMARK_CONFIG = {
   diagonalCoverage: 0.85,
   rotation: -35
 };
+
+// ========================================
+// 🔒 P0.4 — SERVER-SIDE REFINEMENT RULES
+// Pricing (product decision 2026-06-12): cost = base × 2^(refineNumber-1)
+//   Nano: 5→10→20→40 · Banana-pro: 10→20→40→80 · max 4 per variant
+// Counter enforced atomically via consume_refinement_atomic (refinement_usage)
+// ========================================
+const MAX_REFINEMENTS_PER_VARIANT = 4;
+
+// P0.4 — goal ↔ sub-score mapping for SERVER-SIDE target revalidation.
+// Same 16 entries as GOAL_TO_SUBKEY in the variant scoring section (kept in sync)
+// and as GOAL_TO_SUBKEY in src/lib/enhancementScoring.ts (FE/BE mirror).
+const REFINE_GOAL_SUBKEY_MAP: Record<string, { cat: 'identity' | 'theme' | 'aesthetics' | 'technical'; sub: string }> = {
+  fix_osteological: { cat: 'identity', sub: 'osteological' },
+  fix_feature_fidelity: { cat: 'identity', sub: 'feature_fidelity' },
+  fix_skin_texture: { cat: 'identity', sub: 'skin_texture' },
+  fix_skin_tone: { cat: 'identity', sub: 'skin_tone' },
+  fix_lighting_match: { cat: 'theme', sub: 'lighting_match' },
+  fix_background_logic: { cat: 'theme', sub: 'background_logic' },
+  fix_outfit_coherence: { cat: 'theme', sub: 'outfit_coherence' },
+  fix_mood_alignment: { cat: 'theme', sub: 'mood_alignment' },
+  fix_color_harmony: { cat: 'aesthetics', sub: 'color_harmony' },
+  fix_depth_bokeh: { cat: 'aesthetics', sub: 'depth_bokeh' },
+  fix_composition: { cat: 'aesthetics', sub: 'composition' },
+  fix_visual_pop: { cat: 'aesthetics', sub: 'visual_pop' },
+  fix_sharpness: { cat: 'technical', sub: 'sharpness' },
+  fix_denoise: { cat: 'technical', sub: 'denoise_quality' },
+  fix_exposure: { cat: 'technical', sub: 'exposure' },
+  fix_resolution: { cat: 'technical', sub: 'resolution' },
+};
+
+// Plan B (2026-06-12): refinement targets that are non-actionable in faithful mode —
+// background_logic needs a scene change (forbidden by the faithful quarantine) and
+// resolution is source-bound (a refine pass cannot add resolution). Empirically 0/8
+// improvements across NB/NB2 × balanced/intense A/B runs. Mirror: src/lib/enhancementScoring.ts.
+const NON_ACTIONABLE_FAITHFUL_GOALS = new Set(['fix_background_logic', 'fix_resolution']);
 
 let cachedLogo: Image | null = null;
 
@@ -309,9 +347,16 @@ serve(async (req) => {
       body.refinementGoal.length > 0 &&
       body.historyId &&
       typeof body.historyId === 'string');
-    const refinementGoal = body.refinementGoal || null; // 16 atomic goals: fix_osteological, fix_feature_fidelity, etc.
-    const refinementDiagnosis = body.refinementDiagnosis || '';
-    const secondaryRefinementGoals = body.secondaryRefinementGoals || null; // v25.1: Multi-criteria top 3
+    // P0.4: `let` — these may be OVERRIDDEN by the server-side target revalidation
+    // (recomputed from granularDiagnostic) when the client-supplied targets mismatch.
+    let refinementGoal = body.refinementGoal || null; // 16 atomic goals: fix_osteological, fix_feature_fidelity, etc.
+    let refinementDiagnosis = body.refinementDiagnosis || '';
+    let secondaryRefinementGoals = body.secondaryRefinementGoals || null; // v25.1: Multi-criteria top 3
+    // P0.4: parent variant identification — REQUIRED for refinement (counter key + score lookup)
+    const parentVariantIndex: number | null =
+      (typeof body.parentVariantIndex === 'number' && Number.isInteger(body.parentVariantIndex)
+        && body.parentVariantIndex >= 0 && body.parentVariantIndex < 32)
+        ? body.parentVariantIndex : null;
     // P1-14: user-selected variant count (1-4, default 4)
     const requestedVariants: number = (typeof body.requestedVariants === 'number' && body.requestedVariants >= 1 && body.requestedVariants <= 4)
       ? Math.floor(body.requestedVariants)
@@ -330,7 +375,8 @@ serve(async (req) => {
     // 1 char=20, 2 chars=40, 3 chars=60
     const charCount = Array.isArray(body.characterIds) ? body.characterIds.length : (body.characterId ? 1 : 1);
     // P1-14: credit cost = requestedVariants × cost-per-variant (model-aware)
-    const costPerVariantUnit = bananaModel === 'banana-pro' ? 20 : 5;
+    // NB2 pricing (product decision 2026-06-12): Nano Banana 2 = 10 credits/variant (was 20)
+    const costPerVariantUnit = bananaModel === 'banana-pro' ? 10 : 5;
     const baseCreditCost = charCount > 1
       ? getEnhancementCreditCost(charCount) // multi-char: server-side formula unchanged
       : requestedVariants * costPerVariantUnit; // single-char: scale to requested variants
@@ -496,6 +542,23 @@ serve(async (req) => {
     }
 
     // =========================================================
+    // 🔒 NB2 PRO GATE — Nano Banana 2 (banana-pro) requires Pro+ tier
+    // Backend-enforced: payload editing cannot bypass (the frontend lock in
+    // BananaModelSelector is UX only). Tier ladder per TIERED_LIMITS below:
+    // essential/basic < pro/standard < elite/ultra. Trialing already
+    // downgraded above (pre-existing TrialLock), so it never reaches here
+    // with banana-pro. Anonymous/freemium → rejected.
+    // =========================================================
+    const NB2_ALLOWED_TIERS = ['pro', 'standard', 'elite', 'ultra'];
+    if (bananaModel === 'banana-pro' && !isAdmin && !NB2_ALLOWED_TIERS.includes(subscriptionStatus)) {
+      console.warn(`[NB2Gate] 🚫 banana-pro requested by tier="${subscriptionStatus}" — rejected (Pro+ required)`);
+      return new Response(
+        JSON.stringify({ ok: false, code: 'NB2_REQUIRES_PRO', message: 'Nano Banana 2 requires a Pro subscription or higher.' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // =========================================================
     // 🚦 P1-7 TIERED RATE LIMITING — per-plan limits
     // freemium: 3/min | essential: 10/min | pro: 20/min | elite: unlimited (60)
     // =========================================================
@@ -516,6 +579,11 @@ serve(async (req) => {
       }
     }
 
+    // Plan A (2026-06-12) DELIVERY GATE: server-side parent final score.
+    // Primary source: history.quantum_scores.variants[].final_score (server truth, set below).
+    // Fallback: client previousVariantScore. null = gate disabled for this request.
+    let refineParentFinalScore: number | null = null;
+
     // =========================================================
     // 🛡 P0.2: isRefinement OWNERSHIP CHECK — verify historyId belongs to user
     // Prevents `isRefinement: true` bypass by forging another user's historyId
@@ -523,9 +591,10 @@ serve(async (req) => {
     // =========================================================
     // historyId is guaranteed non-null here (included in isRefinement derivation above)
     if (isRefinement && authenticatedUserId) {
+      // P0.4: also fetch quantum_scores to validate the parent variant server-side
       const { data: histRow } = await supabase
         .from('history')
-        .select('id')
+        .select('id, quantum_scores')
         .eq('id', historyId)
         .eq('user_id', authenticatedUserId)
         .maybeSingle();
@@ -536,6 +605,123 @@ serve(async (req) => {
           { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+
+      // =========================================================
+      // 🔒 P0.4 — SERVER-SIDE REFINE VALIDATION (target + parent scores)
+      // Never trust client refinementGoal blindly; never refine from
+      // estimated scores; never refine an unidentified variant.
+      // =========================================================
+      const refineError = (status: number, code: string, message: string) => {
+        console.warn(`[P0.4] 🚨 Refine rejected: ${code} — ${message}`);
+        return new Response(
+          JSON.stringify({ ok: false, code, message }),
+          { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      };
+
+      // 1. Parent variant must be identified
+      if (parentVariantIndex === null) {
+        return refineError(400, 'REFINE_PARENT_VARIANT_MISSING',
+          'Refinement requires parentVariantIndex to identify the variant being refined.');
+      }
+
+      // 2. Parent sub_scores must be present (full granularDiagnostic)
+      const gd = granularDiagnostic as Record<string, { score?: number; subScores?: Record<string, number> }> | null;
+      const gdSubCount = gd
+        ? (['identity', 'theme', 'aesthetics', 'technical'] as const)
+            .reduce((n, cat) => n + Object.keys(gd[cat]?.subScores ?? {}).length, 0)
+        : 0;
+      if (!gd || gdSubCount < 8) {
+        return refineError(400, 'REFINE_PARENT_SUBSCORES_MISSING',
+          'Refinement requires the parent variant quantum sub_scores (granularDiagnostic).');
+      }
+
+      // 3. Block refine on estimated/degraded parent scores (server-side truth:
+      //    history.quantum_scores.variants[].isQuantum written at variant scoring time).
+      //    Caveat: a refinement run may overwrite quantum_scores — if the parent
+      //    index is absent from the stored set, log and continue (granularDiagnostic
+      //    completeness was already enforced above).
+      const storedVariants = (histRow as { quantum_scores?: { variants?: Array<{ index?: number; isQuantum?: boolean }> } })
+        ?.quantum_scores?.variants;
+      const storedParent = Array.isArray(storedVariants)
+        ? storedVariants.find(v => v?.index === parentVariantIndex)
+        : undefined;
+      if (storedParent && storedParent.isQuantum === false) {
+        return refineError(409, 'REFINE_PARENT_SCORE_ESTIMATED',
+          'This variant was scored in degraded mode — precision refinement is unavailable for it.');
+      }
+      if (!storedParent) {
+        console.warn(`[P0.4] ⚠️ Parent variant ${parentVariantIndex} not found in stored quantum_scores (may have been overwritten by a previous refinement write) — relying on granularDiagnostic validation`);
+      }
+
+      // Plan A DELIVERY GATE: capture the parent final score for the post-scoring comparison.
+      // Server copy wins; client previousVariantScore is the fallback (granularDiagnostic
+      // completeness was already enforced above, and isQuantum===false was rejected).
+      const storedParentFinal = (storedParent as { final_score?: number } | undefined)?.final_score;
+      if (typeof storedParentFinal === 'number') {
+        refineParentFinalScore = storedParentFinal;
+      } else if (typeof previousVariantScore === 'number') {
+        refineParentFinalScore = previousVariantScore;
+        console.warn(`[RefineGate] ⚠️ Parent final score from client previousVariantScore=${previousVariantScore} (server copy unavailable)`);
+      } else {
+        console.warn(`[RefineGate] ⚠️ No parent final score available (server + client both missing) — delivery gate disabled for this request`);
+      }
+
+      // 4. Recompute the 3 weakest sub-criteria server-side from granularDiagnostic.
+      //    Mirrors calculateRefinementGoal (src/lib/enhancementScoring.ts:156-166):
+      //    ascending sort, weakest = primary, next two = secondaries.
+      //    Creative tolerance rule mirrored: skip skin_tone/skin_texture in creative
+      //    mode unless score < 4.0 (V18 renderMode-aware behavior).
+      const candidates: Array<{ goal: string; score: number }> = [];
+      const excludedTargets: Array<{ goal: string; score: number }> = [];
+      for (const [goal, m] of Object.entries(REFINE_GOAL_SUBKEY_MAP)) {
+        const score = gd[m.cat]?.subScores?.[m.sub];
+        if (typeof score !== 'number') continue;
+        if (renderMode === 'creative'
+            && (m.sub === 'skin_tone' || m.sub === 'skin_texture')
+            && score >= 4.0) continue;
+        // Plan B: skip non-actionable targets in faithful mode (see NON_ACTIONABLE_FAITHFUL_GOALS)
+        if (renderMode === 'faithful' && NON_ACTIONABLE_FAITHFUL_GOALS.has(goal)) {
+          excludedTargets.push({ goal, score });
+          continue;
+        }
+        candidates.push({ goal, score });
+      }
+      if (excludedTargets.length > 0) {
+        console.log(`[P0.4 PlanB] 🚫 Non-actionable targets excluded (faithful): ${excludedTargets.map(e => `${e.goal}=${e.score.toFixed(1)}`).join(', ')}`);
+      }
+      if (candidates.length < 3) {
+        return refineError(400, 'REFINE_PARENT_SUBSCORES_MISSING',
+          'Not enough scored sub-criteria to compute refinement targets.');
+      }
+      candidates.sort((a, b) => a.score - b.score);
+      const serverPrimary = candidates[0];
+      const serverSecondaries = candidates.slice(1, 3);
+
+      // 5. Validate / override client-supplied targets.
+      //    Unknown goal key = invalid payload → reject.
+      //    Known-but-different = safe mismatch (tie ordering, FE drift) → prefer server.
+      if (!refinementGoal || !REFINE_GOAL_SUBKEY_MAP[refinementGoal]) {
+        return refineError(400, 'REFINE_INVALID_TARGET',
+          `Unknown refinement target "${refinementGoal ?? 'null'}".`);
+      }
+      const clientSecondaryGoals: string[] = Array.isArray(secondaryRefinementGoals)
+        ? (secondaryRefinementGoals as Array<{ goal?: string }>).map(sg => sg?.goal ?? '').filter(Boolean)
+        : [];
+      const serverSet = new Set([serverPrimary.goal, ...serverSecondaries.map(s => s.goal)]);
+      const clientSet = new Set([refinementGoal, ...clientSecondaryGoals]);
+      const setsMatch = serverSet.size === clientSet.size && [...serverSet].every(g => clientSet.has(g));
+      if (refinementGoal !== serverPrimary.goal || !setsMatch) {
+        console.warn(`[P0.4] ⚠️ Client targets [${[...clientSet].join(', ')}] ≠ server-computed [${[...serverSet].join(', ')}] — overriding with server targets`);
+        refinementGoal = serverPrimary.goal;
+        refinementDiagnosis = `Server-validated target: ${serverPrimary.goal} (score ${serverPrimary.score.toFixed(1)})`;
+        secondaryRefinementGoals = serverSecondaries.map(s => ({
+          goal: s.goal,
+          score: s.score,
+          diagnosis: `Server-validated secondary target: ${s.goal} (score ${s.score.toFixed(1)})`,
+        }));
+      }
+      console.log(`[P0.4] ✅ Refine targets validated: ${refinementGoal} + [${(secondaryRefinementGoals as Array<{goal: string}> | null)?.map(s => s.goal).join(', ') ?? ''}] (variant ${parentVariantIndex})`);
     }
 
     // =========================================================
@@ -569,6 +755,89 @@ serve(async (req) => {
     // Admins bypass automatically via SQL function
     // =========================================================
     let operationId: string | null = null;
+    // P0.4: refine billing state — refineCreditCostCharged is the amount actually
+    // deducted for a refinement (used by the refund paths; null = nothing deducted)
+    let refineCreditCostCharged: number | null = null;
+    if (authenticatedUserId && isRefinement) {
+      // =========================================================
+      // 🔒 P0.4 — REFINEMENT COUNTER + PROGRESSIVE BILLING
+      // Order: consume counter atomically FIRST (returns the 1-based refine
+      // number → race-free price), THEN deduct credits; if deduction fails,
+      // release the counter (no charge, no count). Max 4 enforced in SQL.
+      // Pricing: base × 2^(n-1) — Nano 5/10/20/40, banana-pro 10/20/40/80.
+      // =========================================================
+      const supabaseAdmin = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      );
+      const { data: rcData, error: rcErr } = await supabaseAdmin.rpc('consume_refinement_atomic', {
+        p_user_id: authenticatedUserId,
+        p_history_id: historyId,
+        p_variant_index: parentVariantIndex,
+        p_max_count: MAX_REFINEMENTS_PER_VARIANT,
+      });
+      const rcRow = rcData?.[0] || rcData;
+      if (rcErr || !rcRow) {
+        console.error(`[P0.4] ❌ Refinement counter RPC failed: ${rcErr?.message ?? 'no row returned'}`);
+        return new Response(
+          JSON.stringify({ ok: false, code: 'REFINE_COUNTER_ERROR', message: 'Refinement could not be processed. Please try again.' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (!rcRow.success) {
+        const isLimit = rcRow.error_code === 'LIMIT_REACHED';
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            code: isLimit ? 'REFINE_LIMIT_REACHED' : 'REFINE_COUNTER_ERROR',
+            message: isLimit
+              ? `Refinement limit reached for this variant (${MAX_REFINEMENTS_PER_VARIANT} max).`
+              : 'Refinement could not be processed. Please try again.',
+          }),
+          { status: isLimit ? 403 : 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      const refineNumber = rcRow.new_count as number; // 1..4
+      const refineBase = bananaModel === 'banana-pro' ? 10 : 5;
+      const refineCost = refineBase * Math.pow(2, refineNumber - 1);
+      operationId = `refine-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const { data: refDeduct } = await supabaseAdmin.rpc('deduct_credits_atomic', {
+        p_user_id: authenticatedUserId,
+        p_amount: refineCost,
+        p_operation_id: operationId,
+      });
+      const refRow = refDeduct?.[0] || refDeduct;
+      if (refRow && !refRow.success) {
+        // Rollback the consumed counter slot — no charge, no count
+        try {
+          await supabaseAdmin.rpc('release_refinement_atomic', {
+            p_user_id: authenticatedUserId,
+            p_history_id: historyId,
+            p_variant_index: parentVariantIndex,
+          });
+        } catch (relErr) {
+          console.error('[P0.4] ❌ Counter release failed after deduction failure:', relErr);
+          captureException(relErr);
+        }
+        console.warn(`[P0.4] ❌ Refine deduction failed: ${refRow.error_code} (balance: ${refRow.new_balance})`);
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            code: 'REFINE_INSUFFICIENT_CREDITS',
+            message: `Crédits insuffisants: ${refineCost} requis pour cet affinage (n°${refineNumber}).`,
+            required: refineCost,
+            balance: refRow.new_balance,
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      refineCreditCostCharged = refineCost;
+      console.log(`[P0.4] ✅ Refine #${refineNumber}/${MAX_REFINEMENTS_PER_VARIANT} on variant ${parentVariantIndex} — ${refineCost} credits deducted (model: ${bananaModel}, op: ${operationId}, balance: ${refRow?.new_balance})`);
+      // P0-6: daily spend counter (same policy as normal generation)
+      const refCostEur = (refineCost * 0.008).toFixed(4);
+      supabaseAdmin.rpc('increment_daily_usage', { p_cost_eur: parseFloat(refCostEur) })
+        .then(() => {}).catch((e) => console.warn('[DailyBudget] Counter update failed (non-critical):', e));
+    }
     if (authenticatedUserId && !isRefinement) {
       operationId = `enhance-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const supabaseAdmin = createClient(
@@ -2767,10 +3036,10 @@ serve(async (req) => {
               }
 
               // ═══════════════════════════════════════════════════════════
-              // 🟢 v35.4: Gemini Direct only (Replicate removed)
+              // 🔀 Gate 2+: Provider dispatcher (Gemini first; FAL/Replicate behind env flags)
               // ═══════════════════════════════════════════════════════════
-              console.log(`[Variant ${i}] 🟢 Routing to Gemini Direct (v35.4)...`);
-              const genResult = await callGeminiImageGeneration(variantPrompt, workingImage, {
+              console.log(`[Variant ${i}] 🔀 Routing to provider dispatcher...`);
+              const genResult = await generateImageWithFallback(variantPrompt, workingImage, {
                 model: bananaModel as 'nano-banana' | 'nano-banana-pro',
                 mode: intensityMode,
                 strength: finalStrength,
@@ -2782,12 +3051,12 @@ serve(async (req) => {
                 personaNegativeAnchors: personaOverrideNegatives,
                 // v35.8: pass 1 = person 1 only — secondary ref injected in composition passes below
               });
-              if (genResult) {
-                generatedImageUrl = genResult;
-                console.log(`[Variant ${i}] 🟢 Gemini Direct SUCCESS`);
+              if (genResult.imageBase64) {
+                generatedImageUrl = genResult.imageBase64;
+                console.log(`[Variant ${i}] 🟢 Generation SUCCESS (provider: ${genResult.provider})`);
               } else {
-                console.error(`[Variant ${i}] 🛑 Gemini failed — no fallback available`);
-                captureMessage(`Gemini generation failed for variant ${i}`, 'error');
+                console.error(`[Variant ${i}] 🛑 All providers failed${genResult.fallbackReason ? ` — ${genResult.fallbackReason}` : ''}`);
+                captureMessage(`Generation failed for variant ${i} — provider: ${genResult.provider}`, 'error');
                 generatedImageUrl = '';
               }
 
@@ -3486,6 +3755,201 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // 🛡️ REFINE DELIVERY GATE (Plan A — 2026-06-12)
+            // A paid refinement must never deliver a worse image than its parent.
+            // Decision uses REAL quantum scores only (estimated → gate bypassed,
+            // current behavior preserved). Exactly 1 retry — straight-line code,
+            // no loop. If neither attempt beats the parent: refund + counter
+            // release + refine_no_improvement event + NO variant delivery.
+            // =========================================================
+            let refineGateStatus: 'REFINE_IMPROVED' | 'REFINE_RETRY_USED' | null = null;
+            if (isRefinement && refineParentFinalScore !== null) {
+              const scoresAreReal = scores.isEstimated === false
+                && (scores as { isQuantum?: boolean }).isQuantum !== false;
+              if (!scoresAreReal) {
+                console.warn(`[RefineGate] ⏭️ Gate skipped — refined scores are estimated/degraded (no delivery decision on estimated scores)`);
+              } else if ((scores.final_score ?? 0) >= refineParentFinalScore) {
+                refineGateStatus = 'REFINE_IMPROVED';
+                console.log(`[RefineGate] ✅ Refined ${(scores.final_score ?? 0).toFixed(2)} >= parent ${refineParentFinalScore.toFixed(2)} — delivering`);
+              } else {
+                console.warn(`[RefineGate] ⚠️ Refined ${(scores.final_score ?? 0).toFixed(2)} < parent ${refineParentFinalScore.toFixed(2)} — single retry`);
+                let retryUsed = false;
+                const gateRemainingMs = globalTimeoutAt - Date.now();
+                if (shouldApplyWatermark) {
+                  console.warn(`[RefineGate] ⏭️ Retry skipped — watermark pipeline not replicated in retry path`);
+                } else if (gateRemainingMs < 60_000) {
+                  console.warn(`[RefineGate] ⏭️ Retry skipped — time-pressed (${Math.round(gateRemainingMs / 1000)}s < 60s)`);
+                } else {
+                  try {
+                    await sendEvent({
+                      type: 'status',
+                      message: userLanguage === 'fr'
+                        ? '🛡️ Garantie qualité : nouvelle tentative d\'affinage...'
+                        : '🛡️ Quality guarantee: retrying refinement...',
+                    });
+                    const retryImage = await correctiveGenerator(variantPrompt, workingImage, {
+                      mode: intensityMode,
+                      strength: finalStrength,
+                      aspectRatio: targetAspectRatio,
+                      renderMode,
+                      detailLevel: 'standard', // no upscale on gate retry
+                      seed: variantSeed,
+                    });
+                    if (retryImage) {
+                      // Score the retry through the SAME scoring path/params as the first attempt
+                      let retryB64 = retryImage;
+                      if (!retryB64.startsWith('data:')) {
+                        const rResp = await fetch(retryImage, { signal: AbortSignal.timeout(15_000) });
+                        const rBuf = new Uint8Array(await rResp.arrayBuffer());
+                        let rBin = '';
+                        for (let k = 0; k < rBuf.length; k++) rBin += String.fromCharCode(rBuf[k]);
+                        retryB64 = `data:image/png;base64,${btoa(rBin)}`;
+                      }
+                      const { scores: retryQuantum, isQuantum: retryIsQuantum } = await scoreImageSmart(
+                        retryB64,
+                        category,
+                        subCategory || 'portrait',
+                        derivative,
+                        recipeDescription,
+                        bodyContextualWeights,
+                        true,
+                        refinementGoal ?? undefined,
+                        secondaryRefinementGoals ?? undefined,
+                      );
+                      if (retryIsQuantum && retryQuantum.final_score > (scores.final_score ?? 0)) {
+                        // Retry beats first attempt — recompute V29 target fields vs the SAME parent diagnostic
+                        const beforeGdGate = granularDiagnostic as Record<string, { subScores?: Record<string, number> }> | null;
+                        const gateCats = ['identity', 'theme', 'aesthetics', 'technical'] as const;
+                        let rTargetedDelta: number | undefined;
+                        let rPerCriterion: Record<string, number> | undefined;
+                        let rOutcomes: Array<{ goal: string; key: string; before: number; after: number; delta: number; status: TargetOutcomeStatus }> | undefined;
+                        if (refinementGoal && beforeGdGate) {
+                          const pd: Record<string, number> = {};
+                          for (const cat of gateCats) {
+                            const b = beforeGdGate[cat]?.subScores;
+                            const a = (retryQuantum[cat] as { subScores?: Record<string, number> } | undefined)?.subScores;
+                            if (b && a) {
+                              for (const [k, av] of Object.entries(a)) {
+                                if (typeof b[k] === 'number' && typeof av === 'number') pd[k] = Number((av - b[k]).toFixed(2));
+                              }
+                            }
+                          }
+                          rPerCriterion = Object.keys(pd).length > 0 ? pd : undefined;
+                          const gateGoals = [refinementGoal, ...((secondaryRefinementGoals ?? []).map(sg => sg.goal))];
+                          const outs: Array<{ goal: string; key: string; before: number; after: number; delta: number; status: TargetOutcomeStatus }> = [];
+                          for (const g of gateGoals) {
+                            const m = REFINE_GOAL_SUBKEY_MAP[g];
+                            if (!m) continue;
+                            const bv = beforeGdGate[m.cat]?.subScores?.[m.sub];
+                            const av = (retryQuantum[m.cat] as { subScores?: Record<string, number> } | undefined)?.subScores?.[m.sub];
+                            if (typeof bv === 'number' && typeof av === 'number') {
+                              const d = Number((av - bv).toFixed(2));
+                              outs.push({ goal: g, key: m.sub, before: bv, after: av, delta: d, status: classifyTargetOutcome(d) });
+                            }
+                          }
+                          rOutcomes = outs.length > 0 ? outs : undefined;
+                          if (outs.length > 0) rTargetedDelta = Number((outs.reduce((acc, o) => acc + o.delta, 0) / outs.length).toFixed(2));
+                        }
+                        scores = {
+                          final_score: retryQuantum.final_score,
+                          identity_preservation: retryQuantum.identity.score,
+                          technical_quality: retryQuantum.technical.score,
+                          aesthetic_appeal: retryQuantum.aesthetics.score,
+                          theme_relevance: retryQuantum.theme.score,
+                          improvement_delta: retryQuantum.final_score - (previousVariantScore !== null ? previousVariantScore : (body.originalScore ?? 0)),
+                          isEstimated: false,
+                          quantum: retryQuantum,
+                          isQuantum: retryIsQuantum,
+                          targeted_delta: rTargetedDelta,
+                          per_criterion_deltas: rPerCriterion,
+                          target_outcomes: rOutcomes,
+                        };
+                        publicUrl = retryImage; // AUTO-RESCUE precedent: image delivered directly (no re-upload)
+                        generatedImageUrl = retryImage;
+                        const gateCi = variantScoresCollector.findIndex(v => v.index === i);
+                        if (gateCi !== -1) {
+                          variantScoresCollector[gateCi].final_score = retryQuantum.final_score;
+                          variantScoresCollector[gateCi].scores = scores;
+                        }
+                        retryUsed = true;
+                        console.log(`[RefineGate] 🔁 Retry better: ${retryQuantum.final_score.toFixed(2)} — swapped in`);
+                      } else {
+                        console.log(`[RefineGate] Retry ${retryIsQuantum ? retryQuantum.final_score.toFixed(2) : 'estimated'} did not beat first attempt ${(scores.final_score ?? 0).toFixed(2)} — keeping first for decision`);
+                      }
+                    }
+                  } catch (gateRetryErr) {
+                    console.warn(`[RefineGate] Retry failed — keeping first attempt for decision:`, gateRetryErr);
+                  }
+                }
+
+                // Final decision on the best available attempt
+                if ((scores.final_score ?? 0) >= refineParentFinalScore) {
+                  refineGateStatus = retryUsed ? 'REFINE_RETRY_USED' : 'REFINE_IMPROVED';
+                  console.log(`[RefineGate] ✅ ${refineGateStatus}: ${(scores.final_score ?? 0).toFixed(2)} >= parent ${refineParentFinalScore.toFixed(2)}`);
+                } else {
+                  // ===== NO IMPROVEMENT — refund + counter release + no delivery =====
+                  console.warn(`[RefineGate] 🚫 REFINE_NO_IMPROVEMENT: best ${(scores.final_score ?? 0).toFixed(2)} < parent ${refineParentFinalScore.toFixed(2)}`);
+                  let gateRefunded = false;
+                  if (authenticatedUserId && operationId && refineCreditCostCharged !== null) {
+                    const adminGate = createClient(
+                      Deno.env.get('SUPABASE_URL')!,
+                      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+                    );
+                    try {
+                      const { data: gateRefundResult } = await adminGate.rpc('refund_credits_refinement', {
+                        p_user_id: authenticatedUserId,
+                        p_amount: refineCreditCostCharged,
+                        p_operation_id: operationId,
+                      });
+                      const gateRefundRow = gateRefundResult?.[0] || gateRefundResult;
+                      if (gateRefundRow?.success) {
+                        gateRefunded = true;
+                        refineCreditCostCharged = null; // anti-double-refund: timeout path checks null
+                        console.log(`[RefineGate] 💰 Refund OK (new balance: ${gateRefundRow.new_balance})`);
+                      } else {
+                        console.error(`[RefineGate] ❌ Refund failed: ${gateRefundRow?.error_code}`);
+                        captureException(new Error(`RefineGate refund failed: ${gateRefundRow?.error_code}`));
+                      }
+                    } catch (gateRefundErr) {
+                      console.error('[RefineGate] ❌ Refund exception:', gateRefundErr);
+                      captureException(gateRefundErr);
+                    }
+                    // Failed refine must not consume a counter slot (mirror of deduction-failure rollback)
+                    try {
+                      await adminGate.rpc('release_refinement_atomic', {
+                        p_user_id: authenticatedUserId,
+                        p_history_id: historyId,
+                        p_variant_index: parentVariantIndex,
+                      });
+                      console.log(`[RefineGate] 🔄 Refinement counter slot released`);
+                    } catch (gateRelErr) {
+                      console.error('[RefineGate] ❌ Counter release failed (refund already applied):', gateRelErr);
+                      captureException(gateRelErr);
+                    }
+                  }
+                  // Remove the collector entry (pushed at scoring time) — nothing is delivered,
+                  // and the parent's stored quantum_scores must NOT be overwritten by this attempt.
+                  const gateDropIdx = variantScoresCollector.findIndex(v => v.index === i);
+                  if (gateDropIdx !== -1) variantScoresCollector.splice(gateDropIdx, 1);
+                  await sendEvent({
+                    type: 'refine_no_improvement',
+                    code: 'REFINE_NO_IMPROVEMENT',
+                    variantIndex: i,
+                    parent_score: refineParentFinalScore,
+                    best_attempt_score: scores.final_score ?? null,
+                    retry_used: retryUsed,
+                    refunded: gateRefunded,
+                    message: userLanguage === 'fr'
+                      ? `L'affinage n'a pas amélioré l'image (${(scores.final_score ?? 0).toFixed(1)} vs ${refineParentFinalScore.toFixed(1)}).${gateRefunded ? ' Crédits remboursés.' : ''}`
+                      : `Refinement did not improve the image (${(scores.final_score ?? 0).toFixed(1)} vs ${refineParentFinalScore.toFixed(1)}).${gateRefunded ? ' Credits refunded.' : ''}`,
+                  });
+                  console.log(`[Variant ${i}] ========== GATED (no delivery) ==========\n`);
+                  return; // skip variant event, audit log, M16 — refinement not delivered
+                }
+              }
+            }
+
+            // =========================================================
             // ENVOI RESULTAT AU FRONTEND
             // =========================================================
             // 🎯 v8.0.12: Include Gemini strategy data for frontend display
@@ -3533,14 +3997,16 @@ serve(async (req) => {
               // 🔒 v22.0: Identity stabilized badge — shown when biometric pass was auto-triggered
               ...(identityPassApplied ? { identityStabilized: true } : {}),
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)
-              ...(safetyWarning ? { safetyWarning } : {})
+              ...(safetyWarning ? { safetyWarning } : {}),
+              // 🛡️ Plan A Delivery Gate: REFINE_IMPROVED | REFINE_RETRY_USED (additive — current FE ignores it)
+              ...(refineGateStatus ? { refine_status: refineGateStatus } : {})
             });
 
             console.log(`[Variant ${i}] 📡 SSE EVENT SENT`);
 
             // P1-8: Audit log — fire-and-forget, never blocks the stream
             if (authenticatedUserId) {
-              const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
+              const costPerVariant = bananaModel === 'banana-pro' ? 10 : 5; // NB2 pricing 2026-06-12
               const supabaseAudit = createClient(
                 Deno.env.get('SUPABASE_URL')!,
                 Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -3681,17 +4147,22 @@ serve(async (req) => {
                 deliveredCount: generatedCount,
               });
               // 💳 v17.0 FINANCIAL ATOMICITY: Full refund if timeout before any variant delivered
-              if (generatedCount === 0 && authenticatedUserId && operationId && !isRefinement) {
+              // P0.4 (T3): paid refinements are now refunded too on zero-variant delivery.
+              // Non-refine: refund_credits_sse_failure (cap 20) with creditCost.
+              // Refine: refund_credits_refinement (cap 80) with the EXACT amount deducted.
+              if (generatedCount === 0 && authenticatedUserId && operationId && (!isRefinement || refineCreditCostCharged !== null)) {
                 try {
+                  const refundAmount = isRefinement ? (refineCreditCostCharged as number) : creditCost;
+                  const refundFn = isRefinement ? 'refund_credits_refinement' : 'refund_credits_sse_failure';
                   const adminClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-                  const { data: refundResult } = await adminClient.rpc('refund_credits_sse_failure', {
+                  const { data: refundResult } = await adminClient.rpc(refundFn, {
                     p_user_id: authenticatedUserId,
-                    p_amount: creditCost,
+                    p_amount: refundAmount,
                     p_operation_id: operationId,
                   });
                   const refundRow = refundResult?.[0] || refundResult;
                   if (refundRow?.success) {
-                    console.log(`[Credits] 💰 SSE timeout refund: ${creditCost} credits returned (new balance: ${refundRow.new_balance})`);
+                    console.log(`[Credits] 💰 SSE timeout refund${isRefinement ? ' (refinement)' : ''}: ${refundAmount} credits returned (new balance: ${refundRow.new_balance})`);
                   } else {
                     console.error(`[Credits] ❌ SSE timeout refund failed: ${refundRow?.error_code}`);
                     captureException(new Error(`SSE timeout refund failed: ${refundRow?.error_code}`));
@@ -3938,17 +4409,20 @@ serve(async (req) => {
           const errMsg = err instanceof Error ? err.message : 'Stream error';
           try { await sendEvent({ type: 'error', error: errMsg }); } catch { /* stream closed */ }
           // 💳 v17.0 FINANCIAL ATOMICITY: Full refund if stream crashed before any variant
-          if (generatedCount === 0 && authenticatedUserId && operationId && !isRefinement) {
+          // P0.4 (T3): paid refinements refunded too (refund_credits_refinement, exact amount)
+          if (generatedCount === 0 && authenticatedUserId && operationId && (!isRefinement || refineCreditCostCharged !== null)) {
             try {
+              const refundAmount = isRefinement ? (refineCreditCostCharged as number) : creditCost;
+              const refundFn = isRefinement ? 'refund_credits_refinement' : 'refund_credits_sse_failure';
               const adminClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-              const { data: refundResult } = await adminClient.rpc('refund_credits_sse_failure', {
+              const { data: refundResult } = await adminClient.rpc(refundFn, {
                 p_user_id: authenticatedUserId,
-                p_amount: creditCost,
+                p_amount: refundAmount,
                 p_operation_id: operationId,
               });
               const refundRow = refundResult?.[0] || refundResult;
               if (refundRow?.success) {
-                console.log(`[Credits] 💰 Stream error refund: ${creditCost} credits returned (new balance: ${refundRow.new_balance})`);
+                console.log(`[Credits] 💰 Stream error refund${isRefinement ? ' (refinement)' : ''}: ${refundAmount} credits returned (new balance: ${refundRow.new_balance})`);
               } else {
                 console.error(`[Credits] ❌ Stream error refund failed: ${refundRow?.error_code}`);
               }

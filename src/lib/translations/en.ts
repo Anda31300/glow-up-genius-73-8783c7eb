@@ -39,10 +39,10 @@ export const en = {
     },
     hero: {
       badge: 'AI Enhancement Engine',
-      title: 'Transform Any Photo',
-      titleIntro: 'Into Its',
-      titleAccent: 'Best Version',
-      subtitle: 'AI scoring, pro retouch, and natural enhancement in one seamless experience.',
+      title: 'Your photos,',
+      titleIntro: '',
+      titleAccent: 'but better.',
+      subtitle: 'AI Scoring, Pro Retouching, Natural Enhancement : All in one click.',
       startButton: 'Enhance Your Photo',
       secondaryCta: 'See Before & After',
       benefit1: '4 Expert AI retouching agents',
@@ -1269,9 +1269,9 @@ export const en = {
     },
     bananaModel: {
       label: 'Generation model',
-      nanoBananaDescription: 'Nano Banana - Reliable standard model',
-      fluxMaxDescription: 'FLUX 2 MAX - High quality next-gen model',
-      fluxMaxLocked: 'Upgrade to Standard or Pro to unlock FLUX 2 MAX',
+      nanoBananaDescription: 'Nano Banana - Reliable standard model (5 credits)',
+      fluxMaxDescription: 'Nano Banana 2 - Premium next-gen quality (10 credits)',
+      fluxMaxLocked: 'Upgrade to Standard or Pro to unlock Nano Banana 2',
     },
     dualMode: {
       studioRestore: 'Pro Retouch',

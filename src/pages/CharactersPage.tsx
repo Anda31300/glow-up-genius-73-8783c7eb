@@ -21,18 +21,35 @@ export default function CharactersPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { trackPageView } = useAnalytics();
-  const { subscriptionStatus, isLoading: creditsLoading } = useCredits();
+  const { subscriptionStatus, loading: creditsLoading } = useCredits();
   const navigate = useNavigate();
 
-  // P0.10: Gate Characters to Pro plan minimum
-  // freemium and essential cannot create/manage characters (storage + compute cost)
+  // Direct admin check — bypasses React Query cache entirely
+  const [adminChecked, setAdminChecked] = useState(false);
+  const [isAdminUser, setIsAdminUser] = useState(false);
+
   useEffect(() => {
+    if (!user) return;
+    supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .then(({ data }) => {
+        setIsAdminUser(data?.some(r => r.role === 'admin') ?? false);
+        setAdminChecked(true);
+      });
+  }, [user]);
+
+  // P0.10: Gate Characters to Pro plan minimum
+  useEffect(() => {
+    if (!adminChecked) return;
+    if (isAdminUser) return;
     if (creditsLoading) return;
     if (subscriptionStatus === 'freemium' || subscriptionStatus === 'essential') {
       toast.info(t('characters.proRequired') || 'Character training requires a Pro plan or higher.');
       navigate('/plans');
     }
-  }, [subscriptionStatus, creditsLoading, navigate, t]);
+  }, [adminChecked, isAdminUser, subscriptionStatus, creditsLoading, navigate, t]);
 
   const [characterLockEnabled, setCharacterLockEnabled] = useState(false);
   const [clConfidence, setClConfidence] = useState(0);

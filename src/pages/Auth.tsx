@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,13 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const { t, language } = useLanguage();
   const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'login' | 'signup'>(
+    searchParams.get('tab') === 'signup' ? 'signup' : 'login'
+  );
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab === 'signup' || tab === 'login') setActiveTab(tab);
+  }, [searchParams]);
   // P2-3: capture referral code from ?ref=CODE
   const referralCode = searchParams.get('ref');
   
@@ -217,7 +224,7 @@ const Auth = () => {
             <p className="text-muted-foreground">{t('hero.subtitle')}</p>
           </div>
 
-          <Tabs defaultValue="login" className="w-full">
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'login' | 'signup')} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="login">
                 <LogIn className="w-4 h-4 mr-2" />

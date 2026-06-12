@@ -11,6 +11,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import CookieBanner from "@/components/CookieBanner";
 import TopNav from "@/components/TopNav";
 import SidebarNav from "@/components/SidebarNav";
+import { useAuth } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import PlasmaBackground from "@/components/PlasmaBackground";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -115,6 +116,10 @@ function DynamicHelmet() {
   );
 }
 
+function AuthLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
 const App = () => {
   const { backendUp } = useBackendStatus();
 
@@ -140,6 +145,7 @@ const App = () => {
                 <SidebarNav />
                 <DynamicHelmet />
                 <MaintenanceBanner show={!backendUp} />
+                <AuthLayout>
                 <Suspense fallback={<div className="flex items-center justify-center min-h-dvh" role="status" aria-label="Loading"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
                   <Routes>
                     {/* Public routes */}
@@ -178,6 +184,7 @@ const App = () => {
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
+                </AuthLayout>
                 {/* CookieBanner DOIT être DANS BrowserRouter — il utilise useLocation()
                     pour détecter /auth. Reste position:fixed inset-x-0 → visuellement
                     full-width même si parent a max-w-[480px] (fix prod 2026-04-26). */}

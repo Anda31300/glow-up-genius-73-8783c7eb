@@ -39,10 +39,10 @@ export const de = {
     },
     hero: {
       badge: 'KI-Verbesserungs-Engine',
-      title: 'Verwandeln Sie Ihr Foto',
-      titleIntro: 'in die',
-      titleAccent: 'beste Version',
-      subtitle: 'KI-Scoring, Profi-Retusche und natürliche Verbesserung in einem nahtlosen Erlebnis.',
+      title: 'Ihre Fotos,',
+      titleIntro: '',
+      titleAccent: 'nur besser.',
+      subtitle: 'KI-Scoring, Profi-Retusche, Natürliche Verbesserung : Alles in einem Klick.',
       startButton: 'Foto Verbessern',
       secondaryCta: 'Vorher & Nachher sehen',
       benefit1: '4 Experten-Agenten für Retusche',
@@ -1164,9 +1164,9 @@ export const de = {
     },
     bananaModel: {
       label: 'Generierungsmodell',
-      nanoBananaDescription: 'Nano Banana - Zuverlässiges Standardmodell',
-      fluxMaxDescription: 'FLUX 2 MAX - Hochqualitätsmodell der nächsten Generation',
-      fluxMaxLocked: 'Upgrade auf Standard oder Pro, um FLUX 2 MAX freizuschalten',
+      nanoBananaDescription: 'Nano Banana - Zuverlässiges Standardmodell (5 Credits)',
+      fluxMaxDescription: 'Nano Banana 2 - Premium-Qualität der nächsten Generation (10 Credits)',
+      fluxMaxLocked: 'Upgrade auf Standard oder Pro, um Nano Banana 2 freizuschalten',
     },
     dualMode: {
       studioRestore: 'Pro Retouch',

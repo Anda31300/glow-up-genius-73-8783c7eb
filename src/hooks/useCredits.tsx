@@ -31,17 +31,12 @@ async function fetchCreditsData(userId: string): Promise<CreditsData> {
       .select('credits, subscription_status, credits_period_start_at, credits_included_per_month')
       .eq('id', userId)
       .single(),
-    supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .eq('role', 'admin')
-      .maybeSingle(),
+    supabase.from('user_roles').select('role').eq('user_id', userId),
   ]);
 
   const credits = profileResult.data?.credits ?? 0;
   const rawStatus = (profileResult.data?.subscription_status || 'freemium').toLowerCase() as SubscriptionStatus;
-  const isAdmin = !!rolesResult.data;
+  const isAdmin = rolesResult.data?.some(r => r.role === 'admin') ?? false;
   const creditsPeriodStartAt = profileResult.data?.credits_period_start_at ?? null;
   const creditsIncludedPerMonth = profileResult.data?.credits_included_per_month ?? 0;
 
@@ -57,7 +52,7 @@ export const useCredits = () => {
   const queryClient = useQueryClient();
 
   // v15.4: React Query handles caching, loading, error states
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: ['credits', user?.id],
     queryFn: () => fetchCreditsData(user!.id),
     enabled: !!user,
@@ -126,7 +121,7 @@ export const useCredits = () => {
     subscriptionStatus: data?.subscriptionStatus ?? 'freemium' as SubscriptionStatus,
     creditsPeriodStartAt: data?.creditsPeriodStartAt ?? null,
     creditsIncludedPerMonth: data?.creditsIncludedPerMonth ?? 0,
-    loading: isLoading,
+    loading: isLoading || isFetching,
     refresh,
     optimisticDeduct,
     revertDeduct,

@@ -41,12 +41,12 @@
            active:scale-95
            focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background
            transition-all duration-200;
-    background: linear-gradient(135deg, #FF7564 0%, #FF504A 100%);
-    box-shadow: 0 4px 20px hsl(3 100% 60% / 0.35), 0 1px 4px hsl(3 100% 55% / 0.18);
+    background: linear-gradient(135deg, #FF8A7C 0%, #FF6E61 45%, #E85A4D 100%);
+    box-shadow: 0 16px 36px rgba(255, 110, 97, 0.28), 0 1px 4px rgba(255, 110, 97, 0.18);
   }
   .cta-enhanced:hover {
-    background: linear-gradient(135deg, #FF8575 0%, #FF6056 100%);
-    box-shadow: 0 6px 28px hsl(3 100% 60% / 0.42), 0 2px 8px hsl(3 100% 55% / 0.22);
+    background: linear-gradient(135deg, #FF9A8D 0%, #FF7564 45%, #F06050 100%);
+    box-shadow: 0 20px 40px rgba(255, 110, 97, 0.36), 0 2px 8px rgba(255, 110, 97, 0.22);
   }
 
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -548,7 +548,7 @@ All colors MUST be HSL.
 
   .theme-coral-light {
     /* GlowRate Coral Light Theme - DEFAULT THEME */
-    --background: 33 20% 98%;     /* #FDF8F5 - Warm cream (V40.0) */
+    --background: 0 38% 97.5%;   /* #FBF6F6 - Brand background */
     --foreground: 220 20% 7%;     /* #0F1115 - Coral Text */
 
     --card: 0 0% 100%;            /* #FFFFFF - Coral Surface */
@@ -1836,7 +1836,8 @@ All colors MUST be HSL.
   .glass-top-bar,
   .depth-top-bar {
     position: relative;
-    background: rgba(255, 255, 255, 0.35) !important;
+    isolation: isolate;
+    background: #ffffff !important;
     backdrop-filter: blur(14px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
     border-bottom: 1px solid rgba(74, 156, 255, 0.2) !important;
@@ -1859,7 +1860,7 @@ All colors MUST be HSL.
 
   .dark .glass-top-bar,
   .dark .depth-top-bar {
-    background: rgba(0, 0, 0, 0.35) !important;
+    background: #0a0a0e !important;
     backdrop-filter: blur(14px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
     border-bottom: 1px solid rgba(74, 179, 255, 0.18) !important;

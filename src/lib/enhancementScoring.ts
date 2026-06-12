@@ -5,6 +5,10 @@ import { CRITICAL_THRESHOLD, REGRESSION_DELTA, REFINEMENT_CEILING, STYLISTIC_TOL
  *  Skip them UNLESS catastrophic (< 4.0). This prevents wasting refinement credits on intentional changes. */
 const CREATIVE_CATASTROPHIC_FLOOR = 4.0;
 
+/** Plan B (2026-06-12): refinement targets that are non-actionable in faithful mode.
+ *  Mirror of enhance-image/index.ts NON_ACTIONABLE_FAITHFUL_GOALS — keep in sync. */
+const NON_ACTIONABLE_FAITHFUL_GOALS = new Set(['fix_background_logic', 'fix_resolution']);
+
 /**
  * Convert legacy 4-score format to EvaluationScores
  */
@@ -67,6 +71,13 @@ export function calculateRefinementGoal(
   const isStylisticSkip = (key: string, score: number): boolean =>
     isCreative && STYLISTIC_TOLERANCE_KEYS.has(key) && score >= CREATIVE_CATASTROPHIC_FLOOR;
 
+  // Plan B (2026-06-12): non-actionable refinement targets in faithful mode —
+  // background_logic needs a scene change (forbidden by the faithful quarantine) and
+  // resolution is source-bound (a refine pass cannot add resolution). Empirically 0/8
+  // improvements across NB/NB2 A/B runs. Mirror: enhance-image NON_ACTIONABLE_FAITHFUL_GOALS.
+  const isNonActionableFaithful = (goal: string): boolean =>
+    renderMode === 'faithful' && NON_ACTIONABLE_FAITHFUL_GOALS.has(goal);
+
   // v16.2: All checks use SSOT constants from scoringConstants.ts
   const checks: Array<{ condition: boolean; result: RefinementResult }> = [
     // ═══ IDENTITY (Priority 1-4) — Biometric integrity is SACRED ═══
@@ -110,7 +121,8 @@ export function calculateRefinementGoal(
   ];
 
   for (const check of checks) {
-    if (check.condition) return check.result;
+    // Plan B: a non-actionable target never wins — fall through to the next weakest check
+    if (check.condition && !isNonActionableFaithful(check.result.goal)) return check.result;
   }
 
   // Global checks — v16.2: REFINEMENT_CEILING from SSOT
@@ -145,9 +157,10 @@ export function calculateRefinementGoal(
   ];
 
   // v18: In Creative mode, filter out stylistic keys from fallback candidates (unless catastrophic)
-  const subScoreCandidates = isCreative
-    ? allCandidates.filter(c => !isStylisticSkip(c.key, c.score))
-    : allCandidates;
+  // Plan B: in faithful mode, filter out non-actionable targets (background_logic, resolution)
+  const subScoreCandidates = allCandidates
+    .filter(c => !isNonActionableFaithful(c.result.goal))
+    .filter(c => !isCreative || !isStylisticSkip(c.key, c.score));
 
   if (subScoreCandidates.length === 0) {
     return { goal: 'no_refinement_needed', diagnosis: 'All criteria within tolerance for Creative mode.', priority: 100 };

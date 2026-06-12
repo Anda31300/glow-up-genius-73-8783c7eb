@@ -251,11 +251,17 @@ const Profile = () => {
                 <div className="flex-1">
                   <h2 className="text-2xl font-bold">{profile?.username || t('nav.profile')}</h2>
                   <p className="text-muted-foreground">{user.email}</p>
-                  <div className="flex items-center gap-2 mt-2">
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
                     <Crown className="w-4 h-4 text-primary" />
                     <span className="text-sm font-medium capitalize">
-                      {profile?.role === 'admin' ? 'Premium' : (profile?.subscription_status || 'freemium')}
+                      {(profile?.subscription_status as string) || 'freemium'}
                     </span>
+                    {((profile?.role === 'admin') || (profile?.roles as string[])?.includes('admin')) && (
+                      <span className="text-xs font-semibold bg-primary/15 text-primary px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <Shield className="w-3 h-3" />
+                        Admin
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

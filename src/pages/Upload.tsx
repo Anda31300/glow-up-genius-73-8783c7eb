@@ -915,7 +915,7 @@ const Upload = () => {
               </div>
               <p className="text-xs text-muted-foreground/70">
                 {(() => {
-                  const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
+                  const costPerVariant = bananaModel === 'banana-pro' ? 10 : 5; // NB2 pricing 2026-06-12 (BE mirror: enhance-image costPerVariantUnit)
                   const total = costPerVariant * requestedVariants;
                   return `${total} ${t('enhancementFlow.credits')} (${costPerVariant} ${t('enhancementFlow.crPerResult')} × ${requestedVariants})`;
                 })()}
@@ -1088,7 +1088,7 @@ const Upload = () => {
                 onClick={() => {
                   // P0.8 Case B: if user cannot afford the generation, show paywall before any GPU call
                   if (!isAdmin && credits !== null) {
-                    const costPerVariant = bananaModel === 'banana-pro' ? 20 : 5;
+                    const costPerVariant = bananaModel === 'banana-pro' ? 10 : 5; // NB2 pricing 2026-06-12 (BE mirror: enhance-image costPerVariantUnit)
                     const totalCost = costPerVariant * requestedVariants;
                     if (credits < totalCost) {
                       setShowEarlyPaywall(true);

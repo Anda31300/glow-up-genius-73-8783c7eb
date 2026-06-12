@@ -24,8 +24,10 @@ export const BananaModelSelector = ({
   const navigate = useNavigate();
   const { t } = useLanguage();
 
-  // FLUX = Pro + Elite tiers (not Essential/trial/freemium) — v10 pricing
-  const hasFluxAccess = ['pro', 'elite', 'standard'].includes(subscriptionStatus?.toLowerCase() || '');
+  // Nano Banana 2 = Pro+ tiers (not Essential/trial/freemium) — NB2 pricing 2026-06-12
+  // Mirror of the backend NB2_ALLOWED_TIERS gate in enhance-image (server is authoritative).
+  // 'ultra' added: highest tier was missing from the legacy v10 gate.
+  const hasFluxAccess = ['pro', 'elite', 'standard', 'ultra'].includes(subscriptionStatus?.toLowerCase() || '');
 
   const handleFluxMaxClick = () => {
     if (hasFluxAccess) {
@@ -55,10 +57,11 @@ export const BananaModelSelector = ({
           <Cpu className="w-4 h-4" />
           <div className="text-left">
             <div className="text-xs font-semibold">Nano Banana</div>
+            <div className="text-[9px] opacity-70">5 cr</div>
           </div>
         </Button>
 
-        {/* FLUX 2 MAX (Premium) */}
+        {/* Nano Banana 2 (Premium — internal value stays 'banana-pro') */}
         <Button
           type="button"
           variant={model === 'banana-pro' ? 'default' : 'ghost'}
@@ -73,9 +76,12 @@ export const BananaModelSelector = ({
           }`}
         >
           <Layers className="w-4 h-4" />
-          <div className="text-left flex items-center gap-1">
-            <div className="text-xs font-semibold">FLUX 2 MAX</div>
-            {!hasFluxAccess && <Lock className="w-3 h-3" />}
+          <div className="text-left">
+            <div className="flex items-center gap-1">
+              <div className="text-xs font-semibold">Nano Banana 2</div>
+              {!hasFluxAccess && <Lock className="w-3 h-3" />}
+            </div>
+            <div className="text-[9px] opacity-70">10 cr</div>
           </div>
         </Button>
       </div>

@@ -56,6 +56,36 @@ async function computeImageHash(base64Image: string): Promise<string> {
 }
 
 // ========================================
+// 🔁 GATE 3c — PROVIDER ERROR CLASSIFICATION (additive — success contract unchanged)
+// Classifies main-analysis failures so the client can distinguish quota from
+// transient outages. `message` stays generic for the frontend; only `code` gains
+// precision. Patterns mirror aiClient.ts:172-208 (fetchWithGeminiRetry).
+// ========================================
+type AnalysisProviderErrorCode =
+  | 'ANALYSIS_PROVIDER_QUOTA'
+  | 'ANALYSIS_PROVIDER_TIMEOUT'
+  | 'ANALYSIS_PROVIDER_TRANSIENT'
+  | 'ANALYSIS_PROVIDER_BAD_INPUT'
+  | 'ANALYSIS_PROVIDER_UNKNOWN';
+
+function classifyAnalysisProviderError(message: string): AnalysisProviderErrorCode {
+  const m = message.toLowerCase();
+  if (m.includes('resource_exhausted') || m.includes('quota') || m.includes('spending cap') || /\b429\b/.test(m)) {
+    return 'ANALYSIS_PROVIDER_QUOTA';
+  }
+  if (m.includes('aborterror') || m.includes('timeout') || m.includes('timed out') || m.includes('deadline')) {
+    return 'ANALYSIS_PROVIDER_TIMEOUT';
+  }
+  if (/\b50[0-9]\b/.test(m) || m.includes('unavailable') || m.includes('overloaded') || m.includes('fetch failed') || m.includes('network')) {
+    return 'ANALYSIS_PROVIDER_TRANSIENT';
+  }
+  if (m.includes('invalid image') || m.includes('unsupported') || m.includes('decode') || m.includes('mime')) {
+    return 'ANALYSIS_PROVIDER_BAD_INPUT';
+  }
+  return 'ANALYSIS_PROVIDER_UNKNOWN';
+}
+
+// ========================================
 // CONTEXTUAL WEIGHTS (2D MATRIX INTEGRATION)
 // ========================================
 interface Weights {
@@ -1591,18 +1621,49 @@ serve(async (req) => {
 
     // ✅ MIGRATED TO GEMINI: Fast analysis with NO cold start (<2s vs 40-120s)
     // 🧠 GOLDEN MASTER ACTIVATION: Pass complete prompt with 5 Universal Laws
+    // 🔁 GATE 3c — handler-level retry (max 3 attempts, 2s/4s backoff).
+    // Internal aiClient retries (fetchWithGeminiRetry, aiClient.ts:156-220) already
+    // cover HTTP 429/503; this outer loop covers errors that escape them (e.g. a
+    // provider 500 surfaced as an exception). Cost-safety rules:
+    //   - QUOTA / BAD_INPUT / safety blocks → fail fast, never retried
+    //   - TIMEOUT / UNKNOWN → 1 cautious retry max (worker wall-clock budget)
+    //   - TRANSIENT → up to 2 retries
     const { callGeminiVisionForAnalysis } = await import('../_shared/aiClient.ts');
-    const aiResponseText = await callGeminiVisionForAnalysis(
-      imageBase64,
-      category,
-      subCategory,
-      mode || 'balanced',
-      userLanguage,
-      derivatives, // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
-      finalPrompt, // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws + overrides
-      removalPoints, // 🎯 v9.6 MAGIC ERASER: Pass removal points for spatial translation
-      rawDerivativeWeights // 🔀 v19.1: Multi-derivative blend weights
-    );
+    let aiResponseText: string | undefined;
+    const ANALYSIS_MAX_ATTEMPTS = 3;
+    for (let analysisAttempt = 1; analysisAttempt <= ANALYSIS_MAX_ATTEMPTS; analysisAttempt++) {
+      try {
+        aiResponseText = await callGeminiVisionForAnalysis(
+          imageBase64,
+          category,
+          subCategory,
+          mode || 'balanced',
+          userLanguage,
+          derivatives, // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
+          finalPrompt, // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws + overrides
+          removalPoints, // 🎯 v9.6 MAGIC ERASER: Pass removal points for spatial translation
+          rawDerivativeWeights // 🔀 v19.1: Multi-derivative blend weights
+        );
+        break;
+      } catch (analysisErr) {
+        const analysisMsg = analysisErr instanceof Error ? analysisErr.message : String(analysisErr);
+        const providerCode = classifyAnalysisProviderError(analysisMsg);
+        const isSafetyBlock = analysisMsg.includes('blocked content') || analysisMsg.includes('blockReason') || analysisMsg.includes('SAFETY');
+        const isLastAttempt = analysisAttempt === ANALYSIS_MAX_ATTEMPTS;
+        const isRetryable =
+          providerCode === 'ANALYSIS_PROVIDER_TRANSIENT'
+          || ((providerCode === 'ANALYSIS_PROVIDER_TIMEOUT' || providerCode === 'ANALYSIS_PROVIDER_UNKNOWN') && analysisAttempt < 2);
+        if (providerCode === 'ANALYSIS_PROVIDER_QUOTA' || providerCode === 'ANALYSIS_PROVIDER_BAD_INPUT' || isSafetyBlock || isLastAttempt || !isRetryable) {
+          throw analysisErr; // outer catch classifies and returns the structured code
+        }
+        const retryDelayMs = 2000 * analysisAttempt;
+        console.warn(`[Gate3c] 🔁 Main analysis attempt ${analysisAttempt}/${ANALYSIS_MAX_ATTEMPTS} failed (${providerCode}) — retrying in ${retryDelayMs}ms: ${analysisMsg.substring(0, 160)}`);
+        await new Promise(r => setTimeout(r, retryDelayMs));
+      }
+    }
+    if (!aiResponseText) {
+      throw new Error('Main analysis returned no response after retries');
+    }
 
     console.log('[AI] Gemini response received in <2s, parsing JSON...');
     // 🎯 FIX CPU TIMEOUT: Reduced preview from 800 to 300 chars
@@ -2161,10 +2222,14 @@ serve(async (req) => {
     }
 
     // 🔐 VF.1: Generic error — never expose internal error messages to client
+    // 🔁 GATE 3c: `code` now carries the provider-failure classification (additive —
+    // frontend reads `message`, which stays generic; status stays 500 for contract safety)
+    const classifiedCode = classifyAnalysisProviderError(errorMessage);
+    console.error(`[Gate3c] Classified failure: ${classifiedCode}`);
     return new Response(
       JSON.stringify({
         ok: false,
-        code: 'INTERNAL_ERROR',
+        code: classifiedCode,
         message: 'Analysis failed. Please try again.'
       }),
       { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }

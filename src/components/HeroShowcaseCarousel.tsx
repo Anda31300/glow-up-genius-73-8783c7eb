@@ -1,0 +1,191 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { SHOWCASE_MOCK } from '@/lib/heroShowcaseData';
+import ShowcaseCard from './showcase/ShowcaseCard';
+
+const INTERVAL_MS = 7000;
+const PRESCAN_MS  = 320;  // bar descend, puis le fold démarre
+const FOLD_MS     = 900;
+const EASE        = 'cubic-bezier(0.42, 0, 0.58, 1)';
+
+type Step = 'idle' | 'pre' | 'folding';
+
+const HeroShowcaseCarousel = () => {
+  const [showIdx,    setShowIdx]    = useState(0);
+  const [pendingIdx, setPendingIdx] = useState<number | null>(null);
+  const [step,       setStep]       = useState<Step>('idle');
+  const [foldActive, setFoldActive] = useState(false);
+
+  const showIdxRef = useRef(0);
+  const stepRef    = useRef<Step>('idle');
+  const t1Ref      = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const t2Ref      = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const reducedMotion = useRef(
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  useEffect(() => { showIdxRef.current = showIdx; }, [showIdx]);
+  useEffect(() => { stepRef.current = step; }, [step]);
+
+  const goTo = useCallback((next: number) => {
+    if (next === showIdxRef.current || stepRef.current !== 'idle') return;
+
+    if (reducedMotion.current) {
+      setShowIdx(next);
+      return;
+    }
+
+    // Phase 1 : bar descend (step='pre', pas encore de fold plane)
+    setPendingIdx(next);
+    setStep('pre');
+
+    // Phase 2 : après PRESCAN_MS, le fold démarre
+    t1Ref.current = setTimeout(() => {
+      setFoldActive(false);
+      setStep('folding');
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setFoldActive(true);
+        })
+      );
+
+      // Phase 3 : fold terminé → bar remonte
+      t2Ref.current = setTimeout(() => {
+        setShowIdx(next);
+        setPendingIdx(null);
+        setFoldActive(false);
+        setStep('idle');
+      }, FOLD_MS);
+    }, PRESCAN_MS);
+  }, []);
+
+  useEffect(() => {
+    if (SHOWCASE_MOCK.length < 2) return;
+    const timer = setInterval(() => {
+      goTo((showIdxRef.current + 1) % SHOWCASE_MOCK.length);
+    }, INTERVAL_MS);
+    return () => {
+      clearInterval(timer);
+      if (t1Ref.current) clearTimeout(t1Ref.current);
+      if (t2Ref.current) clearTimeout(t2Ref.current);
+    };
+  }, [goTo]);
+
+  const isActive  = step === 'folding';           // fold planes + sheets
+  const isBarHidden = step !== 'idle';            // bar cachée pendant pre + folding
+  const currentEx = SHOWCASE_MOCK[showIdx];
+  const pendingEx = pendingIdx !== null ? SHOWCASE_MOCK[pendingIdx] : null;
+
+  // Backing sheets shift during fold
+  const sheetTransition = `transform ${FOLD_MS}ms ${EASE}`;
+  const sheet1Transform = isActive
+    ? 'translateX(18px) translateY(-9px) rotate(2.8deg)'
+    : 'translateX(12px) translateY(-6px) rotate(2deg)';
+  const sheet2Transform = isActive
+    ? 'translateX(30px) translateY(16px) rotate(6deg)'
+    : 'translateX(22px) translateY(12px) rotate(5deg)';
+
+  return (
+    <div className="relative w-full max-w-[245px] sm:max-w-[285px] mx-auto lg:mx-0" data-showcase-carousel>
+      {/* Sheet 2 — deeper coral */}
+      <div className="absolute inset-0 rounded-2xl" style={{
+        zIndex: 0,
+        background:  'rgba(255, 110, 97, 0.28)',
+        border:      '1px solid rgba(255, 110, 97, 0.30)',
+        boxShadow:   '0 4px 20px rgba(255, 110, 97, 0.12)',
+        transform:   sheet2Transform,
+        transition:  sheetTransition,
+      }} />
+
+      {/* Sheet 1 — pale coral */}
+      <div className="absolute inset-0 rounded-2xl" style={{
+        zIndex:     1,
+        background: 'rgba(255, 110, 97, 0.16)',
+        border:     '1px solid rgba(255, 110, 97, 0.22)',
+        transform:  sheet1Transform,
+        transition: sheetTransition,
+      }} />
+
+      {/* ── Card area ────────────────────────────────────── */}
+      <div className="relative z-10" style={{ perspective: '1400px' }}>
+
+        {/* Layer 0: pendant 'pre' on garde currentEx (pas de fold planes), pendant 'folding' pendingEx (couvert) */}
+        <ShowcaseCard
+          example={step === 'folding' ? (pendingEx ?? currentEx) : currentEx}
+          isAnimating={isBarHidden}
+        />
+
+        {/* LEFT fold plane */}
+        {step === 'folding' && (
+          <div style={{
+            position: 'absolute', left: 0, top: 0,
+            width: '50%', height: '100%',
+            transformOrigin: 'right center',
+            transform:  foldActive ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            transition: foldActive ? `transform ${FOLD_MS}ms ${EASE}` : 'none',
+            transformStyle: 'preserve-3d',
+            zIndex: 25,
+          }}>
+            {/* Recto: moitié gauche de la carte actuelle */}
+            <div style={{
+              position: 'absolute', inset: 0,
+              borderRadius: '16px 0 0 16px',
+              overflow: 'hidden',
+              backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+            }}>
+              {/* wrapper pleine carte: objectFit s'applique sur W×H comme ShowcaseCard */}
+              <div style={{ position: 'absolute', top: 0, left: 0, width: '200%', height: '100%' }}>
+                <img src={currentEx.beforeImage} alt="" draggable={false}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' }} />
+              </div>
+              <div style={{
+                position: 'absolute', right: 0, top: 0, width: '30%', height: '100%',
+                background: 'linear-gradient(to right, transparent, rgba(0,0,0,0.22))',
+                pointerEvents: 'none',
+              }} />
+            </div>
+            {/* Verso: moitié droite → gauche après flip (effet "la retouche est à l'intérieur") */}
+            <div style={{
+              position: 'absolute', inset: 0,
+              borderRadius: '16px 0 0 16px',
+              overflow: 'hidden',
+              transform: 'rotateY(180deg)',
+              backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+            }}>
+              <div style={{ position: 'absolute', top: 0, right: 0, width: '200%', height: '100%' }}>
+                <img src={pendingEx ? pendingEx.afterImage : currentEx.afterImage} alt="" draggable={false}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' }} />
+              </div>
+              <div style={{
+                position: 'absolute', left: 0, top: 0, width: '30%', height: '100%',
+                background: 'linear-gradient(to left, transparent, rgba(0,0,0,0.10))',
+                pointerEvents: 'none',
+              }} />
+            </div>
+          </div>
+        )}
+
+        {/* RIGHT half: statique */}
+        {step === 'folding' && (
+          <div style={{
+            position: 'absolute', left: '50%', top: 0,
+            width: '50%', height: '100%',
+            borderRadius: '0 16px 16px 0',
+            overflow: 'hidden',
+            zIndex: 20,
+            pointerEvents: 'none',
+          }}>
+            <div style={{ position: 'absolute', top: 0, right: 0, width: '200%', height: '100%' }}>
+              <img src={currentEx.afterImage} alt="" draggable={false}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' }} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default HeroShowcaseCarousel;
