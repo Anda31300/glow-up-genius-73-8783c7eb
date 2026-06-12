@@ -2,9 +2,9 @@
 //
 // Provider order (2026-06-12):
 //   refinement → FAL Kontext (ENABLE_REFINEMENT_KONTEXT) → Gemini → STOP
-//   intense    → Replicate nano-banana (ENABLE_INTENSE_REPLICATE) → Gemini
+//   NB2 (nano-banana-pro) → FAL fal-ai/nano-banana-2/edit → Replicate google/nano-banana-2 → Gemini
+//   intense    → Replicate nano-banana (ENABLE_INTENSE_REPLICATE) → FAL (ENABLE_INTENSE_FAL) → Gemini
 //   subtle/balanced → Gemini (validated baseline)
-//   NB2        → Gemini only (no downgrade)
 // Quota fallbacks (ENABLE_FAL_FALLBACK / ENABLE_REPLICATE_FALLBACK) remain after Gemini.
 // Fallback triggers ONLY on quota/provider errors — not on auth, credits, or prompt-build failures.
 
@@ -40,11 +40,10 @@ function isFalKontextEnabled(): boolean {
 //
 // Routing logic:
 //   1. refinement → FAL Kontext (condensed prompt), fallback below
-//   2. intense → Replicate nano-banana (full prompt + prompt_strength), fallback Gemini
-//   3. Gemini (subtle/balanced primary, intense fallback, NB2 only path)
-//   4. Quota fallbacks: FAL nano-banana (ENABLE_FAL_FALLBACK) → Replicate (ENABLE_REPLICATE_FALLBACK)
-//
-// NB2 (nano-banana-pro): Gemini only — no silent downgrade to lower providers.
+//   2. NB2 → FAL fal-ai/nano-banana-2/edit → Replicate google/nano-banana-2 → Gemini
+//   3. intense → Replicate nano-banana (full prompt + prompt_strength), fallback Gemini
+//   4. Gemini (subtle/balanced primary, intense fallback)
+//   5. Quota fallbacks: FAL nano-banana (ENABLE_FAL_FALLBACK) → Replicate (ENABLE_REPLICATE_FALLBACK)
 export async function generateImageWithFallback(
   prompt: string,
   imageBase64: string,
@@ -64,6 +63,37 @@ export async function generateImageWithFallback(
     } catch (kontextErr) {
       const msg = kontextErr instanceof Error ? kontextErr.message.substring(0, 200) : String(kontextErr);
       console.warn(`[Provider] FAL Kontext error: ${msg} — falling through to Gemini`);
+    }
+  }
+
+  // ── NB2 PRIMARY PATH: FAL fal-ai/nano-banana-2/edit → Replicate (all modes) ─
+  // NB2 is DEFINED as FAL/Replicate — never Gemini. falAdapter.ts and
+  // replicateAdapter.ts both detect model==='nano-banana-pro' and route to the
+  // correct NB2 endpoints automatically.
+  if (options.model === 'nano-banana-pro' && !options.isRefinement) {
+    console.log('[Provider] NB2 → FAL fal-ai/nano-banana-2/edit (primary, all modes)');
+    try {
+      const nb2FalResult = await generateWithFal(prompt, imageBase64, options);
+      if (nb2FalResult.imageBase64) {
+        console.log('[Provider] NB2 FAL SUCCESS | provider_used: fal_nano_banana_2');
+        return nb2FalResult;
+      }
+      console.warn('[Provider] NB2 FAL null — falling through to Replicate');
+    } catch (nb2FalErr) {
+      const msg = nb2FalErr instanceof Error ? nb2FalErr.message.substring(0, 200) : String(nb2FalErr);
+      console.warn(`[Provider] NB2 FAL error: ${msg} — falling through to Replicate`);
+    }
+    console.log('[Provider] NB2 → Replicate google/nano-banana-2 (fallback)');
+    try {
+      const nb2RepResult = await generateWithReplicate(prompt, imageBase64, options);
+      if (nb2RepResult.imageBase64) {
+        console.log('[Provider] NB2 Replicate SUCCESS | provider_used: replicate_nano_banana_2');
+        return nb2RepResult;
+      }
+      console.warn('[Provider] NB2 Replicate null — falling through to Gemini');
+    } catch (nb2RepErr) {
+      const msg = nb2RepErr instanceof Error ? nb2RepErr.message.substring(0, 200) : String(nb2RepErr);
+      console.warn(`[Provider] NB2 Replicate error: ${msg} — falling through to Gemini`);
     }
   }
 
