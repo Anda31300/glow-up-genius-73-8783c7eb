@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { useCamera } from "@/hooks/useCamera";
 import { useHaptic } from "@/hooks/useHaptic";
+import RefinementLoader from "@/components/ui/RefinementLoader";
 
 interface UploadZoneProps {
   onUpload: (base64: string) => void;
@@ -15,6 +16,7 @@ interface UploadZoneProps {
 const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
   const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const { compressImage, isCompressing } = useImageCompression();
   const { capturePhoto, isCapturing, isSupported: isCameraSupported } = useCamera();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -43,11 +45,13 @@ const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
       toast.error(t('uploadZone.errors.invalidFile'));
       return;
     }
-    
+
     if (file.size > 10 * 1024 * 1024) {
       toast.error(t('uploadZone.errors.tooLarge'));
       return;
     }
+
+    setIsProcessing(true);
 
     // Compress if > 1MB
     let processedFile = file;
@@ -61,14 +65,16 @@ const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
         if (import.meta.env.DEV) console.log(`Image compressed by ${reduction}%`);
       }
     }
-    
+
     const reader = new FileReader();
     reader.onload = (e) => {
       const base64 = e.target?.result as string;
+      setIsProcessing(false);
       onUpload(base64);
       haptic.success(); // P1.7 — confirmation tactile upload réussi
       toast.success(t('uploadZone.success'));
     };
+    reader.onerror = () => setIsProcessing(false);
     reader.readAsDataURL(processedFile);
   }, [onUpload, t, compressImage, isCompressing, haptic]);
   
@@ -105,7 +111,7 @@ const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => {
-            if (fileInputRef.current && !isCompressing && !isCapturing) {
+            if (fileInputRef.current && !isCompressing && !isCapturing && !isProcessing) {
               fileInputRef.current.click();
             }
           }}
@@ -131,7 +137,11 @@ const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
               ? "border-primary/40 hover:border-primary hover:shadow-lg"
               : "border-border hover:border-primary hover:bg-primary/5 hover:shadow-lg"
           }`}>
-            {value ? (
+            {isProcessing ? (
+              <div className="p-12 flex items-center justify-center">
+                <RefinementLoader isActive={true} />
+              </div>
+            ) : value ? (
               <div className="relative group">
                 <img
                   src={value}
