@@ -34,6 +34,7 @@
 //   Cost:        $0.04/image flat
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildIntensityContract } from '../aiClient.ts';
 import type { GenerationOptions, GenerationResult } from './types.ts';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -162,10 +163,23 @@ export async function generateWithFal(
   if (options?.personaNegativeAnchors) {
     for (const a of options.personaNegativeAnchors) pushFalNeg(a);
   }
+  // 🎚️ Plan A (2026-06-12) — mode-specific negatives. MIRROR of aiClient.ts Plan A block — keep in sync.
+  if (options?.mode === 'intense') {
+    ['subtle', 'minimal', 'imperceptible', 'weak changes', 'timid retouching', 'barely changed', 'underpowered enhancement'].forEach(pushFalNeg);
+  } else if (options?.mode === 'subtle') {
+    ['dramatic', 'obvious', 'artificial', 'over-processed', 'extreme changes', 'heavy retouching'].forEach(pushFalNeg);
+  }
   if (falNegSet.size > 0) {
     const avoidList = Array.from(falNegSet).join(', ');
     falFinalPrompt = `${prompt}\n\n[AVOID — must NOT appear in the generated image]: ${avoidList}.`;
-    console.log(`[falAdapter] 🛡️ AVOID suffix injected (${falNegSet.size} terms: ${options?.technicianNegativePrompts?.length ?? 0} technician + ${options?.personaNegativeAnchors?.length ?? 0} persona/skin, deduped)`);
+    console.log(`[falAdapter] 🛡️ AVOID suffix injected (${falNegSet.size} terms: ${options?.technicianNegativePrompts?.length ?? 0} technician + ${options?.personaNegativeAnchors?.length ?? 0} persona/skin${options?.mode === 'intense' || options?.mode === 'subtle' ? ` + mode:${options.mode}` : ''}, deduped)`);
+  }
+
+  // 🎚️ Plan A — terminal execution contract (shared builder, see aiClient.ts)
+  const falIntensityContract = buildIntensityContract(options?.mode, options?.strength);
+  if (falIntensityContract) {
+    falFinalPrompt = `${falFinalPrompt}\n\n${falIntensityContract}`;
+    console.log(`[falAdapter] 🎚️ Plan A intensity contract appended (mode: ${options?.mode}, strength: ${options?.strength?.toFixed(2) ?? 'n/a'})`);
   }
 
   if (falFinalPrompt.length > PROMPT_LENGTH_WARN_THRESHOLD) {

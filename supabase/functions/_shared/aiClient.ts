@@ -2578,6 +2578,33 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
 const GEMINI_IMAGE_MODEL_STANDARD = 'gemini-2.5-flash-image';
 const GEMINI_IMAGE_MODEL_PRO = 'gemini-3.1-flash-image-preview';
 
+// 🎚️ Plan A (2026-06-12) — terminal execution contract per intensity mode.
+// Short, technical, zero mood vocabulary (quarantine v18.11 compliant — same
+// append channel as the AVOID suffix). Shared by the Gemini path and falAdapter.
+// finalStrength never reaches any provider as a numeric param — it is mapped
+// to a textual magnitude tier only (maximum ≥0.65 / strong ≥0.52 / standard).
+export function buildIntensityContract(
+  mode: string | undefined,
+  strength: number | undefined
+): string | null {
+  if (!mode) return null;
+  const tier = strength === undefined ? null
+    : strength >= 0.65 ? 'maximum'
+    : strength >= 0.52 ? 'strong'
+    : 'standard';
+  const tierLine = tier ? `\n[MAGNITUDE TIER]: ${tier}` : '';
+  switch (mode) {
+    case 'intense':
+      return `[EXECUTION INTENSITY]: Apply the strongest professional enhancement magnitude. Every listed adjustment should operate near its upper safe bound. Identity, facial structure, skin texture, and realism constraints remain absolute.${tierLine}`;
+    case 'balanced':
+      return `[EXECUTION INTENSITY]: Apply clearly visible professional enhancement magnitude. Improvements must be noticeable at first glance while preserving identity and realism.${tierLine}`;
+    case 'subtle':
+      return `[EXECUTION INTENSITY]: Apply minimal natural enhancement only. Preserve the original look and avoid obvious retouching.${tierLine}`;
+    default:
+      return null;
+  }
+}
+
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string,
@@ -2637,10 +2664,28 @@ export async function callGeminiImageGeneration(
   if (options?.personaNegativeAnchors) {
     for (const a of options.personaNegativeAnchors) pushGeminiNeg(a);
   }
+  // 🎚️ Plan A (2026-06-12) — mode-specific negatives restored (lost in v35.4).
+  // MIRROR of falAdapter.ts Plan A block — keep in sync.
+  // Pre-v35.4 the Replicate path pushed these into negative_prompt; same terms,
+  // same AVOID channel as technician/persona (prod-validated mechanism).
+  if (options?.mode === 'intense') {
+    ['subtle', 'minimal', 'imperceptible', 'weak changes', 'timid retouching', 'barely changed', 'underpowered enhancement'].forEach(pushGeminiNeg);
+  } else if (options?.mode === 'subtle') {
+    ['dramatic', 'obvious', 'artificial', 'over-processed', 'extreme changes', 'heavy retouching'].forEach(pushGeminiNeg);
+  }
   if (geminiNegSet.size > 0) {
     const avoidList = Array.from(geminiNegSet).join(', ');
     geminiFinalPrompt = `${prompt}\n\n[AVOID — must NOT appear in the generated image]: ${avoidList}.`;
-    console.log(`[aiClient] 🟢 🛡️ V34.0 Gemini AVOID suffix injected (${geminiNegSet.size} terms: ${options?.technicianNegativePrompts?.length ?? 0} technician + ${options?.personaNegativeAnchors?.length ?? 0} persona/skin, deduped)`);
+    console.log(`[aiClient] 🟢 🛡️ V34.0 Gemini AVOID suffix injected (${geminiNegSet.size} terms: ${options?.technicianNegativePrompts?.length ?? 0} technician + ${options?.personaNegativeAnchors?.length ?? 0} persona/skin${options?.mode === 'intense' || options?.mode === 'subtle' ? ` + mode:${options.mode}` : ''}, deduped)`);
+  }
+
+  // 🎚️ Plan A — terminal execution contract (Fusion Bridge style: short, technical,
+  // zero mood vocab — quarantine v18.11 compliant). finalStrength is dead as a
+  // Gemini provider param; it lives on here as a textual magnitude tier only.
+  const intensityContract = buildIntensityContract(options?.mode, options?.strength);
+  if (intensityContract) {
+    geminiFinalPrompt = `${geminiFinalPrompt}\n\n${intensityContract}`;
+    console.log(`[aiClient] 🎚️ Plan A intensity contract appended (mode: ${options?.mode}, strength: ${options?.strength?.toFixed(2) ?? 'n/a'})`);
   }
 
   // Build content parts: text prompt + optional source image (for image-to-image editing)
