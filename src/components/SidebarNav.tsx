@@ -73,9 +73,9 @@ const SidebarNav = () => {
       onMouseLeave={() => setExpanded(false)}
       className={`
         hidden lg:flex flex-col
-        fixed left-0 top-[64px] h-[calc(100dvh-64px)] z-50
+        fixed right-0 top-[64px] h-[calc(100dvh-64px)] z-50
         pt-3 pb-4
-        bg-background/98 backdrop-blur-md border-r border-border/50
+        bg-background/98 backdrop-blur-md border-l border-border/50
         transition-all duration-200 ease-in-out
         ${expanded ? 'w-56 px-3 shadow-xl shadow-black/[0.06]' : 'w-14 px-2'}
       `}
