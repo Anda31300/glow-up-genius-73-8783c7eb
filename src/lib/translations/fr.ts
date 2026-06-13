@@ -1587,7 +1587,7 @@ export const fr = {
     },
     overview: {
       newVariants: '{count} nouvelles variantes',
-      selectVariantWarning: 'Veuillez sélectionner une variante dans l\'onglet "4 Variantes" pour continuer',
+      selectVariantWarning: 'Veuillez sélectionner une variante dans l\'onglet "{count} Variantes" pour continuer',
       selectVariantTitle: 'Veuillez sélectionner une variante pour continuer',
     },
     combis: {

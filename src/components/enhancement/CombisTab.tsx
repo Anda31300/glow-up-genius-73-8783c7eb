@@ -3,7 +3,7 @@
  * A8: Accessibility — aria-busy, aria-live, role attributes
  * A10: React.memo for performance
  */
-import { memo, useCallback } from "react";
+import { memo, useCallback, useRef } from "react";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { IterationProgressFlow } from "@/components/IterationProgressFlow";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,6 +25,16 @@ export const CombisTab = memo(() => {
     initialQuantumScores, sourceMode,
   } = useEnhancement();
   const { language } = useLanguage();
+
+  // Freeze skeleton count at the variant-count value (≤4).
+  // Heartbeat events set total=100 (percent-based) and must not affect skeleton rendering.
+  const frozenSkeletonCountRef = useRef<number>(4);
+  if (enhancing && generationProgress?.total !== undefined && generationProgress.total >= 1 && generationProgress.total <= 4) {
+    frozenSkeletonCountRef.current = generationProgress.total;
+  } else if (!enhancing) {
+    frozenSkeletonCountRef.current = 4;
+  }
+  const skeletonCount = frozenSkeletonCountRef.current;
 
   const handleReportVariant = useCallback(async (variantIdx: number, imageUrl: string) => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -73,7 +83,7 @@ export const CombisTab = memo(() => {
       <div className="space-y-4" aria-busy={enhancing} role="region" aria-label={t('enhancement.variantsGenerated')}>
         {/* v15.4 V3.6: Skeleton placeholders during generation */}
         {/* total is a VARIANT count only when ≤4 — percent-based SSE events set total=100 */}
-        {enhancing && enhancedImages.length < Math.min(generationProgress?.total ?? 4, 4) && (
+        {enhancing && enhancedImages.length < skeletonCount && (
           <div className="space-y-4">
             <div className="text-center space-y-2" aria-live="polite">
               <h3 className="font-semibold text-primary">
@@ -87,7 +97,7 @@ export const CombisTab = memo(() => {
             </div>
             {/* Skeleton grid: show placeholder for remaining slots */}
             <div className="grid grid-cols-2 gap-3" role="list" aria-label={t('combis.variantsGenerating')}>
-              {Array.from({ length: Math.min(generationProgress?.total ?? 4, 4) }, (_, i) => (
+              {Array.from({ length: skeletonCount }, (_, i) => (
                 <div key={i} className="relative overflow-hidden border struct-radius" role="listitem">
                   {enhancedImages[i] ? (
                     <img

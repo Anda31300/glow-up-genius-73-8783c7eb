@@ -1519,7 +1519,7 @@ export const de = {
     },
     overview: {
       newVariants: '{count} neue Varianten',
-      selectVariantWarning: 'Bitte wählen Sie eine Variante im Tab "4 Varianten" um fortzufahren',
+      selectVariantWarning: 'Bitte wählen Sie eine Variante im Tab "{count} Varianten" um fortzufahren',
       selectVariantTitle: 'Bitte wählen Sie eine Variante um fortzufahren',
     },
     combis: {

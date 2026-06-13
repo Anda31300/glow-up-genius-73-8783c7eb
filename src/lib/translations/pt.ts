@@ -1496,7 +1496,7 @@ export const pt = {
     },
     overview: {
       newVariants: '{count} novas variantes',
-      selectVariantWarning: 'Selecione uma variante na aba "4 Variantes" para continuar',
+      selectVariantWarning: 'Selecione uma variante na aba "{count} Variantes" para continuar',
       selectVariantTitle: 'Selecione uma variante para continuar',
     },
     combis: {
