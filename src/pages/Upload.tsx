@@ -77,7 +77,7 @@ const Upload = () => {
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [derivativeWeights, setDerivativeWeights] = useState<Record<string, number> | undefined>(undefined);
-  const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
+  const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('balanced');
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
   const [requestedVariants, setRequestedVariants] = useState<number>(() => {
