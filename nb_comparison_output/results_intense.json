@@ -1,0 +1,329 @@
+{
+  "timestamp": "2026-06-12T01:14:35Z",
+  "test_image": "C:\\Users\\Utilisateur\\Desktop\\glow-up-genius-73-8783c7eb\\selfies\\1.png",
+  "before_score": 6.4,
+  "before_sub_scores": {
+    "identity.osteological": 7.5,
+    "identity.skin_texture": 6.5,
+    "identity.skin_tone": 7.0,
+    "identity.feature_fidelity": 7.0,
+    "theme.lighting_match": 6.5,
+    "theme.background_logic": 7.0,
+    "theme.outfit_coherence": 7.0,
+    "theme.mood_alignment": 6.0,
+    "aesthetics.color_harmony": 7.0,
+    "aesthetics.depth_bokeh": 6.0,
+    "aesthetics.composition": 5.5,
+    "aesthetics.visual_pop": 5.5,
+    "technical.sharpness": 5.0,
+    "technical.denoise_quality": 6.0,
+    "technical.exposure": 6.0,
+    "technical.resolution": 5.0
+  },
+  "nb_generation": {
+    "url": "https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/generated-images/f2330e02-60ca-4559-8b7a-0bd1aa49ca69/variant-0-1781226812371.png",
+    "final_score": 7.4,
+    "sub_scores": {
+      "identity.osteological": 7.5,
+      "identity.skin_texture": 7.0,
+      "identity.skin_tone": 7.5,
+      "identity.feature_fidelity": 8.0,
+      "theme.lighting_match": 7.5,
+      "theme.background_logic": 6.5,
+      "theme.outfit_coherence": 7.0,
+      "theme.mood_alignment": 7.0,
+      "aesthetics.color_harmony": 7.5,
+      "aesthetics.depth_bokeh": 7.0,
+      "aesthetics.composition": 7.5,
+      "aesthetics.visual_pop": 7.5,
+      "technical.sharpness": 6.0,
+      "technical.denoise_quality": 7.0,
+      "technical.exposure": 7.5,
+      "technical.resolution": 6.5
+    },
+    "quantum_categories": {
+      "identity": {
+        "score": 7.5,
+        "reasoning": "The facial structure and features remain highly recognizable with natural-looking skin smoothing that preserves essential character.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 7,
+          "skin_tone": 7.5,
+          "feature_fidelity": 8
+        }
+      },
+      "theme": {
+        "score": 7,
+        "reasoning": "The warm lighting and casual indoor setting are well-suited for a high-quality dating profile aesthetic.",
+        "subScores": {
+          "lighting_match": 7.5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 7
+        }
+      },
+      "aesthetics": {
+        "score": 7.5,
+        "reasoning": "Strong color harmony and soft lighting create a pleasing, magazine-style portrait with good subject separation.",
+        "subScores": {
+          "color_harmony": 7.5,
+          "depth_bokeh": 7,
+          "composition": 7.5,
+          "visual_pop": 7.5
+        }
+      },
+      "technical": {
+        "score": 6.5,
+        "reasoning": "Good overall exposure and clean denoising, though some fine hair details are slightly softened by the enhancement.",
+        "subScores": {
+          "sharpness": 6,
+          "denoise_quality": 7,
+          "exposure": 7.5,
+          "resolution": 6.5
+        }
+      }
+    },
+    "is_estimated": false,
+    "provider_used": "gemini",
+    "model_used": "",
+    "fallback_reason": "",
+    "variant_index": 0
+  },
+  "nb2_generation": {
+    "url": "https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/generated-images/146e57e5-d8e0-42ef-bc44-227b7cab84bc/variant-0-1781226832700.png",
+    "final_score": 7.4,
+    "sub_scores": {
+      "identity.osteological": 7.5,
+      "identity.skin_texture": 7.0,
+      "identity.skin_tone": 7.5,
+      "identity.feature_fidelity": 8.0,
+      "theme.lighting_match": 7.5,
+      "theme.background_logic": 6.5,
+      "theme.outfit_coherence": 7.0,
+      "theme.mood_alignment": 7.0,
+      "aesthetics.color_harmony": 7.5,
+      "aesthetics.depth_bokeh": 7.0,
+      "aesthetics.composition": 7.5,
+      "aesthetics.visual_pop": 8.0,
+      "technical.sharpness": 6.5,
+      "technical.denoise_quality": 7.0,
+      "technical.exposure": 7.5,
+      "technical.resolution": 6.0
+    },
+    "quantum_categories": {
+      "identity": {
+        "score": 7.5,
+        "reasoning": "The facial structure and features remain highly recognizable with natural-looking skin smoothing that preserves essential character.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 7,
+          "skin_tone": 7.5,
+          "feature_fidelity": 8
+        }
+      },
+      "theme": {
+        "score": 7,
+        "reasoning": "The casual indoor setting and soft lighting align well with a high-quality dating profile aesthetic.",
+        "subScores": {
+          "lighting_match": 7.5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 7
+        }
+      },
+      "aesthetics": {
+        "score": 7.5,
+        "reasoning": "Warm color harmony and effective subject separation create a professional, magazine-style portrait feel.",
+        "subScores": {
+          "color_harmony": 7.5,
+          "depth_bokeh": 7,
+          "composition": 7.5,
+          "visual_pop": 8
+        }
+      },
+      "technical": {
+        "score": 6.5,
+        "reasoning": "Good exposure and clean denoising, though some fine hair details are slightly softened by the enhancement process.",
+        "subScores": {
+          "sharpness": 6.5,
+          "denoise_quality": 7,
+          "exposure": 7.5,
+          "resolution": 6
+        }
+      }
+    },
+    "is_estimated": false,
+    "provider_used": "gemini",
+    "model_used": "",
+    "fallback_reason": "",
+    "variant_index": 0
+  },
+  "nb_refine": {
+    "url": "https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/generated-images/f2330e02-60ca-4559-8b7a-0bd1aa49ca69/variant-0-1781226851744.png",
+    "final_score": 7.2,
+    "sub_scores": {
+      "identity.osteological": 7.5,
+      "identity.skin_texture": 7.0,
+      "identity.skin_tone": 7.5,
+      "identity.feature_fidelity": 8.0,
+      "theme.lighting_match": 7.5,
+      "theme.background_logic": 6.5,
+      "theme.outfit_coherence": 7.0,
+      "theme.mood_alignment": 7.5,
+      "aesthetics.color_harmony": 7.5,
+      "aesthetics.depth_bokeh": 7.0,
+      "aesthetics.composition": 6.5,
+      "aesthetics.visual_pop": 7.0,
+      "technical.sharpness": 6.0,
+      "technical.denoise_quality": 7.0,
+      "technical.exposure": 7.5,
+      "technical.resolution": 6.0
+    },
+    "quantum_categories": {
+      "identity": {
+        "score": 7.5,
+        "reasoning": "The facial structure and features are well-preserved with a natural-looking skin finish that maintains recognizability.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 7,
+          "skin_tone": 7.5,
+          "feature_fidelity": 8
+        }
+      },
+      "theme": {
+        "score": 7,
+        "reasoning": "The casual indoor setting and warm lighting align well with a high-quality dating app profile aesthetic.",
+        "subScores": {
+          "lighting_match": 7.5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 7.5
+        }
+      },
+      "aesthetics": {
+        "score": 7,
+        "reasoning": "Pleasant warm color palette and soft depth of field create a professional yet approachable visual appeal.",
+        "subScores": {
+          "color_harmony": 7.5,
+          "depth_bokeh": 7,
+          "composition": 6.5,
+          "visual_pop": 7
+        }
+      },
+      "technical": {
+        "score": 6.5,
+        "reasoning": "Good exposure balance, though the overall image leans toward a soft-focus style rather than clinical sharpness.",
+        "subScores": {
+          "sharpness": 6,
+          "denoise_quality": 7,
+          "exposure": 7.5,
+          "resolution": 6
+        }
+      }
+    },
+    "is_estimated": false,
+    "provider_used": "gemini",
+    "model_used": "",
+    "fallback_reason": "",
+    "variant_index": 0
+  },
+  "nb2_refine": {
+    "url": "https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/generated-images/146e57e5-d8e0-42ef-bc44-227b7cab84bc/variant-0-1781226870407.png",
+    "final_score": 7.4,
+    "sub_scores": {
+      "identity.osteological": 7.5,
+      "identity.skin_texture": 7.0,
+      "identity.skin_tone": 7.5,
+      "identity.feature_fidelity": 8.0,
+      "theme.lighting_match": 7.5,
+      "theme.background_logic": 6.5,
+      "theme.outfit_coherence": 7.0,
+      "theme.mood_alignment": 7.0,
+      "aesthetics.color_harmony": 8.0,
+      "aesthetics.depth_bokeh": 7.5,
+      "aesthetics.composition": 7.0,
+      "aesthetics.visual_pop": 7.5,
+      "technical.sharpness": 6.5,
+      "technical.denoise_quality": 6.0,
+      "technical.exposure": 7.5,
+      "technical.resolution": 6.5
+    },
+    "quantum_categories": {
+      "identity": {
+        "score": 7.5,
+        "reasoning": "The facial structure and features are highly consistent and recognizable. Retouching is evident but maintains the subject's core identity effectively.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 7,
+          "skin_tone": 7.5,
+          "feature_fidelity": 8
+        }
+      },
+      "theme": {
+        "score": 7,
+        "reasoning": "The warm lighting and casual attire align well with a high-end dating app aesthetic. The background is slightly indistinct but fits the context.",
+        "subScores": {
+          "lighting_match": 7.5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 7
+        }
+      },
+      "aesthetics": {
+        "score": 7.5,
+        "reasoning": "Strong color harmony and soft bokeh create a professional, magazine-style look. The composition is balanced and visually engaging.",
+        "subScores": {
+          "color_harmony": 8,
+          "depth_bokeh": 7.5,
+          "composition": 7,
+          "visual_pop": 7.5
+        }
+      },
+      "technical": {
+        "score": 6.5,
+        "reasoning": "Good exposure and dynamic range, though some fine detail is lost to smoothing. Sharpness is adequate for the intended soft-focus style.",
+        "subScores": {
+          "sharpness": 6.5,
+          "denoise_quality": 6,
+          "exposure": 7.5,
+          "resolution": 6.5
+        }
+      }
+    },
+    "is_estimated": false,
+    "provider_used": "gemini",
+    "model_used": "",
+    "fallback_reason": "",
+    "variant_index": 0
+  },
+  "nb_refine_targets": [
+    [
+      "technical.sharpness",
+      6.0
+    ],
+    [
+      "theme.background_logic",
+      6.5
+    ],
+    [
+      "technical.resolution",
+      6.5
+    ]
+  ],
+  "nb2_refine_targets": [
+    [
+      "technical.resolution",
+      6.0
+    ],
+    [
+      "theme.background_logic",
+      6.5
+    ],
+    [
+      "technical.sharpness",
+      6.5
+    ]
+  ],
+  "nb_history_id": "f2330e02-60ca-4559-8b7a-0bd1aa49ca69",
+  "nb2_history_id": "146e57e5-d8e0-42ef-bc44-227b7cab84bc"
+}

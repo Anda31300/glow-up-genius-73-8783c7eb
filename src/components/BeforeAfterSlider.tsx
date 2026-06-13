@@ -35,10 +35,10 @@ const ComparisonUI = ({
   t: (k: string) => string;
   dark?: boolean;
 }) => {
-  // Container takes the AFTER image's natural ratio: the result is shown
-  // uncropped (incl. outpainted formats) and the before, in object-cover,
-  // aligns to the same framing. Falls back to square while loading.
-  const afterRatio = useImageNaturalRatio(afterSrc);
+  // Container uses the BEFORE image's ratio: beforeSrc is a permanent Supabase
+  // Storage URL (never expires). afterSrc can be a temporary provider URL
+  // (Replicate/FAL) — using it caused null fallback when expired → square crop.
+  const afterRatio = useImageNaturalRatio(beforeSrc);
   return (
   <div className={`flex flex-col items-center gap-4 ${dark ? 'p-4' : 'w-full'}`}>
     <div

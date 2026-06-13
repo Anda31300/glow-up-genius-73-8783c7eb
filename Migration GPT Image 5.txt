@@ -1,0 +1,198 @@
+GPT-Image 5 — Analyse stratégique pour le flux 
+  GlowUp Genius
+  Important avant tout : GPT-Image 5 est
+  potentiellement post-cutoff (janvier 2026). Je  raisonne depuis GPT-Image-1 (avril 2025) et la  direction qu'OpenAI prenait. Les prix et capacités  ci-dessous pour "v5" = UNCLEAR / NEEDS EXTERNAL
+  VERIFICATION avant toute décision.
+
+  ---
+  1. Fit avec ton prompting system — verdict honnête
+  Ton système de prompting est conçu pour Gemini.
+  Voici pourquoi c'est important :
+
+  Dimension: Format de prompt
+  Gemini (NB/NB2): Long, structuré, multi-étages
+    (Physics Engine, Zone System, étages 2.5/3...)
+  GPT-Image: Préfère des prompts naturels,
+    conversationnels — son instruction-following est
+    différent
+  ────────────────────────────────────────
+  Dimension: Image-to-image
+  Gemini (NB/NB2): Natif, fort en préservation
+  GPT-Image: Natif via editing/inpainting — mais le
+    mode faithful (préserver les traits) est  moins
+    documenté
+  ────────────────────────────────────────
+  Dimension: Respect des contraintes précises
+  Gemini (NB/NB2): Fort (tu as calibré 300+ lignes
+    pour ça)
+  GPT-Image: Fort sur les instructions qualitatives,
+    moins sur les contraintes techniques imbriquées
+  ────────────────────────────────────────
+  Dimension: Style artistique / mood
+  Gemini (NB/NB2): Bon
+  GPT-Image: Excellent — c'est là que GPT-Image
+    brille vraiment
+  ────────────────────────────────────────
+  Dimension: Photorealisme facial
+  Gemini (NB/NB2): Très bon, bien calibré
+  GPT-Image: Bon, mais filtres de sécurité plus
+    agressifs sur les visages
+
+  Conclusion prompting : Le mode creative (mood,
+  atmosphere, style, interprétation artistique) est
+  là où GPT-Image serait le meilleur fit. Le mode
+  faithful (préservation des traits, reconstruction
+  biométrique, précision) est là où Gemini gagne. La  split que tu proposes est architecturalement
+  cohérente.
+
+  Mais — et c'est critique — tes prompts actuels ne
+  fonctionneront pas out-of-the-box sur GPT-Image.
+  Le Golden Master Prompt, les étages, la physique,
+  les techniciens... tout ça est calibré pour le
+  comportement Gemini. GPT-Image ignorerait ou
+  mal-interpréterait les balises de structure
+  (ZONE_SYSTEM, BIOMETRIC FORTRESS, etc.). Il
+  faudrait un adaptateur de prompt — un
+  buildGPTImagePrompt() qui extrait l'essence
+  sémantique et la reformule en langage naturel
+  direct.
+
+  ---
+  2. Coût par image et crédits
+
+  Tarifs GPT-Image-1 (seule référence certaine)
+
+  ┌──────────┬────────────┬─────────────┐
+  │ Qualité  │ Résolution │ Prix OpenAI │
+  ├──────────┼────────────┼─────────────┤
+  │ Standard │ 1024×1024  │ ~$0.04      │
+  ├──────────┼────────────┼─────────────┤
+  │ HD       │ 1024×1024  │ ~$0.08      │
+  ├──────────┼────────────┼─────────────┤
+  │ HD       │ 1024×1792  │ ~$0.167     │
+  └──────────┴────────────┴─────────────┘
+
+  GPT-Image 5 (estimé) : OpenAI a tendance à baisser  les prix entre versions et améliorer la qualité.
+  Fourchette probable : $0.06–$0.12 pour HD. À
+  vérifier obligatoirement avant de builder.
+
+  Traduction en crédits (même logique)
+
+  En maintenant l'ancre 1 crédit = €0.008 et ton
+  modèle de marges :
+
+  Modèle: Nano Banana
+  Coût estimé/image: ~$0.04 (~€0.037)
+  Crédits équivalents: 5 cr
+  Marge plan Essential (400 cr): ~62%
+  Marge plan Pro (650 cr): ~75%
+  ────────────────────────────────────────
+  Modèle: Nano Banana 2
+  Coût estimé/image: ~$0.08 (~€0.074)
+  Crédits équivalents: 10 cr
+  Marge plan Essential (400 cr): ~38%
+  Marge plan Pro (650 cr): ~58%
+  ────────────────────────────────────────
+  Modèle: GPT-Image 5 (HD)
+  Coût estimé/image: ~$0.08–0.12 (~€0.074–0.11)
+  Crédits équivalents: 10–15 cr
+  Marge plan Essential (400 cr): Dépend prix final
+  Marge plan Pro (650 cr): ~45–60%
+
+  Recommandation crédit si GPT-Image 5 ≈ $0.08–0.10
+  : fixer à 10 crédits, même niveau que NB2 —
+  cohérence UX (Pro+ = 10 cr pour le premium, quel
+  que soit le modèle).
+
+  ---
+  3. La split proposée — évaluation
+
+  Nano Banana         → Premier choix, tous plans,
+  tous modes     (5 cr)
+  Nano Banana 2       → Deuxième choix Pro+, mode
+  FAITHFUL        (10 cr)
+  GPT-Image 5         → Deuxième choix Pro+, mode
+  CREATIVE        (10 cr)
+
+  Points forts de cette split :
+  - Sémantiquement cohérent : Gemini =
+  photorealisme/préservation, GPT = interprétation
+  artistique
+  - Économiquement propre : NB reste le moteur bas
+  coût, les deux premium au même niveau crédit
+  - Différenciation UX : tu peux marketer "Faithful
+  Precision — powered by Gemini" et "Creative Vision  — powered by GPT" comme des positions distinctes
+
+  Points de risque :
+
+  R1 — Safety filters (P1) : OpenAI applique des
+  filtres plus conservateurs sur les visages que
+  Google. Ton app fait de la transformation de
+  visages réels. Taux d'échec potentiellement plus
+  élevé en creative. Impact UX + remboursements
+  crédits.
+
+  R2 — Double dépendance fournisseur (P1) : Tu
+  passes de 1 provider (Google/Gemini) à 2 (+
+  OpenAI). Deux pannes possibles, deux systèmes de
+  facturation, deux ensembles de rate limits, deux
+  contrats, deux DPAs GDPR.
+
+  R3 — Prompt engineering cost (P2) : Construire et
+  calibrer un buildGPTImageCreativePrompt()
+  équivalent en qualité à ton système actuel =
+  travail non trivial. Plusieurs semaines de
+  calibration pour avoir la même cohérence que les
+  300+ lignes de Golden Master Prompt.
+
+  R4 — Données images OpenAI (P2) : OpenAI retient
+  les images soumises pour safety review (politique
+  active sur GPT-Image-1). À vérifier pour v5 +
+  implications GDPR subprocessor.
+
+  ---
+  4. Ce qu'il faudrait faire si on go GPT-Image 5
+
+  1. callGPTImageGeneration() dans aiClient.ts —
+  nouvelle fonction, format OpenAI (Responses API ou  Images API v2)
+  2. buildGPTImageCreativePrompt() — adaptateur qui
+  prend le contexte signatureBlend et le reformule
+  en langage naturel GPT-compatible (extraction
+  sémantique des technicians + derivative context)
+  3. enhance-image/index.ts — routing mode-aware :
+  if(mode === 'creative' && bananaModel ===
+  'gpt-image') → callGPTImageGeneration()
+  4. BananaModelSelector.tsx + 6 locales — UI
+  "Creative Vision" label
+  5. Credit cost : costPerVariantUnit = bananaModel
+  === 'gpt-image' ? 10 : bananaModel ===
+  'banana-pro' ? 10 : 5
+  6. Plan gate : même gate que NB2 (Pro+ seulement)
+  7. OpenAI API key dans Supabase secrets, nouveau
+  subprocessor dans DPIA
+  8. Fallback : si GPT-Image fail → retry NB (et non  NB2) pour éviter de doubler le coût
+
+  ---
+  5. Recommandation
+
+  Court terme (launch) : Go Nano Banana uniquement.
+  La split 3-modèles est une feature V2, pas une
+  nécessité au launch.
+
+  V2 recommandée : La split a du sens mais je
+  mettrais NB2 en deuxième choix universel (faithful  + creative) plutôt que mode-aware dans un premier
+  temps — moins de routing logic, moins de risque
+  d'erreur, et NB2 (Gemini) gère les deux modes
+  correctement. GPT-Image comme troisième option
+  "Creative Vision" seulement si tu veux vraiment
+  une différenciation artistique marquée.
+
+  Avant de builder quoi que ce soit GPT-Image :
+  - Vérifier les tarifs GPT-Image 5 officiels
+  (OpenAI pricing page)
+  - Vérifier la politique de rétention d'images
+  (GDPR subprocessor)
+  - Vérifier les content policies pour "face
+  beautification / before-after" (risque de blocage)  - Tester 5–10 prompts manuellement pour valider
+  que le style creative répond bien sans adaptation
+  lourde

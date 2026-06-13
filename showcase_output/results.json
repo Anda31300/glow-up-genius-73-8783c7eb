@@ -1,0 +1,876 @@
+{
+  "medium_Profil_1.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "1.png",
+    "before": "showcase_output\\medium\\Profil\\1\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7,
+        "file": "showcase_output\\medium\\Profil\\1\\after_1.png"
+      }
+    ],
+    "best_score": 7
+  },
+  "medium_Profil_10.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "10.png",
+    "before": "showcase_output\\medium\\Profil\\10\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\medium\\Profil\\10\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "medium_Profil_2.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "2.png",
+    "before": "showcase_output\\medium\\Profil\\2\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7,
+        "file": "showcase_output\\medium\\Profil\\2\\after_1.png"
+      }
+    ],
+    "best_score": 7
+  },
+  "medium_Profil_3.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "3.png",
+    "before": "showcase_output\\medium\\Profil\\3\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 8.4,
+        "file": "showcase_output\\medium\\Profil\\3\\after_1.png"
+      }
+    ],
+    "best_score": 8.4
+  },
+  "medium_Profil_4.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "4.png",
+    "before": "showcase_output\\medium\\Profil\\4\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 8.4,
+        "file": "showcase_output\\medium\\Profil\\4\\after_1.png"
+      }
+    ],
+    "best_score": 8.4
+  },
+  "medium_Profil_5.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "5.png",
+    "before": "showcase_output\\medium\\Profil\\5\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.8,
+        "file": "showcase_output\\medium\\Profil\\5\\after_1.png"
+      }
+    ],
+    "best_score": 6.8
+  },
+  "medium_Profil_6.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "6.png",
+    "before": "showcase_output\\medium\\Profil\\6\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\medium\\Profil\\6\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "medium_Profil_7.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "7.png",
+    "before": "showcase_output\\medium\\Profil\\7\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7,
+        "file": "showcase_output\\medium\\Profil\\7\\after_1.png"
+      }
+    ],
+    "best_score": 7
+  },
+  "medium_Profil_8.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "8.png",
+    "before": "showcase_output\\medium\\Profil\\8\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.6,
+        "file": "showcase_output\\medium\\Profil\\8\\after_1.png"
+      }
+    ],
+    "best_score": 7.6
+  },
+  "medium_Profil_9.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "9.png",
+    "before": "showcase_output\\medium\\Profil\\9\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 8.6,
+        "file": "showcase_output\\medium\\Profil\\9\\after_1.png"
+      }
+    ],
+    "best_score": 8.6
+  },
+  "medium_selfies_1.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "1.png",
+    "before": "showcase_output\\medium\\selfies\\1\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7,
+        "file": "showcase_output\\medium\\selfies\\1\\after_1.png"
+      }
+    ],
+    "best_score": 7
+  },
+  "medium_selfies_2.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "2.png",
+    "before": "showcase_output\\medium\\selfies\\2\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 8.6,
+        "file": "showcase_output\\medium\\selfies\\2\\after_1.png"
+      }
+    ],
+    "best_score": 8.6
+  },
+  "medium_selfies_3.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "3.png",
+    "before": "showcase_output\\medium\\selfies\\3\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.9,
+        "file": "showcase_output\\medium\\selfies\\3\\after_1.png"
+      }
+    ],
+    "best_score": 7.9
+  },
+  "medium_selfies_4.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "4.png",
+    "before": "showcase_output\\medium\\selfies\\4\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.9,
+        "file": "showcase_output\\medium\\selfies\\4\\after_1.png"
+      }
+    ],
+    "best_score": 7.9
+  },
+  "medium_selfies_5.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "5.png",
+    "before": "showcase_output\\medium\\selfies\\5\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.6,
+        "file": "showcase_output\\medium\\selfies\\5\\after_1.png"
+      }
+    ],
+    "best_score": 7.6
+  },
+  "medium_selfies_6.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "6.png",
+    "before": "showcase_output\\medium\\selfies\\6\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.2,
+        "file": "showcase_output\\medium\\selfies\\6\\after_1.png"
+      }
+    ],
+    "best_score": 7.2
+  },
+  "medium_selfies_7.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "7.png",
+    "before": "showcase_output\\medium\\selfies\\7\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.6,
+        "file": "showcase_output\\medium\\selfies\\7\\after_1.png"
+      }
+    ],
+    "best_score": 7.6
+  },
+  "medium_selfies_8.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "8.png",
+    "before": "showcase_output\\medium\\selfies\\8\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.8,
+        "file": "showcase_output\\medium\\selfies\\8\\after_1.png"
+      }
+    ],
+    "best_score": 6.8
+  },
+  "medium_selfies_9.png": {
+    "done": true,
+    "pass": "medium",
+    "intensity": "balanced",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "9.png",
+    "before": "showcase_output\\medium\\selfies\\9\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\medium\\selfies\\9\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_Profil_1.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "1.png",
+    "before": "showcase_output\\intense\\Profil\\1\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.9,
+        "file": "showcase_output\\intense\\Profil\\1\\after_1.png"
+      }
+    ],
+    "best_score": 7.9
+  },
+  "intense_Profil_10.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "10.png",
+    "before": "showcase_output\\intense\\Profil\\10\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.9,
+        "file": "showcase_output\\intense\\Profil\\10\\after_1.png"
+      }
+    ],
+    "best_score": 7.9
+  },
+  "intense_Profil_2.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "2.png",
+    "before": "showcase_output\\intense\\Profil\\2\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\Profil\\2\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_Profil_3.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "3.png",
+    "before": "showcase_output\\intense\\Profil\\3\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\Profil\\3\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_Profil_4.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "4.png",
+    "before": "showcase_output\\intense\\Profil\\4\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\Profil\\4\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_Profil_5.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "5.png",
+    "before": "showcase_output\\intense\\Profil\\5\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7,
+        "file": "showcase_output\\intense\\Profil\\5\\after_1.png"
+      }
+    ],
+    "best_score": 7
+  },
+  "intense_Profil_6.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "6.png",
+    "before": "showcase_output\\intense\\Profil\\6\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\Profil\\6\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_Profil_7.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "7.png",
+    "before": "showcase_output\\intense\\Profil\\7\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 8.4,
+        "file": "showcase_output\\intense\\Profil\\7\\after_1.png"
+      }
+    ],
+    "best_score": 8.4
+  },
+  "intense_Profil_8.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "Profil",
+    "image": "8.png",
+    "before": "showcase_output\\intense\\Profil\\8\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.6,
+        "file": "showcase_output\\intense\\Profil\\8\\after_1.png"
+      }
+    ],
+    "best_score": 7.6
+  },
+  "intense_Profil_9.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "Profil",
+    "image": "9.png",
+    "before": "showcase_output\\intense\\Profil\\9\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 7.1,
+        "file": "showcase_output\\intense\\Profil\\9\\after_1.png"
+      }
+    ],
+    "best_score": 7.1
+  },
+  "intense_selfies_1.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "1.png",
+    "before": "showcase_output\\intense\\selfies\\1\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 8.6,
+        "file": "showcase_output\\intense\\selfies\\1\\after_1.png"
+      }
+    ],
+    "best_score": 8.6
+  },
+  "intense_selfies_2.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "2.png",
+    "before": "showcase_output\\intense\\selfies\\2\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 8.6,
+        "file": "showcase_output\\intense\\selfies\\2\\after_1.png"
+      }
+    ],
+    "best_score": 8.6
+  },
+  "intense_selfies_3.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "3.png",
+    "before": "showcase_output\\intense\\selfies\\3\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\selfies\\3\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_selfies_4.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "4.png",
+    "before": "showcase_output\\intense\\selfies\\4\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\selfies\\4\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_selfies_5.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "5.png",
+    "before": "showcase_output\\intense\\selfies\\5\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.8,
+        "file": "showcase_output\\intense\\selfies\\5\\after_1.png"
+      }
+    ],
+    "best_score": 6.8
+  },
+  "intense_selfies_6.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "6.png",
+    "before": "showcase_output\\intense\\selfies\\6\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\selfies\\6\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_selfies_7.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "7.png",
+    "before": "showcase_output\\intense\\selfies\\7\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\selfies\\7\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "intense_selfies_8.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "social_media",
+    "source": "selfies",
+    "image": "8.png",
+    "before": "showcase_output\\intense\\selfies\\8\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.8,
+        "file": "showcase_output\\intense\\selfies\\8\\after_1.png"
+      }
+    ],
+    "best_score": 6.8
+  },
+  "intense_selfies_9.png": {
+    "done": true,
+    "pass": "intense",
+    "intensity": "intense",
+    "platform": "dating_apps",
+    "source": "selfies",
+    "image": "9.png",
+    "before": "showcase_output\\intense\\selfies\\9\\before.png",
+    "variants": [
+      {
+        "index": 0,
+        "score": 6.9,
+        "file": "showcase_output\\intense\\selfies\\9\\after_1.png"
+      }
+    ],
+    "best_score": 6.9
+  },
+  "medium_Profil_1.png_v1": {
+    "done": false
+  },
+  "medium_Profil_1.png_v2": {
+    "done": false
+  },
+  "medium_Profil_10.png_v1": {
+    "done": false
+  },
+  "medium_Profil_10.png_v2": {
+    "done": false
+  },
+  "medium_Profil_2.png_v1": {
+    "done": false
+  },
+  "medium_Profil_2.png_v2": {
+    "done": false
+  },
+  "medium_Profil_3.png_v1": {
+    "done": false
+  },
+  "medium_Profil_3.png_v2": {
+    "done": false
+  },
+  "medium_Profil_4.png_v1": {
+    "done": false
+  },
+  "medium_Profil_4.png_v2": {
+    "done": false
+  },
+  "medium_Profil_5.png_v1": {
+    "done": false
+  },
+  "medium_Profil_5.png_v2": {
+    "done": false
+  },
+  "medium_Profil_6.png_v1": {
+    "done": false
+  },
+  "medium_Profil_6.png_v2": {
+    "done": false
+  },
+  "medium_Profil_7.png_v1": {
+    "done": false
+  },
+  "medium_Profil_7.png_v2": {
+    "done": false
+  },
+  "medium_Profil_8.png_v1": {
+    "done": false
+  },
+  "medium_Profil_8.png_v2": {
+    "done": false
+  },
+  "medium_Profil_9.png_v1": {
+    "done": false
+  },
+  "medium_Profil_9.png_v2": {
+    "done": false
+  },
+  "medium_selfies_1.png_v1": {
+    "done": false
+  },
+  "medium_selfies_1.png_v2": {
+    "done": false
+  },
+  "medium_selfies_2.png_v1": {
+    "done": false
+  },
+  "medium_selfies_2.png_v2": {
+    "done": false
+  },
+  "medium_selfies_3.png_v1": {
+    "done": false
+  },
+  "medium_selfies_3.png_v2": {
+    "done": false
+  },
+  "medium_selfies_4.png_v1": {
+    "done": false
+  },
+  "medium_selfies_4.png_v2": {
+    "done": false
+  },
+  "medium_selfies_5.png_v1": {
+    "done": false
+  },
+  "medium_selfies_5.png_v2": {
+    "done": false
+  },
+  "medium_selfies_6.png_v1": {
+    "done": false
+  },
+  "medium_selfies_6.png_v2": {
+    "done": false
+  },
+  "medium_selfies_7.png_v1": {
+    "done": false
+  },
+  "medium_selfies_7.png_v2": {
+    "done": false
+  },
+  "medium_selfies_8.png_v1": {
+    "done": false
+  },
+  "medium_selfies_8.png_v2": {
+    "done": false
+  },
+  "medium_selfies_9.png_v1": {
+    "done": false
+  },
+  "medium_selfies_9.png_v2": {
+    "done": false
+  },
+  "intense_Profil_1.png_v1": {
+    "done": false
+  },
+  "intense_Profil_1.png_v2": {
+    "done": false
+  },
+  "intense_Profil_10.png_v1": {
+    "done": false
+  },
+  "intense_Profil_10.png_v2": {
+    "done": false
+  },
+  "intense_Profil_2.png_v1": {
+    "done": false
+  },
+  "intense_Profil_2.png_v2": {
+    "done": false
+  },
+  "intense_Profil_3.png_v1": {
+    "done": false
+  },
+  "intense_Profil_3.png_v2": {
+    "done": false
+  },
+  "intense_Profil_4.png_v1": {
+    "done": false
+  },
+  "intense_Profil_4.png_v2": {
+    "done": false
+  },
+  "intense_Profil_5.png_v1": {
+    "done": false
+  },
+  "intense_Profil_5.png_v2": {
+    "done": false
+  },
+  "intense_Profil_6.png_v1": {
+    "done": false
+  },
+  "intense_Profil_6.png_v2": {
+    "done": false
+  },
+  "intense_Profil_7.png_v1": {
+    "done": false
+  },
+  "intense_Profil_7.png_v2": {
+    "done": false
+  },
+  "intense_Profil_8.png_v1": {
+    "done": false
+  },
+  "intense_Profil_8.png_v2": {
+    "done": false
+  },
+  "intense_Profil_9.png_v1": {
+    "done": false
+  },
+  "intense_Profil_9.png_v2": {
+    "done": false
+  },
+  "intense_selfies_1.png_v1": {
+    "done": false
+  },
+  "intense_selfies_1.png_v2": {
+    "done": false
+  },
+  "intense_selfies_2.png_v1": {
+    "done": false
+  },
+  "intense_selfies_2.png_v2": {
+    "done": false
+  },
+  "intense_selfies_3.png_v1": {
+    "done": false
+  },
+  "intense_selfies_3.png_v2": {
+    "done": false
+  },
+  "intense_selfies_4.png_v1": {
+    "done": false
+  },
+  "intense_selfies_4.png_v2": {
+    "done": false
+  },
+  "intense_selfies_5.png_v1": {
+    "done": false
+  },
+  "intense_selfies_5.png_v2": {
+    "done": false
+  },
+  "intense_selfies_6.png_v1": {
+    "done": false
+  },
+  "intense_selfies_6.png_v2": {
+    "done": false
+  },
+  "intense_selfies_7.png_v1": {
+    "done": false
+  },
+  "intense_selfies_7.png_v2": {
+    "done": false
+  },
+  "intense_selfies_8.png_v1": {
+    "done": false
+  },
+  "intense_selfies_8.png_v2": {
+    "done": false
+  },
+  "intense_selfies_9.png_v1": {
+    "done": false
+  },
+  "intense_selfies_9.png_v2": {
+    "done": false
+  }
+}

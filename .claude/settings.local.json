@@ -202,7 +202,16 @@
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Utilisateur\\\\Desktop\\\\glow-up-genius-73-8783c7eb\" -Recurse -Filter \"*scoreImage*\" -ErrorAction SilentlyContinue)",
       "Bash(Select-Object -ExpandProperty FullName)",
       "WebFetch(domain:simonwillison.net)",
-      "Bash(./node_modules/.bin/tsc --noEmi)"
+      "Bash(./node_modules/.bin/tsc --noEmi)",
+      "mcp__plugin_supabase_supabase__list_projects",
+      "mcp__plugin_supabase_supabase__execute_sql",
+      "WebFetch(domain:r.jina.ai)",
+      "Bash(sed -n '3524,3535p' supabase/functions/enhance-image/index.ts)",
+      "Bash(sed -n '3639,3650p' supabase/functions/enhance-image/index.ts)",
+      "Bash(sed -n '3735,3742p' supabase/functions/enhance-image/index.ts)",
+      "Bash(sed -n '3796,3803p' supabase/functions/enhance-image/index.ts)",
+      "Bash(sort -t: -k2 -n)",
+      "mcp__plugin_supabase_supabase__apply_migration"
     ],
     "deny": [],
     "ask": []

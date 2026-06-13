@@ -28,12 +28,13 @@ export const historyQueryKey = (userId?: string) => ['history', userId] as const
 
 const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status, source_mode, render_mode";
 
-// Frame shaped from the AFTER image's natural ratio — the result is shown
-// uncropped (incl. outpainted formats) and the before aligns via object-cover.
+// Frame shaped from the BEFORE image's ratio — beforeSrc is a permanent Supabase
+// Storage URL (never expires). afterSrc can be a temporary provider URL that
+// expires and would cause null → square fallback → portrait mismatch.
 // forwardRef + prop spread so it can be a Radix DialogTrigger asChild target.
-const PairPreviewFrame = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { afterSrc: string }>(
-  ({ afterSrc, style, children, ...rest }, ref) => {
-    const ratio = useImageNaturalRatio(afterSrc);
+const PairPreviewFrame = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { afterSrc: string; beforeSrc?: string }>(
+  ({ afterSrc, beforeSrc, style, children, ...rest }, ref) => {
+    const ratio = useImageNaturalRatio(beforeSrc ?? afterSrc);
     return (
       <div ref={ref} {...rest} style={{ ...style, aspectRatio: ratio ?? 1 }}>
         {children}
@@ -42,6 +43,27 @@ const PairPreviewFrame = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   }
 );
 PairPreviewFrame.displayName = "PairPreviewFrame";
+
+// After half of the split thumbnail: error state is right-anchored so it stays
+// visible inside the clipPath: inset(0 0 0 50%) that hides the left half.
+const SplitAfterImage = ({ src }: { src: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) return (
+    <div className="w-full h-full bg-muted/40 flex items-center justify-end pr-2">
+      <ImageOff className="w-4 h-4 text-muted-foreground/50" />
+    </div>
+  );
+  return (
+    <img
+      src={src}
+      alt="After"
+      className="w-full h-full object-cover"
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+};
 
 const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: string; className?: string; onClick?: () => void }) => {
   const [failed, setFailed] = useState(false);
@@ -558,7 +580,7 @@ const History = () => {
                           beforeSrc={item.image_url}
                           afterSrc={item.chosen_improved_url}
                           trigger={
-                            <PairPreviewFrame afterSrc={item.chosen_improved_url} className="relative w-full cursor-pointer rounded-lg overflow-hidden group">
+                            <PairPreviewFrame afterSrc={item.chosen_improved_url} beforeSrc={item.image_url} className="relative w-full cursor-pointer rounded-lg overflow-hidden group">
                               {/* Before — left half */}
                               <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'inset(0 50% 0 0)' }}>
                                 <HistoryImage
@@ -567,13 +589,9 @@ const History = () => {
                                   className="w-full h-full object-cover"
                                 />
                               </div>
-                              {/* After — right half */}
+                              {/* After — right half — SplitAfterImage anchors error to right edge */}
                               <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'inset(0 0 0 50%)' }}>
-                                <HistoryImage
-                                  src={item.chosen_improved_url}
-                                  alt="After"
-                                  className="w-full h-full object-cover"
-                                />
+                                <SplitAfterImage src={item.chosen_improved_url} />
                               </div>
                               {/* Divider */}
                               <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-white z-10" />
@@ -624,12 +642,12 @@ const History = () => {
                             </div>
                           </div>
 
-                          {item.chosen_improved_url && (
+                          {item.chosen_improved_url ? (
                             <div className="space-y-1">
                               <p className="text-xs text-primary font-medium text-center">{t('beforeAfter.after')}</p>
                               <div className="relative aspect-square w-full">
                                 <HistoryImage
-                                  src={item.chosen_improved_url!}
+                                  src={item.chosen_improved_url}
                                   alt="Enhanced"
                                   className="w-full h-full object-cover rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
                                   onClick={() => navigate(`/before-after?id=${item.id}`)}
@@ -646,7 +664,14 @@ const History = () => {
                                 )}
                               </div>
                             </div>
-                          )}
+                          ) : item.processing_status !== 'processing' && item.processing_status !== 'failed' ? (
+                            <div className="space-y-1">
+                              <p className="text-xs text-muted-foreground text-center">{t('beforeAfter.after')}</p>
+                              <div className="relative aspect-square w-full flex items-center justify-center bg-muted/20 rounded-lg border-2 border-dashed border-border">
+                                <ImageOff className="w-6 h-6 text-muted-foreground/40" />
+                              </div>
+                            </div>
+                          ) : null}
                         </div>
                       )}
                     </div>

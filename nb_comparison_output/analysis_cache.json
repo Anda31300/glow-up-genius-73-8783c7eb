@@ -1,0 +1,355 @@
+{
+  "1.png": {
+    "theme_relevance": 6.5,
+    "technical_quality": 6,
+    "aesthetic_appeal": 6.5,
+    "identity_preservation": 7,
+    "final_score": 6.6,
+    "perceptual_similarity": null,
+    "explanation": "",
+    "advice": "",
+    "advice_quick": "",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien cadrée mais manque de piqué et souffre d'une légère sous-exposition typique des selfies en intérieur.",
+    "visualQualityScore": 7,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft warm lamp light",
+        "indoor plant bokeh"
+      ],
+      "remove": [
+        "blurry shelf clutter"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "neutral",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "denoise luminance",
+        "sharpen iris detail"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Optimise l'exposition globale pour un rendu professionnel type shooting studio, tout en préservant la douceur des traits.",
+        "coherentPrompt": "DIAGNOSIS: Correct Exposure, Fix Sharpness. VISUAL: Portrait with soft 5500K key light from 45 degrees. Lift shadows by 0.7EV using inverse square law logic. Apply deconvolution sharpening to iris and lashes. Preserve high-frequency skin texture and light melanin tone. Strict biometric fidelity. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Texture et Clarté Pro",
+        "description": "Accentue les détails fins de la peau et des cheveux pour une image haute définition digne d'un appareil reflex.",
+        "coherentPrompt": "DIAGNOSIS: Restore Skin Texture, Fix Sharpness. VISUAL: Enhance dermal micro-relief and vellus hair preservation. Apply Laplacian edge enhancement to dark hair strands. Maintain subsurface scattering (SSS) for skin translucency. Neutral D65 white balance. No geometry changes.",
+        "technical_focus": [
+          "texture",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "texture",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Contraste Séduction",
+        "description": "Renforce la profondeur visuelle et le contraste pour un profil percutant sur les applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Fix Contrast, Correct Exposure. VISUAL: Apply CLAHE for local contrast enhancement. Optimize global illumination with deep blacks and specular highlights on nose and forehead. Maintain natural skin tone. Soft bokeh background at f/2.8 to isolate subject. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "contrast",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Finition Haute Résolution",
+        "description": "Élimine le bruit numérique et lisse les imperfections tout en gardant un aspect totalement naturel et authentique.",
+        "coherentPrompt": "DIAGNOSIS: Denoise, Fix Sharpness. VISUAL: Remove luminance noise while preserving pore variance. High-pass filter sharpening at 1.0px radius. Chromatic adaptation to neutralize indoor shadows. Preserve exact facial proportions and light skin tone. 100% identity lock.",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 12525,
+    "quantum_scores": {
+      "identity": {
+        "score": 7,
+        "reasoning": "The facial structure and features are well-defined and appear natural. Skin texture is present though slightly softened in certain lighting transitions.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 6.5,
+          "skin_tone": 7,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6.5,
+        "reasoning": "The casual indoor setting and neutral attire align well with a relatable dating profile aesthetic. The lighting is soft and appropriate for the context.",
+        "subScores": {
+          "lighting_match": 7,
+          "background_logic": 6,
+          "outfit_coherence": 7,
+          "mood_alignment": 6
+        }
+      },
+      "aesthetics": {
+        "score": 6.5,
+        "reasoning": "The color palette is harmonious with warm, earthy tones. Depth of field provides decent separation, though the composition is a standard selfie crop.",
+        "subScores": {
+          "color_harmony": 7,
+          "depth_bokeh": 6.5,
+          "composition": 6,
+          "visual_pop": 6.5
+        }
+      },
+      "technical": {
+        "score": 6,
+        "reasoning": "Sharpness is adequate for social media but shows some minor noise in shadow areas. Exposure is balanced with no significant clipping.",
+        "subScores": {
+          "sharpness": 6.5,
+          "denoise_quality": 6,
+          "exposure": 6.5,
+          "resolution": 5
+        }
+      },
+      "final_score": 6.6
+    }
+  },
+  "1.png_intense": {
+    "theme_relevance": 6.5,
+    "technical_quality": 5.5,
+    "aesthetic_appeal": 6,
+    "identity_preservation": 7,
+    "final_score": 6.4,
+    "perceptual_similarity": null,
+    "explanation": "Portrait authentique avec une excellente base structurelle, mais souffrant d'un manque de piqué et d'un éclairage intérieur plat qui ternit le teint.",
+    "advice": "1. Utiliser une source de lumière latérale pour sculpter le visage. 2. Augmenter la vitesse d'obturation pour éviter le flou de bougé. 3. Nettoyer l'arrière-plan pour plus de professionnalisme.",
+    "advice_quick": "1. Utiliser une source de lumière latérale pour sculpter le visage. 2. Augmenter la vitesse d'obturation pour éviter le flou de bougé. 3. Nettoyer l'arrière-plan pour plus de professionnalisme.",
+    "advice_combinations": null,
+    "suggestedMode": "faithful",
+    "confidence": 0.9,
+    "reasoning": "L'image est de bonne qualité mais manque de finitions techniques (netteté, lumière). Le mode fidèle est idéal pour conserver l'identité parfaite de l'utilisatrice.",
+    "visualQualityScore": 6.5,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft rim light",
+        "subtle bokeh depth"
+      ],
+      "remove": [
+        "distracting shelf objects on right"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "deconvolution sharpening",
+        "noise reduction",
+        "white balance calibration"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Optimisation globale de l'image pour un rendu 'couverture de magazine' tout en préservant l'authenticité des traits.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Correct Exposure. VISUAL: Portrait of a woman with long dark hair. Apply 5500K softbox simulation from 45 degrees. Deconvolution sharpening 1.2px to restore iris and lash detail. Preserve high-frequency skin texture (pores, vellus hair) and light skin tone. Maintain exact facial geometry and beige top. Strict biometric fidelity. STAGING INFO: Staging limited to 0 items for intense intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.58
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Clarté Optique Pro",
+        "description": "Focus intense sur la netteté et la réduction du bruit numérique pour une image cristalline.",
+        "coherentPrompt": "DIAGNOSIS: Remove Noise, Enhance Sharpness. VISUAL: Apply Laplacian edge enhancement to facial features. Denoise with signal-to-noise optimization, preserving dermal micro-relief. Adaptive histogram equalization (CLAHE) for micro-contrast. Preserve natural melanin and identity. 85mm f/2.8 lens simulation for subtle background separation.",
+        "technical_focus": [
+          "sharpness",
+          "contrast",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "contrast",
+            "texture"
+          ],
+          "strength_multiplier": 0.58
+        }
+      },
+      {
+        "index": 2,
+        "name": "Lumière de Rencard Idéale",
+        "description": "Ambiance chaleureuse et flatteuse, idéale pour les applications de rencontre, améliorant le teint sans le modifier.",
+        "coherentPrompt": "DIAGNOSIS: Align Lighting, Soften Shadows. VISUAL: Warm 4500K ambient light with soft shadow fall-off (inverse square law). Subsurface scattering (SSS) for skin translucency. CIE Lab color adjustment to neutralize muddy shadows. Blur background clutter with Gaussian gradient. Maintain exact pose and identity markers. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "lighting",
+          "color_grading",
+          "background"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "color_grading",
+            "background"
+          ],
+          "strength_multiplier": 0.58
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION",
+          "POSE_BLOCKED"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Fidélité Haute Définition",
+        "description": "Restauration technique pure visant à simuler une capture par capteur plein format haut de gamme.",
+        "coherentPrompt": "DIAGNOSIS: Restore Texture, Fix Exposure. VISUAL: Global illumination simulation. Recover highlight detail in forehead and nose bridge. Preserve zone-specific pore variance. Chromatic adaptation to D65. High-pass sharpening 1.0px. Strict biometric/structural fidelity. Do NOT change geometry or pose. Preserve 42% of original pixels. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "texture",
+          "lighting",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "texture",
+            "lighting",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.58
+        },
+        "_complianceGuards": [
+          "POSE_BLOCKED"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.4784427372392487,
+      "aesthetic": 0.34242830193837653,
+      "technical": 0.10252344369412471,
+      "theme": 0.07660551712824998
+    },
+    "execution_time_ms": 13390,
+    "quantum_scores": {
+      "identity": {
+        "score": 7,
+        "reasoning": "The facial structure and features are well-defined and appear natural, though skin texture shows slight softening in certain areas.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 6.5,
+          "skin_tone": 7,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6.5,
+        "reasoning": "The casual indoor setting and attire are highly appropriate for a dating app context, conveying a relatable and authentic mood.",
+        "subScores": {
+          "lighting_match": 6.5,
+          "background_logic": 7,
+          "outfit_coherence": 7,
+          "mood_alignment": 6
+        }
+      },
+      "aesthetics": {
+        "score": 6,
+        "reasoning": "The color palette is muted and harmonious, though the composition is a standard selfie crop with moderate visual impact.",
+        "subScores": {
+          "color_harmony": 7,
+          "depth_bokeh": 6,
+          "composition": 5.5,
+          "visual_pop": 5.5
+        }
+      },
+      "technical": {
+        "score": 5.5,
+        "reasoning": "Technical execution is adequate, but there is noticeable grain in shadow regions and a slight lack of critical sharpness on the eyes.",
+        "subScores": {
+          "sharpness": 5,
+          "denoise_quality": 6,
+          "exposure": 6,
+          "resolution": 5
+        }
+      },
+      "final_score": 6.4
+    }
+  }
+}

@@ -1,0 +1,3119 @@
+diff --git a/.claude/settings.local.json b/.claude/settings.local.json
+index e8ddb202..0d172870 100644
+--- a/.claude/settings.local.json
++++ b/.claude/settings.local.json
+@@ -184,7 +184,13 @@
+       "Bash(ls src/lib/translations/)",
+       "Bash(wc -l src/lib/translations.ts)",
+       "Bash(Get-ChildItem -Path . -Force)",
+-      "Bash(playwright screenshot *)"
++      "Bash(playwright screenshot *)",
++      "Skill(run)",
++      "Bash(rtk next *)",
++      "Bash(cmd *)",
++      "Bash(py \"C:\\\\Temp\\\\responsive_audit.py\")",
++      "Bash(ping -n 5 127.0.0.1)",
++      "Bash(C:/Users/Utilisateur/AppData/Local/Programs/Python/Python311/python.exe -c ' *)"
+     ],
+     "deny": [],
+     "ask": []
+diff --git a/docs/architecture/COMPLIANCE_PROTOCOL.md b/docs/architecture/COMPLIANCE_PROTOCOL.md
+index 0b666cc7..91035cf9 100644
+--- a/docs/architecture/COMPLIANCE_PROTOCOL.md
++++ b/docs/architecture/COMPLIANCE_PROTOCOL.md
+@@ -153,6 +153,34 @@ Puis seulement reprendre le travail.
+ 
+ ---
+ 
++# PHASE 1.5 — REVUE CRITIQUE DU PLAN UTILISATEUR (si plan.txt fourni)
++
++**Déclenchement automatique** dès qu'un plan.txt, plan inline, ou fichier de spécification est fourni dans la session.
++
++> **→ Délégué à `MASTER_MISSION_PROTOCOL.md` Phase 2.5 pour la structure complète.**
++> Ce sont 5 sections OBLIGATOIRES dans cet ordre :
++> 1. ⚠️ DIVERGENCES CRITIQUES À TRANCHER — tableau paramètre | plan.txt | code actuel | conséquence + reco Claude
++> 2. 💡 EUREKA — 3-5 ajouts haut ROI absents du plan (filtrés Pareto 20% effort → 80% impact)
++> 3. ⚠️ PRÉCAUTIONS CRITIQUES — 3-5 risques concrets ignorés par le plan + mitigation
++> 4. 📋 MATRICE PLAN.txt vs AUDIT — tableau Item | Plan.txt | Audit | Reco (✅ ⚠️ ➕ ⏳ 🔄)
++> 5. ❓ QUESTIONS BLOQUANTES — 2-5 questions avec reco Claude + projection d'effort
++
++**Règle PREUVE OBLIGATOIRE** (v16.6) — pour tout item déclaré "déjà implémenté" :
++```
++✅ [Item] — DÉJÀ IMPLÉMENTÉ
++  Fichier : [path:lignes]
++  Code    : [extrait]
++  Preuve  : [pourquoi c'est suffisant]
++  Limites : [ce qui reste non couvert]
++```
++Un item déclaré implémenté sans fichier:lignes + extrait = NON VALIDÉ.
++
++**Anti-pattern** : sauter cette revue parce que le plan "semble aligné" → INTERDIT. La Phase 2.5 a attrapé des divergences critiques (V30 : thresholds 50/20/10 vs code 55/30/15) que l'alignement apparent aurait laissé passer en prod.
++
++Cette revue doit être faite **AVANT** Phase 2 (PRE-COMPLIANCE) et **APRÈS** Phase 1 (Ingestion). Elle est distincte du PRE-COMPLIANCE — son rôle est de remettre en question le plan, pas de le formatter.
++
++---
++
+ # PHASE 2 — PRE-COMPLIANCE
+ 
+ Avant toute modification.
+diff --git a/instructions.txt.txt b/instructions.txt.txt
+deleted file mode 100644
+index 40a05c02..00000000
+--- a/instructions.txt.txt
++++ /dev/null
+@@ -1,411 +0,0 @@
+-We need to stop patching visually one issue at a time.
+-
+-Do not code yet.
+-Do not commit.
+-Do not deploy.
+-Do not push.
+-
+-Produce a CORRECTIVE PRE-COMPLIANCE first.
+-
+-This is not a simple UI tweak.
+-This is a root-cause realignment of:
+-1. homepage premium desktop design
+-2. interactive hero background
+-3. legal/FAQ/trust copy safety
+-4. responsive behavior across all screen sizes
+-5. shared layout issues across public/private pages
+-
+-You must behave like a senior frontend lead + product designer + QA owner.
+-
+-────────────────────────────────────────
+-MISSION
+-────────────────────────────────────────
+-
+-The latest screenshots show that the product is improved, but still not launch-quality.
+-
+-Problems:
+-- homepage still feels partly like a mobile app adapted to desktop
+-- hero is better but still not premium enough
+-- background effect is not close to the intended design
+-- bubbles do not yet follow the correct product logic
+-- mobile spacing is often too loose
+-- some desktop pages may still feel over-centered, sparse, stretched, or zoom-dependent
+-- FAQ/legal/trust copy must not contain unsafe or inaccurate claims
+-
+-Your job is to identify the root causes and propose the smallest number of high-leverage fixes.
+-
+-Do not propose random page-by-page patches if a shared fix can solve multiple pages.
+-
+-────────────────────────────────────────
+-ABSOLUTE RULES
+-────────────────────────────────────────
+-
+-No code yet.
+-
+-Do not touch:
+-- Supabase functions
+-- AI/generation/scoring logic
+-- prompts
+-- payment provider code
+-- RevenueCat
+-- Telegram
+-- upload/generation business logic
+-- history logic
+-- profile logic
+-- billing logic
+-- MobileNav
+-- broad global CSS rewrite
+-- index.css unless absolutely necessary and explicitly justified
+-
+-Do not deconstruct existing app flows.
+-
+-Everything must be additive, controlled, and verified.
+-
+-────────────────────────────────────────
+-LEGAL / FAQ / TRUST COPY
+-────────────────────────────────────────
+-
+-Re-audit every public claim.
+-
+-Claims involving:
+-- credits
+-- free credits
+-- storage
+-- privacy
+-- retention
+-- deletion
+-- training data
+-- no ads
+-- no resale
+-- GDPR
+-- security/encryption
+-- speed claims
+-- mobile availability
+-
+-must be checked against:
+-- Terms
+-- Privacy Policy
+-- Cookie/GDPR docs
+-- actual code/config/migrations
+-- actual product behavior
+-
+-For each claim, provide:
+-
+-Claim:
+-File:
+-Where shown:
+-Risk level:
+-Supported by docs/product behavior? yes/no/unclear
+-Recommended wording:
+-
+-Do not invent legal answers.
+-Do not overclaim.
+-Do not say “no photo storage” unless strictly true.
+-Do not say “never share with third parties” if processors/DPA partners exist.
+-Do not claim 10 or 12 free credits unless proven from the real source of truth.
+-
+-If unclear, flag it.
+-
+-────────────────────────────────────────
+-INTERACTIVE BACKGROUND — FINAL TARGET
+-────────────────────────────────────────
+-
+-The homepage background must be a hero-only premium interactive layer.
+-
+-It must not apply globally.
+-
+-Scope:
+-- homepage only
+-- hero area only or strongly faded immediately after hero
+-- no visible effect behind HowItWorks, UseCases, FAQ
+-- no effect on /auth, /plans, /upload, /history, /profile, /billing
+-- desktop-first
+-- simplified or disabled on mobile
+-- disabled/simplified for prefers-reduced-motion
+-
+-Current issue:
+-The current background is too weak visually, but the wrong elements repeat too much.
+-The colored cursor halo must be removed.
+-
+-Desired visual mood:
+-- like the attached top-right soft gradient reference
+-- cream / soft white / pale pink base
+-- coral close to GlowRate coral
+-- soft flowing waves
+-- refined motion reacting to cursor movement
+-- no cyberpunk
+-- no gaming
+-- no neon
+-- no blob following the cursor
+-
+-The cursor should not have a big colored circle.
+-Instead, the background itself should gently react to cursor movement with waves/light motion.
+-
+-Magic wand:
+-- only on homepage hero
+-- only on the right “After” side
+-- never on the left “Before” side
+-- never below hero
+-- never on other routes
+-- never on mobile/touch
+-
+-────────────────────────────────────────
+-BUBBLE SYSTEM — FINAL LOGIC
+-────────────────────────────────────────
+-
+-This must be elegant, not gamified.
+-
+-All bubbles:
+-- behind content
+-- same transparency family
+-- more transparent than current references
+-- small
+-- premium glassmorphism
+-- different sizes within a restrained range for depth
+-- elegant typography
+-- not plain text in a shape
+-- not too big
+-- not distracting
+-- pointer-events none
+-
+-LEFT / BEFORE SIDE:
+-- on page load, randomly show between 1 and 4 bubbles
+-- these remain the base state
+-- lower scores, e.g. 5/10, 6/10
+-- round dark/black translucent bubbles
+-- gentle floating motion
+-- cursor proximity creates soft repulsion
+-- movement must be slow, damped, not chaotic
+-
+-MIDDLE TRANSITION:
+-- only when crossing the imaginary center line
+-- rounded-rectangle glass bubbles
+-- green when moving left → right
+-- red when moving right → left
+-- show +1/10, +2/10, +3/10 or -1/10, -2/10, -3/10
+-- number of transition bubbles must match the number of active left bubbles
+-- they appear near the middle, fall down, then disappear
+-
+-RIGHT / AFTER SIDE:
+-- round coral GlowRate score bubbles
+-- improved scores
+-- same transparency family
+-- appear based on the left scores + transition gains
+-- fade/clear when returning left
+-
+-LOGIC EXAMPLE:
+-If left side has:
+-5/10 and 6/10
+-
+-When crossing right:
+-middle could show +2 and +1.
+-
+-The lowest starting score should receive the highest gain:
+-5 + 2 = 7
+-6 + 1 = 7
+-
+-Right side shows:
+-7/10 and 7/10.
+-
+-When crossing back left:
+-middle shows -2 and -1
+-and left returns to:
+-5/10 and 6/10.
+-
+-The score mapping must be stable and coherent.
+-
+-No random incoherent scores.
+-
+-────────────────────────────────────────
+-HOMEPAGE LAYOUT
+-────────────────────────────────────────
+-
+-The homepage must stop feeling like a mobile app adapted to desktop.
+-
+-Hero desktop must feel like a real premium landing page.
+-
+-LEFT HERO:
+-- strong headline
+-- subtitle
+-- 2 or 3 compact benefit bullets
+-- CTA
+-- compact trust/privacy line
+-- no clutter
+-- legal/footer must not dominate the hero
+-
+-RIGHT HERO:
+-The product visual needs rethinking.
+-
+-Current issue:
+-The example image and mode buttons are not ordered ideally for desktop.
+-
+-Evaluate:
+-- image above buttons if it improves clarity
+-- better hierarchy between product image, mode toggles, and controls
+-- desktop product showcase should feel polished, not like mobile controls pasted into web
+-
+-TRUST STRIP:
+-- keep idea
+-- make it feel premium, not like a technical checklist
+-- integrate better with hero
+-
+-HOW IT WORKS:
+-- currently too generic
+-- make it tighter, more premium, more connected to the hero
+-
+-USE CASES:
+-- reduce placeholder feeling
+-- improve hierarchy
+-- avoid overly wide cards
+-- better rhythm and spacing
+-
+-FAQ / TRUST:
+-- legally accurate
+-- visually clean
+-- no overclaims
+-- no unsafe badges
+-
+-────────────────────────────────────────
+-GLOBAL RESPONSIVE SYSTEM
+-────────────────────────────────────────
+-
+-Do not only fix homepage.
+-
+-Audit shared layout issues across:
+-PUBLIC:
+-- /
+-- /auth
+-- /plans
+-- /before-after
+-
+-PRIVATE:
+-- /upload
+-- /history
+-- /profile
+-- /billing
+-- /characters
+-- generation/enhance flow if relevant
+-
+-Find grouped fixes:
+-- shared public page container strategy
+-- shared private content width strategy
+-- shared section spacing scale
+-- shared mobile spacing compression
+-- shared desktop max-width rules
+-- shared vertical rhythm rules
+-- shared button width rules if needed
+-
+-Mobile issue:
+-Several mobile screens have too much vertical spacing.
+-Reduce dead space while keeping breathing room.
+-
+-Desktop issue:
+-Some screens still feel over-centered, stretched, sparse, or zoom-dependent.
+-No page should require browser zoom-out to feel usable.
+-
+-────────────────────────────────────────
+-VIEWPORTS TO AUDIT
+-────────────────────────────────────────
+-
+-Mobile:
+-- 320×568
+-- 375×812
+-- 430×932
+-
+-Tablet:
+-- 768×1024
+-
+-Desktop:
+-- 1024×768
+-- 1280×800
+-- 1366×768
+-- 1440×900
+-- 1536×864
+-- 1920×1080
+-
+-At 100% browser zoom.
+-
+-If a page only works when zoomed out, it fails.
+-
+-────────────────────────────────────────
+-REPORT REQUIRED BEFORE CODING
+-────────────────────────────────────────
+-
+-Return:
+-
+-# CORRECTIVE PRE-COMPLIANCE — Sprint 1D Realignment
+-
+-## 1. Audit-source verification
+-- current modified files
+-- current new files
+-- which are active/imported
+-- BackgroundEffect scope
+-- PricingTeaser status
+-- particles status
+-
+-## 2. Legal/copy audit
+-Claim-by-claim table.
+-
+-## 3. Runtime visual findings
+-Based on latest screenshots:
+-- homepage
+-- background
+-- bubbles
+-- mobile spacing
+-- desktop layout
+-- private page risks
+-
+-## 4. Root-cause analysis
+-Group issues by shared cause.
+-Identify grouped fixes that solve multiple pages at once.
+-
+-## 5. Interactive background correction design
+-- final behavior
+-- bubble logic
+-- gradient/wave reaction
+-- cursor/wand behavior
+-- reduced-motion behavior
+-- mobile fallback
+-- performance strategy
+-
+-## 6. Homepage correction plan
+-- hero left
+-- hero right
+-- image/buttons order
+-- trust strip
+-- how it works
+-- use cases
+-- FAQ/trust
+-- footer/legal placement
+-
+-## 7. Global responsive correction plan
+-- public pages
+-- private pages
+-- generation flow pages
+-- mobile spacing
+-- desktop width
+-- shared wrappers/classes/components to adjust
+-
+-## 8. Files likely affected
+-Only actual repo paths.
+-No guessing.
+-
+-## 9. Do-not-touch confirmation
+-Explicitly confirm all forbidden areas remain untouched.
+-
+-## 10. Validation plan
+-Exact post-fix checklist for all viewport sizes and key routes.
+-
+-## 11. Approval boundary
+-Separate:
+-- confirmed
+-- newly proposed
+-- risky
+-- requires explicit approval before coding
+-
+-Stop after the report.
+-
+-No code.
+-No commit.
+-No deploy.
+-No push.
+\ No newline at end of file
+diff --git a/plan.txt b/plan.txt
+index b841b6fc..b06da9dc 100644
+--- a/plan.txt
++++ b/plan.txt
+@@ -1 +1 @@
+-claude --resume dcacb20b-8449-4074-84a3-603fd8e51f83
+\ No newline at end of file
++claude --resume ee7df045-0b10-4f49-9c08-654d435d5816
+\ No newline at end of file
+diff --git a/plan2.txt b/plan2.txt
+index cf4aa1e9..360fc37d 100644
+--- a/plan2.txt
++++ b/plan2.txt
+@@ -1,844 +1,557 @@
+-We are changing method from now on.
++STOP — STRICT VISUAL REPRODUCTION PROTOCOL
+ 
+-We will redesign / refine the product page by page, one page at a time.
++You must now work under a strict visual reproduction protocol.
+ 
+-For each page:
++This is not a generic redesign task.
++This is not an “inspired by” task.
++This is a reference-matching task.
+ 
+-1. We select visual references.
+-2. We choose the best architecture.
+-3. We define exactly what to keep, add, remove, and adapt.
+-4. You produce a PRE-COMPLIANCE.
+-5. Only after approval, you implement.
+-6. Then POST-COMPLIANCE + visual validation.
+-7. No commit/deploy/push until explicit approval.
++Your goal is to make the app look as close as possible to the provided references, while keeping our locked product/content constraints.
+ 
+-Current page:
+-HOMEPAGE `/`
++Do not improvise.
++Do not validate from memory.
++Do not validate from code only.
++Do not validate from dimensions only.
++Do not say “perfect”, “aligned”, “matched”, “✅”, or “close enough” unless a fresh localhost screenshot genuinely proves it.
+ 
+-Reference decision:
++Do not commit.
++Do not deploy.
++Do not push.
+ 
+-* Primary reference: A
+-* Secondary visual inspiration: B
+-* Do not use D
+-* Do not use the dark direction
+-* Do not use experimental bubbles/wand for V1
++0. SOURCE OF TRUTH
+ 
+-A is the master reference because it has the best:
++Use these as source of truth, in this order:
+ 
+-* architecture
+-* hierarchy
+-* conversion logic
+-* product demonstration
+-* trust-building
+-* premium but clean design
++Desktop reference screenshot
++Mobile reference screenshot
++Official GlowRate logo reference
++Current app content/text
++Current app structure/product logic
+ 
+-B is only secondary inspiration for:
++The design must come from the references.
++The content must remain from our app.
+ 
+-* soft premium background
+-* subtle coral/cream wave texture
+-* slightly more elegant ambient depth
++1. NON-NEGOTIABLE GOAL
+ 
+-The goal:
+-Rebuild the homepage so it feels like a real premium product landing page, not a mobile app stretched to desktop.
++The target is:
+ 
+-The final result must make people think:
+-“OK, this is clean, trustworthy, premium, and serious.”
++desktop UI visually matched to the desktop reference
++mobile UI visually matched to the mobile reference
++same premium white / black / lime language
++same visual density
++same spacing rhythm
++same button shapes
++same typography feel
++same card proportions
++same badge styles
++same control bar feel
++same overall composition
+ 
+-Do not code immediately.
+-First produce a PRE-COMPLIANCE for this homepage redesign pass.
++You are not allowed to drift away visually.
+ 
+-No commit.
+-No deploy.
+-No push.
+-
+-────────────────────────────────────────
++2. LOCKED CONTENT / PRODUCT RULES
+ 
+-1. HOMEPAGE DESIGN TARGET
+-   ────────────────────────────────────────
++These rules are mandatory.
+ 
+-The homepage must feel:
++Content lock
+ 
+-* premium
+-* warm
+-* clean
+-* trustworthy
+-* conversion-oriented
+-* beautiful
+-* product-led
+-* not gimmicky
+-* not over-designed
+-* not dark
+-* not cyberpunk
+-* not generic SaaS
+-* not like a stretched mobile app
++Do not change our existing homepage content except where explicitly approved.
+ 
+-Brand identity to preserve:
++Do not add extra text.
++Do not invent marketing copy.
++Do not add new sections.
++Do not add fake stats.
++Do not add extra trust lines.
++Do not add extra descriptions if they do not already exist.
+ 
+-* GlowRate logo
+-* coral / pink accent
+-* cream / soft white / pale pink base
+-* rounded cards
+-* soft glassmorphism
+-* subtle shadows
+-* light premium feel
+-* AI photo enhancement / self-improvement / natural retouching
++Hero controls lock
+ 
+-No experimental background:
++The HeroComparison controls must remain exactly 4 options.
+ 
+-* no score bubbles
+-* no delta bubbles
+-* no wand cursor
+-* no cursor interaction
+-* no Before/After watermark
+-* no visible gimmick effect
++No 5th option.
++No extra control.
++No restructuring of product logic.
+ 
+-V1 background must be:
++Trust strip lock
+ 
+-* soft
+-* premium
+-* gradient-only / ambient only
+-* visually present but not distracting
+-* close to reference B / A background mood
+-* cream / pale pink / coral
+-* subtle flowing wave texture if possible
+-* no huge pink band
+-* no hard blob
+-* no animated object following cursor
++Keep only these 5 trust items:
+ 
+-────────────────────────────────────────
+-2. DESKTOP HOMEPAGE STRUCTURE
+-────────────────────────────────────────
++Private by design
++GDPR compliant
++Fast results
++Natural-looking edits
++Secure processing
+ 
+-Follow reference A very closely structurally.
++Do not add Private by default.
++Do not duplicate Private by design.
++Do not invent supporting descriptions unless they already exist in our approved current data.
+ 
+-Expected desktop order:
++Mobile architecture lock
+ 
+-1. Top navigation
+-2. Hero section
+-3. Trust strip
+-4. Social proof / credibility block
+-5. Then current lower sections can continue after that:
++Do not rebuild the mobile app from scratch.
++Do not deconstruct the mobile structure.
++Do not change core responsive logic unless truly necessary for visual fidelity.
+ 
+-   * How It Works
+-   * Use Cases
+-   * FAQ / Privacy
++You may visually align mobile to the reference, but do not break its architecture.
+ 
+-But this sprint should prioritize the hero/top area quality.
++3. LOCKED BRAND COLORS
+ 
+-────────────────────────────────────────
+-3. TOP NAVIGATION
+-────────────────────────────────────────
++Use these exact values only:
+ 
+-Desktop nav should resemble reference A:
++black: #101010
++flat lime: #c3e313
++CTA gradient: linear-gradient(135deg, #ecfd62 0%, #c9ea1d 100%)
+ 
+-Left:
++Rules:
+ 
+-* GlowRate logo
++no random lime
++no random yellow-green
++no coral
++no salmon
++no pink
++no red
++no dark mode reinterpretation
+ 
+-Center/right links:
++If a surface is supposed to be white / off-white, keep it white / off-white.
++If an accent is supposed to be flat lime, use #c3e313.
++If a CTA is supposed to use the gradient, use the exact gradient above.
+ 
+-* Before & After
+-* How It Works
+-* Pricing
+-* FAQ
++4. MANDATORY VISUAL ITERATION LOOP
+ 
+-Right:
++This is the most important rule.
+ 
+-* Sign in
+-* Primary pill CTA: “Get Started” or “Enhance Your Photo”
++For every single zone, you must follow this exact loop:
+ 
+-Recommended:
++Inspect the reference screenshot carefully.
++Take a fresh localhost screenshot of the current state.
++Compare reference vs localhost visually.
++Write down the exact visual deltas.
++Modify only one zone at a time.
++Take a new localhost screenshot.
++Compare again.
++If still different, adjust again.
++Repeat until that zone is visually much closer.
++Stop and report before moving to the next zone.
+ 
+-* use “Get Started” if the button leads to onboarding/auth
+-* use “Enhance Your Photo” if it directly starts upload
+-* do not use confusing multiple CTAs with same destination
++This loop is mandatory:
+ 
+-Visual style:
++adjust → screenshot → compare → adjust → screenshot → compare
+ 
+-* height around 72–88px depending current layout
+-* clean white/cream translucent background
+-* subtle bottom border
+-* no heavy shadow
+-* nav links medium weight, dark gray
+-* active hover in coral
+-* CTA coral rounded pill
+-* CTA has arrow icon if existing icon system supports it
+-* CTA shadow soft, not glossy
++Do not skip the screenshot.
++Do not skip the comparison.
++Do not jump several zones ahead.
++Do not do a big-bang implementation.
+ 
+-Mobile nav:
++5. SCREENSHOT REQUIREMENTS
+ 
+-* preserve existing mobile nav if it is already part of the app shell
+-* do not modify MobileNav unless absolutely necessary
+-* mobile top hero header should not duplicate logos or conflict with bottom nav
++For desktop zones, always check at least:
+ 
+-────────────────────────────────────────
+-4. HERO DESKTOP — MASTER STRUCTURE
+-────────────────────────────────────────
++1440×900
++1366×768
+ 
+-Hero must be two-column desktop layout.
++For mobile zones, always check at least:
+ 
+-Left column:
++390×844
++375×812
+ 
+-* eyebrow badge
+-* strong H1
+-* subtitle
+-* benefit row
+-* CTA row
+-* micro trust line
++If needed, also verify:
+ 
+-Right column:
++320×568
++430×932
+ 
+-* large before/after product visual card
+-* controls below image
+-* card styled like a polished product showcase
++Use real viewport screenshots from localhost.
++Do not validate from partial crops only.
++Crops are allowed in addition, not instead.
+ 
+-Hero should fit elegantly in first viewport at 1366×768 and 1440×900 without needing zoom-out.
++6. REQUIRED EXECUTION ORDER
+ 
+-No element should feel cramped, but no huge empty spaces.
++You must work in this order only:
+ 
+-Recommended desktop container:
++Desktop nav + logo
++Desktop left black motif / left composition
++Desktop hero badge
++Desktop hero text block
++Desktop comparison card
++Desktop controls bar
++Desktop trust strip
++Mobile visual alignment
++Final global polish pass
+ 
+-* max-width around 1180–1280px
+-* centered
+-* horizontal padding 32–48px
+-* vertical hero padding balanced around 64–88px top/bottom, depending nav
+-* grid columns around 48% / 52% or 45% / 55%
+-* align-items center
+-* gap around 48–72px
++Do not do all zones at once.
+ 
+-Important:
+-At 1024×768, the hero must still fit without becoming oversized.
+-Use clamp values, not rigid huge sizes.
++7. VERY IMPORTANT — EXACT VISUAL ISSUES TO FIX
+ 
+-────────────────────────────────────────
+-5. HERO LEFT COLUMN DETAILS
+-────────────────────────────────────────
++Below is the exact guidance for what remains wrong and how to fix it.
+ 
+-Eyebrow badge:
+-Text:
+-“AI Enhancement Engine”
++ZONE 1 — DESKTOP NAV + LOGO
++Objective
+ 
+-Style:
++Make the nav look visually much closer to the desktop reference.
+ 
+-* pill badge
+-* soft pale coral background
+-* coral text
+-* small sparkle icon if already available
+-* border 1px soft coral/rose
+-* rounded-full
+-* not too tall
+-* subtle, premium
++Required characteristics
++floating white pill
++soft premium shadow
++generous horizontal breathing room
++centered nav links
++lime “Get Started” CTA with dark circular arrow area
++elegant premium proportions
++no visual artifact from the left black motif bleeding into the nav margin
++Logo
+ 
+-H1:
+-Use reference A direction.
++The logo must be visually closer to the reference.
+ 
+-Recommended H1:
+-“Transform Any Photo Into Its Best Version”
++Requirements
++use the official GlowRate logo direction
++black wordmark
++lime star
++better match the wordmark font feel
++current font is still not exact enough in spirit / letterform feel
++do not settle for “close enough”
+ 
+-Highlight:
+-“Best Version” in GlowRate coral gradient or solid coral.
++If the exact font is unavailable:
+ 
+-Typography:
++choose the closest possible font
++then adjust weight / spacing / scale to visually approach the reference better
+ 
+-* very strong weight, around 700–800
+-* tight line-height
+-* desktop size approx clamp(42px, 5vw, 68px)
+-* 1024 desktop should not wrap awkwardly
+-* mobile size approx 34–42px depending viewport
+-* color near #0f172a / dark navy-black
+-* coral highlight matches existing app coral
++Do not let the left black motif visually pollute the nav area.
+ 
+-Do not use fake overly dramatic wording.
+-Do not say unrealistic claims.
++ZONE 2 — DESKTOP LEFT BLACK MOTIF / COMPOSITION
+ 
+-Subtitle:
+-Recommended:
+-“AI scoring, pro retouch, and natural enhancement in one seamless experience.”
++This is one of the biggest remaining problems.
+ 
+-Style:
++Current issue
+ 
+-* max-width around 460–540px
+-* muted dark gray
+-* readable line-height
+-* not too small
+-* desktop approx 18–20px
+-* mobile approx 14–16px
++The current left black motif is still wrong.
+ 
+-Benefit row:
+-Use 4 compact benefits like reference A.
++It:
+ 
+-Recommended:
++cuts off too abruptly
++does not extend properly to the top
++feels like a cropped strip or slice
++is not sculptural enough
++is not stretched enough toward the center
++is not rounded / flowing enough
++does not compress the composition properly
++makes the left side feel structurally wrong compared to the reference
++What the reference is doing
+ 
+-* 4 AI variants
+-* 16-point scoring
+-* Fast results
+-* Private by design
++The reference has a large off-canvas sculptural black form.
+ 
+-Style:
++It:
+ 
+-* inline row on desktop
+-* icons in coral
+-* small but readable
+-* gap around 22–32px
+-* wrap gracefully at 1024 if needed
+-* on mobile: 2×2 grid or compact wrap, not too much vertical space
++begins from the very top-left edge
++runs continuously downward
++is mostly offscreen
++enters the canvas enough to create personality
++has a curved, elongated, elegant “blade / sail / wedge” feeling
++reaches more toward the center around the hero
++makes the left content area feel slightly pushed toward the image block
++creates a premium asymmetrical composition
++Additional detail you missed
+ 
+-Do not use “Under 60 seconds”.
+-Do not use “Results in seconds”.
+-Use “Fast results”.
++The black motif must also include the two curved lines integrated into the motif:
+ 
+-CTA row:
+-Primary CTA:
+-“Enhance Your Photo”
++one curved line above the lime star
++one curved line below the lime star
+ 
+-Secondary CTA:
+-“See Before & After”
++These two lines are part of the visual identity of the motif and must be present.
+ 
+-Primary style:
++Required shape behavior
+ 
+-* coral filled button
+-* rounded-xl or rounded-2xl
+-* height around 56–64px desktop
+-* strong but not oversized
+-* white text
+-* medium/bold
+-* arrow icon on the right
+-* soft coral shadow
+-* hover slightly brighter / lifted if current design supports it
++The final motif must:
+ 
+-Secondary style:
++touch the top edge cleanly
++not feel chopped
++be more elongated
++be more rounded / sculptural
++reach more toward the center
++remain mostly offscreen
++not cover the hero text
++not interfere with the nav
++include the lime star
++include the two curved lines around the star
++visually compress the layout so the left content and the right image feel tighter and more intentionally composed
++Important
+ 
+-* white/cream glass button
+-* subtle border
+-* dark text
+-* small image/gallery icon if available
+-* similar height to primary
+-* lower visual priority
++Do not turn it into:
+ 
+-CTA row desktop:
++a giant black wall
++a thin black line
++a crude diagonal cut
++a random decorative slice
+ 
+-* horizontal
+-* gap around 16–20px
+-* not full width unless mobile
+-
+-CTA row mobile:
+-
+-* primary can be full width
+-* secondary can be full width or hidden if too much clutter
+-* avoid huge vertical gap
++It must feel like a premium sculptural offscreen shape.
+ 
+-Micro trust line below CTAs:
+-Recommended:
+-“GDPR compliant · Private by default · No in-app ads”
++Layout consequence
+ 
+-Alternative if “Private by default” is safer than “No training data”.
+-Do not use “No training data” unless legal docs support it exactly.
+-Do not use “guaranteed”.
+-Do not use “no photo storage”.
+-Do not use “never share”.
+-
+-Style:
+-
+-* small muted text
+-* shield icon optional
+-* subtle
+-* not like a footer
+-* should support conversion, not clutter
+-
+-Remove legal footer links from hero if they clutter the hero.
+-Legal links can stay lower/footer if already present elsewhere.
+-The hero should not look like a legal footer.
+-
+-────────────────────────────────────────
+-6. HERO RIGHT PRODUCT VISUAL
+-────────────────────────────────────────
++After correcting this motif, the content area to its right should feel:
+ 
+-The right side should be a polished product showcase like reference A.
++more visually nestled
++more intentionally compressed
++closer in compositional tension to the example image on the right
++ZONE 3 — HERO BADGE ABOVE THE H1
+ 
+-Core:
++The current badge is still not visually correct.
+ 
+-* large before/after comparison image
+-* score badges top-left and top-right
+-* before/after labels bottom-left and bottom-right
+-* central slider handle
+-* controls below image in one clean glass control bar
++Target badge structure
+ 
+-Important:
+-The image must be above the controls on desktop.
++The badge above the hero title must match the reference much more closely.
+ 
+-Desktop right card:
++Required structure:
+ 
+-* rounded-3xl
+-* subtle glass background
+-* soft white border
+-* premium shadow
+-* image large and dominant
+-* card width around 520–640px depending viewport
+-* image ratio approx 4:3 or current comparison ratio
+-* avoid tiny image
+-* avoid oversized image that breaks 1024×768
++outer pill: white background
++subtle premium border / very soft shadow
++on the left: a larger lime icon block
++inside that block: a black star
++on the right: dark gray text
++overall spacing, proportions and icon size must match the reference closely
++Important corrections
+ 
+-Controls below image:
++The badge should not feel like:
+ 
+-* Selfie / Portrait
+-* Couple / Group
+-* Pro Retouch
+-* Magic Transform
++a pale lime capsule
++a tiny icon with weak emphasis
++lime text
++a generic pill
+ 
+-Style:
++It should feel like:
+ 
+-* one horizontal segmented control area below image
+-* active pill black/dark or coral depending current state
+-* inactive controls subtle
+-* use icons if already available
+-* keep readable but secondary
+-* no clutter
+-
+-On mobile:
+-
+-* image should remain central and not too small
+-* controls can be above or below depending current UX, but spacing must be tighter
+-* if controls below image make mobile too tall, preserve the existing mobile order
+-* do not break mobile layout
++white premium badge
++lime icon block on the left
++black star inside
++dark gray label text on the right
++strong visual match to the reference
++ZONE 4 — HERO TEXT BLOCK
++H1
+ 
+-Hero right mobile:
++The H1 must match the reference much more closely in:
+ 
+-* no giant desktop card shadow
+-* comparison image around 240–300px wide depending screen
+-* centered
+-* CTA should remain visible without excessive scrolling
++scale
++line breaks
++line height
++visual dominance
+ 
+-────────────────────────────────────────
+-7. BACKGROUND
+-────────────────────────────────────────
++The target is a more dominant title, closer to the reference.
+ 
+-Use A as structure and B as background refinement.
++Use a safe responsive approach:
+ 
+-Background style:
++not too small
++not too huge
++no desktop overflow
++no broken wrapping
++Typography rules
++
++The title style must visually match the reference:
+ 
+-* base: cream / soft white / pale pink
+-* soft coral gradient mostly from top-right / right side
+-* subtle wave line texture from B
+-* very light mesh depth
+-* no hard sections
+-* no visible huge pink band
+-* no blobs that look like circles
+-* no cursor effects
+-* no bubbles
+-* no watermark text
++bold geometric sans feel
++strong presence
++tight line-height
++clean premium rhythm
++“Best Version”
+ 
+-Implementation:
++This part must follow the approved reference direction being used.
+ 
+-* keep BackgroundEffect simple
+-* CSS-only if possible
+-* no JS interaction
+-* no requestAnimationFrame
+-* no physics
+-* no cursor classes
+-* no custom cursor
+-* no random score logic
+-* no score bubbles
++Do not randomly reinterpret it.
++
++Subtitle
++
++Keep our current text content, but match the reference better in:
++
++tone of gray
++spacing below H1
++line length
++visual balance
++Important composition note
++
++The text block should sit visually closer to the right image block than it currently does once the black motif is fixed.
++
++ZONE 5 — DESKTOP COMPARISON CARD
++Goal
++
++The comparison card must feel more premium, larger, and closer to the reference.
++
++Required checks
++overall size
++crop
++corner radius
++shadows
++image dominance
++before/after divider placement
++score badge size and style
++relationship to the green background accent shape behind it
++Important
+ 
+-The background must support the content.
+-It must not become the content.
++Make it larger / more dominant only if:
+ 
+-Opacity:
++it still fits at 1366×768
++it does not push the trust strip offscreen
++the layout still feels balanced
+ 
+-* more visible than current nearly-white background
+-* still subtle enough behind text
+-* test at 1024, 1366, 1440, 1920
++Do not enlarge blindly.
+ 
+-Reduced motion:
++ZONE 6 — DESKTOP CONTROLS BAR
++Goal
+ 
+-* if animated waves exist, respect prefers-reduced-motion
+-* static fallback must look good
++The controls bar under the comparison card must match the reference much more closely.
+ 
+-────────────────────────────────────────
+-8. TRUST STRIP
+-────────────────────────────────────────
++Rules
++exactly 4 controls
++same premium dark bar feel
++correct height
++correct separators
++correct icon scale
++correct label scale
++correct active state
++correct inactive state
++no crowding
++no awkward wrapping
++Active state
+ 
+-Below hero, use a trust strip like reference A.
++Must match the approved visual direction precisely:
+ 
+-Recommended items:
++correct lime treatment
++correct pill shape
++correct contrast
++ZONE 7 — DESKTOP TRUST STRIP
++Goal
+ 
+-* Private by design
+-* GDPR compliant
+-* Fast results
+-* Natural-looking edits
+-* TLS 1.3 encrypted
++Visually match the trust strip styling of the reference without inventing new copy.
+ 
+-But verify legal/product accuracy.
++Allowed changes
++height
++padding
++icon size
++card styling
++dividers
++text hierarchy
++shadow
++spacing
++Forbidden
++adding new support descriptions if they do not already exist
++adding new items
++adding Private by default
++duplicating Private by design
++Keep only
++Private by design
++GDPR compliant
++Fast results
++Natural-looking edits
++Secure processing
++ZONE 8 — MOBILE VISUAL ALIGNMENT
+ 
+-Possible safer version:
++Once desktop is genuinely close, move to mobile.
+ 
+-* Private by design
+-* GDPR compliant
+-* Fast results
+-* Natural-looking edits
+-* Secure processing
++Goal
+ 
+-Do not say “TLS 1.3 encrypted” unless this is true and supported by infrastructure.
+-If unsure, use “Secure processing”.
++Mobile must visually align to the approved mobile reference while using the approved GlowRate logo direction.
+ 
+-Style:
++Requirements
++preserve mobile app structure
++preserve product logic
++preserve 4 controls
++visually match:
++header
++logo placement
++hero typography
++badge style
++comparison area
++CTA
++controls
++bottom nav
++colors
++shadow language
++radii
++spacing
++Important
+ 
+-* horizontal glass card
+-* centered
+-* max-width aligned with hero container
+-* white translucent background
+-* rounded-2xl or rounded-3xl
+-* subtle border
+-* soft shadow
+-* 5 evenly spaced items
+-* icons muted/coral
+-* separators between items on desktop
+-* mobile: either hide, scroll horizontally, or wrap into 2 rows if clean
+-* should not feel like a technical checklist
++Do not rebuild mobile from scratch.
++Do not improvise new mobile logic.
++Do not add extra copy.
+ 
+-────────────────────────────────────────
+-9. SOCIAL PROOF / CREDIBILITY BLOCK
+-────────────────────────────────────────
++8. REPORTING FORMAT — MANDATORY
+ 
+-Reference A includes a review/testimonial block.
++After each zone, your report must contain:
+ 
+-Important:
+-Do not invent fake metrics.
++A. Reference observation
+ 
+-If we do not have real users/reviews:
+-Do not use:
++What the reference visually shows in that zone.
+ 
+-* “Trusted by thousands”
+-* “12,500 reviews”
+-* fake names
+-* fake verified users
+-* fake star ratings
+-* fake “10M+ enhancements”
++B. Localhost observation
+ 
+-Instead use a safe early-stage credibility block.
++What the current localhost screenshot visually shows in that zone.
+ 
+-Option A safe wording:
+-“Built for natural-looking photo enhancement”
+-“Fast, private, and easy to use.”
+-
+-Option B safe testimonial-like block:
+-If no real testimonial exists, do not create fake one.
+-Use generic product promise, not fake social proof.
++C. Exact delta
+ 
+-Recommended V1 block:
++What is still different.
+ 
+-* left: “Designed for natural-looking results”
+-* middle: “AI scoring + pro retouch in one flow”
+-* right: “Privacy-first by design”
++D. Changes made
+ 
+-Or:
++Which files were touched and what was changed.
+ 
+-* “Early access”
+-* “Built for privacy-first AI photo enhancement”
+-* “No ads in-app · No data resale · Character references stay tied to your own experience”
++E. Fresh screenshot confirmation
+ 
+-If any actual real testimonial exists, use it. Otherwise keep it as product credibility, not fake social proof.
++State which fresh viewport screenshots were taken.
+ 
+-Style:
++F. Remaining delta
+ 
+-* glass card below trust strip
+-* not too tall
+-* elegant
+-* can include small stars only if not implying fake reviews
+-* no fake avatars
++Be honest about what is still not matching.
+ 
+-If this block feels forced, it can be simplified.
++G. Fit validation
+ 
+-────────────────────────────────────────
+-10. HOW IT WORKS / USE CASES / FAQ BELOW
+-────────────────────────────────────────
++Confirm whether:
+ 
+-Keep lower sections but adapt to the new homepage hierarchy.
++1366×768 still fits
++1440×900 still fits
++for mobile zones: 390×844 and 375×812 still fit
++Example of correct reporting
+ 
+-How It Works:
++“Reference badge has a white pill, large lime icon block with black star, dark gray text.
++Current localhost badge still has too much lime tint and the icon block is too small.
++I changed X in file Y.
++Fresh screenshots taken at A and B.
++Now the badge is closer, but the text color is still slightly too light and the icon block needs 2–3px more presence.”
+ 
+-* should come after hero/trust/proof
+-* title clean
+-* subtitle:
+-  “3 steps. Results in minutes.”
+-* not “under 60 seconds”
+-* visually tighter and more premium
+-* not too much empty space
++Forbidden reporting style
+ 
+-Use Cases:
++Do not say:
+ 
+-* cards should not feel like placeholders
+-* keep soft card style
+-* avoid huge gaps
+-* desktop max-width aligned with hero/trust
+-* mobile spacing tighter
+-
+-FAQ / Privacy:
+-
+-* right privacy block should align cleanly with FAQ
+-* title should be “Built for privacy”, not “Your privacy, guaranteed”
+-* avoid legal overclaims
+-* FAQ answers must match Terms/Privacy/product behavior
+-* no “moderation queue” wording unless real user-facing feature exists
+-* Character FAQ:
+-  Recommended:
+-  “GlowRate does not use your photos to train general AI models. If you choose Character features, your reference photos may be used only for your own character experience and identity consistency.”
+-
+-────────────────────────────────────────
+-11. MOBILE HOMEPAGE DESIGN
+-────────────────────────────────────────
+-
+-Mobile must be specifically designed, not just desktop stacked.
+-
+-Mobile target:
+-
+-* compact
+-* polished
+-* not overly spaced
+-* CTA visible early
+-* no excessive vertical gaps
+-* no duplicated logo/header
+-* bottom nav preserved if part of app shell
+-* no need to scroll through huge empty spaces
++“looks good”
++“aligned”
++“match”
++“✅”
++only because code values were changed.
+ 
+-Mobile structure:
++Visual proof is required.
+ 
+-1. top logo/header
+-2. eyebrow badge
+-3. H1
+-4. subtitle
+-5. compact benefits, maybe 2×2 or horizontal wrap
+-6. product visual
+-7. primary CTA
+-8. micro trust line
+-9. optional trust strip simplified
+-
+-Spacing:
+-
+-* reduce excessive gaps between title / controls / image / CTA
+-* avoid `justify-between` style vertical stretching
+-* use predictable `gap` scale
+-* target around 16–24px between major blocks
+-* CTA should not be pushed too low
+-* product visual should not be tiny
+-* do not over-compress text
+-
+-Mobile H1:
+-
+-* around 34–40px
+-* line-height tight but readable
+-* highlight remains coral
+-* centered if current mobile design works better
+-* desktop left-aligned, mobile centered is acceptable
+-
+-Mobile CTA:
+-
+-* full width or near full width
+-* height around 52–56px
+-* primary only may be enough
+-* secondary CTA can be hidden or below if it does not clutter
+-
+-Mobile background:
+-
+-* simpler
+-* less animated
+-* no waves that create noise
+-* no bubbles
+-* no cursor effects
+-
+-Mobile trust:
+-
+-* micro trust line under CTA
+-* avoid long footer/legal links inside hero
+-* legal links can be lower
+-
+-Test:
+-
+-* 320×568
+-* 375×812
+-* 430×932
+-
+-The page must feel intentional on each, not just acceptable.
+-
+-────────────────────────────────────────
+-12. COPY / LEGAL GUARDRAILS
+-────────────────────────────────────────
+-
+-Do not use:
+-
+-* under 60 seconds
+-* results in seconds
+-* guaranteed
+-* no photo storage
+-* never store
+-* never share
+-* no training data if too broad
+-* trusted by thousands unless true
+-* fake reviews
+-* fake users
+-* fake metrics
+-* 1 month free if mathematically false
+-* save if saving <= 0
+-
+-Use safer alternatives:
+-
+-* Fast results
+-* Results in minutes
+-* Built for privacy
+-* Private by design
+-* No data resale
+-* No in-app ads
+-* Privacy-first processing
+-* No general AI model training
+-* Character references used only for your own character experience
+-
+-All translations must preserve the same legal strength as English.
+-No locale should make stronger promises.
+-
+-────────────────────────────────────────
+-13. FILE SCOPE
+-────────────────────────────────────────
+-
+-Before coding, inspect actual repo paths and list exact files.
+-
+-Likely files:
+-
+-* src/pages/Index.tsx
+-* src/components/HeroSection.tsx
+-* src/components/HeroComparison.tsx
+-* src/components/landing/BackgroundEffect.tsx
+-* src/components/TrustFaqSection.tsx
+-* src/components/HowItWorksSection.tsx
+-* src/components/landing/UseCasesSection.tsx
+-* src/lib/translations/en.ts
+-* src/lib/translations/fr.ts
+-* src/lib/translations/de.ts
+-* src/lib/translations/es.ts
+-* src/lib/translations/it.ts
+-* src/lib/translations/pt.ts
+-
+-Maybe:
+-
+-* TopNav if nav labels / CTA need adjustment
+-
+-Do not touch:
+-
+-* Supabase
+-* AI/scoring logic
+-* prompts
+-* payment provider logic
+-* RevenueCat
+-* Telegram
+-* MobileNav
+-* index.css broad rewrite
+-* backend functions
+-* private app flows
+-
+-If you need to touch a file outside the likely list, explain why before coding.
+-
+-────────────────────────────────────────
+-14. REQUIRED PRE-COMPLIANCE BEFORE CODING
+-────────────────────────────────────────
+-
+-Do not code immediately.
+-
+-Return a PRE-COMPLIANCE with:
+-
+-1. Reference interpretation
+-
+-* what from A will be copied structurally
+-* what from B will be borrowed visually
+-* what will be avoided from C/D
+-
+-2. Homepage architecture
+-
+-* desktop structure
+-* mobile structure
+-* section order
+-* hero layout
+-* trust strip
+-* credibility block
+-* lower sections
+-
+-3. Exact copy plan
+-
+-* H1
+-* subtitle
+-* benefits
+-* CTAs
+-* trust line
+-* trust strip items
+-* HowItWorks subtitle
+-* FAQ/privacy title
+-* any copy removed/replaced
+-
+-4. Design details
+-
+-* typography scale
+-* button styles
+-* card styles
+-* background style
+-* spacing system
+-* desktop widths
+-* mobile spacing
+-
+-5. Legal / claim safety
+-
+-* list any risky claims avoided
+-* list safe replacements
+-* explain whether social proof is real or replaced by safe credibility copy
+-
+-6. Files likely touched
+-
+-* exact repo paths only
++9. FINAL RULES
+ 
+-7. Responsive validation plan
+-   Viewports:
++You must not:
+ 
+-* 320×568
+-* 375×812
+-* 430×932
+-* 768×1024
+-* 1024×768
+-* 1280×800
+-* 1366×768
+-* 1440×900
+-* 1536×864
+-* 1920×1080
+-
+-8. Do-not-touch confirmation
+-
+-9. Approval boundary
+-   End with:
+-   “No code until user approves this PRE-COMPLIANCE.”
++code from memory
++validate from assumptions
++drift into your own redesign
++declare success too early
++batch many risky changes at once
+ 
+-No code.
+-No commit.
+-No deploy.
+-No push.
++You must:
+ 
+-Je confirme cette direction comme référence homepage finale.
++compare the reference every time
++compare the localhost every time
++iterate visually every time
++fix one zone at a time
++stop and report after each zone
++10. START CONDITION
+ 
++Start with:
+ 
++Zone 1 only
++Desktop nav
++Desktop logo
+ 
+-Utilise cette image comme référence principale pour la homepage desktop (7a2f53e4-9cc7-4d61-a50e-2fa7ff6dc3a8.png)
++Then stop, take fresh screenshots, report honestly, and wait before moving to Zone 2.
+ 
+-Objectif :
+-reproduire au maximum cette architecture, cette hiérarchie, ce niveau de finition, ce style de background, ce style de hero, ce style de boutons, ce style de trust strip et ce niveau premium.
++Do not touch the other zones yet.
+ 
+-À adapter uniquement si nécessaire pour respecter :
+-- les composants existants
+-- le responsive mobile
+-- les vraies contraintes produit
+-- les textes légalement sûrs
+-- les routes existantes
+-
+-Ne réintroduis pas :
+-- bulles interactives
+-- curseur custom
+-- wand
+-- watermark Before/After
+-- fake reviews
+-- fake metrics
+-- claims risqués
+-
+-Cette image est la direction validée.
++No commit.
++No deploy.
++No push.
+\ No newline at end of file
+diff --git a/src/App.tsx b/src/App.tsx
+index 8a9afb0a..12cc62b1 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -121,7 +121,7 @@ const App = () => {
+   return (
+   <GlobalErrorBoundary>
+     <HelmetProvider>
+-    <ThemeProvider defaultTheme="coral-light">
++    <ThemeProvider defaultTheme="lime-light">
+       {/* L-01: Skip link for keyboard/screen reader users */}
+       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[999] focus:bg-primary focus:text-primary-foreground focus:p-4 focus:rounded-br-lg focus:text-sm focus:font-medium">
+         Skip to main content
+diff --git a/src/components/HeroComparison.tsx b/src/components/HeroComparison.tsx
+index 913d4645..e9a9220d 100644
+--- a/src/components/HeroComparison.tsx
++++ b/src/components/HeroComparison.tsx
+@@ -1,8 +1,8 @@
+-import { useState, useRef, useEffect, useCallback } from "react";
++import { useState, useRef, useEffect, useCallback, Fragment } from "react";
+ import { useLanguage } from "@/contexts/LanguageContext";
+ import { LANDING_EXAMPLES, HERO_CATEGORIES } from "@/lib/constants";
+ import type { HeroCategory, HeroMode } from "@/lib/constants";
+-import { Camera, Users, Sparkles, Wand2 } from "lucide-react";
++import { Camera, Users, Sparkles, Wand2, ChevronLeft, ChevronRight } from "lucide-react";
+ 
+ const categoryIcons: Record<HeroCategory, React.ComponentType<{ className?: string }>> = {
+   selfie: Camera,
+@@ -140,152 +140,180 @@ export const HeroComparison = () => {
+   };
+ 
+   return (
+-    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-0 lg:max-w-none lg:w-full">
+-      {/* Unified segmented control bar — flex-1 buttons fill the full width */}
+-      <div className="flex items-center order-1 lg:order-2 w-full">
+-        <div className="flex items-center w-full px-1.5 py-1.5 bg-muted/35 rounded-b-2xl border-t border-border/15 lg:rounded-none lg:rounded-b-2xl">
+-          {HERO_CATEGORIES.map(cat => {
+-            const Icon = categoryIcons[cat];
+-            const isActive = category === cat;
+-            return (
+-              <button
+-                key={cat}
+-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+-                  isActive
+-                    ? "bg-foreground text-background shadow-sm"
+-                    : "text-muted-foreground hover:text-foreground"
+-                }`}
+-                onClick={() => switchCategory(cat)}
+-              >
+-                <Icon className="w-3.5 h-3.5 shrink-0" />
+-                <span>{t(`category.categories.${cat}`)}</span>
+-              </button>
+-            );
+-          })}
+-          <div className="w-px h-5 bg-border/40 mx-1 shrink-0" />
+-          <button
+-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+-              mode === "studio"
+-                ? "bg-primary text-primary-foreground shadow-sm"
+-                : "text-muted-foreground hover:text-foreground"
+-            }`}
+-            onClick={() => switchMode("studio")}
+-          >
+-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+-            <span>Pro Retouch</span>
+-          </button>
+-          <button
+-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+-              mode === "magic"
+-                ? "bg-primary text-primary-foreground shadow-sm"
+-                : "text-muted-foreground hover:text-foreground"
+-            }`}
+-            onClick={() => switchMode("magic")}
+-          >
+-            <Wand2 className="w-3.5 h-3.5 shrink-0" />
+-            <span>Magic Transform</span>
+-          </button>
+-        </div>
+-      </div>
++    <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-0 lg:max-w-[500px] lg:w-full">
+ 
+-      {/* Image comparison card */}
+-      <div
+-        ref={containerRef}
+-        className="relative w-full h-[200px] sm:h-[260px] lg:h-[clamp(320px,_42vh,_460px)] rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none order-3 lg:order-1"
+-        onPointerDown={handlePointerDown}
+-        onPointerMove={handlePointerMove}
+-        onPointerUp={handlePointerUp}
+-        role="slider"
+-        aria-label={t('compare.slideToCompare')}
+-        aria-valuemin={0}
+-        aria-valuemax={100}
+-        aria-valuenow={Math.round(sliderPos)}
+-      >
+-        {/* After image (full background) */}
+-        <img
+-          key={`after-${fadeKey}`}
+-          src={current.after}
+-          alt={t('compare.after')}
+-          className="absolute inset-0 w-full h-full object-cover animate-in fade-in duration-400"
+-          loading="eager"
+-          draggable={false}
+-        />
++      {/* Image comparison card — landscape 4:3, lime backing same size via inset-0 */}
++      {/* clip-path hides left overflow only; -999px on other 3 sides keeps them visible */}
++      <div className="relative w-full h-[220px] sm:h-[270px] lg:h-[350px]" style={{ clipPath: 'inset(-999px -999px -999px 0)' }}>
++        {/* Lime backing — desktop only, same size as card, ~8° clockwise so 3 corners barely peek */}
++        <div className="hidden lg:block absolute inset-0 bg-[#00D6AD] rounded-2xl rotate-[8deg] translate-y-[10px]" />
+ 
+-        {/* Before image (clipped by slider) */}
+         <div
+-          className="absolute inset-0 overflow-hidden"
+-          style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
++          ref={containerRef}
++          className="relative z-10 w-full h-full rounded-2xl overflow-hidden shadow-elegant border border-border/50 cursor-ew-resize select-none touch-none"
++          onPointerDown={handlePointerDown}
++          onPointerMove={handlePointerMove}
++          onPointerUp={handlePointerUp}
++          role="slider"
++          aria-label={t('compare.slideToCompare')}
++          aria-valuemin={0}
++          aria-valuemax={100}
++          aria-valuenow={Math.round(sliderPos)}
+         >
++          {/* After image (full background) */}
+           <img
+-            key={`before-${fadeKey}`}
+-            src={current.before}
+-            alt={t('compare.before')}
+-            className="w-full h-full object-cover animate-in fade-in duration-400"
++            key={`after-${fadeKey}`}
++            src={current.after}
++            alt={t('compare.after')}
++            className="absolute inset-0 w-full h-full object-cover animate-in fade-in duration-400"
+             loading="eager"
+             draggable={false}
+           />
+-        </div>
+ 
+-        {/* Slider divider line + handle */}
+-        <div
+-          className="absolute top-0 bottom-0 w-0.5 bg-white/80 z-10 pointer-events-none"
+-          style={{ left: `${sliderPos}%` }}
+-        >
+-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center">
+-            <div className="flex gap-0.5">
+-              <div className="w-0.5 h-3 bg-muted-foreground rounded-full" />
+-              <div className="w-0.5 h-3 bg-muted-foreground rounded-full" />
++          {/* Before image (clipped by slider) */}
++          <div
++            className="absolute inset-0 overflow-hidden"
++            style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
++          >
++            <img
++              key={`before-${fadeKey}`}
++              src={current.before}
++              alt={t('compare.before')}
++              className="w-full h-full object-cover animate-in fade-in duration-400"
++              loading="eager"
++              draggable={false}
++            />
++          </div>
++
++          {/* Slider divider line + handle */}
++          <div
++            className="absolute top-0 bottom-0 w-0.5 bg-white/80 z-10 pointer-events-none"
++            style={{ left: `${sliderPos}%` }}
++          >
++            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center">
++              <ChevronLeft className="w-3 h-3 text-[#101010]" strokeWidth={2.5} />
++              <ChevronRight className="w-3 h-3 text-[#101010]" strokeWidth={2.5} />
+             </div>
+           </div>
+-        </div>
+ 
+-        {/* Score badges */}
+-        <div className="absolute top-3 left-3 bg-card/80 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-heading font-bold text-foreground pointer-events-none">
+-          {current.scoreBefore}/10
+-        </div>
+-        <div className="absolute top-3 right-3 bg-primary/90 px-2 py-1 rounded-full text-xs font-heading font-bold text-primary-foreground pointer-events-none">
+-          {current.scoreAfter}/10
+-        </div>
++          {/* Score badges — with /10 and GLOWRATE label */}
++          <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm px-2.5 py-1.5 rounded-xl pointer-events-none">
++            <div className="font-bold text-white leading-none text-sm">
++              {current.scoreBefore}<span className="text-[10px] font-normal opacity-60">/10</span>
++            </div>
++            <div className="text-white/50 text-[8px] font-bold tracking-widest mt-0.5">GLOWRATE</div>
++          </div>
++          <div className="absolute top-3 right-3 bg-primary px-2.5 py-1.5 rounded-xl pointer-events-none shadow-[0_2px_12px_hsl(var(--primary)/0.55)]">
++            <div className="font-bold text-[#101010] leading-none text-sm">
++              {current.scoreAfter}<span className="text-[10px] font-normal opacity-60">/10</span>
++            </div>
++            <div className="text-[#101010]/50 text-[8px] font-bold tracking-widest mt-0.5">GLOWRATE</div>
++          </div>
+ 
+-        {/* Labels */}
+-        <div className="absolute bottom-3 left-3 bg-card/80 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-medium text-foreground pointer-events-none">
+-          {t('compare.before')}
++          {/* Labels — raised above the overlapping controls bar */}
++          <div className="absolute bottom-12 left-3 bg-card/80 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-medium text-foreground pointer-events-none">
++            {t('compare.before')}
++          </div>
++          <div className="absolute bottom-12 right-3 bg-primary/90 px-2 py-1 rounded-full text-xs font-medium text-primary-foreground pointer-events-none">
++            {t('compare.after')}
++          </div>
+         </div>
+-        <div className="absolute bottom-3 right-3 bg-primary/90 px-2 py-1 rounded-full text-xs font-medium text-primary-foreground pointer-events-none">
+-          {t('compare.after')}
++      </div>
++
++      {/* Controls bar — flat items separated by thin white lines, rounded on all 4 sides */}
++
++      {/* Mobile */}
++      <div className="lg:hidden w-full relative z-20 -mt-[41px]">
++        <div className="w-full bg-[#101010] rounded-2xl p-[5px]">
++          <div className="flex items-center w-full bg-[#101010] rounded-[11px] overflow-hidden" style={{ boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.12)' }}>
++            {HERO_CATEGORIES.map((cat, i) => {
++              const Icon = categoryIcons[cat];
++              const isActive = category === cat;
++              return (
++                <Fragment key={cat}>
++                  {i > 0 && <div className="w-px self-stretch shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.55) 70%, transparent)' }} />}
++                  <button
++                    className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 transition-all duration-200 ${
++                      isActive ? "text-primary" : "text-white/85 hover:text-white"
++                    }`}
++                    onClick={() => switchCategory(cat)}
++                  >
++                    <Icon className="w-3.5 h-3.5 shrink-0" />
++                    <span className="text-[9px] font-semibold leading-none">{t(`category.categories.${cat}`)}</span>
++                  </button>
++                </Fragment>
++              );
++            })}
++            <div className="w-px self-stretch shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.55) 70%, transparent)' }} />
++            <button
++              className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 transition-all duration-200 ${
++                mode === "studio" ? "text-primary" : "text-white/85 hover:text-white"
++              }`}
++              onClick={() => switchMode("studio")}
++            >
++              <Sparkles className="w-3.5 h-3.5 shrink-0" />
++              <span className="text-[9px] font-semibold leading-none">Pro Retouch</span>
++            </button>
++            <div className="w-px self-stretch shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.55) 70%, transparent)' }} />
++            <button
++              className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 transition-all duration-200 ${
++                mode === "magic" ? "text-primary" : "text-white/85 hover:text-white"
++              }`}
++              onClick={() => switchMode("magic")}
++            >
++              <Wand2 className="w-3.5 h-3.5 shrink-0" />
++              <span className="text-[9px] font-semibold leading-none">Magic Transform</span>
++            </button>
++          </div>
+         </div>
+       </div>
+ 
+-      {/* Numbered pagination buttons with bars */}
+-      {examples.length > 1 && (
+-        <div className="flex justify-center gap-2">
+-          {examples.map((_, idx) => (
++      {/* Desktop */}
++      <div className="hidden lg:block relative z-20 lg:-mt-[41px] lg:w-[calc(100%+16px)] lg:-ml-2">
++        <div className="w-full bg-[#101010] rounded-2xl p-[5px]">
++          <div className="flex items-center w-full bg-[#101010] rounded-[11px] overflow-hidden" style={{ boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.12)' }}>
++            {HERO_CATEGORIES.map((cat, i) => {
++              const Icon = categoryIcons[cat];
++              const isActive = category === cat;
++              return (
++                <Fragment key={cat}>
++                  {i > 0 && <div className="w-px self-stretch shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.55) 70%, transparent)' }} />}
++                  <button
++                    className={`flex-1 flex flex-col items-center justify-center gap-1 py-4 transition-all duration-200 ${
++                      isActive ? "text-primary" : "text-white/85 hover:text-white"
++                    }`}
++                    onClick={() => switchCategory(cat)}
++                  >
++                    <Icon className="w-4 h-4 shrink-0" />
++                    <span className="text-[11px] font-semibold leading-none">{t(`category.categories.${cat}`)}</span>
++                  </button>
++                </Fragment>
++              );
++            })}
++            <div className="w-px self-stretch shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.55) 70%, transparent)' }} />
+             <button
+-              key={idx}
+-              className="flex flex-col items-center gap-0.5 min-w-[44px] min-h-[44px] justify-center"
+-              onClick={() => goToPair(idx)}
+-              aria-label={`Example ${idx + 1}`}
++              className={`flex-1 flex flex-col items-center justify-center gap-1 py-4 transition-all duration-200 ${
++                mode === "studio" ? "text-primary" : "text-white/85 hover:text-white"
++              }`}
++              onClick={() => switchMode("studio")}
+             >
+-              <span
+-                className={`text-[10px] font-bold transition-all duration-300 ${
+-                  pairIndex === idx
+-                    ? "text-primary"
+-                    : "text-muted-foreground/50"
+-                }`}
+-              >
+-                {idx + 1}
+-              </span>
+-              <span
+-                className={`block h-1.5 rounded-full transition-all duration-300 ${
+-                  pairIndex === idx
+-                    ? "w-6 bg-primary"
+-                    : "w-3 bg-primary/30 hover:bg-primary/50"
+-                }`}
+-              />
++              <Sparkles className="w-4 h-4 shrink-0" />
++              <span className="text-[11px] font-semibold leading-none">Pro Retouch</span>
+             </button>
+-          ))}
++            <div className="w-px self-stretch shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.55) 70%, transparent)' }} />
++            <button
++              className={`flex-1 flex flex-col items-center justify-center gap-1 py-4 transition-all duration-200 ${
++                mode === "magic" ? "text-primary" : "text-white/85 hover:text-white"
++              }`}
++              onClick={() => switchMode("magic")}
++            >
++              <Wand2 className="w-4 h-4 shrink-0" />
++              <span className="text-[11px] font-semibold leading-none">Magic Transform</span>
++            </button>
++          </div>
+         </div>
+-      )}
++      </div>
++
+     </div>
+   );
+ };
+diff --git a/src/components/HeroSection.tsx b/src/components/HeroSection.tsx
+index 426196aa..c3eafa2b 100644
+--- a/src/components/HeroSection.tsx
++++ b/src/components/HeroSection.tsx
+@@ -1,17 +1,17 @@
+-import { ArrowRight, Sparkles, Cpu, BarChart3, Zap } from "lucide-react";
+-import { useNavigate } from "react-router-dom";
++import { ArrowRight, Sparkles, Wand2, Star, Zap, Leaf } from "lucide-react";
++import { Link, useNavigate } from "react-router-dom";
+ import { useLanguage } from "@/contexts/LanguageContext";
+ import { HeroComparison } from "@/components/HeroComparison";
+ import { useHaptic } from "@/hooks/useHaptic";
+-import { BackgroundEffect } from "@/components/landing/BackgroundEffect";
+ import { useAuth } from "@/hooks/useAuth";
+ 
+ const STAGGER = "animate-in fade-in slide-in-from-bottom-2 duration-500 [animation-fill-mode:both]";
+ 
+ const BENEFITS = [
+-  { key: 'hero.benefit1', fb: '4 Expert AI retouching agents', Icon: Cpu },
+-  { key: 'hero.benefit2', fb: '16-point scoring', Icon: BarChart3 },
++  { key: 'hero.benefit1', fb: '4 pro retouch options', Icon: Wand2 },
++  { key: 'hero.benefit2', fb: '16-point scoring', Icon: Star },
+   { key: 'hero.benefit3', fb: 'Fast results', Icon: Zap },
++  { key: 'hero.benefit4', fb: 'Natural-looking edits', Icon: Leaf },
+ ];
+ 
+ const HeroSection = () => {
+@@ -24,90 +24,114 @@ const HeroSection = () => {
+     <section
+       className={[
+         'relative w-full',
+-        // Mobile
+-        'flex flex-col justify-center gap-4 items-center',
+-        'overflow-x-hidden px-4 pt-6 pb-24',
++        'flex flex-col gap-4 items-center',
++        'overflow-x-hidden px-4 pt-3 sm:pt-6 pb-24',
+         'min-h-[calc(100dvh-64px)] safe-area-bottom',
+-        // Desktop: top-aligned grid
+-        'lg:min-h-0 lg:grid lg:grid-cols-[45fr_55fr]',
+-        'lg:gap-x-12 lg:gap-y-7',
+-        'lg:px-14 lg:pt-10 lg:pb-8',
++        'lg:min-h-0 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start',
++        'lg:gap-x-12',
++        'lg:pl-[160px] lg:pr-14 lg:pt-7 lg:pb-5',
+         'lg:max-w-[1440px] lg:mx-auto lg:w-full',
+       ].join(' ')}
+     >
+-      <BackgroundEffect />
+-
+-      {/* Ambient blobs — mobile only */}
++      {/* Blobs mobile */}
+       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl animate-float lg:hidden" />
+       <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl animate-float lg:hidden" style={{ animationDelay: '1s' }} />
+ 
+-      {/* Left col — badge + title + subtitle */}
+-      <div
+-        className={`relative z-10 flex flex-col items-center gap-5 lg:gap-3 w-full text-center
+-          lg:col-start-1 lg:row-start-1 lg:items-start lg:text-left lg:max-w-none lg:mx-0 ${STAGGER}`}
+-        style={{ animationDelay: '0ms' }}
+-      >
+-        {/* Badge */}
+-        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-full">
+-          <Sparkles className="w-3 h-3 text-primary" />
+-          <span className="text-[12px] font-medium text-primary">{t('hero.badge') || 'AI Enhancement Engine'}</span>
++      {/*
++        Left column wrapper
++        • Mobile  → display:contents (transparent) — A and B become direct flex children of section,
++                    ordered by their CSS `order` values
++        • Desktop → display:flex flex-col, grid cell col-1 — A and B stack tightly,
++                    CTAs appear directly below subtitle
++      */}
++      <div className="contents lg:flex lg:flex-col lg:gap-5 lg:col-start-1 lg:row-start-1 lg:self-start">
++
++        {/* ── A: Badge + H1 + Subtitle  ── mobile order-1, desktop top of left col */}
++        <div
++          className={`order-1 relative z-10 flex flex-col items-center gap-5 w-full text-center
++            lg:items-start lg:text-left lg:gap-5 ${STAGGER}`}
++          style={{ animationDelay: '0ms' }}
++        >
++          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-full">
++            <Sparkles className="w-3.5 h-3.5 text-primary" />
++            <span className="text-[13px] font-semibold text-primary">{t('hero.badge') || 'Natural-looking AI retouching'}</span>
++          </div>
++
++          <h1 className="font-sans font-bold leading-[1.05] tracking-[-0.03em] px-2 lg:px-0 text-foreground text-[clamp(1.5rem,_4.5vh,_3.75rem)] lg:text-[clamp(2.25rem,_4.2vw,_4.5rem)]">
++            <span className="block">{t('hero.title') || 'Transform Any Photo'}{' '}{t('hero.titleIntro') || 'Into Its'}</span>
++            <span className="block font-bold">
++              <span
++                className="text-primary"
++                style={{ fontWeight: 800 }}
++              >
++                {t('hero.titleAccent') || 'Best Version'}
++              </span>
++            </span>
++          </h1>
++
++          <p className="text-sm lg:text-[16px] text-muted-foreground leading-relaxed px-3 lg:px-0 lg:max-w-[420px] line-clamp-2 sm:line-clamp-none">
++            {t('hero.subtitle')}
++          </p>
+         </div>
+ 
+-        {/* H1 — large, dominant */}
+-        <h1
+-          className="font-sans font-bold leading-[1.06] tracking-[-0.02em] px-2 lg:px-0 text-foreground lg:mt-4"
+-          style={{ fontSize: 'clamp(1.9rem, 3.0vw, 3.6rem)' }}
++        {/* ── B: CTAs + Benefits  ── mobile order-3, desktop right below subtitle */}
++        <div
++          className={`order-3 relative z-10 flex flex-col items-center gap-3 w-full
++            lg:mt-0 lg:items-start ${STAGGER}`}
++          style={{ animationDelay: '360ms' }}
+         >
+-          <span className="block">{t('hero.title') || 'Transform Any Photo'}</span>
+-          <span className="block">
+-            <span>{t('hero.titleIntro') || 'Into Its'}{' '}</span>
+-            <span className="text-primary">{t('hero.titleAccent') || 'Best Version'}</span>
+-          </span>
+-        </h1>
++          {/* Benefits — single row, 4 items, each text wraps to 2 lines */}
++          <ul className="flex items-start gap-4 w-full lg:gap-5">
++            {BENEFITS.map(({ key, fb, Icon }) => (
++              <li key={key} className="flex items-start gap-1.5 flex-1 min-w-0 text-[11px] lg:text-[12px] font-medium text-foreground/75 leading-snug">
++                <span className="shrink-0 w-7 h-7 bg-white rounded-full flex items-center justify-center mt-px shadow-sm">
++                  <Icon className="w-3.5 h-3.5 text-primary" strokeWidth={2.5} />
++                </span>
++                <span>{t(key) || fb}</span>
++              </li>
++            ))}
++          </ul>
+ 
+-        {/* Subtitle */}
+-        <p className="text-sm lg:text-[15px] text-muted-foreground leading-relaxed px-3 lg:px-0 lg:max-w-[400px] lg:mt-1">
+-          {t('hero.subtitle')}
+-        </p>
++          {/* CTAs */}
++          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto lg:mt-3">
++            <button
++              className="cta-enhanced w-full sm:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group"
++              onClick={() => { haptic.medium(); navigate(user ? '/upload' : '/auth'); }}
++            >
++              {t('hero.startButton') || 'Enhance Your Photo'}
++              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-smooth" />
++            </button>
++            <Link
++              to="/how-it-works"
++              className="inline-flex items-center gap-2 lg:px-8 lg:py-2.5 px-5 py-3 rounded-full border border-foreground/55 bg-white/30 text-sm lg:text-base font-semibold text-foreground hover:bg-white/55 transition-all whitespace-nowrap"
++            >
++              {t('nav.howItWorks') || 'How It Works'}
++              <ArrowRight className="w-3.5 h-3.5" />
++            </Link>
++          </div>
++        </div>
+       </div>
+ 
+-      {/* Right col — comparison card (spans both rows on desktop) */}
++      {/* ── Card: HeroComparison ──
++          Mobile order-2 (between A and B) + lime frame on 3 sides.
++          Desktop col-2 row-1 — no lime (white translucent wrapper). */}
+       <div
+-        className={`relative z-10 w-full
+-          lg:col-start-2 lg:row-start-1 lg:row-end-3
+-          lg:flex lg:items-center lg:justify-center ${STAGGER}`}
+-        style={{ animationDelay: '260ms' }}
++        className={`order-2 relative z-10 w-full lg:col-start-2 lg:row-start-1 lg:mt-5 lg:pl-32 ${STAGGER}`}
++        style={{ animationDelay: '200ms' }}
+       >
+-        <div className="w-full lg:mt-2 lg:rounded-3xl lg:bg-white/70 lg:backdrop-blur-sm lg:border lg:border-white/60 lg:shadow-[0_8px_40px_hsl(0_0%_0%/0.10)] lg:p-2">
++        {/*
++          Lime frame mechanic:
++            bg-[#00D6AD]  → lime background
++            pt-0          → top flush with inner content → NO lime at top
++            px-[8px]      → 8px lime strip on left and right
++            pb-[10px]     → 10px lime strip at bottom
++            overflow-hidden + rounded-[20px] → clips inner content to lime container's rounded corners
++          Desktop overrides clear all mobile styles.
++        */}
++        <div className="overflow-hidden rounded-[20px] bg-[#00D6AD] pt-0 px-[8px] pb-[10px] lg:overflow-visible lg:bg-transparent lg:rounded-none lg:p-0">
+           <HeroComparison />
+         </div>
+       </div>
+-
+-      {/* Left col row 2 — CTA + benefits */}
+-      <div
+-        className={`relative z-10 flex flex-col items-center gap-3 w-full
+-          lg:col-start-1 lg:row-start-2 lg:items-start lg:max-w-none lg:-mt-3 ${STAGGER}`}
+-        style={{ animationDelay: '360ms' }}
+-      >
+-        {/* Primary CTA — coral pill */}
+-        <button
+-          className="cta-enhanced w-full sm:w-auto lg:px-7 lg:py-3.5 flex items-center justify-center gap-2 group"
+-          onClick={() => { haptic.medium(); navigate(user ? '/upload' : '/auth'); }}
+-        >
+-          {t('hero.startButton') || 'Enhance Your Photo'}
+-          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-smooth" />
+-        </button>
+-
+-        {/* Benefits — single row */}
+-        <ul className="flex items-center flex-wrap justify-center gap-x-3 gap-y-1.5 lg:flex-nowrap lg:justify-start">
+-          {BENEFITS.map(({ key, fb, Icon }) => (
+-            <li key={key} className="flex items-center gap-1.5 text-[12px] lg:text-[13.5px] text-foreground/80 whitespace-nowrap">
+-              <Icon className="w-3 h-3 text-primary shrink-0" strokeWidth={2.5} />
+-              {t(key) || fb}
+-            </li>
+-          ))}
+-        </ul>
+-      </div>
+     </section>
+   );
+ };
+diff --git a/src/components/Logo.tsx b/src/components/Logo.tsx
+index 9e4e09f7..19b2820e 100644
+--- a/src/components/Logo.tsx
++++ b/src/components/Logo.tsx
+@@ -1,21 +1,30 @@
+-import { Camera } from "lucide-react";
++import { Link } from 'react-router-dom';
+ 
+-const Logo = () => {
+-  return (
+-    <a
+-      href="/"
+-      className="flex items-center gap-2 transition-smooth hover:scale-105 no-underline"
+-      aria-label="GlowRate Home"
++interface LogoProps {
++  className?: string;
++}
++
++const Logo = ({ className = '' }: LogoProps) => (
++  <Link
++    to="/"
++    className={`flex items-center gap-2 no-underline hover:opacity-90 transition-opacity shrink-0 ${className}`}
++    aria-label="GlowRate Home"
++  >
++    <img
++      src="/logo-icon.png"
++      alt=""
++      aria-hidden="true"
++      className="w-[26px] h-[26px] lg:w-[36px] lg:h-[36px] shrink-0"
++      style={{ objectFit: 'contain' }}
++    />
++    <span
++      className="text-[20px] lg:text-[31px] font-bold leading-none tracking-[-0.04em]"
++      style={{ fontFamily: "'Inter', system-ui, sans-serif", transform: 'scaleX(1.06)', display: 'inline-block' }}
++      translate="no"
+     >
+-      <div className="relative w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-coral">
+-        <Camera className="w-6 h-6 text-primary-foreground" strokeWidth={2.5} />
+-        <div className="absolute inset-0 bg-primary rounded-full animate-ping opacity-20" style={{ animationIterationCount: 3 }} />
+-      </div>
+-      <span className="text-xl font-bold text-foreground">
+-        Glow<span className="text-primary">Rate</span>
+-      </span>
+-    </a>
+-  );
+-};
++      <span style={{ color: '#101010' }}>Glow</span><span style={{ color: '#00C1AA' }}>Rate</span>
++    </span>
++  </Link>
++);
+ 
+ export default Logo;
+diff --git a/src/components/ThemeColorManager.tsx b/src/components/ThemeColorManager.tsx
+index 18f18f1b..1abd35c6 100644
+--- a/src/components/ThemeColorManager.tsx
++++ b/src/components/ThemeColorManager.tsx
+@@ -13,13 +13,14 @@ const META_COLORS: Record<string, string> = {
+   'forest-light': '#F5F7F0', 'forest-dark': '#101310',
+   'ocean-light': '#F0F5FF', 'ocean-dark': '#0F1118',
+   'espresso-light': '#FFF7F0', 'espresso-dark': '#161210',
++  'lime-light': '#F6F7F0', 'lime-dark': '#0A0D06',
+ };
+ 
+ export const ThemeColorManager = () => {
+   const { theme, isDark } = useTheme();
+ 
+   useEffect(() => {
+-    const themeColor = META_COLORS[theme] || META_COLORS['coral-light'];
++    const themeColor = META_COLORS[theme] || META_COLORS['lime-light'];
+ 
+     // Ensure meta theme-color tag exists
+     let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+diff --git a/src/components/ThemeSelector.tsx b/src/components/ThemeSelector.tsx
+index 0370ca68..a553bfbe 100644
+--- a/src/components/ThemeSelector.tsx
++++ b/src/components/ThemeSelector.tsx
+@@ -12,7 +12,7 @@ import { toast } from "sonner";
+ 
+ /** Fallback premium families (used if admin hasn't configured) */
+ const FALLBACK_PREMIUM: ThemeFamily[] = ['neon', 'golden', 'arctic', 'sakura'];
+-const DEFAULT_THEME_FAMILY: ThemeFamily = 'coral';
++const DEFAULT_THEME_FAMILY: ThemeFamily = 'lime';
+ const PALETTE_CONFIG_KEY = 'gug-palette-config';
+ 
+ /** Map colorBase → primary color for custom theme swatches */
+diff --git a/src/components/TopNav.tsx b/src/components/TopNav.tsx
+index 4ff6d518..c167577f 100644
+--- a/src/components/TopNav.tsx
++++ b/src/components/TopNav.tsx
+@@ -1,5 +1,6 @@
+ import { Link, useLocation, useNavigate } from "react-router-dom";
+-import { ArrowRight, Camera, LogOut } from "lucide-react";
++import { ArrowRight, LogOut } from "lucide-react";
++import Logo from "@/components/Logo";
+ import { useLanguage } from "@/contexts/LanguageContext";
+ import { useAuth } from "@/hooks/useAuth";
+ 
+@@ -17,8 +18,8 @@ const TopNav = () => {
+   if (!isPublicRoute(pathname)) return null;
+ 
+   const linkClass = (route: string) =>
+-    `text-sm font-medium transition-colors hover:text-foreground ${
+-      pathname === route ? 'text-foreground' : 'text-muted-foreground'
++    `text-[14px] font-medium transition-colors hover:text-[#101010] ${
++      pathname === route ? 'text-[#101010]' : 'text-[#101010]/70'
+     }`;
+ 
+   const handleLogout = async () => {
+@@ -29,22 +30,15 @@ const TopNav = () => {
+   return (
+     <header
+       aria-label="Site navigation"
+-      className="hidden lg:flex items-center justify-between h-[72px] px-8 xl:px-12 sticky top-0 z-50 border-b border-border/20 backdrop-blur-md bg-white/52"
++      className="hidden lg:block sticky top-0 z-50 px-5 xl:px-8 pt-3"
+     >
+-      {/* TopNav-specific logo — rounded-2xl app icon */}
+-      <Link to="/" aria-label="GlowRate home" className="flex items-center gap-2.5 shrink-0">
+-        <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shadow-coral">
+-          <Camera className="w-5 h-5 text-primary-foreground" strokeWidth={2.5} />
+-        </div>
+-        <span className="text-xl font-bold text-foreground" translate="no">
+-          Glow<span className="text-primary">Rate</span>
+-        </span>
+-      </Link>
++      <div className="flex items-center justify-between h-[78px] px-8 xl:px-10 bg-white rounded-[14px] shadow-[0_2px_20px_rgba(0,0,0,0.07)]">
++      <Logo />
+ 
+       {user ? (
+         /* Logged-in nav */
+         <>
+-          <nav className="flex items-center gap-6 xl:gap-8">
++          <nav className="flex items-center gap-9 xl:gap-11">
+             <Link to="/history" className={linkClass('/history')}>
+               {t('nav.history') || 'History'}
+             </Link>
+@@ -65,26 +59,26 @@ const TopNav = () => {
+             </button>
+             <Link
+               to="/upload"
+-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity shadow-[0_2px_12px_hsl(var(--primary)/0.25)]"
++              className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-[15px] font-bold hover:opacity-90 transition-opacity shadow-[0_4px_24px_hsl(69_85%_48%/0.50)]"
++              style={{ background: 'linear-gradient(135deg, #00E5B0 0%, #00D6AD 45%, #00C1AA 100%)' }}
+             >
+-              {t('nav.upload') || 'Upload'}
+-              <ArrowRight className="w-3.5 h-3.5" />
++              <span className="text-[#101010]">{t('nav.upload') || 'Upload'}</span>
++              <span className="w-8 h-8 bg-[#101010] rounded-full flex items-center justify-center shrink-0">
++                <ArrowRight className="w-4 h-4 text-[#101010]" />
++              </span>
+             </Link>
+           </div>
+         </>
+       ) : (
+         /* Logged-out nav */
+         <>
+-          <nav className="flex items-center gap-6 xl:gap-8">
+-            <Link to="/before-after" className={linkClass('/before-after')}>
+-              {t('nav.beforeAfter') || 'Before & After'}
++          <nav className="flex items-center gap-9 xl:gap-11">
++            <Link to="/plans" className={linkClass('/plans')}>
++              {t('nav.pricing') || 'Pricing'}
+             </Link>
+             <Link to="/how-it-works" className={linkClass('/how-it-works')}>
+               {t('nav.howItWorks') || 'How It Works'}
+             </Link>
+-            <Link to="/plans" className={linkClass('/plans')}>
+-              {t('nav.pricing') || 'Pricing'}
+-            </Link>
+             <Link to="/faq" className={linkClass('/faq')}>
+               {t('nav.faq') || 'FAQ'}
+             </Link>
+@@ -97,15 +91,19 @@ const TopNav = () => {
+               {t('nav.signIn') || 'Sign in'}
+             </Link>
+             <Link
+-              to="/auth"
+-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity shadow-[0_2px_12px_hsl(var(--primary)/0.25)]"
++              to="/auth?tab=signup"
++              className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-[15px] font-bold hover:opacity-90 transition-opacity shadow-[0_4px_24px_hsl(69_85%_48%/0.50)]"
++              style={{ background: 'linear-gradient(135deg, #00E5B0 0%, #00D6AD 45%, #00C1AA 100%)' }}
+             >
+-              {t('nav.getStarted') || 'Get Started'}
+-              <ArrowRight className="w-3.5 h-3.5" />
++              <span className="text-[#101010]">{t('nav.getStarted') || 'Get Started'}</span>
++              <span className="w-8 h-8 bg-[#101010] rounded-full flex items-center justify-center shrink-0">
++                <ArrowRight className="w-4 h-4 text-[#101010]" />
++              </span>
+             </Link>
+           </div>
+         </>
+       )}
++      </div>
+     </header>
+   );
+ };
+diff --git a/src/components/landing/BackgroundEffect.tsx b/src/components/landing/BackgroundEffect.tsx
+index a8aa5460..b9d0bb75 100644
+--- a/src/components/landing/BackgroundEffect.tsx
++++ b/src/components/landing/BackgroundEffect.tsx
+@@ -4,7 +4,8 @@ export function BackgroundEffect() {
+      * Outer div starts 90px ABOVE the viewport (top: -90px).
+      * Arc paths at SVG Y≈0-30 are above the viewport top — browser clips them there.
+      * The arcs become visible as they cross y=90px of the div = y=0 of the viewport.
+-     * With bg-white/52 on TopNav, the peach bloom and arcs ARE visible through the nav.
++     * With bg-white/85 on TopNav, the lime bloom and arcs ARE visible through the nav.
++     * Lime Premium palette: hsl(79 57% 57%) = #A8D84B
+      */
+     <div
+       data-gug=""
+@@ -22,87 +23,60 @@ export function BackgroundEffect() {
+       }}
+       className="hidden lg:block"
+     >
+-      {/* Warm peach sweep — right 60% of page, from very top */}
+-      <div style={{
+-        position: 'absolute',
+-        inset: 0,
+-        background: 'linear-gradient(to right, transparent 32%, hsl(14 80% 88% / 0.45) 65%, hsl(10 76% 86% / 0.30) 100%)',
+-      }} />
+-
+-      {/* Primary coral bloom — top-right, very strong so it shows through nav */}
+-      <div style={{
+-        position: 'absolute',
+-        width: '70%',
+-        height: '85%',
+-        top: '0%',
+-        right: '-5%',
+-        background: 'radial-gradient(ellipse at 55% 22%, hsl(8 88% 74% / 0.78) 0%, hsl(12 78% 80% / 0.44) 26%, hsl(18 65% 88% / 0.18) 52%, transparent 70%)',
+-      }} />
+-
+-      {/* Tight accent at corner */}
+-      <div style={{
+-        position: 'absolute',
+-        width: '38%',
+-        height: '48%',
+-        top: '1%',
+-        right: '3%',
+-        background: 'radial-gradient(ellipse at 72% 18%, hsl(4 90% 66% / 0.40) 0%, hsl(10 78% 74% / 0.14) 46%, transparent 68%)',
+-      }} />
+-
+-      {/* Wave arcs — entry points concentrated in top-right (high X), clearly visible */}
++      {/* Wave arcs — white strokes, subtle texture on white background */}
+       <svg
+         aria-hidden="true"
+         viewBox="0 0 1440 990"
+         preserveAspectRatio="xMidYMid slice"
+         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+       >
+-        {/* Arc A — enters viewport top-right ~x=1050, sweeps to bottom-right */}
++        {/* Arc A */}
+         <path
+           d="M 680 15 C 890 100, 1100 270, 1300 460 S 1450 650, 1480 900"
+-          stroke="hsl(4 72% 55%)"
++          stroke="white"
+           strokeWidth="1.8"
+           fill="none"
+-          opacity="0.32"
++          opacity="0.35"
+         />
+-        {/* Arc B — parallel, slightly left */}
++        {/* Arc B */}
+         <path
+           d="M 460 20 C 690 108, 940 290, 1160 490 S 1400 680, 1440 930"
+-          stroke="hsl(4 72% 55%)"
++          stroke="white"
+           strokeWidth="1.4"
+           fill="none"
+-          opacity="0.26"
++          opacity="0.25"
+         />
+-        {/* Arc C — tight near right edge */}
++        {/* Arc C */}
+         <path
+           d="M 900 10 C 1060 95, 1210 240, 1420 410"
+-          stroke="hsl(8 60% 60%)"
++          stroke="white"
+           strokeWidth="1.3"
+           fill="none"
+-          opacity="0.26"
++          opacity="0.28"
+         />
+-        {/* Arc D — wider, starts mid-left */}
++        {/* Arc D */}
+         <path
+           d="M 200 80 C 480 95, 780 220, 1040 410 S 1300 600, 1360 860"
+-          stroke="hsl(12 50% 62%)"
++          stroke="white"
+           strokeWidth="1.0"
+           fill="none"
+           opacity="0.18"
+         />
+-        {/* Arc E — near top-right corner */}
++        {/* Arc E */}
+         <path
+           d="M 1060 5 C 1200 88, 1330 210, 1460 345"
+-          stroke="hsl(8 60% 60%)"
++          stroke="white"
+           strokeWidth="1.2"
+           fill="none"
+-          opacity="0.24"
++          opacity="0.26"
+         />
+-        {/* Arc F — upper-right cluster */}
++        {/* Arc F */}
+         <path
+           d="M 780 12 C 960 80, 1120 195, 1330 340"
+-          stroke="hsl(6 68% 60%)"
++          stroke="white"
+           strokeWidth="1.0"
+           fill="none"
+-          opacity="0.20"
++          opacity="0.22"
+         />
+       </svg>
+     </div>
+diff --git a/src/components/landing/TrustStrip.tsx b/src/components/landing/TrustStrip.tsx
+index 74fcbd12..5512fe7b 100644
+--- a/src/components/landing/TrustStrip.tsx
++++ b/src/components/landing/TrustStrip.tsx
+@@ -1,7 +1,8 @@
+-import { Globe, Zap, Sparkles, Lock } from 'lucide-react';
++import { Globe, Zap, Sparkles, Lock, Shield } from 'lucide-react';
+ import { useLanguage } from '@/contexts/LanguageContext';
+ 
+ const ITEMS = [
++  { icon: Shield,   key: 'trust.strip.item1', fallback: 'Private by design' },
+   { icon: Globe,    key: 'trust.strip.item2', fallback: 'GDPR compliant' },
+   { icon: Zap,      key: 'trust.strip.item3', fallback: 'Fast results' },
+   { icon: Sparkles, key: 'trust.strip.item4', fallback: 'Natural-looking edits' },
+@@ -11,17 +12,17 @@ const ITEMS = [
+ export function TrustStrip() {
+   const { t } = useLanguage();
+   return (
+-    <div className="hidden lg:flex items-center justify-center py-2 px-4 xl:px-8">
+-      <div className="flex items-stretch w-full max-w-[1440px] bg-white/40 backdrop-blur-sm rounded-2xl border border-white/30 shadow-none overflow-hidden">
++    <div className="hidden lg:flex items-center justify-center py-3 px-4 xl:px-8">
++      <div className="flex items-stretch w-full max-w-[1440px] bg-white rounded-2xl border border-[#101010]/10 shadow-[0_4px_24px_rgba(0,0,0,0.08)] overflow-hidden">
+         {ITEMS.map(({ icon: Icon, key, fallback }, i) => (
+           <div
+             key={key}
+-            className={`flex flex-1 items-center justify-center gap-2 px-3 py-3.5 text-[12.5px] text-muted-foreground relative ${
+-              i < ITEMS.length - 1 ? 'border-r border-white/35' : ''
++            className={`flex flex-1 items-center justify-center gap-2.5 px-5 py-5 text-[14px] text-[#101010]/70 relative ${
++              i < ITEMS.length - 1 ? 'border-r border-[#101010]/10' : ''
+             }`}
+           >
+-            <Icon className="w-4 h-4 text-primary shrink-0" />
+-            <span className="whitespace-nowrap font-medium">{t(key) || fallback}</span>
++            <Icon className="w-5 h-5 text-primary shrink-0" />
++            <span className="whitespace-nowrap font-semibold">{t(key) || fallback}</span>
+           </div>
+         ))}
+       </div>
+diff --git a/src/contexts/ThemeContext.tsx b/src/contexts/ThemeContext.tsx
+index 0d68b74e..1d9b3429 100644
+--- a/src/contexts/ThemeContext.tsx
++++ b/src/contexts/ThemeContext.tsx
+@@ -24,12 +24,13 @@ export type ThemeMode =
+   | 'slate-light' | 'slate-dark'
+   | 'forest-light' | 'forest-dark'
+   | 'ocean-light' | 'ocean-dark'
+-  | 'espresso-light' | 'espresso-dark';
++  | 'espresso-light' | 'espresso-dark'
++  | 'lime-light' | 'lime-dark';
+ 
+ export type ThemeFamily =
+   | 'blue' | 'pastel' | 'coral'
+   | 'neon' | 'golden' | 'arctic' | 'sakura'
+-  | 'slate' | 'forest' | 'ocean' | 'espresso';
++  | 'slate' | 'forest' | 'ocean' | 'espresso' | 'lime';
+ 
+ export interface ThemeFamilyInfo {
+   id: ThemeFamily;
+@@ -51,6 +52,7 @@ export const THEME_FAMILIES: ThemeFamilyInfo[] = [
+   { id: 'espresso', label: 'Espresso', labelFr: 'Espresso', primary: '#78350F', accent: '#FEF3C7' },
+   { id: 'blue', label: 'CyberGlow', labelFr: 'CyberGlow', primary: '#4A9CFF', accent: '#FF4FA0' },
+   { id: 'pastel', label: 'Pastel', labelFr: 'Pastel', primary: '#F78DBA', accent: '#FFD9CE' },
++  { id: 'lime', label: 'Emerald Premium', labelFr: 'Emerald Premium', primary: '#00D6AD', accent: '#101010' },
+ ];
+ 
+ /** Key used by admin ThemeEditor to persist custom themes */
+@@ -137,6 +139,7 @@ const ALL_THEME_CLASSES = [
+   'theme-forest-light', 'theme-forest-dark',
+   'theme-ocean-light', 'theme-ocean-dark',
+   'theme-espresso-light', 'theme-espresso-dark',
++  'theme-lime-light', 'theme-lime-dark',
+ ];
+ 
+ /** Meta theme-color hex values for each ThemeMode */
+@@ -163,6 +166,8 @@ const META_COLORS: Record<ThemeMode, string> = {
+   'ocean-dark': '#0F1118',
+   'espresso-light': '#FFF7F0',
+   'espresso-dark': '#161210',
++  'lime-light': '#F6F7F0',
++  'lime-dark': '#0A0D06',
+ };
+ 
+ const VALID_THEMES = new Set<string>(Object.keys(META_COLORS));
+@@ -210,7 +215,7 @@ interface ThemeProviderProps {
+ 
+ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
+   children,
+-  defaultTheme = 'coral-light',
++  defaultTheme = 'lime-light',
+ }) => {
+   // Initialize theme from localStorage or default
+   const [theme, setThemeState] = useState<ThemeMode>(() => {
+@@ -229,9 +234,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
+       return defaultTheme;
+     }
+ 
+-    // Migrate old 'light'/'dark'/'system' values to new theme names
+-    if (stored === 'light' || stored === 'system') return 'coral-light';
+-    if (stored === 'dark') return 'coral-dark';
++    // Migrate old 'light'/'dark'/'system' values to new default
++    if (stored === 'light' || stored === 'system') return 'lime-light';
++    if (stored === 'dark') return 'lime-light';
++
++    // Migrate legacy coral users → lime (v2026-06 brand pivot)
++    if (stored === 'coral-light' || stored === 'coral-dark') return 'lime-light';
+ 
+     // Validate stored value is a valid ThemeMode
+     if (VALID_THEMES.has(stored)) {
+diff --git a/src/index.css b/src/index.css
+index 171fdd4b..6d4aba6f 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,4 +1,4 @@
+-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap');
++@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+ 
+ @tailwind base;
+ @tailwind components;
+@@ -19,7 +19,7 @@
+   .light body, .theme-coral-light body, .theme-pastel-light body,
+   .theme-neon-light body, .theme-amber-light body, .theme-ocean-light body,
+   .theme-forest-light body, .theme-rose-light body, .theme-steel-light body,
+-  .theme-sunset-light body {
++  .theme-sunset-light body, .theme-lime-light body {
+     background-image: linear-gradient(160deg, hsl(var(--background)) 0%, hsl(var(--primary) / 0.04) 60%, hsl(var(--background)) 100%);
+   }
+   @media (prefers-reduced-motion: reduce) {
+@@ -37,16 +37,17 @@
+ @layer components {
+   /* V40.0 — Primary CTA unified style — use on all main action buttons */
+   .cta-enhanced {
+-    @apply py-3 px-6 sm:py-3.5 sm:px-8 rounded-full text-sm sm:text-base font-semibold text-white
++    @apply py-3 px-6 sm:py-3.5 sm:px-8 rounded-full text-sm sm:text-base font-semibold
+            active:scale-95
+            focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background
+            transition-all duration-200;
+-    background: linear-gradient(135deg, #FF7564 0%, #FF504A 100%);
+-    box-shadow: 0 4px 20px hsl(3 100% 60% / 0.35), 0 1px 4px hsl(3 100% 55% / 0.18);
++    background: var(--gradient-hero);
++    color: hsl(var(--primary-foreground));
++    box-shadow: var(--shadow-glow);
+   }
+   .cta-enhanced:hover {
+-    background: linear-gradient(135deg, #FF8575 0%, #FF6056 100%);
+-    box-shadow: 0 6px 28px hsl(3 100% 60% / 0.42), 0 2px 8px hsl(3 100% 55% / 0.22);
++    filter: brightness(1.06);
++    box-shadow: var(--shadow-elegant);
+   }
+ 
+   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@@ -1165,6 +1166,84 @@ All colors MUST be HSL.
+     --shadow-glow: 0 8px 32px -8px hsl(44 75% 65% / 0.35);
+   }
+ 
++  /* ============================================
++     3.10: Emerald Premium — v2026-06 brand pivot
++     Near-black ink + emerald accent + pure white
++     ============================================ */
++  .theme-lime-light {
++    --background: 0 0% 100%;           /* #FFFFFF — pure white */
++    --foreground: 0 0% 6%;             /* #101010 — near-black ink */
++
++    --card: 0 0% 100%;
++    --card-foreground: 0 0% 5%;
++
++    --popover: 0 0% 100%;
++    --popover-foreground: 0 0% 5%;
++
++    --primary: 169 100% 42%;           /* #00D6AD — emerald primary */
++    --primary-foreground: 0 0% 100%;   /* white text on emerald */
++
++    --secondary: 163 100% 95%;         /* #E6FFF8 — emerald soft bg */
++    --secondary-foreground: 0 0% 5%;
++
++    --muted: 168 20% 93%;
++    --muted-foreground: 0 0% 38%;      /* #616161 */
++
++    --accent: 0 0% 5%;                 /* near-black accent — strong contrast */
++    --accent-foreground: 168 20% 97%;  /* off-white on black */
++
++    --destructive: 0 84% 60%;
++    --destructive-foreground: 0 0% 100%;
++
++    --border: 168 20% 88%;
++    --input: 168 20% 88%;
++    --ring: 169 100% 42%;
++
++    --radius: 1rem;
++
++    /* Background layers */
++    --cg-layer-1: 168 20% 97%;
++    --cg-layer-2: 168 30% 95%;
++    --cg-layer-3: 168 25% 96%;
++
++    /* Emerald Premium gradients */
++    --gradient-hero: linear-gradient(135deg, #00E5B0 0%, #00D6AD 45%, #00C1AA 100%);
++    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(168 20% 97%) 100%);
++    --shadow-elegant: 0 10px 40px -10px rgba(0, 193, 170, 0.28);
++    --shadow-glow: 0 8px 32px -8px rgba(0, 214, 173, 0.32);
++    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
++  }
++
++  /* ============================================
++     3.8b: Lime theme — mobile chrome — purge old blue/coral tints
++     Replace rgba(74,156,255) / rgba(255,79,160) with neutral lime
++     ============================================ */
++  .theme-lime-light .depth-top-bar,
++  .theme-lime-light .glass-top-bar {
++    background: rgba(255, 255, 255, 0.90) !important;
++    border-bottom: 1px solid rgba(0, 214, 173, 0.18) !important;
++    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06) !important;
++  }
++
++  .theme-lime-light .depth-top-bar::before,
++  .theme-lime-light .glass-top-bar::before {
++    background: none !important;
++    opacity: 0 !important;
++  }
++
++  .theme-lime-light .depth-bottom-bar,
++  .theme-lime-light .glass-bottom-bar {
++    background: rgba(255, 255, 255, 0.92) !important;
++    border-top: 1px solid rgba(0, 214, 173, 0.15) !important;
++    box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.06) !important;
++  }
++
++  .theme-lime-light .depth-bottom-bar::before,
++  .theme-lime-light .glass-bottom-bar::before {
++    background: none !important;
++    opacity: 0 !important;
++  }
++
+   /* ============================================
+      3.9: Layout ADN — Theme-aware presentation vibe
+      Each family sets layout tokens that modify
+@@ -2088,3 +2167,38 @@ button[class*="h-8"],
+   }
+ }
+ 
++/* ========================================
++   LIME THEME — Unlayered overrides (beats @supports blocks)
++   Must live outside @layer to win the cascade.
++   Kills old blue/coral tints from depth bars.
++   ======================================== */
++.theme-lime-light .depth-top-bar,
++.theme-lime-light .glass-top-bar {
++  background: rgba(255, 255, 255, 0.95) !important;
++  border-bottom: 1px solid rgba(0, 214, 173, 0.20) !important;
++  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06) !important;
++  backdrop-filter: blur(12px) !important;
++  -webkit-backdrop-filter: blur(12px) !important;
++}
++
++.theme-lime-light .depth-top-bar::before,
++.theme-lime-light .glass-top-bar::before {
++  background: none !important;
++  opacity: 0 !important;
++}
++
++.theme-lime-light .depth-bottom-bar,
++.theme-lime-light .glass-bottom-bar {
++  background: rgba(255, 255, 255, 0.95) !important;
++  border-top: 1px solid rgba(0, 214, 173, 0.18) !important;
++  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.06) !important;
++  backdrop-filter: blur(12px) !important;
++  -webkit-backdrop-filter: blur(12px) !important;
++}
++
++.theme-lime-light .depth-bottom-bar::before,
++.theme-lime-light .glass-bottom-bar::before {
++  background: none !important;
++  opacity: 0 !important;
++}
++
+diff --git a/src/lib/translations/de.ts b/src/lib/translations/de.ts
+index f8220bcd..f72285f0 100644
+--- a/src/lib/translations/de.ts
++++ b/src/lib/translations/de.ts
+@@ -38,17 +38,17 @@ export const de = {
+       logout: 'Abmelden',
+     },
+     hero: {
+-      badge: 'KI-Verbesserungs-Engine',
++      badge: 'Natürliche KI-Retusche',
+       title: 'Verwandeln Sie Ihr Foto',
+       titleIntro: 'in die',
+       titleAccent: 'beste Version',
+       subtitle: 'KI-Scoring, Profi-Retusche und natürliche Verbesserung in einem nahtlosen Erlebnis.',
+       startButton: 'Foto Verbessern',
+       secondaryCta: 'Vorher & Nachher sehen',
+-      benefit1: '4 Experten-Agenten für Retusche',
++      benefit1: '4 Profi-Retusche-Optionen',
+       benefit2: '16-Punkte-Bewertung',
+       benefit3: 'Schnelle Ergebnisse',
+-      benefit4: 'Datenschutz by Design',
++      benefit4: 'Natürliche Ergebnisse',
+       steps: {
+         upload: 'Hochladen',
+         analyze: 'Analysieren',
+diff --git a/src/lib/translations/en.ts b/src/lib/translations/en.ts
+index fa4b7ce6..66f27d36 100644
+--- a/src/lib/translations/en.ts
++++ b/src/lib/translations/en.ts
+@@ -38,17 +38,17 @@ export const en = {
+       logout: 'Log out',
+     },
+     hero: {
+-      badge: 'AI Enhancement Engine',
++      badge: 'Natural-looking AI retouching',
+       title: 'Transform Any Photo',
+       titleIntro: 'Into Its',
+       titleAccent: 'Best Version',
+       subtitle: 'AI scoring, pro retouch, and natural enhancement in one seamless experience.',
+       startButton: 'Enhance Your Photo',
+       secondaryCta: 'See Before & After',
+-      benefit1: '4 Expert AI retouching agents',
++      benefit1: '4 pro retouch options',
+       benefit2: '16-point scoring',
+       benefit3: 'Fast results',
+-      benefit4: 'Private by design',
++      benefit4: 'Natural looking edits',
+       pillars: {
+         private: 'Private',
+         quantum: 'Quantum AI',
+diff --git a/src/lib/translations/es.ts b/src/lib/translations/es.ts
+index cdef4e61..3a62fe52 100644
+--- a/src/lib/translations/es.ts
++++ b/src/lib/translations/es.ts
+@@ -38,17 +38,17 @@ export const es = {
+       logout: 'Cerrar sesión',
+     },
+     hero: {
+-      badge: 'Motor de Mejora IA',
++      badge: 'Retoque IA natural',
+       title: 'Transforma tu foto',
+       titleIntro: 'en su',
+       titleAccent: 'mejor versión',
+       subtitle: 'Puntuación IA, retoque profesional y mejora natural en una experiencia fluida.',
+       startButton: 'Mejorar Tu Foto',
+       secondaryCta: 'Ver Antes y Después',
+-      benefit1: '4 agentes expertos en retoque',
++      benefit1: '4 opciones de retoque pro',
+       benefit2: 'Puntuación 16 puntos',
+       benefit3: 'Resultados rápidos',
+-      benefit4: 'Privado por diseño',
++      benefit4: 'Resultados naturales',
+       steps: {
+         upload: 'Subir',
+         analyze: 'Analizar',
+diff --git a/src/lib/translations/fr.ts b/src/lib/translations/fr.ts
+index 04d99a93..addfa5ea 100644
+--- a/src/lib/translations/fr.ts
++++ b/src/lib/translations/fr.ts
+@@ -38,17 +38,17 @@ export const fr = {
+       logout: 'Se déconnecter',
+     },
+     hero: {
+-      badge: 'Moteur d\'Amélioration IA',
++      badge: 'Retouche IA naturelle',
+       title: 'Transformez chaque photo',
+       titleIntro: 'en sa',
+       titleAccent: 'meilleure version',
+       subtitle: 'Score IA, retouche pro et amélioration naturelle, en une expérience fluide.',
+       startButton: 'Améliorer Votre Photo',
+       secondaryCta: 'Voir Avant & Après',
+-      benefit1: '4 agents experts en retouche',
++      benefit1: '4 options de retouche pro',
+       benefit2: 'Score 16 points',
+       benefit3: 'Résultats rapides',
+-      benefit4: 'Privé par conception',
++      benefit4: 'Résultats naturels',
+       steps: {
+         upload: 'Téléverser',
+         analyze: 'Analyser',
+diff --git a/src/lib/translations/it.ts b/src/lib/translations/it.ts
+index 2cab9740..76d1cdcd 100644
+--- a/src/lib/translations/it.ts
++++ b/src/lib/translations/it.ts
+@@ -38,17 +38,17 @@ export const it = {
+       logout: 'Disconnetti',
+     },
+     hero: {
+-      badge: 'Motore di Miglioramento IA',
++      badge: 'Ritocco IA naturale',
+       title: 'Trasforma le tue foto',
+       titleIntro: 'nella',
+       titleAccent: 'migliore versione',
+       subtitle: 'Punteggio IA, ritocco professionale e miglioramento naturale in un\'esperienza senza interruzioni.',
+       startButton: 'Migliora la Tua Foto',
+       secondaryCta: 'Vedi Prima e Dopo',
+-      benefit1: '4 agenti esperti di ritocco',
++      benefit1: '4 opzioni di ritocco pro',
+       benefit2: 'Punteggio 16 punti',
+       benefit3: 'Risultati veloci',
+-      benefit4: 'Privacy by design',
++      benefit4: 'Risultati naturali',
+       steps: {
+         upload: 'Carica',
+         analyze: 'Analizza',
+diff --git a/src/lib/translations/pt.ts b/src/lib/translations/pt.ts
+index 68d9080b..898329d7 100644
+--- a/src/lib/translations/pt.ts
++++ b/src/lib/translations/pt.ts
+@@ -38,17 +38,17 @@ export const pt = {
+       logout: 'Sair',
+     },
+     hero: {
+-      badge: 'Motor de Aprimoramento IA',
++      badge: 'Retoque IA natural',
+       title: 'Transforme sua foto',
+       titleIntro: 'na',
+       titleAccent: 'melhor versão',
+       subtitle: 'Pontuação IA, retoque profissional e melhoria natural em uma experiência fluida.',
+       startButton: 'Aprimorar Sua Foto',
+       secondaryCta: 'Ver Antes e Depois',
+-      benefit1: '4 agentes especialistas em retoque',
++      benefit1: '4 opções de retoque pro',
+       benefit2: 'Pontuação 16 pontos',
+       benefit3: 'Resultados rápidos',
+-      benefit4: 'Privado por design',
++      benefit4: 'Resultados naturais',
+       steps: {
+         upload: 'Enviar',
+         analyze: 'Analisar',
+diff --git a/src/pages/Auth.tsx b/src/pages/Auth.tsx
+index 115ca3a1..0e541091 100644
+--- a/src/pages/Auth.tsx
++++ b/src/pages/Auth.tsx
+@@ -43,7 +43,7 @@ const loginSchema = z.object({
+ 
+ const Auth = () => {
+   const navigate = useNavigate();
+-  const [searchParams] = useSearchParams();
++  const [searchParams, setSearchParams] = useSearchParams();
+   const { t, language } = useLanguage();
+   const [loading, setLoading] = useState(false);
+   // P2-3: capture referral code from ?ref=CODE
+@@ -217,7 +217,15 @@ const Auth = () => {
+             <p className="text-muted-foreground">{t('hero.subtitle')}</p>
+           </div>
+ 
+-          <Tabs defaultValue="login" className="w-full">
++          <Tabs
++            value={searchParams.get('tab') === 'signup' ? 'signup' : 'login'}
++            onValueChange={(v) => {
++              const next = new URLSearchParams(searchParams);
++              next.set('tab', v);
++              setSearchParams(next, { replace: true });
++            }}
++            className="w-full"
++          >
+             <TabsList className="grid w-full grid-cols-2 mb-6">
+               <TabsTrigger value="login">
+                 <LogIn className="w-4 h-4 mr-2" />
+diff --git a/src/pages/Index.tsx b/src/pages/Index.tsx
+index ec999b5e..edff3202 100644
+--- a/src/pages/Index.tsx
++++ b/src/pages/Index.tsx
+@@ -4,13 +4,12 @@ import MobileNav from "@/components/MobileNav";
+ import CreditsCounter from "@/components/CreditsCounter";
+ import { InstallPWA } from "@/components/InstallPWA";
+ import { ThemeColorManager } from "@/components/ThemeColorManager";
+-import { BuildStamp } from "@/components/BuildStamp";
+ import { TrustStrip } from "@/components/landing/TrustStrip";
+ 
+ /**
+  * Desktop landing shell (lg+):
+  *
+- *   ┌── TopNav ─────────────── 72px  (App.tsx, sticky, in-flow)
++ *   ┌── TopNav ─────────────── 90px  (App.tsx, sticky, in-flow — pt-3=12 + pill=78)
+  *   ├── hero wrapper ───────── flex:1 (vertically centers HeroSection)
+  *   └── TrustStrip ─────────── auto  (anchored to shell bottom)
+  *   Total = calc(100dvh - 72px)  →  no scroll, no trailing band
+@@ -31,7 +30,28 @@ const Index = () => (
+     </header>
+ 
+     {/* Shell — desktop: exact 100dvh-72px column; mobile: natural height */}
+-    <div className="flex flex-col lg:h-[calc(100dvh_-_72px)]">
++    <div className="relative flex flex-col lg:min-h-[calc(100dvh_-_90px)]">
++
++      {/* Desktop: left thin sculptural accent + lime accents */}
++      <svg
++        aria-hidden="true"
++        className="hidden lg:block fixed inset-0 w-full h-full pointer-events-none"
++        style={{ zIndex: 0 }}
++        viewBox="0 0 1440 900"
++        preserveAspectRatio="xMidYMid slice"
++      >
++        <defs>
++          <clipPath id="blade-clip">
++            <path d="M0,0 C148,440 148,460 0,900 Z" />
++          </clipPath>
++        </defs>
++        <path d="M0,0 C148,440 148,460 0,900 Z" fill="#101010" />
++        <image href="/motif_lime.png" x="0" y="288" width="130" height="283" />
++        <g clipPath="url(#blade-clip)">
++          <path d="M0,400 Q65,345 130,308" fill="none" stroke="#00D6AD" strokeWidth="1" opacity="0.28" strokeLinecap="round" />
++          <path d="M0,572 Q65,535 130,500" fill="none" stroke="#00D6AD" strokeWidth="1" opacity="0.28" strokeLinecap="round" />
++        </g>
++      </svg>
+ 
+       {/* Row 1: hero top-aligned so badge starts high, TrustStrip anchors bottom */}
+       <div className="flex-1 flex items-start" style={{ minHeight: 0 }}>
+@@ -43,7 +63,6 @@ const Index = () => (
+ 
+     </div>
+ 
+-    <BuildStamp />
+     <MobileNav />
+     <InstallPWA />
+   </>
+diff --git a/visuals/7a2f53e4-9cc7-4d61-a50e-2fa7ff6dc3a8.png b/visuals/7a2f53e4-9cc7-4d61-a50e-2fa7ff6dc3a8.png
+index 26f31b53..8d1f9714 100644
+Binary files a/visuals/7a2f53e4-9cc7-4d61-a50e-2fa7ff6dc3a8.png and b/visuals/7a2f53e4-9cc7-4d61-a50e-2fa7ff6dc3a8.png differ
+diff --git a/visuals/Capture.JPG b/visuals/Capture.JPG
+deleted file mode 100644
+index ea8d59e6..00000000
+Binary files a/visuals/Capture.JPG and /dev/null differ

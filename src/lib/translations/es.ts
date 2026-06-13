@@ -173,7 +173,7 @@ export const es = {
         explanation: 'Explicación',
         tips: 'Consejos de Mejora',
         analyzeAnother: 'Analizar Otra Foto',
-        enhanceButton: '🪄 Mejorar mi foto',
+        enhanceButton: '✨ Mejorar mi foto',
         newAnalysis: 'Nuevo análisis',
         combisTab: 'Combos',
         noStrategy: 'Ninguna estrategia disponible',

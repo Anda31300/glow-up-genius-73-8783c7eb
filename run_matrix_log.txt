@@ -1,0 +1,516 @@
+﻿============================================================
+run_matrix.py v1.1 — 4 combos (NB/NB2 × Balanced/Intense)
+============================================================
+  >> Using SUPABASE_ACCESS_TOKEN directly (no refresh needed)
+
+============================================================
+PHASE 1: ONE-IMAGE TEST (selfies/1, balanced, v0)
+============================================================
+  >> analysis (cached): score=5.9
+  Before score: 5.9 (16 sub_scores)
+
+  PAYLOAD PARITY PROOF (vs useEnhancementGeneration.ts:273-328)
+  frontend payload critical fields present in script: yes
+  missing fields: none
+  extra harmless fields omitted (justified): ['historyId', 'dynamicPrompt', 'selectedModel', 'derivativeWeights', 'characterId', 'adaptiveGoals', 'selectedRecipe']
+  pipeline-risk fields missing: no
+  >> enhance-image [balanced] v0...
+
+  ONE-IMAGE TEST REPORT:
+  Source image:  selfies/1.png
+  Pass/variant:  balanced / v0
+  Provider:      gemini (Gemini direct)
+  Before score:  5.9
+  After score:   7.2
+  Delta:         +1.30
+  Sub_scores:    16 criteria present
+  isEstimated:   False (must not be True)
+  Status:        VALID_GLOWRATE_PIPELINE
+  Saved:         showcase_output_v2\balanced\selfies\1\after_v0.png
+  -> One-image test PASSED. Batch is authorized.
+
+============================================================
+COMBO: model=banana pass=balanced — 19 persons × 2 slots
+============================================================
+  [1] SKIP banana_balanced_selfies_1_v0 — already VALID
+  [1] SKIP banana_balanced_selfies_1_v1 — already VALID
+  [2] SKIP banana_balanced_selfies_2_v0 — already VALID
+  [2] SKIP banana_balanced_selfies_2_v1 — already VALID
+  [3] SKIP banana_balanced_selfies_3_v0 — already VALID
+  [3] SKIP banana_balanced_selfies_3_v1 — already VALID
+  [4] SKIP banana_balanced_selfies_4_v0 — already VALID
+  [4] SKIP banana_balanced_selfies_4_v1 — already VALID
+  [5] SKIP banana_balanced_selfies_5_v0 — already VALID
+  [5] SKIP banana_balanced_selfies_5_v1 — already VALID
+  [6] SKIP banana_balanced_selfies_6_v0 — already VALID
+  [6] SKIP banana_balanced_selfies_6_v1 — already VALID
+  [7] SKIP banana_balanced_selfies_7_v0 — already VALID
+  [7] SKIP banana_balanced_selfies_7_v1 — already VALID
+  [8] SKIP banana_balanced_selfies_8_v0 — already VALID
+  [8] SKIP banana_balanced_selfies_8_v1 — already VALID
+  [9] SKIP banana_balanced_selfies_9_v0 — already VALID
+  [9] SKIP banana_balanced_selfies_9_v1 — already VALID
+  [10] SKIP banana_balanced_Profil_1_v0 — already VALID
+  [10] SKIP banana_balanced_Profil_1_v1 — already VALID
+  [11] SKIP banana_balanced_Profil_10_v0 — already VALID
+  [11] SKIP banana_balanced_Profil_10_v1 — already VALID
+  [12] SKIP banana_balanced_Profil_2_v0 — already VALID
+  [12] SKIP banana_balanced_Profil_2_v1 — already VALID
+  [13] SKIP banana_balanced_Profil_3_v0 — already VALID
+  [13] SKIP banana_balanced_Profil_3_v1 — already VALID
+  [14] SKIP banana_balanced_Profil_4_v0 — already VALID
+  [14] SKIP banana_balanced_Profil_4_v1 — already VALID
+  [15] SKIP banana_balanced_Profil_5_v0 — already VALID
+  [15] SKIP banana_balanced_Profil_5_v1 — already VALID
+  [16] SKIP banana_balanced_Profil_6_v0 — already VALID
+  [16] SKIP banana_balanced_Profil_6_v1 — already VALID
+  [17] SKIP banana_balanced_Profil_7_v0 — already VALID
+  [17] SKIP banana_balanced_Profil_7_v1 — already VALID
+  [18] SKIP banana_balanced_Profil_8_v0 — already VALID
+  [18] SKIP banana_balanced_Profil_8_v1 — already VALID
+  [19] SKIP banana_balanced_Profil_9_v0 — already VALID
+  [19] SKIP banana_balanced_Profil_9_v1 — already VALID
+
+============================================================
+COMBO: model=banana pass=intense — 19 persons × 2 slots
+============================================================
+  [1] SKIP banana_intense_selfies_1_v0 — already VALID
+  [1] SKIP banana_intense_selfies_1_v1 — already VALID
+  [2] SKIP banana_intense_selfies_2_v0 — already VALID
+  [2] SKIP banana_intense_selfies_2_v1 — already VALID
+  [3] SKIP banana_intense_selfies_3_v0 — already VALID
+  [3] SKIP banana_intense_selfies_3_v1 — already VALID
+  [4] SKIP banana_intense_selfies_4_v0 — already VALID
+  [4] SKIP banana_intense_selfies_4_v1 — already VALID
+  [5] SKIP banana_intense_selfies_5_v0 — already VALID
+  [5] SKIP banana_intense_selfies_5_v1 — already VALID
+  [6] SKIP banana_intense_selfies_6_v0 — already VALID
+  [6] SKIP banana_intense_selfies_6_v1 — already VALID
+  [7] SKIP banana_intense_selfies_7_v0 — already VALID
+  [7] SKIP banana_intense_selfies_7_v1 — already VALID
+  [8] SKIP banana_intense_selfies_8_v0 — already VALID
+  [8] SKIP banana_intense_selfies_8_v1 — already VALID
+  [9] SKIP banana_intense_selfies_9_v0 — already VALID
+  [9] SKIP banana_intense_selfies_9_v1 — already VALID
+  [10] SKIP banana_intense_Profil_1_v0 — already VALID
+  [10] SKIP banana_intense_Profil_1_v1 — already VALID
+  [11] SKIP banana_intense_Profil_10_v0 — already VALID
+  [11] SKIP banana_intense_Profil_10_v1 — already VALID
+  [12] SKIP banana_intense_Profil_2_v0 — already VALID
+  [12] SKIP banana_intense_Profil_2_v1 — already VALID
+  [13] SKIP banana_intense_Profil_3_v0 — already VALID
+  [13] SKIP banana_intense_Profil_3_v1 — already VALID
+  [14] SKIP banana_intense_Profil_4_v0 — already VALID
+  [14] SKIP banana_intense_Profil_4_v1 — already VALID
+  [15] SKIP banana_intense_Profil_5_v0 — already VALID
+  [15] SKIP banana_intense_Profil_5_v1 — already VALID
+  [16] SKIP banana_intense_Profil_6_v0 — already VALID
+  [16] SKIP banana_intense_Profil_6_v1 — already VALID
+  [17] SKIP banana_intense_Profil_7_v0 — already VALID
+  [17] SKIP banana_intense_Profil_7_v1 — already VALID
+  [18] SKIP banana_intense_Profil_8_v0 — already VALID
+  [18] SKIP banana_intense_Profil_8_v1 — already VALID
+  [19] SKIP banana_intense_Profil_9_v0 — already VALID
+  [19] SKIP banana_intense_Profil_9_v1 — already VALID
+
+============================================================
+COMBO: model=banana-pro pass=balanced — 19 persons × 2 slots
+============================================================
+
+  [1/19] selfies/1.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.9 -> 7.3 delta=+1.40
+
+  [1/19] selfies/1.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [2/19] selfies/2.png [banana-pro|balanced] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v0...
+  OK [gemini] 6.4 -> 7.4 delta=+1.00
+
+  [2/19] selfies/2.png [banana-pro|balanced] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v1...
+  OK [gemini] 6.4 -> 7.4 delta=+1.00
+
+  [3/19] selfies/3.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.9 -> 7.3 delta=+1.40
+
+  [3/19] selfies/3.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [4/19] selfies/4.png [banana-pro|balanced] v0
+  >> analysis (cached): score=6.3
+  >> enhance-image [balanced] v0...
+  OK [gemini] 6.3 -> 7.4 delta=+1.10
+
+  [4/19] selfies/4.png [banana-pro|balanced] v1
+  >> analysis (cached): score=6.3
+  >> enhance-image [balanced] v1...
+  OK [gemini] 6.3 -> 7.4 delta=+1.10
+
+  [5/19] selfies/5.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.8
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.8 -> 7.2 delta=+1.40
+
+  [5/19] selfies/5.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.8
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.8 -> 7.4 delta=+1.60
+
+  [6/19] selfies/6.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.3
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.3 -> 7.3 delta=+2.00
+
+  [6/19] selfies/6.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.3
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.3 -> 7.2 delta=+1.90
+
+  [7/19] selfies/7.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [7/19] selfies/7.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [8/19] selfies/8.png [banana-pro|balanced] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v0...
+  OK [gemini] 6.4 -> 7.1 delta=+0.70
+
+  [8/19] selfies/8.png [banana-pro|balanced] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v1...
+  OK [gemini] 6.4 -> 7.2 delta=+0.80
+
+  [9/19] selfies/9.png [banana-pro|balanced] v0
+  >> analysis (cached): score=6.5
+  >> enhance-image [balanced] v0...
+  OK [gemini] 6.5 -> 7.4 delta=+0.90
+
+  [9/19] selfies/9.png [banana-pro|balanced] v1
+  >> analysis (cached): score=6.5
+  >> enhance-image [balanced] v1...
+  OK [gemini] 6.5 -> 7.4 delta=+0.90
+
+  [10/19] Profil/1.png [banana-pro|balanced] v0
+  >> analysis (cached): score=7
+  >> enhance-image [balanced] v0...
+  OK [gemini] 7.0 -> 7.2 delta=+0.20
+
+  [10/19] Profil/1.png [banana-pro|balanced] v1
+  >> analysis (cached): score=7
+  >> enhance-image [balanced] v1...
+  OK [gemini] 7.0 -> 7.4 delta=+0.40
+
+  [11/19] Profil/10.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.8
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.8 -> 7.2 delta=+1.40
+
+  [11/19] Profil/10.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.8
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.8 -> 7.2 delta=+1.40
+
+  [12/19] Profil/2.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [12/19] Profil/2.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.9 -> 7.3 delta=+1.40
+
+  [13/19] Profil/3.png [banana-pro|balanced] v0
+  >> analysis (cached): score=6.3
+  >> enhance-image [balanced] v0...
+  OK [gemini] 6.3 -> 7.0 delta=+0.70
+
+  [13/19] Profil/3.png [banana-pro|balanced] v1
+  >> analysis (cached): score=6.3
+  >> enhance-image [balanced] v1...
+  OK [gemini] 6.3 -> 7.0 delta=+0.70
+
+  [14/19] Profil/4.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.9 -> 7.0 delta=+1.10
+
+  [14/19] Profil/4.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.9 -> 7.0 delta=+1.10
+
+  [15/19] Profil/5.png [banana-pro|balanced] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v0...
+  OK [gemini] 6.4 -> 7.1 delta=+0.70
+
+  [15/19] Profil/5.png [banana-pro|balanced] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v1...
+  OK [gemini] 6.4 -> 7.3 delta=+0.90
+
+  [16/19] Profil/6.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [16/19] Profil/6.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [17/19] Profil/7.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [17/19] Profil/7.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [balanced] v1...
+  OK [gemini] 5.9 -> 7.0 delta=+1.10
+
+  [18/19] Profil/8.png [banana-pro|balanced] v0
+  >> analysis (cached): score=5.8
+  >> enhance-image [balanced] v0...
+  OK [gemini] 5.8 -> 7.0 delta=+1.20
+
+  [18/19] Profil/8.png [banana-pro|balanced] v1
+  >> analysis (cached): score=5.8
+  >> enhance-image [balanced] v1...
+    > ð¡ï¸ Stabilisation identitÃ© variante 2...
+  OK [gemini] 5.8 -> 6.7 delta=+0.90
+
+  [19/19] Profil/9.png [banana-pro|balanced] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v0...
+  OK [gemini] 6.4 -> 7.1 delta=+0.70
+
+  [19/19] Profil/9.png [banana-pro|balanced] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [balanced] v1...
+  OK [gemini] 6.4 -> 7.3 delta=+0.90
+
+============================================================
+COMBO: model=banana-pro pass=intense — 19 persons × 2 slots
+============================================================
+
+  [1/19] selfies/1.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [1/19] selfies/1.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [2/19] selfies/2.png [banana-pro|intense] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v0...
+  OK [gemini] 6.4 -> 7.4 delta=+1.00
+
+  [2/19] selfies/2.png [banana-pro|intense] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v1...
+  OK [gemini] 6.4 -> 7.4 delta=+1.00
+
+  [3/19] selfies/3.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [3/19] selfies/3.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.9 -> 7.5 delta=+1.60
+
+  [4/19] selfies/4.png [banana-pro|intense] v0
+  >> analysis (cached): score=6.3
+  >> enhance-image [intense] v0...
+  OK [gemini] 6.3 -> 7.4 delta=+1.10
+
+  [4/19] selfies/4.png [banana-pro|intense] v1
+  >> analysis (cached): score=6.3
+  >> enhance-image [intense] v1...
+  OK [gemini] 6.3 -> 7.4 delta=+1.10
+
+  [5/19] selfies/5.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.8
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.8 -> 7.4 delta=+1.60
+
+  [5/19] selfies/5.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.8
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.8 -> 7.4 delta=+1.60
+
+  [6/19] selfies/6.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.3
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.3 -> 7.3 delta=+2.00
+
+  [6/19] selfies/6.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.3
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.3 -> 7.2 delta=+1.90
+
+  [7/19] selfies/7.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [7/19] selfies/7.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [8/19] selfies/8.png [banana-pro|intense] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v0...
+  OK [gemini] 6.4 -> 7.2 delta=+0.80
+
+  [8/19] selfies/8.png [banana-pro|intense] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v1...
+  OK [gemini] 6.4 -> 7.2 delta=+0.80
+
+  [9/19] selfies/9.png [banana-pro|intense] v0
+  >> analysis (cached): score=6.5
+  >> enhance-image [intense] v0...
+  OK [gemini] 6.5 -> 7.4 delta=+0.90
+
+  [9/19] selfies/9.png [banana-pro|intense] v1
+  >> analysis (cached): score=6.5
+  >> enhance-image [intense] v1...
+  OK [gemini] 6.5 -> 7.4 delta=+0.90
+
+  [10/19] Profil/1.png [banana-pro|intense] v0
+  >> analysis (cached): score=7
+  >> enhance-image [intense] v0...
+  OK [gemini] 7.0 -> 7.4 delta=+0.40
+
+  [10/19] Profil/1.png [banana-pro|intense] v1
+  >> analysis (cached): score=7
+  >> enhance-image [intense] v1...
+  OK [gemini] 7.0 -> 7.4 delta=+0.40
+
+  [11/19] Profil/10.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.8
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.8 -> 7.0 delta=+1.20
+
+  [11/19] Profil/10.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.8
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.8 -> 7.2 delta=+1.40
+
+  [12/19] Profil/2.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.9 -> 7.1 delta=+1.20
+
+  [12/19] Profil/2.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.9 -> 7.1 delta=+1.20
+
+  [13/19] Profil/3.png [banana-pro|intense] v0
+  >> analysis (cached): score=6.3
+  >> enhance-image [intense] v0...
+  OK [gemini] 6.3 -> 7.2 delta=+0.90
+
+  [13/19] Profil/3.png [banana-pro|intense] v1
+  >> analysis (cached): score=6.3
+  >> enhance-image [intense] v1...
+  OK [gemini] 6.3 -> 7.0 delta=+0.70
+
+  [14/19] Profil/4.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.9 -> 7.0 delta=+1.10
+
+  [14/19] Profil/4.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [15/19] Profil/5.png [banana-pro|intense] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v0...
+  OK [gemini] 6.4 -> 7.2 delta=+0.80
+
+  [15/19] Profil/5.png [banana-pro|intense] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v1...
+  OK [gemini] 6.4 -> 7.3 delta=+0.90
+
+  [16/19] Profil/6.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [16/19] Profil/6.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.9 -> 7.2 delta=+1.30
+
+  [17/19] Profil/7.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.9 -> 7.4 delta=+1.50
+
+  [17/19] Profil/7.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.9
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.9 -> 7.0 delta=+1.10
+
+  [18/19] Profil/8.png [banana-pro|intense] v0
+  >> analysis (cached): score=5.8
+  >> enhance-image [intense] v0...
+  OK [gemini] 5.8 -> 7.0 delta=+1.20
+
+  [18/19] Profil/8.png [banana-pro|intense] v1
+  >> analysis (cached): score=5.8
+  >> enhance-image [intense] v1...
+  OK [gemini] 5.8 -> 7.0 delta=+1.20
+
+  [19/19] Profil/9.png [banana-pro|intense] v0
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v0...
+  OK [gemini] 6.4 -> 7.2 delta=+0.80
+
+  [19/19] Profil/9.png [banana-pro|intense] v1
+  >> analysis (cached): score=6.4
+  >> enhance-image [intense] v1...
+  OK [gemini] 6.4 -> 7.1 delta=+0.70
+
+============================================================
+SELECTIONS
+============================================================
+  Nano Banana/Balanced: top10=10 top40=38 (candidates=38)
+  Nano Banana/Intense: top10=10 top40=38 (candidates=38)
+  Nano Banana 2/Balanced: top10=10 top40=38 (candidates=38)
+  Nano Banana 2/Intense: top10=10 top40=38 (candidates=38)
+
+HERO SHOWCASE (NB intense × NB2 intense interleaved)
+  heroShowcaseData.ts: 20 entries (10 photo pairs NB/NB2)
+
+DONE — 152 VALID entries across 4 combos. Output: C:\Users\Utilisateur\Desktop\glow-up-genius-73-8783c7eb\Models

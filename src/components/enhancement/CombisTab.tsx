@@ -132,7 +132,7 @@ export const CombisTab = memo(() => {
               />
             )}
             <h3 className="font-semibold text-center">
-              🪄 {enhancedImages.length} {t('enhancement.variantsGenerated')}
+              ✨ {enhancedImages.length} {t('enhancement.variantsGenerated')}
               {enhancing && enhancedImages.length < 4 && (
                 <span className="text-sm text-muted-foreground ml-2">
                   ({t('combis.inProgress')})

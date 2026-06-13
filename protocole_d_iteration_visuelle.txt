@@ -1,0 +1,515 @@
+Oui. Il faut lui imposer une **boucle de validation visuelle obligatoire**, pas juste “je regarde une fois puis je dis ✅”. Le prompt doit le forcer à travailler comme un designer front-end : screenshot localhost, comparaison référence, correction, nouveau screenshot, comparaison, etc.
+
+Voici le prompt à lui envoyer :
+
+IMPORTANT — VISUAL ITERATION PROTOCOL REQUIRED
+
+Do not commit.
+Do not deploy.
+Do not push.
+
+From now on, for this desktop/mobile visual alignment sprint, you must follow a strict visual iteration loop.
+
+The current problem is that you keep validating elements because they “exist”, but they are still visually wrong.
+
+An element existing is not enough.
+
+You must validate:
+
+* exact position
+* exact scale
+* exact spacing
+* exact z-index/layering
+* exact color
+* exact gradient
+* exact radius
+* exact shadow/glow
+* exact typography
+* exact line-height
+* exact button geometry
+* exact component proportions
+* exact relationship between components
+
+The objective is not “close enough”.
+The objective is to match the reference as closely as possible.
+
+Reference files:
+
+* Desktop target: `DesktopValidated(2).png`
+* Mobile target: `MobileValidated(1).png`
+* Current localhost screenshots must be generated from the real app after every meaningful change.
+
+---
+
+# 1. Mandatory visual loop
+
+For every visual area you modify, you must follow this loop:
+
+1. Inspect the target reference.
+2. Inspect the current localhost screenshot.
+3. Identify exact visual differences.
+4. Modify only the relevant code.
+5. Reload localhost.
+6. Take a fresh screenshot.
+7. Compare again against the target.
+8. If still different, repeat.
+9. Stop only when the element is visually aligned or when you clearly report the remaining blocker.
+
+You are not allowed to make several visual changes and then validate vaguely at the end.
+
+You must iterate detail by detail.
+
+---
+
+# 2. Required screenshot workflow
+
+Use localhost screenshots during the work.
+
+For desktop:
+
+* 1440×900
+* 1366×768
+
+For mobile:
+
+* 390×844
+* 375×812
+
+At minimum, after each major visual correction, capture a fresh screenshot from localhost.
+
+Required comparisons:
+
+* DesktopValidated(2).png vs fresh 1440×900 localhost
+* MobileValidated(1).png vs fresh 390×844 localhost
+
+You must not rely only on code inspection.
+You must not rely only on memory.
+You must not rely only on previous screenshots.
+You must validate the real rendered app.
+
+---
+
+# 3. Work by visual zones, not randomly
+
+Fix the page in this exact order.
+
+## Zone 1 — Desktop background architecture
+
+Compare target vs localhost.
+
+Fix:
+
+* black left sculptural shape
+* offscreen positioning
+* z-index
+* no overlay over text
+* lime starburst placement
+* lime background shapes behind image
+* white/off-white base
+
+You must screenshot and compare before moving to Zone 2.
+
+Do not move on until:
+
+* the black shape is background-only
+* the hero text is fully readable
+* the desktop no longer looks like a black overlay is covering content
+
+## Zone 2 — Desktop nav
+
+Compare target vs localhost.
+
+Fix:
+
+* nav container shape
+* radius
+* width
+* margins
+* height
+* background
+* shadow
+* logo size
+* nav link spacing
+* Get Started gradient
+* black circular arrow treatment if present
+
+Screenshot and compare before moving on.
+
+## Zone 3 — Desktop hero left column
+
+Compare target vs localhost.
+
+Fix:
+
+* badge position/size/style
+* H1 size/weight/line-height
+* “Best Version” lime treatment
+* subtitle spacing
+* benefits row spacing/icons
+* CTA row spacing
+* no text hidden by background
+
+Screenshot and compare before moving on.
+
+## Zone 4 — Desktop HeroComparison card
+
+Compare target vs localhost.
+
+Fix:
+
+* card size
+* image size/crop
+* radius
+* border
+* shadow
+* score badge size/position/style
+* before/after labels
+* handle position/style
+* lime shape behind card
+
+Screenshot and compare before moving on.
+
+## Zone 5 — Desktop segmented controls
+
+Compare target vs localhost.
+
+Fix:
+
+* dark bar width
+* height
+* radius
+* padding
+* active lime state
+* inactive text color
+* icons
+* separators
+* shadow
+* alignment under image
+
+Keep exactly 4 buttons.
+Do not add a 5th button.
+Do not rename product logic.
+
+Screenshot and compare before moving on.
+
+## Zone 6 — Desktop trust strip
+
+Compare target vs localhost.
+
+Fix:
+
+* strip width
+* radius
+* background
+* shadow
+* dividers
+* icon size/color
+* text hierarchy
+* spacing
+* vertical position
+
+Keep current content only.
+No extra text.
+No duplicate “Private by design”.
+No “Private by default”.
+
+Screenshot and compare before moving on.
+
+## Zone 7 — Mobile header and typography
+
+Compare MobileValidated(1).png vs localhost mobile.
+
+Fix:
+
+* mobile header card
+* logo size/position
+* right pill
+* H1 size/line-height
+* “Best Version” style
+* subtitle spacing
+* badge spacing
+
+Do not rebuild mobile structure.
+Screenshot and compare before moving on.
+
+## Zone 8 — Mobile comparison + controls + CTA
+
+Compare MobileValidated(1).png vs localhost mobile.
+
+Fix:
+
+* mobile control grid/bar
+* image card size/crop
+* score badges
+* handle
+* CTA gradient/radius/glow
+* benefit row
+* bottom nav theme
+
+Keep mobile structure intact.
+Keep exactly 4 controls.
+No overflow.
+
+Screenshot and compare before final validation.
+
+---
+
+# 4. Exact locked colors
+
+Do not use random colors.
+
+Use these exact brand values:
+
+* black: `#101010`
+* flat lime: `#c3e313`
+* CTA gradient start: `#ecfd62`
+* CTA gradient end: `#c9ea1d`
+
+CTA gradient:
+`linear-gradient(135deg, #ecfd62 0%, #c9ea1d 100%)`
+
+Use flat lime for:
+
+* logo star
+* icons
+* active indicators
+* score accent when flat
+* small decorative details
+
+Use gradient for:
+
+* main CTA
+* Get Started CTA when applicable
+* mobile main CTA
+
+Use black for:
+
+* main text
+* dark segmented controls
+* dark pills
+* dark score badge
+* left sculptural shape
+
+No coral.
+No salmon.
+No peach.
+No pink/red old branding.
+No random lime values.
+
+---
+
+# 5. Official logo
+
+Logo source of truth:
+`LogoValidé(1).png`
+
+Use:
+
+* wordmark “GlowRate”
+* black text `#101010`
+* lime star `#c3e313`
+* no square aperture icon
+* no camera icon
+* no Lucide placeholder
+* no old logo
+
+The rendered logo in desktop nav and mobile header must visually match the reference.
+
+---
+
+# 6. Content rules
+
+Design comes from the references.
+Content comes from the current app.
+
+Do not change:
+
+* homepage text
+* H1 wording
+* subtitle wording
+* CTA wording
+* trust strip wording
+* translations
+* product logic
+* route logic
+
+Do not add:
+
+* new marketing copy
+* fake metrics
+* new sections
+* extra trust lines
+* “Private by default”
+* a 5th HeroComparison button
+
+Keep:
+
+* exactly 4 HeroComparison buttons
+* current product labels unless already validated
+* current mobile structure
+* current responsive separation
+
+---
+
+# 7. Validation language rule
+
+Do not write “✅” unless you have visually compared the fresh localhost screenshot against the reference.
+
+Bad validation:
+“CTA is lime ✅”
+
+Correct validation:
+“CTA checked against DesktopValidated: height is still 6px too short, radius too small, arrow circle missing → fixing now.”
+
+Bad validation:
+“Black left shape exists ✅”
+
+Correct validation:
+“Black left shape exists but is wrong: it covers H1, should be mostly offscreen and behind content → fixing z-index/position/size.”
+
+Every validation must be based on actual visual comparison.
+
+---
+
+# 8. Required reporting during the sprint
+
+For each zone, report:
+
+1. Target observation.
+2. Current localhost observation.
+3. Difference.
+4. Change applied.
+5. Fresh screenshot taken.
+6. Remaining difference, if any.
+7. Next adjustment.
+
+Do not skip the fresh screenshot step.
+
+---
+
+# 9. Stop conditions
+
+Stop and ask before continuing if:
+
+* a target element cannot be reproduced in CSS/SVG cleanly
+* exact logo rendering requires an asset strategy
+* matching desktop would break mobile
+* matching mobile would break responsive separation
+* a component requires product logic changes
+* a visual fix requires touching forbidden files
+
+---
+
+# 10. Forbidden files / forbidden changes
+
+Do not touch:
+
+* Supabase
+* backend
+* edge functions
+* AI/scoring logic
+* prompts
+* payment
+* RevenueCat
+* Telegram
+* auth logic
+* product logic
+* route logic
+
+Do not change:
+
+* mobile responsive separation
+* MobileNav behavior
+* number of HeroComparison buttons
+* current homepage copy
+
+---
+
+# 11. Final POST-COMPLIANCE
+
+At the end, provide:
+
+## Technical
+
+* `tsc --noEmit`
+* `vite build`
+
+## Git
+
+* `git diff --name-only`
+* `git diff --stat`
+
+## Visual proof
+
+For each viewport, confirm based on fresh localhost screenshot:
+
+Desktop:
+
+* 1366×768
+* 1440×900
+
+Mobile:
+
+* 375×812
+* 390×844
+
+For each, report:
+
+* what matches
+* what was corrected
+* what still differs, if anything
+
+## Final grep
+
+Search for old branding:
+
+* coral
+* peach
+* salmon
+* rose
+* pink
+* red
+* #FF
+* #A8D84B
+* #B8E840
+* #C8F122
+* old gradient values
+* Aperture
+* Camera if used for old logo
+* old logo placeholders
+
+If anything remains, explain why.
+
+## Final confirmations
+
+* logo matches LogoValidé(1).png
+* desktop background architecture matches reference
+* black shape is behind content and not covering text
+* buttons match reference much more closely
+* HeroComparison controls remain exactly 4
+* mobile structure untouched
+* responsive separation untouched
+* no text changed
+* no translations changed
+* no extra copy added
+* no forbidden files touched
+* no commit
+* no deploy
+* no push
+
+---
+
+# 12. Final instruction
+
+Do not do a single broad “visual pass”.
+
+You must iterate:
+adjust → screenshot → compare → adjust → screenshot → compare.
+
+The sprint is successful only when the rendered localhost visually matches the target references as closely as possible, not when the code merely contains the right colors.
+
+Et ajoute-lui juste avant ou après :
+
+```text
+Je veux que tu travailles comme si tu faisais une reproduction Figma-to-code. Pas une inspiration. Pas une approximation. Chaque détail doit être vérifié sur localhost contre le modèle.
+```

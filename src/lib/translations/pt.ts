@@ -178,7 +178,7 @@ export const pt = {
         explanation: 'Explicação',
         tips: 'Dicas de Melhoria',
         analyzeAnother: 'Analisar Outra Foto',
-        enhanceButton: '🪄 Melhorar a minha foto',
+        enhanceButton: '✨ Melhorar a minha foto',
         newAnalysis: 'Nova análise',
         combisTab: 'Combos',
         noStrategy: 'Nenhuma estratégia disponível',

@@ -126,9 +126,10 @@ const BeforeAfter = () => {
   const enhancedUrl = historyData?.chosen_improved_url
     || (lastGenerated && lastGenerated !== historyData?.image_url ? lastGenerated : undefined);
 
-  // Both comparison cards take the AFTER image's natural ratio so the result
-  // is never cropped (incl. outpainted formats) and the before matches its framing.
-  const afterRatio = useImageNaturalRatio(enhancedUrl);
+  // Both comparison cards use the BEFORE image's ratio (permanent Supabase URL).
+  // afterSrc/enhancedUrl can be temporary provider URLs that expire — using them
+  // caused null fallback → square crop → portrait mismatch.
+  const afterRatio = useImageNaturalRatio(historyData?.image_url ?? undefined);
 
   const handleShare = async () => {
     vibrate('light');

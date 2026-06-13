@@ -1,0 +1,3355 @@
+{
+  "selfies\\1.png": {
+    "theme_relevance": 6,
+    "technical_quality": 5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.9,
+    "perceptual_similarity": null,
+    "explanation": "",
+    "advice": "",
+    "advice_quick": "",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien composée mais souffre d'une sous-exposition et d'un manque de piqué technique. Le mode balanced permettra de corriger ces défauts sans altérer l'identité.",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft warm lamp light",
+        "subtle plant in background"
+      ],
+      "remove": [
+        "digital noise in shadows"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "neutral",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "deconvolution sharpening",
+        "noise reduction in shadows"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Optimisation de l'exposition pour un teint lumineux et une clarté professionnelle adaptée aux applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Enhance Sharpness. VISUAL: Portrait with underexposed shadows. Apply +0.7EV exposure lift. Simulate soft 5500K key light at 45 degrees. Use Laplacian edge enhancement for iris and hair detail. Preserve high-frequency skin pores and light skin tone. Strict biometric fidelity. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "POSE_BLOCKED",
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Texture et Pureté",
+        "description": "Réduction du bruit numérique et restauration des micro-détails de la peau pour un rendu haute définition.",
+        "coherentPrompt": "DIAGNOSIS: Fix Noise, Restore Texture. VISUAL: Low-light selfie with luminance noise. Apply signal-to-noise optimization. Preserve dermal micro-relief and vellus hair. Deconvolution sharpening at 0.8px radius. Maintain exact facial geometry and light melanin distribution. No airbrushing.",
+        "technical_focus": [
+          "texture",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "texture",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Contraste Editorial",
+        "description": "Renforcement de la profondeur visuelle et du micro-contraste pour un portrait captivant et dynamique.",
+        "coherentPrompt": "DIAGNOSIS: Fix Contrast, Enhance Pop. VISUAL: Flat indoor lighting. Apply CLAHE local contrast enhancement. Adjust black point for depth without crushing shadows. CIE Lab saturation boost +10%. Maintain 5500K neutral balance. Preserve identity and light skin tone exactly. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "contrast",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Profondeur Optique",
+        "description": "Simulation d'une ouverture f/2.8 pour isoler le sujet et créer un flou d'arrière-plan élégant.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Depth, Fix Lighting. VISUAL: Indoor setting. Simulate f/2.8 aperture with realistic circle of confusion bokeh. Add subtle rim light for subject separation. Correct underexposure on face. Preserve exact bone structure and long dark hair texture. Strict fidelity. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "background",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 12150,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear natural and consistent, though some minor softening of skin texture is present.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 6,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual indoor setting and attire are highly appropriate for a dating app context, providing a relatable vibe.",
+        "subScores": {
+          "lighting_match": 6.5,
+          "background_logic": 6,
+          "outfit_coherence": 7,
+          "mood_alignment": 6.5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is standard for a selfie with decent subject separation, though the color palette is somewhat muted.",
+        "subScores": {
+          "color_harmony": 5.5,
+          "depth_bokeh": 6,
+          "composition": 5.5,
+          "visual_pop": 5
+        }
+      },
+      "technical": {
+        "score": 5,
+        "reasoning": "Technical execution is average; there is noticeable softness and a lack of fine detail in the hair and background.",
+        "subScores": {
+          "sharpness": 4.5,
+          "denoise_quality": 5.5,
+          "exposure": 6,
+          "resolution": 4.5
+        }
+      },
+      "final_score": 5.9
+    }
+  },
+  "selfies\\2.png": {
+    "theme_relevance": 6.5,
+    "technical_quality": 5.5,
+    "aesthetic_appeal": 6,
+    "identity_preservation": 7,
+    "final_score": 6.4,
+    "perceptual_similarity": null,
+    "explanation": "Portrait authentique avec une excellente base symétrique, mais souffrant d'une sous-exposition et d'un manque de piqué technique pour les applications de rencontre.",
+    "advice": "1. Augmenter l'exposition globale. 2. Affiner la netteté des yeux. 3. Créer une séparation avec l'arrière-plan via un éclairage de contour.",
+    "advice_quick": "1. Augmenter l'exposition globale. 2. Affiner la netteté des yeux. 3. Créer une séparation avec l'arrière-plan via un éclairage de contour.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.95,
+    "reasoning": "Le sujet est bien cadré mais l'image manque de punch technique (exposition/netteté) pour se démarquer sur les plateformes sociales.",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "male",
+    "gender_confidence": 1,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm rim light",
+        "subtle background depth"
+      ],
+      "remove": [
+        "digital noise"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "deconvolution sharpening",
+        "noise reduction"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Optimisation de l'exposition et de la clarté pour un rendu professionnel et engageant.",
+        "coherentPrompt": "DIAGNOSIS: Correct Exposure, Fix Sharpness. VISUAL: Portrait of a man in a dark hoodie. Lift exposure by +0.7EV using a virtual softbox at 45 degrees. Apply deconvolution sharpening to iris and hair texture. 5500K neutral balance. Preserve light skin tone and curly hair structure exactly. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Contraste Editorial",
+        "description": "Renforcement des textures et du micro-contraste pour un portrait de caractère.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Micro-contrast, Restore Texture. VISUAL: Apply CLAHE algorithm to emphasize facial bone structure and curly hair volume. Maintain subsurface scattering on skin to avoid waxiness. Neutralize warm 3000K cast to 4500K. High-frequency detail preservation on fabric and skin pores.",
+        "technical_focus": [
+          "contrast",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Profondeur Urbaine",
+        "description": "Amélioration de la séparation du sujet pour un effet de profondeur haut de gamme.",
+        "coherentPrompt": "DIAGNOSIS: Align Lighting, Fix Depth. VISUAL: Simulate f/1.8 aperture for creamy background bokeh. Add a subtle 3200K rim light on the hair for separation. Correct underexposed shadows in the eye sockets. Maintain exact facial geometry and light skin tone melanin distribution. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "background",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION",
+          "POSE_BLOCKED"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Netteté Haute Définition",
+        "description": "Nettoyage du bruit numérique et optimisation de la résolution optique.",
+        "coherentPrompt": "DIAGNOSIS: Fix Noise, Correct White Balance. VISUAL: Apply luminance-preserving noise reduction. Laplacian edge enhancement on facial features. Adjust chromatic adaptation to D65 illuminant. Preserve the authentic look of the dark hoodie and curly hair without artifacts. 100% identity lock.",
+        "technical_focus": [
+          "sharpness",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13539,
+    "quantum_scores": {
+      "identity": {
+        "score": 7,
+        "reasoning": "The facial structure and features appear natural and consistent, though skin texture is slightly soft in lower light.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 6.5,
+          "skin_tone": 7,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6.5,
+        "reasoning": "The casual hoodie and indoor setting fit a relaxed dating profile vibe, though the lighting is somewhat dim.",
+        "subScores": {
+          "lighting_match": 6,
+          "background_logic": 7,
+          "outfit_coherence": 7,
+          "mood_alignment": 6
+        }
+      },
+      "aesthetics": {
+        "score": 6,
+        "reasoning": "Composition is centered and functional, with decent separation, but the color palette is quite muted.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 6.5,
+          "composition": 6.5,
+          "visual_pop": 5
+        }
+      },
+      "technical": {
+        "score": 5.5,
+        "reasoning": "The image suffers from underexposure and a lack of fine detail in the shadows, leading to a flatter look.",
+        "subScores": {
+          "sharpness": 6,
+          "denoise_quality": 6,
+          "exposure": 4.5,
+          "resolution": 5.5
+        }
+      },
+      "final_score": 6.4
+    }
+  },
+  "selfies\\3.png": {
+    "theme_relevance": 6,
+    "technical_quality": 5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.9,
+    "perceptual_similarity": null,
+    "explanation": "Portrait masculin en contre-plongée sous un soleil zénithal créant des ombres marquées. La netteté est légèrement insuffisante et l'exposition globale est sombre.",
+    "advice": "1. Éclaircir les zones d'ombre sous le menton\n2. Augmenter la netteté de la barbe et des yeux\n3. Équilibrer le bleu du ciel pour plus de naturel",
+    "advice_quick": "1. Éclaircir les zones d'ombre sous le menton\n2. Augmenter la netteté de la barbe et des yeux\n3. Équilibrer le bleu du ciel pour plus de naturel",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image de base est une excellente base pour une application de rencontre mais manque de finition technique (exposition et piqué).",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "harsh_shadows",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "male",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "natural catchlights in eyes",
+        "subtle lens flare"
+      ],
+      "remove": [
+        "harsh neck shadow"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "deconvolution sharpening",
+        "shadow recovery on neck"
+      ]
+    },
+    "environment_type": "outdoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Solaire Naturel",
+        "description": "Optimisation de l'exposition et débouchage des ombres pour un rendu plus chaleureux et invitant.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Lift Shadows. VISUAL: Male subject in black hoodie under 5500K sunlight. Apply shadow recovery on neck and eye sockets. Maintain high-frequency skin texture and beard detail. Preserve exact jawline and facial geometry. Neutralize warm cast. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "contrast"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Détails Haute Définition",
+        "description": "Renforcement de la netteté et des micro-textures pour un portrait percutant et professionnel.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Restore Texture. VISUAL: Apply 1.0px Laplacian sharpening to iris and facial hair. Preserve dermal micro-relief and pores. Maintain subsurface scattering on skin. Lock biometric proportions of the male subject. Enhance local contrast.",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Harmonie Azur",
+        "description": "Équilibrage colorimétrique entre le sujet et le ciel pour une esthétique de magazine.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Balance Background. VISUAL: Adjust sky luminance for natural blue saturation. Apply CIE Lab color correction to skin tones. Maintain light skin tone authenticity. Soften harsh shadow fall-off using inverse square law simulation. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "background"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "background"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Portrait Premium Dating",
+        "description": "Ajustement global pour une photo de profil optimisée, claire et charismatique.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Enhance Clarity. VISUAL: Professional retouching for dating context. Add subtle catchlights to eyes. Optimize global illumination. Preserve exact facial identity and buzzcut hair texture. Clean digital noise while keeping organic grain. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "lighting",
+          "sharpness",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13066,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear natural and consistent, though some fine skin texture is lost to soft focus.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual outdoor setting and hoodie fit a dating app context, though the lighting is somewhat harsh.",
+        "subScores": {
+          "lighting_match": 5.5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is a standard low-angle selfie with high contrast, providing decent but unexceptional visual appeal.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 5,
+          "composition": 5.5,
+          "visual_pop": 5.5
+        }
+      },
+      "technical": {
+        "score": 5,
+        "reasoning": "The image suffers from noticeable softness and limited dynamic range in the shadow areas of the face.",
+        "subScores": {
+          "sharpness": 4.5,
+          "denoise_quality": 5.5,
+          "exposure": 5,
+          "resolution": 5
+        }
+      },
+      "final_score": 5.9
+    }
+  },
+  "selfies\\4.png": {
+    "theme_relevance": 7,
+    "technical_quality": 5.5,
+    "aesthetic_appeal": 6,
+    "identity_preservation": 6.5,
+    "final_score": 6.3,
+    "perceptual_similarity": null,
+    "explanation": "L'image présente un flou de bougé important et une sous-exposition qui nuisent à la clarté. La structure du visage est excellente mais manque de piqué.",
+    "advice": "1. Stabilisez l'appareil pour éviter le flou de bougé. 2. Utilisez une source de lumière frontale plus douce. 3. Nettoyez l'objectif pour augmenter le contraste.",
+    "advice_quick": "1. Stabilisez l'appareil pour éviter le flou de bougé. 2. Utilisez une source de lumière frontale plus douce. 3. Nettoyez l'objectif pour augmenter le contraste.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.85,
+    "reasoning": "Le flou de bougé est le problème majeur. Une approche équilibrée permet de restaurer la netteté sans dénaturer l'identité du sujet.",
+    "visualQualityScore": 5,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft bokeh background",
+        "warm catchlights in eyes"
+      ],
+      "remove": [
+        "motion blur",
+        "digital noise"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "motion_blur",
+      "corrections_needed": [
+        "deconvolution sharpening",
+        "exposure +0.7 EV",
+        "noise reduction"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Restauration Haute Définition",
+        "description": "Correction du flou de bougé et restauration des détails fins de la peau et des yeux.",
+        "coherentPrompt": "DIAGNOSIS: Fix Motion Blur, Restore Texture. VISUAL: Apply deconvolution sharpening at 1.5px radius. Restore high-frequency skin texture and vellus hair. Preserve exact facial geometry and light skin tone. Enhance iris detail with Laplacian edge enhancement. Maintain 4500K indoor lighting. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Éclat Studio Naturel",
+        "description": "Optimisation de l'exposition pour un teint lumineux et professionnel adapté aux applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Correct Exposure, Fix White Balance. VISUAL: Lift shadows +0.7EV using inverse square law simulation. Adjust color temperature to neutral 5500K. Apply subsurface scattering to skin for natural translucency. Preserve original blonde hair tones and facial identity exactly. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "lighting",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Profondeur de Champ Portrait",
+        "description": "Isolation du sujet avec un flou d'arrière-plan artistique pour une esthétique premium.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Depth, Remove Noise. VISUAL: Simulate f/1.8 aperture with smooth Gaussian bokeh gradient. Clean digital noise in shadows. Maintain sharp focus on eyes. Preserve exact pose and clothing. Apply CIE Lab color balance for healthy skin glow. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "background",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION",
+          "POSE_BLOCKED"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Contraste et Clarté Pro",
+        "description": "Amélioration du micro-contraste pour faire ressortir les traits du visage de manière percutante.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Boost Micro-contrast. VISUAL: Apply CLAHE algorithm for local contrast enhancement. Sharpen facial features while preserving natural skin pores. Maintain authentic melanin distribution. Neutralize warm color cast. Ensure structural fidelity of the jawline and eyes.",
+        "technical_focus": [
+          "contrast",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13403,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear natural and consistent, though slight soft-focus effects reduce micro-detail clarity. Skin tones are realistic but lack the high-frequency texture expected in professional enhancements.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 7,
+          "feature_fidelity": 6.5
+        }
+      },
+      "theme": {
+        "score": 7,
+        "reasoning": "The casual indoor setting and relaxed attire are highly appropriate for a dating app context. The lighting feels authentic to a home environment, supporting the intended mood.",
+        "subScores": {
+          "lighting_match": 7,
+          "background_logic": 6.5,
+          "outfit_coherence": 7.5,
+          "mood_alignment": 7
+        }
+      },
+      "aesthetics": {
+        "score": 6,
+        "reasoning": "The composition is a standard selfie style with decent color harmony, though the overall image feels somewhat muted. The depth of field is natural but doesn't provide a significant 'wow' factor.",
+        "subScores": {
+          "color_harmony": 6.5,
+          "depth_bokeh": 6,
+          "composition": 6,
+          "visual_pop": 5.5
+        }
+      },
+      "technical": {
+        "score": 5.5,
+        "reasoning": "Technical quality is hindered by a general lack of sharpness and low resolution. While exposure is well-balanced, the image suffers from a soft, slightly blurred appearance throughout.",
+        "subScores": {
+          "sharpness": 4.5,
+          "denoise_quality": 6,
+          "exposure": 7,
+          "resolution": 4.5
+        }
+      },
+      "final_score": 6.3
+    }
+  },
+  "selfies\\5.png": {
+    "theme_relevance": 6,
+    "technical_quality": 4.5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.8,
+    "perceptual_similarity": null,
+    "explanation": "Portrait en basse lumière présentant un flou de bougé et une sous-exposition marquée, nécessitant une restauration de la netteté et de la clarté.",
+    "advice": "1. Augmenter l'exposition globale\n2. Restaurer la netteté des yeux\n3. Atténuer le bruit numérique en arrière-plan",
+    "advice_quick": "1. Augmenter l'exposition globale\n2. Restaurer la netteté des yeux\n3. Atténuer le bruit numérique en arrière-plan",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.85,
+    "reasoning": "L'image source est authentique mais souffre de défauts techniques liés à la basse lumière (bruit, flou). Une approche équilibrée permet de restaurer la qualité sans dénaturer l'identité.",
+    "visualQualityScore": 5.5,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "male",
+    "gender_confidence": 0.98,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm street lamp glow",
+        "subtle city bokeh"
+      ],
+      "remove": [
+        "earphone cable"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +1.2 EV",
+        "deconvolution sharpening",
+        "noise reduction"
+      ]
+    },
+    "environment_type": "outdoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Restauration Nocturne Pro",
+        "description": "Correction de l'exposition et de la netteté pour un portrait clair malgré l'obscurité.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Correct Exposure. VISUAL: Low-light outdoor portrait, 3200K warm key light. Apply deconvolution sharpening at 1.5px radius to recover iris and hair texture. Lift exposure +1.2EV using CLAHE for local contrast. Preserve light skin tone and curly hair structure. Maintain exact facial geometry. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "sharpness",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Éclat Urbain Naturel",
+        "description": "Optimisation des contrastes et des couleurs pour un rendu dynamique et séduisant.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Contrast, Balance Color. VISUAL: Subject in dark environment. Apply CIE Lab saturation boost +10%. Shift white balance toward neutral D65. Enhance specular highlights on nose and forehead to simulate softbox fill. Preserve subsurface scattering on skin. Strict biometric fidelity to original male subject. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "contrast"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "contrast"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Focus Portrait Premium",
+        "description": "Isolation du sujet avec un flou d'arrière-plan artistique et une peau lissée naturellement.",
+        "coherentPrompt": "DIAGNOSIS: Fix Background Noise, Restore Texture. VISUAL: Simulate f/1.8 depth of field to blur dark trees. Apply high-frequency skin texture restoration (pores, dermal relief). Remove digital noise while preserving vellus hair. Maintain exact jawline and curly hair volume. Faithful mode: no structural changes.",
+        "technical_focus": [
+          "background",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 3,
+        "name": "Lumière de Studio Virtuelle",
+        "description": "Simulation d'un éclairage professionnel pour mettre en valeur les traits du visage.",
+        "coherentPrompt": "DIAGNOSIS: Align Lighting, Fix Softness. VISUAL: Add 45-degree virtual key light to fill shadows on left side of face. Laplacian edge enhancement for crisp facial features. Maintain 5500K neutral balance on subject vs cool background. Preserve identity and light skin tone. No geometry correction.",
+        "technical_focus": [
+          "lighting",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 14548,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "Facial structure and features are well-preserved, though low-light conditions soften micro-details and skin texture.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual outdoor setting and attire fit a dating app context, though the lighting is somewhat dim for optimal profile presentation.",
+        "subScores": {
+          "lighting_match": 5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 5.5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is a standard selfie with decent subject separation, but the heavy shadows limit the overall visual pop.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 6.5,
+          "composition": 5,
+          "visual_pop": 4.5
+        }
+      },
+      "technical": {
+        "score": 4.5,
+        "reasoning": "Significant motion blur or focus softness is present, and the low-light environment introduces noticeable noise and crushed shadows.",
+        "subScores": {
+          "sharpness": 3.5,
+          "denoise_quality": 5,
+          "exposure": 4.5,
+          "resolution": 5
+        }
+      },
+      "final_score": 5.8
+    }
+  },
+  "selfies\\6.png": {
+    "theme_relevance": 6,
+    "technical_quality": 3.5,
+    "aesthetic_appeal": 4.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.3,
+    "perceptual_similarity": null,
+    "explanation": "L'image originale souffre d'un flou de bougé important et d'un manque de lumière. Ces recettes visent à restaurer la netteté et à sublimer le portrait pour un usage sur les applications de rencontre.",
+    "advice": "1. Stabilisez l'appareil pour éviter le flou. 2. Utilisez une source de lumière frontale douce. 3. Nettoyez l'objectif pour plus de clarté.",
+    "advice_quick": "1. Stabilisez l'appareil pour éviter le flou. 2. Utilisez une source de lumière frontale douce. 3. Nettoyez l'objectif pour plus de clarté.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.85,
+    "reasoning": "Le flou est le problème majeur. Une approche équilibrée permet de restaurer la netteté sans créer d'artefacts artificiels.",
+    "visualQualityScore": 4.5,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft warm lamp light",
+        "subtle jewelry"
+      ],
+      "remove": [
+        "digital noise",
+        "motion blur"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "high",
+      "sharpness": "motion_blur",
+      "corrections_needed": [
+        "deconvolution sharpening",
+        "exposure +1.2 EV",
+        "denoise",
+        "white balance correction"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Restauration Haute Définition",
+        "description": "Corrige le flou de bougé et le bruit numérique pour révéler les détails fins du visage et des yeux.",
+        "coherentPrompt": "DIAGNOSIS: Fix Motion Blur, Reduce Noise. VISUAL: Apply directional deconvolution sharpening at 1.5px radius. Restore high-frequency skin texture and iris detail. Maintain 3200K indoor warmth but lift exposure by +1.0EV. Preserve exact facial geometry and light skin tone. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Éclat de Studio Intérieur",
+        "description": "Simule un éclairage professionnel pour supprimer les ombres dures et illuminer le regard naturellement.",
+        "coherentPrompt": "DIAGNOSIS: Correct Exposure, Align Lighting. VISUAL: Simulate a softbox at 45 degrees to fill facial shadows. Apply inverse square law for natural fall-off. Neutralize warm cast toward 4500K. Enhance subsurface scattering (SSS) for realistic skin translucency. Keep original pose and black top. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "lighting",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION",
+          "POSE_BLOCKED"
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Focus Portrait Séduction",
+        "description": "Optimise la profondeur de champ pour détacher le sujet du fond tout en lissant les imperfections techniques.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Enhance Depth. VISUAL: Apply f/1.8 aperture simulation with realistic bokeh gradient. Laplacian edge enhancement on facial features. Preserve vellus hair and dermal micro-relief. Maintain identity with strict biometric fidelity. Clean background noise invisibly.",
+        "technical_focus": [
+          "background",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 3,
+        "name": "Optimisation Teint Naturel",
+        "description": "Équilibre les tons de peau et la saturation pour un rendu sain et dynamique, idéal pour un profil attractif.",
+        "coherentPrompt": "DIAGNOSIS: Fix Color Balance, Restore Texture. VISUAL: CIE Lab perceptual color adjustment to normalize skin tones. Preserve natural melanin distribution. Apply CLAHE for micro-contrast on eyes and hair. 5500K daylight simulation. Zero distortion of facial structure. High-pass sharpening 1.0px.",
+        "technical_focus": [
+          "color_grading",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13923,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features are naturally preserved, though significant motion blur obscures fine skin details.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 4.5,
+          "skin_tone": 7.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual indoor setting and relaxed pose align well with a low-pressure dating app aesthetic.",
+        "subScores": {
+          "lighting_match": 5.5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 5
+        }
+      },
+      "aesthetics": {
+        "score": 4.5,
+        "reasoning": "The composition is standard for a selfie, but the heavy blur and muted palette limit visual impact.",
+        "subScores": {
+          "color_harmony": 5,
+          "depth_bokeh": 4,
+          "composition": 5.5,
+          "visual_pop": 3.5
+        }
+      },
+      "technical": {
+        "score": 3.5,
+        "reasoning": "Significant focus issues and motion blur severely impact sharpness and resolution across the frame.",
+        "subScores": {
+          "sharpness": 2.5,
+          "denoise_quality": 4,
+          "exposure": 5,
+          "resolution": 2.5
+        }
+      },
+      "final_score": 5.3
+    }
+  },
+  "selfies\\7.png": {
+    "theme_relevance": 6,
+    "technical_quality": 5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.9,
+    "perceptual_similarity": null,
+    "explanation": "Portrait authentique avec un fort potentiel, mais pénalisé par un éclairage intérieur faible et un manque de piqué optique.",
+    "advice": "1. Utiliser une source de lumière frontale douce pour déboucher les ombres sous les yeux. 2. Augmenter la vitesse d'obturation pour éviter le flou de bougé. 3. Nettoyer l'arrière-plan pour une esthétique plus épurée.",
+    "advice_quick": "1. Utiliser une source de lumière frontale douce pour déboucher les ombres sous les yeux. 2. Augmenter la vitesse d'obturation pour éviter le flou de bougé. 3. Nettoyer l'arrière-plan pour une esthétique plus épurée.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "Le sujet est très photogénique mais la qualité technique actuelle (bruit, flou, sous-exposition) nécessite une intervention équilibrée pour le contexte dating.",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "male",
+    "gender_confidence": 1,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "rim light",
+        "catchlights in eyes"
+      ],
+      "remove": [
+        "background clutter",
+        "wall reflections"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "deconvolution sharpening",
+        "noise reduction",
+        "white balance normalization"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Optimise l'exposition et la clarté pour un rendu professionnel type agence, tout en préservant l'authenticité du visage.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Fix Sharpness. VISUAL: Portrait of a man with curly hair. Apply 5500K key light at 45 degrees to fill eye sockets. Deconvolution sharpening at 1.2px radius to restore iris detail and stubble texture. Preserve high-frequency skin pores and subsurface scattering. Maintain exact jawline and facial geometry. Neutralize warm 3000K cast to D65. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Contraste Editorial",
+        "description": "Renforce la structure osseuse et le regard avec un micro-contraste précis pour un profil percutant.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Micro-contrast, Fix Softness. VISUAL: Close-up shot. Apply CLAHE algorithm for local contrast enhancement on facial features. Define limbal rings and sharpen eyelashes. Simulate a softbox lighting setup with 1:3 lighting ratio. Preserve natural melanin and skin irregularities. High-pass filter 1.0px for edge definition. Strict biometric fidelity.",
+        "technical_focus": [
+          "contrast",
+          "sharpness",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "sharpness",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Douceur de Golden Hour",
+        "description": "Simule une lumière de fin de journée pour un teint chaleureux et une ambiance séduisante et naturelle.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Soften Shadows. VISUAL: Shift color temperature to a warm 4500K golden hour glow. Apply global illumination to lift crushed shadows in hair and neck. Add subtle bokeh gradient to background (f/2.8 simulation). Preserve vellus hair and skin translucency. Maintain exact facial proportions and expression. Luminance-preserving saturation boost. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "lighting",
+          "background"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting",
+            "background"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Netteté Haute Définition",
+        "description": "Élimine le bruit numérique et le flou pour une image cristalline digne d'un capteur plein format.",
+        "coherentPrompt": "DIAGNOSIS: Remove Noise, Restore Detail. VISUAL: Apply advanced denoise while preserving dermal micro-relief. Laplacian edge enhancement for hair individual strands. Correct underexposure by +0.8 EV without clipping highlights. Chromatic adaptation to neutralize indoor wall reflections. Preserve exact eye color and skin tone. High optical resolution rendering.",
+        "technical_focus": [
+          "sharpness",
+          "texture",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 14288,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear natural and consistent, though some skin texture is softened by low-light noise.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual indoor setting and attire are appropriate for a dating app profile, though the background is somewhat cluttered.",
+        "subScores": {
+          "lighting_match": 5.5,
+          "background_logic": 5,
+          "outfit_coherence": 7,
+          "mood_alignment": 6.5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is a standard selfie; color harmony is muted and the background lacks intentional depth or separation.",
+        "subScores": {
+          "color_harmony": 5.5,
+          "depth_bokeh": 4.5,
+          "composition": 6,
+          "visual_pop": 6
+        }
+      },
+      "technical": {
+        "score": 5,
+        "reasoning": "Technical quality is limited by visible grain and soft focus, likely due to low-light conditions during capture.",
+        "subScores": {
+          "sharpness": 4.5,
+          "denoise_quality": 5,
+          "exposure": 5.5,
+          "resolution": 5
+        }
+      },
+      "final_score": 5.9
+    }
+  },
+  "selfies\\8.png": {
+    "theme_relevance": 6.5,
+    "technical_quality": 5.5,
+    "aesthetic_appeal": 6,
+    "identity_preservation": 7,
+    "final_score": 6.4,
+    "perceptual_similarity": null,
+    "explanation": "Cette photo présente un excellent potentiel pour un profil de rencontre grâce à l'expression naturelle du sujet. Cependant, elle est sous-exposée et manque de netteté. Les corrections se concentrent sur la récupération des détails dans les yeux et la peau tout en améliorant la luminosité globale.",
+    "advice": "1. Augmentez l'exposition globale pour éclaircir le visage. 2. Appliquez une netteté sélective sur les yeux. 3. Réduisez le bruit numérique dans les zones d'ombre. 4. Préservez la texture naturelle de la peau sans lissage excessif.",
+    "advice_quick": "1. Augmentez l'exposition globale pour éclaircir le visage. 2. Appliquez une netteté sélective sur les yeux. 3. Réduisez le bruit numérique dans les zones d'ombre. 4. Préservez la texture naturelle de la peau sans lissage excessif.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien cadrée mais souffre d'un manque de lumière et de piqué. Le mode 'balanced' permet de corriger ces défauts techniques sans altérer l'identité.",
+    "visualQualityScore": 6,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft warm lamp light",
+        "subtle bokeh background"
+      ],
+      "remove": [
+        "harsh door frame line"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.8 EV",
+        "denoise luminance",
+        "deconvolution sharpening"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Optimisation de l'exposition et de la netteté pour un rendu professionnel type agence, idéal pour les applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Enhance Sharpness. VISUAL: Close-up portrait. Lift exposure +0.8EV using inverse square law logic. Apply deconvolution sharpening to restore iris and lash detail. Preserve high-frequency skin texture and light melanin. Maintain exact facial geometry and dark wavy hair structure. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Lumière Dorée Douce",
+        "description": "Ambiance chaleureuse et flatteuse qui réduit le bruit numérique tout en préservant les traits authentiques du visage.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Denoise. VISUAL: Soft 3200K golden hour simulation. Neutralize warm muddy shadows. Apply luminance denoise while preserving dermal micro-relief and pores. Subsurface scattering (SSS) for skin translucency. Strict biometric fidelity to the subject's oval face shape. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "lighting",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Profondeur Éditoriale",
+        "description": "Crée une séparation élégante avec l'arrière-plan pour mettre en valeur le regard et la structure osseuse.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Depth, Fix Contrast. VISUAL: Simulate f/2.8 aperture for soft background bokeh. Apply CLAHE micro-contrast to define cheekbones and jawline. Maintain original black top texture. Ensure eye catchlights are crisp. No geometry changes. Preserve natural light skin tone. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "background",
+          "contrast",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "contrast",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Clarté Haute Définition",
+        "description": "Restauration complète des détails fins pour transformer un selfie spontané en une photo de profil haute qualité.",
+        "coherentPrompt": "DIAGNOSIS: Restore Detail, Balance Tones. VISUAL: High-pass filter sharpening at 1.0px radius. Laplacian edge enhancement for hair strands. Chromatic adaptation to D65. Preserve vellus hair and natural skin imperfections. Maintain exact identity and pose. Professional optical clarity. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "sharpness",
+          "texture",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "POSE_BLOCKED"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 14861,
+    "quantum_scores": {
+      "identity": {
+        "score": 7,
+        "reasoning": "The facial structure and features are highly authentic, though slight softness reduces micro-detail clarity.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 6.5,
+          "skin_tone": 7,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6.5,
+        "reasoning": "The casual indoor setting and natural look align well with dating app expectations for authenticity.",
+        "subScores": {
+          "lighting_match": 6,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 6.5
+        }
+      },
+      "aesthetics": {
+        "score": 6,
+        "reasoning": "Composition is standard for a selfie; color palette is muted but natural, providing a realistic aesthetic.",
+        "subScores": {
+          "color_harmony": 6.5,
+          "depth_bokeh": 5.5,
+          "composition": 6,
+          "visual_pop": 6
+        }
+      },
+      "technical": {
+        "score": 5.5,
+        "reasoning": "Image suffers from moderate luminance noise and a lack of critical sharpness in the eyes and hair.",
+        "subScores": {
+          "sharpness": 5,
+          "denoise_quality": 5.5,
+          "exposure": 6,
+          "resolution": 5.5
+        }
+      },
+      "final_score": 6.4
+    }
+  },
+  "selfies\\9.png": {
+    "theme_relevance": 7,
+    "technical_quality": 6,
+    "aesthetic_appeal": 6.5,
+    "identity_preservation": 6.5,
+    "final_score": 6.5,
+    "perceptual_similarity": null,
+    "explanation": "Portrait d'un homme dans une voiture avec un éclairage latéral contrasté créant des ombres dures sur le visage.",
+    "advice": "1. Adoucir l'ombre portée sur la joue. 2. Augmenter la netteté des yeux. 3. Réduire le grain numérique dans les zones sombres.",
+    "advice_quick": "1. Adoucir l'ombre portée sur la joue. 2. Augmenter la netteté des yeux. 3. Réduire le grain numérique dans les zones sombres.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image de base a un fort potentiel mais souffre d'ombres trop dures et d'un léger manque de piqué technique.",
+    "visualQualityScore": 7,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "harsh_shadows",
+    "detected_framing": "CLOSEUP",
+    "detected_gender": "male",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft bokeh background",
+        "subtle catchlights in eyes"
+      ],
+      "remove": [
+        "harsh shadow line across face"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "mixed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "soften harsh facial shadows",
+        "deconvolution sharpening",
+        "noise reduction in shadows"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Solaire Maîtrisé",
+        "description": "Adoucit les ombres dures du soleil tout en préservant le grain de peau naturel et les traits masculins.",
+        "coherentPrompt": "DIAGNOSIS: Soften Shadows, Restore Texture. VISUAL: Male portrait in car, harsh 5000K side sunlight. Apply virtual softbox to fill shadows on left cheek. Preserve high-frequency skin pores and stubble. Maintain exact jawline and light skin tone. Subsurface scattering for realism. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Netteté Regard Pro",
+        "description": "Optimise la clarté des yeux et la définition des traits pour un impact maximal sur les applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Enhance Eyes. VISUAL: Close-up framing. Apply Laplacian edge enhancement to irises and eyelashes. Deconvolution sharpen at 0.8px. Maintain messy hair structure. CIE Lab contrast boost to separate subject from dark car interior. Strict identity lock.",
+        "technical_focus": [
+          "sharpness",
+          "contrast"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "contrast"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Harmonie de Teint",
+        "description": "Équilibre les tons chair sous une lumière complexe pour un rendu sain et professionnel.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Lift Shadows. VISUAL: Neutralize warm 4000K cast to D65 daylight. Lift crushed shadows in hair and t-shirt +0.7EV. Preserve natural melanin distribution. Global illumination simulation to unify skin tones across highlight and shadow zones. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Finition Studio Car",
+        "description": "Transforme un selfie spontané en portrait de magazine avec un flou d'arrière-plan élégant.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Depth, Denoise. VISUAL: Simulate f/2.0 aperture for creamy background bokeh through car window. Apply noise reduction to dark leather seats. Maintain sharp focus on facial features. Preserve messy hairstyle and casual t-shirt texture. No geometry changes. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "background",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13116,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure is well-defined and consistent, though skin texture appears slightly over-processed in high-light areas.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 7,
+        "reasoning": "The car interior setting and casual attire are highly effective for a dating app context.",
+        "subScores": {
+          "lighting_match": 6.5,
+          "background_logic": 7.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 7
+        }
+      },
+      "aesthetics": {
+        "score": 6.5,
+        "reasoning": "Strong use of natural light and shadow creates depth, though the composition is a standard selfie crop.",
+        "subScores": {
+          "color_harmony": 6.5,
+          "depth_bokeh": 7,
+          "composition": 6,
+          "visual_pop": 6.5
+        }
+      },
+      "technical": {
+        "score": 6,
+        "reasoning": "Good overall exposure, but some loss of fine detail in the hair and shadowed regions.",
+        "subScores": {
+          "sharpness": 6,
+          "denoise_quality": 5.5,
+          "exposure": 6.5,
+          "resolution": 6
+        }
+      },
+      "final_score": 6.5
+    }
+  },
+  "Profil\\1.png": {
+    "theme_relevance": 7.5,
+    "technical_quality": 6.5,
+    "aesthetic_appeal": 7,
+    "identity_preservation": 7,
+    "final_score": 7,
+    "perceptual_similarity": null,
+    "explanation": "Analyse d'un portrait masculin nocturne en plan moyen. Le sujet est bien identifié avec une peau claire et des traits réguliers, mais l'image manque de clarté technique.",
+    "advice": "1. Augmenter légèrement l'exposition du visage. 2. Réduire le bruit numérique dans les zones sombres. 3. Renforcer la netteté des yeux et de la texture de peau.",
+    "advice_quick": "1. Augmenter légèrement l'exposition du visage. 2. Réduire le bruit numérique dans les zones sombres. 3. Renforcer la netteté des yeux et de la texture de peau.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien composée mais souffre d'un manque de piqué et d'une sous-exposition typique des photos de nuit sur smartphone.",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "male",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "subtle warm rim light",
+        "city bokeh depth"
+      ],
+      "remove": [
+        "digital noise in shadows"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "denoise shadows",
+        "sharpen facial features"
+      ]
+    },
+    "environment_type": "outdoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Nocturne Urbain",
+        "description": "Optimisation de l'exposition nocturne pour un portrait plus clair et percutant tout en préservant l'ambiance de la ville.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Reduce Noise. VISUAL: Night portrait, light skin male in black t-shirt. Lift shadows +0.7EV using global illumination simulation. Apply 3000K warm fill light to face. Preserve high-frequency skin texture and messy hair detail. Maintain exact jawline and facial geometry. Denoise background city lights. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "contrast",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Netteté Haute Définition",
+        "description": "Amélioration de la clarté optique pour faire ressortir les traits du visage et les détails des vêtements.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Restore Texture. VISUAL: Medium shot of male subject. Apply Laplacian edge enhancement and deconvolution sharpening at 1.2px radius. Restore iris catchlights and stubble detail. Maintain subsurface scattering on skin. Preserve black t-shirt fabric folds without clipping blacks.",
+        "technical_focus": [
+          "sharpness",
+          "texture",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Harmonie de Minuit",
+        "description": "Équilibrage des couleurs et des contrastes pour un rendu cinématique élégant adapté aux applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Enhance Pop. VISUAL: Outdoor night scene. Apply CIE Lab color adjustment to neutralize yellow casts. Enhance micro-contrast (CLAHE) on subject. Create f/2.0 bokeh effect on background city lights. Preserve natural melanin and light skin tone. Maintain structural fidelity of the face. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "contrast",
+          "background"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "contrast",
+            "background"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Portrait Premium Studio",
+        "description": "Simule un éclairage de studio professionnel en extérieur pour un look haut de gamme et charismatique.",
+        "coherentPrompt": "DIAGNOSIS: Align Lighting, Fix Depth. VISUAL: Male subject in low light. Add virtual softbox at 45 degrees, 5500K. Simulate subtle rim light to separate shoulders from dark background. Preserve vellus hair and skin pores. Maintain exact facial proportions and relaxed pose. Optimize ambient occlusion around the neck. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "lighting",
+          "composition",
+          "skin_smoothing"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "composition",
+            "skin_smoothing"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION",
+          "POSE_BLOCKED"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 14184,
+    "quantum_scores": {
+      "identity": {
+        "score": 7,
+        "reasoning": "The facial structure and features are well-defined and consistent, though skin texture appears slightly smoothed in low light.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 6,
+          "skin_tone": 7,
+          "feature_fidelity": 7.5
+        }
+      },
+      "theme": {
+        "score": 7.5,
+        "reasoning": "The night-city backdrop and casual attire align perfectly with a high-quality dating profile aesthetic.",
+        "subScores": {
+          "lighting_match": 7,
+          "background_logic": 8,
+          "outfit_coherence": 7.5,
+          "mood_alignment": 7.5
+        }
+      },
+      "aesthetics": {
+        "score": 7,
+        "reasoning": "Good use of leading lines and city lights, though the lower half of the frame is somewhat heavy and dark.",
+        "subScores": {
+          "color_harmony": 7,
+          "depth_bokeh": 7.5,
+          "composition": 6.5,
+          "visual_pop": 7
+        }
+      },
+      "technical": {
+        "score": 6.5,
+        "reasoning": "Solid exposure for a night shot, but there is noticeable noise reduction artifacts in the darker regions.",
+        "subScores": {
+          "sharpness": 7,
+          "denoise_quality": 6,
+          "exposure": 7,
+          "resolution": 6
+        }
+      },
+      "final_score": 7
+    }
+  },
+  "Profil\\10.png": {
+    "theme_relevance": 6,
+    "technical_quality": 4.5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.8,
+    "perceptual_similarity": null,
+    "explanation": "Cette photo de nuit possède une excellente base pour une application de rencontre, mais souffre d'une sous-exposition marquée et d'un bruit numérique important qui masque les détails du visage.",
+    "advice": "1. Augmenter l'exposition globale pour révéler le visage. 2. Réduire le bruit numérique dans les zones sombres. 3. Ajouter une lumière de contour pour détacher le sujet du fond noir.",
+    "advice_quick": "1. Augmenter l'exposition globale pour révéler le visage. 2. Réduire le bruit numérique dans les zones sombres. 3. Ajouter une lumière de contour pour détacher le sujet du fond noir.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien cadrée mais techniquement limitée par la faible luminosité. Une approche équilibrée est idéale pour restaurer la qualité sans dénaturer l'identité.",
+    "visualQualityScore": 5.5,
+    "detected_skin_tone": "medium",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "subtle bokeh city lights",
+        "warm rim light"
+      ],
+      "remove": [
+        "digital noise",
+        "harsh shadow on neck"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "high",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +1.2 EV",
+        "denoise",
+        "sharpen facial features"
+      ]
+    },
+    "environment_type": "outdoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Nocturne Naturel",
+        "description": "Correction de la sous-exposition pour révéler les traits du visage tout en conservant l'ambiance authentique de la soirée.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Denoise, Sharpen. VISUAL: Medium shot of a woman in a white tank top at night. Apply +1.2EV exposure recovery. Use 5500K neutral balance on skin. Preserve high-frequency dermal texture and subsurface scattering. Maintain exact facial geometry and dark wavy hair. Sharp focus on eyes with added catchlights. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Contraste Urbain Pro",
+        "description": "Optimisation du contraste et de la balance des blancs pour un rendu plus net et professionnel.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Contrast, Color Balance. VISUAL: Night portrait with city skyline background. Apply CIE Lab color adjustment to neutralize warm casts. Enhance micro-contrast on white fabric texture. Simulate a softbox fill light at 45 degrees to reduce nose shadows. Preserve natural melanin and skin tone. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "contrast",
+          "color_grading",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "color_grading",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Profondeur de Champ Optique",
+        "description": "Flou d'arrière-plan artistique pour isoler le sujet et donner une dimension premium à la photo.",
+        "coherentPrompt": "DIAGNOSIS: Fix Background Depth, Denoise. VISUAL: Subject in foreground with city lights. Apply f/2.0 depth of field simulation to create creamy bokeh on background lights. Remove sensor noise using signal-to-noise optimization. Maintain sharp edges on the subject. Preserve identity and clothing details. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "background",
+          "sharpness",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "sharpness",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Clarté et Texture",
+        "description": "Restauration des détails fins et lissage des ombres dures pour un portrait flatteur et détaillé.",
+        "coherentPrompt": "DIAGNOSIS: Restore Texture, Soften Shadows. VISUAL: High-resolution night portrait. Apply Laplacian edge enhancement to hair and eyes. Soften harsh neck shadows using global illumination simulation. Preserve vellus hair and natural skin pores. Ensure structural fidelity of the face and body proportions.",
+        "technical_focus": [
+          "texture",
+          "lighting",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "texture",
+            "lighting",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13263,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear authentic, though low light limits the visibility of fine skin textures.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The nighttime city setting and casual attire are highly appropriate for a dating profile context.",
+        "subScores": {
+          "lighting_match": 5,
+          "background_logic": 7,
+          "outfit_coherence": 7,
+          "mood_alignment": 5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is standard and the background bokeh is pleasant, but the image lacks significant visual pop.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 6.5,
+          "composition": 5.5,
+          "visual_pop": 4
+        }
+      },
+      "technical": {
+        "score": 4.5,
+        "reasoning": "Heavy underexposure and visible grain reduce clarity, though the focus on the subject remains acceptable.",
+        "subScores": {
+          "sharpness": 5,
+          "denoise_quality": 4,
+          "exposure": 3.5,
+          "resolution": 5.5
+        }
+      },
+      "final_score": 5.8
+    }
+  },
+  "Profil\\2.png": {
+    "theme_relevance": 6,
+    "technical_quality": 5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.9,
+    "perceptual_similarity": null,
+    "explanation": "Cette photo présente une excellente base naturelle pour une application de rencontre, mais nécessite une correction de l'exposition et une réduction du bruit numérique pour paraître plus qualitative.",
+    "advice": "1. Augmenter l'exposition globale. 2. Réduire le grain numérique dans les zones sombres. 3. Accentuer la netteté du regard.",
+    "advice_quick": "1. Augmenter l'exposition globale. 2. Réduire le grain numérique dans les zones sombres. 3. Accentuer la netteté du regard.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien composée mais souffre d'un manque de lumière et de piqué technique. Une approche 'Faithful Balanced' est parfaite.",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm bedside lamp",
+        "soft throw blanket"
+      ],
+      "remove": [
+        "digital noise"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "denoise",
+        "sharpen facial features"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Améliore la luminosité globale tout en affinant les détails du visage pour un rendu professionnel et chaleureux.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Enhance Sharpness. VISUAL: Indoor medium shot, light skin female. Apply global illumination recovery +0.7EV. Simulate softbox at 45 degrees to reduce flat lighting. Preserve high-frequency skin texture and vellus hair. Laplacian sharpening on eyes and lips. 52% pixel fidelity. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Pureté et Clarté",
+        "description": "Réduit le bruit numérique et nettoie l'image pour une apparence nette et haut de gamme, idéale pour les applications.",
+        "coherentPrompt": "DIAGNOSIS: Denoise, Fix Sharpness. VISUAL: Subject in black lace top and jeans. Apply signal-to-noise ratio optimization to remove sensor grain. Deconvolution sharpening at 0.8px radius for iris detail. Maintain natural melanin and facial geometry. CLAHE for micro-contrast on fabric textures.",
+        "technical_focus": [
+          "sharpness",
+          "contrast"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "contrast"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Ambiance Chaleureuse Optimisée",
+        "description": "Équilibre les tons chauds de la chambre pour créer une atmosphère accueillante sans sacrifier la précision des couleurs.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Lift Shadows. VISUAL: Warm 3200K indoor lighting. Adjust chromatic adaptation to D65 neutral while preserving cozy mood. Subsurface scattering (SSS) on skin. Soft shadow fall-off on the background wall. Strict biometric fidelity, no structural changes. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Portrait Premium Focus",
+        "description": "Met en valeur le sujet en optimisant le contraste et la texture des vêtements pour un look soigné.",
+        "coherentPrompt": "DIAGNOSIS: Restore Texture, Fix Exposure. VISUAL: Enhance lace detail on camisole and denim weave using local contrast. Specular highlights on hair. Preserve exact facial identity and light skin tone. Global illumination simulation to fill underexposed zones. 5500K neutral balance. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "texture",
+          "contrast",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "texture",
+            "contrast",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "POSE_BLOCKED"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13275,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear natural and consistent, though low lighting obscures fine skin texture.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual indoor setting and outfit are highly appropriate for a dating app context, feeling authentic and approachable.",
+        "subScores": {
+          "lighting_match": 5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 6.5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is centered and balanced, but the muted color palette and flat lighting limit the visual impact.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 4.5,
+          "composition": 6.5,
+          "visual_pop": 5
+        }
+      },
+      "technical": {
+        "score": 5,
+        "reasoning": "Technical quality is hampered by noticeable luminance noise and a lack of sharpness in low-light conditions.",
+        "subScores": {
+          "sharpness": 4.5,
+          "denoise_quality": 5,
+          "exposure": 5.5,
+          "resolution": 5
+        }
+      },
+      "final_score": 5.9
+    }
+  },
+  "Profil\\3.png": {
+    "theme_relevance": 7,
+    "technical_quality": 5.5,
+    "aesthetic_appeal": 6,
+    "identity_preservation": 6.5,
+    "final_score": 6.3,
+    "perceptual_similarity": null,
+    "explanation": "Portrait d'ambiance en intérieur avec un éclairage tamisé. Le sujet présente une bonne pose naturelle, mais l'image souffre d'une sous-exposition marquée et d'un bruit numérique dans les zones d'ombre.",
+    "advice": "1. Augmenter l'exposition globale\n2. Réduire le bruit numérique en basse lumière\n3. Rehausser les détails du regard\n4. Équilibrer la balance des blancs",
+    "advice_quick": "1. Augmenter l'exposition globale\n2. Réduire le bruit numérique en basse lumière\n3. Rehausser les détails du regard\n4. Équilibrer la balance des blancs",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "Le sujet est bien cadré mais la sous-exposition nuit à l'impact visuel requis pour un profil de rencontre.",
+    "visualQualityScore": 6.5,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "male",
+    "gender_confidence": 0.98,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm candle light glow",
+        "subtle bokeh on background lights"
+      ],
+      "remove": [
+        "distracting dark reflections in window"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +1.2 EV",
+        "denoise shadows",
+        "sharpen facial features"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat de Soirée",
+        "description": "Optimisation de l'exposition pour un rendu chaleureux et haut de gamme, idéal pour les applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Denoise Shadows. VISUAL: Indoor restaurant setting. Lift exposure by +1.2EV using a natural tone curve. Apply 3200K warm light simulation to the subject's face. Preserve high-frequency skin texture and curly hair definition. Maintain exact facial geometry and light skin tone. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "color_grading"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "color_grading"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Clarté Nocturne",
+        "description": "Amélioration de la netteté et réduction du grain pour une image plus nette et professionnelle.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Reduce Noise. VISUAL: Medium shot of a man with dark curly hair. Apply Laplacian edge enhancement to eyes and jawline. Use signal-to-noise ratio optimization to clean dark sweater and background. Preserve subsurface scattering on skin. No structural changes.",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Ambiance Tamisée Pro",
+        "description": "Rééquilibrage des contrastes et des couleurs pour une atmosphère intime mais parfaitement lisible.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Enhance Contrast. VISUAL: Perceptual color adjustment to neutralize heavy orange casts. Apply CLAHE for micro-contrast on facial features. Simulate a soft fill light at 45 degrees to reveal eyes. Maintain authentic melanin and bone structure. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "contrast",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Focus Portrait Premium",
+        "description": "Sublimation du sujet par un flou d'arrière-plan artistique et une lumière directionnelle douce.",
+        "coherentPrompt": "DIAGNOSIS: Improve Depth, Fix Lighting. VISUAL: Apply f/2.0 depth of field simulation to blur background elements. Enhance catchlights in eyes. Soften harsh shadows under the chin using inverse square law logic. Preserve 52% pixel fidelity for strict identity lock. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "background",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 14467,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear authentic, though low lighting obscures fine skin texture and micro-details.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 7,
+        "reasoning": "The restaurant setting and casual attire are highly effective for a dating app context, conveying a social lifestyle.",
+        "subScores": {
+          "lighting_match": 6.5,
+          "background_logic": 7.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 7
+        }
+      },
+      "aesthetics": {
+        "score": 6,
+        "reasoning": "Warm color harmony and natural depth are present, though the composition is slightly cluttered by foreground glassware.",
+        "subScores": {
+          "color_harmony": 6.5,
+          "depth_bokeh": 6,
+          "composition": 5.5,
+          "visual_pop": 6
+        }
+      },
+      "technical": {
+        "score": 5.5,
+        "reasoning": "The image suffers from significant underexposure and luminance noise in shadow areas, reducing overall clarity.",
+        "subScores": {
+          "sharpness": 5.5,
+          "denoise_quality": 5,
+          "exposure": 4.5,
+          "resolution": 6
+        }
+      },
+      "final_score": 6.3
+    }
+  },
+  "Profil\\4.png": {
+    "theme_relevance": 6,
+    "technical_quality": 5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.9,
+    "perceptual_similarity": null,
+    "explanation": "Analyse d'un portrait en intérieur avec un éclairage tamisé. Le sujet est bien centré mais manque de piqué et de clarté.",
+    "advice": "1. Augmenter légèrement l'exposition globale. 2. Réduire le bruit dans les ombres du lit. 3. Accentuer la netteté des yeux et des cheveux.",
+    "advice_quick": "1. Augmenter légèrement l'exposition globale. 2. Réduire le bruit dans les ombres du lit. 3. Accentuer la netteté des yeux et des cheveux.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien composée mais souffre d'une sous-exposition et d'un léger bruit numérique dû à la faible luminosité. Le mode 'balanced' permettra de corriger ces défauts techniques sans altérer l'identité.",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "soft warm lamp light",
+        "subtle glass of wine"
+      ],
+      "remove": [
+        "distracting small objects on shelf"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "denoise shadows",
+        "sharpen facial features"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Intime Naturel",
+        "description": "Optimisation de l'exposition et de la clarté pour un rendu chaleureux et authentique, idéal pour une application de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Reduce Noise. VISUAL: Indoor medium shot, 3000K ambient light. Lift global exposure +0.7EV using inverse square law for soft fall-off. Apply deconvolution sharpening to iris and blonde hair strands. Preserve high-frequency skin texture and natural light skin tone. Maintain exact facial geometry and black off-shoulder top. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Studio Soirée Raffiné",
+        "description": "Amélioration du contraste et de la séparation du sujet pour un portrait plus percutant et professionnel.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Contrast, Improve Depth. VISUAL: Simulate f/2.8 aperture for soft background bokeh. Add subtle 5500K rim light on subject's left side for separation. Apply CLAHE local contrast to black fabric. Preserve subsurface scattering on skin. Maintain biometric fidelity of the female subject in the indoor bedroom setting. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "contrast",
+          "background",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "background",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 2,
+        "name": "Pureté Chromatique",
+        "description": "Correction de la balance des blancs et des tons pour une image plus propre et lumineuse.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Sharpen Edges. VISUAL: Adjust chromatic adaptation toward D65 neutral. Reduce warm orange cast in shadows. Laplacian edge enhancement on facial features. Preserve vellus hair and dermal micro-relief. Strict biometric fidelity. No changes to pose or clothing. Optimize for dating_apps aesthetic. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "color_grading",
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "POSE_BLOCKED"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Ambiance Cosy Premium",
+        "description": "Renforcement de l'atmosphère chaleureuse tout en nettoyant les bruits numériques dans les zones sombres.",
+        "coherentPrompt": "DIAGNOSIS: Fix Shadow Noise, Optimize Lighting. VISUAL: Enhance ambient occlusion in bed textures. Apply luminance-preserving denoise in dark areas. Maintain 3200K candle-lit glow. Preserve natural melanin and light skin tone. High-pass filter at 1.0px for hair detail. Maintain exact facial identity and structural proportions. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "lighting",
+          "texture",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "texture",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13376,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear natural and consistent, though some skin texture is lost to low-light noise.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual indoor setting and warm lighting align well with a relaxed dating profile aesthetic.",
+        "subScores": {
+          "lighting_match": 6.5,
+          "background_logic": 6,
+          "outfit_coherence": 6,
+          "mood_alignment": 5.5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is standard for a casual portrait, with decent subject separation but slightly muddy colors.",
+        "subScores": {
+          "color_harmony": 5,
+          "depth_bokeh": 6,
+          "composition": 5.5,
+          "visual_pop": 5.5
+        }
+      },
+      "technical": {
+        "score": 5,
+        "reasoning": "Technical quality is limited by significant luminance noise and a lack of fine detail in the shadows.",
+        "subScores": {
+          "sharpness": 5,
+          "denoise_quality": 4.5,
+          "exposure": 5.5,
+          "resolution": 5
+        }
+      },
+      "final_score": 5.9
+    }
+  },
+  "Profil\\5.png": {
+    "theme_relevance": 6.5,
+    "technical_quality": 5.5,
+    "aesthetic_appeal": 6,
+    "identity_preservation": 7,
+    "final_score": 6.4,
+    "perceptual_similarity": null,
+    "explanation": "L'image présente un homme jeune avec une bonne structure osseuse mais souffre d'une sous-exposition marquée et d'un manque de piqué. Le contexte 'dating' nécessite plus de clarté et de chaleur.",
+    "advice": "1. Augmenter l'exposition globale de +0.7 EV. 2. Ajouter une source de lumière à 45 degrés pour sculpter le visage. 3. Réduire le bruit numérique dans les ombres. 4. Renforcer la netteté des yeux.",
+    "advice_quick": "1. Augmenter l'exposition globale de +0.7 EV. 2. Ajouter une source de lumière à 45 degrés pour sculpter le visage. 3. Réduire le bruit numérique dans les ombres. 4. Renforcer la netteté des yeux.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "Le sujet est très photogénique mais la technique photographique (exposition/netteté) fait défaut. Une approche équilibrée permet de corriger ces points sans dénaturer l'identité.",
+    "visualQualityScore": 6.5,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "male",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm ambient lamp",
+        "subtle rim light"
+      ],
+      "remove": [
+        "distracting black object on left shelf"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.8 EV",
+        "noise reduction in shadows",
+        "high-pass sharpening 1.2px",
+        "lift crushed blacks"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Studio Naturel",
+        "description": "Correction de la sous-exposition et ajout d'une lumière de remplissage pour valoriser les traits du visage tout en restant naturel.",
+        "coherentPrompt": "DIAGNOSIS: Fix Underexposure, Enhance Sharpness. VISUAL: Medium shot of a man in a grey hoodie. Apply 5500K key light from 45-degree angle to lift facial shadows. Recover detail in crushed blacks of the hair. Apply Laplacian sharpening to iris and stubble. Preserve high-frequency skin pores and light melanin. Strict biometric fidelity. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "contrast",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Texture et Clarté Pro",
+        "description": "Focus sur la netteté et la micro-texture pour un rendu haut de gamme type portrait éditorial.",
+        "coherentPrompt": "DIAGNOSIS: Restore Skin Texture, Correct Softness. VISUAL: Indoor portrait. Use CLAHE algorithm for micro-contrast enhancement. Preserve subsurface scattering on cheeks. 3200K warm ambient balance with neutral 5500K skin tones. Deconvolution sharpening at 1.0px radius. Maintain exact jawline and messy hair structure. No smoothing.",
+        "technical_focus": [
+          "texture",
+          "sharpness",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "texture",
+            "sharpness",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Ambiance Chaleureuse Dating",
+        "description": "Optimisation des couleurs et de la profondeur de champ pour une atmosphère accueillante et qualitative.",
+        "coherentPrompt": "DIAGNOSIS: Balance Color, Enhance Depth. VISUAL: Subject in grey hoodie. Apply CIE Lab saturation boost +10%. Simulate f/2.8 depth of field to softly blur the background shelves. Add subtle golden hour rim light (3000K) on hair edges for separation. Preserve facial identity and light skin tone. Clean shadow noise. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "background",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "background",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Contraste Sculptural",
+        "description": "Renforcement des ombres et des hautes lumières pour souligner la structure osseuse du visage.",
+        "coherentPrompt": "DIAGNOSIS: Optimize Dynamic Range, Fix Flatness. VISUAL: Male subject, indoor setting. Increase global illumination. Apply specular highlights to nose bridge and forehead using Fresnel coefficients. Maintain natural melanin distribution. Enhance ambient occlusion in hoodie folds. Strict structural fidelity to original facial features. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "contrast",
+          "lighting",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "lighting",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 15020,
+    "quantum_scores": {
+      "identity": {
+        "score": 7,
+        "reasoning": "The facial structure and features are well-defined and appear natural. Skin texture is present but slightly softened by the low-light environment.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 6.5,
+          "skin_tone": 7,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6.5,
+        "reasoning": "The casual indoor setting and hoodie fit a relaxed dating profile vibe. The lighting is a bit dim for optimal engagement but fits a 'cozy' mood.",
+        "subScores": {
+          "lighting_match": 6,
+          "background_logic": 7,
+          "outfit_coherence": 7,
+          "mood_alignment": 6
+        }
+      },
+      "aesthetics": {
+        "score": 6,
+        "reasoning": "Composition is standard with decent subject separation. The color palette is muted and leans heavily into warm, dark tones.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 6.5,
+          "composition": 6,
+          "visual_pop": 5.5
+        }
+      },
+      "technical": {
+        "score": 5.5,
+        "reasoning": "The image suffers from underexposure and visible luminance noise in shadow areas. Sharpness is acceptable but limited by the high ISO look.",
+        "subScores": {
+          "sharpness": 6,
+          "denoise_quality": 5,
+          "exposure": 5,
+          "resolution": 6
+        }
+      },
+      "final_score": 6.4
+    }
+  },
+  "Profil\\6.png": {
+    "theme_relevance": 6,
+    "technical_quality": 5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.9,
+    "perceptual_similarity": null,
+    "explanation": "",
+    "advice": "1. Utilisez une source de lumière latérale douce pour sculpter le visage. 2. Augmentez légèrement la netteté sur les yeux en post-production. 3. Réduisez le bruit numérique dans les zones d'ombre.",
+    "advice_quick": "1. Utilisez une source de lumière latérale douce pour sculpter le visage. 2. Augmentez légèrement la netteté sur les yeux en post-production. 3. Réduisez le bruit numérique dans les zones d'ombre.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image est bien composée mais souffre d'une sous-exposition et d'un manque de piqué technique typique des photos en intérieur.",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "medium",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm bedside lamp glow",
+        "soft book on bed"
+      ],
+      "remove": [
+        "harsh flash shadows"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.7 EV",
+        "denoise shadows",
+        "sharpen facial features"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat de Soirée Naturel",
+        "description": "Optimise l'exposition globale tout en préservant l'ambiance intimiste et chaleureuse de la scène originale.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Lift Shadows. VISUAL: Indoor medium shot, 3200K warm ambient light. Increase global exposure by +0.7EV using linear light mapping. Soften harsh flash fall-off on the wall. Preserve high-frequency skin texture and natural melanin. Maintain exact facial profile and bun hairstyle. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "contrast"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Netteté Studio Pro",
+        "description": "Renforce la clarté des traits du visage et la texture des vêtements pour un rendu plus haut de gamme.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Denoise. VISUAL: Apply Laplacian edge enhancement to facial features. Deconvolution sharpen at 0.8px radius to recover iris and eyelash detail. Reduce luminance noise in dark background areas. Preserve cotton fabric texture of the white long-sleeve shirt. Strict identity lock.",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Harmonie de Tons",
+        "description": "Équilibre la balance des blancs pour des tons de peau plus sains et un contraste plus dynamique.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Enhance Pop. VISUAL: Adjust chromatic adaptation toward D55 neutral. Apply CIE Lab saturation boost (+10%) to skin tones for healthy appearance. Enhance micro-contrast (CLAHE) on the subject. Maintain subsurface scattering on cheeks. No geometry changes. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Profondeur Intime",
+        "description": "Crée une séparation élégante entre le sujet et le décor pour un effet portrait professionnel.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Depth, Soften Shadows. VISUAL: Simulate f/2.8 depth of field with a natural Gaussian blur gradient on the background wall and plant. Soften the contact shadow behind the subject's head. Maintain sharp focus on the subject's profile. Preserve exact pose and clothing folds. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.",
+        "technical_focus": [
+          "background",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "background",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION",
+          "POSE_BLOCKED"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13051,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear authentic, though low lighting obscures fine skin texture and micro-details.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 5.5,
+          "skin_tone": 6.5,
+          "feature_fidelity": 7
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual indoor setting is relatable for dating apps, though the lighting is somewhat dim for a primary profile photo.",
+        "subScores": {
+          "lighting_match": 5,
+          "background_logic": 7,
+          "outfit_coherence": 7,
+          "mood_alignment": 5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is balanced but the muted color palette and heavy shadows limit the visual impact.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 5,
+          "composition": 6.5,
+          "visual_pop": 4.5
+        }
+      },
+      "technical": {
+        "score": 5,
+        "reasoning": "Noticeable luminance noise and soft focus reduce the overall technical clarity of the image.",
+        "subScores": {
+          "sharpness": 5,
+          "denoise_quality": 4.5,
+          "exposure": 5.5,
+          "resolution": 5
+        }
+      },
+      "final_score": 5.9
+    }
+  },
+  "Profil\\7.png": {
+    "theme_relevance": 6,
+    "technical_quality": 5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.9,
+    "perceptual_similarity": null,
+    "explanation": "L'image est bien composée mais souffre d'une forte sous-exposition et d'un manque de piqué. Le sujet est charismatique, idéal pour une application de rencontre, mais nécessite une clarté technique supérieure.",
+    "advice": "1. Augmenter l'exposition globale pour révéler les traits du visage. 2. Utiliser un débruitage sélectif pour nettoyer les zones sombres. 3. Accentuer la netteté des yeux pour un regard plus percutant.",
+    "advice_quick": "1. Augmenter l'exposition globale pour révéler les traits du visage. 2. Utiliser un débruitage sélectif pour nettoyer les zones sombres. 3. Accentuer la netteté des yeux pour un regard plus percutant.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "Le sujet est parfaitement adapté au contexte mais la technique photographique (sous-exposition) limite l'impact visuel.",
+    "visualQualityScore": 6.5,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "male",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm rim light",
+        "subtle bokeh"
+      ],
+      "remove": [
+        "heavy shadows in eye sockets"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +1.2 EV",
+        "denoise",
+        "deconvolution sharpening",
+        "lift crushed shadows"
+      ]
+    },
+    "environment_type": "outdoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Crépusculaire",
+        "description": "Correction de l'exposition pour révéler les détails du visage tout en préservant l'ambiance chaleureuse du soir.",
+        "coherentPrompt": "DIAGNOSIS: Correct Exposure, Lift Shadows. VISUAL: Underexposed portrait in warm 3000K light. Increase exposure +1.2EV. Apply global illumination simulation to reveal facial features. Preserve high-frequency skin texture and exact jawline. Maintain 52% pixel fidelity. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "contrast"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "POSE_BLOCKED",
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Netteté Signature",
+        "description": "Amélioration de la définition optique pour un regard plus net et une texture de peau authentique.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Denoise. VISUAL: Soft focus medium shot. Apply deconvolution sharpening 1.0px radius. Restore iris detail and limbal rings. Preserve vellus hair and dermal micro-relief. Neutralize digital noise in dark sweater areas.",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Contraste Éditorial",
+        "description": "Optimisation du contraste local pour donner du relief au sujet face au mur de pierre.",
+        "coherentPrompt": "DIAGNOSIS: Enhance Micro-contrast, Separate Subject. VISUAL: Flat lighting on stone background. Apply CLAHE algorithm for tonal separation. Add subtle 5500K rim light for subject isolation. Preserve natural melanin and skeletal structure. Lock facial identity. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "contrast",
+          "background"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "contrast",
+            "background"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Harmonie Chromatique",
+        "description": "Équilibrage des tons pour une peau naturelle et des couleurs vibrantes sans être saturées.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Restore Saturation. VISUAL: Warm color cast. Apply chromatic adaptation to D65. Use CIE Lab perceptual color adjustment. Ensure subsurface scattering (SSS) on skin is visible. Maintain exact biometric proportions.",
+        "technical_focus": [
+          "color_grading",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        }
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 12222,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "Facial structure and features appear natural and consistent, though some skin texture is lost in the shadows.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 6,
+          "skin_tone": 6.5,
+          "feature_fidelity": 6.5
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual outdoor setting and attire fit dating app standards, but the lighting is somewhat underexposed for a profile.",
+        "subScores": {
+          "lighting_match": 5,
+          "background_logic": 7,
+          "outfit_coherence": 6.5,
+          "mood_alignment": 5.5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "The composition is balanced, but the heavy shadows and muted palette reduce the overall visual impact.",
+        "subScores": {
+          "color_harmony": 6,
+          "depth_bokeh": 5,
+          "composition": 6.5,
+          "visual_pop": 4.5
+        }
+      },
+      "technical": {
+        "score": 5,
+        "reasoning": "The image suffers from significant underexposure and noise in the darker regions, limiting clarity.",
+        "subScores": {
+          "sharpness": 5.5,
+          "denoise_quality": 5,
+          "exposure": 4,
+          "resolution": 5.5
+        }
+      },
+      "final_score": 5.9
+    }
+  },
+  "Profil\\8.png": {
+    "theme_relevance": 6,
+    "technical_quality": 4.5,
+    "aesthetic_appeal": 5.5,
+    "identity_preservation": 6.5,
+    "final_score": 5.8,
+    "perceptual_similarity": null,
+    "explanation": "Portrait d'ambiance nocturne avec un fort potentiel esthétique mais souffrant d'une sous-exposition marquée et d'un bruit numérique important dans les zones d'ombre.",
+    "advice": "1. Augmenter l'exposition globale pour révéler les détails du visage. 2. Réduire le bruit numérique chromatique. 3. Équilibrer les sources lumineuses chaudes et froides.",
+    "advice_quick": "1. Augmenter l'exposition globale pour révéler les détails du visage. 2. Réduire le bruit numérique chromatique. 3. Équilibrer les sources lumineuses chaudes et froides.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.85,
+    "reasoning": "L'image nécessite une intervention technique significative sur l'exposition et le bruit, mais la base esthétique est solide pour un contexte de dating.",
+    "visualQualityScore": 6.5,
+    "detected_skin_tone": "medium",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "female",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "bougie sur la table",
+        "reflet doux dans la vitre"
+      ],
+      "remove": [
+        "reflet lumineux parasite en haut à gauche"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "high",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +1.2 EV",
+        "denoise shadows",
+        "recover facial details"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Nocturne Équilibré",
+        "description": "Correction de la sous-exposition pour révéler les traits du visage tout en conservant l'atmosphère intime du soir.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Reduce Noise. VISUAL: Medium shot of a woman in low light. Lift exposure by +1.2EV using a logarithmic curve to preserve highlights. Apply 5500K fill light simulation on the face to counter warm 2700K ambient cast. Preserve high-frequency skin texture and exact facial geometry. Denoise shadows while maintaining dermal micro-relief. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "contrast",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Clarté Cinématique",
+        "description": "Amélioration de la netteté et de la séparation du sujet pour un rendu digne d'un appareil photo professionnel.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Enhance Depth. VISUAL: Apply deconvolution sharpening at 1.2px radius to recover iris and hair detail. Simulate f/2.8 aperture depth of field to softly blur the indoor background. Maintain subsurface scattering on skin. Preserve the exact black sweater texture and light denim. Lock biometric identity markers.",
+        "technical_focus": [
+          "sharpness",
+          "background",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "background",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Harmonie Chromatique Pro",
+        "description": "Ajustement des couleurs pour un teint naturel et une ambiance chaleureuse mais propre, idéale pour les applications de rencontre.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Restore Skin Tone. VISUAL: Neutralize heavy orange cast using CIE Lab perceptual adjustment. Ensure natural melanin distribution for medium skin tone. Apply global illumination simulation to balance the harsh background light source with the subject's face. Preserve vellus hair and natural skin imperfections. No structural changes.",
+        "technical_focus": [
+          "color_grading",
+          "lighting",
+          "skin_smoothing"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting",
+            "skin_smoothing"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 3,
+        "name": "Portrait Studio Urbain",
+        "description": "Optimisation globale du contraste et de la lumière pour transformer un selfie sombre en portrait de haute qualité.",
+        "coherentPrompt": "DIAGNOSIS: Fix Dynamic Range, Optimize Contrast. VISUAL: Apply CLAHE algorithm for local contrast enhancement. Recover details in crushed shadows of the hair and sweater. Soften the harsh specular highlight on the window. Maintain 52% pixel fidelity. Ensure anatomical consistency and exact facial proportions. Professional editorial lighting finish. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "lighting",
+          "contrast",
+          "composition"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast",
+            "composition"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 16084,
+    "quantum_scores": {
+      "identity": {
+        "score": 6.5,
+        "reasoning": "The facial structure and features appear authentic, though heavy shadows obscure some fine details. Skin texture remains natural without artificial smoothing.",
+        "subScores": {
+          "osteological": 7,
+          "skin_texture": 6.5,
+          "skin_tone": 6,
+          "feature_fidelity": 6.5
+        }
+      },
+      "theme": {
+        "score": 6,
+        "reasoning": "The casual evening setting and outfit align well with a dating app context, though the lighting is somewhat dim for clear visibility.",
+        "subScores": {
+          "lighting_match": 5.5,
+          "background_logic": 6.5,
+          "outfit_coherence": 7,
+          "mood_alignment": 5
+        }
+      },
+      "aesthetics": {
+        "score": 5.5,
+        "reasoning": "Warm tones create a cozy atmosphere, but the composition is slightly heavy on dark negative space which reduces visual impact.",
+        "subScores": {
+          "color_harmony": 6.5,
+          "depth_bokeh": 5,
+          "composition": 5.5,
+          "visual_pop": 5
+        }
+      },
+      "technical": {
+        "score": 4.5,
+        "reasoning": "Significant grain and underexposure limit the technical quality, resulting in a loss of detail in the shadows and hair.",
+        "subScores": {
+          "sharpness": 5,
+          "denoise_quality": 4,
+          "exposure": 4.5,
+          "resolution": 4.5
+        }
+      },
+      "final_score": 5.8
+    }
+  },
+  "Profil\\9.png": {
+    "theme_relevance": 6.5,
+    "technical_quality": 5.5,
+    "aesthetic_appeal": 6,
+    "identity_preservation": 7,
+    "final_score": 6.4,
+    "perceptual_similarity": null,
+    "explanation": "Portrait d'un homme brun aux cheveux bouclés, l'image est sous-exposée avec un grain numérique visible. La pose est naturelle mais manque de clarté technique pour une application de rencontre.",
+    "advice": "1. Augmenter l'exposition globale. 2. Réduire le bruit numérique dans les ombres. 3. Accentuer la netteté du regard et des boucles.",
+    "advice_quick": "1. Augmenter l'exposition globale. 2. Réduire le bruit numérique dans les ombres. 3. Accentuer la netteté du regard et des boucles.",
+    "advice_combinations": null,
+    "suggestedMode": "balanced",
+    "confidence": 0.9,
+    "reasoning": "L'image source est bien composée mais souffre de défauts techniques liés à la basse lumière (bruit, sous-exposition).",
+    "visualQualityScore": 6.8,
+    "detected_skin_tone": "light",
+    "lighting_conditions": "low_light",
+    "detected_framing": "MEDIUM_SHOT",
+    "detected_gender": "male",
+    "gender_confidence": 0.99,
+    "detected_age_group": "adult",
+    "person_count": 1,
+    "staging_suggestions": {
+      "add": [
+        "warm ambient lamp",
+        "subtle watch detail"
+      ],
+      "remove": [
+        "harsh wall shadow"
+      ]
+    },
+    "technical_diagnosis": {
+      "exposure": "underexposed",
+      "white_balance": "warm",
+      "noise_level": "moderate",
+      "sharpness": "soft",
+      "corrections_needed": [
+        "exposure +0.8 EV",
+        "denoise",
+        "sharpen facial features"
+      ]
+    },
+    "environment_type": "indoor",
+    "strategies": [
+      {
+        "index": 0,
+        "name": "Éclat Nocturne Naturel",
+        "description": "Correction de l'exposition et réduction du bruit pour un rendu propre et chaleureux.",
+        "coherentPrompt": "DIAGNOSIS: Fix Exposure, Reduce Noise. VISUAL: Indoor portrait, underexposed. Apply +0.8EV exposure recovery. 3200K warm ambient light. Preserve high-frequency skin texture and curly hair definition. Maintain exact facial geometry and light skin tone. Denoise shadows while keeping organic detail. CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only. STAGING INFO: Staging limited to 0 items for balanced intensity. Items: .",
+        "technical_focus": [
+          "lighting",
+          "sharpness"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "sharpness"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "POSE_BLOCKED",
+          "STAGING_TRIMMED_TO_0"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "Focus Regard Intense",
+        "description": "Amélioration de la netteté des yeux et des détails du visage pour plus d'impact.",
+        "coherentPrompt": "DIAGNOSIS: Fix Sharpness, Restore Texture. VISUAL: Medium shot of male subject. Apply Laplacian edge enhancement to eyes and hair. Restore dermal micro-relief and vellus hair. 5500K neutral fill light to reduce harsh shadows. Lock biometric proportions. High optical resolution.",
+        "technical_focus": [
+          "sharpness",
+          "texture"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "sharpness",
+            "texture"
+          ],
+          "strength_multiplier": 0.48
+        }
+      },
+      {
+        "index": 2,
+        "name": "Ambiance Studio Tamisée",
+        "description": "Optimisation du contraste et de la lumière pour un aspect plus professionnel et flatteur.",
+        "coherentPrompt": "DIAGNOSIS: Align Lighting, Fix Contrast. VISUAL: Simulate softbox fill at 45 degrees. Reduce harsh wall shadows using inverse square law. Enhance micro-contrast with CLAHE. Preserve subsurface scattering on skin. Maintain exact identity and casual black t-shirt texture. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "lighting",
+          "contrast"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "lighting",
+            "contrast"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "Clarté Chromatique",
+        "description": "Équilibrage des couleurs et des tons pour une peau naturelle et un arrière-plan propre.",
+        "coherentPrompt": "DIAGNOSIS: Correct White Balance, Fix Exposure. VISUAL: Chromatic adaptation to D65. Neutralize warm casts in background. Preserve natural melanin distribution of light skin. Global illumination simulation to lift crushed shadows in clothing. Strict structural fidelity to source image. CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.",
+        "technical_focus": [
+          "color_grading",
+          "lighting"
+        ],
+        "parameters": {
+          "technical_focus": [
+            "color_grading",
+            "lighting"
+          ],
+          "strength_multiplier": 0.48
+        },
+        "_complianceGuards": [
+          "DECONVOLUTION_RESTORATION"
+        ]
+      }
+    ],
+    "contextualWeights": {
+      "preservation": 0.5075212081346924,
+      "aesthetic": 0.31601077520899473,
+      "technical": 0.09992661866459442,
+      "theme": 0.07654139799171837
+    },
+    "execution_time_ms": 13541,
+    "quantum_scores": {
+      "identity": {
+        "score": 7,
+        "reasoning": "The facial structure and features are well-defined and appear natural, though skin texture shows some digital smoothing.",
+        "subScores": {
+          "osteological": 7.5,
+          "skin_texture": 6,
+          "skin_tone": 7,
+          "feature_fidelity": 7.5
+        }
+      },
+      "theme": {
+        "score": 6.5,
+        "reasoning": "The casual indoor setting and relaxed attire align well with a dating app context, though the lighting is somewhat dim.",
+        "subScores": {
+          "lighting_match": 6,
+          "background_logic": 7,
+          "outfit_coherence": 7,
+          "mood_alignment": 6
+        }
+      },
+      "aesthetics": {
+        "score": 6,
+        "reasoning": "The composition is standard for a portrait, but the overall color palette is muted and lacks significant visual pop.",
+        "subScores": {
+          "color_harmony": 6.5,
+          "depth_bokeh": 5.5,
+          "composition": 6.5,
+          "visual_pop": 5.5
+        }
+      },
+      "technical": {
+        "score": 5.5,
+        "reasoning": "The image suffers from low exposure and visible luminance noise in the shadows, affecting overall clarity.",
+        "subScores": {
+          "sharpness": 6,
+          "denoise_quality": 5,
+          "exposure": 5,
+          "resolution": 6
+        }
+      },
+      "final_score": 6.4
+    }
+  }
+}
