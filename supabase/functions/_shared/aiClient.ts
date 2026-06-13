@@ -632,9 +632,9 @@ Evaluate with professional impartiality. Goal: Does the enhancement provide a me
 - 1-3: Poor quality, major issues visible
 - 4-5: Below average, noticeable problems
 - 6-7: Good quality, acceptable for publishing
-- 7.5: Professional result — clear measurable improvement
-- 8-9: Excellent, portfolio-grade enhancement
-- 9+: Flawless restoration with measurable gain on all dimensions
+- 7.0: Professional result — clear, noticeable improvement over the original
+- 8.0: Excellent, portfolio-grade enhancement — significant visible transformation
+- 9+: Exceptional / near-flawless, measurable gains across all dimensions
 Use 0.5 increments. Default to 5.0 if you cannot assess a criterion.
 
 SCORING WEIGHTS FOR THIS IMAGE:
@@ -734,7 +734,7 @@ ${isEnhanced ? `📸 ENHANCED IMAGE CONTEXT: This is a professionally retouched/
 ${context ? `Additional context: ${context}` : ''}
 
 FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
-CALIBRATION REMINDER: 7.5 = Professional result (clear measurable gain over original). 9+ = Flawless restoration. Evaluate whether the enhancement meaningfully improved without degrading identity. Score accurately and impartially.
+CALIBRATION REMINDER: 7.0 = Professional result (clear noticeable gain). 8.0 = Portfolio-grade. 9+ = Near-flawless. Evaluate whether the enhancement meaningfully improved without degrading identity. Score accurately and impartially.
 Return ONLY the JSON object.`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
