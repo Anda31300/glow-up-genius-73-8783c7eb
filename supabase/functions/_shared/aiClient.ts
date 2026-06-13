@@ -8,8 +8,11 @@ import {
   convertLegacyToEvaluationScores,
   RefinementGoal
 } from "./types/gemini.ts";
+import type { ComparativeScore, ComparativeScoringContext } from './types/api.ts';
 // 🎯 v14 SSOT: Universal Matrix is the single source of truth for all strength values
 import { getModelStrength } from "./universalMatrix.ts";
+// P1: Re-export comparative types so enhance-image can import from one place
+export type { ComparativeScore, ComparativeScoringContext } from './types/api.ts';
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -1818,6 +1821,177 @@ Return JSON with severity score and flags.`;
   }
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+// P1 COMPARATIVE SCORING — prototype v1 (refinement: parent → refined)
+// Returns null on any failure — generation continues unblocked.
+// Does NOT modify final_score, improvement_delta, or Expert's Choice.
+// ═══════════════════════════════════════════════════════════════════════════
+export async function scoreComparativeWithGemini(
+  beforeBase64: string,
+  afterBase64: string,
+  context: ComparativeScoringContext
+): Promise<ComparativeScore | null> {
+  const apiKey = getGeminiKey();
+  if (!apiKey) {
+    console.warn('[P1-Comparative] No Gemini API key — skipping');
+    return null;
+  }
+
+  const cleanBefore = beforeBase64.replace(/^data:image\/\w+;base64,/, '');
+  const cleanAfter = afterBase64.replace(/^data:image\/\w+;base64,/, '');
+  if (!cleanBefore || !cleanAfter) {
+    console.warn('[P1-Comparative] Missing image data — skipping');
+    return null;
+  }
+
+  const beforeMime = beforeBase64.match(/^data:(image\/\w+);base64,/)?.[1] ?? 'image/jpeg';
+  const afterMime = afterBase64.match(/^data:(image\/\w+);base64,/)?.[1] ?? 'image/png';
+
+  const beforeLabel = context.comparedAgainst === 'parent_variant'
+    ? 'PARENT VARIANT (the variant before refinement)'
+    : "ORIGINAL PHOTO (the user's original image)";
+  const afterLabel = context.comparedAgainst === 'parent_variant'
+    ? 'REFINED VARIANT (the result after refinement)'
+    : 'GENERATED VARIANT (the AI-enhanced result)';
+
+  const targetLine = context.targetCriterionLabel
+    ? `Targeted weakness: ${context.targetCriterionLabel}${context.refinementGoal ? ` (${context.refinementGoal})` : ''}`
+    : context.refinementGoal ? `Targeted criterion: ${context.refinementGoal}` : '';
+  const parentScoreLine = typeof context.parentSubScoreForTarget === 'number'
+    ? `Parent score for targeted criterion: ${context.parentSubScoreForTarget.toFixed(1)}/10`
+    : '';
+  const secondaryLine = context.secondaryRefinementGoals?.length
+    ? `Secondary targets: ${context.secondaryRefinementGoals.join(', ')}`
+    : '';
+  const modeLine = context.mode ? `Enhancement mode: ${context.mode}` : '';
+  const contextBlock = [targetLine, parentScoreLine, secondaryLine, modeLine].filter(Boolean).join('\n');
+
+  const systemPrompt = `You are a STRICT comparative image quality evaluator for a professional AI photo enhancement system.
+
+## ROLE
+Compare IMAGE 1 (BEFORE) and IMAGE 2 (AFTER) and evaluate whether the AFTER image is a genuine improvement.
+
+## CRITICAL RULES
+
+1. NEVER score the AFTER image in isolation. Always compare against the BEFORE image.
+2. Do NOT reward style change alone. Style changes that do not fix the targeted weakness are neutral (0).
+3. comparative_delta is the NET improvement. If the target criterion improves but identity drifts, artifacts appear, or other qualities regress — reduce comparative_delta or make it negative.
+4. If the BEFORE image was already strong, the AFTER must be meaningfully better for a positive delta.
+5. Do not inflate. Be calibrated and honest.
+
+## SCALES — USE EXACTLY THESE VALUES
+
+All *_delta fields (comparative_delta, target_improvement, identity_preservation_delta, technical_delta, aesthetic_delta):
++3 = dramatically better
++2 = clearly better
++1 = slightly but visibly better
+ 0 = no meaningful improvement
+-1 = slightly worse
+-2 = clearly worse
+-3 = dramatically worse
+
+artifact_risk 0–10: 0 = no visible AI artifacts, 10 = severe image-breaking artifacts
+mode_fulfillment 0–10: 0 = completely ignores the mode, 10 = perfectly fulfills the mode
+confidence: "high" = clear and unambiguous | "medium" = subtle or uncertain | "low" = near-identical or very different styles
+
+## OUTPUT — JSON ONLY, no markdown wrapper
+
+{
+  "comparative_delta": <number -3 to +3>,
+  "target_improvement": <number -3 to +3>,
+  "identity_preservation_delta": <number -3 to +3>,
+  "technical_delta": <number -3 to +3>,
+  "aesthetic_delta": <number -3 to +3>,
+  "artifact_risk": <number 0-10>,
+  "mode_fulfillment": <number 0-10>,
+  "confidence": "high" | "medium" | "low",
+  "score_source": "comparative_gemini",
+  "compared_against": "${context.comparedAgainst}",
+  "summary": "<1 sentence: what changed and net verdict>"
+}`;
+
+  const userPrompt = `IMAGE 1 (BEFORE): ${beforeLabel}
+IMAGE 2 (AFTER): ${afterLabel}
+${contextBlock ? '\nContext:\n' + contextBlock + '\n' : ''}
+Compare IMAGE 2 to IMAGE 1. Evaluate:
+1. comparative_delta — NET overall improvement. Account for ALL regressions, not just the target criterion.
+2. target_improvement — ONLY the targeted criterion (${context.targetCriterionLabel || context.refinementGoal || 'general quality'}). Separate from overall delta.
+3. identity_preservation_delta — Did the subject's face/identity stay faithful to IMAGE 1?
+4. technical_delta — Sharpness, noise, exposure, resolution vs IMAGE 1.
+5. aesthetic_delta — Color harmony, composition, depth vs IMAGE 1.
+6. artifact_risk — Any AI artifacts in IMAGE 2 (halos, smearing, cloning, plastic skin)?
+7. mode_fulfillment — Does IMAGE 2 fulfill the ${context.mode ?? 'requested'} enhancement mode?
+
+Return JSON only.`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
+    const payload = {
+      contents: [{
+        parts: [
+          { text: userPrompt },
+          { inline_data: { mime_type: beforeMime, data: cleanBefore } },
+          { inline_data: { mime_type: afterMime, data: cleanAfter } },
+        ]
+      }],
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 512,
+        thinkingConfig: { thinkingLevel: 'minimal' },
+      }
+    };
+
+    console.log('[P1-Comparative] 🔬 Calling Gemini comparative scoring...');
+    const response = await fetchWithGeminiRetry(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }, 'scoreComparativeWithGemini');
+
+    const data = await response.json();
+    const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+
+    let jsonText = responseText;
+    const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (jsonMatch) jsonText = jsonMatch[1].trim();
+
+    const result = JSON.parse(jsonText);
+
+    const clampDelta = (v: unknown): number => {
+      const n = Number(v);
+      return isNaN(n) ? 0 : Math.min(3, Math.max(-3, n));
+    };
+    const clamp010 = (v: unknown): number => {
+      const n = Number(v);
+      return isNaN(n) ? 5 : Math.min(10, Math.max(0, n));
+    };
+    const confidence: 'high' | 'medium' | 'low' =
+      result.confidence === 'high' ? 'high' : result.confidence === 'medium' ? 'medium' : 'low';
+
+    const comparative: ComparativeScore = {
+      comparative_delta: clampDelta(result.comparative_delta),
+      target_improvement: clampDelta(result.target_improvement),
+      identity_preservation_delta: clampDelta(result.identity_preservation_delta),
+      technical_delta: clampDelta(result.technical_delta),
+      aesthetic_delta: clampDelta(result.aesthetic_delta),
+      artifact_risk: clamp010(result.artifact_risk),
+      mode_fulfillment: clamp010(result.mode_fulfillment),
+      confidence,
+      score_source: 'comparative_gemini',
+      compared_against: context.comparedAgainst,
+      summary: typeof result.summary === 'string' ? result.summary.substring(0, 200) : '',
+    };
+
+    console.log(`[P1-Comparative] ✅ delta=${comparative.comparative_delta} target=${comparative.target_improvement} artifact_risk=${comparative.artifact_risk} conf=${confidence}`);
+    return comparative;
+  } catch (err: unknown) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    console.warn('[P1-Comparative] ❌ Failed — returning null:', errMsg);
+    return null;
+  }
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 🛠️ MASTER CANVAS UTILITIES — Helper functions for prepareMasterCanvas

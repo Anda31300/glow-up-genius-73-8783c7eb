@@ -175,6 +175,21 @@ export interface EvaluationScores {
   final_score: number;
 }
 
+// P1 COMPARATIVE SCORING — mirrors backend ComparativeScore in _shared/types/api.ts
+export interface ComparativeScore {
+  comparative_delta: number;            // -3 to +3 (net improvement)
+  target_improvement: number;           // -3 to +3 (targeted criterion only)
+  identity_preservation_delta: number;  // -3 to +3
+  technical_delta: number;              // -3 to +3
+  aesthetic_delta: number;              // -3 to +3
+  artifact_risk: number;                // 0-10
+  mode_fulfillment: number;             // 0-10
+  confidence: 'high' | 'medium' | 'low';
+  score_source: 'comparative_gemini';
+  compared_against: 'original' | 'parent_variant';
+  summary: string;
+}
+
 export type RefinementGoal =
   | 'fix_osteological'
   | 'fix_feature_fidelity'
@@ -343,6 +358,8 @@ export interface VariantScoreData {
   targeted_delta?: number;
   per_criterion_deltas?: Record<string, number>;
   target_outcomes?: TargetOutcome[];
+  /** P1 COMPARATIVE SCORING: additive prototype, not used in UI yet */
+  comparative_score?: ComparativeScore;
   ok?: boolean;
   message?: string;
   status?: number;

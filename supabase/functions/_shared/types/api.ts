@@ -186,3 +186,31 @@ export interface ZoomRisk {
   preservationInjection: string; // Prompt additions
   negativePrompts: string[];
 }
+
+// ========================================
+// P1 COMPARATIVE SCORING (Prototype v1 — refinement only)
+// ========================================
+
+export interface ComparativeScoringContext {
+  targetCriterionKey?: string;
+  targetCriterionLabel?: string;
+  refinementGoal?: string;
+  secondaryRefinementGoals?: string[];
+  mode?: 'subtle' | 'balanced' | 'intense';
+  comparedAgainst: 'original' | 'parent_variant';
+  parentSubScoreForTarget?: number;
+}
+
+export interface ComparativeScore {
+  comparative_delta: number;            // -3 to +3 (net improvement)
+  target_improvement: number;           // -3 to +3 (targeted criterion only)
+  identity_preservation_delta: number;  // -3 to +3
+  technical_delta: number;              // -3 to +3
+  aesthetic_delta: number;              // -3 to +3
+  artifact_risk: number;                // 0-10 (auxiliary Gemini judgment, not a replacement for quantum)
+  mode_fulfillment: number;             // 0-10
+  confidence: 'high' | 'medium' | 'low';
+  score_source: 'comparative_gemini';
+  compared_against: 'original' | 'parent_variant';
+  summary: string;
+}

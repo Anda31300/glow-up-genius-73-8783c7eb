@@ -15,6 +15,8 @@ import {
   detectImageDimensions,  // 🎨 v12.2: For Master Canvas dimension calculations
   prepareMasterCanvas,  // 🎨 v12.2: Master Canvas pre-processing for outpainting
   detectOverProcessingWithGemini,  // 🛡️ v14: Over-processing safety guard
+  scoreComparativeWithGemini,      // P1: Comparative scoring prototype
+  type ComparativeScore,
 } from "../_shared/aiClient.ts";
 import {
   buildFaithfulPrompt,
@@ -3341,6 +3343,52 @@ serve(async (req) => {
               console.warn(`[Variant ${i}] ⚠️ Scoring failed, using variant-specific fallback: ${(scores.final_score ?? 0).toFixed(1)}`);
             }
 
+            // P1: Comparative scoring prototype v1 — refinement only, additive, non-blocking
+            // Does NOT modify final_score, improvement_delta, or Expert's Choice.
+            let comparativeScore: ComparativeScore | undefined;
+            if (isRefinement && image && imageBase64ForScoring) {
+              const COMPARATIVE_GOAL_MAP: Record<string, { cat: string; sub: string; label: string }> = {
+                fix_osteological:      { cat: 'identity',   sub: 'osteological',    label: 'Osteological Accuracy' },
+                fix_feature_fidelity:  { cat: 'identity',   sub: 'feature_fidelity', label: 'Feature Fidelity' },
+                fix_skin_texture:      { cat: 'identity',   sub: 'skin_texture',     label: 'Skin Texture' },
+                fix_skin_tone:         { cat: 'identity',   sub: 'skin_tone',        label: 'Skin Tone' },
+                fix_lighting_match:    { cat: 'theme',      sub: 'lighting_match',   label: 'Lighting Match' },
+                fix_background_logic:  { cat: 'theme',      sub: 'background_logic', label: 'Background Logic' },
+                fix_outfit_coherence:  { cat: 'theme',      sub: 'outfit_coherence', label: 'Outfit Coherence' },
+                fix_mood_alignment:    { cat: 'theme',      sub: 'mood_alignment',   label: 'Mood Alignment' },
+                fix_color_harmony:     { cat: 'aesthetics', sub: 'color_harmony',    label: 'Color Harmony' },
+                fix_depth_bokeh:       { cat: 'aesthetics', sub: 'depth_bokeh',      label: 'Depth & Bokeh' },
+                fix_composition:       { cat: 'aesthetics', sub: 'composition',      label: 'Composition' },
+                fix_visual_pop:        { cat: 'aesthetics', sub: 'visual_pop',       label: 'Visual Pop' },
+                fix_sharpness:         { cat: 'technical',  sub: 'sharpness',        label: 'Sharpness' },
+                fix_denoise:           { cat: 'technical',  sub: 'denoise_quality',  label: 'Denoise Quality' },
+                fix_exposure:          { cat: 'technical',  sub: 'exposure',         label: 'Exposure' },
+                fix_resolution:        { cat: 'technical',  sub: 'resolution',       label: 'Resolution' },
+              };
+              const mapping = COMPARATIVE_GOAL_MAP[refinementGoal ?? ''];
+              const parentSubScore = (granularDiagnostic && mapping)
+                ? (granularDiagnostic as Record<string, { subScores?: Record<string, number> }>)[mapping.cat]?.subScores?.[mapping.sub]
+                : undefined;
+              try {
+                comparativeScore = await scoreComparativeWithGemini(
+                  image,
+                  imageBase64ForScoring,
+                  {
+                    targetCriterionKey: mapping?.sub,
+                    targetCriterionLabel: mapping?.label,
+                    refinementGoal: refinementGoal ?? undefined,
+                    secondaryRefinementGoals: secondaryRefinementGoals?.map(sg => sg.goal),
+                    mode: intensityMode,
+                    comparedAgainst: 'parent_variant',
+                    parentSubScoreForTarget: parentSubScore,
+                  }
+                ) ?? undefined;
+              } catch (cmpErr) {
+                console.warn('[P1-Comparative] outer catch — null fallback:', cmpErr);
+                comparativeScore = undefined;
+              }
+            }
+
             // v14.5 E.7: Identity post-upscale validation — reject upscale if preservation < 8.0
             if (detailLevel !== 'standard' && preUpscaleUrl && scores.identity_preservation < 8.0 && !scores.isEstimated) {
               console.warn(`[Variant ${i}] ⚠️ E.7 IDENTITY REJECTION: preservation=${(scores.identity_preservation ?? 0).toFixed(1)} < 8.0 after upscale, reverting to pre-upscale`);
@@ -3920,7 +3968,7 @@ serve(async (req) => {
               variantIndex: i,
               url: publicUrl,
               prompt: sanitizeForLog(variantPrompt.substring(0, 500)),
-              scores: scores,
+              scores: { ...scores, ...(comparativeScore !== undefined ? { comparative_score: comparativeScore } : {}) },
               seed: variantSeed,  // 🌱 A2 Seed Bridge: For Sandbox Replay
               upscaled: detailLevel !== 'standard' && generatedImageUrl !== preUpscaleUrl,  // 🔬 A1: HD flag
               characterLockActive,  // 🔐 A2: Identity preservation active
