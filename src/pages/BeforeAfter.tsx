@@ -13,6 +13,7 @@ import { ArrowLeft, Share2, Download } from "lucide-react";
 import { sanitizeAiText, formatSummary } from "@/lib/utils";
 import { useShare } from "@/hooks/useShare";
 import { useHaptic } from "@/hooks/useHaptic";
+import { useImageNaturalRatio } from "@/hooks/useImageNaturalRatio";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 
 const BeforeAfter = () => {
@@ -125,6 +126,10 @@ const BeforeAfter = () => {
   const enhancedUrl = historyData?.chosen_improved_url
     || (lastGenerated && lastGenerated !== historyData?.image_url ? lastGenerated : undefined);
 
+  // Both comparison cards take the AFTER image's natural ratio so the result
+  // is never cropped (incl. outpainted formats) and the before matches its framing.
+  const afterRatio = useImageNaturalRatio(enhancedUrl);
+
   const handleShare = async () => {
     vibrate('light');
     if (!enhancedUrl) {
@@ -225,7 +230,7 @@ const BeforeAfter = () => {
                 <div className="space-y-4">
                   <div className="text-center">
                     <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
-                    <div className="relative aspect-square">
+                    <div className="relative" style={{ aspectRatio: afterRatio ?? 1 }}>
                       <img
                         src={historyData.image_url as string}
                         alt="Original"
@@ -242,7 +247,7 @@ const BeforeAfter = () => {
               <div className="space-y-4">
                 <div className="text-center">
                   <p className="text-sm text-primary font-medium mb-2">{isCharacterMode ? t('beforeAfter.result') || 'Result' : t('beforeAfter.after')}</p>
-                  <div className="relative aspect-square">
+                  <div className="relative" style={{ aspectRatio: afterRatio ?? 1 }}>
                     {enhancedUrl ? (
                       <img
                         src={enhancedUrl}

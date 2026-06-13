@@ -83,6 +83,7 @@ export const de = {
         improvementsLabel: 'Angewandte Verbesserungen:',
         pointsGain: '+{points} Pkt',
         startButton: 'Jetzt Starten',
+        disclaimer: 'Beispielergebnisse mit KI generiert · Echte Pipeline-Ausgaben',
       },
     },
     onboarding: {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, forwardRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
@@ -22,10 +22,26 @@ import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
 import { t_quantum } from "@/lib/translations";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { SplitSquareHorizontal } from "lucide-react";
+import { useImageNaturalRatio } from "@/hooks/useImageNaturalRatio";
 
 export const historyQueryKey = (userId?: string) => ['history', userId] as const;
 
 const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status, source_mode, render_mode";
+
+// Frame shaped from the AFTER image's natural ratio — the result is shown
+// uncropped (incl. outpainted formats) and the before aligns via object-cover.
+// forwardRef + prop spread so it can be a Radix DialogTrigger asChild target.
+const PairPreviewFrame = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { afterSrc: string }>(
+  ({ afterSrc, style, children, ...rest }, ref) => {
+    const ratio = useImageNaturalRatio(afterSrc);
+    return (
+      <div ref={ref} {...rest} style={{ ...style, aspectRatio: ratio ?? 1 }}>
+        {children}
+      </div>
+    );
+  }
+);
+PairPreviewFrame.displayName = "PairPreviewFrame";
 
 const HistoryImage = ({ src, alt, className, onClick }: { src: string; alt: string; className?: string; onClick?: () => void }) => {
   const [failed, setFailed] = useState(false);
@@ -542,7 +558,7 @@ const History = () => {
                           beforeSrc={item.image_url}
                           afterSrc={item.chosen_improved_url}
                           trigger={
-                            <div className="relative aspect-square w-full cursor-pointer rounded-lg overflow-hidden group">
+                            <PairPreviewFrame afterSrc={item.chosen_improved_url} className="relative w-full cursor-pointer rounded-lg overflow-hidden group">
                               {/* Before — left half */}
                               <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'inset(0 50% 0 0)' }}>
                                 <HistoryImage
@@ -581,7 +597,7 @@ const History = () => {
                               <div className="absolute top-1.5 right-2 text-[10px] font-medium text-white bg-primary/80 px-1.5 py-0.5 rounded z-10">
                                 {t('beforeAfter.after')}
                               </div>
-                            </div>
+                            </PairPreviewFrame>
                           }
                         />
                       ) : (

@@ -4,6 +4,7 @@ import { SplitSquareHorizontal } from "lucide-react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useImageNaturalRatio } from "@/hooks/useImageNaturalRatio";
 
 interface BeforeAfterSliderProps {
   beforeSrc: string;
@@ -33,9 +34,20 @@ const ComparisonUI = ({
   setSliderValue: (v: number[]) => void;
   t: (k: string) => string;
   dark?: boolean;
-}) => (
+}) => {
+  // Container takes the AFTER image's natural ratio: the result is shown
+  // uncropped (incl. outpainted formats) and the before, in object-cover,
+  // aligns to the same framing. Falls back to square while loading.
+  const afterRatio = useImageNaturalRatio(afterSrc);
+  return (
   <div className={`flex flex-col items-center gap-4 ${dark ? 'p-4' : 'w-full'}`}>
-    <div className={`relative w-full ${dark ? 'max-w-4xl' : ''} aspect-square overflow-hidden rounded-lg`}>
+    <div
+      className={`relative w-full ${dark ? 'max-w-4xl' : ''} mx-auto overflow-hidden rounded-lg`}
+      style={{
+        aspectRatio: afterRatio ?? 1,
+        ...(afterRatio && afterRatio < 1 ? { maxWidth: `calc(70vh * ${afterRatio})` } : {}),
+      }}
+    >
       <img
         src={afterSrc}
         alt={resolvedAfterAlt}
@@ -86,7 +98,8 @@ const ComparisonUI = ({
       </p>
     </div>
   </div>
-);
+  );
+};
 
 export const BeforeAfterSlider = ({
   beforeSrc,

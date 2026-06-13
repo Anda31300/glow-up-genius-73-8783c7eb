@@ -41,8 +41,8 @@
 | **Base légale** | Exécution du contrat (Art. 6.1.b RGPD) |
 | **Catégories de données** | Photos téléversées, prompts générés, scores quantum |
 | **Catégories de personnes** | Utilisateurs inscrits |
-| **Destinataires** | Google LLC (Gemini) ; Replicate Inc. (Nano Banana, FLUX) ; Supabase (Storage) |
-| **Transferts hors UE** | Oui — États-Unis (Google US, Replicate US) |
+| **Destinataires** | Google LLC (Gemini) ; Replicate Inc. (Nano Banana, FLUX) ; FAL Inc. fal.ai (fallback génération) ; Supabase (Storage) |
+| **Transferts hors UE** | Oui — États-Unis (Google US, Replicate US, FAL US) |
 | **Garanties transfert** | Clauses Contractuelles Types (CCT 2021/914) ; EU-US Data Privacy Framework lorsque applicable |
 | **Durée de conservation** | Photos originales : 90 jours max ; Photos améliorées : 365 jours max ; purge en cascade lors de la suppression du compte |
 | **Mesures de sécurité** | TLS 1.3 transit ; chiffrement at-rest Supabase ; RLS sur table `history` ; pas de réutilisation pour entraînement |
@@ -59,8 +59,8 @@
 | **Donnée sensible Art. 9** | **OUI — double sensibilité** : la teinte de peau peut révéler l'origine ethnique ET la photo de référence est une donnée biométrique au sens strict |
 | **Catégories de personnes** | Utilisateurs inscrits ayant explicitement activé Character Lock pour au moins un personnage (`gdpr_consent_given = true` dans `characters`) |
 | **Limite par utilisateur** | 5 personnages maximum |
-| **Destinataires** | Éditeur GlowRate (interne) ; Supabase (hébergement DB + Storage chiffré) ; Google Gemini + Replicate (analyse + génération, photo de référence transmise via URL signée pendant l'inférence) |
-| **Transferts hors UE** | Oui — la photo de référence transite par Google US (Gemini) et Replicate US lors des générations « depuis personnage » et synergie. Couverts par CCT 2021/914 + EU-US DPF |
+| **Destinataires** | Éditeur GlowRate (interne) ; Supabase (hébergement DB + Storage chiffré) ; Google Gemini + Replicate + FAL Inc. (analyse + génération, photo de référence transmise via URL signée pendant l'inférence) |
+| **Transferts hors UE** | Oui — la photo de référence transite par Google US (Gemini), Replicate US et FAL US lors des générations « depuis personnage » et synergie. Couverts par CCT 2021/914 + EU-US DPF |
 | **Durée de conservation** | Tant que le personnage existe ET que Character Lock est activé pour ce personnage ; suppression immédiate (cascade Storage + DB) sur retrait du consentement, suppression du personnage ou suppression du compte |
 | **Mesures de sécurité** | RLS stricte (`auth.uid() = user_id` sur `characters` + RLS Storage bucket privé) ; **aucun embedding facial** stocké ; URL signée 1h pour accès photo référence ; consentement horodaté par personnage (`gdpr_consent_date`) ; mode majoritaire window=5 (résilience aux outliers) ; Anti-Drift Guard universel (gender flip + age gap radical bloqués) |
 | **DPIA** | **Renforcé** — formalisation recommandée avant prod publique vu le stockage de photo de référence (Art. 9 strict). DPO obligatoire si scale > 1000 utilisateurs actifs avec Character Lock + photo de référence (Lei 58/2019 Art. 9) |
@@ -147,6 +147,7 @@
 |---------------|------|---------|----------|
 | Google LLC (Gemini) | US (+EU Vertex) | Photos + métadonnées | DPA Google + CCT 2021/914 + DPF |
 | Replicate Inc. | US | Photos + prompts | DPA Replicate + CCT |
+| FAL Inc. (fal.ai) | US | Photos (URL signée temp.) + prompts | CCT applicables |
 | Stripe Inc. (à venir) | US + IE | Payment intent + montant | DPA Stripe + CCT + PCI-DSS L1 + DPF |
 | Sentry | US (option EU) | Logs techniques | DPA Sentry + CCT |
 | Microsoft (GitHub) | US | Webhooks admin (pas de PII utilisateur) | DPA Microsoft + CCT |

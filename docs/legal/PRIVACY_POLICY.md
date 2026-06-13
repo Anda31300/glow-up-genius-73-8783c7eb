@@ -139,12 +139,13 @@ Vos données sont transmises aux sous-traitants suivants, encadrés par des acco
 | **Supabase** | Hébergement DB + Storage + Auth + Edge Functions | UE (Frankfurt par défaut) | Toutes données | DPA Supabase + EU hosting |
 | **Google Gemini** (Google LLC / Google Cloud) | Analyse vision IA + scoring + génération de prompts | États-Unis + UE (Vertex selon région) | Photos téléversées + métadonnées techniques | DPA Google Cloud + Clauses Contractuelles Types (CCT 2021/914) |
 | **Replicate Inc.** | Génération d'images via modèles Nano Banana, FLUX 2 Max, FLUX Fill | États-Unis | Photos téléversées + prompts générés | DPA Replicate (https://replicate.com/legal/dpa) + CCT |
+| **FAL Inc. (fal.ai)** | Génération d'images en fallback (Nano Banana, Flux, Kontext) | États-Unis | Photos téléversées (via URL signée temporaire) + prompts de génération | Traité pour l'inférence IA ; conservation côté fournisseur soumise aux conditions/DPA de FAL et aux garanties applicables. |
 | **Stripe Inc. / Stripe Payments Europe Ltd.** | Traitement paiement par carte | États-Unis + Irlande | Données de paiement uniquement | DPA Stripe + PCI-DSS niveau 1 + CCT |
 | **Sentry (Functional Software, Inc.)** | Journalisation d'erreurs | États-Unis (option EU possible) | Stack traces + métadonnées techniques (PII scrubbing actif) | DPA Sentry + CCT |
 | **GitHub** (Microsoft Corp.) | Webhooks de versioning (admin uniquement) | États-Unis | Pas de PII utilisateur | DPA Microsoft + CCT |
 
 ### Transferts hors UE
-Les transferts vers les États-Unis (Google, Replicate, Stripe US, Sentry, GitHub) sont encadrés par les **Clauses Contractuelles Types** (Décision de la Commission UE 2021/914) et, le cas échéant, par le cadre **EU-US Data Privacy Framework** (https://www.dataprivacyframework.gov/) lorsque le sous-traitant y est inscrit.
+Les transferts vers les États-Unis (Google, Replicate, FAL, Stripe US, Sentry, GitHub) sont encadrés par les **Clauses Contractuelles Types** (Décision de la Commission UE 2021/914) et, le cas échéant, par le cadre **EU-US Data Privacy Framework** (https://www.dataprivacyframework.gov/) lorsque le sous-traitant y est inscrit.
 
 ---
 
@@ -232,7 +233,7 @@ Le Service est interdit aux moins de 16 ans (Art. 8 RGPD + Lei 58/2019 Art. 16).
 
 ## 11. Transparence sur l'IA générative (IA Act 2024)
 
-GlowRate utilise des modèles d'intelligence artificielle générative (Google Gemini, modèles via Replicate). Conformément à l'article 50 du Règlement (UE) 2024/1689 (« IA Act ») :
+GlowRate utilise des modèles d'intelligence artificielle générative (Google Gemini, modèles via Replicate, FAL Inc.). Conformément à l'article 50 du Règlement (UE) 2024/1689 (« IA Act ») :
 - Les images générées par GlowRate sont **du contenu IA généré** et peuvent contenir un marquage technique (watermark / metadata SynthID) lorsque le modèle source en génère.
 - L'IA peut produire des résultats inattendus ou imparfaits (« hallucinations »). GlowRate ne peut être tenu responsable d'un résultat IA jugé non satisfaisant — voir Conditions Générales d'Utilisation.
 

@@ -2719,6 +2719,7 @@ serve(async (req) => {
             await sendEvent({
               type: 'variant_start',
               index: i,
+              total: iterations,
               name: variantMeta.name,
               description: variantMeta.description,
               philosophy: variantMeta.philosophy,

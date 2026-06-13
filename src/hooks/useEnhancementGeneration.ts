@@ -553,10 +553,10 @@ export async function executeGeneration(
         } else if (data.type === 'variant_start') {
           const variantLabel = data.name || data.description || `Variante ${data.index + 1}`;
           ctx.setGenerationMessage(ctx.language === 'fr' ? `⏳ ${variantLabel} en cours...` : `⏳ ${variantLabel} in progress...`);
-          ctx.setGenerationProgress({ current: data.index, total: 4 });
+          ctx.setGenerationProgress({ current: data.index, total: data.total ?? ctx.requestedVariants ?? 4 });
         } else if (data.type === 'variant') {
           const variantIndex = data.variantIndex ?? data.index ?? 0;
-          const variantTotal = data.total || 4;
+          const variantTotal = data.total ?? ctx.requestedVariants ?? 4;
 
           if (data.url) {
             ctx.setEnhancedImages(prev => {
