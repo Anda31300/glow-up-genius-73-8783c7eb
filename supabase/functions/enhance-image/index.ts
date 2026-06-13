@@ -2743,6 +2743,8 @@ serve(async (req) => {
             // APPEL REPLICATE (Nano Banana / FLUX 2 MAX)
             // =========================================================
             let generatedImageUrl: string;
+            let _providerUsed: string | undefined;
+            let _modelUsed: string | undefined;
 
             // =========================================================
             // 🎯 v9.10.2: MODEL-AWARE STRENGTH SELECTION
@@ -3060,6 +3062,8 @@ serve(async (req) => {
               });
               if (genResult.imageBase64) {
                 generatedImageUrl = genResult.imageBase64;
+                _providerUsed = genResult.provider;
+                _modelUsed = genResult.modelUsed;
                 console.log(`[Variant ${i}] 🟢 Generation SUCCESS (provider: ${genResult.provider})`);
               } else {
                 console.error(`[Variant ${i}] 🛑 All providers failed${genResult.fallbackReason ? ` — ${genResult.fallbackReason}` : ''}`);
@@ -3957,7 +3961,9 @@ serve(async (req) => {
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)
               ...(safetyWarning ? { safetyWarning } : {}),
               // 🛡️ Plan A Delivery Gate: REFINE_IMPROVED | REFINE_RETRY_USED (additive — current FE ignores it)
-              ...(refineGateStatus ? { refine_status: refineGateStatus } : {})
+              ...(refineGateStatus ? { refine_status: refineGateStatus } : {}),
+              provider_used: _providerUsed,
+              model_used: _modelUsed,
             });
 
             console.log(`[Variant ${i}] 📡 SSE EVENT SENT`);

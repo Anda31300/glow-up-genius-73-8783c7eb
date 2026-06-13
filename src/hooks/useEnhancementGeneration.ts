@@ -590,6 +590,8 @@ export async function executeGeneration(
                 isBlurrySource: data.isBlurrySource === true,
                 // P1-3: Freemium gate — image is blurred+watermarked server-side
                 is_blurred: data.is_blurred === true,
+                model: typeof data.model_used === 'string' ? data.model_used : undefined,
+                provider: typeof data.provider_used === 'string' ? data.provider_used : undefined,
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);

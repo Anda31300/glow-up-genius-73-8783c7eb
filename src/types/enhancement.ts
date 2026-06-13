@@ -287,6 +287,7 @@ export interface SSEVariantData {
   index: number;
   recipeId?: string;
   model?: string;
+  provider?: string;
   upscaled?: boolean;
   characterLockActive?: boolean;
   seed?: number;
