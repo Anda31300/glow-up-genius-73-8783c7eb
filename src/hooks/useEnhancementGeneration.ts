@@ -910,6 +910,8 @@ export interface RefinementContext {
   setLastRefinementResult: (r: { goal: RefinementGoal; diagnosis: string; success: boolean; delta?: number; targetOutcomes?: import('@/types/enhancement').TargetOutcome[]; secondaryGoals?: Array<{ goal: RefinementGoal; score: number; diagnosis: string }> } | null) => void;
   setEnhancedImages: React.Dispatch<React.SetStateAction<SSEVariantData[]>>;
   setRefinedVariants: React.Dispatch<React.SetStateAction<Record<number, number>>>;
+  setVariantScores: React.Dispatch<React.SetStateAction<Map<number, VariantScoreData>>>;
+  setBestVariantIndex: (idx: number | null) => void;
 }
 
 /**
@@ -1165,13 +1167,44 @@ export async function executeRefinement(
       // V29 QUANTUM LOCK FOCUS: consume BE-computed target_outcomes (SSOT) for multi-delta toast + UI
       const targetOutcomes = refinedVariant.scores?.target_outcomes;
 
-      ctx.setEnhancedImages(prev => [...prev, {
-        ...refinedVariant!,
-        isRefinement: true,
-        refinedFrom: variantIndex,
-        refinementGoal: refinementResult.goal,
-        secondaryRefinementGoals: refinementResult.secondaryGoals || null,
-      }]);
+      // P0-A: dual-source index prediction — safe: isRefining gate prevents concurrent refinements
+      const predictedByImages = ctx.enhancedImages.length;
+      const predictedByScores = ctx.variantScores.size > 0
+        ? Math.max(...Array.from(ctx.variantScores.keys())) + 1
+        : predictedByImages;
+      if (predictedByImages !== predictedByScores) {
+        console.warn('[P0-A] source mismatch: byImages', predictedByImages, 'byScores', predictedByScores);
+      }
+      const newVariantIndex = Math.max(predictedByImages, predictedByScores);
+      ctx.setEnhancedImages(prev => {
+        if (prev.length !== newVariantIndex) {
+          console.warn('[P0-A] append mismatch: predicted', newVariantIndex, '!== actual', prev.length);
+        }
+        return [...prev, {
+          ...refinedVariant!,
+          isRefinement: true,
+          refinedFrom: variantIndex,
+          refinementGoal: refinementResult.goal,
+          secondaryRefinementGoals: refinementResult.secondaryGoals || null,
+        }];
+      });
+      // P0-A: register refined scores in variantScores Map
+      if (refinedVariant!.scores) {
+        ctx.setVariantScores(prev => new Map([...prev, [newVariantIndex, refinedVariant!.scores as VariantScoreData]]));
+      }
+      // P0-B: promote to Expert's Choice — reliable scores only (isEstimated excluded on both sides)
+      if (refinedVariant!.scores && refinedVariant!.scores.isEstimated !== true) {
+        const refinedFinalScore = refinedVariant!.scores.final_score ?? refinedVariant!.scores.score ?? 0;
+        let currentBestScore = -1;
+        ctx.variantScores.forEach(s => {
+          if (s.isEstimated === true) return;
+          const v = s.final_score ?? s.score ?? 0;
+          if (v > currentBestScore) currentBestScore = v;
+        });
+        if (refinedFinalScore > currentBestScore) {
+          ctx.setBestVariantIndex(newVariantIndex);
+        }
+      }
       ctx.setRefinedVariants(prev => ({ ...prev, [variantIndex]: (prev[variantIndex] ?? 0) + 1 }));
       // V31: store targetOutcomes + secondaryGoals so the banner/FinalResult can display all 3 targets,
       // not just the primary (fixes "Technical → Sharpness" mono-target regression identified in audit V31).

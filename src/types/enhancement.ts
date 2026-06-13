@@ -337,6 +337,7 @@ export interface VariantScoreData {
   contextualWeights?: Record<string, number>;
   quantum?: EvaluationScores;
   isQuantum?: boolean;
+  isEstimated?: boolean;
   improvement_delta?: number;
   /** V29 QUANTUM LOCK FOCUS: refinement-only target-aware fields (undefined for initial gen) */
   targeted_delta?: number;

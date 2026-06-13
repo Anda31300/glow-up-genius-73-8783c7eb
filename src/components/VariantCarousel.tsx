@@ -498,9 +498,17 @@ export const VariantCarousel = memo(({
                   <div className="px-3 sm:px-4 py-3 border-t border-border/50 space-y-3">
                     {/* Header */}
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold text-foreground uppercase tracking-wider">
-                        ✦ 16-criteria quantum detail
-                      </p>
+                      <div>
+                        <p className="text-[11px] font-bold text-foreground uppercase tracking-wider">
+                          ✦ 16-criteria quantum detail
+                        </p>
+                        {variantData?.isEstimated === true && (
+                          <p className="text-[10px] text-red-400 mt-0.5">⚠ Estimated fallback score</p>
+                        )}
+                        {variantData?.isQuantum === false && variantData?.isEstimated !== true && (
+                          <p className="text-[10px] text-amber-400 mt-0.5">⚠ Legacy fallback score</p>
+                        )}
+                      </div>
                       <button
                         type="button"
                         className="text-muted-foreground hover:text-foreground text-xs px-1"

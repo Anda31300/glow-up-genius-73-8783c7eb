@@ -373,6 +373,7 @@ export const EnhancementFlow = ({
       characterId,
       characterIds,
       t, setIsRefining, setLastRefinementResult, setEnhancedImages, setRefinedVariants,
+      setVariantScores, setBestVariantIndex,
     }, variantIndex);
   };
 
