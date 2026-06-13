@@ -955,7 +955,8 @@ export async function executeRefinement(
     }
   }
 
-  const variantScoreData = ctx.variantScores.get(variantIndex);
+  const variantScoreData = ctx.variantScores.get(variantIndex)
+    ?? (variant.scores as VariantScoreData | undefined);
   if (!variantScoreData) {
     toast.error(ctx.t('enhancement.toasts.scoresUnavailable'));
     return;
