@@ -596,7 +596,8 @@ export async function scoreImageWithQuantumScoring(
   derivative?: string,
   context?: string,
   contextualWeights?: { identity: number; theme: number; aesthetics: number; technical: number },
-  isEnhanced?: boolean
+  isEnhanced?: boolean,
+  intensity?: 'subtle' | 'balanced' | 'intense'
 ): Promise<EvaluationScores> {
   const apiKey = getGeminiKey();
   if (!apiKey) throw new Error('Gemini API key not configured (checked GEMINI_API_KEY then GOOGLE_API_KEY)');
@@ -737,6 +738,12 @@ ${isEnhanced ? `⚠️ ENHANCED IMAGE — identity = RECOGNIZABILITY ONLY. Inten
 - Resolution: Fine details preserved at pixel level?
 
 ${isEnhanced ? `📸 ENHANCED IMAGE CONTEXT: This is a professionally retouched/enhanced version of an original photo. The goal was to IMPROVE it. Score whether it achieves a measurable gain over a typical unretouched photo. Improvements like skin smoothing, color grading, lighting enhancement, sharpening are EXPECTED and should NOT lower the score.` : ''}
+${isEnhanced && intensity ? `🎯 MODE FULFILLMENT CONTEXT: The user requested ${intensity.toUpperCase()} enhancement.
+${intensity === 'intense'
+  ? `Evaluate whether the result successfully fulfills an INTENSE enhancement request. Stronger transformation, bolder lighting, color, background changes, and higher visual impact are expected and can be rewarded when they clearly improve the image while remaining coherent, premium, realistic, and identity-safe. Do not penalize transformation strength by itself, but still penalize identity drift, plastic skin, fake artifacts, incoherent lighting, cheap-looking edits, or transformation that does not improve the result.`
+  : intensity === 'subtle'
+  ? `Evaluate whether the result successfully fulfills a SUBTLE enhancement request. The result should remain close to the original, discreet, natural, and low-intervention. Reward small but clean improvements. Penalize obvious retouching, dramatic background changes, strong color grading, visible AI transformation, or edits that exceed a subtle request.`
+  : `Evaluate whether the result successfully fulfills a BALANCED enhancement request. The result should show visible, polished, natural improvement without feeling excessive. Reward clear improvement over the original. Penalize underpowered changes, but also penalize excessive transformation, artificial backgrounds, or edits that feel stronger than a balanced enhancement should produce.`}` : ''}
 ${context ? `Additional context: ${context}` : ''}
 
 FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
@@ -832,14 +839,15 @@ export async function scoreImageSmart(
   // V29 QUANTUM LOCK FOCUS: optional refinement context (diagnostic log only — does NOT bias scoring;
   // targeted deltas are computed post-scoring in enhance-image from the returned sub_scores).
   refinementGoal?: string,
-  secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }>
+  secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }>,
+  intensity?: 'subtle' | 'balanced' | 'intense'
 ): Promise<{ scores: EvaluationScores; isQuantum: boolean }> {
   if (refinementGoal) {
     const targets = [refinementGoal, ...((secondaryRefinementGoals ?? []).map(sg => sg.goal))].join(', ');
     console.log(`[V29 REFINEMENT] 📊 scoreImageSmart invoked with refinement context — targets: ${targets}`);
   }
   const attemptQuantum = () => scoreImageWithQuantumScoring(
-    imageBase64, category, subCategory, derivative, context, contextualWeights, isEnhanced
+    imageBase64, category, subCategory, derivative, context, contextualWeights, isEnhanced, intensity
   );
   try {
     const scores = await attemptQuantum();

@@ -3247,6 +3247,7 @@ serve(async (req) => {
                 true,  // isEnhanced: prevents penalizing intentional retouching (skin smoothing, grading)
                 isRefinement && refinementGoal ? refinementGoal : undefined,
                 isRefinement && secondaryRefinementGoals ? secondaryRefinementGoals : undefined,
+                intensityMode,
               );
 
               // V29 QUANTUM LOCK FOCUS: compute target-aware delta fields from BEFORE (granularDiagnostic)
@@ -3826,6 +3827,7 @@ serve(async (req) => {
                         true,
                         refinementGoal ?? undefined,
                         secondaryRefinementGoals ?? undefined,
+                        intensityMode,
                       );
                       if (retryIsQuantum && retryQuantum.final_score > (scores.final_score ?? 0)) {
                         // Retry beats first attempt — recompute V29 target fields vs the SAME parent diagnostic
