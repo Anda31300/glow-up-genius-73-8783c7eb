@@ -44,7 +44,7 @@
 | **Destinataires** | Google LLC (Gemini) ; Replicate Inc. (Nano Banana, FLUX) ; FAL Inc. fal.ai (fallback génération) ; Supabase (Storage) |
 | **Transferts hors UE** | Oui — États-Unis (Google US, Replicate US, FAL US) |
 | **Garanties transfert** | Clauses Contractuelles Types (CCT 2021/914) ; EU-US Data Privacy Framework lorsque applicable |
-| **Durée de conservation** | Photos originales : 90 jours max ; Photos améliorées : 365 jours max ; purge en cascade lors de la suppression du compte |
+| **Durée de conservation** | Photos originales : 90 jours max ; Photos améliorées : 365 jours max ; purge en cascade lors de la suppression du compte. La suppression est déclenchée au niveau applicatif ; les sauvegardes et règles de cycle de vie Supabase peuvent prolonger la rétention au niveau infrastructure. |
 | **Mesures de sécurité** | TLS 1.3 transit ; chiffrement at-rest Supabase ; RLS sur table `history` ; pas de réutilisation pour entraînement |
 
 ---
@@ -172,3 +172,4 @@
 | 1.0 | 2026-04-26 | Création initiale (cadre juridique français) — couvre les 8 traitements identifiés à date. |
 | 1.1 | 2026-04-26 | **Migration juridiction Portugal** : CNIL → CNPD ; Code commerce L123-22 → Código IRC ; conservation comptable 6 ans → 10 ans avec anonymisation à la suppression du compte ; suppression du « Représentant UE basé en France » (éditeur établi PT) ; cadre cookies aligné Lei 41/2004 + Orientações CNPD ; identité éditeur PT (raison sociale, NIPC, siège). |
 | 1.2 | 2026-04-27 | **Multi-personnage B.2** : Traitement #3 étendu pour supporter jusqu'à 5 personnages par utilisateur, chacun avec consentement séparé. Ajout du stockage d'une **photo de référence par personnage** (Storage privé, URL signée 1h) pour la génération « depuis personnage » (Magic Transform sans upload). Transferts hors UE étendus à Google + Replicate pour cette photo lors des inférences. DPIA renforcé recommandé. RLS strict cross-personnage (cross-user leak prévention). |
+| 1.3 | 2026-06-13 | **FAL Inc. (fal.ai)** ajouté comme sous-traitant génération d'images (fallback). Clarification du cycle de vie des données Supabase dans Traitement n°2 : suppression déclenchée au niveau applicatif, sauvegardes et règles infrastructure Supabase indépendantes. |

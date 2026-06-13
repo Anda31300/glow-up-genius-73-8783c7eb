@@ -1,7 +1,7 @@
 # Politique de Confidentialité — GlowRate
 
-**Dernière mise à jour : 27 avril 2026**
-**Version : 1.3 — Persona Sovereignty (V32.8) — Profil phénotypique catégoriel détaillé + Soft-cap data minimization + Empreinte esthétique per-character + Désactivation cascade RGPD Art. 17 immédiate**
+**Dernière mise à jour : 13 juin 2026**
+**Version : 1.4 — Persona Sovereignty (V32.8) + Clarification du cycle de vie des données Supabase + Sous-traitant FAL Inc.**
 
 ---
 
@@ -28,7 +28,7 @@ Le responsable de traitement au sens du RGPD (Règlement (UE) 2016/679) et de la
 - **Photos que vous téléversez** : utilisées exclusivement pour générer une amélioration esthétique. Vous restez propriétaire des photos d'origine et de leurs versions améliorées (cf. article 7 ci-dessous).
 
 ### 2.2 Données générées automatiquement par le Service
-- **Historique de retouches** (`history`) : URL de la photo originale, catégorie/sous-catégorie, score initial, variantes générées, score final, explications IA.
+- **Historique de retouches** (`history`) : URL de la photo originale, catégorie/sous-catégorie, score initial, variantes générées, score final, explications IA et métadonnées de score (sous-scores quantiques par critère). Les photos originales téléversées et les images générées référencées par l'historique sont stockées dans Supabase Storage ; les entrées d'historique sont stockées dans la base de données Supabase.
 - **Identifiant de session navigateur** (browser fingerprint) : un hash dérivé d'éléments de votre navigateur (canvas, user-agent, résolution écran, fuseau horaire) pour limiter les abus du free-tier. Cet identifiant est non-cookie mais traçant — son chargement est conditionné à votre consentement (cf. article 8).
 - **Adresse IP** : capturée par les Edge Functions Supabase pour des raisons de sécurité (anti-abus, protection contre attaques) et journalisée temporairement.
 - **Logs techniques** (Sentry) : traces d'erreur incluant chemin de la requête et user-agent (sans corps de requête sensible — scrubbing PII activé).
@@ -102,7 +102,7 @@ Cette mesure honore strictement le principe de **minimisation des données** de 
 
 #### Vos droits sur chaque personnage
 - **Renommer / Réinitialiser / Supprimer** : depuis `Paramètres > Personnages`, chaque personnage est gérable individuellement (action immédiate)
-- **Suppression d'un personnage** : purge la photo de référence du Storage + tous les marqueurs + détections — **suppression effective immédiate**, conforme RGPD Art. 17
+- **Suppression d'un personnage** : purge la photo de référence du Storage + tous les marqueurs + détections — **suppression déclenchée immédiatement au niveau applicatif**, conforme RGPD Art. 17, sous réserve des règles de cycle de vie du stockage et des sauvegardes Supabase (cf. section 5)
 - **Retrait global du consentement** : désactivation de Character Lock → tous les personnages restent en lecture seule sans nouveau traitement, et peuvent être supprimés à tout moment
 
 ### 2.4 Données de paiement (Stripe — à venir / en cours d'intégration)
@@ -163,6 +163,10 @@ Les transferts vers les États-Unis (Google, Replicate, FAL, Stripe US, Sentry, 
 | **Enregistrements de transactions financières** (`credit_transactions` : montant, date, identifiant `payment_intent` Stripe) | **10 ans** — obligation comptable portugaise (Código IRC + Decreto Regulamentar). Lors de la suppression de votre compte, ces enregistrements sont **anonymisés** (lien à votre identifiant utilisateur retiré) et conservés sous forme pseudonymisée pour respecter cette obligation légale. |
 | Logs techniques Sentry | 30 à 90 jours selon la rétention Sentry. |
 | Browser fingerprint (côté client) | 13 mois maximum (recommandation EDPB harmonisée). |
+
+> **Stockage Supabase et cycle de vie des données** : Les photos téléversées, images générées, métadonnées de score et entrées d'historique peuvent être stockées dans Supabase (base de données et Storage) afin de fournir le service, afficher l'historique utilisateur, permettre les téléchargements et gérer les fonctionnalités du compte. Les données sont supprimées selon les durées de conservation et déclencheurs de suppression décrits dans ce tableau. Certaines suppressions peuvent dépendre des règles de cycle de vie du stockage, des sauvegardes automatiques ou des durées de conservation propres aux fournisseurs externes, indépendamment du déclencheur applicatif.
+
+> **Images de référence Character Lock** : Les images de référence Character Lock sont conservées uniquement tant que le personnage/profil reste actif et que le consentement utilisateur demeure valide. La suppression du personnage, le retrait du consentement ou la suppression du compte déclenche la suppression au niveau applicatif selon les règles applicables de stockage et de base de données. Les politiques de sauvegarde et de cycle de vie du stockage de Supabase peuvent régir de manière indépendante la durée de persistance des données au niveau infrastructure après la suppression applicative.
 
 ---
 
