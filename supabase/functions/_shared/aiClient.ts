@@ -714,15 +714,21 @@ ${isEnhanced ? `⚠️ ENHANCED IMAGE — identity = RECOGNIZABILITY ONLY. Inten
 
 🎨 THEME (Weight: ${wTh}%)
 - Lighting Match: Does light direction/temperature fit ${derivative || 'general use'}?
-- Background Logic: Does background make sense for ${derivative || 'the context'}?
+- Background Logic: ${isEnhanced
+  ? `For an ENHANCED image, score the quality and coherence of the resulting background. Do not penalize intentional background transformation when it looks visually coherent, premium, and consistent with the subject. Still penalize distracting, fake, incoherent, or low-quality backgrounds.`
+  : `Does background make sense for ${derivative || 'the context'}?`}
 - Outfit Coherence: Does clothing style fit the intended vibe?
 - Mood Alignment: Overall emotional feel matches intended use?
 
 ✨ AESTHETICS (Weight: ${wAe}%)
 - Color Harmony: Are colors balanced and pleasing?
-- Depth/Bokeh: Is subject-background separation good?
+- Depth/Bokeh: ${isEnhanced
+  ? `For an ENHANCED image, score whether subject-background separation improved versus a typical unretouched phone photo. Intentional background softening or depth effects can count when they look coherent and premium. Still penalize artificial halos, cutout edges, fake blur, or depth errors.`
+  : `Is subject-background separation good?`}
 - Composition: Is framing balanced, rule of thirds?
-- Visual Pop: Does it grab attention, scroll-stopping?
+- Visual Pop: ${isEnhanced
+  ? `For an ENHANCED image, score whether the result is more eye-catching than the original while remaining realistic and tasteful. Intentional vibrancy, contrast, and atmospheric color can count when they improve the image. Still penalize oversaturation, artificial glow, harsh contrast, or cheap-looking edits.`
+  : `Does it grab attention, scroll-stopping?`}
 
 🔧 TECHNICAL (Weight: ${wTe}%)
 - Sharpness: Are edges crisp, focus accurate?
