@@ -7,7 +7,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useNavigate } from "react-router-dom";
 import ProgressStepper from "@/components/ProgressStepper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RegressionDialog } from "@/components/enhancement/RegressionDialog";
 // v16.1: Lazy load heavy tab components for better initial page load
 const DetailsTab = lazy(() => import("@/components/enhancement/DetailsTab").then(m => ({ default: m.DetailsTab })));
 const CombisTab = lazy(() => import("@/components/enhancement/CombisTab").then(m => ({ default: m.CombisTab })));
@@ -26,9 +25,6 @@ import { executeGeneration, executeRefinement } from "@/hooks/useEnhancementGene
 import {
   executeSelectImage,
   executeValidateImage,
-  executeContinueAnyway,
-  executeRetryWithRefund,
-  executeChooseAnotherVariant,
 } from "@/hooks/useEnhancementActions";
 import { useAutoPilot } from "@/hooks/useAutoPilot";
 import { useEnhancementMode as useEnhancementModeHook } from "@/hooks/useEnhancementMode";
@@ -739,16 +735,6 @@ export const EnhancementFlow = ({
             />
           )}
 
-          <RegressionDialog
-            open={showRegressionDialog}
-            onOpenChange={setShowRegressionDialog}
-            pendingRegressionData={pendingRegressionData}
-            currentScore={currentScore}
-            t={t}
-            onRetryWithRefund={() => executeRetryWithRefund(regressionCtx)}
-            onChooseAnotherVariant={() => executeChooseAnotherVariant(regressionCtx)}
-            onContinueAnyway={() => executeContinueAnyway(regressionCtx)}
-          />
         </div>
       </div>
     </EnhancementContext.Provider>

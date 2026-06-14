@@ -812,14 +812,9 @@ export async function executeGeneration(
               const bestScore = Math.max(...allScores);
 
               if (bestScore <= ctx.currentScore) {
-                ctx.setPendingRegressionData({
-                  type: 'no_improvement_initial',
-                  bestScore,
-                  allVariants: imagesToProcess,
-                  variantScores: scoreMap,
-                  previousScore: ctx.currentScore
-                });
-                ctx.setShowRegressionDialog(true);
+                toast.info(ctx.language === 'fr'
+                  ? `Aucune amélioration détectée — sélectionnez la meilleure variante.`
+                  : `No improvement detected — select the best variant.`);
                 ctx.setEnhancing(false);
               } else {
                 toast.success(ctx.language === 'fr'

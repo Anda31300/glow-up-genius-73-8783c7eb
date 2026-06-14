@@ -685,30 +685,6 @@ export async function executeContinueAnyway(ctx: RegressionHandlerContext): Prom
   ctx.setPendingRegressionData(null);
 }
 
-export async function executeRetryWithRefund(ctx: RegressionHandlerContext): Promise<void> {
-  try {
-    const { data: refundData, error: refundError } = await supabase.functions.invoke('refund-credits', { body: { amount: 10 } });
-    if (refundError) {
-      toast.error(ctx.t('enhancement.regressionDialog.options.retry.toastError'));
-    } else {
-      toast.success(ctx.t('enhancement.regressionDialog.options.retry.toastSuccess'), {
-        duration: 5000,
-        description: ctx.t('enhancement.regressionDialog.options.retry.toastDescription')
-      });
-    }
-  } catch {
-    toast.error(ctx.t('enhancement.regressionDialog.options.retry.toastError'));
-  }
-
-  ctx.setShowRegressionDialog(false);
-  ctx.setPendingRegressionData(null);
-  ctx.setEnhancedImages([]);
-  ctx.setLastGeneratedVariants([]);
-  ctx.setSelectedImage(null);
-  ctx.setVariantScores(new Map());
-
-  setTimeout(() => ctx.generateEnhancements(), 100);
-}
 
 export function executeChooseAnotherVariant(ctx: RegressionHandlerContext): void {
   ctx.setShowRegressionDialog(false);
