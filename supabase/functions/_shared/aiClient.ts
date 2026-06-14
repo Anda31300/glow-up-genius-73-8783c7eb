@@ -1848,6 +1848,141 @@ export async function scoreComparativeWithGemini(
   const beforeMime = beforeBase64.match(/^data:(image\/\w+);base64,/)?.[1] ?? 'image/jpeg';
   const afterMime = afterBase64.match(/^data:(image\/\w+);base64,/)?.[1] ?? 'image/png';
 
+  // P1 v2 — Initial generation branch: "The real you, but better"
+  // Separate prompt: no target_improvement asked, returns null for that field.
+  if (context.isInitialGeneration) {
+    const modeLine = context.mode ? `Enhancement mode: ${context.mode}` : '';
+    const initialSystemPrompt = `You are a STRICT comparative image quality evaluator for a professional AI photo enhancement system.
+
+## PRODUCT PROMISE
+"The real you, but better."
+
+## ROLE
+Compare IMAGE 1 (ORIGINAL PHOTO) and IMAGE 2 (GENERATED VARIANT).
+Evaluate whether the AI-generated result is GENUINELY a better version of the original photo — not merely different.
+
+## CRITICAL RULES
+1. Do NOT reward style change alone. A dramatic restyle is NOT an improvement — it scores 0 or negative.
+2. Do NOT reward making the subject look like a different person. Identity drift PENALIZES comparative_delta.
+3. Do NOT reward plastic skin, fantasy lighting, fake beauty standards, or synthetic appearance.
+4. A generated image that is merely different is NOT necessarily better.
+5. If the result overprocesses or loses natural realism, penalize even if technically sharper.
+6. NEVER score IMAGE 2 in isolation. Always compare to IMAGE 1.
+7. target_improvement is always null for initial generation — do not invent a target criterion.
+
+## EVALUATION CRITERIA
+comparative_delta: NET overall improvement (identity preserved + quality improved + natural realism + mode fulfilled)
+target_improvement: Always null — no targeted criterion for initial generation.
+identity_preservation_delta: Did the subject remain recognizably the same person with natural features?
+technical_delta: Did exposure, sharpness, noise reduction, and resolution improve?
+aesthetic_delta: Did color harmony, composition, depth, and visual presence improve?
+artifact_risk: Any AI artifacts — halos, plastic skin, smearing, cloning, texture hallucination?
+mode_fulfillment: Did the result match the intended enhancement mode?
+
+## SCALES — USE EXACTLY THESE VALUES
+All *_delta fields: +3 = dramatically better | +2 = clearly better | +1 = slightly better | 0 = no meaningful change | -1 = slightly worse | -2 = clearly worse | -3 = dramatically worse
+artifact_risk 0–10: 0 = no visible AI artifacts | 10 = severe image-breaking artifacts
+mode_fulfillment 0–10: 0 = completely ignores the mode | 10 = perfectly fulfills the mode
+confidence: "high" = clear and unambiguous | "medium" = subtle or uncertain | "low" = near-identical or very different styles
+
+## OUTPUT — JSON ONLY, no markdown wrapper
+{
+  "comparative_delta": <number -3 to +3>,
+  "target_improvement": null,
+  "identity_preservation_delta": <number -3 to +3>,
+  "technical_delta": <number -3 to +3>,
+  "aesthetic_delta": <number -3 to +3>,
+  "artifact_risk": <number 0-10>,
+  "mode_fulfillment": <number 0-10>,
+  "confidence": "high" | "medium" | "low",
+  "score_source": "comparative_gemini",
+  "compared_against": "original",
+  "summary": "<1 sentence: is this genuinely the real you but better, or just different?>"
+}`;
+
+    const initialUserPrompt = `IMAGE 1 (BEFORE): ORIGINAL PHOTO (the user's original image)
+IMAGE 2 (AFTER): GENERATED VARIANT (the AI-enhanced result)
+${modeLine ? '\nContext:\n' + modeLine + '\n' : ''}
+Compare IMAGE 2 to IMAGE 1. Evaluate:
+1. comparative_delta — NET overall improvement. Is IMAGE 2 genuinely the real person, but better?
+2. target_improvement — Set to null. There is no targeted criterion for initial generation.
+3. identity_preservation_delta — Did the subject remain the same recognizable person with natural features?
+4. technical_delta — Sharpness, exposure, noise, resolution improvement vs IMAGE 1.
+5. aesthetic_delta — Color harmony, composition, depth, visual presence improvement vs IMAGE 1.
+6. artifact_risk — AI artifacts in IMAGE 2 (halos, plastic skin, smearing, texture hallucination)?
+7. mode_fulfillment — Does IMAGE 2 fulfill the ${context.mode ?? 'requested'} enhancement mode?
+
+Return JSON only.`;
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{
+          parts: [
+            { text: initialUserPrompt },
+            { inline_data: { mime_type: beforeMime, data: cleanBefore } },
+            { inline_data: { mime_type: afterMime, data: cleanAfter } },
+          ]
+        }],
+        systemInstruction: { parts: [{ text: initialSystemPrompt }] },
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 512,
+          thinkingConfig: { thinkingLevel: 'minimal' },
+        }
+      };
+
+      console.log('[P1v2-Comparative] 🔬 Calling Gemini initial generation comparative scoring...');
+      const response = await fetchWithGeminiRetry(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }, 'scoreComparativeWithGemini');
+
+      const data = await response.json();
+      const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+
+      let jsonText = responseText;
+      const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (jsonMatch) jsonText = jsonMatch[1].trim();
+
+      const result = JSON.parse(jsonText);
+
+      const clampDeltaInit = (v: unknown): number => {
+        const n = Number(v);
+        return isNaN(n) ? 0 : Math.min(3, Math.max(-3, n));
+      };
+      const clamp010Init = (v: unknown): number => {
+        const n = Number(v);
+        return isNaN(n) ? 5 : Math.min(10, Math.max(0, n));
+      };
+      const confidenceInit: 'high' | 'medium' | 'low' =
+        result.confidence === 'high' ? 'high' : result.confidence === 'medium' ? 'medium' : 'low';
+
+      const comparative: ComparativeScore = {
+        comparative_delta: clampDeltaInit(result.comparative_delta),
+        target_improvement: null,
+        identity_preservation_delta: clampDeltaInit(result.identity_preservation_delta),
+        technical_delta: clampDeltaInit(result.technical_delta),
+        aesthetic_delta: clampDeltaInit(result.aesthetic_delta),
+        artifact_risk: clamp010Init(result.artifact_risk),
+        mode_fulfillment: clamp010Init(result.mode_fulfillment),
+        confidence: confidenceInit,
+        score_source: 'comparative_gemini',
+        compared_against: 'original',
+        summary: typeof result.summary === 'string' ? result.summary.substring(0, 200) : '',
+      };
+
+      console.log(`[P1v2-Comparative] ✅ delta=${comparative.comparative_delta} identity=${comparative.identity_preservation_delta} artifact_risk=${comparative.artifact_risk} conf=${confidenceInit}`);
+      return comparative;
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      console.warn(`[P1v2-Comparative] Gemini call failed: ${errMsg}`);
+      return null;
+    }
+  }
+  // End P1 v2 initial generation branch — refinement logic continues below
+
   const beforeLabel = context.comparedAgainst === 'parent_variant'
     ? 'PARENT VARIANT (the variant before refinement)'
     : "ORIGINAL PHOTO (the user's original image)";

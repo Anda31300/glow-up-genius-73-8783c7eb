@@ -3407,6 +3407,31 @@ serve(async (req) => {
               }
             }
 
+            // P1 v2: Comparative scoring — initial generation vs original image.
+            // Feature-flagged OFF by default. Metadata-only: no final_score or Expert's Choice change.
+            if (Deno.env.get('ENABLE_INITIAL_COMPARATIVE_SCORING') === 'true' && !isRefinement && image && imageBase64ForScoring) {
+              try {
+                const comparativeResult = await Promise.race([
+                  scoreComparativeWithGemini(
+                    image,
+                    imageBase64ForScoring,
+                    {
+                      isInitialGeneration: true,
+                      mode: intensityMode,
+                      comparedAgainst: 'original',
+                    }
+                  ),
+                  new Promise<null>(resolve => setTimeout(() => resolve(null), 3000)),
+                ]);
+                comparativeScore = comparativeResult ?? undefined;
+                if (comparativeScore) {
+                  console.log(`[P1v2-Comparative][Variant ${i}] ✅ delta=${comparativeScore.comparative_delta} artifact=${comparativeScore.artifact_risk} conf=${comparativeScore.confidence}`);
+                }
+              } catch (cmpErr) {
+                console.warn('[P1v2-Comparative] outer catch — null fallback:', cmpErr);
+              }
+            }
+
             // v14.5 E.7: Identity post-upscale validation — reject upscale if preservation < 8.0
             if (detailLevel !== 'standard' && preUpscaleUrl && scores.identity_preservation < 8.0 && !scores.isEstimated) {
               console.warn(`[Variant ${i}] ⚠️ E.7 IDENTITY REJECTION: preservation=${(scores.identity_preservation ?? 0).toFixed(1)} < 8.0 after upscale, reverting to pre-upscale`);

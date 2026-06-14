@@ -178,7 +178,7 @@ export interface EvaluationScores {
 // P1 COMPARATIVE SCORING — mirrors backend ComparativeScore in _shared/types/api.ts
 export interface ComparativeScore {
   comparative_delta: number;            // -3 to +3 (net improvement)
-  target_improvement: number;           // -3 to +3 (targeted criterion only)
+  target_improvement: number | null;    // -3 to +3 (targeted criterion only) — null for initial generation
   identity_preservation_delta: number;  // -3 to +3
   technical_delta: number;              // -3 to +3
   aesthetic_delta: number;              // -3 to +3

@@ -199,11 +199,12 @@ export interface ComparativeScoringContext {
   mode?: 'subtle' | 'balanced' | 'intense';
   comparedAgainst: 'original' | 'parent_variant';
   parentSubScoreForTarget?: number;
+  isInitialGeneration?: boolean;
 }
 
 export interface ComparativeScore {
   comparative_delta: number;            // -3 to +3 (net improvement)
-  target_improvement: number;           // -3 to +3 (targeted criterion only)
+  target_improvement: number | null;    // -3 to +3 (targeted criterion only) — null for initial generation
   identity_preservation_delta: number;  // -3 to +3
   technical_delta: number;              // -3 to +3
   aesthetic_delta: number;              // -3 to +3
