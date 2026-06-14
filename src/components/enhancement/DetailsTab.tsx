@@ -288,6 +288,7 @@ export const DetailsTab = memo(() => {
     initialQuantumScores, enhancedImages, selectedImage, currentScore,
     renderMode, enhancementMode, lastRefinementResult, sourceMode,
   } = useEnhancement();
+  const { language } = useLanguage();
 
   const isCharacterMode = sourceMode === 'character';
 
@@ -358,6 +359,20 @@ export const DetailsTab = memo(() => {
               <span className="text-xs text-emerald-400/90">{t('variant.identityStabilized')}</span>
             </div>
           )}
+
+          {/* Fix C: Comparative refinement signal — parent→refined delta, additive, does not replace final_score or improvement_delta */}
+          {isRefinedVariant && (() => {
+            const cs = selectedVariantData?.scores?.comparative_score;
+            if (!cs || cs.compared_against !== 'parent_variant' || cs.confidence === 'low' || cs.comparative_delta === 0) return null;
+            return (
+              <div className="flex items-center gap-2 px-3 py-2 mt-2 rounded-lg bg-violet-500/10 border border-violet-400/20">
+                <span className="text-violet-400 text-xs">📈</span>
+                <span className="text-xs text-violet-300 font-semibold">
+                  {language === 'fr' ? 'Impact refinement' : 'Refinement impact'} : {cs.comparative_delta > 0 ? '+' : ''}{cs.comparative_delta.toFixed(1)}
+                </span>
+              </div>
+            );
+          })()}
 
           {/* v21: Quantum Directive — show AI targeting rationale under Expert toggle */}
           {selectedVariantData?.quantumDirective && (

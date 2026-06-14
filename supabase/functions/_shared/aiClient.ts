@@ -771,7 +771,7 @@ Return ONLY the JSON object.`;
     generationConfig: {
       temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
       maxOutputTokens: 4096,  // Gemini 3: thinking tokens counted in budget, 16 quantum scores need room
-      thinkingConfig: { thinkingLevel: 'minimal' },
+      thinkingConfig: { thinkingLevel: 'low' },
     }
   };
 

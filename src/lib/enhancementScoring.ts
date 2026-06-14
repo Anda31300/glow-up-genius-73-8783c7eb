@@ -169,8 +169,8 @@ export function calculateRefinementGoal(
   // v25.1: Multi-criteria — sort by score ascending, take top 3 weakest
   const sorted = [...subScoreCandidates].sort((a, b) => a.score - b.score);
   const weakest = sorted[0];
-  // v25.2: No threshold filter — always take top 3 weakest (absolute targeting)
-  const secondaryGoals = sorted.slice(1, 3)
+  // v25.2: No threshold filter — always take top 2 weakest (1 primary + 1 secondary, Fix F surgical focus)
+  const secondaryGoals = sorted.slice(1, 2)
     .map(c => ({ goal: c.result.goal, score: c.score, diagnosis: c.result.diagnosis }));
 
   // C1 — Target selection instrumentation (logging only, no behavior change)

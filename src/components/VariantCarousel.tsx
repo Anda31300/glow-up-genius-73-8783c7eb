@@ -11,7 +11,7 @@ import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
 import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPilotBanner";
-import type { EvaluationScores } from "@/types/enhancement";
+import type { EvaluationScores, ComparativeScore } from "@/types/enhancement";
 import { t_quantum, t_refinementGoal } from "@/lib/translations";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import RefinementLoader from "@/components/ui/RefinementLoader";
@@ -36,6 +36,7 @@ interface VariantScoreData {
   quantum?: EvaluationScores;
   isQuantum?: boolean;
   improvement_delta?: number;
+  comparative_score?: ComparativeScore;
   is_fallback_score?: boolean;
 }
 
@@ -417,6 +418,19 @@ export const VariantCarousel = memo(({
                           </span>
                         </div>
                       )}
+                      {/* Fix C: Comparative refinement signal — ↑ when parent→refined improved (high/medium confidence only, does not replace improvement_delta) */}
+                      {variant.isRefinement && (() => {
+                        const cs = variant.scores?.comparative_score;
+                        if (!cs || cs.compared_against !== 'parent_variant' || cs.confidence === 'low' || cs.comparative_delta <= 0) return null;
+                        return (
+                          <div
+                            className="absolute flex items-center justify-center bg-violet-600 border border-violet-400/50 rounded-full"
+                            style={{ top: -8, right: 20, minWidth: 22, height: 18, padding: '0 4px' }}
+                          >
+                            <span className="text-white text-[9px] font-bold leading-none">↑</span>
+                          </div>
+                        );
+                      })()}
                     </div>
                     {/* v25.1: Mini-delta restored — visible improvement at a glance */}
                     {improvement > 0 && (
