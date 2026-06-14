@@ -50,6 +50,8 @@ import { blendDerivatives, normalizeWeights, buildDerivativeContract, buildWeigh
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 // 🔀 Provider dispatcher — Gemini first, FAL/Replicate behind env flags (Gate 2)
 import { generateImageWithFallback } from "../_shared/modelAdapters/generationProvider.ts";
+// P0 REFINEMENT PRECISION ANCHOR — score-anchored targets + zero-regression stability floors
+import { buildRefinementPrecisionAnchor } from "../_shared/refinementPrecisionAnchor.ts";
 
 // ========================================
 // 🎨 WATERMARK CONFIGURATION
@@ -2397,6 +2399,22 @@ serve(async (req) => {
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
+
+              // P0 REFINEMENT PRECISION ANCHOR — injected after faithfulEngine, before Fusion Bridge.
+              // Adds quantified score anchors that faithfulEngine never receives from granularDiagnostic:
+              //   TARGETS: "depth_bokeh: 6.2/10 → achieve ≥7.2" (current score + +1.0 increment)
+              //   FLOORS:  "color_harmony: 7.2/10 → hold ≥7.2" (zero regression tolerated)
+              if (isRefinement && refinementGoal && granularDiagnostic) {
+                const precisionAnchor = buildRefinementPrecisionAnchor(
+                  refinementGoal,
+                  secondaryRefinementGoals,
+                  granularDiagnostic,
+                );
+                if (precisionAnchor) {
+                  variantPrompt = `${variantPrompt}\n\n${precisionAnchor}`;
+                  console.log(`[P0-Anchor][Variant ${i}] PRECISION ANCHOR injected (${precisionAnchor.length} chars)`);
+                }
+              }
             } else {
               // 🔀 v23.0: Compute blend BEFORE creative engine so palette is available
               if (derivativeWeightsNormalized.length >= 2 && !blendedProfile) {
