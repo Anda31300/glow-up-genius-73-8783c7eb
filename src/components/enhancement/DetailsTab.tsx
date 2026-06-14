@@ -57,6 +57,8 @@ function deltaColor(d: number): string {
   if (d < 0) return 'text-red-500';
   return 'text-muted-foreground';
 }
+// C4 — UI noise floor: sub-score deltas below this are display-only noise, shown as "≈"
+const SCORING_NOISE_FLOOR = 0.4;
 
 interface QuantumPanelProps {
   scores: EvaluationScores;
@@ -250,9 +252,15 @@ const QuantumPanel = ({ scores, origScores, origFinalScore, isCreativeIntense = 
                         {v.toFixed(1)}
                       </span>
                       {delta !== null ? (
-                        <span className={`text-[10px] font-semibold w-8 text-right shrink-0 ${deltaColor(delta)}`}>
-                          {delta > 0 ? '+' : ''}{delta.toFixed(1)}
-                        </span>
+                        Math.abs(delta) >= SCORING_NOISE_FLOOR ? (
+                          <span className={`text-[10px] font-semibold w-8 text-right shrink-0 ${deltaColor(delta)}`}>
+                            {delta > 0 ? '+' : ''}{delta.toFixed(1)}
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-semibold w-8 text-right shrink-0 text-muted-foreground">
+                            ≈
+                          </span>
+                        )
                       ) : (
                         <span className="w-8 shrink-0" />
                       )}

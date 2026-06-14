@@ -173,6 +173,24 @@ export function calculateRefinementGoal(
   const secondaryGoals = sorted.slice(1, 3)
     .map(c => ({ goal: c.result.goal, score: c.score, diagnosis: c.result.diagnosis }));
 
+  // C1 — Target selection instrumentation (logging only, no behavior change)
+  const _debugExcluded = allCandidates.filter(
+    c => !subScoreCandidates.some(sc => sc.key === c.key)
+  );
+  console.log('[RefinementGoal][DEBUG]', JSON.stringify({
+    renderMode: renderMode ?? 'unset',
+    finalScore: after.final_score,
+    scoreSource: 'parent_variant_quantum',
+    scoreSnapshotHash: (
+      after.identity.score + after.theme.score + after.aesthetics.score + after.technical.score
+    ).toFixed(3),
+    allCandidatesSorted: sorted.map(c => ({ key: c.key, score: c.score })),
+    filteredCandidates: subScoreCandidates.map(c => ({ key: c.key, score: c.score })),
+    excludedCandidates: _debugExcluded.map(c => ({ key: c.key, score: c.score, goal: c.result.goal })),
+    selectedPrimary: { goal: weakest.result.goal, score: weakest.score },
+    selectedSecondary: secondaryGoals,
+  }));
+
   return {
     ...weakest.result,
     secondaryGoals: secondaryGoals.length > 0 ? secondaryGoals : undefined,
