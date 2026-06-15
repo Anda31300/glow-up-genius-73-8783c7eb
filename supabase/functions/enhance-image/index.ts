@@ -3273,7 +3273,7 @@ serve(async (req) => {
                 category,
                 subCategory || 'portrait',
                 derivative,
-                recipeDescription,
+                undefined,
                 bodyContextualWeights,
                 true,  // isEnhanced: prevents penalizing intentional retouching (skin smoothing, grading)
                 isRefinement && refinementGoal ? refinementGoal : undefined,
@@ -3924,7 +3924,7 @@ serve(async (req) => {
                         category,
                         subCategory || 'portrait',
                         derivative,
-                        recipeDescription,
+                        undefined,
                         bodyContextualWeights,
                         true,
                         refinementGoal ?? undefined,
