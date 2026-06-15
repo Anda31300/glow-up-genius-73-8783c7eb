@@ -632,14 +632,22 @@ You analyze images across 16 ATOMIC CRITERIA grouped into 4 categories.
 Each category gets a global score (0-10) AND 4 sub-scores.
 You MUST provide reasoning for each category explaining WHY you gave that score.
 
-Evaluate with professional impartiality. Goal: Does the enhancement provide a measurable objective gain over the original while preserving identity?
-- 1-3: Poor quality, major issues visible
-- 4-5: Below average, noticeable problems
-- 6-7: Good quality, acceptable for publishing
-- 7.0: Professional result — clear, noticeable improvement over the original
-- 8.0: Excellent, portfolio-grade enhancement — significant visible transformation
-- 9+: Exceptional / near-flawless, measurable gains across all dimensions
+Evaluate the absolute visible quality of this image with professional impartiality.
+Score only what is observable in the provided image.
+Do not compare to any unseen original, source image, or prior version.
+Be calibrated, evidence-based, and willing to use the full range without clustering around 7.
+Use the full 1–10 range based only on visible quality:
+- 1–3: Poor — severe visible defects such as heavy blur, clipping, broken anatomy, heavy AI artifacts, or unusable visual quality
+- 4–5: Below average — noticeable issues such as soft focus, harsh or flat lighting, distracting noise, awkward composition, fake-looking textures, or obvious overprocessing
+- 6.0: Acceptable — usable and publishable casually; no catastrophic flaws but limited polish or technical refinement
+- 7.0: Good / polished — visually appealing, coherent, clean, above casual snapshot level, solid execution across most visible criteria
+- 7.5: Strong polished quality — high visual appeal, clean execution, natural-looking details, limited visible defects
+- 8.0: Professional-looking quality — compelling, well-executed, strong across most criteria, minimal visible flaws
+- 8.5: Excellent quality — premium visual execution, memorable impact, high coherence, very few visible weaknesses
+- 9.0–9.5: Exceptional quality — outstanding, highly polished, excellent across nearly all visible criteria
+- 10: Near-perfect — extremely rare; award only when the image is essentially flawless across all visible criteria
 Use 0.5 increments. Default to 5.0 if you cannot assess a criterion.
+Do not cluster around 7.0. Score freely based on visible evidence.
 
 SCORING WEIGHTS FOR THIS IMAGE:
 - Identity: ${wId}% of final grade${isPortraitContext ? ' — PRIORITY: do NOT penalize natural background blur, it is expected for portraits.' : ''}
@@ -654,7 +662,7 @@ JSON SCHEMA (STRICT):
 {
   "identity": {
     "score": <0-10>,
-    "reasoning": "<1-2 sentences explaining identity preservation>",
+    "reasoning": "<1-2 sentences explaining identity quality and coherence>",
     "subScores": {
       "osteological": <0-10 bone structure preservation>,
       "skin_texture": <0-10 pores and texture detail>,
@@ -707,8 +715,8 @@ Analyze this ${category} image (focus: ${subCategory}).${derivativeContext}
 SCORING CRITERIA:
 
 📍 IDENTITY (Weight: ${wId}%${isPortraitContext ? ' — highest priority, do NOT penalize natural bokeh/blur' : ''})
-${isEnhanced ? `⚠️ ENHANCED IMAGE — identity = RECOGNIZABILITY ONLY. Intentional retouching (skin smoothing, color grading, lighting) is NOT a flaw.
-- Osteological: Same face shape/proportions as original subject? (8+ = clearly same person)
+${isEnhanced ? `⚠️ PROCESSED IMAGE — identity = visible facial integrity, natural proportions, coherent identity cues, and no visible distortion. Do not infer identity versus any unseen original. Intentional retouching (skin smoothing, color grading, lighting) is NOT a flaw.
+- Osteological: Does the face have natural, consistent proportions without visible deformations? (8+ = clearly realistic, well-proportioned human face)
 - Skin Texture: Is retouching natural-looking and consistent? (do NOT penalize smoothing — it is intentional)
 - Skin Tone: Is skin tone consistent with the subject? (do NOT penalize intentional color grading)
 - Feature Fidelity: Are eyes/nose/mouth recognizably the same person's features?` : `- Osteological: Bone structure, skull shape, facial proportions preserved?
@@ -719,7 +727,7 @@ ${isEnhanced ? `⚠️ ENHANCED IMAGE — identity = RECOGNIZABILITY ONLY. Inten
 🎨 THEME (Weight: ${wTh}%)
 - Lighting Match: Does light direction/temperature fit ${derivative || 'general use'}?
 - Background Logic: ${isEnhanced
-  ? `For an ENHANCED image, score the quality and coherence of the resulting background. Do not penalize intentional background transformation when it looks visually coherent, premium, and consistent with the subject. Still penalize distracting, fake, incoherent, or low-quality backgrounds.`
+  ? `Score the visual quality and coherence of the background as it appears in this image. A background that looks premium, coherent, and consistent with the subject is rewarded. Do not penalize creative or artistically altered backgrounds when they look visually coherent and intentional. Still penalize distracting, fake, incoherent, or low-quality backgrounds.`
   : `Does background make sense for ${derivative || 'the context'}?`}
 - Outfit Coherence: Does clothing style fit the intended vibe?
 - Mood Alignment: Overall emotional feel matches intended use?
@@ -727,11 +735,11 @@ ${isEnhanced ? `⚠️ ENHANCED IMAGE — identity = RECOGNIZABILITY ONLY. Inten
 ✨ AESTHETICS (Weight: ${wAe}%)
 - Color Harmony: Are colors balanced and pleasing?
 - Depth/Bokeh: ${isEnhanced
-  ? `For an ENHANCED image, score whether subject-background separation improved versus a typical unretouched phone photo. Intentional background softening or depth effects can count when they look coherent and premium. Still penalize artificial halos, cutout edges, fake blur, or depth errors.`
+  ? `Score the quality and naturalness of subject-background separation and depth rendering as visible in this image. Well-executed depth separation — whether optical or digitally enhanced — is rewarded when it looks coherent, natural, and premium. Still penalize artificial halos, cutout edges, fake blur, or depth errors.`
   : `Is subject-background separation good?`}
 - Composition: Is framing balanced, rule of thirds?
 - Visual Pop: ${isEnhanced
-  ? `For an ENHANCED image, score whether the result is more eye-catching than the original while remaining realistic and tasteful. Intentional vibrancy, contrast, and atmospheric color can count when they improve the image. Still penalize oversaturation, artificial glow, harsh contrast, or cheap-looking edits.`
+  ? `Score the visual impact, vibrancy, and compelling quality of the image as it appears. Bold, attractive color, contrast, and atmospheric qualities are rewarded when they look coherent, realistic, and tasteful. Still penalize oversaturation, artificial glow, harsh contrast, or cheap-looking overprocessing.`
   : `Does it grab attention, scroll-stopping?`}
 
 🔧 TECHNICAL (Weight: ${wTe}%)
@@ -740,17 +748,20 @@ ${isEnhanced ? `⚠️ ENHANCED IMAGE — identity = RECOGNIZABILITY ONLY. Inten
 - Exposure: Highlights/shadows balanced, good dynamic range?
 - Resolution: Fine details preserved at pixel level?
 
-${isEnhanced ? `📸 ENHANCED IMAGE CONTEXT: This is a professionally retouched/enhanced version of an original photo. The goal was to IMPROVE it. Score whether it achieves a measurable gain over a typical unretouched photo. Improvements like skin smoothing, color grading, lighting enhancement, sharpening are EXPECTED and should NOT lower the score.` : ''}
+${isEnhanced ? `📸 IMAGE CONTEXT: This image may be an original photo or a processed/retouched image. Score only the visible quality of the provided image. Do not infer or judge any change versus an unseen source image. Do not reward or punish the image because it appears processed — judge execution quality only. Processing such as skin smoothing, color grading, lighting enhancement, or sharpening is not penalized when executed cleanly and naturally.` : ''}
 ${isEnhanced && intensity ? `🎯 MODE FULFILLMENT CONTEXT: The user requested ${intensity.toUpperCase()} enhancement.
 ${intensity === 'intense'
-  ? `Evaluate whether the result successfully fulfills an INTENSE enhancement request. Stronger transformation, bolder lighting, color, background changes, and higher visual impact are expected and can be rewarded when they clearly improve the image while remaining coherent, premium, realistic, and identity-safe. Do not penalize transformation strength by itself, but still penalize identity drift, plastic skin, fake artifacts, incoherent lighting, cheap-looking edits, or transformation that does not improve the result.`
+  ? `The user requested INTENSE enhancement — this image is expected to show strong visual impact, bold creative processing, and high production value. Reward strong, coherent visual execution — bold lighting, color, depth, and atmospheric quality — when it looks genuine, premium, and realistic. Do not penalize strong processing or high stylistic ambition by itself. Do penalize visible facial distortion or unnatural facial structure, plastic or waxy skin, heavy AI artifacts, incoherent lighting, or cheap-looking overprocessing. High visual polish in an intense image can score 8.0+ when execution is genuinely excellent.`
   : intensity === 'subtle'
-  ? `Evaluate whether the result successfully fulfills a SUBTLE enhancement request. The result should remain close to the original, discreet, natural, and low-intervention. Reward small but clean improvements. Penalize obvious retouching, dramatic background changes, strong color grading, visible AI transformation, or edits that exceed a subtle request.`
-  : `Evaluate whether the result successfully fulfills a BALANCED enhancement request. The result should show visible, polished, natural improvement without feeling excessive. Reward clear improvement over the original. Penalize underpowered changes, but also penalize excessive transformation, artificial backgrounds, or edits that feel stronger than a balanced enhancement should produce.`}` : ''}
+  ? `The user requested SUBTLE enhancement — this image is expected to look natural, discreet, and minimal in visible intervention. Reward clean, natural-looking execution with limited visible processing. A subtle but premium result can score 7.5+ when it is genuinely clean, natural, and well-executed. Penalize obvious retouching artifacts, dramatic background changes, strong color grading, visible AI processing, or any overprocessing that makes the image look artificial or excessive.`
+  : `The user requested BALANCED enhancement — this image is expected to show visible, polished, natural-looking quality without feeling excessive. Reward clean, well-executed visual quality with coherent lighting, color, and detail. Penalize flat or underpowered-looking execution as well as excessive processing, artificial backgrounds, or heavy overprocessing that makes the image look unnatural.`}` : ''}
 ${context ? `Additional context: ${context}` : ''}
 
 FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
-CALIBRATION REMINDER: 7.0 = Professional result (clear noticeable gain). 8.0 = Portfolio-grade. 9+ = Near-flawless. Evaluate whether the enhancement meaningfully improved without degrading identity. Score accurately and impartially.
+CALIBRATION REMINDER: This is absolute single-image scoring — score only visible quality, not any change versus an unseen original.
+5.0 = ordinary, usable phone-photo quality. 6.5 = solid casual image with decent execution. 7.0 = good, polished, clearly above snapshot level. 7.5 = strong polished quality. 8.5 = excellent premium-quality image. 9.5 = exceptional and rare.
+Do not cluster around 7.0. Do not reserve high scores only for images you believe improved over an unseen original. Do not assign high scores without visible evidence in the sub-scores.
+Score accurately and impartially.
 Return ONLY the JSON object.`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
