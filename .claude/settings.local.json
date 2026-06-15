@@ -211,7 +211,8 @@
       "Bash(sed -n '3735,3742p' supabase/functions/enhance-image/index.ts)",
       "Bash(sed -n '3796,3803p' supabase/functions/enhance-image/index.ts)",
       "Bash(sort -t: -k2 -n)",
-      "mcp__plugin_supabase_supabase__apply_migration"
+      "mcp__plugin_supabase_supabase__apply_migration",
+      "mcp__plugin_supabase_supabase__get_logs"
     ],
     "deny": [],
     "ask": []

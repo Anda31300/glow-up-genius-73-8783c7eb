@@ -6,7 +6,7 @@ import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
-import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy, Crown, Flag } from "lucide-react";
+import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, Shield, Copy, Crown, Flag, RefreshCw } from "lucide-react";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
@@ -42,6 +42,7 @@ interface VariantScoreData {
 
 interface VariantData {
   url: string;
+  index?: number;
   model?: string;
   scores?: VariantScoreData;
   upscaled?: boolean;
@@ -97,6 +98,7 @@ interface VariantCarouselProps {
   // 🔬 v18.1: Original quantum scores for delta comparison original → variant
   initialQuantumScores?: EvaluationScores | null;
   onReportVariant?: (idx: number, imageUrl: string) => void;
+  onRetryVariant?: (variantSlot: number) => void;
 }
 
 export const VariantCarousel = memo(({
@@ -127,6 +129,7 @@ export const VariantCarousel = memo(({
   isGeneratingRemaining = false,
   initialQuantumScores,
   onReportVariant,
+  onRetryVariant,
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
   const { renderMode, enhancementMode } = useEnhancement();
@@ -371,6 +374,18 @@ export const VariantCarousel = memo(({
                       beforeAlt="Original uploaded photo"
                       afterAlt={`AI-enhanced variant ${idx + 1}`}
                     />
+                  )}
+
+                  {/* Retry button — regenerate this slot at user's cost (negative delta only) */}
+                  {!variant.isRefinement && improvement < 0 && onRetryVariant && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onRetryVariant(typeof variant.index === 'number' ? variant.index : idx); }}
+                      className="absolute top-2 left-2 p-1.5 rounded-full bg-black/50 backdrop-blur-sm text-white/70 hover:text-amber-400 hover:bg-black/70 transition-colors z-10"
+                      title={language === 'fr' ? 'Regénérer cette variante (crédits débités)' : 'Regenerate this variant (credits charged)'}
+                      aria-label={language === 'fr' ? 'Regénérer cette variante' : 'Regenerate this variant'}
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
                   )}
 
                   {/* Flag button — per-variant content report */}

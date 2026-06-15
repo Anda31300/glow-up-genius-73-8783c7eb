@@ -20,7 +20,7 @@ export const OverviewTab = memo(() => {
     refinedVariants, isRefining, lastRefinementResult,
     generateEnhancements, validateImage, selectImage, handleRefine,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
-    initialQuantumScores, sourceMode,
+    initialQuantumScores, sourceMode, handleRetryVariant,
   } = useEnhancement();
 
   // V32.10 — in Character mode, the "original" is the character's reference photo,
@@ -83,6 +83,7 @@ export const OverviewTab = memo(() => {
             expertReasoning={autoModeInfo?.expertReasoning as string | null || null}
             onAcceptExpert={(idx) => selectImage(enhancedImages[idx], idx)}
             initialQuantumScores={initialQuantumScores}
+            onRetryVariant={handleRetryVariant}
           />
         </div>
       )}

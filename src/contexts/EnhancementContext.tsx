@@ -118,6 +118,7 @@ export interface EnhancementContextValue {
   validateImage: () => void;
   handleRefine: (variantIndex: number) => void;
   handleGenerateRemaining: () => void;
+  handleRetryVariant: (variantSlot: number) => void;
 
   // --- SSE request body for feedback ---
   sseRequestBody: Record<string, unknown>;

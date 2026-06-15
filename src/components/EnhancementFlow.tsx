@@ -429,6 +429,38 @@ export const EnhancementFlow = ({
     }, enhancementMode || undefined).finally(() => setIsGeneratingRemaining(false));
   };
 
+  const handleRetryVariant = (variantSlot: number) => {
+    executeGeneration({
+      historyId, originalImageUrl, category, subCategory, derivatives, derivativeWeights, originalScore,
+      originalTheme, originalTechnical, originalAesthetic, originalPreservation,
+      analysisData, initialQuantumScores, removalPoints, targetAspectRatio, detailLevel,
+      enhancementMode, autoModeSelected, renderMode, bananaModel,
+      iterationCount, userChoices, preservationReducedOnce, scoreHistory,
+      currentAdvice, currentExplanation, currentTheme, currentTechnical,
+      currentAesthetic, currentPreservation, currentScore,
+      selectedImage, currentStrategies, contextWeights, isBreakthroughMode,
+      selectedModel, language,
+      setEnhancementMode, setAutoModeInfo, setAutoModeSelected, setRenderMode,
+      setEnhancing, setCurrentIterationFocus, setGenerationMessage, setStageLabel, setGenerationProgress,
+      setPreservationReducedOnce, setIsBreakthroughMode,
+      setEnhancedImages, setAllGeneratedImages, setActiveTab,
+      setVariantScores, setCurrentStrategies, setReinforcementInfo,
+      setPendingRegressionData, setShowRegressionDialog, setShowModeDialog,
+      setEnhancementDone, setContextWeights,
+      onRequestBodyCapture: (body: Record<string, unknown>) => { lastSSERequestBodyRef.current = body; },
+      setBestVariantIndex,
+      setAnalysisPreview,
+      setAutoPilotSavings,
+      setContinuationParams,
+      mockMode,
+      sourceMode,
+      characterId,
+      characterIds,
+      requestedVariants: 1,
+      variantStartIndex: variantSlot,
+    }, enhancementMode || undefined);
+  };
+
   const selectImage = (image: SSEVariantData, variantIndex: number) => {
     const score = image.quantum_scores?.final_score ?? image.score ?? 0;
     trackVariantSelected(variantIndex, score);
@@ -551,7 +583,7 @@ export const EnhancementFlow = ({
     scoresReady, canContinue,
     // Actions
     generateEnhancements, selectImage, validateImage,
-    handleRefine, handleGenerateRemaining,
+    handleRefine, handleGenerateRemaining, handleRetryVariant,
     // SSE + i18n
     sseRequestBody: lastSSERequestBodyRef.current,
     language, t,

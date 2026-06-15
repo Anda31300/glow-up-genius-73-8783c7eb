@@ -22,7 +22,7 @@ export const CombisTab = memo(() => {
     MAX_ITERATIONS, selectedImage, originalScore, enhancementMode,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
     autoPilotSavings, handleGenerateRemaining, isGeneratingRemaining,
-    initialQuantumScores, sourceMode,
+    initialQuantumScores, sourceMode, handleRetryVariant,
   } = useEnhancement();
   const { language } = useLanguage();
 
@@ -163,6 +163,7 @@ export const CombisTab = memo(() => {
               isGeneratingRemaining={isGeneratingRemaining}
               initialQuantumScores={initialQuantumScores}
               onReportVariant={handleReportVariant}
+              onRetryVariant={handleRetryVariant}
             />
           </div>
         )}

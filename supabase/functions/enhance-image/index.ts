@@ -365,6 +365,13 @@ serve(async (req) => {
     const requestedVariants: number = (typeof body.requestedVariants === 'number' && body.requestedVariants >= 1 && body.requestedVariants <= 4)
       ? Math.floor(body.requestedVariants)
       : 4;
+    // Retry: start generation from a specific technician slot (0-3) so V2 retry uses V2's technician
+    const variantStartIndex: number = (
+      typeof body.variantStartIndex === 'number' &&
+      Number.isInteger(body.variantStartIndex) &&
+      body.variantStartIndex >= 0 &&
+      body.variantStartIndex <= 3
+    ) ? body.variantStartIndex : 0;
     const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
     // v16.5: initialWeaknesses REMOVED — 1st generation lets prompting system express freely.
@@ -4180,7 +4187,8 @@ serve(async (req) => {
           const effectiveIterations = autoPilotContinue ? continuationVariantsCount
             : resumeFromVariant > 0 ? (iterations - resumeFromVariant) : iterations;
           const startIndex = autoPilotContinue ? continuationStartFrom
-            : resumeFromVariant > 0 ? resumeFromVariant : 0;
+            : resumeFromVariant > 0 ? resumeFromVariant
+            : variantStartIndex;
 
           // Dynamic timeout: 90s/variant + 30s buffer, capped at 130s (20s under Supabase Pro 150s wall_clock)
           const GLOBAL_TIMEOUT_MS = Math.min(requestedVariants * 90_000 + 30_000, 130_000);
