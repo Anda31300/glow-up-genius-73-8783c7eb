@@ -1328,10 +1328,10 @@ export const TECHNICIAN_WEAKNESS_AFFINITY: Record<string, Record<TechnicianType,
 // ── COUCHE 4: Per-Technician Vocabulary (each school speaks its own language) ──
 export const WEAKNESS_VOCABULARY: Record<TechnicianType, Record<string, string>> = {
   sculptor: {
-    LIGHTING_MATCH:   'Rebuild 3D volume via directional dodge & burn. Key/fill/rim separation. Zero flat zones.',
+    LIGHTING_MATCH:   'Rebuild 3D volume via directional dodge & burn where depth is lacking. Key/fill/rim separation. Preserve zones already showing good depth.',
     DEPTH_BOKEH:      'Sculpt depth planes via luminosity gradient. Foreground pop, background recession.',
     EXPOSURE:         'Extend dynamic range via luminosity masking. Recover blocked shadows, tame highlights.',
-    VISUAL_POP:       'Amplify volumetric contrast on facial planes. Brow ridge, cheekbone, jawline accentuation.',
+    VISUAL_POP:       'Amplify volumetric contrast on visually flat facial zones. Brow ridge, cheekbone, jawline — only where definition is lacking.',
     COLOR_HARMONY:    'Harmonize tonal zones via warm shadow / cool highlight split.',
     MOOD_ALIGNMENT:   'High-key or low-key lighting sculpting. Tonal range aligned to mood target.',
     SKIN_TONE:        'Balance skin luminance channels for consistent warmth across facial planes.',
@@ -1457,8 +1457,8 @@ export function getStabilityList(
 
 // ── COUCHE 4: Build specialized quantum directive per technician ──
 // V29.0 QUANTUM LOCK FOCUS: refinementTargets (optional) — when set, directive is restricted
-// to the user-chosen top-3 weaknesses ONLY. Suppresses the "All 4 variants target every weakness"
-// phrase that previously sabotaged the top-3 focus in refinement mode.
+// to the user-chosen top-3 weaknesses ONLY. Refinement uses a surgical FOCUS phrase;
+// initial generation uses variable-intensity technician guidance across weaknesses.
 // Exported for V29 unit test (signatureBlend_v29_test.ts).
 export function buildQuantumDirective(
   weaknesses: WeaknessEntry[],
@@ -1538,7 +1538,7 @@ export function buildQuantumDirective(
   if (isRefinementFocused) {
     lines.push('FOCUS: Only these targets matter for this surgical refinement pass. Hold all other areas absolutely stable. Safety locks (BIOMETRIC, SCENE, POSE, CLOTHING) remain ABSOLUTE.');
   } else {
-    lines.push('All 4 variants target every weakness. YOUR technique is the differentiator, not the goal.');
+    lines.push('Apply with variable intensity: strong on PRIMARY weaknesses, moderate on SECONDARY, minimal on SUPPORT. Preserve areas already scoring well. YOUR technique determines how you fix, not how much you apply everywhere.');
   }
   return lines.join('\n');
 }
@@ -1703,7 +1703,7 @@ export function getSignatureBlend(
   const techType = VARIANT_TECHNICIAN_MAP[blendIndex] || 'sculptor';
   const weaknesses = extractWeaknessProfile(safeData);
   // V29 QUANTUM LOCK FOCUS: when refinementTargets passed, directive is restricted to top-3 and
-  // the "All 4 variants target every weakness" anti-focus phrase is suppressed.
+  // non-refinement variants use variable-intensity guidance across weaknesses.
   const quantumDirective = buildQuantumDirective(weaknesses, techType, refinementTargets);
 
   if (quantumDirective) {
@@ -1856,7 +1856,8 @@ MATERIAL_LOCK: Original material properties (reflectivity, texture) LOCKED.`;
 ${warmthTag} ${tintTag}
 ${shadowTag} Midtones lifted. Highlights protected.
 ${sculptTag}
-${skinTag} ${depthTag}`,
+${skinTag} ${depthTag}
+Selectively applied: strong where weak, minimal where already successful.`,
     technicalDirectives: `V1: Dodge and burn mastery.
 ${dzp.blackPointMod > 0 ? 'Crushed blacks, cinematic.' : dzp.blackPointMod < 0 ? 'Lifted shadows, airy.' : 'Balanced depth.'}
 Full dynamic range. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Studio quality.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v1 || dzp.faithfulGoal || '')}`,

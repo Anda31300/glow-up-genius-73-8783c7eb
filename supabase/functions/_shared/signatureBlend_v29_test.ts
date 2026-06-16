@@ -40,10 +40,12 @@ Deno.test("V29: buildQuantumDirective in refinement mode FILTERS OUT weaknesses 
   assert(!directive.toLowerCase().includes('exposure'), 'Non-targeted EXPOSURE must not appear');
 });
 
-Deno.test("V29: buildQuantumDirective WITHOUT refinementTargets preserves V20 behavior (anti-focus phrase intact)", () => {
-  // When not in refinement mode, the original phrase must remain (backward compat for initial generation)
+Deno.test("V29: buildQuantumDirective WITHOUT refinementTargets uses variable-intensity directive (initial generation)", () => {
+  // When not in refinement mode, the directive uses variable intensity language (Plan A — surgical intelligence restoration)
   const directive = buildQuantumDirective(sampleWeaknesses, 'sculptor');
-  assertStringIncludes(directive, 'All 4 variants target every weakness');
+  assertStringIncludes(directive, 'Apply with variable intensity');
+  assertStringIncludes(directive, 'Preserve areas already scoring well');
+  assert(!directive.includes('All 4 variants target every weakness'));
 });
 
 Deno.test("V29: buildQuantumDirective header reflects REFINEMENT FOCUS mode", () => {
