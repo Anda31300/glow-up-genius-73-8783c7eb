@@ -256,6 +256,11 @@ serve(async (req) => {
   let renderMode = 'faithful';
   let bananaModel = 'banana';
 
+  // ── [RuntimeDiag] BLOCK 7 — DEPLOYMENT MARKER ─────────────────────────────
+  const RUNTIME_DIAG_VERSION = 'M2A-runtime-diag-2026-06-16';
+  console.log(`[RuntimeDiag] VERSION: ${RUNTIME_DIAG_VERSION}`);
+  // ───────────────────────────────────────────────────────────────────────────
+
   try {
     // 🛡️ v14.5 DG2: Auth fast-exit — prevent expensive SSE setup for unauthenticated requests
     const authHeader = req.headers.get('Authorization');
@@ -535,6 +540,10 @@ serve(async (req) => {
           shouldApplyWatermark = !(isAdmin || isPaidSubscription);
 
           console.log(`[Auth] user=${user.id}, admin=${isAdmin}, sub="${subscriptionStatus}", watermark=${shouldApplyWatermark}`);
+          // ── [RuntimeDiag] BLOCK 1 — ACCESS_GATE ──────────────────────────────────
+          const _rtdUserId = user.id.substring(0, 6);
+          console.log(`[RuntimeDiag] ACCESS_GATE: authenticated=true, user=${_rtdUserId}..., isAdmin=${isAdmin}, subscriptionStatus="${subscriptionStatus ?? 'null'}", isPaidSubscription=${isPaidSubscription}, shouldApplyWatermark=${shouldApplyWatermark}, roleFound=${!!roleData}`);
+          // ─────────────────────────────────────────────────────────────────────────
         }
       } catch (err: unknown) {
         console.warn('[Auth] ⚠️ User check failed, applying watermark');
@@ -2342,6 +2351,14 @@ serve(async (req) => {
               // are injected proportionally into the signature blend philosophy (weight-tier + char budget).
               signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized, creativeSkinPolicy);
 
+              // ── [RuntimeDiag] BLOCK 3 — QUANTUM_DIRECTIVE ────────────────────────────
+              {
+                const _rtdQdLines = signatureBlend?.quantumDirective ? signatureBlend.quantumDirective.split('\n').filter(Boolean).length : 0;
+                const _rtdTechId = (signatureBlend?.philosophy || '').split(':')[0].trim() || 'unknown';
+                console.log(`[Variant ${i}] [RuntimeDiag] QD: isRefinement=${isRefinement}, refinementTargets=${refinementTargetsForDirective ? 'SET' : 'UNDEFINED'}, weaknessCount=unknown, qdLines=${_rtdQdLines}, qdChars=${signatureBlend?.quantumDirective?.length ?? 0}, techId="${_rtdTechId}"`);
+              }
+              // ─────────────────────────────────────────────────────────────────────────
+
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
                 signatureBlend,
@@ -2406,6 +2423,14 @@ serve(async (req) => {
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
+
+              // ── [RuntimeDiag] BLOCK 2 — RESTORATION_GATE ─────────────────────────────
+              {
+                const _rtdSharpness = geminiAnalysisData?.technical_diagnosis?.sharpness ?? 'null';
+                const _rtdIsBlurry = ['soft', 'motion_blur', 'out_of_focus'].includes(_rtdSharpness);
+                console.log(`[Variant ${i}] [RuntimeDiag] RESTORATION_GATE: sharpness="${_rtdSharpness}", hasGeminiAnalysis=${!!geminiAnalysisData}, isBlurrySource=${_rtdIsBlurry}, restorationMode="${_rtdIsBlurry ? 'DEBLUR' : 'PRESERVE'}", requiresMasterCanvas=${requiresMasterCanvas ?? 'unknown'}`);
+              }
+              // ─────────────────────────────────────────────────────────────────────────
 
               // P0 REFINEMENT PRECISION ANCHOR — injected after faithfulEngine, before Fusion Bridge.
               // Adds quantified score anchors that faithfulEngine never receives from granularDiagnostic:
@@ -2716,6 +2741,12 @@ serve(async (req) => {
                     variantPrompt = `${variantPrompt}\n\n⚡ FOCUS MANDATE [${techId}]: ${focusMandate}`;
                     console.log(`[Variant ${i}] ⚡ v27.1 Focus Mandate: ${techId} × ${subCategory} × ${intensityMode}`);
                   }
+                  // ── [RuntimeDiag] BLOCK 4 — FOCUS_MANDATE ──────────────────────────────
+                  {
+                    const _rtdFocusPreview = focusMandate ? focusMandate.slice(0, 80).replace(/\s+/g, ' ') : 'none';
+                    console.log(`[Variant ${i}] [RuntimeDiag] FOCUS_MANDATE: renderMode="${renderMode}", subCategory="${subCategory ?? 'none'}", intensity="${intensityMode}", techId="${techId}", background=${fusionIsBackgroundFocus}, fullImage=${fusionIsFullImageFocus}, active=${!!focusMandate}, preview="${_rtdFocusPreview}"`);
+                  }
+                  // ───────────────────────────────────────────────────────────────────────
                 } else {
                   // v18.11 CREATIVE: Full contextual deployment (preamble + DA mood targets)
                   const detectedGender = String(geminiAnalysisData.detected_gender || 'unknown');
@@ -2756,6 +2787,13 @@ serve(async (req) => {
               variantPrompt = `${variantPrompt}\n\nANTI-PERSON GUARD: Do not regenerate human figures or faces in the removal area. Replace with background context only.`;
               console.log(`[Variant ${i}] 🛡️ v18.13 Anti-person guard injected (${removalPoints.length} eraser points)`);
             }
+
+            // ── [RuntimeDiag] BLOCK 5 — PROMPT_PROVIDER ─────────────────────────────
+            {
+              const _rtdTechIdFinal = (signatureBlend?.philosophy || '').split(':')[0].trim() || 'unknown';
+              console.log(`[Variant ${i}] [RuntimeDiag] PROMPT_PROVIDER: promptLength=${variantPrompt.length}, renderMode="${renderMode}", intensity="${intensityMode}", techId="${_rtdTechIdFinal}", model="${bananaModel ?? 'unknown'}"`);
+            }
+            // ─────────────────────────────────────────────────────────────────────────
 
             // v16.5: QUANTUM WEAKNESS TARGETING REMOVED from 1st generation.
             // The prompting system (Gemini recipes → Character Lock → Technicians → Derivatives)
@@ -3235,6 +3273,10 @@ serve(async (req) => {
             // =========================================================
             let finalImageUrl = generatedImageUrl;
 
+            // ── [RuntimeDiag] BLOCK 6 — POSTPROCESS_ACCESS_BLUR ─────────────────────
+            console.log(`[Variant ${i}] [RuntimeDiag] POSTPROCESS_ACCESS: shouldApplyWatermark=${shouldApplyWatermark}, blurApplied=${shouldApplyWatermark}, watermarkApplied=${shouldApplyWatermark}`);
+            // ─────────────────────────────────────────────────────────────────────────
+
             if (shouldApplyWatermark) {
               // Step 1: Gaussian-like blur (box blur radius 20 — "frosted glass" effect)
               try {
@@ -3245,6 +3287,7 @@ serve(async (req) => {
                   blurImage.blur(20);
                   finalImageUrl = uint8ArrayToBase64DataUrl(await blurImage.encode(), 'image/png');
                   console.log(`[Variant ${i}] 🌫️ Blur applied (freemium gate)`);
+                  console.log(`[Variant ${i}] [RuntimeDiag] FREEMIUM_BLUR_APPLIED: radius=20, bakedIntoStoredImage=true`);
                 }
               } catch (blurErr) {
                 console.warn(`[Variant ${i}] ⚠️ Blur failed, using original`);
@@ -3258,6 +3301,8 @@ serve(async (req) => {
               } catch (wmErr) {
                 console.warn(`[Variant ${i}] ⚠️ Watermark failed, using blurred`);
               }
+            } else {
+              console.log(`[Variant ${i}] [RuntimeDiag] FREEMIUM_BLUR_SKIPPED: adminOrPaid=true`);
             }
 
             // =========================================================
