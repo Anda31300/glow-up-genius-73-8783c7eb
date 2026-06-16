@@ -2582,6 +2582,21 @@ serve(async (req) => {
                   const fusionSubLower = (subCategory || '').toLowerCase();
                   const fusionIsMakeupFocus = fusionSubLower.includes('maquillage') || fusionSubLower.includes('makeup') || fusionSubLower.includes('make-up');
                   const fusionIsHairFocus = fusionSubLower.includes('coiff') || fusionSubLower.includes('hair') || fusionSubLower.includes('peinado') || fusionSubLower.includes('frisur');
+                  // Accent-stripped version for accent-safe detection (covers 'arrière', 'complète', etc.)
+                  const fusionSubNormalized = fusionSubLower.normalize('NFD').replace(/[̀-ͯ]/g, '');
+                  const fusionIsBackgroundFocus =
+                    fusionSubNormalized.includes('arriere') ||    // FR: 'arrière-plan'
+                    fusionSubNormalized.includes('background') || // EN (if not normalized by frontend)
+                    fusionSubNormalized.includes('fondo') ||      // ES
+                    fusionSubNormalized.includes('hintergrund') || // DE
+                    fusionSubNormalized.includes('fundo') ||      // PT
+                    fusionSubNormalized.includes('sfondo');       // IT
+                  const fusionIsFullImageFocus =
+                    fusionSubNormalized.includes('full') ||       // EN: 'full image'
+                    fusionSubNormalized.includes('complet') ||    // FR: 'photo complete', 'image complete' + ES/PT/IT: 'completa'
+                    fusionSubNormalized.includes('vollbild') ||   // DE
+                    fusionSubNormalized.includes('entier') ||     // FR: 'image entiere'
+                    fusionSubNormalized.includes('global');       // generic holistic label
 
                   // ── FOCUS MANDATE SYSTEM ──────────────────────────────────────────
                   // Each technician interprets the user's focus through their specialty.
@@ -2633,12 +2648,59 @@ serve(async (req) => {
                     };
                     const intensityMap = hairByIntensity[intensityMode] || hairByIntensity.balanced;
                     focusMandate = intensityMap[techId] || intensityMap.RESTORER;
+                  } else if (fusionIsBackgroundFocus) {
+                    const backgroundByIntensity: Record<string, Record<string, string>> = {
+                      intense: {
+                        SCULPTOR: 'MANDATORY BACKGROUND: LIGHT SEPARATION ARCHITECT — create strong subject-background light separation. Background falls back visually through controlled luminosity contrast while the subject stands forward naturally. Preserve scene geometry, identity, pose, and clothing.',
+                        COLORIST: 'MANDATORY BACKGROUND: ENVIRONMENT HARMONIZER — strongly harmonize background color and light with the subject. Reduce chaotic hues, distracting color patches, and visual clutter. Make the environment feel intentional and premium without replacing the scene.',
+                        OPTICIAN: 'MANDATORY BACKGROUND: EDGE & DEPTH SEPARATOR — build crisp subject-background readability. Clean visual edges, calmer background complexity, stronger depth, and premium subject prominence. No cutout effect, no halo, no geometry change.',
+                        RESTORER: 'MANDATORY BACKGROUND: SPACE CLEANER — aggressively reduce visible background distractions, clutter, harsh patches, and messy textures. Background becomes cleaner, calmer, and more premium while preserving the original scene structure.',
+                      },
+                      balanced: {
+                        SCULPTOR: 'MANDATORY BACKGROUND: LIGHT SEPARATION ARCHITECT — improve subject-background light separation naturally. Moderate luminosity contrast, calmer background presence, and clearer subject depth. Preserve identity, pose, clothing, and scene geometry.',
+                        COLORIST: 'MANDATORY BACKGROUND: ENVIRONMENT HARMONIZER — harmonize background tones with the subject. Reduce color distractions, improve scene unity, and create a cleaner premium environment without changing the scene.',
+                        OPTICIAN: 'MANDATORY BACKGROUND: EDGE & DEPTH SEPARATOR — improve natural subject-background readability. Cleaner edges, calmer visual complexity, and stronger depth perception. No artificial separation or halo.',
+                        RESTORER: 'MANDATORY BACKGROUND: SPACE CLEANER — reduce background clutter and distracting textures. The environment appears cleaner and calmer while the subject remains unchanged.',
+                      },
+                      subtle: {
+                        SCULPTOR: 'MANDATORY BACKGROUND: LIGHT SEPARATION ARCHITECT — apply minimal background light separation only. Slightly calmer background and subtly clearer subject presence. Imperceptible without close comparison.',
+                        COLORIST: 'MANDATORY BACKGROUND: ENVIRONMENT HARMONIZER — apply subtle background tone cleanup. Slightly smoother subject-scene color harmony with no visible color shift.',
+                        OPTICIAN: 'MANDATORY BACKGROUND: EDGE & DEPTH SEPARATOR — apply minimal background readability improvement. Slightly cleaner subject presence with no visible edge manipulation.',
+                        RESTORER: 'MANDATORY BACKGROUND: SPACE CLEANER — apply tiny background cleanup only. Slightly reduced distractions while preserving all natural scene elements.',
+                      },
+                    };
+                    const intensityMap = backgroundByIntensity[intensityMode] || backgroundByIntensity.balanced;
+                    focusMandate = intensityMap[techId] || intensityMap.SCULPTOR;
+                  } else if (fusionIsFullImageFocus) {
+                    // Boss-level 4-direction mapping: SCULPTOR=Rembrandt, COLORIST=Space Cleaner, OPTICIAN=Separation Architect, RESTORER=Natural Alchemist
+                    const fullImageByIntensity: Record<string, Record<string, string>> = {
+                      intense: {
+                        SCULPTOR: 'MANDATORY FULL IMAGE: REMBRANDT PORTRAITIST — create dramatic premium portrait depth through light across the whole image. Strong directional key-light feeling, natural cheekbone luminosity, controlled shadow structure, deeper background falloff, and powerful subject presence. Preserve exact identity, pose, clothing, and scene geometry.',
+                        COLORIST: 'MANDATORY FULL IMAGE: SPACE CLEANER — strongly harmonize the entire environment around the subject. Calm visual clutter, unify background light and color with the subject, reduce chaotic scene distractions, and make the whole image feel cleaner, more intentional, and premium. Do not replace the background or change scene geometry.',
+                        OPTICIAN: 'MANDATORY FULL IMAGE: SEPARATION ARCHITECT — build strong subject-background separation across the full image. Crisp subject presence, clean visual hierarchy, calmer background complexity, stronger depth, and premium readability. No cutout effect, no artificial halo, no face or body geometry alteration.',
+                        RESTORER: 'MANDATORY FULL IMAGE: NATURAL ALCHEMIST — deliver invisible high-end polish across the whole image. Healthier skin appearance, smoother tonal balance, natural texture preserved, subtle glow, clean finish, and clearly better realism without visible retouching. The result must feel untouched but obviously improved.',
+                      },
+                      balanced: {
+                        SCULPTOR: 'MANDATORY FULL IMAGE: REMBRANDT PORTRAITIST — improve portrait depth through natural light sculpting. Soft directional light, refined cheekbone luminosity, gentle shadow structure, better subject presence, and more premium full-frame depth. Preserve identity, pose, clothing, and scene geometry.',
+                        COLORIST: 'MANDATORY FULL IMAGE: SPACE CLEANER — harmonize the full environment naturally. Reduce background visual noise, balance scene color with the subject, soften distracting areas, and make the image feel cleaner and more intentional without replacing the scene.',
+                        OPTICIAN: 'MANDATORY FULL IMAGE: SEPARATION ARCHITECT — improve subject-background separation naturally. Cleaner visual hierarchy, clearer subject presence, calmer background complexity, and better full-image readability. No artificial edges, no halo, no geometry change.',
+                        RESTORER: 'MANDATORY FULL IMAGE: NATURAL ALCHEMIST — create natural invisible polish. Healthier overall appearance, smoother light balance, natural skin texture preserved, clean finish, and subtle realism boost without obvious retouching.',
+                      },
+                      subtle: {
+                        SCULPTOR: 'MANDATORY FULL IMAGE: REMBRANDT PORTRAITIST — apply minimal light refinement only. Slightly better subject depth, softer light balance, and subtle facial presence improvement. Imperceptible without side-by-side comparison.',
+                        COLORIST: 'MANDATORY FULL IMAGE: SPACE CLEANER — apply minimal environment cleanup only. Slightly calmer background tones, softer scene distractions, and more coherent subject-scene harmony. Preserve the original scene naturally.',
+                        OPTICIAN: 'MANDATORY FULL IMAGE: SEPARATION ARCHITECT — apply minimal subject-background readability improvement. Slightly calmer background and cleaner subject presence. No visible edge manipulation, no artificial separation.',
+                        RESTORER: 'MANDATORY FULL IMAGE: NATURAL ALCHEMIST — apply tiny invisible polish. Slightly cleaner overall finish, natural texture preserved, no obvious retouching, no specific zone over-targeted.',
+                      },
+                    };
+                    const intensityMap = fullImageByIntensity[intensityMode] || fullImageByIntensity.balanced;
+                    focusMandate = intensityMap[techId] || intensityMap.SCULPTOR;
                   }
 
                   // ── ZERO CONSTRAINTS ──────────────────────────────────────────────
                   // When a focus mandate exists, replace conflicting ZERO constraints
-                  const sculptorZero = (fusionIsMakeupFocus || fusionIsHairFocus) ? '' : ' ZERO color grading.';
-                  const restorerZero = (fusionIsMakeupFocus || fusionIsHairFocus) ? '' : ' ZERO stylization.';
+                  const sculptorZero = (fusionIsMakeupFocus || fusionIsHairFocus || fusionIsBackgroundFocus || fusionIsFullImageFocus) ? '' : ' ZERO color grading.';
+                  const restorerZero = (fusionIsMakeupFocus || fusionIsHairFocus || fusionIsBackgroundFocus || fusionIsFullImageFocus) ? '' : ' ZERO stylization.';
 
                   const fusionByTech: Record<string, string> = {
                     SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag}${sculptorZero}`,
