@@ -1138,6 +1138,7 @@ SKIN CONTINUITY: Visible body skin must match facial skin tone, texture quality,
   // ═══════════════════════════════════════════════════════════════════════════
   const isPuristMode = (variantIndex === 3); // V4 = Technical Polish = Purist
   const isHighIntensity = (intensity === 'intense' || intensity === 'balanced');
+  const isVeryHighIntensity = (intensity === 'intense'); // M3: intense gets a perceptibly stronger directive than balanced
 
   // v10.1 FIX 4: Detect backlit subjects from Gemini context
   // Light_wrap on backlit = DISASTER (halo artifacts around silhouette)
@@ -1200,6 +1201,22 @@ Seamless blend. Invisible inpainting.`.trim();
       LIGHTING_DIRECTIVE = `
 LIGHTING LOCKED. No relighting. Shadows untouched.`.trim();
       console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
+    }
+  } else if (isVeryHighIntensity) {
+    // M3: intense gets a perceptibly stronger lighting directive than balanced — still identity-safe
+    const shadowTerm = isNonLivingCategory ? 'Subject shadows deep and strongly defined' : 'Face shadows deep and strongly defined';
+    const contaminationTerm = isNonLivingCategory ? 'No color contamination from background' : 'No facial color contamination';
+    if (isBacklit) {
+      LIGHTING_DIRECTIVE = `
+STUDIO LIGHTING. PROFESSIONAL GRADE retouch. Key light maximally amplified.
+Backlit: preserve rim silhouette. Boost foreground exposure. Background bounce controlled.
+${shadowTerm}. ${contaminationTerm}. High-impact contrast.`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO INTENSE: Dramatic relighting enabled, Light_wrap=10% LOW (backlit), Ambient_bounce=5%MAX`);
+    } else {
+      LIGHTING_DIRECTIVE = `
+STUDIO LIGHTING. PROFESSIONAL GRADE retouch. Key light maximally amplified.
+Light wraps from background to edges. ${shadowTerm}. High-impact contrast definition.`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO INTENSE: Dramatic relighting enabled (${intensity}), Ambient_bounce=5%MAX`);
     }
   } else if (isHighIntensity) {
     // v16.2: Category-aware shadow terminology (no "Face shadows" for non-living)
