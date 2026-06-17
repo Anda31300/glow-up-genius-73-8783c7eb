@@ -1,15 +1,17 @@
-# TECHNICIAN CREATION BLUEPRINT — Référence A-Z
+# TECHNICIAN CREATION BLUEPRINT — Référence A-Z + Regression Lock
 ## Guide complet pour créer un nouveau technicien en mode faithful
 
 ---
 
 | Champ | Valeur |
 |-------|--------|
-| **Version** | v1.0 |
-| **Date** | 2026-06-15 |
+| **Version** | v1.1 |
+| **Date** | 2026-06-16 |
 | **Scope** | Mode faithful uniquement (creative = hors scope) |
 | **Modèles cibles** | Nano Banana (FLUX.1-based) · FLUX 2 MAX |
 | **Source audit** | `docs/audits/AUDIT_FAITHFUL_CREATIVE_LAUNCH_READINESS_2026-06-15.md` |
+| **Nouvelles sources v1.1** | Commit `16bf9f3d` (Plan A) · M1 Background/FullImage mandates · M2-A RuntimeDiag |
+| **Changelog** | Voir section CHANGELOG en fin de document |
 
 ---
 
@@ -63,6 +65,117 @@ POSITION  BLOC                     FICHIER SOURCE            RÔLE
 ```
 
 **Insight positionnel critique :** FLUX/Nano Banana accorde plus d'attention aux tokens du début et de la fin du prompt. Le technicien parle en [12][13] (milieu) mais aussi en [24][25] (fin absolue). C'est pourquoi le Fusion Bridge et le Focus Mandate sont les instructions les plus efficaces du système. Ne jamais les laisser vides.
+
+---
+
+## 1b. SELECTIVE APPLICATION DOCTRINE — Regression Lock
+
+> **Règle fondamentale introduite en v1.1 (Plan A, commit `16bf9f3d`). Tout technicien créé ou modifié après cette date doit respecter cette doctrine.**
+
+### Principe
+
+```
+Priorité ≠ exclusivité.
+Spécialité ≠ application uniforme.
+Amélioration globale ≠ même intensité partout.
+```
+
+### Doctrine obligatoire
+
+Chaque technicien doit analyser l'image complète, identifier quelles zones sont déjà bonnes, moyennes ou faibles, puis appliquer sa spécialité avec une intensité variable :
+
+```
+- fort sur les PRIMARY weaknesses   (zones vraiment défaillantes)
+- modéré sur les SECONDARY weaknesses
+- minimal sur les SUPPORT opportunities
+- préserve les zones déjà bien scorées
+- n'intensifie pas les zones déjà réussies
+```
+
+### Règle explicite
+
+```
+La spécialité d'un technicien définit COMMENT il améliore l'image,
+pas OÙ il doit aveuglément appliquer,
+et pas COMBIEN il doit appliquer partout.
+```
+
+### Application par source
+
+| Source | Position | Exigence doctrinale |
+|--------|----------|---------------------|
+| QD (A1 footer) | [12] étage 2.5 | Directive d'intensité variable injectée automatiquement |
+| WEAKNESS_VOCABULARY | [12] étage 2.5 | Phrases conditionnelles — "where X is lacking", "preserve Y" |
+| Philosophy (A4) | [13] ZONE_SYSTEM | Ligne de sélectivité obligatoire pour SCULPTOR |
+| Focus Mandate | [25] fin absolue | Plus fort que par défaut, mais toujours context-aware |
+
+### Wording autorisé vs interdit
+
+| ✅ Autorisé | ❌ Interdit |
+|------------|------------|
+| `"where depth is lacking"` | `"Zero flat zones"` |
+| `"visually flat facial zones"` | `"on facial planes"` (sans qualificatif) |
+| `"preserve zones already showing good depth"` | `"All 4 variants target every weakness"` |
+| `"strong where weak"` | Application uniforme sans condition |
+| `"minimal where already successful"` | `"Amplify on [zone]"` (global) |
+| `"visible but context-aware"` | `"blindly apply everywhere"` |
+| `"intense but still selective"` | Focus mandate sans préservation |
+
+---
+
+### Plan A — Surgical Sculptor Selectivity Lock
+
+Wording verrouillé par commit `16bf9f3d`. Ces formulations sont la référence canonique. Toute future modification doit être justifiée par une Strategic Derogation.
+
+#### A1 — QD footer (signatureBlend.ts:1541, branche `!isRefinementFocused`)
+
+**Wording actuel (obligatoire) :**
+```
+Apply with variable intensity: strong on PRIMARY weaknesses, moderate on SECONDARY, minimal on SUPPORT.
+Preserve areas already scoring well. YOUR technique determines how you fix, not how much you apply everywhere.
+```
+
+**Wording INTERDIT (ancienne version) :**
+```
+All 4 variants target every weakness. YOUR technique is the differentiator, not the goal.
+```
+
+**Règle de régression :** L'ancienne phrase ne doit jamais réapparaître dans le code live, les tests (sauf en assertion négative `!directive.includes(...)`), ou les commentaires.
+
+#### A2 — SCULPTOR LIGHTING_MATCH (signatureBlend.ts:1331)
+
+**Wording actuel (obligatoire) :**
+```
+Rebuild 3D volume via directional dodge & burn where depth is lacking.
+Key/fill/rim separation. Preserve zones already showing good depth.
+```
+
+**Wording INTERDIT :**
+```
+Zero flat zones.
+```
+
+#### A3 — SCULPTOR VISUAL_POP (signatureBlend.ts:1334)
+
+**Wording actuel (obligatoire) :**
+```
+Amplify volumetric contrast on visually flat facial zones.
+Brow ridge, cheekbone, jawline — only where definition is lacking.
+```
+
+**Wording INTERDIT :**
+```
+Amplify volumetric contrast on facial planes.
+```
+
+#### A4 — SCULPTOR buildPuristBlend philosophy (signatureBlend.ts:1860)
+
+**Ligne obligatoire dans la philosophy SCULPTOR :**
+```
+Selectively applied: strong where weak, minimal where already successful.
+```
+
+Cette ligne préserve l'identité V1/SCULPTOR tout en prévenant l'over-sculpting uniforme.
 
 ---
 
@@ -218,18 +331,27 @@ Copier-coller et compléter pour chaque nouveau technicien.
 □ 3d. hairByIntensity — ajouter NOUVEAU_TECHID dans intense/balanced/subtle :
       Format : "MANDATORY HAIRSTYLE: [Vision cheveux en langage visuel, 2-3 phrases]"
 
-□ 3e. backgroundByIntensity — CRÉER ce bloc si absent (actuellement manquant) :
-      Ajouter TOUS les techniciens existants + NOUVEAU_TECHID
-      Format : "MANDATORY BACKGROUND: [Vision fond en langage visuel]"
-      SCULPTOR : séparation sujet par light sculpting
-      COLORIST : harmonie chromatique fond-sujet
-      OPTICIAN : micro-contraste edges + clarté du fond
-      RESTORER : nettoyage fond, neutralisation distractions
+□ 3e. backgroundByIntensity — BLOC EXISTANT MANDATORY — NE PAS RECRÉER, PRÉSERVER :
+      ⚠️ v1.1 : Ce bloc existe déjà (M1, commit ab4caee6). Il est REGRESSION-LOCKED.
+      Ajouter UNIQUEMENT le NOUVEAU_TECHID dans les 3 intensités (intense/balanced/subtle)
+      Format : "MANDATORY BACKGROUND: [ROLE_NAME] — [Vision fond en langage visuel,
+                context-aware, séparation sujet, intelligence spatiale]"
+      SCULPTOR existant : LIGHT SEPARATION ARCHITECT
+      COLORIST existant : ENVIRONMENT HARMONIZER
+      OPTICIAN existant : EDGE & DEPTH SEPARATOR
+      RESTORER existant : SPACE CLEANER
+      ⚠️ Tout NOUVEAU_TECHID doit avoir un rôle boss-level distinct (ne pas duplique les 4 ci-dessus)
+      ⚠️ Intelligence obligatoire : "reduce chaos/separation" ≠ "replace scene"
 
-□ 3f. fullImageByIntensity — CRÉER ce bloc si absent (actuellement manquant) :
-      Ajouter TOUS les techniciens existants + NOUVEAU_TECHID
-      Format : "FULL IMAGE: [Ce que le technicien fait sur l'image entière à cette intensité]"
-      Ce bloc remplace l'absence de directive pour le focus full_image
+□ 3f. fullImageByIntensity — BLOC EXISTANT MANDATORY — NE PAS RECRÉER, PRÉSERVER :
+      ⚠️ v1.1 : Ce bloc existe déjà (M1, commit ab4caee6). Il est REGRESSION-LOCKED.
+      Ajouter UNIQUEMENT le NOUVEAU_TECHID dans les 3 intensités
+      Format : "MANDATORY FULL IMAGE: [ROLE_NAME] — [Vision globale context-aware, sélective, préservant les zones réussies]"
+      SCULPTOR existant : REMBRANDT PORTRAITIST
+      COLORIST existant : SPACE CLEANER
+      OPTICIAN existant : SEPARATION ARCHITECT
+      RESTORER existant : NATURAL ALCHEMIST
+      ⚠️ subtle/RESTORER lock existant : "no specific zone over-targeted" — ne pas affaiblir
 
 □ 3g. Fallback focusMandate — s'assurer que le fallback (l.2612) pointe vers
       le technicien le plus généraliste du nouveau set, pas COLORIST si COLORIST n'existe plus
@@ -244,8 +366,8 @@ Copier-coller et compléter pour chaque nouveau technicien.
   □ Présent dans fusionByTech
   □ Présent dans makeupByIntensity (intense + balanced + subtle)
   □ Présent dans hairByIntensity (intense + balanced + subtle)
-  □ Présent dans backgroundByIntensity (créer si absent)
-  □ Présent dans fullImageByIntensity (créer si absent)
+  □ Présent dans backgroundByIntensity (existant — ajouter NOUVEAU_TECHID uniquement)
+  □ Présent dans fullImageByIntensity (existant — ajouter NOUVEAU_TECHID uniquement)
 □ Grep NOUVEAU_SLUG dans signatureBlend.ts :
   □ TechnicianType union
   □ VARIANT_TECHNICIAN_MAP
@@ -264,9 +386,9 @@ Copier-coller et compléter pour chaque nouveau technicien.
 
 ---
 
-## 5. LES 3 SOURCES — JAMAIS VIDES
+## 5. LES 3 SOURCES — JAMAIS VIDES + INTELLIGENCE OBLIGATOIRE
 
-Un technicien qui n'a qu'une ou deux sources remplies produit des résultats aléatoires. Les trois doivent être actives sur chaque génération.
+Un technicien qui n'a qu'une ou deux sources remplies produit des résultats aléatoires. Les trois doivent être actives sur chaque génération. **v1.1 : chaque source doit aussi respecter la Selective Application Doctrine (section 1b).**
 
 ```
 SOURCE 1 — Étage 2.5 (DERIVATIVE_CONTEXT)
@@ -275,18 +397,43 @@ SOURCE 1 — Étage 2.5 (DERIVATIVE_CONTEXT)
   Garantie    : faithfulGoals.vX défini pour les 12 dérivés ET faithfulGoal comme fallback
   Symptôme si vide : technicien sans directive physics, résultat générique
 
+  ★ v1.1 INTELLIGENCE OBLIGATOIRE :
+  - QD footer (A1) injecté automatiquement via buildQuantumDirective → "variable intensity"
+  - WEAKNESS_VOCABULARY : phrases conditionnelles ("where X is lacking", "preserve Y")
+  - PRIMARY/SECONDARY/SUPPORT hierarchy doit être respectée dans l'exécution
+  - Zones déjà bien scorées = préservées, pas intensifiées
+
 SOURCE 2 — Fusion Bridge (enhance-image:2540)
   Fichier     : enhance-image/index.ts → techKeyMap + fusionByTech
   Fallback    : 'v1' silencieux (BUG — le technicien reçoit les goals du Sculptor)
   Garantie    : TECHID dans techKeyMap ET philosophy commence par "TECHID: "
   Symptôme si vide : log affiche "SCULPTOR" au lieu du bon techId → mauvais faithfulGoal
 
+  ★ v1.1 INTELLIGENCE OBLIGATOIRE :
+  - La technique décrit HOW le technicien améliore, pas WHERE il applique uniformément
+  - Le Fusion Bridge NE doit PAS contredire le QD A1 (variable intensity)
+  - Exemple correct : "Execute [der] retouching: [K]K, micro-contrast optical precision."
+  - Exemple interdit : "Apply micro-contrast to all surfaces uniformly."
+
 SOURCE 3 — Focus Mandate (enhance-image:2586)
   Fichier     : enhance-image/index.ts → makeupByIntensity / hairByIntensity /
-                backgroundByIntensity (à créer) / fullImageByIntensity (à créer)
+                backgroundByIntensity (EXISTANT v1.1) / fullImageByIntensity (EXISTANT v1.1)
   Fallback    : '' (chaîne vide — aucune directive focus injectée)
   Garantie    : 4 focuses × 3 intensités = 12 entrées par technicien
   Symptôme si vide : focus ignoré, résultat identique quel que soit le focus choisi
+
+  ★ v1.1 INTELLIGENCE OBLIGATOIRE :
+  - Focus Mandate est la DERNIÈRE instruction (poids positionnel max) — doit rester context-aware
+  - "intense" = visible et intentionnel, PAS aveuglément appliqué partout
+  - Makeup/Hair : transformation visible, mais préserver les zones facialement équilibrées
+  - Background : réduire chaos, améliorer harmonie — NE PAS reconstruire les zones propres
+  - Full Image : harmoniser → ne pas sur-cibler une zone déjà réussie
+
+  Doctrine de focus par type :
+    Makeup  : cosmetic transform visible there it's relevant; preserve balanced facial areas
+    Hair    : enhance hairstyle where needed; preserve natural hair identity already successful
+    Background : reduce chaos & improve subject separation; don't rebuild clean areas
+    Full Image : harmonize the whole; don't over-target any zone already working well
 ```
 
 ---
@@ -392,6 +539,42 @@ Ces erreurs rendent un technicien inefficace ou créent des bugs silencieux.
 
 ❌ focusMandate fallback qui pointe vers un technicien supprimé
    → intensityMap[techId] || intensityMap.COLORIST → si COLORIST remplacé → fallback incorrect
+
+❌ "All 4 variants target every weakness" dans signatureBlend.ts (wording ou commentaire)
+   → Cause l'over-application globale. Interdit depuis Plan A (commit 16bf9f3d).
+   → Seule exception : assertions négatives dans les tests (`!directive.includes(...)`)
+
+❌ "Zero flat zones" dans WEAKNESS_VOCABULARY SCULPTOR
+   → Instruction absolue sans condition spatiale. Cause l'over-sculpting uniforme.
+
+❌ "on facial planes" sans qualificatif de condition
+   → Peut signifier toutes les zones, y compris celles déjà bonnes. Toujours ajouter
+   → "on visually flat facial zones" ou "only where definition is lacking".
+
+❌ Focus Mandate sans intelligence spatiale ("MANDATORY [X]: Apply everywhere...")
+   → Le mandat est la dernière instruction — une instruction globale/aveugle au poids max
+   → override tout signal de sélectivité du QD. Toujours inclure préservation ou contexte.
+
+❌ "intense" focus interprété comme intensité uniforme maximale
+   → "intense" = résultat visible et intentionnel dans le style du technicien
+   → PAS = appliquer la même intensité partout sans discernement
+
+❌ backgroundByIntensity ou fullImageByIntensity "créés" (ils existent déjà en v1.1)
+   → Ne pas recréer ces blocs. Ajouter uniquement le nouveau TECHID dans les blocs existants.
+   → Recréer = risque d'écraser les mandates boss-level M1 regression-locked (REMBRANDT, SPACE CLEANER, etc.)
+```
+
+### Wording de remplacement sûr (v1.1)
+
+```
+✅ "where depth is lacking"              remplace "Zero flat zones"
+✅ "on visually flat facial zones"       remplace "on facial planes" (global)
+✅ "only where definition is lacking"    remplace qualification absente
+✅ "Preserve zones already showing good depth"  remplace absence de préservation
+✅ "strong where weak"                   remplace intensité uniforme
+✅ "minimal where already successful"    remplace over-application
+✅ "visible but context-aware"           remplace "dramatic everywhere"
+✅ "intense but still selective"         remplace "blindly apply intense everywhere"
 ```
 
 ---
@@ -492,4 +675,175 @@ const [focus]ByIntensity: Record<string, Record<string, string>> = {
 
 ---
 
-*Document créé le 2026-06-15. À mettre à jour à chaque nouveau technicien créé. Source : audit direct du code faithfulEngine.ts, signatureBlend.ts, enhance-image/index.ts.*
+---
+
+## 9. RUNTIME DIAGNOSTICS — M2-A Regression Lock
+
+> Commit `2c5406ee` a instrumenté 7 blocs `[RuntimeDiag]` dans `enhance-image/index.ts`. Ces logs sont **obligatoires** pour tout diagnostic de régression technicien.
+
+### Logs disponibles
+
+```
+[RuntimeDiag] VERSION              → Confirmation déploiement. Marker: M2A-runtime-diag-2026-06-16
+[RuntimeDiag] ACCESS_GATE          → isAdmin, roleFound, subscriptionStatus, isPaidSubscription, shouldApplyWatermark
+[Variant N] [RuntimeDiag] RESTORATION_GATE → restorationSharpness, restorationMode, requiresMasterCanvas
+[Variant N] [RuntimeDiag] QD              → isRefinement, refinementTargets (SET/UNDEFINED), qdLines, qdChars, techId
+[Variant N] [RuntimeDiag] FOCUS_MANDATE   → subCategory, intensity, techId, active=true/false, preview du mandat
+[Variant N] [RuntimeDiag] PROMPT_PROVIDER → promptLength, renderMode, intensity, techId, model
+[Variant N] [RuntimeDiag] POSTPROCESS_ACCESS → FREEMIUM_BLUR_APPLIED ou FREEMIUM_BLUR_SKIPPED
+```
+
+### Règle d'investigation
+
+Toute investigation de régression technicien (over-application, over-sculpting, mauvaise différenciation) **doit collecter ces 7 blocs** avant toute modification de prompt.
+
+### Questions diagnostiques obligatoires
+
+```
+□ Was admin recognized?          → ACCESS_GATE: isAdmin=true/false, roleFound=true/false
+□ Was freemium blur applied?      → POSTPROCESS_ACCESS: FREEMIUM_BLUR_APPLIED / SKIPPED
+□ Was DEBLUR or PRESERVE active? → RESTORATION_GATE: restorationMode
+□ Was QD line count excessive?   → QD: qdLines > 15 = suspect
+□ Was Focus Mandate active?      → FOCUS_MANDATE: active=true/false
+□ Was prompt length excessive?   → PROMPT_PROVIDER: promptLength > 3000 = suspect
+□ Which provider/model path ran? → PROMPT_PROVIDER: model ("nano-banana-pro" vs "banana-pro")
+```
+
+---
+
+## 10. REGRESSION LOCK CHECKLIST
+
+> À exécuter **avant tout commit** touchant signatureBlend.ts, faithfulEngine.ts, ou enhance-image/index.ts.
+
+### Commandes obligatoires
+
+```bash
+node_modules/.bin/tsc --noEmit         # zéro erreur TypeScript requise
+rtk git diff --check                   # zéro trailing whitespace
+rtk git diff --stat                    # vérifier le nombre de lignes modifiées (sacré = minimal)
+rtk git diff --name-only               # confirmer les fichiers exacts modifiés
+```
+
+### Grep de présence (wording obligatoire — doit retourner ≥1 résultat)
+
+```bash
+rtk grep "Apply with variable intensity" supabase/functions/_shared/signatureBlend.ts
+rtk grep "Preserve areas already scoring well" supabase/functions/_shared/signatureBlend.ts
+rtk grep "Selectively applied" supabase/functions/_shared/signatureBlend.ts
+rtk grep "where depth is lacking" supabase/functions/_shared/signatureBlend.ts
+rtk grep "visually flat facial zones" supabase/functions/_shared/signatureBlend.ts
+```
+
+### Grep d'absence (wording interdit — doit retourner 0 résultat)
+
+```bash
+rtk grep "All 4 variants target every weakness" supabase/functions/_shared/signatureBlend.ts
+rtk grep "Zero flat zones" supabase/functions/_shared/signatureBlend.ts
+```
+
+**Attendu : 0 occurrence pour les deux commandes — y compris dans les commentaires.**
+
+Les seules occurrences autorisées du wording interdit sont les assertions négatives dans les fichiers `*_test.ts` : `assert(!directive.includes('All 4 variants target every weakness'))`.
+
+### Focus mandate lock (blocs existants — ne pas recréer)
+
+```bash
+rtk grep "backgroundByIntensity" supabase/functions/enhance-image/index.ts
+rtk grep "fullImageByIntensity" supabase/functions/enhance-image/index.ts
+rtk grep "REMBRANDT PORTRAITIST" supabase/functions/enhance-image/index.ts
+rtk grep "SPACE CLEANER" supabase/functions/enhance-image/index.ts
+rtk grep "SEPARATION ARCHITECT" supabase/functions/enhance-image/index.ts
+rtk grep "NATURAL ALCHEMIST" supabase/functions/enhance-image/index.ts
+```
+
+Tout résultat absent = régression M1.
+
+---
+
+## 11. RUNTIME VALIDATION CHECKLIST
+
+> À exécuter après chaque deploy (push → CI → Supabase edge function redeploy).
+
+### Étape 1 — Confirmer le déploiement
+
+```
+□ [RuntimeDiag] VERSION: M2A-runtime-diag-2026-06-16 apparaît dans Supabase logs
+   Si absent → nouveau deploy non actif, test invalide
+```
+
+### Étape 2 — Accès et blur
+
+```
+□ ACCESS_GATE: isAdmin=true pour le compte admin de test
+□ ACCESS_GATE: roleFound=true
+□ POSTPROCESS_ACCESS: FREEMIUM_BLUR_SKIPPED (pas de blur destructif sur admin)
+   Si FREEMIUM_BLUR_APPLIED → bug admin/user_roles, investiguer avant d'interpréter visuellement
+```
+
+### Étape 3 — Différenciation technicien V1/V2/V3/V4
+
+```
+□ QD log: techId différent pour chaque variant (sculptor / colorist / optician / restorer)
+□ FOCUS_MANDATE log: mandate différent par techId si focus actif
+□ Les 4 résultats visuels sont différenciés (pas 4 fois le même effet)
+```
+
+### Étape 4 — V1 SCULPTOR sélectivité (post Plan A)
+
+```
+□ V1 améliore le relief/volume là où c'est faible
+□ V1 ne sur-sculpe pas les zones déjà bonnes (cheekbones, jawline, nez)
+□ V1 produit un résultat sélectif, pas crayeux/waxy/crispy
+□ V1 préserve la structure faciale déjà réussie
+```
+
+### Étape 5 — Sanity check V2/V3/V4
+
+```
+□ V2 COLORIST : rendu couleur normal, pas de sur-saturation ou shift chromatic
+□ V3 OPTICIAN : pas de halo, pas de ringing, netteté naturelle
+□ V4 RESTORER : pas de peau waxy, texture naturelle préservée
+```
+
+### Étape 6 — Focus mandates
+
+```
+□ Focus Background actif si subCategory = background/arrière-plan
+□ Focus Full Image actif si subCategory = full/complet/entier
+□ FOCUS_MANDATE log : active=true avec preview du bon mandat
+```
+
+### Visual lock
+
+```
+Résultat correct :
+✅ plus fort là où c'est faible
+✅ plus léger là où c'est déjà bon
+✅ identité de spécialité technicien préservée
+✅ aucun effet mécanique global
+✅ pas de blur freemium destructif sur compte admin/paid
+```
+
+---
+
+## CHANGELOG
+
+### v1.1 — 2026-06-16
+
+- **Titre** : Ajout "+ Regression Lock" au titre
+- **Section 1b ajoutée** : SELECTIVE APPLICATION DOCTRINE — règle fondamentale d'intensité variable, wording autorisé vs interdit
+- **Plan A verrouillé** : A1 QD footer, A2 LIGHTING_MATCH, A3 VISUAL_POP, A4 philosophy SCULPTOR — wording canonique + wording interdit documentés
+- **Section 3e/3f corrigée** : `backgroundByIntensity` / `fullImageByIntensity` passent de "CRÉER si absent" à "BLOC EXISTANT MANDATORY — PRÉSERVER" (M1, commit ab4caee6)
+- **Section 5 enrichie** : Chaque source inclut une exigence d'intelligence spatiale (v1.1 INTELLIGENCE OBLIGATOIRE)
+- **Section 7 enrichie** : 6 nouveaux anti-patterns (wording interdit global, "intense"≠uniforme, blocs existants à ne pas recréer) + table de wording de remplacement sûr
+- **Section 9 ajoutée** : RUNTIME DIAGNOSTICS — 7 blocs RuntimeDiag M2-A, règle d'investigation, questions diagnostiques
+- **Section 10 ajoutée** : REGRESSION LOCK CHECKLIST — grep de présence + grep d'absence + focus mandate lock
+- **Section 11 ajoutée** : RUNTIME VALIDATION CHECKLIST — 6 étapes post-deploy
+
+### v1.0 — 2026-06-15
+
+- Création initiale. Architecture complète du prompt (25 positions), 4 techniciens existants, checklist implémentation, templates copier-coller.
+
+---
+
+*Document mis à jour le 2026-06-16. Sources : audit direct du code faithfulEngine.ts, signatureBlend.ts, enhance-image/index.ts · commit 16bf9f3d (Plan A) · commit 2c5406ee (M2-A RuntimeDiag) · commit ab4caee6 (M1 Background/FullImage mandates).*
