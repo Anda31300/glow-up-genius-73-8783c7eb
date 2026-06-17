@@ -2630,22 +2630,22 @@ serve(async (req) => {
                   if (fusionIsMakeupFocus) {
                     const makeupByIntensity: Record<string, Record<string, string>> = {
                       intense: {
-                        SCULPTOR: 'MANDATORY MAKEUP: Sculpt dramatic makeup contour — cheekbone highlight ridge, nose bridge shadow, jawline concealer definition. Very visible, bold cosmetic bone architecture. Full coverage foundation with visible Dodge & Burn contouring.',
-                        COLORIST: 'MANDATORY MAKEUP: Apply full-spectrum visible makeup — rich saturated eyeshadow palette, bold lip pigment, warm blush gradient. Chromatic harmony across all cosmetic zones. Dramatic color impact.',
-                        OPTICIAN: 'MANDATORY MAKEUP: Sharpen all makeup edges — eyeliner laser precision, mascara individual fiber separation, brow hair strand acuity, sharp lip line. Zero soft-focus on cosmetic boundaries.',
-                        RESTORER: 'MANDATORY MAKEUP: Texture-perfect bold makeup — foundation-to-dermis seamless pigment suspension, visible powder micro-texture, eyeshadow particle definition. Real cosmetic matter on real skin, not digital paint.',
+                        SCULPTOR: 'MANDATORY MAKEUP: LIGHT CONTOUR ARCHITECT — sculpt cosmetic depth through luminosity where facial structure appears flat or undefined. Accentuate cheekbone light, jaw shadow, nose bridge clarity — only where definition is visually lacking. Coverage calibrated to the existing skin base. Skin tone stays unchanged. Facial structure remains identical.',
+                        COLORIST: 'MANDATORY MAKEUP: COSMETIC PALETTE DIRECTOR — apply a rich, harmonious makeup palette where cosmetic color is clearly beneficial. Deep eyeshadow depth, saturated lip pigment, warm blush gradient — each undertone-compatible with the existing skin. Skin tone stays unchanged. Natural facial identity preserved while cosmetic color becomes unmistakably present.',
+                        OPTICIAN: 'MANDATORY MAKEUP: EDGE PRECISION MAKEUP ARTIST — define makeup edges with sharp natural clarity where they appear soft or undefined. Crisp eyeliner, clean lash definition, shaped brow arch, precise lip line. Definition applied only where cosmetic edges genuinely benefit. Naturally soft facial zones stay intact.',
+                        RESTORER: 'MANDATORY MAKEUP: SKIN CANVAS RESTORER — refine the cosmetic base where foundation appears uneven, heavy, or artificial. Cosmetic texture reads as real product blended into real skin. Smooth pigment integration, natural surface polish, pore-preserving finish. Skin identity and original tone stay intact.',
                       },
                       balanced: {
-                        SCULPTOR: 'MANDATORY MAKEUP: Moderate makeup contour — subtle cheekbone highlight, light nose shadow. Visible but natural bone-following cosmetic structure with Dodge & Burn.',
-                        COLORIST: 'MANDATORY MAKEUP: Visible natural makeup color — harmonious eyeshadow, natural lip pigment enhancement, soft blush warmth. Balanced chromatic presence.',
-                        OPTICIAN: 'MANDATORY MAKEUP: Clean makeup edges — defined eyeliner, groomed mascara, shaped brows. Natural precision without harshness.',
-                        RESTORER: 'MANDATORY MAKEUP: Natural makeup texture — seamless foundation blend, imperceptible powder layer. Makeup appears as genuine skin enhancement, not applied product.',
+                        SCULPTOR: 'MANDATORY MAKEUP: LIGHT CONTOUR ARCHITECT — apply moderate cosmetic luminosity where facial zones benefit from gentle lift. Soft cheekbone highlight, light nose shadow, subtle jawline clarity. Visible but natural. Facial structure remains identical, skin tone stays unchanged. Already-balanced zones preserved.',
+                        COLORIST: 'MANDATORY MAKEUP: COSMETIC PALETTE DIRECTOR — enhance cosmetic color with visible, natural harmony. Soft eyeshadow warmth, natural lip pigment, light blush — each undertone-compatible with existing skin. Color enhancement stays subject-appropriate. Original skin tone and natural identity preserved.',
+                        OPTICIAN: 'MANDATORY MAKEUP: EDGE PRECISION MAKEUP ARTIST — clean and define makeup edges to a polished natural state. Defined eyeliner, groomed mascara, shaped brows. Edge clarity applied where blur is visible. Naturally soft facial features stay intact.',
+                        RESTORER: 'MANDATORY MAKEUP: SKIN CANVAS RESTORER — improve the cosmetic base to a natural, even finish where texture appears uneven. Seamless foundation blend, balanced coverage. Cosmetic texture reads as genuine skin enhancement. Natural pore texture and skin identity stay intact.',
                       },
                       subtle: {
-                        SCULPTOR: 'MANDATORY MAKEUP: Minimal contour refinement — imperceptible highlight placement. Makeup architecture invisible to untrained eye.',
-                        COLORIST: 'MANDATORY MAKEUP: Subtle color refinement — slight lip enhancement, minimal blush warmth. No dramatic pigment shift.',
-                        OPTICIAN: 'MANDATORY MAKEUP: Minimal edge work — slight lash definition, micro brow grooming only.',
-                        RESTORER: 'MANDATORY MAKEUP: Preserve and refine existing makeup micro-texture at particle level only. Zero visible addition.',
+                        SCULPTOR: 'MANDATORY MAKEUP: LIGHT CONTOUR ARCHITECT — apply the lightest cosmetic luminosity where a hint of highlight or shadow would improve natural presence. Imperceptible placement, invisible to the untrained eye. All existing facial zones and natural appearance stay intact.',
+                        COLORIST: 'MANDATORY MAKEUP: COSMETIC PALETTE DIRECTOR — refine cosmetic color at the most imperceptible level. Slight lip warmth, minimal blush presence where clearly absent. Color stays subject-appropriate and entirely natural. Enhancement reads as the subject at their most radiant.',
+                        OPTICIAN: 'MANDATORY MAKEUP: EDGE PRECISION MAKEUP ARTIST — add the lightest definition where makeup edges appear softened or ungroomed. Minimal lash presence, light brow grooming only. All natural softness and facial character stay intact.',
+                        RESTORER: 'MANDATORY MAKEUP: SKIN CANVAS RESTORER — preserve and refine existing cosmetic texture at the subtlest level. Smooth only where the skin base appears uneven. Any refinement is imperceptible. Cosmetic surface stays fully natural, only slightly more polished.',
                       },
                     };
                     const intensityMap = makeupByIntensity[intensityMode] || makeupByIntensity.balanced;
@@ -2653,22 +2653,22 @@ serve(async (req) => {
                   } else if (fusionIsHairFocus) {
                     const hairByIntensity: Record<string, Record<string, string>> = {
                       intense: {
-                        SCULPTOR: 'MANDATORY HAIRSTYLE: Sculpt dramatic hair volume — dimensional layering, volumetric light-shadow separation between strand groups. Very visible restyling with Dodge & Burn volume architecture.',
-                        COLORIST: 'MANDATORY HAIRSTYLE: Enhance hair vibrancy — shine spectrum, highlight-lowlight tonal depth. Preserve exact original color while maximizing chromatic richness.',
-                        OPTICIAN: 'MANDATORY HAIRSTYLE: Sharpen individual strand fiber acuity — follicle-level occlusion, sub-strand refraction density. Every fiber visible at 100% crop.',
-                        RESTORER: 'MANDATORY HAIRSTYLE: Restore and restyle hair texture — natural strand micro-texture with Kajiya-Kay rendering, flyaway taming, split-end repair. Very visible improvement.',
+                        SCULPTOR: 'MANDATORY HAIRSTYLE: VOLUME ARCHITECTURE ARTIST — build visible dimensional hair volume where flatness or lack of structure is clearly evident. Lift silhouette through layered light and shadow depth. Original haircut shape, hair length, and hairline stay fixed. Hair reads as natural scalp-rooted volume, genuinely improved.',
+                        COLORIST: 'MANDATORY HAIRSTYLE: TONAL SHINE DIRECTOR — maximize tonal richness and natural shine where hair appears dull or flat. Deepen highlight-lowlight variation and amplify natural luminosity. Hair color remains exactly the same. Hair reads as the same color, visibly richer and more alive.',
+                        OPTICIAN: 'MANDATORY HAIRSTYLE: STRAND CLARITY SPECIALIST — clarify hair-to-background edge definition and strand separation where softness or blur is evident. Clean hair outline, natural strand visibility, controlled flyaway edges. Hair boundary stays natural and organic. Original haircut, color, and texture character preserved.',
+                        RESTORER: 'MANDATORY HAIRSTYLE: HAIR TEXTURE RESTORER — repair hair texture where frizz, dryness, breakage, or flatness are clearly visible. Tame flyaways, restore natural smoothness, reduce damaged strand appearance. Very visible improvement on degraded zones only. Original haircut structure, hairline position, and hair identity stay intact throughout.',
                       },
                       balanced: {
-                        SCULPTOR: 'MANDATORY HAIRSTYLE: Moderate hair volume sculpting — natural layering and light-shadow dimension. Visible styling improvement.',
-                        COLORIST: 'MANDATORY HAIRSTYLE: Balanced hair color enhancement — natural shine and tonal depth. Preserve original color.',
-                        OPTICIAN: 'MANDATORY HAIRSTYLE: Moderate strand sharpening — clean fiber definition, natural refraction. Visible but not artificial.',
-                        RESTORER: 'MANDATORY HAIRSTYLE: Natural hair texture restoration — strand smoothing, moderate flyaway taming. Visible improvement while preserving natural character.',
+                        SCULPTOR: 'MANDATORY HAIRSTYLE: VOLUME ARCHITECTURE ARTIST — improve hair volume and dimensional light depth where natural flatness is visible. Add layered depth and soft silhouette lift. Original haircut shape, hair length, and hairline stay unchanged.',
+                        COLORIST: 'MANDATORY HAIRSTYLE: TONAL SHINE DIRECTOR — enhance natural hair shine and tonal depth for a healthy, luminous appearance. Balanced highlight-lowlight warmth. Hair color remains exactly the same — natural shine enhancement only.',
+                        OPTICIAN: 'MANDATORY HAIRSTYLE: STRAND CLARITY SPECIALIST — improve visible strand definition and hair-to-background clarity to a clean, natural state. Moderate flyaway control, natural strand readability. Result reads as natural and organic. Original color, haircut, and natural texture preserved.',
+                        RESTORER: 'MANDATORY HAIRSTYLE: HAIR TEXTURE RESTORER — restore natural hair texture to a smooth, healthy appearance where frizz or dullness is visible. Moderate strand smoothing and flyaway taming. Original haircut, hair color, and natural character stay intact.',
                       },
                       subtle: {
-                        SCULPTOR: 'MANDATORY HAIRSTYLE: Minimal volume adjustment — slight dimensional enhancement only.',
-                        COLORIST: 'MANDATORY HAIRSTYLE: Subtle shine enhancement only — no color shift.',
-                        OPTICIAN: 'MANDATORY HAIRSTYLE: Slight fiber tip sharpening — minimal flyaway definition.',
-                        RESTORER: 'MANDATORY HAIRSTYLE: Minor texture refinement at fiber-tip level only. Preserve natural strand character.',
+                        SCULPTOR: 'MANDATORY HAIRSTYLE: VOLUME ARCHITECTURE ARTIST — add the slightest dimensional lift where hair appears notably flat. Imperceptible volume enhancement only. Original haircut shape, hair length, and hairline stay exactly as-is.',
+                        COLORIST: 'MANDATORY HAIRSTYLE: TONAL SHINE DIRECTOR — add subtle luminosity where hair appears slightly dull. Hair color remains exactly the same — shine enhancement only. Hair reads as the same color, slightly more alive.',
+                        OPTICIAN: 'MANDATORY HAIRSTYLE: STRAND CLARITY SPECIALIST — lightly clarify soft hair edges and small flyaways where blur is noticeable. Minimal definition only. Natural strand character, haircut shape, and color stay intact.',
+                        RESTORER: 'MANDATORY HAIRSTYLE: HAIR TEXTURE RESTORER — apply minimal texture refinement where dryness or frizz is clearly present. Light surface smoothing only. All natural hair character stays intact.',
                       },
                     };
                     const intensityMap = hairByIntensity[intensityMode] || hairByIntensity.balanced;
