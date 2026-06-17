@@ -264,10 +264,10 @@ Copier-coller et compléter pour chaque nouveau technicien.
 ### PRÉ-REQUIS (avant de toucher au code)
 
 ```
-□ Slot choisi : V0 · V1 · V2 · V3  (indices 0-3)
+□ variantIndex choisi : 0 / 1 / 2 / 3  (V0·V1·V2·V3 = variantIndex 0-3, pas des noms de clés)
 □ TECHID (ALL_CAPS) : _______________  ex: REMBRANDT
 □ TechnicianType slug (lowercase) : _______________  ex: rembrandt
-□ vKey (v1/v2/v3/v4) : _______________  (slot+1, ex: slot 1 → v2)
+□ vKey (v1/v2/v3/v4) : _______________  (variantIndex + 1, ex: variantIndex=1 → v2)
 □ Philosophie en une phrase : _______________
 □ 3 PRIMARY criteria dans TECHNICIAN_WEAKNESS_AFFINITY : ___, ___, ___
 □ Focus principal : full_image · makeup · hairstyle · background
@@ -618,14 +618,15 @@ function build[Nom]Blend(
     ? `\n[INTENSE]: [Directive visuelle spécifique à intense — ce qui monte vraiment fort]`
     : '';
 
+  // ── QUALITYGOAL doit être déclaré AVANT faithfulGoal (pas d'hoisting const) ──
+  const qualityGoal = `[Objectif qualité en mode créatif — 1 phrase visuelle]`;
+
   // ── FAITHFUL GOAL per derivative ──────────────────────────────────────
   const faithfulGoal = renderMode !== 'faithful' ? qualityGoal : (dzp.faithfulGoals?.v[X] || dzp.faithfulGoal || '');
 
   // ── PHILOSOPHY (CRITIQUE: doit commencer par "[TECHID]: ") ────────────
   const philosophy = `[TECHID]: [Tagline]. [Description visuelle de la school en 2-3 phrases].
 [Param1 en langage visuel]: [valeur/description]. [Param2]: [valeur/description].${intenseDirective}`;
-
-  const qualityGoal = `[Objectif qualité en mode créatif — 1 phrase visuelle]`;
   const techDesc = `[Description courte du technicien — pour logs]`;
   const techName = `[Nom court]`;
 
