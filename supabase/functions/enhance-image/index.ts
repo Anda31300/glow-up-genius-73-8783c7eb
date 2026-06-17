@@ -2359,6 +2359,10 @@ serve(async (req) => {
               }
               // ─────────────────────────────────────────────────────────────────────────
 
+              // 🔬 M3.3: Deblur scope lock — Full Image + Background only
+              const normalizedSubCategoryForDeblurGate = (subCategory || '').toLowerCase();
+              const isDeblurAllowedFocus =
+                /background|arrière-plan|arriere-plan|full image|full-image|image complète|image complete/.test(normalizedSubCategoryForDeblurGate);
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
                 signatureBlend,
@@ -2409,9 +2413,12 @@ serve(async (req) => {
                 })(),
                 // 👥 v9.6.9: Blur detection based on Gemini diagnosis only
                 // Don't force blur - let Gemini decide, then apply balanced restoration
-                isBlurrySource: geminiAnalysisData?.technical_diagnosis?.sharpness === 'soft' ||
-                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'motion_blur' ||
-                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'out_of_focus',
+                // 🔬 M3.3: Deblur scope locked to Full Image + Background (Makeup + Hair → PRESERVE MODE)
+                isBlurrySource: isDeblurAllowedFocus && (
+                                  geminiAnalysisData?.technical_diagnosis?.sharpness === 'soft' ||
+                                  geminiAnalysisData?.technical_diagnosis?.sharpness === 'motion_blur' ||
+                                  geminiAnalysisData?.technical_diagnosis?.sharpness === 'out_of_focus'
+                                ),
                 // 🎨 v12.9.15: Master Canvas flag for anti-frame instructions
                 masterCanvasUsed: requiresMasterCanvas,
                 // 🔬 v18.1→v28.0: Faithful Derivative Context Engine (étage 2.5)
@@ -2729,7 +2736,9 @@ serve(async (req) => {
 
                   const fusionByTech: Record<string, string> = {
                     SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag}${sculptorZero}`,
-                    COLORIST: `Execute ${derLabel} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
+                    COLORIST: fusionIsMakeupFocus
+                      ? `Execute localized cosmetic color application only: visible lip color, visible cheek blush, eyelid color where applicable.${goalTag} ZERO split-toning. ZERO teal or amber grading. ZERO background color change. ZERO global CCT shift. ZERO global color wash. Cosmetic zones only: lips, cheeks, eyelids. ZERO geometry modification.`
+                      : `Execute ${derLabel} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
                     OPTICIAN: `Execute ${derLabel} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag} ZERO warmth drift.`,
                     RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag}${restorerZero}`,
                   };
@@ -2905,6 +2914,10 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🔬 V31 REFINEMENT STRENGTH: ${(modelAwareStrength ?? 0).toFixed(2)} (${targetCount} target${targetCount > 1 ? 's' : ''}, MAX from "${multiGoalResult.dominantGoal}", model: ${bananaModel})`);
             }
 
+            // 🔬 M3.3: Deblur scope lock for BLUR BOOST — Full Image + Background only
+            const normalizedSubCategoryForBlurGate = (subCategory || '').toLowerCase();
+            const isDeblurAllowedFocusForBlurGate =
+              /background|arrière-plan|arriere-plan|full image|full-image|image complète|image complete/.test(normalizedSubCategoryForBlurGate);
             // =========================================================
             // 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
             // =========================================================
@@ -2930,9 +2943,11 @@ serve(async (req) => {
               // 🛡️ v14 MC DEBLUR BYPASS: Master Canvas already applied SMART_RESTORATION_LOCK
               // Don't double-deblur — keep standard strength to avoid over-processing
               console.log(`[Variant ${i}] 🛡️ v14 MC DEBLUR BYPASS: blurry="${sharpnessValue}" but MC already deblurred → strength ${finalStrength} (no boost)`);
-            } else if (isBlurry) {
+            } else if (isBlurry && isDeblurAllowedFocusForBlurGate) {
               finalStrength = Math.min(BLUR_BOOST_MAX_CAP, modelAwareStrength + BLUR_BOOST_AMOUNT);
               console.log(`[Variant ${i}] 🔬 BLUR BOOST ACTIVATED: sharpness="${sharpnessValue}" → strength ${modelAwareStrength} → ${finalStrength} (+${BLUR_BOOST_AMOUNT})`);
+            } else if (isBlurry) {
+              console.log(`[Variant ${i}] 🔬 BLUR BOOST SKIPPED: focus="${subCategory}" — global deblur allowed only for Full Image / Background → strength ${finalStrength} (no boost)`);
             } else {
               console.log(`[Variant ${i}] 🔬 Image sharp: sharpness="${sharpnessValue}" → strength ${finalStrength} (no boost)`);
             }
