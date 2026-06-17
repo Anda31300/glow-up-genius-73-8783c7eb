@@ -2571,6 +2571,9 @@ serve(async (req) => {
                   const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
                   const techKeyMap: Record<string, 'v1' | 'v2' | 'v3' | 'v4'> = { SCULPTOR: 'v1', COLORIST: 'v2', OPTICIAN: 'v3', RESTORER: 'v4' };
                   const fusionTechKey = techKeyMap[techId] || 'v1';
+                  if (!techKeyMap[techId]) {
+                    console.warn(`[Variant ${i}] ⚠️ M2: Fusion Bridge fallback — techId="${techId}" not in techKeyMap → using 'v1'. Check philosophy parse: "${(signatureBlend.philosophy || '').substring(0, 40)}..."`);
+                  }
 
                   // 🔀 v27.0: Proportional Fusion Bridge — weighted CCT + blended goalTag
                   let cctValue: number;
