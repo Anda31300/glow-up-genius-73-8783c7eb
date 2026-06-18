@@ -26,9 +26,9 @@ const PLANS = [
     id: 'essential',
     icon: Zap,
     nameKey: 'Essential',
-    yearlyPrice: '9,99€',
+    yearlyPrice: '8,99€',
     monthlyPrice: '9,99€',
-    yearlyTotal: '119,88€/an',
+    yearlyTotal: '107,88€/an',
     yearlyCredits: 400,
     monthlyCredits: 240,
     hasTrial: true,
@@ -38,9 +38,9 @@ const PLANS = [
     id: 'pro',
     icon: Star,
     nameKey: 'Pro',
-    yearlyPrice: '15,99€',
+    yearlyPrice: '14,99€',
     monthlyPrice: '15,99€',
-    yearlyTotal: '191,88€/an',
+    yearlyTotal: '179,88€/an',
     yearlyCredits: 680,
     monthlyCredits: 400,
     hasTrial: false,
@@ -50,9 +50,9 @@ const PLANS = [
     id: 'elite',
     icon: Crown,
     nameKey: 'Elite',
-    yearlyPrice: '27,99€',
-    monthlyPrice: '27,99€',
-    yearlyTotal: '335,88€/an',
+    yearlyPrice: '28,99€',
+    monthlyPrice: '29,99€',
+    yearlyTotal: '347,88€/an',
     yearlyCredits: 1160,
     monthlyCredits: 700,
     hasTrial: false,
@@ -133,7 +133,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange, variant = 'default' 
           {PLANS.map((plan) => {
             const Icon = plan.icon;
             const credits = billing === 'yearly' ? plan.yearlyCredits : plan.monthlyCredits;
-            const price = plan.yearlyPrice; // same price yearly/monthly per our strategy
+            const price = billing === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
             const images = billing === 'yearly'
               ? Math.floor(plan.yearlyCredits / (plan.id === 'essential' ? 5 : 20))
               : Math.floor(plan.monthlyCredits / (plan.id === 'essential' ? 5 : 20));
