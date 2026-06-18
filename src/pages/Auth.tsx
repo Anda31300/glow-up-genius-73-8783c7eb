@@ -32,7 +32,16 @@ const signUpSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters")
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
     .regex(/[0-9]/, "Password must contain at least one number"),
-  birthDate: z.string().min(1, "Birth date is required"),
+  birthDate: z.string().min(1, "Birth date is required").refine((val) => {
+    if (!val) return false;
+    const birth = new Date(val + 'T00:00:00Z');
+    const today = new Date();
+    const age = today.getUTCFullYear() - birth.getUTCFullYear();
+    const m = today.getUTCMonth() - birth.getUTCMonth();
+    const d = today.getUTCDate() - birth.getUTCDate();
+    const hasHadBirthday = m > 0 || (m === 0 && d >= 0);
+    return (hasHadBirthday ? age : age - 1) >= 16;
+  }, { message: "You must be at least 16 years old to create an account." }),
   country: z.string().min(1, "Country is required"),
 });
 
@@ -63,6 +72,8 @@ const Auth = () => {
     password: "",
     birthDate: "",
     country: "",
+    termsAccepted: false,
+    marketingConsent: false,
   });
   
   // P0.3: Turnstile token (only used when feature flag enabled via VITE_TURNSTILE_SITE_KEY)
@@ -83,6 +94,12 @@ const Auth = () => {
       // P0-12: Block disposable/throwaway email domains
       if (isDisposableEmail(validated.email)) {
         toast.error(t('auth.disposableEmailToast'));
+        return;
+      }
+
+      // Sprint 1: Mandatory legal consent check
+      if (!signUpData.termsAccepted) {
+        toast.error(t('auth.termsCheckboxRequired'));
         return;
       }
 
@@ -113,6 +130,10 @@ const Auth = () => {
             birth_date: validated.birthDate,
             country: validated.country,
             language: navigator.language.split('-')[0] || 'en',
+            terms_accepted_at: new Date().toISOString(),
+            privacy_accepted_at: new Date().toISOString(),
+            marketing_consent: signUpData.marketingConsent,
+            marketing_consent_at: signUpData.marketingConsent ? new Date().toISOString() : null,
           },
           emailRedirectTo: `${window.location.origin}/upload`,
         },
@@ -382,7 +403,36 @@ const Auth = () => {
                   />
                 </div>
 
-                <LegalConsentMention />
+                {/* Legal consent — mandatory */}
+                <div className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    id="terms-consent"
+                    checked={signUpData.termsAccepted}
+                    onChange={(e) => setSignUpData({ ...signUpData, termsAccepted: e.target.checked })}
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 cursor-pointer accent-primary"
+                  />
+                  <label htmlFor="terms-consent" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+                    {t('auth.termsCheckboxPrefix')}
+                    <Link to="/legal/terms" className="underline hover:text-foreground">{t('auth.termsLink')}</Link>
+                    {t('auth.termsCheckboxJoin')}
+                    <Link to="/legal/privacy" className="underline hover:text-foreground">{t('auth.privacyLink')}</Link>.
+                  </label>
+                </div>
+
+                {/* Marketing opt-in — optional */}
+                <div className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    id="marketing-consent"
+                    checked={signUpData.marketingConsent}
+                    onChange={(e) => setSignUpData({ ...signUpData, marketingConsent: e.target.checked })}
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 cursor-pointer accent-primary"
+                  />
+                  <label htmlFor="marketing-consent" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+                    {t('auth.marketingCheckbox')}
+                  </label>
+                </div>
 
                 {/* P0.3: Turnstile widget — renders only when feature flag enabled */}
                 <TurnstileWidget onToken={setTurnstileToken} onExpire={() => setTurnstileToken("")} />

@@ -622,6 +622,11 @@ export const it = {
       emailAlreadyExistsToast: 'Esiste già un account con questa email. Accedi o reimposta la tua password.',
       accountCreatedToast: 'Account creato! Benvenuto su GlowRate.',
       accountCreatedConfirmToast: 'Account creato! Controlla la tua email per attivare il tuo account GlowRate.',
+      ageError: 'Devi avere almeno 16 anni per creare un account.',
+      termsCheckboxRequired: 'Devi accettare i Termini di servizio e l\'Informativa sulla privacy per continuare.',
+      termsCheckboxPrefix: 'Ho letto e accetto i ',
+      termsCheckboxJoin: ' e l\'',
+      marketingCheckbox: 'Acconsento a ricevere aggiornamenti e offerte da GlowRate via email.',
     },
     enhancement: {
       generateButton: 'Genera Miglioramenti',
