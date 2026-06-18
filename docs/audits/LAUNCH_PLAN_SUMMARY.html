@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GlowRate — Remaining Work to Launch</title>
+<title>GlowRate — Launch Readiness Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --coral:#FF6F61; --coral-soft:#FF8A78; --coral-light:#FFEDEA; --coral-pale:#FDF8F5; --coral-dark:#E85A4D;
     --text:#0F1115; --text-muted:#5E6270; --card:#FFFFFF; --border:#FFD9D4;
     --green:#22C55E; --green-bg:#DCFCE7; --orange:#F97316; --orange-bg:#FFF7ED;
-    --red:#EF4444; --red-bg:#FEF2F2; --yellow:#EAB308; --yellow-bg:#FEFCE8; --blue:#3B82F6; --blue-bg:#EFF6FF;
+    --red:#EF4444; --red-bg:#FEF2F2; --yellow:#EAB308; --yellow-bg:#FEFCE8;
+    --blue:#3B82F6; --blue-bg:#EFF6FF; --purple:#8B5CF6; --purple-bg:#F5F3FF;
     --radius:16px; --shadow:0 4px 24px rgba(255,111,97,0.10); --shadow-sm:0 2px 8px rgba(0,0,0,0.06);
   }
   html { scroll-behavior:smooth; }
@@ -18,48 +19,79 @@
   body { font-family:'Inter',sans-serif; background:var(--coral-pale); color:var(--text); line-height:1.6; min-height:100vh; }
 
   /* NAV */
-  .sticky-nav { position:sticky; top:0; z-index:100; background:rgba(253,248,245,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:10px 24px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .sticky-nav-label { font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.07em; margin-right:4px; }
-  .nav-link { display:inline-flex; align-items:center; gap:6px; padding:5px 14px; border-radius:100px; font-size:13px; font-weight:600; text-decoration:none; border:1.5px solid transparent; transition:all .15s; cursor:pointer; }
+  .sticky-nav { position:sticky; top:0; z-index:100; background:rgba(253,248,245,0.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:8px 20px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .sticky-nav-label { font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em; margin-right:4px; }
+  .nav-link { display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border-radius:100px; font-size:12px; font-weight:600; text-decoration:none; border:1.5px solid transparent; transition:all .15s; cursor:pointer; }
   .nav-link:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
   .nav-p0 { background:var(--red-bg); color:var(--red); border-color:#FECACA; } .nav-p0:hover { background:var(--red); color:#fff; }
   .nav-p1 { background:var(--orange-bg); color:var(--orange); border-color:#FED7AA; } .nav-p1:hover { background:var(--orange); color:#fff; }
   .nav-p2 { background:var(--yellow-bg); color:#92400E; border-color:#FDE68A; } .nav-p2:hover { background:var(--yellow); color:#fff; }
-  .nav-sep { color:var(--border); font-size:18px; }
+  .nav-sep { color:var(--border); font-size:16px; }
   .nav-anchor { color:var(--text-muted); border-color:var(--border); background:#fff; } .nav-anchor:hover { background:var(--coral); color:#fff; border-color:var(--coral); }
 
   /* HEADER */
   .header { background:linear-gradient(135deg,var(--coral) 0%,var(--coral-soft) 60%,#FFB347 100%); color:#fff; padding:52px 40px 44px; text-align:center; position:relative; overflow:hidden; }
-  .header-badge { display:inline-block; background:rgba(255,255,255,.2); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.35); border-radius:100px; padding:6px 20px; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:18px; }
-  .header h1 { font-size:clamp(28px,5vw,48px); font-weight:800; letter-spacing:-1px; margin-bottom:12px; }
+  .header-badge { display:inline-block; background:rgba(255,255,255,.2); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.35); border-radius:100px; padding:6px 20px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:18px; }
+  .header h1 { font-size:clamp(26px,5vw,46px); font-weight:800; letter-spacing:-1px; margin-bottom:12px; }
   .header h1 span { opacity:.8; font-weight:300; }
-  .header p { font-size:17px; opacity:.92; max-width:600px; margin:0 auto 26px; }
+  .header p { font-size:16px; opacity:.92; max-width:640px; margin:0 auto 26px; }
   .header-meta { display:flex; justify-content:center; gap:32px; flex-wrap:wrap; }
   .header-meta-item .num { display:block; font-size:28px; font-weight:800; line-height:1; }
-  .header-meta-item .lbl { font-size:12px; opacity:.85; text-transform:uppercase; letter-spacing:.06em; }
+  .header-meta-item .lbl { font-size:11px; opacity:.85; text-transform:uppercase; letter-spacing:.06em; }
   .hd { width:1px; background:rgba(255,255,255,.25); align-self:stretch; }
+  .header-update { margin-top:18px; font-size:12px; opacity:.7; }
 
   /* LAYOUT */
   .container { max-width:1080px; margin:0 auto; padding:40px 24px 80px; }
   .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media(max-width:768px){ .grid-2 { grid-template-columns:1fr; } .header-meta { gap:18px; } .hd { display:none; } }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  @media(max-width:768px){ .grid-2,.grid-3 { grid-template-columns:1fr; } .header-meta { gap:16px; } .hd { display:none; } }
 
-  .section { margin-bottom:48px; scroll-margin-top:64px; }
-  .section-title { font-size:21px; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
-  .section-title .icon { width:38px; height:38px; background:var(--coral-light); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
-  .section-intro { font-size:14px; color:var(--text-muted); margin:0 0 18px 48px; max-width:760px; }
+  .section { margin-bottom:52px; scroll-margin-top:64px; }
+  .section-title { font-size:20px; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+  .section-title .icon { width:36px; height:36px; background:var(--coral-light); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .section-intro { font-size:14px; color:var(--text-muted); margin:0 0 18px 46px; max-width:800px; }
+
+  /* PHASE TIMELINE */
+  .timeline { display:flex; flex-direction:column; gap:0; }
+  .phase { display:flex; gap:16px; padding:0 0 24px 0; position:relative; }
+  .phase::before { content:''; position:absolute; left:19px; top:40px; bottom:0; width:2px; background:var(--border); }
+  .phase:last-child::before { display:none; }
+  .phase-dot { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; border:3px solid; }
+  .phase-dot-red { background:var(--red-bg); border-color:var(--red); }
+  .phase-dot-orange { background:var(--orange-bg); border-color:var(--orange); }
+  .phase-dot-green { background:var(--green-bg); border-color:var(--green); }
+  .phase-dot-blue { background:var(--blue-bg); border-color:var(--blue); }
+  .phase-dot-purple { background:var(--purple-bg); border-color:var(--purple); }
+  .phase-dot-gray { background:#F3F4F6; border-color:#D1D5DB; }
+  .phase-content { flex:1; padding-top:8px; }
+  .phase-title { font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .phase-sub { font-size:13px; color:var(--text-muted); margin-top:4px; }
+  .phase-items { margin-top:8px; display:flex; flex-direction:column; gap:5px; }
+  .phase-item { font-size:12.5px; padding:6px 10px; border-radius:8px; border-left:3px solid; display:flex; align-items:flex-start; gap:6px; }
+  .phase-item-red { background:var(--red-bg); border-color:var(--red); color:#B91C1C; }
+  .phase-item-orange { background:var(--orange-bg); border-color:var(--orange); color:#9A3412; }
+  .phase-item-blue { background:var(--blue-bg); border-color:var(--blue); color:#1D4ED8; }
+  .phase-item-green { background:var(--green-bg); border-color:var(--green); color:#15803D; }
+  .phase-item-gray { background:#F9FAFB; border-color:#D1D5DB; color:var(--text-muted); }
 
   /* DECISION */
   .decision { background:linear-gradient(135deg,#FFF6F4,#FFEDEA); border:1.5px solid var(--coral-soft); border-radius:var(--radius); padding:24px 28px; }
-  .decision .verdict { font-size:20px; font-weight:800; color:var(--coral-dark); margin-bottom:8px; }
-  .decision p { font-size:14px; color:#7A2E22; max-width:840px; }
+  .decision .verdict { font-size:19px; font-weight:800; color:var(--coral-dark); margin-bottom:8px; }
+  .decision p { font-size:14px; color:#7A2E22; max-width:880px; line-height:1.7; }
   .decision .pill { display:inline-block; background:var(--coral); color:#fff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:100px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px; }
 
   /* CARD */
   .card { background:var(--card); border-radius:var(--radius); padding:22px 24px; box-shadow:var(--shadow-sm); border:1px solid var(--border); }
   .stat-card { text-align:center; }
-  .stat-card .v { font-size:34px; font-weight:800; line-height:1; }
-  .stat-card .l { font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-top:6px; }
+  .stat-card .v { font-size:32px; font-weight:800; line-height:1; }
+  .stat-card .l { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-top:6px; }
+
+  /* RESOLVED BANNER */
+  .resolved-banner { background:var(--green-bg); border:1.5px solid #86EFAC; border-radius:12px; padding:14px 18px; margin-bottom:16px; }
+  .resolved-banner-title { font-size:13px; font-weight:700; color:#15803D; margin-bottom:8px; }
+  .resolved-row { font-size:12.5px; color:#166534; display:flex; gap:8px; align-items:flex-start; padding:3px 0; }
+  .resolved-row .ok { color:#22C55E; font-size:14px; flex-shrink:0; margin-top:1px; }
 
   /* SCOPE NOTE */
   .scope { background:#F5F3FF; border:1px solid #DDD6FE; border-radius:12px; padding:16px 20px; margin-top:16px; }
@@ -68,39 +100,50 @@
   .scope code { background:#EDE9FE; padding:1px 5px; border-radius:4px; }
 
   /* BADGES */
-  .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:100px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; flex-shrink:0; }
-  .badge-p0 { background:var(--red-bg); color:var(--red); } .badge-p1 { background:var(--orange-bg); color:var(--orange); } .badge-p2 { background:var(--yellow-bg); color:#92400E; }
-  .badge-gdpr { background:#FEE2E2; color:#991B1B; } .badge-money { background:#ECFDF5; color:#047857; } .badge-trust { background:#EFF6FF; color:#1D4ED8; } .badge-verify { background:#F5F3FF; color:#6D28D9; }
+  .badge { display:inline-flex; align-items:center; padding:2px 9px; border-radius:100px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; flex-shrink:0; }
+  .badge-p0 { background:var(--red-bg); color:var(--red); }
+  .badge-p1 { background:var(--orange-bg); color:var(--orange); }
+  .badge-p2 { background:var(--yellow-bg); color:#92400E; }
+  .badge-gdpr { background:#FEE2E2; color:#991B1B; }
+  .badge-money { background:#ECFDF5; color:#047857; }
+  .badge-trust { background:#EFF6FF; color:#1D4ED8; }
+  .badge-security { background:#F5F3FF; color:#6D28D9; }
+  .badge-founder { background:#FEF9C3; color:#854D0E; }
+  .badge-new { background:#F0FDF4; color:#166534; border:1px solid #86EFAC; }
+  .badge-done { background:var(--green-bg); color:#166534; }
 
   /* ITEMS */
-  .item-list { display:flex; flex-direction:column; gap:11px; }
+  .item-list { display:flex; flex-direction:column; gap:10px; }
   .item { background:var(--card); border:1px solid var(--border); border-radius:13px; padding:18px 20px; }
-  .item.crit { border-color:#FECACA; box-shadow:0 0 0 1px #FEF2F2; }
-  .item-head { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:8px; }
-  .item-n { font-weight:800; font-size:15px; }
-  .item-t { font-weight:600; font-size:15px; }
-  .item-desc { font-size:13.5px; color:var(--text-muted); line-height:1.6; }
-  .item-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
-  .chip { font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:8px; background:var(--coral-pale); border:1px solid var(--border); color:var(--text-muted); }
+  .item.crit { border-color:#FECACA; }
+  .item.founder-dep { border-color:#FDE68A; background:#FFFBEB; }
+  .item-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .item-n { font-weight:800; font-size:14px; }
+  .item-t { font-weight:600; font-size:14.5px; }
+  .item-desc { font-size:13.5px; color:var(--text-muted); line-height:1.65; }
+  .item-meta { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
+  .chip { font-size:11px; font-weight:600; padding:3px 9px; border-radius:8px; background:var(--coral-pale); border:1px solid var(--border); color:var(--text-muted); }
   .chip b { color:var(--text); font-weight:700; }
   .item-why { font-size:12.5px; margin-top:9px; padding:8px 12px; border-radius:8px; line-height:1.55; }
   .why-red { background:var(--red-bg); color:#B91C1C; border-left:3px solid var(--red); }
   .why-orange { background:var(--orange-bg); color:#9A3412; border-left:3px solid var(--orange); }
+  .why-yellow { background:var(--yellow-bg); color:#92400E; border-left:3px solid var(--yellow); }
   .item-ev { font-size:11.5px; color:var(--text-muted); margin-top:8px; font-family:ui-monospace,monospace; }
 
-  /* PLAIN-LANGUAGE LAYER (💬 In plain terms) */
+  /* PLAIN LANGUAGE */
   .plain { font-size:13px; margin-top:10px; padding:10px 14px; border-radius:8px; background:#EFF6FF; border-left:3px solid #3B82F6; color:#1E40AF; line-height:1.6; }
   .plain b { color:#1E3A8A; }
-  .mini-plain { display:block; margin-top:5px; color:#1E40AF; font-size:12px; line-height:1.5; }
-  .gloss-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px 16px; }
-  @media(max-width:768px){ .gloss-grid { grid-template-columns:1fr; } }
-  .gloss { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:11px 14px; font-size:12.5px; color:var(--text-muted); line-height:1.55; }
-  .gloss b { color:var(--text); }
 
   /* MINI */
   .mini { background:var(--card); border:1px solid var(--border); border-radius:11px; padding:13px 16px; }
-  .mini-t { font-weight:600; font-size:14px; margin-bottom:2px; }
+  .mini-t { font-weight:600; font-size:14px; margin-bottom:2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .mini-s { font-size:12.5px; color:var(--text-muted); }
+  .mini-plain { display:block; margin-top:6px; font-size:12px; color:#1E40AF; padding:6px 10px; background:#EFF6FF; border-radius:6px; border-left:2px solid #3B82F6; line-height:1.55; }
+
+  /* SQL BLOCK */
+  .sql { background:#0F1115; border-radius:10px; padding:14px 16px; overflow-x:auto; margin-top:12px; }
+  .sql-label { font-size:10px; font-weight:700; color:#FF8A78; text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+  .sql pre { margin:0; font-family:ui-monospace,monospace; font-size:12px; line-height:1.6; color:#E8E8EA; white-space:pre-wrap; }
 
   /* DONE STRIP */
   .done-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px 22px; }
@@ -108,7 +151,7 @@
   .done-row { display:flex; gap:9px; align-items:flex-start; padding:5px 0; font-size:13px; border-bottom:1px solid var(--green-bg); }
   .done-row .ok { color:var(--green); flex-shrink:0; }
 
-  /* QUESTIONS */
+  /* Q&A */
   .q { background:var(--card); border:1px solid var(--border); border-left:3px solid var(--coral); border-radius:10px; padding:14px 18px; }
   .q-t { font-weight:600; font-size:14px; margin-bottom:3px; }
   .q-s { font-size:12.5px; color:var(--text-muted); }
@@ -118,10 +161,27 @@
   .tbl th { background:var(--coral-light); text-align:left; padding:10px 12px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--coral-dark); }
   .tbl td { padding:9px 12px; border-top:1px solid var(--border); color:var(--text-muted); }
   .tbl td b { color:var(--text); }
-  .sc { font-weight:800; } .sc-bad { color:var(--red); } .sc-mid { color:var(--orange); } .sc-good { color:var(--green); }
+  .sc { font-weight:800; }
+  .sc-bad { color:var(--red); } .sc-mid { color:var(--orange); } .sc-good { color:var(--green); }
 
-  .footer { text-align:center; padding:28px; font-size:13px; color:var(--text-muted); border-top:1px solid var(--border); margin-top:40px; }
+  /* READINESS TABLE */
+  .readiness { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; }
+  .readiness-row { display:grid; grid-template-columns:2fr 1fr 2fr; gap:0; border-top:1px solid var(--border); }
+  .readiness-row:first-child { border-top:none; background:var(--coral-light); }
+  .readiness-cell { padding:11px 16px; font-size:13px; }
+  .readiness-cell.header { font-size:11px; font-weight:700; color:var(--coral-dark); text-transform:uppercase; letter-spacing:.05em; }
+  .r-yes { color:var(--green); font-weight:700; }
+  .r-no { color:var(--red); font-weight:700; }
+  .r-cond { color:var(--orange); font-weight:700; }
+
+  .footer { text-align:center; padding:28px; font-size:12.5px; color:var(--text-muted); border-top:1px solid var(--border); margin-top:40px; }
   .footer strong { color:var(--coral); }
+
+  /* GLOSS */
+  .gloss-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px 16px; }
+  @media(max-width:768px){ .gloss-grid { grid-template-columns:1fr; } }
+  .gloss { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:11px 14px; font-size:12.5px; color:var(--text-muted); line-height:1.55; }
+  .gloss b { color:var(--text); }
 </style>
 </head>
 <body>
@@ -130,31 +190,36 @@
 <div class="sticky-nav">
   <span class="sticky-nav-label">Jump to</span>
   <a href="#decision" class="nav-link nav-anchor">⚖️ Decision</a>
-  <a href="#p0" class="nav-link nav-p0">🔴 P0 — Blockers (6)</a>
-  <a href="#p1" class="nav-link nav-p1">🟠 P1 (14)</a>
+  <a href="#roadmap" class="nav-link nav-anchor">🗺️ Roadmap</a>
+  <a href="#p0" class="nav-link nav-p0">🔴 P0 — Blockers (5)</a>
+  <a href="#p1" class="nav-link nav-p1">🟠 P1 (16)</a>
   <a href="#p2" class="nav-link nav-p2">🟡 P2 (15)</a>
   <span class="nav-sep">|</span>
-  <a href="#founder" class="nav-link nav-anchor">✅ Decisions resolved</a>
+  <a href="#founder" class="nav-link nav-anchor">✅ Founder decisions</a>
   <a href="#desktop" class="nav-link nav-anchor">🖥️ Desktop</a>
   <a href="#payments" class="nav-link nav-anchor">💳 Payments</a>
-  <a href="#done" class="nav-link nav-anchor">✅ Already locked</a>
+  <a href="#readiness" class="nav-link nav-anchor">📊 Readiness</a>
+  <a href="#done" class="nav-link nav-anchor">✅ Done</a>
   <a href="#glossaire" class="nav-link nav-anchor">💬 Glossary</a>
 </div>
 
 <!-- HEADER -->
 <div class="header">
-  <div class="header-badge">🔍 Truth-state · web/PWA-first launch</div>
-  <h1>GlowRate <span>— What's left to launch</span></h1>
-  <p>Only the work that actually remains. Everything already verified in code has been removed. Each item is what it is, why it matters, and how you know it's done.<br><span style="font-size:14px; opacity:.85;">💬 Every item is followed by an <b>"In plain terms"</b> note in simple language — no technical background needed. Glossary at the bottom of the page.</span></p>
+  <div class="header-badge">🔍 Truth-state · web/PWA-first launch · updated 2026-06-18</div>
+  <h1>GlowRate <span>— Launch Readiness Dashboard</span></h1>
+  <p>Verified against real code at HEAD <code style="background:rgba(255,255,255,.2);padding:2px 8px;border-radius:6px;font-size:13px;">eb09a7fb</code>. Items moved to "Done" when confirmed resolved in code. Each item: what it is, why it matters, how you know it's closed.<br><span style="font-size:13px;opacity:.85;">💬 Every item includes an <b>"In plain terms"</b> note in simple language.</span></p>
   <div class="header-meta">
-    <div class="header-meta-item"><span class="num">6</span><span class="lbl">P0 blockers</span></div>
+    <div class="header-meta-item"><span class="num">5</span><span class="lbl">P0 blockers</span></div>
     <div class="hd"></div>
-    <div class="header-meta-item"><span class="num">14</span><span class="lbl">P1 before scale</span></div>
+    <div class="header-meta-item"><span class="num">+1</span><span class="lbl">P0 founder-dep.</span></div>
+    <div class="hd"></div>
+    <div class="header-meta-item"><span class="num">16</span><span class="lbl">P1 before scale</span></div>
     <div class="hd"></div>
     <div class="header-meta-item"><span class="num">15</span><span class="lbl">P2 polish</span></div>
     <div class="hd"></div>
-    <div class="header-meta-item"><span class="num">~2–4 days</span><span class="lbl">P0 sprint</span></div>
+    <div class="header-meta-item"><span class="num">~3–5 days</span><span class="lbl">P0 sprint</span></div>
   </div>
+  <div class="header-update">Supersedes all previous versions · 2 P0s resolved this session (age gate ✓, showcase data confirmed real ✓)</div>
 </div>
 
 <div class="container">
@@ -162,112 +227,212 @@
   <!-- DECISION -->
   <div class="section" id="decision">
     <div class="section-title"><div class="icon">⚖️</div>Launch decision</div>
+
+    <div class="resolved-banner">
+      <div class="resolved-banner-title">✅ Resolved this session — moved to Done</div>
+      <div class="resolved-row"><span class="ok">✓</span><div><b>Age gate 16+ + consent capture</b> — committed in <code>eb8ed87e</code>: Zod schema blocks underage signup, mandatory ToS checkbox, optional marketing opt-in, consent timestamps stored in profiles.</div></div>
+      <div class="resolved-row"><span class="ok">✓</span><div><b>Showcase scores confirmed real</b> — <code>heroShowcaseData.ts</code> header: "Auto-generated by run_matrix.py — real GlowRate pipeline outputs only". Not mock data. P0-5 closed.</div></div>
+      <div class="resolved-row"><span class="ok">✓</span><div><b>OG image SVG domain fixed</b> — <code>public/og-image.svg</code> line 116 was <code>glowrate.app</code> → now <code>glowrate.io</code>. (HTML uses .png which was already correct.)</div></div>
+      <div class="resolved-row"><span class="ok">✓</span><div><b>S1-A + S1-B security migrations committed</b> — <code>20260618005_security_rls_fixes.sql</code>: owner-scoped generated-images UPDATE/DELETE + user_feedback ON DELETE CASCADE.</div></div>
+    </div>
+
     <div class="decision">
-      <span class="pill">Conditional launch after P0 fixes</span>
-      <div class="verdict">Not ready today — but close, and nothing left is architectural.</div>
+      <span class="pill">Conditional launch — 5 P0s + 1 founder-dep. remain</span>
+      <div class="verdict">Security backbone confirmed strong. Remaining blockers are legal, ops, and content — not architectural.</div>
       <p>
-        The <b>security backbone is genuinely strong for data &amp; privilege — now proven line-by-line in audit §19</b> (auth gates block unpaid AI calls, atomic credits, RLS column lockdown, no self-grant admin, fail-closed webhook signatures, server-side plan gates). The one honest caveat from that evidence sweep: <b>abuse/cost-control</b> needs hardening before paid scale (3 new P2 items 13–15) — but that is not a data-breach risk. What blocks launch is <b>not security</b> — it's <b>law, money-integrity, and trust</b>: a missing age gate, an unconfirmed monthly credit cycle, unverified data-deletion in prod, unproven trust claims on the homepage, and a working tree that may not even build cleanly. All are small and well-scoped. Clear the 6 P0 items (a 2–4 day sprint) and a web/PWA soft-launch is defensible.
+        The <b>code is well-secured</b>: auth gates, atomic credits, RLS column lockdown, admin separation, fail-closed webhooks — all proven line-by-line. Two P0s closed this session (age gate, showcase data). What blocks launch today is operational and content:
+        <b>pg_cron jobs must be registered</b> in Supabase (monthly credits + GDPR purge), <b>account deletion must be tested end-to-end in prod</b>, <b>hero component files are untracked</b> (clean checkout = broken landing), <b>showcase images need royalty-free replacements</b>, and <b>a self-serve cancel path</b> must exist before public paid launch (EU consumer law — but requires LemonSqueezy store creation first).
+        None require architectural rework. This is a <b>3–5 day sprint to conditional launch</b>.
       </p>
-      <div class="plain">💬 <b>In plain terms:</b> the app is technically solid and well secured — that part is verified. What prevents launching today is <b>6 specific items</b>, mostly legal (verify users' age, prove that data deletion really works) and trust (examples displayed as if they were real results). Nothing needs rebuilding: it's <b>2–4 days of well-scoped work</b>, and then the web version can launch.</div>
+      <div class="plain">💬 <b>In plain terms:</b> two items were confirmed done this session. Five remain: register scheduled tasks (5 min of database work), test that account deletion actually works in production, commit the new homepage files so a clean install would work, swap in the new photos, and ensure customers can cancel without emailing support (waiting on LemonSqueezy account). <b>The site is sound — this is ops and content, not engineering.</b></div>
     </div>
 
-    <div class="grid-2" style="margin-top:16px;">
+    <div class="grid-3" style="margin-top:16px;">
       <div class="card stat-card"><div class="v" style="color:var(--green);">Strong</div><div class="l">Backend security (verified)</div></div>
-      <div class="card stat-card"><div class="v" style="color:var(--red);">6 P0</div><div class="l">pg_cron · age gate · deletion · hygiene · trust · images</div></div>
+      <div class="card stat-card"><div class="v" style="color:var(--red);">5 P0</div><div class="l">pg_cron · deletion · files · images · cancel*</div></div>
+      <div class="card stat-card"><div class="v" style="color:var(--orange);">2 new P1</div><div class="l">S1-A (storage) · S1-B (RGPD FK)</div></div>
     </div>
 
-    <!-- SCOPE NOTE — full transparency about what was removed -->
     <div class="scope">
-      <div class="scope-t">📐 Scope note — what changed vs the old plan (full transparency)</div>
+      <div class="scope-t">📐 Scope — what this plan covers and what it doesn't</div>
       <ul>
-        <li><b>Launch surface = web/PWA-first.</b> The old app-store / Apple-Google IAP timeline is <b>deferred, not done</b>: RevenueCat backend exists but the SDK + Capacitor wrapper are absent. Web payments run through LemonSqueezy instead.</li>
-        <li><b>Self-hosted GPU migration removed.</b> The old "Sprint 0 — GPU + FLUX Kontext/Qwen replaces Gemini" blocking gate is <b>not a launch blocker</b>: production runs on the existing Gemini + Replicate stack and works. That migration is a separate post-launch cost play, out of scope here.</li>
-        <li><b>All "already done" P0/P1 items removed</b> — they were re-verified against code and moved to the compact <a href="#done" style="color:#6D28D9; font-weight:600;">Already locked</a> strip so nobody re-opens them.</li>
+        <li><b>Launch surface = web/PWA-first.</b> App-store / Apple-Google IAP is deferred: RevenueCat backend exists but SDK + Capacitor wrapper are absent. Web payments run through LemonSqueezy.</li>
+        <li><b>Self-hosted GPU migration is out of scope.</b> Production runs on Gemini + Replicate. GPU migration is a post-launch cost play.</li>
+        <li><b>LemonSqueezy account not yet created.</b> All LemonSqueezy verifications (variant IDs, webhook, customer portal) are pending and cannot be completed until the founder opens the account.</li>
+        <li><b>"Already done" items removed from P0/P1</b> — confirmed in code and moved to the <a href="#done" style="color:#6D28D9;font-weight:600;">Already locked</a> strip.</li>
       </ul>
-      <div class="plain" style="margin-top:12px;">💬 <b>In plain terms:</b> we launch first as a <b>website</b> (installable like an app straight from the browser — that's what a PWA is). The Apple and Google stores come later. And everything already finished has been removed from this page, so it only shows <b>what actually remains to be done</b>.</div>
+      <div class="plain" style="margin-top:10px;">💬 <b>In plain terms:</b> we launch first as a <b>website</b> (installable from the browser like an app — that's a PWA). Apple and Google stores come later. And all LemonSqueezy setup (payment variants, webhook, cancel link) is on hold until the founder creates the account.</div>
     </div>
 
-    <p style="font-size:12px; color:var(--text-muted); margin-top:12px;">Source of truth: <b>ULTIMATE_PRE_LAUNCH_AUDIT_2026_FINAL.md</b> (2026-06-10, read-only, every claim code-verified). This page is the action view of that audit.</p>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">Source: HEAD <code>eb09a7fb</code> · All claims verified against live source files · Updated 2026-06-18.</p>
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="section" id="roadmap">
+    <div class="section-title"><div class="icon">🗺️</div>Launch roadmap — 6 phases in order</div>
+    <p class="section-intro">Each phase unlocks the next. Do not skip. Push ≠ Deploy ≠ Launch.</p>
+
+    <div class="timeline">
+      <div class="phase">
+        <div class="phase-dot phase-dot-red">A</div>
+        <div class="phase-content">
+          <div class="phase-title">Phase A — Code freeze &amp; push <span class="badge badge-p0">Current priority</span></div>
+          <div class="phase-sub">Close remaining code-level items, run TSC + build, push to remote. Does NOT make the site live.</div>
+          <div class="phase-items">
+            <div class="phase-item phase-item-red">✗ Working-tree hygiene: commit hero showcase files together (HeroShowcaseCarousel.tsx, heroShowcaseData.ts, components/showcase/*)</div>
+            <div class="phase-item phase-item-red">✗ Apply migration 20260618005 (S1-A storage + S1-B RGPD FK) in Supabase dashboard</div>
+            <div class="phase-item phase-item-orange">✗ P1 code patches: server-side promo rate limit · generated-images migration · gift card cap</div>
+            <div class="phase-item phase-item-green">✓ og-image.svg domain fixed · S1-A/S1-B migrations written · age gate committed · SEO/metadata committed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot phase-dot-orange">B</div>
+        <div class="phase-content">
+          <div class="phase-title">Phase B — Dashboard &amp; secrets setup <span class="badge badge-founder">Founder</span></div>
+          <div class="phase-sub">Configure all 13 Supabase secrets, register pg_cron jobs, set Turnstile keys, enable AI billing alerts.</div>
+          <div class="phase-items">
+            <div class="phase-item phase-item-red">✗ Register pg_cron: glowrate-monthly-credit-sync + daily-data-purge (runbook in P0 #1 below)</div>
+            <div class="phase-item phase-item-orange">✗ Set VITE_TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY (anti-bot goes live)</div>
+            <div class="phase-item phase-item-orange">✗ Enable AI billing alerts at 50%/75%/90% (Google AI Studio + Replicate dashboards)</div>
+            <div class="phase-item phase-item-blue">✗ LemonSqueezy account creation → 11 variants + webhook secret → 13 secrets configured</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot phase-dot-blue">C</div>
+        <div class="phase-content">
+          <div class="phase-title">Phase C — Deploy &amp; verify <span class="badge badge-founder">Founder</span></div>
+          <div class="phase-sub">Redeploy all Edge Functions, verify Cloudflare domain + SSL, verify DKIM.</div>
+          <div class="phase-items">
+            <div class="phase-item phase-item-blue">✗ Deploy: supabase functions deploy --all (especially create-checkout + lemonsqueezy-webhook)</div>
+            <div class="phase-item phase-item-blue">✗ Verify glowrate.io DNS + SSL certificate in Cloudflare</div>
+            <div class="phase-item phase-item-blue">✗ Verify Resend DKIM + transactional emails</div>
+            <div class="phase-item phase-item-orange">✗ Run account deletion E2E: create test user → delete → verify nothing remains in DB + Storage</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot phase-dot-purple">D</div>
+        <div class="phase-content">
+          <div class="phase-title">Phase D — Payment E2E <span class="badge badge-money">Money</span></div>
+          <div class="phase-sub">Test all 11 LemonSqueezy SKUs end-to-end with a real card. Credits must land and subscriptions must activate.</div>
+          <div class="phase-items">
+            <div class="phase-item phase-item-blue">✗ Real purchase test: all 11 variants → credits granted + subscription activated</div>
+            <div class="phase-item phase-item-blue">✗ Webhook E2E: payment → lemonsqueezy-webhook fires → profile updated</div>
+            <div class="phase-item phase-item-blue">✗ Get written AUP pre-approval from LemonSqueezy (AI face enhancement use case)</div>
+            <div class="phase-item phase-item-blue">✗ KYC a backup processor (Stripe direct or Mollie) — idle, ready to switch</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot phase-dot-green">E</div>
+        <div class="phase-content">
+          <div class="phase-title">Phase E — Closed soft launch (3–5 testers) <span class="badge badge-trust">Trust</span></div>
+          <div class="phase-sub">Internal / invited users only. Monitor errors, credit flow, scoring. No public traffic.</div>
+          <div class="phase-items">
+            <div class="phase-item phase-item-green">✗ Invite 3–5 testers, monitor Sentry + logs for 48h</div>
+            <div class="phase-item phase-item-green">✗ Confirm pg_cron credit refill fires on next 1st-of-month</div>
+            <div class="phase-item phase-item-green">✗ Ship royalty-free showcase images (P0 #4) — must land before public</div>
+            <div class="phase-item phase-item-green">✗ Desktop Pareto pass (P1 #9) — recommended before public for paid conversion</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-dot phase-dot-gray">F</div>
+        <div class="phase-content">
+          <div class="phase-title">Phase F — Public paid launch</div>
+          <div class="phase-sub">Open to external users + paid traffic. All P0s closed, all payments verified, cancel path available.</div>
+          <div class="phase-items">
+            <div class="phase-item phase-item-gray">✗ Self-serve cancel/customer portal link live (LemonSqueezy store slug required)</div>
+            <div class="phase-item phase-item-gray">✗ Company legal identity (NIPC + address) added to legal docs</div>
+            <div class="phase-item phase-item-gray">✗ DPIA drafted + counsel sign-off on Schrems II + biometric data question</div>
+            <div class="phase-item phase-item-gray">✗ Announce launch to LemonSqueezy before any traffic spike</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- P0 -->
   <div class="section" id="p0">
-    <div class="section-title"><div class="icon">🔴</div>P0 — Launch blockers (6)</div>
-    <p class="section-intro">Do not launch from the current working tree until all 6 are closed. Execute one at a time. <b>Founder decisions of 2026-06-10 are folded in</b> (credit model confirmed, brand approved, pricing locked, images to be replaced).<br><span style="color:#1E40AF;">💬 <b>P0 = blocking</b>: the site does not go live until these 6 items are closed.</span></p>
+    <div class="section-title"><div class="icon">🔴</div>P0 — Launch blockers (5 remaining + 1 founder-dependency)</div>
+    <p class="section-intro">Do not open public traffic until all 6 are closed. Items 1–4 are ops/content. Item 5 (cancel path) is a P0 for public paid launch but requires the founder to create the LemonSqueezy account first — no code change is possible until then.<br><span style="color:#1E40AF;">💬 <b>P0 = site does not go live until these are closed.</b></span></p>
     <div class="item-list">
 
       <div class="item crit">
-        <div class="item-head"><span class="item-n">1.</span><span class="item-t">Enable pg_cron in prod — it powers BOTH the monthly credit refill AND GDPR deletion</span><span class="badge badge-p0">P0</span><span class="badge badge-money">Money</span><span class="badge badge-gdpr">GDPR</span></div>
-        <div class="item-desc"><b>pg_cron is enabled (confirmed 2026-06-10), but the jobs are not necessarily registered.</b> Two cron-dependent features: (1) monthly credit refill <code>sync_monthly_credits()</code> — its schedule line is <i>active but guarded</i> (<code>20260502004</code>), so the job exists only if pg_cron was on when the migration ran; (2) GDPR data-purge <code>run_scheduled_purge()</code> — its schedule is <b>commented out on purpose</b> (<code>20260505004</code> lines 277-292), so it is <b>definitely not running</b> until activated by hand after a dry-run. Credit model itself is correct: founder-confirmed non-cumulative subscription credits, boosts carry over, expiry keeps only unfinished boosts — matches <code>rc-webhook</code> EXPIRATION.</div>
-        <div class="item-why why-red">⚡ Until registered: yearly subscribers never get monthly refills → empty accounts → refunds; AND the promised auto-deletion never runs → GDPR exposure.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>both jobs visible in cron.job + credit refill tested</b></span><span class="chip">Validate: <b>SELECT * FROM cron.job; + sync test + purge dry-run</b></span><span class="chip">Effort: <b>~30 min</b></span></div>
-        <div class="plain">💬 <b>In plain terms:</b> two automatic tasks must run on their own on the server — the one that <b>gives subscribers their credits back every month</b>, and the one that <b>deletes old photos</b> as promised in the privacy policy. The "engine" that runs these tasks is switched on, but the tasks themselves are probably not scheduled yet. Just paste the script below into the Supabase tool (~5 minutes, step by step, with a dry-run before anything is deleted). Without this: paying subscribers with empty accounts in month 2, and photos that never get erased.</div>
-        <div class="item-ev">⚠️ The purge deletes <code>history</code> ROWS but NOT Storage files → orphaned images (P1 #10). P2: unify allocation numbers (Pro 600 vs 650, Elite 1200 vs 1250).</div>
-        <div style="margin-top:12px; background:#0F1115; border-radius:10px; padding:14px 16px; overflow-x:auto;">
-          <div style="font-size:11px; font-weight:700; color:#FF8A78; text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px;">▶ Runbook — paste in Supabase → SQL Editor, in order</div>
-          <pre style="margin:0; font-family:ui-monospace,monospace; font-size:12px; line-height:1.6; color:#E8E8EA; white-space:pre-wrap;">-- STEP 1 — see what's scheduled right now
+        <div class="item-head"><span class="item-n">1.</span><span class="item-t">Register pg_cron jobs — monthly credits + GDPR auto-purge</span><span class="badge badge-p0">P0</span><span class="badge badge-money">Money</span><span class="badge badge-gdpr">GDPR</span></div>
+        <div class="item-desc">pg_cron is enabled (confirmed 2026-06-10) but the two dependent jobs may not be registered: <b>(1)</b> <code>sync_monthly_credits()</code> — its migration is gated, so the job exists only if pg_cron was on when the migration ran; <b>(2)</b> <code>run_scheduled_purge()</code> — intentionally commented out in migration, <b>definitely not running</b> until activated by hand after a dry-run. Check with <code>SELECT * FROM cron.job</code> — if absent, run the runbook below.</div>
+        <div class="item-why why-red">⚡ Without (1): yearly subscribers get no monthly refills → empty accounts → refunds. Without (2): auto-deletion never fires → GDPR Art. 17 breach.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>both jobs in cron.job + credit refill tested + purge dry-run approved</b></span><span class="chip">Effort: <b>~30 min</b></span><span class="chip">Owner: <b>founder (Supabase dashboard)</b></span></div>
+        <div class="plain">💬 <b>In plain terms:</b> two automatic server tasks must be scheduled — one gives subscribers their credits back each month, one deletes old photos as promised. The engine is on, the tasks themselves may not be scheduled yet. Paste the SQL below into Supabase → SQL Editor, in order, to register them.</div>
+        <div class="sql">
+          <div class="sql-label">▶ Runbook — paste in Supabase → SQL Editor, in order</div>
+          <pre>-- STEP 1 — see what's scheduled right now
 SELECT jobid, jobname, schedule, active, command
 FROM cron.job ORDER BY jobname;
--- (daily-data-purge will be absent — that's expected)
+-- (daily-data-purge will be absent — expected)
 
--- STEP 2 — register the monthly credit refill if missing, then test it
+-- STEP 2 — register monthly credit refill if missing, then test it
 SELECT cron.schedule('glowrate-monthly-credit-sync', '5 0 1 * *',
                      $$SELECT public.sync_monthly_credits()$$)
 WHERE NOT EXISTS (SELECT 1 FROM cron.job
                   WHERE jobname = 'glowrate-monthly-credit-sync');
-SELECT * FROM public.sync_monthly_credits();   -- returns updated/skipped = proof it works
+SELECT * FROM public.sync_monthly_credits(); -- proof it works
 
--- STEP 3A — GDPR purge: DRY-RUN first (deletes nothing, just shows what would go)
+-- STEP 3A — GDPR purge: DRY-RUN first (deletes nothing)
 SELECT * FROM public.preview_expired_history();
 
--- STEP 3B — ONLY if the preview looks right: schedule the daily 04:00 UTC purge
+-- STEP 3B — ONLY if preview looks right: schedule the daily 04:00 UTC purge
 SELECT cron.schedule('daily-data-purge', '0 4 * * *',
                      $$SELECT public.run_scheduled_purge()$$)
 WHERE NOT EXISTS (SELECT 1 FROM cron.job
                   WHERE jobname = 'daily-data-purge');</pre>
         </div>
+        <div class="item-ev">⚠️ The purge deletes <code>history</code> DB rows but NOT Storage files → P1 #11. P2: reconcile Pro 600 vs 650, Elite 1200 vs 1250 credit allotments.</div>
       </div>
 
       <div class="item crit">
-        <div class="item-head"><span class="item-n">2.</span><span class="item-t">Add an age gate (16+) at signup</span><span class="badge badge-p0">P0</span><span class="badge badge-gdpr">GDPR</span></div>
-        <div class="item-desc">Signup collects <code>birth_date</code> (<code>Auth.tsx:35</code>) but <b>never validates age</b>. The privacy policy says 16+, yet nothing enforces it — while the product uploads faces and processes biometric-adjacent markers.</div>
-        <div class="item-why why-red">⚡ Minors uploading faces for AI editing with no gate = serious GDPR Art. 8 exposure. Lowest-effort P0.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the site asks for a birth date but <b>never checks the age</b>. A 12-year-old can sign up and send photos of their face to an AI — forbidden in Europe without a check. One hour of work to block signups under 16. The fastest P0 on the list.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>signup blocked without 16+ confirmation</b></span><span class="chip">Validate: <b>manual signup test</b></span><span class="chip">Effort: <b>~1h</b></span></div>
-        <div class="item-ev">Add a required checkbox / derived check from birth_date in the signup zod schema.</div>
+        <div class="item-head"><span class="item-n">2.</span><span class="item-t">Verify account deletion end-to-end in production</span><span class="badge badge-p0">P0</span><span class="badge badge-gdpr">GDPR</span></div>
+        <div class="item-desc">The <code>delete-account-data</code> function is well-built (purges 6 storage buckets, anonymizes transactions for PT tax law, cascades the auth user). It has <b>never been confirmed working end-to-end in production</b>. Must be tested before users can invoke the right to erasure.</div>
+        <div class="item-why why-red">⚡ A right to erasure that silently half-fails is worse than none. Must be proven before going live.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>test user fully gone — DB + all 6 storage buckets empty</b></span><span class="chip">Test: <b>create test account → delete → verify</b></span><span class="chip">Effort: <b>~1h</b></span></div>
+        <div class="plain">💬 <b>In plain terms:</b> the "delete my account" button must truly erase everything — photos, data, profile. The code looks solid but nobody has confirmed it works in real conditions yet. One throwaway account is enough to test.</div>
       </div>
 
       <div class="item crit">
-        <div class="item-head"><span class="item-n">3.</span><span class="item-t">Run the account-deletion flow end-to-end against prod</span><span class="badge badge-p0">P0</span><span class="badge badge-gdpr">GDPR</span></div>
-        <div class="item-desc">The <code>delete-account-data</code> function is well-built (purges 6 storage buckets, anonymizes transactions for PT tax law, cascades the auth user). It has <b>never been confirmed working end-to-end on production</b>.</div>
-        <div class="item-why why-orange">⚡ A "right to erasure" that silently half-fails is worse than none. Must be proven before users can request it.</div>
-        <div class="plain">💬 <b>In plain terms:</b> when someone asks for their account to be deleted, <b>everything</b> must truly disappear, photos included. The code exists and looks well built, but nobody has verified it in real conditions yet. The test: create a throwaway account, delete it, and check that nothing remains anywhere.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>test user fully gone (DB + storage)</b></span><span class="chip">Validate: <b>create → delete → verify buckets empty</b></span><span class="chip">Effort: <b>~1h</b></span></div>
+        <div class="item-head"><span class="item-n">3.</span><span class="item-t">Working-tree hygiene — commit hero showcase files together</span><span class="badge badge-p0">P0</span><span class="badge badge-trust">Hygiene</span></div>
+        <div class="item-desc">The landing page imports <b>three untracked files</b> that are not committed to the repo: <code>HeroShowcaseCarousel.tsx</code>, <code>components/showcase/*</code>, <code>heroShowcaseData.ts</code>. A clean checkout of the current branch <b>will not build the new homepage</b>. Brand is signed off (coral, H1 "Your photos, but better.", logo) — this is purely mechanical hygiene. Also clean up: two unauthorized-experiment backup patches at root, <code>visuals/</code> folder (167 files / 39 MB), ~14 ad-hoc Python scripts.</div>
+        <div class="item-why why-red">⚡ Shipping from a partial commit puts a broken landing in history. Build dependency is the real blocker.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>landing builds from clean git checkout</b></span><span class="chip">Validate: <b>tsc --noEmit + vite build + visual QA</b></span><span class="chip">Effort: <b>~1.5h</b></span></div>
+        <div class="plain">💬 <b>In plain terms:</b> the new homepage depends on files not yet saved to the official project. If we deployed from a fresh copy today, the homepage would be broken. Commit the right files together, delete the drafts.</div>
+        <div class="item-ev">Commit: HeroShowcaseCarousel.tsx + components/showcase/* + heroShowcaseData.ts · .gitignore visuals/ · delete backup_*unauthorized* patches.</div>
       </div>
 
       <div class="item crit">
-        <div class="item-head"><span class="item-n">4.</span><span class="item-t">Working-tree hygiene (brand now approved — mechanical only)</span><span class="badge badge-p0">P0</span><span class="badge badge-trust">Hygiene</span></div>
-        <div class="item-desc"><b>Brand is signed off</b> (coral confirmed, new H1 "Your photos, but better.", asset logo — founder Q5). What remains is purely mechanical: the landing imports <b>untracked files</b> (<code>HeroShowcaseCarousel.tsx</code>, <code>components/showcase/*</code>, <code>heroShowcaseData.ts</code>) so a clean checkout won't build the new hero — commit them together. Plus repo landmines: two "unauthorized"/experiment backup patches at root, <code>visuals/</code> (167 files / 39 MB, not in .gitignore), ~14 ad-hoc Python scripts.</div>
-        <div class="item-why why-red">⚡ A partial commit ships a broken landing into history. Build dependency is the real blocker now, not the design decision.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the new homepage depends on files that haven't been saved into the official project yet. If we published today from a clean copy, <b>the homepage would be broken</b>. The project needs tidying up: save the right files together, and throw away the drafts and experiment files lying around.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>landing builds from clean checkout</b></span><span class="chip">Validate: <b>tsc --noEmit + prod build + visual QA</b></span><span class="chip">Effort: <b>~1.5h</b></span></div>
-        <div class="item-ev">Commit hero showcase files together · .gitignore visuals/ · delete backup_*unauthorized* patches (NOT applied; superseded).</div>
+        <div class="item-head"><span class="item-n">4.</span><span class="item-t">Replace showcase images with royalty-free-based set</span><span class="badge badge-p0">P0</span><span class="badge badge-trust">Legal</span></div>
+        <div class="item-desc">Current showcase images are AI-generated/owned (low legal risk). Founder Q3 (2026-06-10): replace with before/after images built from <b>royalty-free stock photos</b>. Swap assets in <code>public/assets/examples/</code> and keep a short license record for each stock photo used. Scores in <code>heroShowcaseData.ts</code> are already real pipeline outputs — no change needed there.</div>
+        <div class="item-why why-orange">⚡ Royalty-free still has license conditions. Keep proof on file — most-visited page must be legally defensible.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>new images shipped + license record on file</b></span><span class="chip">Validate: <b>visual review + license file in /docs</b></span><span class="chip">Effort: <b>~design time</b></span></div>
+        <div class="plain">💬 <b>In plain terms:</b> swap the example photos and keep a written record of which stock library each came from. "Royalty-free" still has terms — the proof must live in a folder, not in memory.</div>
       </div>
 
-      <div class="item crit">
-        <div class="item-head"><span class="item-n">5.</span><span class="item-t">Replace mock showcase scores with real or clearly-illustrative ones</span><span class="badge badge-p0">P0</span><span class="badge badge-trust">Trust</span></div>
-        <div class="item-desc"><b>"10K+ Enhanced Photos" is confirmed real</b> (thousands of team generations — founder Q4); keep it, just never let the displayed number exceed the genuine count. The remaining issue: the before/after <b>scores are mock data</b> (6.2→8.4, 5.8→8.9 in <code>heroShowcaseData.ts</code>, header says "TEMPORARY MOCK — Phase 1") shown as if real. Either wire real scores or label them "illustrative example."</div>
-        <div class="item-why why-orange">⚡ Mock results presented as real = consumer-protection / false-advertising risk and trust collapse if discovered.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the before/after scores shown on the homepage (e.g. 6.2 → 8.4) are <b>made-up examples</b>, not real results. Showing them as real = false advertising. Two options: display real scores, or clearly write "illustrative example". The "10K+ photos" counter, on the other hand, is genuine — we keep it.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>scores real, or labeled "illustrative"</b></span><span class="chip">Validate: <b>visual review</b></span><span class="chip">Effort: <b>~1h</b></span></div>
-      </div>
-
-      <div class="item crit">
-        <div class="item-head"><span class="item-n">6.</span><span class="item-t">Replace showcase images with new royalty-free-stock-based set</span><span class="badge badge-p0">P0</span><span class="badge badge-trust">Legal</span></div>
-        <div class="item-desc"><b>Founder Q3:</b> the current examples are AI-generated/owned (low legal risk — no third-party faces), but will be <b>replaced with cleaner new before/after images built from royalty-free stock photos</b>. Swap the assets in <code>public/assets/examples/</code> and keep a short license record for the stock used.</div>
-        <div class="item-why why-orange">⚡ Royalty-free still has license terms — keep proof on file so the most-viewed page is defensible.</div>
-        <div class="plain">💬 <b>In plain terms:</b> replace the current example images with new ones built from royalty-free stock photos — and <b>keep a written record of the license</b> for each photo used. "Royalty-free" still comes with conditions: the proof must live in a folder, not in someone's memory.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>new images shipped + license record kept</b></span><span class="chip">Validate: <b>visual review + license file</b></span><span class="chip">Effort: <b>~design time</b></span></div>
+      <div class="item founder-dep">
+        <div class="item-head"><span class="item-n">5.</span><span class="item-t">Self-serve cancel / customer portal — EU consumer law</span><span class="badge badge-p0">P0</span><span class="badge badge-founder">Founder dependency</span><span class="badge badge-gdpr">EU Law</span></div>
+        <div class="item-desc"><b>BillingPage has no self-serve cancel or "manage subscription" path.</b> Today: email-only. EU consumer law (Directive 2011/83/EU, Art. 11) requires cancellation to be as easy as signup. LemonSqueezy provides a hosted customer portal with a per-subscription management URL, but this URL requires knowing the store slug + customer/subscription IDs — all unavailable until the LemonSqueezy account exists. Once the account is created, the fix is: add a <code>GET /api/customer-portal</code> edge function that calls the LemonSqueezy API to get the portal URL, and surface a "Manage subscription" button in BillingPage.</div>
+        <div class="item-why why-orange">⚡ Charging users who cannot self-serve cancel = EU consumer law violation + chargeback risk. Acceptable for a closed soft launch; not acceptable for public paid launch.</div>
+        <div class="item-meta">
+          <span class="chip">Blocked until: <b>LemonSqueezy account + store created</b></span>
+          <span class="chip">Then: <b>add portal edge function + BillingPage button</b></span>
+          <span class="chip">Effort after unblock: <b>~1–2h code</b></span>
+          <span class="chip">Phase: <b>F (public launch) — acceptable for Phase E (closed soft launch) with email support</b></span>
+        </div>
+        <div class="plain">💬 <b>In plain terms:</b> EU law says cancelling a subscription must be as easy as signing up. Today there is no cancel button — users must email support. This is a P0 before charging the public, but there is literally nothing to code until the LemonSqueezy account exists (it provides the portal URL). Acceptable for a 3–5 person closed test; not for public launch.</div>
       </div>
 
     </div>
@@ -275,115 +440,131 @@ WHERE NOT EXISTS (SELECT 1 FROM cron.job
 
   <!-- P1 -->
   <div class="section" id="p1">
-    <div class="section-title"><div class="icon">🟠</div>P1 — Before paid scale (14)</div>
-    <p class="section-intro">Not day-1 blockers, but each creates real operational, trust, or compliance risk once money and volume arrive.<br><span style="color:#1E40AF;">💬 <b>P1 = not blocking for day one</b>, but must be fixed before spending on ads or having many paying users — otherwise each item turns into a real money, legal, or trust problem.</span></p>
+    <div class="section-title"><div class="icon">🟠</div>P1 — Before paid scale (16 items)</div>
+    <p class="section-intro">Not day-1 blockers, but each creates real financial, trust, or compliance risk once money and volume arrive. Fix before spending on ads.<br><span style="color:#1E40AF;">💬 <b>P1 = fix before scaling</b>, not before first user.</span></p>
     <div class="item-list">
 
       <div class="item">
-        <div class="item-head"><span class="item-n">1.</span><span class="item-t">Apply the locked canonical pricing everywhere</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
-        <div class="item-desc"><b>Pricing decided 2026-06-10.</b> Monthly = <b>€9.99 / €15.99 / €29.99</b>. Yearly = a real discount + bonus credits, <b>savings-framed (no "free"/trial wording on web)</b>, with the <b>monthly-equivalent shown large</b> and the yearly total small underneath.</div>
-        <table class="tbl" style="margin:12px 0;">
+        <div class="item-head"><span class="item-n">1.</span><span class="item-t">Apply locked canonical pricing everywhere</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
+        <div class="item-desc"><b>Pricing decided 2026-06-10.</b> Monthly: <b>€9.99 / €15.99 / €29.99</b>. Yearly = real discount + bonus credits, savings-framed (no "free"/trial wording on web), monthly-equivalent shown large, yearly total small underneath.</div>
+        <table class="tbl" style="margin:10px 0;">
           <thead><tr><th>Plan</th><th>Monthly</th><th>Yearly — big number</th><th>Small line</th></tr></thead>
           <tbody>
-            <tr><td><b>Essential</b></td><td>€9.99</td><td><b>€8.33/mo</b></td><td>billed €99.99/yr <span style="text-decoration:line-through;">€119.88</span> · save €20 · +200 cr</td></tr>
-            <tr><td><b>Pro</b></td><td>€15.99</td><td><b>€12.99/mo</b></td><td>billed €155.99/yr <span style="text-decoration:line-through;">€191.88</span> · save €36 · +400 cr</td></tr>
-            <tr><td><b>Elite</b></td><td>€29.99</td><td><b>€24.17/mo</b></td><td>billed €289.99/yr <span style="text-decoration:line-through;">€359.88</span> · save €70 · +600 cr</td></tr>
+            <tr><td><b>Essential</b></td><td>€9.99</td><td><b>€8.33/mo</b></td><td>€99.99/yr <s>€119.88</s> · save €20 · +200 cr</td></tr>
+            <tr><td><b>Pro</b></td><td>€15.99</td><td><b>€12.99/mo</b></td><td>€155.99/yr <s>€191.88</s> · save €36 · +400 cr</td></tr>
+            <tr><td><b>Elite</b></td><td>€29.99</td><td><b>€24.17/mo</b></td><td>€289.99/yr <s>€359.88</s> · save €70 · +600 cr</td></tr>
           </tbody>
         </table>
-        <div class="item-why why-orange">⚡ Required fixes: Essential yearly <b>€119.99 → €99.99</b> · <code>FreemiumPaywallDialog.tsx</code> Elite <b>€27.99 → €29.99</b> + replace its "no-discount" model with the savings model above · yearly cards render monthly-equivalent large + strikethrough + "Save €X" badge + bonus credits · remove web <code>hasTrial</code> flag (trial was store-only).</div>
-        <div class="plain">💬 <b>In plain terms:</b> the displayed prices are not the same everywhere on the site (e.g. Elite at €27.99 in one dialog, €29.99 elsewhere). A customer charged something different from the price they saw = refund, lost trust, possibly a complaint. Apply the table above everywhere, identically.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>one consistent price model across pages + paywall + dashboard</b></span></div>
+        <div class="item-why why-orange">⚡ Essential yearly €119.99 → €99.99 · FreemiumPaywallDialog Elite €27.99 → €29.99 · remove web <code>hasTrial</code> flag · yearly cards show monthly-equivalent large + strikethrough + "Save €X" badge.</div>
+        <div class="plain">💬 <b>In plain terms:</b> prices are inconsistent across the site. A customer charged more than they saw = refund + lost trust. Apply the table above identically everywhere.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>one consistent price model on all pages</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">2.</span><span class="item-t">Cap the retouch cascade + recalibrate the budget guard</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-verify">New — audit §17</span></div>
-        <div class="item-desc">Identity Pass + Auto-Rescue fire <b>extra generation calls that are never billed and never capped</b> (up to 3 gens per paid variant). Worst-case, <b>every subscription tier goes margin-negative</b>. On top of that, the daily guard values 1 credit at €0.008 while real cost is €0.011–0.026 → the €30 "cap" actually allows €41–96 of real AI spend.</div>
-        <div class="plain">💬 <b>In plain terms:</b> when a generated image comes out wrong, the system silently retouches it behind the scenes — up to <b>3 generations paid to Google for 1 paid by the user</b>. In the worst case, every subscription costs more in AI than it brings in. On top of that, the daily spend counter underestimates the real cost. This is the #1 financial risk once customers are numerous: cap these retouches and count the real cost.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>≤N retouch gens/variant + guard uses real per-model cost</b></span><span class="chip">Audit: <b>§17.3–17.4</b></span></div>
+        <div class="item-head"><span class="item-n">2.</span><span class="item-t">Cap the retouch cascade + recalibrate the daily budget guard</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
+        <div class="item-desc">Identity Pass + Auto-Rescue fire <b>extra generation calls that are never billed and never capped</b> (up to 3 gens per paid variant). Worst-case: every subscription tier goes margin-negative. Daily guard values 1 credit at €0.008 while real cost is €0.011–0.026 → the €30 "cap" allows €41–96 of real AI spend.</div>
+        <div class="plain">💬 <b>In plain terms:</b> silent retouches can cost 3× what the user paid for 1 generation. The daily cap also underestimates real costs. #1 financial risk once users scale — cap the retouches and count real cost per model.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>≤N retouch gens/variant + guard uses real per-model cost</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">3.</span><span class="item-t">Server-side gate for the premium model (Nano Banana 2)</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-verify">New — audit §17</span></div>
-        <div class="item-desc">The only server-side model check is the <b>trial lock</b> (<code>enhance-image:491-494</code>). Freemium/Essential can POST <code>bananaModel:'banana-pro'</code> directly and receive the premium model — the access matrix lives only in the frontend (<code>BananaModelSelector.tsx:28</code>). Becomes critical with the decided swap to <b>Nano Banana 2 @ 10 cr/image, Pro+ only</b>. Fix = positive allow-list (plan ∈ pro/elite/standard/ultra ∨ admin), same pattern as the character gate.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the premium AI model (reserved for Pro subscribers and above) is only hidden in the interface — someone slightly technical can use it even on a free account by talking to the server directly. If everyone gets premium, nobody has a reason to pay for Pro anymore. The server must check the subscription itself. <b>~30 minutes of work.</b></div>
-        <div class="item-meta"><span class="chip">Done when: <b>direct API call as freemium → downgraded or 403</b></span><span class="chip">Effort: <b>~30 min</b></span><span class="chip">Audit: <b>§17.2</b></span></div>
+        <div class="item-head"><span class="item-n">3.</span><span class="item-t">Server-side gate for premium model (Nano Banana 2)</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-security">Security</span></div>
+        <div class="item-desc">Only server-side model check is the trial lock (<code>enhance-image:491–494</code>). Freemium/Essential can POST <code>bananaModel:'banana-pro'</code> directly and receive the premium model — access matrix lives only in the frontend (<code>BananaModelSelector.tsx:28</code>). Fix = positive allow-list (plan ∈ pro/elite/standard/ultra OR admin), same pattern as the character gate.</div>
+        <div class="plain">💬 <b>In plain terms:</b> the premium AI model is only hidden in the interface. Someone slightly technical can use it even on a free account. The server must check the subscription itself. ~30 min of work.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>direct API call as freemium → 403 or downgrade</b></span><span class="chip">Effort: <b>~30 min</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">4.</span><span class="item-t">Per-user daily budget ceiling</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-verify">New — audit §17</span></div>
-        <div class="item-desc">The €30/day guard is <b>global only</b> — one abuser (or one enthusiastic user) burns it and the whole app returns 503 for everyone, paying users included. Add a per-user daily ceiling and keep the global cap as backstop; raise the global cap with launch traffic.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the AI spending cap (€30/day) is <b>shared by all users</b>. A single abuser — or a single very enthusiastic customer — can drain it and block the whole app for everyone, paying customers included. Each person needs their own ceiling, with the global cap kept as a safety net.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>one user cannot trip the global 503</b></span><span class="chip">Audit: <b>§17.4–17.5</b></span></div>
+        <div class="item-head"><span class="item-n">4.</span><span class="item-t">Per-user daily budget ceiling</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
+        <div class="item-desc">The €30/day guard is <b>global only</b> — one abuser drains it and the whole app returns 503 for everyone, paying users included. Add a per-user daily ceiling and keep the global cap as backstop.</div>
+        <div class="plain">💬 <b>In plain terms:</b> one enthusiastic user can hit the spending cap for the entire app and block all other users. Each user needs their own ceiling.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>one user cannot trip the global 503</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">5.</span><span class="item-t">Activate LemonSqueezy + run a real test purchase</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
-        <div class="item-desc">The web checkout code (<code>create-checkout</code> + <code>lemonsqueezy-webhook</code>) is complete and HMAC-secure, but the dashboard (variant IDs, webhook secret) and an end-to-end paid test are unconfirmed.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the web payment is coded and secure, but nobody has made <b>one real end-to-end purchase</b> yet to verify that paying → receiving credits actually works. A single real test is enough, to be done before charging the first customer.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>one real purchase grants credits + subscription</b></span></div>
+        <div class="item-head"><span class="item-n">5.</span><span class="item-t">Activate LemonSqueezy + run real E2E purchase test</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-founder">Founder</span></div>
+        <div class="item-desc">The web checkout code (<code>create-checkout</code> + <code>lemonsqueezy-webhook</code>) is complete and HMAC-secure. Dashboard config (11 variant IDs, webhook secret) and an end-to-end paid test are pending — blocked until the LemonSqueezy account exists.</div>
+        <div class="plain">💬 <b>In plain terms:</b> payment is coded and secure, but one real purchase must be made to confirm paying → receiving credits actually works before charging the first real customer.</div>
+        <div class="item-meta"><span class="chip">Blocked until: <b>LemonSqueezy account created</b></span><span class="chip">Done when: <b>one real purchase grants credits + subscription</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">6.</span><span class="item-t">Payment-resilience pack — avoid frozen funds</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-verify">New — audit §20</span></div>
-        <div class="item-desc">Three cheap-now / company-ending-later safeguards, to do before the first real charge: <b>(a)</b> get <b>written AUP pre-approval</b> from LemonSqueezy describing the exact use case ("AI enhancement of the user's <b>own</b> uploaded photos, faces included; no face-swap, no deepfake, no third-party likeness, no NSFW") and keep the "approved" reply; <b>(b)</b> stand up a <b>dormant, KYC'd backup processor</b> (Stripe direct or Mollie) you can switch to within hours; <b>(c)</b> keep a <b>cash buffer</b> (several weeks of AI/infra cost) + a chargeback-hygiene checklist (brand billing descriptor, 1-click cancel, pre-renewal email, dispute ratio &lt;1%). <b>Evidence verdict: keep LemonSqueezy — don't switch to Paddle/Polar</b> (they explicitly restrict face-editing). See the <a href="#payments" style="color:var(--coral-dark); font-weight:600;">Payment processor section</a>.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the real way to avoid getting your money frozen isn't to swap payment provider — it's to (1) get LemonSqueezy to <b>confirm in writing</b> that an AI face-enhancement app is allowed, (2) have a <b>second payment account ready and idle</b> in case the first one ever freezes, and (3) keep a <b>cash cushion</b> so a hold can't sink you. Research shows switching to the popular alternatives (Paddle, Polar) would be <b>worse</b> for a face app — they ban face-editing content.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>written AUP approval on file + backup processor KYC'd + buffer set</b></span><span class="chip">Audit: <b>§20</b></span></div>
+        <div class="item-head"><span class="item-n">6.</span><span class="item-t">Payment resilience pack — avoid frozen funds</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-founder">Founder</span></div>
+        <div class="item-desc">Three cheap-now / company-ending-later safeguards: <b>(a)</b> written AUP pre-approval from LemonSqueezy (AI enhancement of own photos; no face-swap, deepfake, NSFW); <b>(b)</b> dormant, KYC'd backup processor (Stripe direct or Mollie); <b>(c)</b> cash buffer (several weeks of AI/infra cost) + chargeback hygiene (brand descriptor, 1-click cancel, pre-renewal email, dispute ratio &lt;1%). See <a href="#payments" style="color:var(--coral-dark);font-weight:600;">Payment processor section</a> for processor comparison.</div>
+        <div class="plain">💬 <b>In plain terms:</b> get LemonSqueezy to confirm in writing that an AI face-enhancement app is allowed, have a second payment account ready and idle, keep a cash cushion. This prevents a hold from sinking the company.</div>
+        <div class="item-meta"><span class="chip">Blocked until: <b>LemonSqueezy account created</b></span><span class="chip">Done when: <b>written AUP approval + backup processor KYC'd + buffer set</b></span></div>
       </div>
 
       <div class="item">
         <div class="item-head"><span class="item-n">7.</span><span class="item-t">Explicit consent checkbox at signup</span><span class="badge badge-p1">P1</span><span class="badge badge-gdpr">GDPR</span></div>
-        <div class="item-desc">Signup currently shows ToS/Privacy as links only — no explicit acceptance checkbox, and no separate marketing-email opt-in. Add both.</div>
-        <div class="plain">💬 <b>In plain terms:</b> at signup there must be a real "I accept the terms" checkbox (and a second, separate one for marketing emails). Today they are plain links — not enough to <b>prove</b> consent if we're ever asked to.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>ToS + marketing consent recorded separately</b></span></div>
+        <div class="item-desc">Age gate + mandatory ToS checkbox are done (<code>eb8ed87e</code>). Verify: is marketing opt-in stored correctly? Is the checkbox state written to <code>profiles</code>? Verify the trigger fires reliably and the consent timestamp is queryable for a DSAR.</div>
+        <div class="plain">💬 <b>In plain terms:</b> the consent box exists — verify its answer is actually stored and retrievable, so we can prove it if the data authority asks.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>consent + timestamp queryable per user in profiles table</b></span><span class="chip">Effort: <b>~30 min verification</b></span></div>
       </div>
 
       <div class="item">
         <div class="item-head"><span class="item-n">8.</span><span class="item-t">Schrems II DPIA + lawyer review</span><span class="badge badge-p1">P1</span><span class="badge badge-gdpr">GDPR</span></div>
-        <div class="item-desc">No formal Data Protection Impact Assessment exists for sending EU user photos to US processors (Google Gemini). Also have counsel confirm whether the detailed phenotype storage (12 facial dims + cephalometric indices) crosses the Art. 9 "biometric data" threshold.</div>
-        <div class="plain">💬 <b>In plain terms:</b> European users' photos are processed on American servers (Google). European law requires a risk-assessment document (called a DPIA), reviewed by a lawyer. This is legal work, not code — start it in parallel with the rest.</div>
+        <div class="item-desc">No formal DPIA exists for sending EU user photos to US processors (Google Gemini). Counsel must also confirm whether storing 12 facial dimensions + cephalometric indices crosses the Art. 9 "biometric data" threshold.</div>
+        <div class="plain">💬 <b>In plain terms:</b> EU user photos processed on US servers requires a risk-assessment document (DPIA), reviewed by a lawyer. Start in parallel with the rest — this is legal work, not code.</div>
         <div class="item-meta"><span class="chip">Done when: <b>DPIA drafted + counsel sign-off</b></span><span class="chip">Owner: <b>legal</b></span></div>
       </div>
 
       <div class="item">
         <div class="item-head"><span class="item-n">9.</span><span class="item-t">Desktop optimization Pareto pass</span><span class="badge badge-p1">P1</span><span class="badge badge-trust">Trust</span></div>
-        <div class="item-desc">The homepage is premium (8/10) but the authenticated app averages <b>5.3/10</b> — most pages stay pinned at phone width on a 1920px screen. See the <a href="#desktop" style="color:var(--coral-dark); font-weight:600;">Desktop section</a> for the 5 shared-layer fixes.</div>
-        <div class="plain">💬 <b>In plain terms:</b> on a large screen, the app after login looks like a stretched phone app. It breaks the "premium" impression right after the customer paid — the worst possible moment to disappoint. ~10–13h of work, without touching mobile at all.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>internal pages ≥ 7/10 desktop</b></span><span class="chip">Effort: <b>~10–13h</b></span></div>
+        <div class="item-desc">Homepage is premium (8/10) but authenticated app averages <b>5.3/10</b> on 1920px screens — most pages stay pinned at phone width. Five shared-layer fixes raise ~7 pages at once. See <a href="#desktop" style="color:var(--coral-dark);font-weight:600;">Desktop section</a>.</div>
+        <div class="plain">💬 <b>In plain terms:</b> after login, on a large screen, the app looks like a stretched phone app. This breaks the premium impression right when the customer just paid. ~10–13h, without touching mobile.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>internal pages ≥7/10 desktop</b></span><span class="chip">Effort: <b>~10–13h</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">10.</span><span class="item-t">Set Turnstile keys + AI billing alerts (config)</span><span class="badge badge-p1">P1</span><span class="badge badge-verify">Config</span></div>
-        <div class="item-desc">Anti-bot Turnstile is coded as soft-fail but inert until <code>VITE_TURNSTILE_SITE_KEY</code> + <code>TURNSTILE_SECRET_KEY</code> are set. The in-code daily budget guard (€30 default) works, but provider-side billing alerts (50/75/90%) are dashboard config.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the anti-bot (invisible CAPTCHA) is already coded but <b>switched off</b> until two configuration keys are filled in. And billing alerts must be enabled at Google so we get warned if AI costs spiral. Pure configuration, no code.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>CAPTCHA enforced + alerts armed</b></span><span class="chip">Owner: <b>ops</b></span></div>
+        <div class="item-head"><span class="item-n">10.</span><span class="item-t">Set Turnstile keys + AI billing alerts</span><span class="badge badge-p1">P1</span></div>
+        <div class="item-desc">Anti-bot Turnstile is coded as soft-fail but inert until <code>VITE_TURNSTILE_SITE_KEY</code> + <code>TURNSTILE_SECRET_KEY</code> are set. Provider-side billing alerts (50/75/90%) are dashboard config, not code.</div>
+        <div class="plain">💬 <b>In plain terms:</b> the anti-bot is coded but switched off until two config keys are filled in. Billing alerts must also be enabled at Google/Replicate so cost spirals get caught early.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>Turnstile enforced + alerts armed</b></span><span class="chip">Owner: <b>ops/founder</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">11.</span><span class="item-t">Retention purge deletes DB rows but not Storage files</span><span class="badge badge-p1">P1</span><span class="badge badge-gdpr">GDPR</span></div>
-        <div class="item-desc"><code>purge_expired_history()</code> deletes <code>history</code> rows but never removes the underlying image files from Storage buckets → orphaned originals/enhanced images linger after a "deletion." (The account-deletion flow does purge storage; this scheduled retention path does not.) For true erasure of image content, add storage cleanup to the purge path.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the automatic cleanup deletes the photo's "record card" in the database, but <b>not the image file itself</b>. The photos therefore stay stored when they should be gone — a GDPR compliance problem and a storage bill that grows over time.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>purged history → matching storage objects removed</b></span><span class="chip">Note: <b>not a launch blocker, but a real GDPR completeness gap</b></span></div>
+        <div class="item-head"><span class="item-n">11.</span><span class="item-t">GDPR purge deletes DB rows but not Storage files</span><span class="badge badge-p1">P1</span><span class="badge badge-gdpr">GDPR</span></div>
+        <div class="item-desc"><code>purge_expired_history()</code> deletes <code>history</code> rows but never removes the underlying image files from Storage buckets → orphaned originals + enhanced images linger after "deletion". The account-deletion flow does purge storage; this scheduled retention path does not.</div>
+        <div class="plain">💬 <b>In plain terms:</b> the automatic nightly cleanup deletes the photo's record card but not the photo file itself. Photos stay stored when they should be gone — GDPR problem + growing storage bill.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>purged history → matching storage objects removed</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">12.</span><span class="item-t">Add idempotency to the RevenueCat webhook</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
-        <div class="item-desc">LemonSqueezy (the web payment path) is idempotent via a unique key. The RevenueCat webhook has signature checking but <b>no dedup table</b> — a re-sent event double-grants credits. Lower urgency while web-first (RC unused at launch), but required before the app-store path.</div>
-        <div class="plain">💬 <b>In plain terms:</b> if the <b>mobile</b> payment system sends the same notification twice (which happens normally), the user gets their credits twice. The server must be able to say "I already processed this message". Not urgent while the mobile app isn't launched — which is why this item moved down the list.</div>
+        <div class="item-head"><span class="item-n">12.</span><span class="item-t">RevenueCat webhook idempotency</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
+        <div class="item-desc">LemonSqueezy (web path) is idempotent. RevenueCat webhook has signature checking but <b>no dedup table</b> — re-sent event double-grants credits. Lower urgency while web-first (RC unused at launch), required before app-store path.</div>
+        <div class="plain">💬 <b>In plain terms:</b> if the mobile payment system sends the same notification twice (normal), users get credits twice. Low risk now (mobile app not launched), must fix before App Store launch.</div>
         <div class="item-meta"><span class="chip">Done when: <b>duplicate event = no double credit</b></span><span class="chip">Effort: <b>~1.5h</b></span></div>
       </div>
 
       <div class="item">
-        <div class="item-head"><span class="item-n">13.</span><span class="item-t">Move promo rate-limit server-side</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
-        <div class="item-desc">Promo redemption is atomic and safe, but its 5-attempts/5-min throttle is <b>client-side localStorage only</b> — bypassable by clearing storage. Move it into the RPC.</div>
-        <div class="plain">💬 <b>In plain terms:</b> the limit against repeated promo-code attempts only exists in the user's browser — a fraudster can wipe it and test thousands of codes in a row. The limit must live on the server, where it can't be bypassed.</div>
-        <div class="item-meta"><span class="chip">Done when: <b>brute-force blocked server-side</b></span></div>
+        <div class="item-head"><span class="item-n">13.</span><span class="item-t">Move promo code rate-limit server-side</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span><span class="badge badge-security">Security</span></div>
+        <div class="item-desc">Promo redemption is atomic and has per-user-per-code dedup (<code>promo_code_usages UNIQUE(promo_code_id, user_id)</code>). But the 5-attempts/5-min throttle is <b>client-side localStorage only</b> — bypassable by clearing storage. Move the brute-force rate limit into the RPC (e.g., count recent <code>promo_code_usages</code> inserts by user in the last 5 minutes).</div>
+        <div class="plain">💬 <b>In plain terms:</b> the limit against trying many promo codes lives in the browser and can be wiped. A fraudster can test unlimited codes. Move the check to the server where it can't be bypassed.</div>
+        <div class="item-meta"><span class="chip">Done when: <b>brute-force rate-limited server-side</b></span><span class="chip">Effort: <b>~1h</b></span></div>
       </div>
 
       <div class="item">
         <div class="item-head"><span class="item-n">14.</span><span class="item-t">Cap gift-card credit amounts</span><span class="badge badge-p1">P1</span><span class="badge badge-money">Money</span></div>
-        <div class="item-desc">Admins can mint a gift card with <b>any</b> credit value (no cap). Add a server-side ceiling (e.g. ≤5000) to limit insider/error blast radius.</div>
-        <div class="plain">💬 <b>In plain terms:</b> an administrator can create a gift card of unlimited value — a typo (or internal abuse) could give away credits without limit. Set a reasonable ceiling (e.g. max 5,000 credits).</div>
-        <div class="item-meta"><span class="chip">Done when: <b>card amount bounded in RPC</b></span></div>
+        <div class="item-desc">Admins can mint a gift card with <b>any</b> credit value — no cap. A typo or insider abuse could grant unlimited credits. Add a server-side ceiling in <code>redeem_gift_card_v2</code> (e.g. ≤5,000 credits).</div>
+        <div class="plain">💬 <b>In plain terms:</b> an administrator typo could create a 999,999-credit gift card. Set a reasonable max (e.g. 5,000 credits per card).</div>
+        <div class="item-meta"><span class="chip">Done when: <b>card amount bounded in RPC</b></span><span class="chip">Effort: <b>~30 min</b></span></div>
+      </div>
+
+      <div class="item">
+        <div class="item-head"><span class="item-n">15.</span><span class="item-t">generated-images bucket — apply owner-scoped UPDATE/DELETE</span><span class="badge badge-p1">P1</span><span class="badge badge-security">Security</span><span class="badge badge-new">Migration written ✓</span></div>
+        <div class="item-desc">Migration <code>20260618005_security_rls_fixes.sql</code> (S1-A) written and committed this session. Must be applied in Supabase dashboard. <b>Root cause</b>: UPDATE and DELETE policies used <code>auth.uid() IS NOT NULL</code> — any authenticated user could mutate or delete any other user's generated image. <b>Fix</b>: policies now join through <code>public.history</code> to verify <code>h.user_id = auth.uid()</code> (storage path uses <code>{historyId}/variant-*.png</code>, not <code>{userId}/</code>, so folder-based check alone is insufficient).</div>
+        <div class="item-why why-orange">⚡ Cross-user image deletion/mutation is real. Low practical exploitation risk today but must be closed before public launch.</div>
+        <div class="item-meta"><span class="chip">Code: <b>DONE — migration 20260618005 committed</b></span><span class="chip">Apply: <b>Supabase dashboard → SQL Editor → run migration</b></span></div>
+        <div class="plain">💬 <b>In plain terms:</b> any logged-in user could delete another user's AI-generated photos. The fix is written and committed — just needs to be applied in the Supabase dashboard (paste the migration SQL).</div>
+      </div>
+
+      <div class="item">
+        <div class="item-head"><span class="item-n">16.</span><span class="item-t">user_feedback — add ON DELETE CASCADE</span><span class="badge badge-p1">P1</span><span class="badge badge-gdpr">GDPR</span><span class="badge badge-new">Migration written ✓</span></div>
+        <div class="item-desc">Migration <code>20260618005_security_rls_fixes.sql</code> (S1-B) written and committed this session. Must be applied in Supabase dashboard. <b>Root cause</b>: <code>user_feedback.user_id</code> was <code>REFERENCES auth.users(id)</code> without <code>ON DELETE CASCADE</code> — account deletion left orphaned rows containing personal data (description, image_url, original_image_url) — GDPR Art. 17 violation.</div>
+        <div class="item-why why-orange">⚡ GDPR right to erasure: personal data in user_feedback must be deleted when the account is deleted. Fix is written — apply the migration.</div>
+        <div class="item-meta"><span class="chip">Code: <b>DONE — migration 20260618005 committed</b></span><span class="chip">Apply: <b>Supabase dashboard → SQL Editor → run migration</b></span></div>
+        <div class="plain">💬 <b>In plain terms:</b> when a user deletes their account, their bug reports and suggestions (which contain photo URLs and descriptions) were not being deleted. Fix committed — apply the migration in Supabase.</div>
       </div>
 
     </div>
@@ -392,45 +573,47 @@ WHERE NOT EXISTS (SELECT 1 FROM cron.job
   <!-- P2 -->
   <div class="section" id="p2">
     <div class="section-title"><div class="icon">🟡</div>P2 — Polish before scale (15)</div>
-    <p class="section-intro">Real but non-urgent. Address after the P0/P1 block.<br><span style="color:#1E40AF;">💬 <b>P2 = useful polish</b>: real items, but they can wait until the P0 and P1 work is done.</span></p>
+    <p class="section-intro">Real but non-urgent. Address after P0/P1 block is closed.<br><span style="color:#1E40AF;">💬 <b>P2 = polish</b>: these items matter but none blocks launch or early paying users.</span></p>
     <div class="item-list">
-      <div class="mini"><div class="mini-t">1. Execute the Nano Banana 2 swap cleanly <span class="badge badge-verify">New — audit §17</span></div><div class="mini-s">Replace <code>gemini-3-pro-image-preview</code> → NB2 (Gemini 3.1 Flash Image, confirm exact model id), credit cost 20→10/variant, rename "FLUX 2 MAX" in UI (6 locales), re-tune the v24.0 model-aware strength caps (calibrated for the old model). Audit §17.8 A/B/D/G.<span class="mini-plain">💬 The decided premium-model change (Nano Banana 2 at 10 credits) needs 4 adjustments done together: wire the right model, change the price, rename it in the interface, recalibrate the quality settings. Done halfway = degraded results.</span></div></div>
-      <div class="mini"><div class="mini-t">2. Cut scoring cost ~3.5× + cache analysis <span class="badge badge-verify">New — audit §17</span></div><div class="mini-s">Per-variant scoring uses <code>gemini-3-flash-preview</code> (~€0.019/call ×4 per enhancement). Switching scoring to <code>gemini-2.5-flash</code> (~€0.0055) + caching analysis by image hash kills the hidden half of unit cost. Audit §17.7.<span class="mini-plain">💬 The AI that "grades" the photos costs almost as much as the one that generates them. Switching to a model 3.5× cheaper (grading quality to be validated) sharply cuts the hidden cost of every generation.</span></div></div>
-      <div class="mini"><div class="mini-t">3. Per-model cost ledger + KPI dashboard <span class="badge badge-verify">New — audit §17/§18</span></div><div class="mini-s">Today cost = one global under-counted counter. Without per-generation/per-model logging you can't see margin erosion until the Google invoice. Audit §17.4, §18.2.<span class="mini-plain">💬 Today there is no way to know precisely what each generation costs, or which customer costs more than they pay. Without a detailed counter, losses show up on the Google invoice — too late.</span></div></div>
-      <div class="mini"><div class="mini-t">4. Ops &amp; due-diligence pack <span class="badge badge-verify">New — audit §18</span></div><div class="mini-s">Lightweight SOPs (refund, breach, DSAR), sign + file the Google DPA, admin-action audit log, license records for replacement showcase assets. Cheap now, expensive under deal pressure. Audit §18.5.<span class="mini-plain">💬 Prepare the documents an investor or the data-protection authority will ask for one day: written procedures (refunds, data breach, access requests), a signed data-processing agreement with Google, an admin-action log. Cheap now, very expensive to reconstruct under pressure.</span></div></div>
-      <div class="mini"><div class="mini-t">5. Off-brand colors in authenticated pages</div><div class="mini-s">blue/green/purple/amber still used in History, Admin, Plans badges → map to semantic coral tokens. Evidence: <code>History.tsx:180</code>, <code>Admin.tsx:128,152</code>, <code>AdminDiagnostics.tsx</code>.<span class="mini-plain">💬 Off-brand colors (blue, green, purple) linger in some pages — to be harmonized with the brand's coral.</span></div></div>
-      <div class="mini"><div class="mini-t">6. Remove dead components</div><div class="mini-s"><code>HeroComparison.tsx</code> (modified but no longer imported) and <code>BackgroundEffect.tsx</code> (unused) still tracked.<span class="mini-plain">💬 Dead code (files no longer used anywhere) clutters the project — to be removed.</span></div></div>
-      <div class="mini"><div class="mini-t">7. Fix admin plan label</div><div class="mini-s"><code>Profile.tsx:259</code> shows raw <code>subscription_status</code> (can read "freemium") next to an admin shield → confusing. Cosmetic.<span class="mini-plain">💬 An administrator sees "freemium" next to their admin badge — just confusing, purely cosmetic.</span></div></div>
-      <div class="mini"><div class="mini-t">8. Reconcile signup credits doc vs code</div><div class="mini-s">Code sets DEFAULT <b>10</b> (<code>20260604002</code>); Monetization v2 doc said 12. Decide and align.<span class="mini-plain">💬 The code grants 10 credits at signup, an internal document says 12 — pick one number and align both.</span></div></div>
-      <div class="mini"><div class="mini-t">9. Confirm re-engagement email cron is disabled in prod</div><div class="mini-s"><code>send-reengagement</code> exists; whether it's off pre-launch is config, not code.<span class="mini-plain">💬 Confirm the automatic re-engagement emails are properly switched off until we've decided to use them.</span></div></div>
-      <div class="mini"><div class="mini-t">10. Live Telegram bug-report test</div><div class="mini-s">Handler is token-gated and built; needs a real end-to-end bug-report test.<span class="mini-plain">💬 Test the Telegram bug-report once, for real, to confirm it actually arrives.</span></div></div>
-      <div class="mini"><div class="mini-t">11. Review .claude/settings.local.json permissions</div><div class="mini-s">Working tree broadened local Bash permissions (<code>cmd *</code>, <code>py *</code>). Local-only, but review.<span class="mini-plain">💬 Review some local developer-tool permissions — no impact on users.</span></div></div>
-      <div class="mini"><div class="mini-t">12. Document legacy plan-enum + migration history</div><div class="mini-s">Enum keeps legacy <code>basic/standard/ultra</code> beside new names; <code>user_identity_profile</code> coexists with <code>characters</code>. Working but undocumented.<span class="mini-plain">💬 Old subscription names coexist with the new ones in the database — it works, but it needs to be written down clearly for the next developer.</span></div></div>
-      <div class="mini"><div class="mini-t">13. Add a JWT check to the Telegram <code>notify</code> path <span class="badge badge-verify">New — audit §19</span></div><div class="mini-s">The <code>telegram-handler</code> <code>action:'notify'</code> branch accepts the public anon key without validating a real session (<code>SupportPage.tsx:49</code>, <code>CombisTab.tsx:48</code>). Verify the Bearer token is a valid Supabase JWT. Webhook path is already secret-gated. Audit §19.7.<span class="mini-plain">💬 One internal notification endpoint can be triggered by anyone, letting them spam our own Telegram channel. Limited damage (it's our channel), but the server should check it's a real logged-in user.</span></div></div>
-      <div class="mini"><div class="mini-t">14. Rate-limit character generation/management <span class="badge badge-verify">New — audit §19</span></div><div class="mini-s"><code>generate-from-character</code> and <code>manage-character</code> have no per-minute rate limit (unlike enhance-image and analyze-image, which do). Pro+ gating limits the blast radius, but add a cap. Audit §19.5.<span class="mini-plain">💬 Two paid-only features have no speed limit. Only paying users can reach them, so the risk is small, but a cap prevents one account from hammering the AI.</span></div></div>
-      <div class="mini"><div class="mini-t">15. Credit-deduction idempotency + DEFINER search_path audit <span class="badge badge-verify">New — audit §19</span></div><div class="mini-s">Credit deduction has no UNIQUE constraint on <code>operation_id</code> → a client retry within the same instant could double-charge. Also confirm every <code>SECURITY DEFINER</code> function sets <code>search_path</code> (verified on a sample only). Audit §19.2/§19.6.<span class="mini-plain">💬 If a payment-for-credits action is sent twice by accident, the user could be charged twice (harms the user, not us). Add a "already done this one" guard, and double-check a class of database functions is locked down.</span></div></div>
+      <div class="mini"><div class="mini-t">1. Execute Nano Banana 2 swap cleanly</div><div class="mini-s">Replace <code>gemini-3-pro-image-preview</code> → NB2 (Gemini 3.1 Flash Image), credit cost 20→10/variant, rename "FLUX 2 MAX" in UI (6 locales), re-tune v24.0 model-aware strength caps. All 4 changes together — done halfway = degraded results.</div></div>
+      <div class="mini"><div class="mini-t">2. Cut scoring cost ~3.5× + cache analysis</div><div class="mini-s">Per-variant scoring uses <code>gemini-3-flash-preview</code> (~€0.019/call ×4). Switching to <code>gemini-2.5-flash</code> (~€0.0055) + analysis cache by image hash kills half the hidden unit cost.</div></div>
+      <div class="mini"><div class="mini-t">3. Per-model cost ledger + KPI dashboard</div><div class="mini-s">Today: one global undercount. Without per-generation/per-model logging, margin erosion appears on the Google invoice — too late. Build a simple admin view.</div></div>
+      <div class="mini"><div class="mini-t">4. Ops &amp; due-diligence pack</div><div class="mini-s">Lightweight SOPs (refund, breach, DSAR), sign + file the Google DPA, admin-action audit log, license records for replacement showcase assets. Cheap now, expensive under deal pressure.</div></div>
+      <div class="mini"><div class="mini-t">5. Off-brand colors in authenticated pages</div><div class="mini-s">blue/green/purple/amber still used in History, Admin, Plans badges — map to semantic coral tokens. Evidence: <code>History.tsx:180</code>, <code>Admin.tsx:128,152</code>, <code>AdminDiagnostics.tsx</code>.</div></div>
+      <div class="mini"><div class="mini-t">6. Remove dead components</div><div class="mini-s"><code>HeroComparison.tsx</code> (modified but no longer imported) + <code>BackgroundEffect.tsx</code> (unused) still tracked.</div></div>
+      <div class="mini"><div class="mini-t">7. Fix admin plan label</div><div class="mini-s"><code>Profile.tsx:259</code> shows raw <code>subscription_status</code> (reads "freemium") next to admin shield — confusing. Cosmetic fix.</div></div>
+      <div class="mini"><div class="mini-t">8. Reconcile signup credits: code (10) vs doc (12)</div><div class="mini-s">Code grants DEFAULT 10 credits (<code>20260604002</code>); Monetization doc says 12. One number, consistently everywhere.</div></div>
+      <div class="mini"><div class="mini-t">9. Confirm re-engagement email cron is disabled in prod</div><div class="mini-s"><code>send-reengagement</code> function exists. Confirm it is off (config, not code) before launch to avoid unauthorized email.</div></div>
+      <div class="mini"><div class="mini-t">10. Live Telegram bug-report test</div><div class="mini-s">Handler is token-gated and built — verify one real end-to-end bug report actually arrives in Telegram.</div></div>
+      <div class="mini"><div class="mini-t">11. Add JWT check to Telegram <code>notify</code> path</div><div class="mini-s">The <code>telegram-handler action:'notify'</code> branch accepts the public anon key without validating a real session (<code>SupportPage.tsx:49</code>) — lets anyone spam our Telegram channel. Add Bearer JWT validation.</div></div>
+      <div class="mini"><div class="mini-t">12. Rate-limit character generation/management</div><div class="mini-s"><code>generate-from-character</code> + <code>manage-character</code> have no per-minute rate limit (unlike enhance-image + analyze-image). Pro+ gating limits blast radius but add a cap.</div></div>
+      <div class="mini"><div class="mini-t">13. Credit-deduction idempotency + DEFINER search_path audit</div><div class="mini-s">Credit deduction lacks UNIQUE on <code>operation_id</code> — a client retry within the same instant could double-charge the user. Also confirm all <code>SECURITY DEFINER</code> functions set <code>search_path</code>.</div></div>
+      <div class="mini"><div class="mini-t">14. Document legacy plan-enum + migration history</div><div class="mini-s">Enum keeps legacy <code>basic/standard/ultra</code> beside new names; <code>user_identity_profile</code> coexists with <code>characters</code>. Working but undocumented — next developer needs this explained.</div></div>
+      <div class="mini"><div class="mini-t">15. Admin XSS guard (<code>dangerouslySetInnerHTML</code>)</div><div class="mini-s"><code>SimulatePurchase.tsx:309</code> uses <code>dangerouslySetInnerHTML</code> without DOMPurify sanitization. Admin-only access limits blast radius but add DOMPurify before admin panel sees external data.</div></div>
     </div>
   </div>
 
   <!-- FOUNDER -->
   <div class="section" id="founder">
-    <div class="section-title"><div class="icon">✅</div>Founder decisions — resolved 2026-06-10</div>
-    <p class="section-intro">All six blocking questions are answered, plus the Q7 model decision (Nano Banana 2). Only one operational item is delegated to the team: registering the <code>pg_cron</code> jobs (P0 #1).</p>
+    <div class="section-title"><div class="icon">✅</div>Founder decisions — resolved</div>
+    <p class="section-intro">All core product questions answered. Q7 (model) and Q8 (age gate) added this session. Only one operational item remains delegated: LemonSqueezy account creation.</p>
     <div class="item-list">
-      <div class="q"><div class="q-t">Q1 · Credit model</div><div class="q-s"><b>✓ Confirmed.</b> Subscription credits non-cumulative; only boost credits carry over; on expiry → freemium, keep only unfinished boosts. <b>Code already matches this</b> — earlier "missing reset" finding corrected (it exists, gated on pg_cron → P0 #1).</div></div>
-      <div class="q"><div class="q-t">Q2 · pg_cron</div><div class="q-s"><b>✓ Delegated.</b> Enable it in Supabase → powers both monthly credit refill and GDPR deletion. = P0 #1.</div></div>
-      <div class="q"><div class="q-t">Q3 · Showcase images</div><div class="q-s"><b>✓ Answered.</b> Current = AI-generated/owned; will be replaced with new royalty-free-stock-based set. = P0 #6.</div></div>
-      <div class="q"><div class="q-t">Q4 · "10K+ Enhanced Photos"</div><div class="q-s"><b>✓ Real.</b> Thousands of team generations. Keep it; never claim above the genuine count.</div></div>
-      <div class="q"><div class="q-t">Q5 · Brand</div><div class="q-s"><b>✓ Approved.</b> Coral, new H1 "Your photos, but better.", asset logo. P0 #4 is now mechanical hygiene only.</div></div>
-      <div class="q"><div class="q-t">Q6 · Pricing</div><div class="q-s"><b>✓ Locked.</b> Monthly 9.99/15.99/29.99; yearly = discount + bonus credits, savings-framed, monthly-equivalent shown large. Full table in P1 #1.</div></div>
-      <div class="q"><div class="q-t">Q7 · Premium model (added 2026-06-10)</div><div class="q-s"><b>✓ Decided.</b> Remove <code>banana-pro</code> (FLUX 2 MAX = Gemini 3 Pro Image) → <b>Nano Banana 2 @ 10 credits/image, Pro+ only</b>. Economics validated: ~62% gross margin on clean runs, half the credit price for users. Requires the server-side gate (P1 #3) + clean swap (P2 #1). Full analysis: audit §17.<span class="mini-plain">💬 Decision: replace the current premium model with "Nano Banana 2" at 10 credits per image, reserved for Pro subscribers and above. The math confirms this price is profitable.</span></div></div>
+      <div class="q"><div class="q-t">Q1 · Credit model</div><div class="q-s"><b>✓ Confirmed.</b> Subscription credits non-cumulative; only boost credits carry over; on expiry → freemium, keep only unfinished boosts. Code matches this.</div></div>
+      <div class="q"><div class="q-t">Q2 · pg_cron</div><div class="q-s"><b>✓ Delegated.</b> Enable both cron jobs in Supabase → powers monthly credit refill and GDPR deletion. = P0 #1.</div></div>
+      <div class="q"><div class="q-t">Q3 · Showcase images</div><div class="q-s"><b>✓ Answered.</b> Current = AI-generated/owned; will be replaced with royalty-free-stock-based set. = P0 #4.</div></div>
+      <div class="q"><div class="q-t">Q4 · "10K+ Enhanced Photos"</div><div class="q-s"><b>✓ Real.</b> Thousands of team generations. Keep it — never claim above the genuine count. Counter in <code>HeroSection.tsx:50</code>.</div></div>
+      <div class="q"><div class="q-t">Q5 · Brand</div><div class="q-s"><b>✓ Approved.</b> Coral, H1 "Your photos, but better.", asset logo. P0 #3 is now mechanical hygiene only (commit files).</div></div>
+      <div class="q"><div class="q-t">Q6 · Pricing</div><div class="q-s"><b>✓ Locked.</b> Monthly €9.99/€15.99/€29.99; yearly = discount + bonus credits, savings-framed, monthly-equivalent large. Full table in P1 #1.</div></div>
+      <div class="q"><div class="q-t">Q7 · Premium model (added 2026-06-10)</div><div class="q-s"><b>✓ Decided.</b> Remove <code>banana-pro</code> (FLUX 2 MAX) → <b>Nano Banana 2 @ 10 credits/image, Pro+ only</b>. ~62% gross margin on clean runs. Requires server-side gate (P1 #3) + clean swap (P2 #1).</div></div>
+      <div class="q"><div class="q-t">Q8 · Age gate + consent (resolved 2026-06-18)</div><div class="q-s"><b>✓ Done in code.</b> Committed <code>eb8ed87e</code>: 16+ UTC-safe year/month/day comparison in Zod schema, mandatory ToS + Privacy checkbox, optional marketing opt-in, consent timestamps in <code>profiles</code>, migration + trigger for 4 consent columns, i18n in all 6 locales.</div></div>
+      <div class="q"><div class="q-t">Q9 · Showcase scores (resolved 2026-06-18)</div><div class="q-s"><b>✓ Confirmed real.</b> <code>heroShowcaseData.ts</code> header: "Auto-generated by run_matrix.py — real GlowRate pipeline outputs only". Variable named SHOWCASE_MOCK for historical reasons, data is genuine. P0-5 closed.</div></div>
     </div>
   </div>
 
   <!-- DESKTOP -->
   <div class="section" id="desktop">
     <div class="section-title"><div class="icon">🖥️</div>Desktop optimization plan</div>
-    <p class="section-intro">The premium homepage is followed by an app that looks like a phone stretched to a laptop. Five shared-layer fixes raise ~7 pages at once — mobile stays untouched (all changes scoped to <code>lg:</code>/<code>xl:</code>). Overall gap = <b>P1</b> (hurts paid conversion, not core usage). Full detail in §16 of the audit.<br><span style="color:#1E40AF;">💬 <b>In plain terms:</b> on a computer, the pages after login show up narrow, like on a phone. 5 <b>shared</b> fixes (one change benefits several pages at once) correct ~7 pages in one go, without touching the mobile display at all. Scores out of 10 = each page's current visual quality on a large screen.</span></p>
+    <p class="section-intro">The premium homepage is followed by an app that looks like a phone stretched to a laptop. Five shared-layer fixes raise ~7 pages at once — mobile stays untouched (all changes scoped to <code>lg:</code>/<code>xl:</code>). Overall gap = P1 #9.<br><span style="color:#1E40AF;">💬 <b>In plain terms:</b> 5 shared fixes (one change benefits many pages) correct ~7 pages, without touching mobile.</span></p>
 
     <table class="tbl" style="margin-bottom:18px;">
       <thead><tr><th>Page</th><th>Desktop score</th><th>Issue</th></tr></thead>
@@ -445,61 +628,127 @@ WHERE NOT EXISTS (SELECT 1 FROM cron.job
     </table>
 
     <div class="card">
-      <div style="font-weight:700; font-size:14px; margin-bottom:12px;">The 5 Pareto fixes (in order) — ~10–13h total, app 5.3 → 8–9/10</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">5 Pareto fixes (in order) — ~10–13h total, app 5.3 → 8–9/10</div>
       <div class="item-list">
-        <div class="mini"><div class="mini-t">1. Shared authenticated layout shell <span class="chip">~1.5h</span></div><div class="mini-s">Wrap protected routes in one <code>&lt;AppLayout&gt;</code> (<code>lg:max-w-7xl lg:mx-auto lg:px-6</code>). Fixes width/padding on <b>every</b> page at once.</div></div>
+        <div class="mini"><div class="mini-t">1. Shared authenticated layout shell <span class="chip">~1.5h</span></div><div class="mini-s">Wrap protected routes in <code>&lt;AppLayout&gt;</code> (<code>lg:max-w-7xl lg:mx-auto lg:px-6</code>). Fixes width/padding on <b>every</b> page at once.</div></div>
         <div class="mini"><div class="mini-t">2. Standard max-width tokens <span class="chip">~0.5h</span></div><div class="mini-s">Adopt <code>max-w-… lg:max-w-…</code> so settings pages expand on desktop. Fixes Auth, Profile, Characters, Billing.</div></div>
-        <div class="mini"><div class="mini-t">3. Settings 2-column <span class="chip">~1.5h</span></div><div class="mini-s">Upgrade <code>SettingsPageLayout</code> to <code>lg:grid-cols-[1fr_2fr]</code>. Fixes Profile, Billing, Characters, Appearance.</div></div>
+        <div class="mini"><div class="mini-t">3. Settings 2-column layout <span class="chip">~1.5h</span></div><div class="mini-s">Upgrade <code>SettingsPageLayout</code> to <code>lg:grid-cols-[1fr_2fr]</code>. Fixes Profile, Billing, Characters, Appearance.</div></div>
         <div class="mini"><div class="mini-t">4. Upload + History desktop layouts <span class="chip">~3h</span></div><div class="mini-s">Upload: preview left + controls right. History: responsive grid. The two highest-traffic pages.</div></div>
-        <div class="mini"><div class="mini-t">5. Card/button consistency + semantic color tokens <span class="chip">~1.5h</span></div><div class="mini-s">Force shared <code>ui/card</code> + <code>ui/button</code>; replace off-brand colors. Then full breakpoint QA.</div></div>
+        <div class="mini"><div class="mini-t">5. Card/button consistency + semantic color tokens <span class="chip">~1.5h</span></div><div class="mini-s">Force shared <code>ui/card</code> + <code>ui/button</code>; replace off-brand colors. Full breakpoint QA.</div></div>
       </div>
-      <p style="font-size:12.5px; color:var(--text-muted); margin-top:12px;">Mobile-safe: every change scoped to <code>lg:</code>/<code>xl:</code>. Validate at 1366 / 1440 / 1536 / 1920 + 375 / 390 after each step.</p>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-top:12px;">Mobile-safe: every change scoped to <code>lg:</code>/<code>xl:</code>. Validate at 1366/1440/1536/1920 + 375/390 after each step.</p>
     </div>
   </div>
 
   <!-- PAYMENTS -->
   <div class="section" id="payments">
     <div class="section-title"><div class="icon">💳</div>Payment processor — frozen-funds resilience</div>
-    <p class="section-intro">The founder asked whether to drop LemonSqueezy to avoid frozen funds. A 3-track cited research sweep (2026-06-10) gave a counter-intuitive answer. Full detail + sources in §20 of the audit.<br><span style="color:#1E40AF;">💬 <b>In plain terms:</b> for an app that edits <b>faces</b>, the real reason funds get frozen is the <b>content policy</b> (anything near "face manipulation / deepfake"), not the payout schedule. On that test, LemonSqueezy is one of the <b>safest</b> — and the popular alternatives are <b>worse</b>.</span></p>
+    <p class="section-intro">Research verdict (2026-06-10): keep LemonSqueezy as primary. Switching to popular indie alternatives would increase risk for a face-editing app.<br><span style="color:#1E40AF;">💬 <b>In plain terms:</b> for an app that edits <b>faces</b>, funds get frozen due to <b>content policy</b> — not payout schedule. LemonSqueezy is one of the safest; Paddle and Polar are worse.</span></p>
 
     <div class="decision" style="margin-bottom:18px;">
       <span class="pill">Verdict</span>
-      <div class="verdict">Keep LemonSqueezy as primary — don't switch. Add a Stripe/Mollie backup + written AI approval.</div>
-      <p>Switching to the popular indie alternatives (<b>Paddle, Polar</b>) would <b>increase</b> your freeze/termination risk: both <b>explicitly restrict or ban AI face-editing content</b>. LemonSqueezy's policy doesn't name it, and as a Merchant of Record it already shields you from EU VAT + chargeback admin. The genuine concern with LemonSqueezy is <b>strategic</b> (Stripe bought it in 2024 and is steering toward Stripe Managed Payments) — not frozen funds. So the best <b>alternative to line up</b> is <b>Stripe direct</b> (the natural successor), with <b>Mollie</b> as the EU-native backup once they confirm the use case.</p>
+      <div class="verdict">Keep LemonSqueezy as primary — don't switch. Add Stripe/Mollie backup + get written AI approval.</div>
+      <p>Paddle and Polar <b>explicitly restrict or ban AI face-editing content</b>. LemonSqueezy's policy doesn't name it, and as Merchant of Record it handles EU VAT + chargeback admin. The genuine LemonSqueezy concern is strategic (Stripe acquired it in 2024) — not frozen funds. Best backup: <b>Stripe direct</b> (natural successor), with <b>Mollie</b> as EU-native option after confirmation.</p>
     </div>
 
     <table class="tbl" style="margin-bottom:18px;">
       <thead><tr><th>Processor</th><th>AI face-edit policy</th><th>Frozen-funds risk</th><th>Verdict for us</th></tr></thead>
       <tbody>
         <tr><td><b>LemonSqueezy</b> (current)</td><td><span class="sc sc-good">Cleanest</span> — not named in prohibited list</td><td>Low; clean indie record</td><td><b>KEEP as primary</b></td></tr>
-        <tr><td><b>Stripe direct</b></td><td><span class="sc sc-good">Permissive</span> — only adult-AI banned</td><td>You bear reserve risk (≈10%/90d, up to 180d)</td><td><b>Best backup / successor</b></td></tr>
+        <tr><td><b>Stripe direct</b></td><td><span class="sc sc-good">Permissive</span> — only adult-AI banned</td><td>Reserve risk (~10%/90d, up to 180d)</td><td><b>Best backup / successor</b></td></tr>
         <tr><td><b>Mollie</b> (EU)</td><td><span class="sc sc-mid">Unclear</span> — confirm in writing</td><td>You bear risk; daily payouts</td><td>EU backup after AI approval</td></tr>
         <tr><td><b>Paddle</b></td><td><span class="sc sc-bad">Restricts faces</span> + deepfake ban</td><td>FTC-fined 2025; silent suspensions; monthly payout</td><td>Avoid for a face app</td></tr>
         <tr><td><b>Polar.sh</b></td><td><span class="sc sc-bad">Bans face swaps/deepfakes</span></td><td>Terms allow up to 120-day hold</td><td>Avoid unless pre-approved</td></tr>
-        <tr><td><b>Gumroad</b></td><td><span class="sc sc-bad">No protection</span></td><td>Auto-suspend on 1 chargeback; months-long holds</td><td>Avoid</td></tr>
+        <tr><td><b>Gumroad</b></td><td><span class="sc sc-bad">No protection</span></td><td>Auto-suspend on 1 chargeback</td><td>Avoid</td></tr>
       </tbody>
     </table>
 
     <div class="card">
-      <div style="font-weight:700; font-size:14px; margin-bottom:12px;">What actually prevents frozen funds (matters more than the processor) — this is P1 #6</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">What actually prevents frozen funds (more important than the processor) — P1 #6</div>
       <div class="item-list">
-        <div class="mini"><div class="mini-t">1. Written AUP pre-approval</div><div class="mini-s">Email LemonSqueezy describing the exact use case (AI enhancement of the user's <b>own</b> photos, faces included; no face-swap/deepfake/NSFW) and keep the "approved" reply. Neutralises the #1 risk: interpretation-based termination.</div></div>
-        <div class="mini"><div class="mini-t">2. Dormant backup processor, day one</div><div class="mini-s">Fully KYC a second account (Stripe direct or Mollie), test one settlement, leave idle. Below ~$250–500k/mo, full dual-routing isn't worth it — a switch-in-hours backup is.</div></div>
-        <div class="mini"><div class="mini-t">3. Cash buffer</div><div class="mini-s">Several weeks of AI/infra cost in a separate account, so a 90–180-day hold can't kill the company.</div></div>
-        <div class="mini"><div class="mini-t">4. Chargeback hygiene (&lt;1%)</div><div class="mini-s">Brand-matching billing descriptor, 1-click cancel, pre-renewal email, 3-D Secure. Visa's no-warning threshold drops to 1.5% on 1 Apr 2026.</div></div>
-        <div class="mini"><div class="mini-t">5. Gradual ramp + pre-notify spikes</div><div class="mini-s">An <b>announced</b> launch/promo spike is fine; a surprise 10× from a cold account looks like fraud and triggers a hold. Tell the processor before any push.</div></div>
-        <div class="mini"><div class="mini-t">6. Branding guardrail</div><div class="mini-s">Market strictly as "photo/portrait enhancement", never "AI likeness" or sexualised framing — stay clear of the deepfake-adjacent prohibited zone.</div></div>
+        <div class="mini"><div class="mini-t">1. Written AUP pre-approval</div><div class="mini-s">Email LemonSqueezy: AI enhancement of own photos, faces included; no face-swap / deepfake / NSFW. Keep the "approved" reply. Eliminates #1 risk: interpretation-based termination.</div></div>
+        <div class="mini"><div class="mini-t">2. Dormant backup processor (day one)</div><div class="mini-s">Fully KYC a second account (Stripe direct or Mollie), test one settlement, leave idle. Switch-in-hours backup beats full dual-routing below ~$250k/mo.</div></div>
+        <div class="mini"><div class="mini-t">3. Cash buffer</div><div class="mini-s">Several weeks of AI/infra cost in a separate account — a 90–180-day hold can't kill the company.</div></div>
+        <div class="mini"><div class="mini-t">4. Chargeback hygiene (&lt;1%)</div><div class="mini-s">Brand-matching billing descriptor, 1-click cancel, pre-renewal email, 3-D Secure. Visa VAMP threshold drops to 1.5% from Apr 2026.</div></div>
+        <div class="mini"><div class="mini-t">5. Gradual ramp + pre-notify spikes</div><div class="mini-s">Announce any launch/promo spike to LemonSqueezy beforehand. Surprise 10× from a cold account looks like fraud → hold.</div></div>
+        <div class="mini"><div class="mini-t">6. Branding guardrail</div><div class="mini-s">Market as "photo/portrait enhancement" — never "AI likeness" or sexualised framing. Stay clear of the deepfake-adjacent prohibited zone.</div></div>
       </div>
-      <p style="font-size:12.5px; color:var(--text-muted); margin-top:12px;">Sources (full list in §20): Paddle AUP &amp; FTC settlement, Polar Master Terms (120-day hold), Stripe restricted-businesses &amp; reserves, LemonSqueezy 2026 update, Visa VAMP 2026. Research date 2026-06-10.</p>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-top:12px;">Sources: Paddle AUP + FTC settlement, Polar Master Terms (120-day hold), Stripe restricted-businesses, LemonSqueezy 2026 AUP, Visa VAMP 2026. Research date: 2026-06-10.</p>
+    </div>
+  </div>
+
+  <!-- READINESS TABLE -->
+  <div class="section" id="readiness">
+    <div class="section-title"><div class="icon">📊</div>Launch readiness — 6-gate assessment</div>
+    <p class="section-intro">Push ≠ deploy ≠ soft launch ≠ public launch. Each gate has explicit exit criteria.</p>
+
+    <div class="readiness">
+      <div class="readiness-row">
+        <div class="readiness-cell header">Gate</div>
+        <div class="readiness-cell header">Status</div>
+        <div class="readiness-cell header">Blockers / next actions</div>
+      </div>
+      <div class="readiness-row">
+        <div class="readiness-cell"><b>A. Ready to push?</b><br><span style="font-size:12px;color:var(--text-muted)">TSC + build + safe staged files</span></div>
+        <div class="readiness-cell"><span class="r-cond">CONDITIONAL</span></div>
+        <div class="readiness-cell" style="font-size:12.5px;">P0 #3 (hero files untracked) must be committed first. TSC must pass. Do not stage .claude/settings.local.json / package.json / package-lock.json / docs/audits/*.md.</div>
+      </div>
+      <div class="readiness-row">
+        <div class="readiness-cell"><b>B. Ready for dashboard setup?</b><br><span style="font-size:12px;color:var(--text-muted)">Secrets, pg_cron, Turnstile, alerts</span></div>
+        <div class="readiness-cell"><span class="r-cond">CONDITIONAL</span></div>
+        <div class="readiness-cell" style="font-size:12.5px;">Can start now. Blocked on LemonSqueezy account for 7 of 13 secrets. pg_cron runbook (P0 #1) can run immediately.</div>
+      </div>
+      <div class="readiness-row">
+        <div class="readiness-cell"><b>C. Ready for deploy/redeploy?</b><br><span style="font-size:12px;color:var(--text-muted)">Edge functions, Cloudflare, DKIM</span></div>
+        <div class="readiness-cell"><span class="r-no">NO</span></div>
+        <div class="readiness-cell" style="font-size:12.5px;">Blocked until: (1) all 13 secrets configured (needs LemonSqueezy), (2) P0 #2 account-deletion E2E test, (3) migrations 20260618005 applied.</div>
+      </div>
+      <div class="readiness-row">
+        <div class="readiness-cell"><b>D. Ready for payment E2E?</b><br><span style="font-size:12px;color:var(--text-muted)">All 11 SKUs tested, webhook live</span></div>
+        <div class="readiness-cell"><span class="r-no">NO</span></div>
+        <div class="readiness-cell" style="font-size:12.5px;">Blocked on: LemonSqueezy account creation → variant IDs → webhook config → real purchase test.</div>
+      </div>
+      <div class="readiness-row">
+        <div class="readiness-cell"><b>E. Ready for closed soft launch?</b><br><span style="font-size:12px;color:var(--text-muted)">3–5 invited testers, no public traffic</span></div>
+        <div class="readiness-cell"><span class="r-no">NO</span></div>
+        <div class="readiness-cell" style="font-size:12.5px;">Blocked until: Phase B (pg_cron) + Phase C (deploy + deletion E2E) + Phase D (payment E2E) complete. Cancel-path acceptable via email support for closed test only.</div>
+      </div>
+      <div class="readiness-row">
+        <div class="readiness-cell"><b>F. Ready for public paid launch?</b><br><span style="font-size:12px;color:var(--text-muted)">Open to external paying users</span></div>
+        <div class="readiness-cell"><span class="r-no">NO</span></div>
+        <div class="readiness-cell" style="font-size:12.5px;">All 5 P0s closed + P0 #5 (cancel portal) live + company legal identity + DPIA drafted + P1 #3 (server-side model gate) + P1 #13 (promo rate limit) + P1 #15+16 migrations applied.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px;">🚫 Absolute NO-GO — do not open public traffic until:</div>
+      <div class="done-grid" style="margin-top:8px;">
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>Company legal identity (NIPC + address) in legal docs</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>S1-A migration applied (generated-images owner-scoped)</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>S1-B migration applied (user_feedback ON DELETE CASCADE)</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>S1-C server-side promo rate limit (P1 #13)</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>Self-serve cancel/customer portal path live</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>All 11 LemonSqueezy variants live</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>All 13 Supabase secrets configured + deployed</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>Payment E2E all 11 SKUs passed</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>Account deletion E2E confirmed in production</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>pg_cron jobs registered + tested</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>AI billing alerts configured (Google + Replicate)</div></div>
+        <div class="done-row"><span style="color:var(--red);">✗</span><div>Server-side premium model gate (P1 #3)</div></div>
+      </div>
     </div>
   </div>
 
   <!-- DONE -->
   <div class="section" id="done">
     <div class="section-title"><div class="icon">✅</div>Already locked — verified in code, do not redo</div>
-    <p class="section-intro">Kept only so nobody re-opens solved work. Every line below was confirmed against actual source during the 2026-06-10 audit.<br><span style="color:#1E40AF;">💬 <b>In plain terms:</b> everything listed here is <b>already done and verified in code</b> — no need to touch it or worry about it. This is the project's "vault": account security, web payments, data protection, legal pages.</span></p>
+    <p class="section-intro">Every item confirmed against live source at HEAD <code>eb09a7fb</code>. Do not re-open solved work.<br><span style="color:#1E40AF;">💬 <b>In plain terms:</b> everything here is verified done. The app's security vault.</span></p>
     <div class="card">
       <div class="done-grid">
+        <div class="done-row"><span class="ok">✓</span><div><b>Age gate 16+ + consent capture</b> — committed <code>eb8ed87e</code>: Zod schema, mandatory ToS checkbox, optional marketing opt-in, consent timestamps in profiles, i18n ×6</div></div>
+        <div class="done-row"><span class="ok">✓</span><div><b>Showcase scores = real data</b> — <code>heroShowcaseData.ts</code>: "Auto-generated by run_matrix.py — real GlowRate pipeline outputs only"</div></div>
+        <div class="done-row"><span class="ok">✓</span><div><b>OG image SVG domain</b> — <code>public/og-image.svg</code> line 116: glowrate.app → glowrate.io (this session)</div></div>
+        <div class="done-row"><span class="ok">✓</span><div><b>S1-A + S1-B migration written</b> — <code>20260618005_security_rls_fixes.sql</code>: owner-scoped storage + user_feedback CASCADE (apply in Supabase dashboard)</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Auth gate on every expensive endpoint (JWT verified before generation)</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Atomic credit deduction (<code>FOR UPDATE</code> lock, before generation)</div></div>
         <div class="done-row"><span class="ok">✓</span><div>isRefinement server-derived + ownership 403 check</div></div>
@@ -513,53 +762,58 @@ WHERE NOT EXISTS (SELECT 1 FROM cron.job
         <div class="done-row"><span class="ok">✓</span><div>LemonSqueezy webhook: HMAC fail-closed + idempotent</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Secrets server-only (no keys in frontend bundle)</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Refund caps (SSE-failure ≤20, operationId-guarded)</div></div>
-        <div class="done-row"><span class="ok">✓</span><div>Legal pages live: Privacy, ToS, Cookies, RGPD Register (FR+EN)</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>Legal pages live: Privacy, ToS, Cookies, RGPD Register (FR+EN), translations ×4 (DE/ES/IT/PT)</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Cookie consent banner gating GA4 init</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Per-character biometric consent dialog</div></div>
-        <div class="done-row"><span class="ok">✓</span><div>Account-deletion function (6 buckets + tax anonymization) — built</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>Account-deletion function (6 buckets + tax anonymization) — built (E2E test still needed in prod)</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Sentry PII scrubbing (FE+BE, 54-key blocklist)</div></div>
-        <div class="done-row"><span class="ok">✓</span><div>SEO/PWA: manifest, service worker, sitemap, hreflang ×6, JSON-LD</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>SEO/PWA: manifest, service worker, sitemap, hreflang ×6, JSON-LD — all on glowrate.io</div></div>
         <div class="done-row"><span class="ok">✓</span><div>Removed fictitious aggregateRating (Google penalty risk)</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>Runtime title override fixed — DynamicHelmet ROUTE_TITLES['/'] aligned with index.html</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>apple-mobile-web-app-title + application-name in both index.html and DynamicHelmet</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>JSON-LD: operatingSystem 'Web', description updated, offers.description '12 credits'</div></div>
         <div class="done-row"><span class="ok">✓</span><div>i18n new keys present across all 6 locales</div></div>
-        <div class="done-row"><span class="ok">✓</span><div>UI fixes: square photos, AI-dash sanitization, analysis spacing</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>Background #fbf5f5 applied (index.css + manifest)</div></div>
+        <div class="done-row"><span class="ok">✓</span><div>.gitignore: .claude/settings.local.json explicitly protected</div></div>
       </div>
     </div>
   </div>
 
-  <!-- GLOSSAIRE -->
+  <!-- GLOSSARY -->
   <div class="section" id="glossaire">
-    <div class="section-title"><div class="icon">💬</div>Glossary — the technical words on this page, in plain language</div>
-    <p class="section-intro">So you can read this page with no technical background. In the order the terms appear.</p>
+    <div class="section-title"><div class="icon">💬</div>Glossary — technical terms in plain language</div>
+    <p class="section-intro">So you can read this page with no technical background.</p>
     <div class="gloss-grid">
-      <div class="gloss"><b>P0 / P1 / P2</b> — The three urgency levels. <b>P0</b> = blocking, we don't launch without it. <b>P1</b> = to do before having many paying customers. <b>P2</b> = useful polish, after the rest.</div>
-      <div class="gloss"><b>Credit</b> — The app's internal currency. 1 photo analysis = 1 credit · 1 generated image = 5 credits · 1 image with the future premium model = 10 credits. Subscriptions grant a stock of credits each month.</div>
-      <div class="gloss"><b>Boost</b> — A credit pack bought one-off (from €2.99 to €27.99). Unlike subscription credits, boosts <b>never expire</b>, even if the subscription ends.</div>
-      <div class="gloss"><b>pg_cron / cron task</b> — The server's "scheduled alarm clock": it runs automatic tasks at fixed times (e.g. recharge credits on the 1st of the month, delete old photos every night). If the task isn't scheduled, nothing happens — silently.</div>
-      <div class="gloss"><b>Supabase</b> — The service that hosts GlowRate's database, user accounts, and photos.</div>
-      <div class="gloss"><b>Webhook</b> — An automatic message sent by an external service to our server. Example: the payment provider says "this user just paid" → the server adds the credits.</div>
-      <div class="gloss"><b>Idempotency</b> — The ability to receive the same message twice without performing the action twice. Without it, a payment notification sent twice = credits given twice.</div>
-      <div class="gloss"><b>LemonSqueezy / RevenueCat</b> — The two payment providers: LemonSqueezy for the website (active at launch), RevenueCat for the future mobile apps (later).</div>
-      <div class="gloss"><b>Server-side vs browser-side</b> — A "browser-side" rule lives on the user's computer: a fraudster can bypass it. A "server-side" rule lives with us: unavoidable. Hence the repeated requirement: important protections must be server-side.</div>
-      <div class="gloss"><b>Direct call / API</b> — A way to talk to the server without going through the app's screens. That's why hiding a button isn't enough: the server itself must refuse.</div>
-      <div class="gloss"><b>Rate limit</b> — A cap on the number of actions per minute (e.g. 3 generations/min on free, 60 on Elite) to slow down abuse and bots.</div>
-      <div class="gloss"><b>Error 503</b> — The code returned when the service is temporarily unavailable — for example when the daily AI spending cap is reached: the app then refuses to generate for everyone.</div>
-      <div class="gloss"><b>GDPR</b> — The European personal-data law. For GlowRate it requires, among other things: verifying age, proving consent, truly deleting data on request, and governing the sending of photos to American servers.</div>
-      <div class="gloss"><b>DPIA / Schrems II</b> — A risk-assessment document required by GDPR when sensitive data (here, faces) leaves for servers outside Europe. To be drafted with a lawyer.</div>
-      <div class="gloss"><b>DPA</b> — A data-processing agreement signed with a provider (here Google) specifying what it's allowed to do with the data. Mandatory under GDPR; an investor will ask for it too.</div>
-      <div class="gloss"><b>Nano Banana / Nano Banana 2</b> — Google's AI models that generate the images. Nano Banana = the standard (5 credits, ~$0.04 real cost per image). Nano Banana 2 = the decided premium (10 credits, ~$0.07–0.08, reserved for Pro and above).</div>
-      <div class="gloss"><b>Identity Pass / Auto-Rescue ("retouch cascade")</b> — Automatic mechanisms that regenerate an image when the face is too altered or the generation failed. Good for quality, but each retouch is an extra generation <b>paid to Google</b> without being charged to the user.</div>
-      <div class="gloss"><b>Margin</b> — What's left when you subtract the real cost paid to Google from the price paid by the customer. In normal use: ~55–62%. The identified risk: extreme cases where it turns negative.</div>
-      <div class="gloss"><b>Working tree / commit (git)</b> — The developers' workspace. To "commit" = to officially save a version. Uncommitted files can be lost or missing when going live — that's P0 #4.</div>
-      <div class="gloss"><b>PWA</b> — A website installable like an app from the browser, without going through the Apple/Google stores. It's the form the launch takes.</div>
-      <div class="gloss"><b>Turnstile (CAPTCHA)</b> — Cloudflare's invisible anti-bot test, to prevent the mass creation of fake free accounts.</div>
-      <div class="gloss"><b>SynthID</b> — An invisible watermark Google embeds in every AI-generated image. Undetectable to the eye, non-removable — and useful for the transparency required in Europe.</div>
+      <div class="gloss"><b>P0 / P1 / P2</b> — Urgency levels. <b>P0</b> = blocking, site does not go live. <b>P1</b> = fix before many paying customers. <b>P2</b> = useful polish, after everything else.</div>
+      <div class="gloss"><b>Credit</b> — Internal currency. 1 photo analysis = 1 credit · 1 generated image = 5 credits · premium model = 10 credits. Subscriptions grant credits monthly.</div>
+      <div class="gloss"><b>Boost</b> — One-off credit pack (€2.99–€27.99). Unlike subscription credits, boosts <b>never expire</b>, even if the subscription ends.</div>
+      <div class="gloss"><b>pg_cron / cron task</b> — Server's scheduled alarm clock: runs automatic tasks at fixed times (refill credits on the 1st, delete old photos nightly). If a task isn't scheduled, nothing happens — silently.</div>
+      <div class="gloss"><b>Supabase</b> — Service hosting GlowRate's database, user accounts, and photos.</div>
+      <div class="gloss"><b>Edge Function</b> — A small server program running in the cloud (Supabase / Deno). Handles AI calls, payment webhooks, and credit logic. Cannot be bypassed from the browser.</div>
+      <div class="gloss"><b>Webhook</b> — Automatic message sent by an external service to our server. Example: payment provider says "this user just paid" → server adds credits.</div>
+      <div class="gloss"><b>Idempotency</b> — Ability to receive the same message twice without acting twice. Without it, a payment notification sent twice = credits given twice.</div>
+      <div class="gloss"><b>LemonSqueezy / RevenueCat</b> — Two payment providers: LemonSqueezy for website (active at launch), RevenueCat for future mobile apps (later).</div>
+      <div class="gloss"><b>Server-side vs browser-side</b> — A "browser-side" rule lives on the user's computer: a fraudster can bypass it. A "server-side" rule lives on our servers: unavoidable. Hence the repeated requirement to move checks server-side.</div>
+      <div class="gloss"><b>RLS (Row Level Security)</b> — Database-level access control: each user can only see and modify their own rows. Even if someone bypasses the app, the database itself blocks them.</div>
+      <div class="gloss"><b>Rate limit</b> — Cap on number of actions per minute/hour to slow down abuse and bots (e.g. 3 generations/min on free, 60 on Elite).</div>
+      <div class="gloss"><b>GDPR</b> — European personal-data law. Requires: verifying age, proving consent, truly deleting data on request, and governing transfer of photos to US servers.</div>
+      <div class="gloss"><b>DPIA / Schrems II</b> — Risk-assessment document required when sensitive data (faces) leaves for servers outside Europe. Must be drafted with a lawyer.</div>
+      <div class="gloss"><b>DPA</b> — Data-processing agreement signed with a provider (here Google) specifying what it may do with the data. Mandatory under GDPR.</div>
+      <div class="gloss"><b>ON DELETE CASCADE</b> — Database instruction: when a user is deleted, automatically delete all their linked records too. Without it, orphaned data with personal info remains — GDPR violation.</div>
+      <div class="gloss"><b>Nano Banana / Nano Banana 2</b> — Google's AI image generation models. NB = standard (5 credits). NB2 = decided premium (10 credits, Pro+ only). NB2 is cheaper per generation but reserved for higher plans.</div>
+      <div class="gloss"><b>Identity Pass / Auto-Rescue ("retouch cascade")</b> — Automatic re-generation when face is too altered or generation failed. Each retouch costs an extra AI call paid to Google, without being charged to the user.</div>
+      <div class="gloss"><b>Working tree / commit (git)</b> — Developer workspace. To "commit" = officially save a version. Uncommitted files (like the new homepage components) are lost on a clean checkout — that's P0 #3.</div>
+      <div class="gloss"><b>PWA</b> — Website installable like an app from the browser, without App Store / Play Store. The form the launch takes.</div>
+      <div class="gloss"><b>Customer portal</b> — LemonSqueezy-hosted page where subscribers can see, change, or cancel their subscription without contacting support. Required by EU consumer law.</div>
+      <div class="gloss"><b>Turnstile (CAPTCHA)</b> — Cloudflare's invisible anti-bot test — prevents mass creation of fake free accounts. Coded but inactive until two config keys are set.</div>
     </div>
   </div>
 
   <div class="footer">
-    <strong>GlowRate</strong> — Remaining-work view · derived from <strong>ULTIMATE_PRE_LAUNCH_AUDIT_2026_FINAL.md</strong> · 2026-06-10 · web/PWA-first<br>
-    Decision: <strong>Conditional launch after the 6 P0 items</strong>. Founder decisions resolved 2026-06-10 (incl. Q7 Nano Banana 2) · App-store/IAP + self-hosted GPU migration deferred (out of scope). · Read-only audit — no code changed.<br>
-    <span style="color:#1E40AF;">💬 The blue "In plain terms" notes translate every item into simple language — see also the <a href="#glossaire" style="color:#1E40AF; font-weight:600;">glossary</a>.</span>
+    <strong>GlowRate</strong> — Launch Readiness Dashboard · HEAD <strong>eb09a7fb</strong> · Updated 2026-06-18<br>
+    Decision: <strong>Conditional launch — 5 P0s remaining + 1 founder-dependency (cancel portal)</strong><br>
+    2 P0s resolved this session: age gate ✓ · showcase data confirmed real ✓ · OG image domain fixed ✓ · security migrations written ✓<br>
+    Supersedes all previous versions. Founder decisions resolved through Q9. LemonSqueezy account: not yet created.
   </div>
 
 </div>
