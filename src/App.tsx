@@ -45,7 +45,7 @@ const SupportPage = lazy(() => import("./pages/SupportPage"));
 const queryClient = new QueryClient();
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'GlowRate — AI Photo Enhancement',
+  '/': 'GlowRate — 16-Point AI Scoring & Pro Photo Retouching',
   '/auth': 'Sign In — GlowRate',
   '/plans': 'Plans — GlowRate',
   '/upload': 'Upload — GlowRate',
@@ -84,14 +84,14 @@ const JSON_LD_SCHEMA = {
   '@type': 'SoftwareApplication',
   name: 'GlowRate',
   applicationCategory: 'PhotoEditingApplication',
-  operatingSystem: 'Web, iOS, Android',
-  description: 'AI-powered photo enhancement — reveal your best version with intelligent scoring and refinement',
+  operatingSystem: 'Web',
+  description: 'AI-powered photo enhancement with 16-point intelligent scoring, professional retouching and natural creative results.',
   url: BASE_URL,
   offers: {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'EUR',
-    description: 'Free tier with 10 credits',
+    description: 'Free tier with 12 credits',
   },
 };
 
@@ -102,7 +102,9 @@ function DynamicHelmet() {
   return (
     <Helmet>
       <title>{title}</title>
-      <meta name="description" content="AI-powered photo enhancement — reveal your best version with GlowRate" />
+      <meta name="description" content={pathname === '/' ? 'AI-powered photo enhancement with 16-point intelligent scoring, professional retouching and natural creative results. Perfect skin, realistic colors – all in one click. Fast, private and powerful.' : 'AI-powered photo enhancement — reveal your best version with GlowRate'} />
+      <meta name="application-name" content="GlowRate" />
+      <meta name="apple-mobile-web-app-title" content="GlowRate" />
       <link rel="canonical" href={canonicalUrl} />
       {/* v18: hreflang tags for 6 languages */}
       {HREFLANG_LOCALES.map((lang) => (

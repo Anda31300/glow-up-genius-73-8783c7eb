@@ -5,8 +5,8 @@
   "description": "Transform any photo into a masterpiece with AI",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#8B5CF6",
+  "background_color": "#fbf5f5",
+  "theme_color": "#FF6E61",
   "orientation": "portrait-primary",
   "icons": [
     {

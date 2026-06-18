@@ -15,4 +15,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 
-Sitemap: https://glowrate.app/sitemap.xml
+Sitemap: https://glowrate.io/sitemap.xml
