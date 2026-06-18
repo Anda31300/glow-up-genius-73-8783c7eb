@@ -17,7 +17,7 @@ interface ReferralShareProps {
   compact?: boolean;
 }
 
-const BASE_URL = 'https://glowrate.app';
+const BASE_URL = 'https://glowrate.io';
 
 const ReferralShare = ({ imageUrl, compact = false }: ReferralShareProps) => {
   const { user } = useAuth();

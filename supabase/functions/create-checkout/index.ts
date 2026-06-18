@@ -104,8 +104,8 @@ Deno.serve(async (req) => {
 
   const params = new URLSearchParams({
     'checkout[custom][user_id]': userId,
-    'checkout[success_url]': 'https://glowrate.app/billing?checkout=success',
-    'checkout[cancel_url]': 'https://glowrate.app/plans?checkout=cancelled',
+    'checkout[success_url]': 'https://glowrate.io/billing?checkout=success',
+    'checkout[cancel_url]': 'https://glowrate.io/plans?checkout=cancelled',
   });
   if (email) params.set('checkout[email]', email);
 

@@ -3,13 +3,13 @@ project_id = "edokwhbnurvgirjtzmyf"
 # ⚠️ IMPORTANT: These settings apply to local `supabase start` only.
 # For the HOSTED project, configure in Supabase Dashboard:
 #   Authentication → URL Configuration
-#   → Site URL: https://glowrate.app
-#   → Redirect URLs: https://glowrate.app/**, https://glow-up-genius-73-8783c7eb.pages.dev/**, http://localhost:5173/**
+#   → Site URL: https://glowrate.io
+#   → Redirect URLs: https://glowrate.io/**, https://glow-up-genius-73-8783c7eb.pages.dev/**, http://localhost:5173/**
 [auth]
-site_url = "https://glowrate.app"
+site_url = "https://glowrate.io"
 additional_redirect_urls = [
-  "https://glowrate.app",
-  "https://glowrate.app/upload",
+  "https://glowrate.io",
+  "https://glowrate.io/upload",
   "https://glow-up-genius-73-8783c7eb.pages.dev",
   "https://glow-up-genius-73-8783c7eb.pages.dev/upload",
   "http://localhost:5173",

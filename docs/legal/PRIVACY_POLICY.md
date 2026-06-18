@@ -12,7 +12,7 @@ GlowRate (ci-après « **le Service** ») est édité par :
 - **Raison sociale** : [GlowRate, Lda]
 - **NIPC** : [NIPC à compléter — voir Nexus Oracle Admin Panel après immatriculation]
 - **Siège social** : [Lisboa, Portugal]
-- **Email confidentialité** : `support@glowrate.app`
+- **Email confidentialité** : `privacy@glowrate.io`
 
 Le responsable de traitement au sens du RGPD (Règlement (UE) 2016/679) et de la **Lei n.º 58/2019, de 8 de agosto** (loi portugaise d'exécution du RGPD) est l'éditeur du Service.
 
@@ -105,12 +105,11 @@ Cette mesure honore strictement le principe de **minimisation des données** de 
 - **Suppression d'un personnage** : purge la photo de référence du Storage + tous les marqueurs + détections — **suppression déclenchée immédiatement au niveau applicatif**, conforme RGPD Art. 17, sous réserve des règles de cycle de vie du stockage et des sauvegardes Supabase (cf. section 5)
 - **Retrait global du consentement** : désactivation de Character Lock → tous les personnages restent en lecture seule sans nouveau traitement, et peuvent être supprimés à tout moment
 
-### 2.4 Données de paiement (Stripe — à venir / en cours d'intégration)
+### 2.4 Données de paiement (LemonSqueezy — paiement web sécurisé)
 
-Lorsque vous effectuez un achat de crédits via Stripe :
-- Les données de carte bancaire (numéro, CVC, date d'expiration) sont **collectées et traitées exclusivement par Stripe Inc.** (États-Unis) et Stripe Payments Europe Ltd. (Irlande). Nous ne voyons **jamais** votre numéro de carte.
-- Nous conservons un identifiant `payment_intent` Stripe et le montant de la transaction pour les obligations comptables portugaises (**10 ans**, conformément au **Código do Imposto sobre o Rendimento das Pessoas Coletivas (Código IRC)** et au Decreto Regulamentar applicable).
-- Stripe est certifié PCI-DSS niveau 1 et est notre sous-traitant au sens de l'article 28 RGPD. Le DPA Stripe : https://stripe.com/legal/dpa
+Les paiements et abonnements sont traités via **LemonSqueezy**, notre prestataire de paiement et Merchant of Record. LemonSqueezy traite les données bancaires, la facturation, la TVA, les remboursements, les rétrofacturations et la sécurité des paiements conformément à ses propres conditions et politique de confidentialité. GlowRate ne collecte ni ne stocke directement vos coordonnées bancaires complètes.
+
+GlowRate peut recevoir et stocker des métadonnées d'abonnement et de transaction transmises par LemonSqueezy via webhook, notamment : identifiants de commande et d'abonnement, plan/variante souscrit, cycle de facturation, statut d'abonnement, montant, devise, date — conservées jusqu'à **10 ans** pour les obligations comptables portugaises (Código IRC + Decreto Regulamentar). LemonSqueezy est notre prestataire au sens de l'article 28 RGPD. Politique de confidentialité LemonSqueezy : https://www.lemonsqueezy.com/privacy
 
 ---
 
@@ -123,7 +122,7 @@ Lorsque vous effectuez un achat de crédits via Stripe :
 | Stockage de l'historique de retouches | Exécution du contrat (Art. 6.1.b) |
 | Character Lock — markers biométriques | Consentement explicite (Art. 6.1.a + Art. 9.2.a + Lei 58/2019 Art. 9) |
 | Sécurité, anti-abus, fingerprint | Intérêt légitime (Art. 6.1.f) — limitation des fraudes free-tier |
-| Paiement (Stripe) | Exécution du contrat (Art. 6.1.b) |
+| Paiement (LemonSqueezy) | Exécution du contrat (Art. 6.1.b) |
 | Statistiques d'usage (Analytics) | Consentement (Art. 6.1.a) — désactivable via bandeau cookies |
 | Logs et débogage (Sentry) | Intérêt légitime (Art. 6.1.f) |
 | Obligations comptables | Obligation légale (Art. 6.1.c) — Código IRC + Lei 58/2019 |
@@ -140,12 +139,12 @@ Vos données sont transmises aux sous-traitants suivants, encadrés par des acco
 | **Google Gemini** (Google LLC / Google Cloud) | Analyse vision IA + scoring + génération de prompts | États-Unis + UE (Vertex selon région) | Photos téléversées + métadonnées techniques | DPA Google Cloud + Clauses Contractuelles Types (CCT 2021/914) |
 | **Replicate Inc.** | Génération d'images via modèles Nano Banana, FLUX 2 Max, FLUX Fill | États-Unis | Photos téléversées + prompts générés | DPA Replicate (https://replicate.com/legal/dpa) + CCT |
 | **FAL Inc. (fal.ai)** | Génération d'images en fallback (Nano Banana, Flux, Kontext) | États-Unis | Photos téléversées (via URL signée temporaire) + prompts de génération | Traité pour l'inférence IA ; conservation côté fournisseur soumise aux conditions/DPA de FAL et aux garanties applicables. |
-| **Stripe Inc. / Stripe Payments Europe Ltd.** | Traitement paiement par carte | États-Unis + Irlande | Données de paiement uniquement | DPA Stripe + PCI-DSS niveau 1 + CCT |
+| **Lemon Squeezy, Inc.** | Paiement web, abonnements, facturation, TVA, remboursements (Merchant of Record) | États-Unis | Métadonnées d'abonnement/commande transmises par webhook | Politique de confidentialité LemonSqueezy + PCI-DSS compliance |
 | **Sentry (Functional Software, Inc.)** | Journalisation d'erreurs | États-Unis (option EU possible) | Stack traces + métadonnées techniques (PII scrubbing actif) | DPA Sentry + CCT |
 | **GitHub** (Microsoft Corp.) | Webhooks de versioning (admin uniquement) | États-Unis | Pas de PII utilisateur | DPA Microsoft + CCT |
 
 ### Transferts hors UE
-Les transferts vers les États-Unis (Google, Replicate, FAL, Stripe US, Sentry, GitHub) sont encadrés par les **Clauses Contractuelles Types** (Décision de la Commission UE 2021/914) et, le cas échéant, par le cadre **EU-US Data Privacy Framework** (https://www.dataprivacyframework.gov/) lorsque le sous-traitant y est inscrit.
+Les transferts vers les États-Unis (Google, Replicate, FAL, LemonSqueezy, Sentry, GitHub) sont encadrés par les **Clauses Contractuelles Types** (Décision de la Commission UE 2021/914) et, le cas échéant, par le cadre **EU-US Data Privacy Framework** (https://www.dataprivacyframework.gov/) lorsque le sous-traitant y est inscrit.
 
 ---
 
@@ -160,7 +159,7 @@ Les transferts vers les États-Unis (Google, Replicate, FAL, Stripe US, Sentry, 
 | Markers biométriques (`characters`, par personnage) | Tant que Character Lock est activé pour ce personnage. Suppression immédiate sur retrait du consentement, suppression du personnage ou suppression du compte. |
 | **Photo de référence personnage** (Storage Supabase, 1 par personnage) | Tant que le personnage existe. Suppression cascade immédiate lors de la suppression du personnage ou du compte. Vous pouvez la remplacer ou la retirer à tout moment depuis `Paramètres > Personnages`. |
 | **Crédits utilisables** (validité d'usage) | **24 mois** à compter de l'achat (cf. CGU article 3.5). |
-| **Enregistrements de transactions financières** (`credit_transactions` : montant, date, identifiant `payment_intent` Stripe) | **10 ans** — obligation comptable portugaise (Código IRC + Decreto Regulamentar). Lors de la suppression de votre compte, ces enregistrements sont **anonymisés** (lien à votre identifiant utilisateur retiré) et conservés sous forme pseudonymisée pour respecter cette obligation légale. |
+| **Enregistrements de transactions financières** (`credit_transactions` : montant, date, identifiants de commande/abonnement LemonSqueezy) | **10 ans** — obligation comptable portugaise (Código IRC + Decreto Regulamentar). Lors de la suppression de votre compte, ces enregistrements sont **anonymisés** (lien à votre identifiant utilisateur retiré) et conservés sous forme pseudonymisée pour respecter cette obligation légale. |
 | Logs techniques Sentry | 30 à 90 jours selon la rétention Sentry. |
 | Browser fingerprint (côté client) | 13 mois maximum (recommandation EDPB harmonisée). |
 
@@ -172,7 +171,7 @@ Les transferts vers les États-Unis (Google, Replicate, FAL, Stripe US, Sentry, 
 
 ## 6. Sécurité (Art. 32 RGPD)
 
-- **Chiffrement** : TLS 1.3 pour tous les transits ; chiffrement at-rest géré par Supabase et Stripe.
+- **Chiffrement** : TLS 1.3 pour tous les transits ; chiffrement at-rest géré par Supabase.
 - **Authentification** : mots de passe hashés (bcrypt) + JWT signé pour les sessions.
 - **Cloisonnement** : Row-Level Security (RLS) PostgreSQL sur 100 % des tables contenant des données personnelles.
 - **Atomicité financière** : opérations de crédits sécurisées par `SELECT FOR UPDATE` (anti-double-débit).
@@ -198,7 +197,7 @@ GlowRate utilise les types de traceurs suivants :
 | **Strictement nécessaires** | Session, préférences linguistiques, panier de crédits | Non (exempté ePrivacy + Art. 5.3 Lei 41/2004) |
 | **Mesure d'audience** | Analytics (Google Analytics 4 / GA4) | **Oui** |
 | **Identifiant traçant non-cookie** | Browser fingerprint (canvas + UA + écran + fuseau, hashé) | **Oui** |
-| **Tiers paiement** | Cookies Stripe sur la page de paiement | **Oui** (intégré au consentement paiement) |
+| **Tiers paiement** | Cookies LemonSqueezy sur la page de paiement hébergé | **Oui** (intégré au consentement paiement) |
 
 Le cadre applicable est le **RGPD** combiné à la **Lei n.º 41/2004** (transposition portugaise de la directive ePrivacy) et aux **Orientações da CNPD** + **Guidelines EDPB 03/2022** sur le consentement valide pour les cookies.
 
@@ -212,15 +211,15 @@ Consentement enregistré dans le LocalStorage de votre navigateur (clé `glowrat
 
 ## 9. Vos droits (Art. 15 à 22 RGPD + Lei 58/2019)
 
-À tout moment, depuis votre compte ou par email à `support@glowrate.app`, vous pouvez :
+À tout moment, depuis votre compte ou par email à `privacy@glowrate.io`, vous pouvez :
 
 | Droit | Comment l'exercer |
 |-------|-------------------|
 | **Accès** (Art. 15) | Profil + Historique visibles directement dans l'application |
 | **Rectification** (Art. 16) | Modifier votre profil dans `Paramètres` |
 | **Effacement / droit à l'oubli** (Art. 17) | Bouton « Supprimer mon compte et mes données » dans `Profil` → suppression immédiate de : compte, profil, photos Storage, marqueurs biométriques, historique. Les **enregistrements de transactions financières** sont **anonymisés** (lien identifiant retiré) puis conservés 10 ans pour obligation comptable portugaise (Código IRC) — conforme RGPD Art. 17.3.b (obligation légale). |
-| **Limitation** (Art. 18) | Sur demande à `support@glowrate.app` |
-| **Portabilité** (Art. 20) | Export ZIP (photos) + JSON (données) sur demande à `support@glowrate.app` ou via fonctionnalité d'export à venir |
+| **Limitation** (Art. 18) | Sur demande à `privacy@glowrate.io` |
+| **Portabilité** (Art. 20) | Export ZIP (photos) + JSON (données) sur demande à `privacy@glowrate.io` ou via fonctionnalité d'export à venir |
 | **Opposition** (Art. 21) | Désactivation des analytics via bandeau cookies + désactivation de Character Lock dans `Paramètres` |
 | **Retrait du consentement** (Art. 7.3) | Bandeau cookies + Character Lock disable + suppression du compte |
 | **Réclamation à l'autorité de contrôle** | **CNPD** — Comissão Nacional de Proteção de Dados — https://www.cnpd.pt/ — vous pouvez introduire une réclamation à tout moment. Les résidents d'autres États membres UE peuvent également saisir leur autorité nationale (mécanisme one-stop-shop, Art. 56 RGPD) — la CNPD reste l'autorité chef-de-file. |
@@ -245,7 +244,7 @@ GlowRate utilise des modèles d'intelligence artificielle générative (Google G
 
 ## 12. Délégué à la Protection des Données (DPO)
 
-Le Délégué à la Protection des Données (DPO) sera désigné dès que les seuils prévus par l'**Article 37 du RGPD** et la **Lei n.º 58/2019** seront atteints (notamment en cas de traitement biométrique systématique à grande échelle). En attendant, toute demande relative à la protection des données peut être adressée à `support@glowrate.app`.
+Le Délégué à la Protection des Données (DPO) sera désigné dès que les seuils prévus par l'**Article 37 du RGPD** et la **Lei n.º 58/2019** seront atteints (notamment en cas de traitement biométrique systématique à grande échelle). En attendant, toute demande relative à la protection des données peut être adressée à `privacy@glowrate.io`.
 
 ---
 
@@ -255,8 +254,8 @@ GlowRate est édité depuis le Portugal et conforme au **RGPD (UE)** et à la **
 
 - **Résidents UE** : vos données bénéficient pleinement des garanties RGPD. L'**autorité chef-de-file est la CNPD (Portugal)** au titre du mécanisme « one-stop-shop » (Art. 56 RGPD). Vous pouvez aussi saisir l'autorité nationale de votre pays de résidence — elle transférera votre dossier à la CNPD.
 - **Résidents Royaume-Uni** : vos données sont protégées équivalemment par le **UK GDPR**. Vous pouvez exercer vos droits via l'**Information Commissioner's Office (ICO)** — https://ico.org.uk/. Le cadre d'adéquation UE-UK garantit la libre circulation des données.
-- **Résidents Californie (USA)** : vous bénéficiez des droits additionnels prévus par le **California Consumer Privacy Act (CCPA)** — droit d'accès, droit de suppression, droit de refuser la « vente » de données (que GlowRate ne pratique pas). Pour exercer vos droits CCPA, contactez `support@glowrate.app` avec la mention « CCPA Request ».
-- **Autres résidents (US hors Californie, Canada, Brésil, Asie, etc.)** : vos données sont traitées selon les standards RGPD à titre de protection volontaire. Vos droits d'accès, de rectification, de suppression et de portabilité s'exercent via `support@glowrate.app`.
+- **Résidents Californie (USA)** : vous bénéficiez des droits additionnels prévus par le **California Consumer Privacy Act (CCPA)** — droit d'accès, droit de suppression, droit de refuser la « vente » de données (que GlowRate ne pratique pas). Pour exercer vos droits CCPA, contactez `privacy@glowrate.io` avec la mention « CCPA Request ».
+- **Autres résidents (US hors Californie, Canada, Brésil, Asie, etc.)** : vos données sont traitées selon les standards RGPD à titre de protection volontaire. Vos droits d'accès, de rectification, de suppression et de portabilité s'exercent via `privacy@glowrate.io`.
 
 Le RGPD s'applique de plein droit (Art. 3.2) à tout utilisateur dont les données sont traitées par un éditeur établi dans l'Union européenne, indépendamment du lieu de résidence.
 
@@ -270,6 +269,6 @@ Toute modification matérielle sera notifiée par email aux utilisateurs actifs 
 
 ## 15. Contact
 
-- **Email confidentialité / RGPD** : `support@glowrate.app`
-- **Support** : `support@glowrate.app`
+- **Email confidentialité / RGPD** : `privacy@glowrate.io`
+- **Support** : `support@glowrate.io`
 - **Autorité de contrôle compétente** : **CNPD** (Comissão Nacional de Proteção de Dados) — https://www.cnpd.pt/ — **Notification de violation de données** : https://www.cnpd.pt/comunicar-violacao/

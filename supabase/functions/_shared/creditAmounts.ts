@@ -20,13 +20,14 @@ export const BOOST_CREDITS = {
 // 7 days · Nano only · Essential Yearly only
 export const TRIAL_CREDITS = 120 as const;
 
-// Bonus annuels (gross, distribués par distribute_yearly_bonuses())
-// J8 = distribué 8 jours après credits_period_start_at
-// J15 = distribué 15 jours après credits_period_start_at
+// Bonus de bienvenue (one-time, premier mois payé uniquement)
+// J8 = distribué ~8 jours après credits_period_start_at
+// J15 = 0 — bonus distribué en une seule tranche (J8 seulement)
+// IMPORTANT: le bonus n'est PAS renouvelé chaque année — besoin de welcome_bonus_granted (follow-up)
 export const YEARLY_BONUS_GROSS = {
-  essential: { j8: 100, j15: 100 },  // 200 cr/an
-  pro:       { j8: 200, j15: 200 },  // 400 cr/an
-  elite:     { j8: 300, j15: 300 },  // 600 cr/an
+  essential: { j8: 100, j15: 0 },   // 100 cr total
+  pro:       { j8: 200, j15: 0 },   // 200 cr total
+  elite:     { j8: 400, j15: 0 },   // 400 cr total
 } as const;
 
 export type SubscriptionTier = keyof typeof SUBSCRIPTION_CREDITS;

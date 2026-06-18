@@ -10,7 +10,7 @@
 // ── Allowed-origin whitelist ────────────────────────────────────────────────
 const PRODUCTION_ORIGINS: string[] = [
   'https://glow-up-genius.vercel.app',                          // legacy Vercel (kept for backward-compat)
-  'https://glowrate.app',                                       // custom domain
+  'https://glowrate.io',                                        // custom domain
   'https://glow-up-genius-73-8783c7eb.pages.dev',               // Cloudflare Pages prod
   'https://glow-up-genius-73-8783c7eb.glowratedevs.workers.dev',// Cloudflare Workers prod
 ];

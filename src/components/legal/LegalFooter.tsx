@@ -27,7 +27,7 @@ const LegalFooter = () => {
         ))}
       </div>
       <p className="mt-3 text-center text-[10px] text-muted-foreground/70">
-        © {new Date().getFullYear()} GlowRate · <a href="mailto:support@glowrate.app" className="hover:underline">support@glowrate.app</a>
+        © {new Date().getFullYear()} GlowRate · <a href="mailto:support@glowrate.io" className="hover:underline">support@glowrate.io</a>
       </p>
     </footer>
   );

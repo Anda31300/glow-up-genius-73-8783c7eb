@@ -107,9 +107,8 @@ const Plans = () => {
       tier: "essential",
       name: "Essential",
       monthlyPrice: "€9.99",
-      // TODO: replace with package.product.priceString from RC Offerings when App Store Connect is configured
-      yearlyPrice: "€119.99",
-      yearlyBonus: "+200 cr bonus",
+      yearlyPrice: "€107.88",
+      yearlyBonus: "+100 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Check,
       iconBg: "bg-info/10",
@@ -123,14 +122,14 @@ const Plans = () => {
       ],
       limits: t('plans.essentialLimits'),
       popular: false,
-      hasTrial: billingCycle === 'yearly',
+      hasTrial: false,
     },
     {
       tier: "pro",
       name: "Pro",
       monthlyPrice: "€15.99",
-      yearlyPrice: "€155.99",
-      yearlyBonus: "+400 cr bonus",
+      yearlyPrice: "€179.88",
+      yearlyBonus: "+200 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Crown,
       iconBg: "bg-primary/10",
@@ -150,8 +149,8 @@ const Plans = () => {
       tier: "elite",
       name: "Elite",
       monthlyPrice: "€29.99",
-      yearlyPrice: "€289.99",
-      yearlyBonus: "+600 cr bonus",
+      yearlyPrice: "€347.88",
+      yearlyBonus: "+400 cr bonus",
       period: t('plans.periodMonthly'),
       icon: Rocket,
       iconBg: "bg-accent/10",
@@ -172,7 +171,7 @@ const Plans = () => {
   const getDisplayPrice = (plan: typeof plans[0]) => plan.monthlyPrice;
 
   const TIER_ORDER: Record<string, number> = { essential: 1, pro: 2, elite: 3 };
-  const YEARLY_BONUS_TOTAL: Record<string, number> = { essential: 200, pro: 400, elite: 600 };
+  const YEARLY_BONUS_TOTAL: Record<string, number> = { essential: 100, pro: 200, elite: 400 };
 
   return (
     <div className="min-h-dvh pb-20 lg:pb-8">
@@ -235,7 +234,7 @@ const Plans = () => {
 
           {billingCycle === 'yearly' && (
             <p className="text-xs text-primary mt-2 font-medium">
-              {t('plans.yearlyBonusHint') || '✦ Annual Welcome Bonus — up to +600 bonus credits in your first 2 weeks, renewed every year'}
+              {t('plans.yearlyBonusHint') || '✦ Welcome Bonus — up to +400 bonus credits in your first paid month'}
             </p>
           )}
         </div>
@@ -245,7 +244,7 @@ const Plans = () => {
             const Icon = plan.icon;
             const isCurrent = plan.tier === currentPlan;
             const displayPrice = getDisplayPrice(plan);
-            const isYearlyPaid = billingCycle === 'yearly' && plan.tier === 'essential';
+            const isYearlyPaid = billingCycle === 'yearly' && plan.tier !== 'freemium';
             const yearlyNum   = parseFloat(plan.yearlyPrice.replace('€', ''));
             const monthlyNum  = parseFloat(plan.monthlyPrice.replace('€', ''));
             const effectiveMonthly = isYearlyPaid ? (yearlyNum / 12).toFixed(2) : null;
@@ -329,7 +328,7 @@ const Plans = () => {
                 )}
 
                 {/* Bonus badge — mutually exclusive: upgrade differential OR welcome bonus, never both */}
-                {billingCycle === 'yearly' && plan.tier === 'essential' && 'yearlyBonus' in plan && (() => {
+                {billingCycle === 'yearly' && plan.tier !== 'freemium' && 'yearlyBonus' in plan && (() => {
                   const isUpgrade = currentPlan !== 'freemium'
                     && !!TIER_ORDER[currentPlan]
                     && TIER_ORDER[plan.tier] > TIER_ORDER[currentPlan];
@@ -372,12 +371,7 @@ const Plans = () => {
                     if (isCurrent) {
                       toast.info(t('plans.alreadyOnPlan'));
                     } else if (platform === 'web') {
-                      // Yearly billing is only available for Essential in Sprint 2
-                      if (billingCycle === 'yearly' && plan.tier !== 'essential') {
-                        toast.info(t('plans.yearlyComingSoon') || 'Yearly billing for this plan is coming soon.');
-                      } else {
-                        handleWebCheckout(`${plan.tier}_${billingCycle}`);
-                      }
+                      handleWebCheckout(`${plan.tier}_${billingCycle}`);
                     } else {
                       toast.info(t('plans.mobileAppRequired') || 'Open the mobile app to subscribe');
                     }
@@ -393,7 +387,7 @@ const Plans = () => {
 
         {billingCycle === 'yearly' && (
           <p className="text-xs text-muted-foreground/60 text-center max-w-md mx-auto mt-4 px-4">
-            {t('plans.yearlyBonusDisclaimer') || '* Annual Welcome Bonus distributed in first 2 weeks (Day 8 + Day 15). Renewed yearly on renewal.'}
+            {t('plans.yearlyBonusDisclaimer') || '* Welcome Bonus granted once in your first paid subscription month only. Not renewed annually.'}
           </p>
         )}
 

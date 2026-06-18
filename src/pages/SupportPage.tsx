@@ -124,11 +124,11 @@ export default function SupportPage() {
           </p>
 
           <a
-            href="mailto:support@glowrate.app"
+            href="mailto:support@glowrate.io"
             className="flex items-center gap-2 text-sm text-primary hover:underline"
           >
             <Mail className="w-4 h-4" aria-hidden="true" />
-            support@glowrate.app
+            support@glowrate.io
           </a>
 
           <p className="text-xs text-muted-foreground leading-relaxed pt-3 border-t border-border">

@@ -32,6 +32,8 @@ export default function BillingPage() {
   const platform = getClientPlatform();
   const isIOS = platform === 'ios';
   const isAndroid = platform === 'android';
+  // Only show native-store UI when running inside a real native wrapper (Capacitor etc.)
+  const isNativeWrapper = typeof window !== 'undefined' && !!(window as unknown as { Capacitor?: unknown }).Capacitor;
   const locale = language === 'fr' ? 'fr-FR' : language === 'de' ? 'de-DE' : language === 'es' ? 'es-ES' : language === 'it' ? 'it-IT' : language === 'pt' ? 'pt-PT' : 'en-US';
 
   useEffect(() => {
@@ -190,7 +192,7 @@ export default function BillingPage() {
                     <div className="flex items-center justify-between py-1.5 border-t border-border">
                       <span>{t('billing.renewal')}</span>
                       <span className="font-medium text-foreground">
-                        {isIOS ? 'App Store' : isAndroid ? 'Google Play' : 'App Store / Google Play'}
+                        {t('billing.renewalProvider')}
                       </span>
                     </div>
                   </>
@@ -228,25 +230,10 @@ export default function BillingPage() {
                 </p>
               </div>
 
-              {/* Store buttons */}
-              <div className="flex gap-2 mt-4 pt-4 border-t border-border">
-                {(isIOS || (!isIOS && !isAndroid)) && (
-                  <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer" className="flex-1">
-                    <Button variant="outline" size="sm" className="w-full text-xs truncate">
-                      <ExternalLink className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-                      {t('billing.manageAppStore')}
-                    </Button>
-                  </a>
-                )}
-                {(isAndroid || (!isIOS && !isAndroid)) && (
-                  <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer" className="flex-1">
-                    <Button variant="outline" size="sm" className="w-full text-xs truncate">
-                      <ExternalLink className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-                      {t('billing.manageGooglePlay')}
-                    </Button>
-                  </a>
-                )}
-              </div>
+              {/* Web billing support */}
+              <p className="mt-4 pt-4 border-t border-border text-xs text-muted-foreground leading-relaxed">
+                {t('billing.billingContactNote')}
+              </p>
             </Card>
           )}
 
@@ -267,8 +254,8 @@ export default function BillingPage() {
             </Card>
           )}
 
-          {/* Restore Purchases — Apple §3.1.1 mandatory — mobile only */}
-          {(isIOS || isAndroid) && (
+          {/* Restore Purchases — native-store only (Capacitor wrapper required) */}
+          {isNativeWrapper && (isIOS || isAndroid) && (
             <Card className="p-6 glass-card">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">

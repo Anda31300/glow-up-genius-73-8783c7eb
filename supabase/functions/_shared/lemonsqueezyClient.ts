@@ -49,7 +49,9 @@ export const SUBSCRIPTION_SKUS = [
   'essential_monthly',
   'essential_yearly',
   'pro_monthly',
+  'pro_yearly',
   'elite_monthly',
+  'elite_yearly',
 ] as const;
 
 export const BOOST_SKUS = [
@@ -75,15 +77,17 @@ export function isAllowedSku(sku: string): sku is AllowedSku {
 
 export function skuFromVariantId(variantId: number): AllowedSku | null {
   const env: Record<string, AllowedSku> = {
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_ESSENTIAL_MONTHLY') ?? '__unset1']:  'essential_monthly',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_ESSENTIAL_YEARLY')  ?? '__unset2']:  'essential_yearly',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_PRO_MONTHLY')       ?? '__unset3']:  'pro_monthly',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_ELITE_MONTHLY')     ?? '__unset4']:  'elite_monthly',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_S')           ?? '__unset5']:  'boost_s',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_M')           ?? '__unset6']:  'boost_m',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_L')           ?? '__unset7']:  'boost_l',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_XL')          ?? '__unset8']:  'boost_xl',
-    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_XXL')         ?? '__unset9']:  'boost_xxl',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_ESSENTIAL_MONTHLY') ?? '__unset1']:   'essential_monthly',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_ESSENTIAL_YEARLY')  ?? '__unset2']:   'essential_yearly',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_PRO_MONTHLY')       ?? '__unset3']:   'pro_monthly',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_PRO_YEARLY')        ?? '__unset4']:   'pro_yearly',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_ELITE_MONTHLY')     ?? '__unset5']:   'elite_monthly',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_ELITE_YEARLY')      ?? '__unset6']:   'elite_yearly',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_S')           ?? '__unset7']:   'boost_s',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_M')           ?? '__unset8']:   'boost_m',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_L')           ?? '__unset9']:   'boost_l',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_XL')          ?? '__unset10']:  'boost_xl',
+    [Deno.env.get('LEMONSQUEEZY_VARIANT_BOOST_XXL')         ?? '__unset11']:  'boost_xxl',
   };
   return env[String(variantId)] ?? null;
 }

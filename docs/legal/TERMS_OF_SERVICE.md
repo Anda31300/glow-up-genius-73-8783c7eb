@@ -12,8 +12,8 @@ Conformément au **Decreto-Lei n.º 7/2004** (commerce électronique au Portugal
 - **Raison sociale** : [GlowRate, Lda]
 - **NIPC** : [NIPC à compléter — voir Nexus Oracle Admin Panel après immatriculation]
 - **Siège social** : [Lisboa, Portugal]
-- **Email contact** : `support@glowrate.app`
-- **Email confidentialité** : `support@glowrate.app`
+- **Email contact** : `support@glowrate.io`
+- **Email confidentialité** : `privacy@glowrate.io`
 
 ---
 
@@ -45,24 +45,35 @@ Les crédits GlowRate sont des **unités de service prépayées**, non monétair
 
 ### 4.2 Acquisition des crédits
 Les crédits peuvent être obtenus :
-- **Gratuitement** : 50 crédits à l'inscription, plus offres ponctuelles
+- **Gratuitement** : 12 crédits de démarrage à l'inscription (allocation unique)
 - **Par cartes-cadeaux (gift cards)** : codes valables jusqu'à expiration indiquée
 - **Par codes promotionnels** : réduction sur achats de crédits
-- **Par achat via Stripe** (lorsque cette fonctionnalité est activée) : carte bancaire, paiement immédiat
+- **Par LemonSqueezy** (paiement web sécurisé) : abonnements et achats de crédits boost
 
 ### 4.3 Consommation
 Chaque opération consomme un nombre de crédits affiché avant validation. Les opérations confirmées sont **définitives** sous réserve des cas de remboursement automatique listés ci-dessous.
 
-### 4.4 Remboursement automatique
-Conformément à notre logique technique (« Industrial Shield »), GlowRate **rembourse automatiquement** les crédits dans les cas suivants :
+### 4.4 Politique de restauration de crédits et de remboursement
+Les crédits sont consommés lorsqu'une demande de génération est traitée avec succès.
+
+**Restauration automatique de crédits** (échecs techniques uniquement) :
 | Cas | Plafond | Référence technique |
 |-----|---------|---------------------|
 | Échec du flux SSE avant la première variante | Jusqu'à 20 crédits | `refund_credits_sse_failure` |
 | Auto-Pilot : économies déclenchées par le système | Jusqu'à 15 crédits | `refund_credits_autopilot` |
-| Refund administratif (qualité défaillante) | Variable, sur examen | `refund_credits_atomic` |
+
+Les résultats générés sont produits par IA et peuvent varier. L'insatisfaction liée au style, à la qualité, à la ressemblance ou au résultat subjectif ne constitue **pas** un cas de restauration automatique de crédits ou de remboursement.
+
+Les remboursements en espèces, les remboursements d'abonnement et les litiges de facturation exceptionnels sont examinés au cas par cas. Contactez support@glowrate.io pour ouvrir une demande.
 
 ### 4.5 Validité des crédits
-Les crédits achetés sont valides **24 mois** à compter de la date d'achat. Au-delà, ils sont expirés sans remboursement. Les enregistrements de transactions financières correspondants sont conservés **10 ans** (obligation comptable portugaise — Código IRC) — voir [Politique de Confidentialité](./PRIVACY_POLICY.md) article 5.
+Les crédits se répartissent en trois catégories distinctes, avec des règles de validité propres à chacune :
+
+- **Crédits de démarrage** : les 12 crédits accordés aux nouveaux comptes gratuits à l'inscription sont une allocation unique. Ils ne se renouvellent pas automatiquement de manière hebdomadaire ou mensuelle.
+- **Crédits d'abonnement** : les crédits inclus dans un abonnement actif sont liés à l'entitlement de l'abonnement. Ils peuvent être réinitialisés, expirer ou devenir indisponibles lorsque l'abonnement prend fin, est résilié ou expire.
+- **Crédits boost** : les crédits achetés séparément (packs boost) sont distincts des crédits de démarrage et d'abonnement. Ils peuvent rester disponibles après la fin d'un abonnement, sous réserve des conditions affichées au moment de l'achat et des limites techniques indiquées dans l'application.
+
+Les enregistrements de transactions financières correspondants sont conservés **10 ans** (obligation comptable portugaise — Código IRC) — voir [Politique de Confidentialité](./PRIVACY_POLICY.md) article 5.
 
 ---
 
@@ -107,7 +118,7 @@ Toutefois, ce droit **ne s'applique pas** lorsque les crédits ont été **parti
 > ☐ Je demande l'exécution immédiate du Service et je reconnais que je perds mon droit de rétractation pour les crédits effectivement consommés (article 17 DL 24/2014).
 
 ### 7.3 Exercice
-Pour exercer son droit, le consommateur peut envoyer un email à `support@glowrate.app` ou utiliser le formulaire dédié dans `Paramètres > Aide`. Le remboursement intervient sous 14 jours suivant la réception de la demande, par le moyen de paiement initialement utilisé (article 12 DL 24/2014).
+Pour exercer son droit, le consommateur peut envoyer un email à `support@glowrate.io` ou utiliser le formulaire dédié dans `Paramètres > Aide`. Le remboursement intervient sous 14 jours suivant la réception de la demande, par le moyen de paiement initialement utilisé (article 12 DL 24/2014).
 
 ---
 
@@ -188,7 +199,7 @@ GlowRate interdit catégoriquement :
 
 Pour signaler un contenu inapproprié :
 - **In-app** : bouton 🚩 disponible depuis les résultats de génération
-- **Email** : `support@glowrate.app` — délai de traitement : 48h ouvrées
+- **Email** : `support@glowrate.io` — délai de traitement : 48h ouvrées
 - **Urgence** (CSAM) : signalement immédiat aux autorités compétentes (CNCPO en Italie, INHOPE réseau international)
 
 GlowRate se réserve le droit de suspendre immédiatement tout compte en violation, sans préavis ni remboursement.
@@ -210,6 +221,6 @@ Avant tout contentieux, les parties s'engagent à rechercher une solution amiabl
 
 ## 14. Contact
 
-- **Support** : `support@glowrate.app`
-- **Confidentialité / RGPD** : `support@glowrate.app`
+- **Support** : `support@glowrate.io`
+- **Confidentialité / RGPD** : `privacy@glowrate.io`
 - **Mention légale & identité éditeur** : pied de page de l'application + section 1 ci-dessus

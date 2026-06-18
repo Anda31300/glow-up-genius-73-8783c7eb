@@ -33,12 +33,12 @@ function buildEmail(user: ReengagementUser, cohort: 'd7' | 'd30'): { subject: st
       html: isFr
         ? `<p>Bonjour,</p>
            <p>Ça fait 7 jours que tu n'as pas utilisé GlowRate. Tes prochains crédits t'attendent !</p>
-           <p><a href="https://glowrate.app/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Reprendre mon glow-up →</a></p>
-           <p style="font-size:12px;color:#64748b">Tu reçois cet email car tu as un abonnement GlowRate actif. <a href="https://glowrate.app/settings">Se désabonner</a></p>`
+           <p><a href="https://glowrate.io/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Reprendre mon glow-up →</a></p>
+           <p style="font-size:12px;color:#64748b">Tu reçois cet email car tu as un abonnement GlowRate actif. <a href="https://glowrate.io/settings">Se désabonner</a></p>`
         : `<p>Hey,</p>
            <p>It's been 7 days since your last GlowRate session. Your credits are waiting!</p>
-           <p><a href="https://glowrate.app/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Continue my glow-up →</a></p>
-           <p style="font-size:12px;color:#64748b">You're receiving this because you have an active GlowRate subscription. <a href="https://glowrate.app/settings">Unsubscribe</a></p>`,
+           <p><a href="https://glowrate.io/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Continue my glow-up →</a></p>
+           <p style="font-size:12px;color:#64748b">You're receiving this because you have an active GlowRate subscription. <a href="https://glowrate.io/settings">Unsubscribe</a></p>`,
     };
   }
 
@@ -51,12 +51,12 @@ function buildEmail(user: ReengagementUser, cohort: 'd7' | 'd30'): { subject: st
     html: isFr
       ? `<p>Bonjour,</p>
          <p>Ça fait un mois que tu n'as pas lancé de glow-up. Tes crédits se rechargent chaque cycle de facturation — utilise-les !</p>
-         <p><a href="https://glowrate.app/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Lancer un glow-up →</a></p>
-         <p style="font-size:12px;color:#64748b">Tu reçois cet email car tu as un abonnement GlowRate actif. <a href="https://glowrate.app/settings">Se désabonner</a></p>`
+         <p><a href="https://glowrate.io/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Lancer un glow-up →</a></p>
+         <p style="font-size:12px;color:#64748b">Tu reçois cet email car tu as un abonnement GlowRate actif. <a href="https://glowrate.io/settings">Se désabonner</a></p>`
       : `<p>Hey,</p>
          <p>It's been a month since your last glow-up. Your credits refresh each billing cycle — don't let them go to waste!</p>
-         <p><a href="https://glowrate.app/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Start a glow-up →</a></p>
-         <p style="font-size:12px;color:#64748b">You're receiving this because you have an active GlowRate subscription. <a href="https://glowrate.app/settings">Unsubscribe</a></p>`,
+         <p><a href="https://glowrate.io/upload" style="background:#6366f1;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">Start a glow-up →</a></p>
+         <p style="font-size:12px;color:#64748b">You're receiving this because you have an active GlowRate subscription. <a href="https://glowrate.io/settings">Unsubscribe</a></p>`,
   };
 }
 
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from: 'GlowRate <hello@glowrate.app>',
+          from: 'GlowRate <hello@glowrate.io>',
           to: [user.email],
           subject,
           html,

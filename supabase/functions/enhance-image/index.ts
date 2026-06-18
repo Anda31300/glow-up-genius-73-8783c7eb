@@ -529,7 +529,7 @@ serve(async (req) => {
           // P1-12: block enforcement
           if (profile?.is_blocked && !isAdmin) {
             console.warn(`[Auth] 🚫 Blocked user: ${user.id}`);
-            return new Response(JSON.stringify({ error: 'Account suspended. Contact support@glowrate.app.' }), {
+            return new Response(JSON.stringify({ error: 'Account suspended. Contact support@glowrate.io.' }), {
               status: 403,
               headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             });

@@ -59,7 +59,7 @@ export const InstallPWA = () => {
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1">
             <h3 className="font-semibold text-sm mb-1">
-              Install Glow Up Genius
+              Install GlowRate
             </h3>
             <p className="text-xs text-muted-foreground mb-3">
               Get quick access from your home screen

@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     qKey: 'faq.q7', qFallback: 'Can I delete my data?',
-    aKey: 'faq.a7', aFallback: 'Yes. Delete your history directly in the app. For full erasure (GDPR Art. 17), contact support@glowrate.app — we process it immediately.',
+    aKey: 'faq.a7', aFallback: 'Yes. Delete your history directly in the app. For full erasure (GDPR Art. 17), contact privacy@glowrate.io — we process it immediately.',
   },
   {
     qKey: 'faq.q8', qFallback: 'Can I use GlowRate on mobile?',

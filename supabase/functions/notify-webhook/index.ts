@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
       fields.push({ name: 'Description', value: description.slice(0, 200), inline: false });
     }
 
-    const appUrl = Deno.env.get('APP_URL') || 'https://glowrate.app';
+    const appUrl = Deno.env.get('APP_URL') || 'https://glowrate.io';
 
     const embed = {
       title: `[${typeLabel}]${categoryLabel}`,

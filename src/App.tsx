@@ -45,17 +45,17 @@ const SupportPage = lazy(() => import("./pages/SupportPage"));
 const queryClient = new QueryClient();
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Glow Up Genius — AI Photo Enhancement',
-  '/auth': 'Sign In — Glow Up Genius',
-  '/plans': 'Plans — Glow Up Genius',
-  '/upload': 'Upload — Glow Up Genius',
-  '/history': 'History — Glow Up Genius',
-  '/profile': 'Profile — Glow Up Genius',
-  '/settings': 'Settings — Glow Up Genius',
-  '/before-after': 'Before & After — Glow Up Genius',
+  '/': 'GlowRate — AI Photo Enhancement',
+  '/auth': 'Sign In — GlowRate',
+  '/plans': 'Plans — GlowRate',
+  '/upload': 'Upload — GlowRate',
+  '/history': 'History — GlowRate',
+  '/profile': 'Profile — GlowRate',
+  '/settings': 'Settings — GlowRate',
+  '/before-after': 'Before & After — GlowRate',
   '/how-it-works': 'How It Works — GlowRate',
   '/faq': 'FAQ — GlowRate',
-  '/admin': 'Admin — Glow Up Genius',
+  '/admin': 'Admin — GlowRate',
   '/legal/privacy': 'Politique de confidentialité — GlowRate',
   '/legal/terms': 'Conditions Générales d\'Utilisation — GlowRate',
   '/legal/cookies': 'Politique cookies — GlowRate',
@@ -74,8 +74,8 @@ const isNoindexRoute = (p: string) =>
 
 // v18: Supported hreflang languages
 const HREFLANG_LOCALES = ['fr', 'en', 'de', 'es', 'it', 'pt'] as const;
-// P0-2: canonical domain unified to glowrate.app (was glowupgenius.com)
-const BASE_URL = 'https://glowrate.app';
+// P0-2: canonical domain unified to glowrate.io (was glowupgenius.com)
+const BASE_URL = 'https://glowrate.io';
 
 // v18: JSON-LD structured data for SoftwareApplication
 // P0-3: aggregateRating removed (was fictitious 4.8★/120 reviews — Google penalty risk)
@@ -97,12 +97,12 @@ const JSON_LD_SCHEMA = {
 
 function DynamicHelmet() {
   const { pathname } = useLocation();
-  const title = ROUTE_TITLES[pathname] || 'Glow Up Genius';
+  const title = ROUTE_TITLES[pathname] || 'GlowRate';
   const canonicalUrl = `${BASE_URL}${pathname === '/' ? '' : pathname}`;
   return (
     <Helmet>
       <title>{title}</title>
-      <meta name="description" content="AI-powered photo enhancement — reveal your best version with Glow Up Genius" />
+      <meta name="description" content="AI-powered photo enhancement — reveal your best version with GlowRate" />
       <link rel="canonical" href={canonicalUrl} />
       {/* v18: hreflang tags for 6 languages */}
       {HREFLANG_LOCALES.map((lang) => (

@@ -11,8 +11,8 @@
 - **Legal entity**: [GlowRate, Lda]
 - **NIPC** (Portuguese tax / corporate ID): [NIPC to be completed — see Nexus Oracle Admin Panel after incorporation]
 - **Registered office**: [Lisboa, Portugal]
-- **Contact**: `support@glowrate.app`
-- **DPO**: to be appointed if GDPR Art. 37 + Lei 58/2019 Art. 9 thresholds are reached. In the meantime, contact via `support@glowrate.app`.
+- **Contact**: `privacy@glowrate.io`
+- **DPO**: to be appointed if GDPR Art. 37 + Lei 58/2019 Art. 9 thresholds are reached. In the meantime, contact via `privacy@glowrate.io`.
 - **EU representative**: not required (publisher established in the EU — Portugal)
 - **Lead supervisory authority**: **CNPD** (Comissão Nacional de Proteção de Dados) — https://www.cnpd.pt/
 
@@ -67,18 +67,18 @@
 
 ---
 
-## Processing #4 — Card payment (Stripe — upcoming integration)
+## Processing #4 — Payment, subscriptions and billing (LemonSqueezy)
 
 | Field | Value |
 |-------|-------|
-| **Purpose** | Credit purchase via card |
+| **Purpose** | Credit purchase and subscription management via LemonSqueezy (Merchant of Record) |
 | **Legal basis** | Performance of the contract (Art. 6.1.b); Legal obligation (Art. 6.1.c) for accounting retention |
-| **Data categories** | Stripe `payment_intent` ID, amount, date, currency (no card number stored on GlowRate side) |
-| **Person categories** | Users having made a purchase |
-| **Recipients** | Stripe Inc. (US); Stripe Payments Europe Ltd. (Ireland); Autoridade Tributária e Aduaneira on audit |
-| **Transfers outside the EU** | Yes — Stripe US (SCC 2021/914 + DPF) |
+| **Data categories** | LemonSqueezy order and subscription identifiers, plan/variant, billing cycle, status, amount, currency, date (no card number stored on GlowRate side) |
+| **Person categories** | Users having made a purchase or subscribed |
+| **Recipients** | Lemon Squeezy, Inc. (US — Merchant of Record, handles cards, VAT, refunds, chargebacks); Autoridade Tributária e Aduaneira on audit |
+| **Transfers outside the EU** | Yes — LemonSqueezy US (SCC 2021/914) |
 | **Retention** | **10 years** (Portuguese accounting obligation — Código IRC + Decreto Regulamentar). On account deletion, anonymisation (`user_id` link removed) and pseudonymised retention to comply with this legal obligation (GDPR Art. 17.3.b). |
-| **Security measures** | PCI-DSS Level 1 at Stripe; no card data stored at GlowRate; Stripe-signed webhook |
+| **Security measures** | PCI-DSS compliance at LemonSqueezy; no card data stored at GlowRate; LemonSqueezy-signed webhooks |
 
 ---
 
@@ -147,7 +147,7 @@
 |---------------|---------|------|-----------|
 | Google LLC (Gemini) | US (+EU Vertex) | Photos + metadata | Google DPA + SCC 2021/914 + DPF |
 | Replicate Inc. | US | Photos + prompts | Replicate DPA + SCC |
-| Stripe Inc. (upcoming) | US + IE | Payment intent + amount | Stripe DPA + SCC + PCI-DSS L1 + DPF |
+| Lemon Squeezy, Inc. | US | Subscription/order identifiers + amount | LemonSqueezy privacy policy + SCC + PCI-DSS compliance |
 | Sentry | US (EU optional) | Technical logs | Sentry DPA + SCC |
 | Microsoft (GitHub) | US | Admin webhooks (no user PII) | Microsoft DPA + SCC |
 | Supabase | EU (Frankfurt) | All data | Supabase DPA + EU hosting |

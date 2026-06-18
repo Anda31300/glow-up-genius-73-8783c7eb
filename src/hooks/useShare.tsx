@@ -25,13 +25,13 @@ export const useShare = () => {
         const file = new File([blob], 'image.jpg', { type: 'image/jpeg' });
 
         await navigator.share({
-          title: options.title || 'Glow Up Genius',
+          title: options.title || 'GlowRate',
           text: options.text || 'Check out my enhanced image!',
           files: [file],
         });
       } else {
         await navigator.share({
-          title: options.title || 'Glow Up Genius',
+          title: options.title || 'GlowRate',
           text: options.text || 'Check out my enhanced image!',
           url: options.url || window.location.href,
         });

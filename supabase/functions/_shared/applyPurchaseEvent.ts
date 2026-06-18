@@ -6,7 +6,7 @@
 import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   SUBSCRIPTION_CREDITS, BOOST_CREDITS, TRIAL_CREDITS, YEARLY_BONUS_GROSS,
-  type SubscriptionTier, type BoostSize,
+  type BoostSize,
 } from './creditAmounts.ts';
 import { classifyProductId, isYearlyEssentialTrial } from './productUtils.ts';
 import {
@@ -61,6 +61,9 @@ type ProfileSnapshot = {
   yearly_bonus_j15_pending: number;
   billing_grace_period_until: string | null;
   credits_period_start_at: string | null;
+  welcome_bonus_credits_granted: number;
+  welcome_bonus_granted_at: string | null;
+  first_paid_subscription_at: string | null;
   // trial_credits omitted — no migration adds this column, select would crash
 };
 
@@ -69,7 +72,7 @@ const PROFILE_FIELDS =
   'id, email, language, subscription_status, credits, boost_credits, ' +
   'credits_included_per_month, has_successful_charge, yearly_bonus_j8_pending, ' +
   'yearly_bonus_j15_pending, billing_grace_period_until, credits_period_start_at, ' +
-  'is_test_account';
+  'welcome_bonus_credits_granted, welcome_bonus_granted_at, first_paid_subscription_at, is_test_account';
 
 // ─── Main function ────────────────────────────────────────────────────────────
 
@@ -103,8 +106,11 @@ export async function applyPurchaseEvent(
     credits_included_per_month: profile.credits_included_per_month,
     has_successful_charge:     profile.has_successful_charge,
     yearly_bonus_j8_pending:   profile.yearly_bonus_j8_pending,
-    yearly_bonus_j15_pending:  profile.yearly_bonus_j15_pending,
-    billing_grace_period_until: profile.billing_grace_period_until,
+    yearly_bonus_j15_pending:      profile.yearly_bonus_j15_pending,
+    billing_grace_period_until:    profile.billing_grace_period_until,
+    welcome_bonus_credits_granted: profile.welcome_bonus_credits_granted ?? 0,
+    welcome_bonus_granted_at:      profile.welcome_bonus_granted_at ?? null,
+    first_paid_subscription_at:    profile.first_paid_subscription_at ?? null,
   };
 
   const now = new Date().toISOString();
@@ -137,36 +143,51 @@ export async function applyPurchaseEvent(
       const isTrial  = isYearlyEssentialTrial(productId, periodType);
 
       if (isTrial) {
-        const bonus = YEARLY_BONUS_GROSS.essential.j8;
+        const trialAlreadyGranted = profile.welcome_bonus_credits_granted ?? 0;
+        const trialDistributed = Math.max(0, trialAlreadyGranted - (profile.yearly_bonus_j8_pending ?? 0));
+        const trialTarget = YEARLY_BONUS_GROSS.essential.j8;
+        const trialBonusDelta = Math.max(0, trialTarget - trialDistributed);
         updates = {
           ...updates,
           subscription_status:         'trialing',
           credits_included_per_month:  SUBSCRIPTION_CREDITS.essential,
           credits:                     TRIAL_CREDITS,
           has_successful_charge:       false,
-          yearly_bonus_j8_pending:     bonus,
-          yearly_bonus_j15_pending:    bonus,
+          yearly_bonus_j8_pending:     trialBonusDelta,
+          yearly_bonus_j15_pending:    0,
           credits_period_start_at:     now,
           billing_grace_period_until:  null,
         };
+        if (trialBonusDelta > 0) {
+          updates.welcome_bonus_credits_granted = trialDistributed + trialBonusDelta;
+          updates.welcome_bonus_granted_at = profile.welcome_bonus_granted_at ?? now;
+        }
         if (email) {
           const tpl = buildWelcomeEmail(lang, 'essential', true);
           emailPreview = { ...tpl, to: email };
         }
       } else {
         const credits = SUBSCRIPTION_CREDITS[tier];
-        const bonus   = isYearly ? YEARLY_BONUS_GROSS[tier].j8 : 0;
+        const alreadyGranted = profile.welcome_bonus_credits_granted ?? 0;
+        const alreadyDistributed = Math.max(0, alreadyGranted - (profile.yearly_bonus_j8_pending ?? 0));
+        const targetBonus = isYearly ? YEARLY_BONUS_GROSS[tier].j8 : 0;
+        const bonusDelta = Math.max(0, targetBonus - alreadyDistributed);
         updates = {
           ...updates,
           subscription_status:         tier,
           credits_included_per_month:  credits,
           credits,
           has_successful_charge:       true,
-          yearly_bonus_j8_pending:     bonus,
-          yearly_bonus_j15_pending:    bonus,
+          yearly_bonus_j8_pending:     bonusDelta,
+          yearly_bonus_j15_pending:    0,
           credits_period_start_at:     now,
           billing_grace_period_until:  null,
         };
+        if (bonusDelta > 0) {
+          updates.welcome_bonus_credits_granted = alreadyDistributed + bonusDelta;
+          updates.welcome_bonus_granted_at = profile.welcome_bonus_granted_at ?? now;
+        }
+        updates.first_paid_subscription_at = profile.first_paid_subscription_at ?? now;
         if (email) {
           const tpl = buildWelcomeEmail(lang, tier, false);
           emailPreview = { ...tpl, to: email };
@@ -180,20 +201,21 @@ export async function applyPurchaseEvent(
         return { success: false, dryRun, dbUpdated: false, eventType, userId, before, after: before, emailSent: false, error: 'PRODUCT_NOT_A_SUBSCRIPTION' };
       }
       const tier    = classified.tier;
-      const isYearly = classified.isYearly || forceYearly;
       const credits  = SUBSCRIPTION_CREDITS[tier];
-      const bonus    = isYearly ? YEARLY_BONUS_GROSS[tier].j8 : 0;
       updates = {
         ...updates,
         subscription_status:         tier,
         credits_included_per_month:  credits,
         credits,
         has_successful_charge:       true,
-        yearly_bonus_j8_pending:     bonus,
-        yearly_bonus_j15_pending:    bonus,
+        yearly_bonus_j8_pending:     0,
+        yearly_bonus_j15_pending:    0,
         credits_period_start_at:     now,
         billing_grace_period_until:  null,
       };
+      if (!profile.first_paid_subscription_at) {
+        updates.first_paid_subscription_at = now;
+      }
       break;
     }
 
@@ -241,33 +263,33 @@ export async function applyPurchaseEvent(
       const updatedCredits = newCredits > oldCredits
         ? currentBalance + (newCredits - oldCredits)
         : currentBalance;
-      let j8Pending  = (profile.yearly_bonus_j8_pending  ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j8  : 0;
-      let j15Pending = (profile.yearly_bonus_j15_pending ?? 0) > 0 ? YEARLY_BONUS_GROSS[newTier].j15 : 0;
+      // Gate: bonus only in first paid subscription month (≤31 days after first payment)
+      const firstPaidAt = profile.first_paid_subscription_at ?? null;
+      const msSinceFirstPaid = firstPaidAt
+        ? new Date(now).getTime() - new Date(firstPaidAt).getTime()
+        : Infinity; // NULL → cannot prove first month → no bonus (safe conservative)
+      const isInFirstPaidMonth = msSinceFirstPaid <= 31 * 24 * 60 * 60 * 1000;
 
-      // Version C differential bonus: upgrade yearly AND current tier bonus already distributed (pending=0)
-      if ((classified.isYearly || forceYearly)
-        && newCredits > oldCredits
-        && (profile.yearly_bonus_j8_pending  ?? 0) === 0
-        && (profile.yearly_bonus_j15_pending ?? 0) === 0) {
-        const oldTierEntry = (Object.entries(SUBSCRIPTION_CREDITS) as [SubscriptionTier, number][])
-          .find(([, v]) => v === oldCredits);
-        if (oldTierEntry) {
-          const differential = YEARLY_BONUS_GROSS[newTier].j8 - YEARLY_BONUS_GROSS[oldTierEntry[0]].j8;
-          if (differential > 0) {
-            j8Pending  = differential;
-            j15Pending = differential;
-          }
-        }
-      }
+      const alreadyGrantedPC = profile.welcome_bonus_credits_granted ?? 0;
+      const alreadyDistributedPC = Math.max(0, alreadyGrantedPC - (profile.yearly_bonus_j8_pending ?? 0));
+      const targetBonusPC = (isInFirstPaidMonth && (classified.isYearly || forceYearly))
+        ? YEARLY_BONUS_GROSS[newTier].j8
+        : 0;
+      const newJ8Pending = Math.max(0, targetBonusPC - alreadyDistributedPC);
+      const newGrantedPC = Math.max(alreadyGrantedPC, targetBonusPC);
 
       updates = {
         ...updates,
         subscription_status:         newTier,
         credits_included_per_month:  newCredits,
         credits:                     updatedCredits,
-        yearly_bonus_j8_pending:     j8Pending,
-        yearly_bonus_j15_pending:    j15Pending,
+        yearly_bonus_j8_pending:     newJ8Pending,
+        yearly_bonus_j15_pending:    0,
       };
+      if (newGrantedPC > alreadyGrantedPC) {
+        updates.welcome_bonus_credits_granted = newGrantedPC;
+        updates.welcome_bonus_granted_at = profile.welcome_bonus_granted_at ?? now;
+      }
       break;
     }
 

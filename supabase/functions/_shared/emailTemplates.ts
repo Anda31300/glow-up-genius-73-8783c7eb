@@ -1,12 +1,12 @@
 // _shared/emailTemplates.ts
 // Centralized transactional email templates + sender.
-// From: noreply@glowrate.app (transactional)
-// Marketing / re-engagement keep hello@glowrate.app (send-reengagement/index.ts)
+// From: support@glowrate.io (transactional)
+// Marketing / re-engagement keep hello@glowrate.io (send-reengagement/index.ts)
 
 import type { SubscriptionTier, BoostSize } from './creditAmounts.ts';
 import { SUBSCRIPTION_CREDITS, BOOST_CREDITS } from './creditAmounts.ts';
 
-const FROM = Deno.env.get('RESEND_FROM') ?? 'GlowRate <noreply@glowrate.app>';
+const FROM = Deno.env.get('RESEND_FROM') ?? 'GlowRate <support@glowrate.io>';
 
 // Guards: never send real emails to store reviewer accounts
 const BLOCKED_EMAIL_DOMAINS = ['@apple.com', '@privaterelay.appleid.com', '@google.com'];
@@ -31,7 +31,7 @@ export function buildWelcomeEmail(
       html: `<p>Hello,</p>
          <p>Your <strong>GlowRate ${tierLabel}</strong> trial is now active.</p>
          <p>You have <strong>120 credits</strong> to explore GlowRate for 7 days.</p>
-         <p><a href="https://glowrate.app/upload">Start now →</a></p>
+         <p><a href="https://glowrate.io/upload">Start now →</a></p>
          <p>The GlowRate team</p>`,
     };
   }
@@ -41,7 +41,7 @@ export function buildWelcomeEmail(
     html: `<p>Hello,</p>
        <p>Your <strong>GlowRate ${tierLabel}</strong> subscription is active.</p>
        <p>You have <strong>${credits} credits</strong> available this month.</p>
-       <p><a href="https://glowrate.app/upload">Start now →</a></p>
+       <p><a href="https://glowrate.io/upload">Start now →</a></p>
        <p>The GlowRate team</p>`,
   };
 }
@@ -56,7 +56,7 @@ export function buildBoostEmail(
     html: `<p>Hello,</p>
        <p>Your <strong>${boostSize} boost (${credits} credits)</strong> has been applied to your account.</p>
        <p>These credits are available immediately and are not affected by subscription renewals.</p>
-       <p><a href="https://glowrate.app/upload">Use my credits →</a></p>
+       <p><a href="https://glowrate.io/upload">Use my credits →</a></p>
        <p>The GlowRate team</p>`,
   };
 }
@@ -67,7 +67,7 @@ export function buildBillingIssueEmail(_lang: string): { subject: string; html: 
     html: `<p>Hello,</p>
        <p>We encountered an issue renewing your GlowRate subscription.</p>
        <p>Your access remains active for <strong>3 days</strong>. Please update your payment method to avoid any interruption.</p>
-       <p><a href="https://glowrate.app/settings">Update my payment</a></p>
+       <p><a href="https://glowrate.io/settings">Update my payment</a></p>
        <p>The GlowRate team</p>`,
   };
 }
