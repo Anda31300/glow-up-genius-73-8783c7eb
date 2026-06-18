@@ -12,8 +12,15 @@
 All code-side P0 items resolved or in migration (S1-A + S1-B). Current HEAD: **417ff069** (price lock + P0-NEW3 closed + plan reconciliation, 2026-06-18). Remaining blockers: **founder/dashboard actions** (pg_cron, LemonSqueezy account, E2E deletion test, cancel portal).
 
 **Do not push without explicit founder GO.**
-**Do not open public traffic until all 6 P0s closed (5 + founder-dep cancel portal).**
+**Do not open public traffic until all P0 blocker groups are closed** (table in Section 4 expands each into individual operational tasks). **Push to main triggers auto-deploy of frontend via Cloudflare Pages AND redeploy of Supabase edge functions — treat push as a deploy action, not just a code upload.**
 **Closed soft launch (Phase G) is the mandatory pre-scale gate.**
+
+**Push / Deploy / Traffic distinction (non-negotiable):**
+- `git push origin main` → triggers Cloudflare Pages auto-deploy (frontend live) AND Supabase edge function redeploy. Treat as a production deploy, not just a code upload.
+- **Ready to push**: code frozen, TSC clean, build clean, no unsafe staged files, explicit founder GO.
+- **Ready for public traffic**: all P0 blocker groups closed — LemonSqueezy live, migrations applied, pg_cron registered, E2E passed, cancel portal resolved.
+- **Ready for paid public launch**: all of the above + account deletion E2E, AI billing alerts, company registered, legal identity live.
+- Push ≠ public traffic. After push, the site is technically live but payment is broken until edge functions are redeployed with secrets. Soft launch gates are still required.
 
 ---
 
@@ -357,7 +364,7 @@ Meta desc:   AI-powered photo enhancement with 16-point intelligent scoring, pro
 - OG title: ✅ `index.html` updated
 - Twitter title/description: ✅ `index.html` added
 
-**Note on "10K+ Enhanced Photos" badge**: HeroSection.tsx line 50 shows this claim. Provenance unverified. Founder must confirm this is a real metric from beta/internal testing or replace with a verified claim. **P1 — do not launch with unverified metric**.
+**Note on "10K+ Enhanced Photos" badge**: HeroSection.tsx line 50. **Founder-confirmed real (Q4 decision, 2026-06-10) — thousands of team/beta generations.** Keep the claim. Recommendation: maintain an internal note/source count in case of future audit. Status: ✅ Resolved for launch — founder accepts responsibility for the metric.
 
 ---
 
@@ -406,7 +413,7 @@ Meta desc:   AI-powered photo enhancement with 16-point intelligent scoring, pro
 | No "up to +600" copy | ✅ | P0 |
 | No "renewed yearly" copy | ✅ | P0 |
 | No fake reviews/testimonials | ✅ (none found) | P0 |
-| "10K+ Enhanced Photos" badge — unverified | ⚠️ TO VERIFY | P1 |
+| "10K+ Enhanced Photos" badge | ✅ Founder-confirmed real (Q4 decision) | P1 — Resolved |
 | Footer links work | TO VERIFY | P1 |
 | Legal/support links work | TO VERIFY | P1 |
 | Desktop usable | TO VERIFY (Phase E QA) | P1 |
@@ -831,7 +838,7 @@ After Phase G success:
 - [ ] Cloudflare custom domain live
 - [ ] SSL active
 - [ ] DNS propagated
-- [ ] "10K+" badge resolved (confirmed or replaced)
+- [x] "10K+" badge — founder confirmed real (Q4 decision 2026-06-10) ✅
 - [ ] Turnstile live test passed
 - [ ] AI provider billing alerts set
 
@@ -1027,7 +1034,7 @@ PUBLIC:
 | RLS enabled on profiles | ✅ REVOKE UPDATE; only safe columns re-grantable (agent Q2) |
 | RLS on credit_transactions | ✅ read-own + service_role write |
 | RLS on characters / enhancement_history | ✅ user_id = auth.uid() |
-| RLS on generated-images storage | ⚠️ PARTIAL — UPDATE/DELETE not owner-scoped (agent Q5, S1-A) |
+| RLS on generated-images storage | ⚠️ Risk found (S1-A) — migration 20260618005 written + committed. **Apply in Supabase dashboard before public traffic.** |
 | System_flags readable by anon | TO VERIFY — should be read-only for kill-switch logic |
 | DB schema details in user-facing errors | TO VERIFY — Supabase errors can expose table names |
 
@@ -1076,7 +1083,7 @@ Internal docs (audit reports, runbooks) in dist: No — docs/ not included in Vi
 Admin endpoints protected server-side: Yes — assertAdmin() + two-layer auth confirmed
 Stack traces exposed to users: No — error.stack sent to backend logger only
 Sensitive logs/Sentry risk found: No — comprehensive beforeSend scrubbing confirmed
-RLS visibility checked: Yes — partial (generated-images storage gap noted S1-A)
+RLS visibility checked: Yes — gap found (S1-A generated-images UPDATE/DELETE); migration 20260618005 written, Supabase dashboard apply pending
 .gitignore gap fixed: .claude/settings.local.json now explicitly listed
 
 New P0 exposure blockers: None
@@ -1393,8 +1400,8 @@ Tasks:
 - ✅ og-image.svg glowrate.app → glowrate.io — committed 17d2e9da
 - ✅ S1-A + S1-B migrations written — committed 17d2e9da (apply in Supabase dashboard)
 - ✅ Audit agent findings incorporated: webhook idempotency ✅, boost isolation ✅, cookie consent ✅, 404 ✅
-- ❌ OPEN: Hero showcase untracked files (P0-NEW3) — must commit HeroShowcaseCarousel.tsx + components/showcase/* + heroShowcaseData.ts
-- ❌ OPEN: S1-C server-side promo rate limit (P1-12 in HTML, next session)
+- ✅ P0-NEW3 CLOSED — hero showcase files confirmed tracked via git ls-files (2026-06-18)
+- ❌ OPEN: S1-C server-side promo rate limit (P1 — move from localStorage to RPC before public paid launch)
 - Run TSC + build + diff check
 - Verify staged files (no unsafe files)
 
