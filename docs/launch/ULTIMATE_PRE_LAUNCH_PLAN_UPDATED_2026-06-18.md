@@ -1,7 +1,7 @@
 # ULTIMATE PRE-LAUNCH PLAN — UPDATED 2026-06-18
 **GlowRate · glowrate.io · Web/PWA First Launch**  
 **Supersedes all previous pre-launch plans and runbooks**  
-**HEAD at creation: aa0316af | Last updated: 417ff069 (2026-06-18 — security patches + HTML dashboard rewrite + plan reconciliation + price lock)**
+**HEAD at creation: aa0316af | Last updated: 9c4db5ec (2026-06-18 — micro-cleanup: stale contradictions removed, push/deploy distinction clarified)**
 
 ---
 
@@ -9,18 +9,21 @@
 
 **Status: CODE FROZEN — AWAITING FOUNDER DASHBOARD SETUP + EXPLICIT GO**
 
-All code-side P0 items resolved or in migration (S1-A + S1-B). Current HEAD: **417ff069** (price lock + P0-NEW3 closed + plan reconciliation, 2026-06-18). Remaining blockers: **founder/dashboard actions** (pg_cron, LemonSqueezy account, E2E deletion test, cancel portal).
+All code-side P0 items resolved or in migration (S1-A + S1-B). Current HEAD: **9c4db5ec** (micro-cleanup: stale contradictions removed, push/deploy distinction clarified, 2026-06-18). Remaining blockers: **founder/dashboard actions** (pg_cron, LemonSqueezy account, E2E deletion test, cancel portal).
 
 **Do not push without explicit founder GO.**
-**Do not open public traffic until all P0 blocker groups are closed** (table in Section 4 expands each into individual operational tasks). **Push to main triggers auto-deploy of frontend via Cloudflare Pages AND redeploy of Supabase edge functions — treat push as a deploy action, not just a code upload.**
+**Do not open public traffic until all P0 blocker groups are closed** (table in Section 4 expands each into individual operational tasks). **Push to main triggers two separate auto-deploys: (1) Cloudflare Pages rebuilds and publishes the frontend; (2) CI pipeline redeploys Supabase edge functions (MEMORY-confirmed: every push to main redeploys edge functions). Warning: any uncommitted edge function changes are rolled back on the next push. Treat push as a full production deploy, not just a code upload.**
 **Closed soft launch (Phase G) is the mandatory pre-scale gate.**
 
 **Push / Deploy / Traffic distinction (non-negotiable):**
-- `git push origin main` → triggers Cloudflare Pages auto-deploy (frontend live) AND Supabase edge function redeploy. Treat as a production deploy, not just a code upload.
+- `git push origin main` → **two distinct deploys fire automatically**:
+  - **Cloudflare Pages**: rebuilds and publishes the frontend (immediate, no action needed).
+  - **Supabase edge functions**: CI pipeline redeploys ALL edge functions (MEMORY-confirmed behavior). Any edge function file NOT committed at push time reverts to its last committed state — uncommitted backend = rollback risk.
+  - After push, edge functions are live but **payment is broken** until LemonSqueezy secrets are configured in the Supabase dashboard. Secrets must be set explicitly — they do not travel with code.
 - **Ready to push**: code frozen, TSC clean, build clean, no unsafe staged files, explicit founder GO.
 - **Ready for public traffic**: all P0 blocker groups closed — LemonSqueezy live, migrations applied, pg_cron registered, E2E passed, cancel portal resolved.
 - **Ready for paid public launch**: all of the above + account deletion E2E, AI billing alerts, company registered, legal identity live.
-- Push ≠ public traffic. After push, the site is technically live but payment is broken until edge functions are redeployed with secrets. Soft launch gates are still required.
+- Push ≠ public traffic. The frontend is technically live after push; the backend is live but non-functional for payments until secrets are set. Soft launch gates are still required.
 
 ---
 
@@ -129,6 +132,8 @@ Database migrations:  5 migrations (20260618001–005)
 
 ## 4. Remaining P0 Launch Blockers
 
+> **Terminology note**: The Executive Verdict uses "P0 blocker groups" as conceptual clusters (LemonSqueezy, migrations, pg_cron, E2E, cancel portal). This table expands each group into individual operational task rows — the row count (13) exceeds the group count. "All blocker groups closed" means all rows in this table are ✅, not a fixed number of groups.
+
 | # | Blocker | Owner | Status |
 |---|---------|-------|--------|
 | P0-1 | Company legal identity not registered — `[GlowRate, Lda]`, `[NIPC]`, `[Lisboa]` placeholders in all legal docs | Founder | ❌ OPEN |
@@ -142,7 +147,7 @@ Database migrations:  5 migrations (20260618001–005)
 | P0-NEW | pg_cron jobs not registered — `glowrate-monthly-credit-sync` (may not be scheduled) + `daily-data-purge` (definitely not scheduled). See runbook in LAUNCH_PLAN_SUMMARY.html P0#1. | Founder (Supabase dashboard) | ❌ OPEN |
 | P0-NEW2 | Account deletion E2E never tested in production — `delete-account-data` function built but unconfirmed end-to-end | Founder | ❌ OPEN |
 | P0-NEW3 | Hero showcase files untracked — `HeroShowcaseCarousel.tsx` + `components/showcase/*` + `heroShowcaseData.ts` not committed; clean checkout breaks landing | Claude (commit together) | ✅ RESOLVED — files confirmed tracked via `git ls-files` (2026-06-18) |
-| P0-NEW4 | Showcase images — founder approved royalty-free replacement (Q3 decision); current images must be swapped + license file created | Founder | ❌ OPEN |
+| P0-NEW4 | Showcase images — founder approved royalty-free replacement (Q3 decision); current images must be swapped + license file created. **This is an asset/legal provenance task — not a code security blocker. Blocks public traffic only if image provenance is unresolved; no code change required.** | Founder | ❌ OPEN |
 | P0-9 | No self-serve cancel path in BillingPage — email-only violates EU consumer law (Directive 2011/83 + PT Lei 24/96). **Blocked until LemonSqueezy account created** — portal URL requires store slug + customer IDs. After unblock: ~1–2h code (edge function + BillingPage button). Acceptable for closed soft launch (email support); P0 for public paid launch. | Founder (unblock) → Claude (code) | ❌ OPEN — FOUNDER DEPENDENCY |
 
 ---
@@ -1111,7 +1116,7 @@ Safe for paid public launch: No — S1-A + S1-B migrations must be applied in da
 | Username | Profile.tsx | Supabase RLS ✅ |
 | Character name | CharactersPage | max 50 chars in UI + DB constraint |
 | Promo/gift-card code | RedeemCodeCard | See promo audit below ⚠️ |
-| Admin simulate purchase form | Admin.tsx | Edge Function auth check needed |
+| Admin simulate purchase form | Admin.tsx | ✅ assertAdmin() validates JWT + user_roles table (Q3 confirmed) |
 | Feedback form | FeedbackDialog | No generation trigger → low risk |
 
 **Non-visible client-controlled inputs**
@@ -1148,7 +1153,7 @@ Safe for paid public launch: No — S1-A + S1-B migrations must be applied in da
 | Fake LemonSqueezy webhook | Webhook signature verification (HMAC) before any credit logic | ✅ (audit: Area 1 confirmed) |
 | Webhook replay / double credit | `idempotency_key` unique constraint + `already_processed` guard | ✅ (audit: Area 1 confirmed) |
 | Boost credits modified by subscription event | Explicit isolation in `applyPurchaseEvent.ts` | ✅ (audit: Area 2 confirmed) |
-| Admin simulate purchase by normal user | Edge Function auth check — TO VERIFY (P0) | TO VERIFY |
+| Admin simulate purchase by normal user | assertAdmin() + user_roles table — confirmed (Q3) | ✅ |
 | Monthly reset triggered by user | pg_cron server-side only — not user-triggerable | ✅ |
 | Concurrent generation double-spend | `deduct_credits_atomic()` SELECT FOR UPDATE | ✅ (MEMORY: atomic SQL) |
 | Promo code brute force | 5 attempts / 5 min via localStorage — CLIENT SIDE ONLY | ⚠️ P1 — no server-side rate limit confirmed |
@@ -1189,7 +1194,7 @@ Safe for paid public launch: No — S1-A + S1-B migrations must be applied in da
 | File size validated server-side | TO VERIFY ⚠️ P1 |
 | User ID ownership checked before returning history/images | ✅ via RLS |
 | Webhook payload signature verified before processing | ✅ HMAC + idempotency |
-| Admin actions require admin role | TO VERIFY ⚠️ P0 |
+| Admin actions require admin role | ✅ assertAdmin() + user_roles table — confirmed (Q3) |
 | Age check (< 18) on minor-detected images | ✅ (code: minor detection blocks generation) |
 | Biometric Character Lock — no embedding stored server-side | ✅ |
 
@@ -1293,7 +1298,7 @@ Safe for paid public launch: No — S1-A + S1-B migrations must be applied in da
 |---|------|----------|-------|
 | S1-A | `generated-images` bucket: UPDATE/DELETE not owner-scoped — any authenticated user can delete/overwrite another user's generated images | **Migration written** `20260618005_security_rls_fixes.sql` — policies now join `public.history` (h.id = foldername[1]::UUID AND h.user_id = auth.uid()). **Apply in Supabase dashboard.** | ✅ Migration committed 17d2e9da — APPLY IN DASHBOARD |
 | S1-B | `user_feedback.user_id` FK missing `ON DELETE CASCADE` — account deletion leaves orphaned rows — RGPD Art. 17 violation | **Migration written** `20260618005_security_rls_fixes.sql` — drops + recreates FK with ON DELETE CASCADE. **Apply in Supabase dashboard.** | ✅ Migration committed 17d2e9da — APPLY IN DASHBOARD |
-| S1-C | Promo code brute-force: client-side rate limit only — `localStorage` 5/5min cleared in DevTools or bypassed from different device | `RedeemCodeCard.tsx:12-29` — `catch { return true }` makes it fail-open; server has uniqueness but no rate limit | Claude |
+| S1-C | Promo code brute-force: client-side rate limit only — `localStorage` 5/5min cleared in DevTools or bypassed from different device | `RedeemCodeCard.tsx:12-29` — `catch { return true }` makes it fail-open; server has uniqueness but no rate limit. **Classification: NOT a push blocker. NOT a closed soft-launch blocker if testers are controlled and promo redemption is not used. P1 before public paid launch. Future promo/gift-card expansion requires MASTER MISSION PROTOCOL.** | Claude |
 
 ### LemonSqueezy Security — TO VERIFY After Account Creation
 
