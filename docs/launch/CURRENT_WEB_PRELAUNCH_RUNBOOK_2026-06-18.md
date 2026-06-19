@@ -8,7 +8,7 @@
 ### Step 1.1 — Final closure commit
 - [ ] All `.app` → `.io` domain patches applied (corsHeaders, App.tsx, create-checkout, emailTemplates, notify-webhook, send-reengagement, config.toml, index.html, legal docs, translations)
 - [ ] Billing UI: "Secure web billing" replaces App Store / Google Play wording
-- [ ] Plans.tsx: Essential Yearly = €99.99
+- [ ] Plans.tsx: Essential Yearly = €107.88 (price lock — confirmed 2026-06-18)
 - [ ] Terms 4.2: 12 starter credits (not 50 or 10), LemonSqueezy (not Stripe)
 - [ ] Terms 4.4: credit restoration policy, no broad automatic cash refund promise
 - [ ] Terms 4.5: starter / subscription / boost distinction (no 24-month blanket claim)
@@ -172,7 +172,7 @@ git push origin main
 - [ ] Credits deducted correctly
 
 **Billing flow:**
-- [ ] Plans page: Essential Yearly shows €99.99
+- [ ] Plans page: Essential Yearly shows €107.88
 - [ ] Billing page: shows "Secure web billing" (no App Store / Google Play)
 - [ ] Checkout: redirects to LemonSqueezy
 - [ ] Test purchase with LemonSqueezy sandbox account
@@ -188,7 +188,7 @@ git push origin main
 - [ ] Send test email from `support@glowrate.io` via Resend
 - [ ] Check DMARC report landing at `admin@glowrate.io`
 - [ ] Verify SPF/DKIM pass in email headers
-- [ ] Test Spacemail mailboxes: reply to a test email at `hello@`, `support@`, `privacy@`
+- [ ] Test Spacemail mailboxes: reply to a test email at `hello@`, `support@`, `privacy@`, `admin@`, `newsletter@`
 
 ---
 

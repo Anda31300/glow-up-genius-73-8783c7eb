@@ -163,7 +163,7 @@ Database migrations:  5 migrations (20260618001–005)
 | P1-5 | LemonSqueezy customer portal link — implement in BillingPage (next session; store slug needed). Elevated to P0-9. | Claude | ❌ OPEN → elevated to P0-9 |
 | P1-6 | Webhook idempotency — `idempotency_key` unique constraint + already_processed guard | — | ✅ Code done |
 | P1-7 | Desktop layout Pareto optimization (authenticated pages) — see LAUNCH_PLAN_SUMMARY.html Desktop section | Claude/Founder | Deferred to post-push or Phase E |
-| P1-8 | Support email routing (Spacemail mailboxes + forwarding) | Founder | TO VERIFY |
+| P1-8 | Spacemail mailboxes (5): hello@ / support@ / privacy@ / admin@ / newsletter@glowrate.io — routing table in Section 8 | Founder | TO VERIFY |
 | P1-9 | Resend / DKIM domain verification | Founder | TO VERIFY |
 | P1-10 | Cloudflare domain + SSL confirmed live | Founder | TO VERIFY |
 | P1-11 | **S1-A: `generated-images` bucket UPDATE/DELETE not owner-scoped** — migration `20260618005` written this session. Apply in Supabase dashboard → SQL Editor. | Claude → Founder (apply) | ✅ Migration written — APPLY IN DASHBOARD |
@@ -236,7 +236,7 @@ Database migrations:  5 migrations (20260618001–005)
 | 11 | Supabase secrets: all 13 LemonSqueezy values | TO DO | B/C |
 | 12 | LemonSqueezy webhook configured + secret captured | TO DO | B/C |
 | 13 | Resend domain verified + DKIM | TO VERIFY | B |
-| 14 | Spacemail mailboxes: support@glowrate.io, privacy@glowrate.io | TO VERIFY | B |
+| 14 | Spacemail mailboxes (5): hello@ / support@ / privacy@ / admin@ / newsletter@glowrate.io — routing table below | TO VERIFY | B |
 | 15 | SPF merged record (Spacemail + Resend) | TO VERIFY | B |
 | 16 | DMARC record | TO DO | B |
 | 17 | Cloudflare Turnstile site key + secret | TO VERIFY | B |
@@ -251,6 +251,21 @@ Database migrations:  5 migrations (20260618001–005)
 | 26 | PageSpeed Insights post-deploy | TO DO | E |
 | 27 | Closed soft launch (3–5 users, 24h monitoring) | TO DO | G |
 
+### Mailbox Routing Model (5 mailboxes — Spacemail)
+
+| Mailbox | Purpose | Routes |
+|---------|---------|--------|
+| `hello@glowrate.io` | General contact, partnerships, press, business inquiries | → founder inbox |
+| `support@glowrate.io` | User support, bugs, payment issues, credits, refunds, subscription issues | → founder inbox (+ Resend transactional FROM) |
+| `privacy@glowrate.io` | GDPR/RGPD, data deletion, data access, privacy/photo concerns | → founder inbox |
+| `admin@glowrate.io` | Provider accounts, infra alerts, Cloudflare, Supabase, LemonSqueezy, Resend, DNS, DMARC reports | → founder inbox |
+| `newsletter@glowrate.io` | Marketing, newsletters, campaign replies, launch announcements | → founder inbox |
+
+**Do NOT activate:** billing@ / data@ / contact@ / noreply@ / press@ — routing handled by the 5 above.
+
+`RESEND_FROM` secret = `support@glowrate.io` (transactional emails only).
+Re-engagement marketing emails sent from `hello@glowrate.io` (`send-reengagement` Edge Function).
+
 ---
 
 ## 9. Dashboard / Provider Setup Order
@@ -258,7 +273,7 @@ Database migrations:  5 migrations (20260618001–005)
 ```
 1. Cloudflare (Pages + domain + Turnstile)       → can start now
 2. Resend (domain + DKIM + SPF)                  → can start now  
-3. Spacemail mailboxes                            → can start now
+3. Spacemail mailboxes (5: hello@ support@ privacy@ admin@ newsletter@) → can start now
 4. LemonSqueezy store + 11 variants + webhook    → can start now
 5. Supabase secrets (all 13 LS + Turnstile + Resend + AI)
 6. Supabase DB migrations run
@@ -1453,7 +1468,7 @@ NO-GO if:
 Tasks:
 - Cloudflare: verify Pages project + custom domain glowrate.io + SSL + Turnstile
 - Resend: domain + DKIM + SPF merge
-- Spacemail: support@ + privacy@ mailboxes
+- Spacemail: 5 mailboxes — hello@ / support@ / privacy@ / admin@ / newsletter@glowrate.io (routing table: Section 8)
 - LemonSqueezy: verify/create store + 11 variants (exact prices from Section 20)
 - Configure Supabase secrets (all 13 LS + TURNSTILE_SECRET_KEY + RESEND_API_KEY + APP_URL)
 - Note all Variant IDs from LemonSqueezy dashboard
@@ -1725,7 +1740,7 @@ FOUNDER PHASE B — DO IN PARALLEL NOW:
   → Register pg_cron jobs (runbook in Section 21)
   → Verify Cloudflare domain + SSL
   → Set AI provider billing alerts
-  → Verify/set Resend DKIM + Spacemail mailboxes
+  → Verify/set Resend DKIM + Spacemail mailboxes (all 5: hello@ / support@ / privacy@ / admin@ / newsletter@)
 
 WHEN FOUNDER IS READY — PHASE C (PUSH + DEPLOY):
   → git push origin main (explicit founder GO required)
@@ -1770,7 +1785,7 @@ SOFT LAUNCH:
 - Supabase secrets configuration
 - Cloudflare domain verification
 - Resend DKIM/DNS setup
-- Spacemail mailboxes
+- Spacemail mailboxes (5: hello@ / support@ / privacy@ / admin@ / newsletter@)
 - AI provider billing alerts
 
 **Claude must finish before founder does:**
