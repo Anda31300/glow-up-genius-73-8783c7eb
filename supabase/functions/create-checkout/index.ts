@@ -16,7 +16,7 @@ import { isAllowedSku, checkoutUrlFromSku, type AllowedSku } from '../_shared/le
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-device-fp, baggage, sentry-trace, traceparent, tracestate',
 };
 
 Deno.serve(async (req) => {
