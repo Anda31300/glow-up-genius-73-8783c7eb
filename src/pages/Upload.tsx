@@ -35,7 +35,7 @@ import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioS
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 import { PrestigeLoader } from "@/components/PrestigeLoader";
 import { convertLegacyToEvaluationScores } from "@/lib/enhancementScoring";
-import { DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, getEnhancementCreditCost } from "@/lib/scoringConstants";
+import { DEFAULT_WEIGHTS } from "@/lib/scoringConstants";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
 import CharacterSelector from "@/components/CharacterSelector";
 import CharacterLockProgress from "@/components/CharacterLockProgress";
@@ -335,11 +335,10 @@ const Upload = () => {
 
   // v16.3: Category is now the LAST step before analysis (after mode selection)
   const handleCategorySelect = async (cat: string, subCat: string, derivs: string[], weights?: Record<string, number>) => {
-    // P0.5 — Credits pre-check before starting the flow (Pareto: catch friction at entry, not mid-pipeline).
-    // Checks ENHANCEMENT_CREDIT_COST (20) because the user's intent is the full glow-up, not just analysis.
-    // useEnhancementGeneration re-checks at generation step as a defense in depth.
+    // P0.5 — Pre-analysis credit gate: require only 1 credit (analysis cost).
+    // Generation credit check remains in useEnhancementGeneration (model-aware, defense in depth).
     const userCredits = credits ?? 0;
-    const requiredCredits = getEnhancementCreditCost(selectedCharacterIds.length || 1);
+    const requiredCredits = 1;
     if (!isAdmin && userCredits < requiredCredits) {
       toast.error(
         language === 'fr'
