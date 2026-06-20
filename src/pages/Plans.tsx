@@ -253,7 +253,7 @@ const Plans = () => {
             return (
               <Card
                 key={plan.tier}
-                className={`relative p-5 space-y-4 transition-all btn-interactive ${
+                className={`relative p-5 flex flex-col gap-4 transition-all btn-interactive ${
                   plan.popular
                     ? 'border-2 border-primary/50 glass-card shadow-[0_0_30px_hsl(var(--primary)_/_0.15)]'
                     : 'glass-card'
@@ -267,49 +267,49 @@ const Plans = () => {
                   </div>
                 )}
 
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-4 min-h-[72px]">
                   <div className={`w-12 h-12 ${plan.iconBg} rounded-xl flex items-center justify-center shrink-0`}>
                     <Icon className={`w-6 h-6 ${plan.iconColor}`} />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0 flex items-start justify-between gap-2">
+                    <div className="min-w-0">
                       <h3 className="text-lg font-heading font-bold tracking-tight leading-tight">{plan.name}</h3>
-                      <div className="text-right shrink-0">
-                        {isYearlyPaid ? (
-                          <>
-                            <span className="text-2xl font-heading font-bold tracking-tight">€{effectiveMonthly}</span>
-                            <span className="text-xs text-muted-foreground block">{plan.yearlyPrice}/yr</span>
-                            {parseFloat(yearlySaving ?? '0') > 0 && (
-                              <span className="text-xs text-primary font-semibold block">
-                                Save €{yearlySaving}/yr
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <>
-                            <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
-                            <span className="text-xs text-muted-foreground block">{plan.period}</span>
-                          </>
+                      <div className="flex items-center gap-1">
+                        <p className="text-xs font-medium text-muted-foreground">{plan.limits}</p>
+                        {plan.tier !== 'freemium' && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info className="w-3 h-3 text-muted-foreground cursor-help shrink-0" />
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-[200px] text-xs space-y-1">
+                                <p className="font-semibold">How credits work:</p>
+                                <p>🎨 Nano: 5 credits / image</p>
+                                <p>⚡ FLUX: 20 credits / image</p>
+                                <p>🎲 4 variants = 20 credits</p>
+                                <p>👥 +5 cr per extra person</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 mt-1">
-                      <p className="text-xs font-medium text-muted-foreground">{plan.limits}</p>
-                      {plan.tier !== 'freemium' && (
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Info className="w-3 h-3 text-muted-foreground cursor-help shrink-0" />
-                            </TooltipTrigger>
-                            <TooltipContent className="max-w-[200px] text-xs space-y-1">
-                              <p className="font-semibold">How credits work:</p>
-                              <p>🎨 Nano: 5 credits / image</p>
-                              <p>⚡ FLUX: 20 credits / image</p>
-                              <p>🎲 4 variants = 20 credits</p>
-                              <p>👥 +5 cr per extra person</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                    <div className="text-right shrink-0">
+                      {isYearlyPaid ? (
+                        <>
+                          <span className="text-2xl font-heading font-bold tracking-tight">€{effectiveMonthly}</span>
+                          <span className="text-xs text-muted-foreground block">{plan.yearlyPrice}/yr</span>
+                          {parseFloat(yearlySaving ?? '0') > 0 && (
+                            <span className="text-xs text-primary font-semibold block">
+                              Save €{yearlySaving}/yr
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
+                          <span className="text-xs text-muted-foreground block">{plan.period}</span>
+                        </>
                       )}
                     </div>
                   </div>
@@ -352,7 +352,7 @@ const Plans = () => {
                   );
                 })()}
 
-                <ul className="grid grid-cols-1 gap-2">
+                <ul className="grid grid-cols-1 gap-2 flex-1 content-start">
                   {plan.features.map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-sm">
                       <Check className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${plan.popular ? 'text-primary' : 'text-muted-foreground'}`} />
