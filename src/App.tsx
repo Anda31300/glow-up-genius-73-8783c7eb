@@ -39,6 +39,7 @@ const LegalRegistre = lazy(() => import("./pages/legal/Registre"));
 const CharactersPage = lazy(() => import("./pages/CharactersPage"));
 const BillingPage = lazy(() => import("./pages/BillingPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const PromoPage = lazy(() => import("./pages/PromoPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));
 
@@ -67,7 +68,7 @@ const NOINDEX_ROUTES = new Set([
   '/upload', '/history', '/profile', '/billing', '/characters',
   '/promos', '/support', '/privacy', '/auth', '/settings',
   '/appearance', '/language', '/admin', '/admin/diagnostics',
-  '/admin/scoring', '/admin/oracle',
+  '/admin/scoring', '/admin/oracle', '/reset-password',
 ]);
 const isNoindexRoute = (p: string) =>
   NOINDEX_ROUTES.has(p) || p.startsWith('/enhance') || p.startsWith('/admin');
@@ -153,6 +154,7 @@ const App = () => {
                     {/* Public routes */}
                     <Route path="/" element={<Index />} />
                     <Route path="/auth" element={<Auth />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/plans" element={<Plans />} />
                     <Route path="/before-after" element={<BeforeAfter />} />
                     <Route path="/how-it-works" element={<HowItWorks />} />
