@@ -322,7 +322,7 @@ const Plans = () => {
                   <div className="flex items-center gap-2 px-3 py-2 bg-green-500/10 border border-green-500/20 rounded-lg">
                     <Gift className="w-3.5 h-3.5 text-green-500 shrink-0" />
                     <span className="text-xs text-green-600 font-medium">
-                      {t('plans.trialBadge') || '7-day free trial · 120 credits · no charge until day 8'}
+                      {t('plans.trialBadge') || '✦ Best value — save vs monthly'}
                     </span>
                   </div>
                 )}
@@ -347,7 +347,7 @@ const Plans = () => {
                     <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
                       <Sparkles className="w-3 h-3 text-primary shrink-0" />
                       <span className="text-xs text-primary/80">
-                        Annual Welcome Bonus: {plan.yearlyBonus} in your first 2 weeks*
+                        Welcome Bonus: {plan.yearlyBonus} — credited once on activation*
                       </span>
                     </div>
                   );

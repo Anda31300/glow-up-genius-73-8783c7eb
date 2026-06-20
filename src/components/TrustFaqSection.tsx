@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     qKey: 'faq.q3', qFallback: 'How many free credits do I get?',
-    aKey: 'faq.a3', aFallback: 'You start with 10 free credits when you create your account. No credit card is required to try GlowRate.',
+    aKey: 'faq.a3', aFallback: 'You start with 12 free credits when you create your account. No credit card is required to try GlowRate.',
   },
   {
     qKey: 'faq.q4', qFallback: 'Does it work on group photos?',
