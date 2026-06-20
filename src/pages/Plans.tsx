@@ -248,7 +248,7 @@ const Plans = () => {
             const yearlyNum   = parseFloat(plan.yearlyPrice.replace('€', ''));
             const monthlyNum  = parseFloat(plan.monthlyPrice.replace('€', ''));
             const effectiveMonthly = isYearlyPaid ? (yearlyNum / 12).toFixed(2) : null;
-            const yearlySaving     = isYearlyPaid ? (monthlyNum * 12 - yearlyNum).toFixed(2) : null;
+            const yearlySaving     = isYearlyPaid ? String(Number((monthlyNum * 12 - yearlyNum).toFixed(2))) : null;
 
             return (
               <Card
