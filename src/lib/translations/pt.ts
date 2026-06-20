@@ -553,7 +553,7 @@ export const pt = {
       creditsOn: 'créditos em',
       nextRefill: 'Próxima recarga (estimada)',
       renewal: 'Renovação',
-      annualBonus: 'Bônus de boas-vindas anual a caminho',
+      annualBonus: 'Bônus de boas-vindas',
       bonusCreditsOn: 'créditos bônus em',
       manageAppStore: 'Gerir (App Store)',
       manageGooglePlay: 'Gerir (Google Play)',

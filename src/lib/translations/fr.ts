@@ -615,7 +615,7 @@ export const fr = {
       creditsOn: 'crédits le',
       nextRefill: 'Prochaine recharge (estimée)',
       renewal: 'Renouvellement',
-      annualBonus: 'Annual Welcome Bonus à venir',
+      annualBonus: 'Bonus de Bienvenue',
       bonusCreditsOn: 'crédits bonus le',
       manageAppStore: 'Gérer (App Store)',
       manageGooglePlay: 'Gérer (Google Play)',
