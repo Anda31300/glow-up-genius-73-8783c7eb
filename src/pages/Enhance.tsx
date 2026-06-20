@@ -169,7 +169,7 @@ export default function Enhance() {
   }
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-primary/5 via-background to-accent/5 lg:pl-16">
+    <div className="min-h-dvh bg-gradient-to-br from-primary/5 via-background to-accent/5 lg:pr-14">
       <div className="container max-w-6xl mx-auto px-4 py-8">
         {/* Header with back button */}
         <div className="flex items-center gap-4 mb-8">

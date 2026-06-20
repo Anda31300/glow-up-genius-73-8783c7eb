@@ -29,7 +29,7 @@ const HeroSection = () => {
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
         'lg:min-h-0 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start',
         'lg:gap-x-12',
-        'lg:pl-[160px] lg:pr-14 lg:pt-7 lg:pb-5',
+        'lg:pl-20 2xl:pl-[160px] lg:pr-14 lg:pt-7 lg:pb-5',
         'lg:max-w-[1440px] lg:mx-auto lg:w-full',
       ].join(' ')}
     >

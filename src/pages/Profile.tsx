@@ -207,7 +207,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-dvh pb-20 lg:pb-8 lg:pl-16">
+    <div className="min-h-dvh pb-20 lg:pb-8 lg:pr-14">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center gap-4">
           <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => navigate(-1)}>

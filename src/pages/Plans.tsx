@@ -239,7 +239,7 @@ const Plans = () => {
           )}
         </div>
 
-        <div className="space-y-4 max-w-md mx-auto card-stagger lg:grid lg:grid-cols-2 xl:grid-cols-4 lg:gap-6 lg:space-y-0 lg:max-w-5xl xl:max-w-6xl">
+        <div className="space-y-4 max-w-md mx-auto card-stagger lg:grid lg:grid-cols-2 2xl:grid-cols-4 lg:gap-6 lg:space-y-0 lg:max-w-5xl 2xl:max-w-7xl">
           {plans.map((plan) => {
             const Icon = plan.icon;
             const isCurrent = plan.tier === currentPlan;
