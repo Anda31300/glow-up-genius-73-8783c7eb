@@ -183,7 +183,12 @@ export async function executeGeneration(
     });
 
     const userCreditsAvailable = profile?.credits || 0;
-    const requiredCredits = getEnhancementCreditCost(ctx.characterIds?.length ?? 1);
+    // Model-aware preflight: mirrors backend logic in enhance-image/index.ts:395-398
+    // NB: 5 cr/variant · NB2 (banana-pro): 10 cr/variant
+    const costPerVariantUnit = ctx.bananaModel === 'banana-pro' ? 10 : 5;
+    const requiredCredits = (ctx.characterIds && ctx.characterIds.length > 1)
+      ? getEnhancementCreditCost(ctx.characterIds.length)  // multi-char: N×20 formula unchanged
+      : (ctx.requestedVariants ?? 4) * costPerVariantUnit; // single-char: model-aware
     if (!isUserAdmin && userCreditsAvailable < requiredCredits) {
       toast.error(ctx.t('enhancement.toasts.insufficientCredits'), {
         description: ctx.language === 'fr'

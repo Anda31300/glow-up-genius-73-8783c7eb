@@ -18,6 +18,8 @@ interface BillingProfile {
   yearly_bonus_j8_pending?: number | null;
   yearly_bonus_j15_pending?: number | null;
   boost_credits?: number | null;
+  welcome_bonus_credits_granted?: number | null;
+  welcome_bonus_granted_at?: string | null;
 }
 
 export default function BillingPage() {
@@ -45,7 +47,7 @@ export default function BillingPage() {
     let cancelled = false;
     supabase
       .from('profiles')
-      .select('billing_grace_period_until, yearly_bonus_j8_pending, yearly_bonus_j15_pending, boost_credits')
+      .select('billing_grace_period_until, yearly_bonus_j8_pending, yearly_bonus_j15_pending, boost_credits, welcome_bonus_credits_granted, welcome_bonus_granted_at')
       .eq('id', user.id)
       .single()
       .then(({ data }) => {
@@ -198,29 +200,49 @@ export default function BillingPage() {
                   </>
                 )}
 
-                {/* Annual Welcome Bonus */}
-                {creditsPeriodStartAt && ((billingProfile.yearly_bonus_j8_pending ?? 0) > 0 || (billingProfile.yearly_bonus_j15_pending ?? 0) > 0) && (() => {
-                  const start = new Date(creditsPeriodStartAt);
-                  const j8Date = new Date(start.getTime() + 8  * 24 * 60 * 60 * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
-                  const j15Date = new Date(start.getTime() + 15 * 24 * 60 * 60 * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+                {/* Annual Welcome Bonus — 3-state Plan A UI */}
+                {(() => {
+                  const totalGranted = billingProfile.welcome_bonus_credits_granted ?? 0;
+                  const j8Pending    = billingProfile.yearly_bonus_j8_pending ?? 0;
+                  const grantedAt    = billingProfile.welcome_bonus_granted_at ?? null;
+
+                  // STATE 3: no bonus — hide section
+                  if (totalGranted === 0) return null;
+
+                  // STATE 1: bonus committed, scheduled half still pending (before J+7 cron)
+                  if (j8Pending > 0 && grantedAt) {
+                    const immediateAmount = totalGranted - j8Pending;
+                    const grantedDate    = new Date(grantedAt).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+                    const scheduledDate  = new Date(new Date(grantedAt).getTime() + 7 * 24 * 60 * 60 * 1000)
+                      .toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+                    return (
+                      <div className="mt-2 pt-2 border-t border-border space-y-1">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                          <Gift className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          {t('billing.annualBonus')}
+                        </p>
+                        <div className="flex items-center justify-between text-xs">
+                          <span>+{immediateAmount} {t('billing.bonusCreditedOn')}</span>
+                          <span className="font-medium text-foreground">{grantedDate}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span>+{j8Pending} {t('billing.bonusScheduledFor')}</span>
+                          <span className="font-medium text-foreground">{scheduledDate}</span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  // STATE 2: bonus fully distributed (j8_pending = 0) — show truthful summary only
                   return (
                     <div className="mt-2 pt-2 border-t border-border space-y-1">
                       <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
                         <Gift className="w-3 h-3 shrink-0" aria-hidden="true" />
                         {t('billing.annualBonus')}
                       </p>
-                      {(billingProfile.yearly_bonus_j8_pending ?? 0) > 0 && (
-                        <div className="flex items-center justify-between text-xs">
-                          <span>+{billingProfile.yearly_bonus_j8_pending} {t('billing.bonusCreditsOn')}</span>
-                          <span className="font-medium text-foreground">{j8Date}</span>
-                        </div>
-                      )}
-                      {(billingProfile.yearly_bonus_j15_pending ?? 0) > 0 && (
-                        <div className="flex items-center justify-between text-xs">
-                          <span>+{billingProfile.yearly_bonus_j15_pending} {t('billing.bonusCreditsOn')}</span>
-                          <span className="font-medium text-foreground">{j15Date}</span>
-                        </div>
-                      )}
+                      <div className="flex items-center justify-between text-xs">
+                        <span>+{totalGranted} {t('billing.bonusReceived')}</span>
+                      </div>
                     </div>
                   );
                 })()}

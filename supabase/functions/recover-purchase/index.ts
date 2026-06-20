@@ -12,7 +12,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SUBSCRIPTION_CREDITS, YEARLY_BONUS_GROSS } from '../_shared/creditAmounts.ts';
+import { SUBSCRIPTION_CREDITS } from '../_shared/creditAmounts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -135,18 +135,19 @@ Deno.serve(async (req) => {
 
   const newCredits = Math.max(currentProfile?.credits ?? 0, credits);
 
-  // Restore yearly bonuses if they were never distributed (pending=0 after recovery)
-  const tierKey = tier as keyof typeof YEARLY_BONUS_GROSS;
-  const bonusGross = YEARLY_BONUS_GROSS[tierKey]?.j8 ?? 0;
-  const j8Pending  = (currentProfile?.yearly_bonus_j8_pending  ?? 0) === 0 ? bonusGross : (currentProfile?.yearly_bonus_j8_pending ?? 0);
-  const j15Pending = (currentProfile?.yearly_bonus_j15_pending ?? 0) === 0 ? bonusGross : (currentProfile?.yearly_bonus_j15_pending ?? 0);
+  // Option A (safe): preserve existing j8_pending as-is; zero j15_pending (deprecated).
+  // recover-purchase cannot reliably prove yearly vs monthly billing cycle from entitlements alone,
+  // so we never create a new welcome bonus here. j8 is left unchanged (may already be pending from
+  // the original INITIAL_PURCHASE webhook) so the cron can still distribute it at J+7.
+  const j8Pending  = currentProfile?.yearly_bonus_j8_pending  ?? 0; // preserve as-is
+  const j15Pending = 0;                                               // deprecated — always 0
 
   await supabase.from('profiles').update({
     subscription_status: tier,
     credits_included_per_month: credits,
     credits: newCredits,
     has_successful_charge: true,
-    yearly_bonus_j8_pending: j8Pending,
+    yearly_bonus_j8_pending:  j8Pending,
     yearly_bonus_j15_pending: j15Pending,
     billing_grace_period_until: null,
     updated_at: new Date().toISOString(),

@@ -5,7 +5,7 @@
 
 import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
-  SUBSCRIPTION_CREDITS, BOOST_CREDITS, TRIAL_CREDITS, YEARLY_BONUS_GROSS,
+  SUBSCRIPTION_CREDITS, BOOST_CREDITS, TRIAL_CREDITS, YEARLY_BONUS,
   type BoostSize,
 } from './creditAmounts.ts';
 import { classifyProductId, isYearlyEssentialTrial } from './productUtils.ts';
@@ -143,50 +143,54 @@ export async function applyPurchaseEvent(
       const isTrial  = isYearlyEssentialTrial(productId, periodType);
 
       if (isTrial) {
-        const trialAlreadyGranted = profile.welcome_bonus_credits_granted ?? 0;
-        const trialDistributed = Math.max(0, trialAlreadyGranted - (profile.yearly_bonus_j8_pending ?? 0));
-        const trialTarget = YEARLY_BONUS_GROSS.essential.j8;
-        const trialBonusDelta = Math.max(0, trialTarget - trialDistributed);
+        // TRIAL: no welcome bonus — Plan A grants bonus only on first paid (non-trial) activation
         updates = {
           ...updates,
           subscription_status:         'trialing',
           credits_included_per_month:  SUBSCRIPTION_CREDITS.essential,
           credits:                     TRIAL_CREDITS,
           has_successful_charge:       false,
-          yearly_bonus_j8_pending:     trialBonusDelta,
-          yearly_bonus_j15_pending:    0,
+          yearly_bonus_j8_pending:     0,   // no trial bonus
+          yearly_bonus_j15_pending:    0,   // deprecated — always 0
           credits_period_start_at:     now,
           billing_grace_period_until:  null,
+          // welcome_bonus_credits_granted: NOT set for trial — granted on INITIAL_PURCHASE (paid)
         };
-        if (trialBonusDelta > 0) {
-          updates.welcome_bonus_credits_granted = trialDistributed + trialBonusDelta;
-          updates.welcome_bonus_granted_at = profile.welcome_bonus_granted_at ?? now;
-        }
         if (email) {
           const tpl = buildWelcomeEmail(lang, 'essential', true);
           emailPreview = { ...tpl, to: email };
         }
       } else {
-        const credits = SUBSCRIPTION_CREDITS[tier];
+        // Plan A: grant immediate half now, schedule the rest at J+7 via cron
+        const planCredits = SUBSCRIPTION_CREDITS[tier];
         const alreadyGranted = profile.welcome_bonus_credits_granted ?? 0;
-        const alreadyDistributed = Math.max(0, alreadyGranted - (profile.yearly_bonus_j8_pending ?? 0));
-        const targetBonus = isYearly ? YEARLY_BONUS_GROSS[tier].j8 : 0;
-        const bonusDelta = Math.max(0, targetBonus - alreadyDistributed);
+
+        // Idempotence: if already granted (e.g. admin replay), skip bonus — plan credits only
+        let creditToSet = planCredits;
+        let j8Pending = 0;
+        const bonusUpdates: Partial<ProfileSnapshot> = {};
+
+        if (isYearly && alreadyGranted === 0) {
+          const immediate = YEARLY_BONUS[tier].immediate;
+          const scheduled = YEARLY_BONUS[tier].scheduled;
+          creditToSet = planCredits + immediate;
+          j8Pending   = scheduled;
+          bonusUpdates.welcome_bonus_credits_granted = immediate + scheduled;
+          bonusUpdates.welcome_bonus_granted_at      = now;
+        }
+
         updates = {
           ...updates,
           subscription_status:         tier,
-          credits_included_per_month:  credits,
-          credits,
+          credits_included_per_month:  planCredits,
+          credits:                     creditToSet,
           has_successful_charge:       true,
-          yearly_bonus_j8_pending:     bonusDelta,
-          yearly_bonus_j15_pending:    0,
+          yearly_bonus_j8_pending:     j8Pending,
+          yearly_bonus_j15_pending:    0,   // deprecated — always 0
           credits_period_start_at:     now,
           billing_grace_period_until:  null,
+          ...bonusUpdates,
         };
-        if (bonusDelta > 0) {
-          updates.welcome_bonus_credits_granted = alreadyDistributed + bonusDelta;
-          updates.welcome_bonus_granted_at = profile.welcome_bonus_granted_at ?? now;
-        }
         updates.first_paid_subscription_at = profile.first_paid_subscription_at ?? now;
         if (email) {
           const tpl = buildWelcomeEmail(lang, tier, false);
@@ -272,8 +276,9 @@ export async function applyPurchaseEvent(
 
       const alreadyGrantedPC = profile.welcome_bonus_credits_granted ?? 0;
       const alreadyDistributedPC = Math.max(0, alreadyGrantedPC - (profile.yearly_bonus_j8_pending ?? 0));
+      // Plan A: target = scheduled portion only (immediate was already granted at original activation)
       const targetBonusPC = (isInFirstPaidMonth && (classified.isYearly || forceYearly))
-        ? YEARLY_BONUS_GROSS[newTier].j8
+        ? YEARLY_BONUS[newTier].scheduled
         : 0;
       const newJ8Pending = Math.max(0, targetBonusPC - alreadyDistributedPC);
       const newGrantedPC = Math.max(alreadyGrantedPC, targetBonusPC);

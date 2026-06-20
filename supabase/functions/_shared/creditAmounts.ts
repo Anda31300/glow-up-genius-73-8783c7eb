@@ -1,6 +1,6 @@
 // supabase/functions/_shared/creditAmounts.ts
-// ⚠️ SOURCE UNIQUE DE VÉRITÉ — Pricing v10 — 2026-05-03
-// Importer depuis : rc-webhook, recover-purchase, admin-simulate-purchase
+// ⚠️ SOURCE UNIQUE DE VÉRITÉ — Pricing v11 — 2026-06-20 (Plan A yearly bonus split)
+// Importer depuis : rc-webhook, recover-purchase, admin-simulate-purchase, applyPurchaseEvent
 // NE PAS dupliquer ces valeurs ailleurs.
 
 export const SUBSCRIPTION_CREDITS = {
@@ -20,15 +20,16 @@ export const BOOST_CREDITS = {
 // 7 days · Nano only · Essential Yearly only
 export const TRIAL_CREDITS = 120 as const;
 
-// Bonus de bienvenue (one-time, premier mois payé uniquement)
-// J8 = distribué ~8 jours après credits_period_start_at
-// J15 = 0 — bonus distribué en une seule tranche (J8 seulement)
-// IMPORTANT: le bonus n'est PAS renouvelé chaque année — besoin de welcome_bonus_granted (follow-up)
-export const YEARLY_BONUS_GROSS = {
-  essential: { j8: 100, j15: 0 },   // 100 cr total
-  pro:       { j8: 200, j15: 0 },   // 200 cr total
-  elite:     { j8: 400, j15: 0 },   // 400 cr total
+// Plan A — Yearly welcome bonus (one-time, first paid yearly subscription only)
+// immediate = credited at activation; scheduled = credited by cron at J+7
+// NEVER renewed annually; gate: welcome_bonus_credits_granted > 0 → skip
+// j15 is DEPRECATED — never set; always 0 going forward
+export const YEARLY_BONUS = {
+  essential: { immediate: 50,  scheduled: 50,  scheduledDelayDays: 7 },  // 100 cr total
+  pro:       { immediate: 100, scheduled: 100, scheduledDelayDays: 7 },  // 200 cr total
+  elite:     { immediate: 200, scheduled: 200, scheduledDelayDays: 7 },  // 400 cr total
 } as const;
 
 export type SubscriptionTier = keyof typeof SUBSCRIPTION_CREDITS;
 export type BoostSize = keyof typeof BOOST_CREDITS;
+export type YearlyBonusTier = keyof typeof YEARLY_BONUS;

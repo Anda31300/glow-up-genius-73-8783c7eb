@@ -284,9 +284,9 @@ const Plans = () => {
                               </TooltipTrigger>
                               <TooltipContent className="max-w-[200px] text-xs space-y-1">
                                 <p className="font-semibold">How credits work:</p>
-                                <p>🎨 Nano: 5 credits / image</p>
-                                <p>⚡ FLUX: 20 credits / image</p>
-                                <p>🎲 4 variants = 20 credits</p>
+                                <p>🎨 Nano Banana: 5 credits / variant</p>
+                                <p>⚡ Nano Banana 2: 10 credits / variant</p>
+                                <p>🎲 4 variants: 20 cr (Nano) · 40 cr (Nano 2)</p>
                                 <p>👥 +5 cr per extra person</p>
                               </TooltipContent>
                             </Tooltip>

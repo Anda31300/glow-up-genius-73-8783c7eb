@@ -13,7 +13,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SUBSCRIPTION_CREDITS, BOOST_CREDITS, TRIAL_CREDITS, YEARLY_BONUS_GROSS, type BoostSize } from '../_shared/creditAmounts.ts';
+import { SUBSCRIPTION_CREDITS, BOOST_CREDITS, TRIAL_CREDITS, YEARLY_BONUS, type BoostSize } from '../_shared/creditAmounts.ts';
 import { classifyProductId } from '../_shared/productUtils.ts';
 import { buildWelcomeEmail, buildBoostEmail, buildBillingIssueEmail, sendTransactionalEmail } from '../_shared/emailTemplates.ts';
 
@@ -35,8 +35,16 @@ function creditsForTier(tier: string): number {
   return (SUBSCRIPTION_CREDITS as Record<string, number>)[tier] ?? 0;
 }
 
-function grossYearlyBonus(tier: string): number {
-  return (YEARLY_BONUS_GROSS as Record<string, { j8: number; j15: number }>)[tier]?.j8 ?? 0;
+function immediateYearlyBonus(tier: string): number {
+  return (YEARLY_BONUS as Record<string, { immediate: number }>)[tier]?.immediate ?? 0;
+}
+
+function scheduledYearlyBonus(tier: string): number {
+  return (YEARLY_BONUS as Record<string, { scheduled: number }>)[tier]?.scheduled ?? 0;
+}
+
+function totalYearlyBonus(tier: string): number {
+  return immediateYearlyBonus(tier) + scheduledYearlyBonus(tier);
 }
 
 // Trial only on Essential Yearly — product ID must include 'essential' AND ('yearly'|'annual'|'_yr')
@@ -109,7 +117,7 @@ Deno.serve(async (req) => {
   let userId = rcAppUserId;
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, email, language, subscription_status, credits, boost_credits, credits_included_per_month, yearly_bonus_j8_pending, yearly_bonus_j15_pending, has_successful_charge')
+    .select('id, email, language, subscription_status, credits, boost_credits, credits_included_per_month, yearly_bonus_j8_pending, yearly_bonus_j15_pending, has_successful_charge, welcome_bonus_credits_granted, welcome_bonus_granted_at')
     .eq('id', rcAppUserId)
     .single();
 
@@ -130,21 +138,20 @@ Deno.serve(async (req) => {
       const isYearly = isYearlyProduct(pid);
 
       if (isTrial) {
-        // FREE_TRIAL: Essential Yearly only — 120cr Nano, pending bonuses stored gross
-        const bonus = grossYearlyBonus('essential'); // 100
+        // TRIAL: no welcome bonus — bonus granted only on first paid (non-trial) purchase
         await supabase.from('profiles').update({
           subscription_status: 'trialing',
           credits_included_per_month: creditsForTier('essential'), // 400 — tier reference for features
-          credits: 120,
-          trial_credits: 120,               // P2-2: separate analytics field for trial conversion tracking
+          credits: TRIAL_CREDITS,
+          trial_credits: TRIAL_CREDITS,     // P2-2: separate analytics field for trial conversion tracking
           has_successful_charge: false,
-          yearly_bonus_j8_pending: bonus,   // 100cr — distributed at J+8 if has_successful_charge
-          yearly_bonus_j15_pending: bonus,  // 100cr — distributed at J+15
+          yearly_bonus_j8_pending:  0,      // no trial bonus — Plan A: bonus only on paid activation
+          yearly_bonus_j15_pending: 0,      // deprecated — always 0
           credits_period_start_at: now,
           billing_grace_period_until: null,
           updated_at: now,
         }).eq('id', userId);
-        console.log(`[rc-webhook] 🎁 FREE_TRIAL: ${userId} → trialing (120cr Nano, J+8/J+15 pending=100)`);
+        console.log(`[rc-webhook] 🎁 FREE_TRIAL: ${userId} → trialing (${TRIAL_CREDITS}cr, no welcome bonus)`);
         const trialEmail = profile.email as string | undefined;
         if (trialEmail) {
           const tpl = buildWelcomeEmail(profile.language as string || 'en', 'essential', true);
@@ -152,21 +159,37 @@ Deno.serve(async (req) => {
         }
 
       } else {
-        // Direct purchase (no trial) — full credits + yearly bonus if applicable
-        const credits = creditsForTier(tier);
-        const bonus = isYearly ? grossYearlyBonus(tier) : 0;
+        // Direct purchase (no trial) — Plan A: immediate bonus half now + scheduled half at J+7
+        const planCredits = creditsForTier(tier);
+        const alreadyGranted = (profile.welcome_bonus_credits_granted as number | null) ?? 0;
+
+        // Idempotence: skip bonus if already granted (webhook retry safety)
+        let creditToSet = planCredits;
+        let j8Pending = 0;
+        const bonusUpdate: Record<string, unknown> = {};
+
+        if (isYearly && alreadyGranted === 0) {
+          const immediate = immediateYearlyBonus(tier);
+          const scheduled = scheduledYearlyBonus(tier);
+          creditToSet = planCredits + immediate;
+          j8Pending   = scheduled;
+          bonusUpdate.welcome_bonus_credits_granted = totalYearlyBonus(tier);
+          bonusUpdate.welcome_bonus_granted_at      = now;
+        }
+
         await supabase.from('profiles').update({
           subscription_status: tier,
-          credits_included_per_month: credits,
-          credits,
+          credits_included_per_month: planCredits,
+          credits: creditToSet,
           has_successful_charge: true,
-          yearly_bonus_j8_pending: bonus,
-          yearly_bonus_j15_pending: bonus,
+          yearly_bonus_j8_pending:  j8Pending,
+          yearly_bonus_j15_pending: 0,      // deprecated — always 0
           credits_period_start_at: now,
           billing_grace_period_until: null,
           updated_at: now,
+          ...bonusUpdate,
         }).eq('id', userId);
-        console.log(`[rc-webhook] ✅ INITIAL_PURCHASE: ${userId} → ${tier} (${credits}cr${isYearly ? `, J+8/J+15 pending=${bonus}` : ''})`);
+        console.log(`[rc-webhook] ✅ INITIAL_PURCHASE: ${userId} → ${tier} (${planCredits}cr${isYearly && j8Pending > 0 ? `, +${immediateYearlyBonus(tier)} immediate, +${j8Pending} scheduled J+7` : ''})`);
         const purchaseEmail = profile.email as string | undefined;
         if (purchaseEmail) {
           const tpl = buildWelcomeEmail(profile.language as string || 'en', tier as import('../_shared/creditAmounts.ts').SubscriptionTier, false);
@@ -178,21 +201,25 @@ Deno.serve(async (req) => {
 
     case 'RENEWAL': {
       // Hard reset credits to plan allocation — this is the SSOT moment (not a calendar cron)
+      // Plan A: welcome bonus is ONE-TIME — never re-granted on renewal.
+      // welcome_bonus_credits_granted and welcome_bonus_granted_at are intentionally NOT reset.
+      // yearly_bonus_j8_pending reset to 0: bonus was either already distributed by cron (normal case)
+      // or the rare edge case of RENEWAL firing within 7 days of activation (the J+7 bonus is lost).
       const credits = creditsForTier(tier);
-      const isYearly = isYearlyProduct(pid);
-      const bonus = isYearly ? grossYearlyBonus(tier) : 0;
       await supabase.from('profiles').update({
         subscription_status: tier,  // clears 'trialing' if converting from trial
         credits_included_per_month: credits,
         credits,                    // hard reset to plan credits
         has_successful_charge: true,
-        yearly_bonus_j8_pending: bonus,
-        yearly_bonus_j15_pending: bonus,
+        yearly_bonus_j8_pending:  0,   // no re-grant; already distributed by cron at J+7
+        yearly_bonus_j15_pending: 0,   // deprecated — always 0
+        // welcome_bonus_credits_granted: NOT reset — no annual re-grant
+        // welcome_bonus_granted_at: NOT reset — preserves original grant timestamp
         credits_period_start_at: now,
         billing_grace_period_until: null,
         updated_at: now,
       }).eq('id', userId);
-      console.log(`[rc-webhook] 🔄 RENEWAL: ${userId} → ${tier} (${credits}cr reset${isYearly ? `, J+8/J+15 pending=${bonus}` : ''})`);
+      console.log(`[rc-webhook] 🔄 RENEWAL: ${userId} → ${tier} (${credits}cr reset, welcome bonus preserved)`);
       break;
     }
 
@@ -256,9 +283,10 @@ Deno.serve(async (req) => {
         ? currentBalance + (newCredits - oldCredits)
         : currentBalance;
 
-      // Recalculate pending bonuses to new tier (if not yet distributed)
-      const j8Pending  = (profile.yearly_bonus_j8_pending  ?? 0) > 0 ? grossYearlyBonus(newTier) : 0;
-      const j15Pending = (profile.yearly_bonus_j15_pending ?? 0) > 0 ? grossYearlyBonus(newTier) : 0;
+      // Recalculate pending scheduled bonus to new tier (if not yet distributed by cron)
+      // j15 is deprecated — always 0
+      const j8Pending  = (profile.yearly_bonus_j8_pending  ?? 0) > 0 ? scheduledYearlyBonus(newTier) : 0;
+      const j15Pending = 0;
 
       await supabase.from('profiles').update({
         subscription_status: newTier,
