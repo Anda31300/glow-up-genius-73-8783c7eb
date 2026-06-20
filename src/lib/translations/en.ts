@@ -1451,6 +1451,7 @@ export const en = {
       choosePlan: 'Choose This Plan',
       alreadyOnPlan: 'You are already on this plan',
       paymentComingSoon: 'Payment feature coming soon',
+      checkoutError: 'Checkout unavailable. Please try again.',
       creditsTitle: 'How do credits work?',
       creditsAnalysis: 'Analyses: Always free (except freemium limited to 5/month)',
       creditsEnhancement: 'Enhancements: 5 credits per generated image (choose 1 to 4)',

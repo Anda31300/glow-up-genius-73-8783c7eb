@@ -1353,6 +1353,7 @@ export const it = {
       choosePlan: 'Scegli questo piano',
       alreadyOnPlan: 'Sei già su questo piano',
       paymentComingSoon: 'Funzione di pagamento in arrivo',
+      checkoutError: 'Pagamento non disponibile. Riprova.',
       creditsTitle: 'Come funzionano i crediti?',
       creditsAnalysis: 'Analisi: Sempre gratuite (eccetto freemium limitato a 5/mese)',
       creditsEnhancement: 'Miglioramenti: 5 crediti per immagine generata (scegli da 1 a 4)',

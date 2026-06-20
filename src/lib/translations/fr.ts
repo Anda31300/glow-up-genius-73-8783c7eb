@@ -1444,6 +1444,7 @@ export const fr = {
       choosePlan: 'Choisir ce plan',
       alreadyOnPlan: 'Vous êtes déjà sur ce plan',
       paymentComingSoon: 'Fonctionnalité de paiement bientôt disponible',
+      checkoutError: 'Paiement indisponible. Veuillez réessayer.',
       creditsTitle: 'Comment fonctionnent les crédits ?',
       creditsAnalysis: 'Analyses : Toujours gratuites (sauf freemium limité à 5/mois)',
       creditsEnhancement: 'Améliorations : 5 crédits par image générée (choisissez 1 à 4)',

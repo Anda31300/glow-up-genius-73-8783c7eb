@@ -1376,6 +1376,7 @@ export const de = {
       choosePlan: 'Diesen Plan wählen',
       alreadyOnPlan: 'Sie haben bereits diesen Plan',
       paymentComingSoon: 'Zahlungsfunktion bald verfügbar',
+      checkoutError: 'Zahlung nicht verfügbar. Bitte versuche es erneut.',
       creditsTitle: 'Wie funktionieren die Credits?',
       creditsAnalysis: 'Analysen: Immer kostenlos (außer Freemium, begrenzt auf 5/Monat)',
       creditsEnhancement: 'Verbesserungen: 5 Credits pro generiertem Bild (1 bis 4 wählen)',
