@@ -108,7 +108,7 @@ const Plans = () => {
       name: "Essential",
       monthlyPrice: "€9.99",
       yearlyPrice: "€107.88",
-      yearlyBonus: "+100 cr bonus",
+      yearlyBonus: "+100 cr",
       period: t('plans.periodMonthly'),
       icon: Check,
       iconBg: "bg-info/10",
@@ -129,7 +129,7 @@ const Plans = () => {
       name: "Pro",
       monthlyPrice: "€15.99",
       yearlyPrice: "€179.88",
-      yearlyBonus: "+200 cr bonus",
+      yearlyBonus: "+200 cr",
       period: t('plans.periodMonthly'),
       icon: Crown,
       iconBg: "bg-primary/10",
@@ -150,7 +150,7 @@ const Plans = () => {
       name: "Elite",
       monthlyPrice: "€29.99",
       yearlyPrice: "€347.88",
-      yearlyBonus: "+400 cr bonus",
+      yearlyBonus: "+400 cr",
       period: t('plans.periodMonthly'),
       icon: Rocket,
       iconBg: "bg-accent/10",
@@ -267,14 +267,34 @@ const Plans = () => {
                   </div>
                 )}
 
-                <div className="flex items-center gap-4">
+                <div className="flex items-start gap-4">
                   <div className={`w-12 h-12 ${plan.iconBg} rounded-xl flex items-center justify-center shrink-0`}>
                     <Icon className={`w-6 h-6 ${plan.iconColor}`} />
                   </div>
-                  <div className="flex-1">
-                    <h3 className="text-lg font-heading font-bold tracking-tight">{plan.name}</h3>
-                    <div className="flex items-center gap-1">
-                      <p className="text-xs font-medium text-foreground">{plan.limits}</p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-lg font-heading font-bold tracking-tight leading-tight">{plan.name}</h3>
+                      <div className="text-right shrink-0">
+                        {isYearlyPaid ? (
+                          <>
+                            <span className="text-2xl font-heading font-bold tracking-tight">€{effectiveMonthly}</span>
+                            <span className="text-xs text-muted-foreground block">{plan.yearlyPrice}/yr</span>
+                            {parseFloat(yearlySaving ?? '0') > 0 && (
+                              <span className="text-xs text-primary font-semibold block">
+                                Save €{yearlySaving}/yr
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
+                            <span className="text-xs text-muted-foreground block">{plan.period}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 mt-1">
+                      <p className="text-xs font-medium text-muted-foreground">{plan.limits}</p>
                       {plan.tier !== 'freemium' && (
                         <TooltipProvider>
                           <Tooltip>
@@ -292,28 +312,6 @@ const Plans = () => {
                         </TooltipProvider>
                       )}
                     </div>
-                  </div>
-                  <div className="text-right">
-                    {isYearlyPaid ? (
-                      <>
-                        <span className="text-2xl font-heading font-bold tracking-tight">€{effectiveMonthly}</span>
-                        <span className="text-xs text-muted-foreground block">{plan.period}</span>
-                        <s className="text-xs text-muted-foreground/50 block">{plan.monthlyPrice}</s>
-                        <span className="text-xs text-muted-foreground/70 block">
-                          {t('plans.billedAnnually')} ({plan.yearlyPrice}/yr)
-                        </span>
-                        {parseFloat(yearlySaving ?? '0') > 0 && (
-                          <span className="text-xs text-primary font-semibold block">
-                            Save €{yearlySaving}/yr
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
-                        <span className="text-xs text-muted-foreground block">{plan.period}</span>
-                      </>
-                    )}
                   </div>
                 </div>
 
@@ -344,10 +342,11 @@ const Plans = () => {
                     );
                   }
                   return (
-                    <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
-                      <Sparkles className="w-3 h-3 text-primary shrink-0" />
+                    <div className="flex items-start gap-2 px-3 py-2 bg-primary/5 border border-primary/15 rounded-lg">
+                      <Sparkles className="w-3 h-3 text-primary shrink-0 mt-0.5" />
                       <span className="text-xs text-primary/80">
-                        Welcome Bonus: {plan.yearlyBonus} — credited once on activation*
+                        <span className="block font-medium">Welcome Bonus: {plan.yearlyBonus}</span>
+                        <span className="block text-primary/60">Credited once on activation*</span>
                       </span>
                     </div>
                   );

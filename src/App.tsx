@@ -45,7 +45,7 @@ const SupportPage = lazy(() => import("./pages/SupportPage"));
 const queryClient = new QueryClient();
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'GlowRate — 16-Point AI Scoring & Pro Photo Retouching',
+  '/': 'Glowrate - AI Scoring & Pro Photo Retouching',
   '/auth': 'Sign In — GlowRate',
   '/plans': 'Plans — GlowRate',
   '/upload': 'Upload — GlowRate',
@@ -85,7 +85,7 @@ const JSON_LD_SCHEMA = {
   name: 'GlowRate',
   applicationCategory: 'PhotoEditingApplication',
   operatingSystem: 'Web',
-  description: 'AI-powered photo enhancement with 16-point intelligent scoring, professional retouching and natural creative results.',
+  description: 'AI-powered photo enhancement with intelligent scoring, professional retouching and natural creative results.',
   url: BASE_URL,
   offers: {
     '@type': 'Offer',
@@ -102,7 +102,7 @@ function DynamicHelmet() {
   return (
     <Helmet>
       <title>{title}</title>
-      <meta name="description" content={pathname === '/' ? 'AI-powered photo enhancement with 16-point intelligent scoring, professional retouching and natural creative results. Perfect skin, realistic colors – all in one click. Fast, private and powerful.' : 'AI-powered photo enhancement — reveal your best version with GlowRate'} />
+      <meta name="description" content={pathname === '/' ? 'AI-powered photo enhancement with intelligent scoring, professional retouching and natural creative results. Perfect skin, realistic colors – all in one click. Fast, private and powerful.' : 'AI-powered photo enhancement — reveal your best version with GlowRate'} />
       <meta name="application-name" content="GlowRate" />
       <meta name="apple-mobile-web-app-title" content="GlowRate" />
       <link rel="canonical" href={canonicalUrl} />
