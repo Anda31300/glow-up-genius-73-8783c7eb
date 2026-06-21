@@ -75,7 +75,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange, variant = 'default' 
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="max-w-sm mx-auto p-0 overflow-hidden rounded-2xl">
+      <AlertDialogContent className="max-w-sm mx-auto p-0 overflow-hidden rounded-2xl flex flex-col max-h-[90dvh]">
         {/* Header */}
         <div className="bg-gradient-to-br from-primary/20 via-primary/10 to-transparent px-6 pt-6 pb-4">
           <AlertDialogHeader className="text-left gap-2">
@@ -129,7 +129,7 @@ export function FreemiumPaywallDialog({ open, onOpenChange, variant = 'default' 
         </div>
 
         {/* Plans */}
-        <div className="px-6 pt-3 pb-4 space-y-2">
+        <div className="px-6 pt-3 pb-4 space-y-2 overflow-y-auto flex-1 min-h-0">
           {PLANS.map((plan) => {
             const Icon = plan.icon;
             const credits = billing === 'yearly' ? plan.yearlyCredits : plan.monthlyCredits;

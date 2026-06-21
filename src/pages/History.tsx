@@ -6,7 +6,7 @@ import CreditsCounter from "@/components/CreditsCounter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp, ArrowLeft, Search, X, Trash2, ImageOff, Download, BarChart3, AlertCircle, XCircle, Sparkles } from "lucide-react";
+import { Clock, Star, Loader2, RefreshCw, ArrowLeft, Search, X, Trash2, ImageOff, Download, BarChart3, AlertCircle, XCircle, Sparkles } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,7 +16,6 @@ import { getPendingHistory, clearPendingByIds, cleanupOldPending, removeDuplicat
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { sanitizeAiText } from "@/lib/utils";
 import { SCORE_COLOR_THRESHOLDS } from "@/lib/scoringConstants";
 import { t_quantum } from "@/lib/translations";
@@ -26,7 +25,7 @@ import { useImageNaturalRatio } from "@/hooks/useImageNaturalRatio";
 
 export const historyQueryKey = (userId?: string) => ['history', userId] as const;
 
-const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, all_generated_images, improved_images, processing_status, source_mode, render_mode";
+const HISTORY_SELECT = "id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url, quantum_scores, processing_status, source_mode, render_mode";
 
 // Frame shaped from the BEFORE image's ratio — beforeSrc is a permanent Supabase
 // Storage URL (never expires). afterSrc can be a temporary provider URL that
@@ -124,8 +123,6 @@ interface HistoryItem {
   explanation: string;
   advice: string;
   chosen_improved_url: string | null;
-  all_generated_images?: { url: string; variant_index?: number }[];
-  improved_images?: string[];
   quantum_scores?: { variants: QuantumVariant[] } | null;
   processing_status?: string | null;
   source_mode?: string | null;
@@ -140,8 +137,6 @@ const History = () => {
   const queryClient = useQueryClient();
   const [pendingHistory, setPendingHistory] = useState<Record<string, unknown>[]>([]);
   const [syncing, setSyncing] = useState(false);
-  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
-
   // P2-9: Search + sort
   const [searchQuery, setSearchQuery] = useState('');
   type SortKey = 'date_desc' | 'date_asc' | 'score_desc' | 'score_asc';
@@ -302,47 +297,6 @@ const History = () => {
       toast.error(t('history.syncError'));
     } finally {
       setSyncing(false);
-    }
-  };
-
-  const loadVariants = async (historyId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('history')
-        .select('all_generated_images, improved_images')
-        .eq('id', historyId)
-        .single();
-
-      if (error) throw error;
-      
-      // Update the history item with the variants — patch React Query cache + extraHistory
-      const patcher = (item: HistoryItem) =>
-        item.id === historyId
-          ? { ...item, all_generated_images: data.all_generated_images, improved_images: data.improved_images }
-          : item;
-      queryClient.setQueryData<HistoryItem[]>(['history', user?.id], prev => (prev ?? []).map(patcher));
-      setExtraHistory(prev => prev.map(patcher));
-    } catch (error) {
-      console.error("Error loading variants:", error);
-      toast.error(t('history.cannotLoadVariants'));
-    }
-  };
-
-  const selectVariant = async (historyId: string, variantUrl: string) => {
-    try {
-      const { error } = await supabase
-        .from('history')
-        .update({ chosen_improved_url: variantUrl })
-        .eq('id', historyId)
-        .eq('user_id', user!.id);
-
-      if (error) throw error;
-
-      toast.success(t('history.variantSelected'));
-      navigate(`/before-after?id=${historyId}`);
-    } catch (error) {
-      console.error("Error selecting variant:", error);
-      toast.error(t('history.cannotSelectVariant'));
     }
   };
 
@@ -566,15 +520,11 @@ const History = () => {
             ))}
             
             {filteredHistory.map((item) => {
-              const variants = item.all_generated_images || item.improved_images || [];
-              const hasVariants = Array.isArray(variants) && variants.length > 0;
-              const isOpen = expandedItems[item.id] || false;
-
               return (
                 <Card key={item.id} className="p-6">
                   <div className="flex flex-col md:flex-row gap-6">
                     <div className="md:w-1/3">
-                      {item.render_mode === 'faithful' && item.chosen_improved_url ? (
+                      {item.image_url && item.chosen_improved_url ? (
                         /* Pro Retouch — mini 50/50 static preview, click → full slider dialog */
                         <BeforeAfterSlider
                           beforeSrc={item.image_url}
@@ -800,54 +750,6 @@ const History = () => {
                         </div>
                       )}
 
-                      {hasVariants && (
-                        <Collapsible
-                          open={isOpen} 
-                          onOpenChange={(open) => {
-                            setExpandedItems(prev => ({ ...prev, [item.id]: open }));
-                            if (open && !item.all_generated_images && !item.improved_images) {
-                              loadVariants(item.id);
-                            }
-                          }}
-                        >
-                          <CollapsibleTrigger asChild>
-                            <Button variant="outline" className="w-full">
-                              {isOpen ? <ChevronUp className="w-4 h-4 mr-2" /> : <ChevronDown className="w-4 h-4 mr-2" />}
-                              {isOpen ? t('history.hide') : t('history.view')} {t('history.variants')} {variants.length > 0 && `(${variants.length})`}
-                            </Button>
-                          </CollapsibleTrigger>
-                          <CollapsibleContent className="mt-4">
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                              {variants.map((variant: { url?: string; score?: number } | string, idx: number) => {
-                                const variantUrl = typeof variant === 'string' ? variant : variant?.url || '';
-                                return (
-                                  <div 
-                                    key={idx}
-                                    className="relative aspect-square cursor-pointer group"
-                                    onClick={() => selectVariant(item.id, variantUrl)}
-                                  >
-                                    <HistoryImage
-                                      src={variantUrl}
-                                      alt={`${t('history.select')} ${idx + 1}`}
-                                      className="w-full h-full object-cover rounded-lg border-2 border-border group-hover:border-primary transition-all"
-                                    />
-                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
-                                      <span className="text-white opacity-0 group-hover:opacity-100 font-semibold">
-                                        {t('history.select')}
-                                      </span>
-                                    </div>
-                                    {typeof variant !== 'string' && variant?.score && (
-                                      <div className="absolute top-2 right-2 bg-primary/90 px-2 py-1 rounded-full text-xs font-bold text-white">
-                                        {variant.score}/10
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </CollapsibleContent>
-                        </Collapsible>
-                      )}
 
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <p className="text-xs text-muted-foreground" title={new Date(item.created_at).toLocaleString(dateLocale)}>

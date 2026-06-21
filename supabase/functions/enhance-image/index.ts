@@ -3400,11 +3400,11 @@ serve(async (req) => {
 
             try {
               // 🎯 v18.0 QUANTUM FIX: Derive base64 for scoring (URL → inline_data conversion)
-              // finalImageUrl is base64 data URL for watermarked users; for non-watermarked it stays as URL.
+              // Always use generatedImageUrl (pre-watermark) so freemium scoring is not degraded by blur/logo.
               currentStage = 'scoring';
               // imageBase64ForScoring declared in outer scope (v18.9) — also used by SafetyGuardrails
-              if (finalImageUrl.startsWith('data:')) {
-                imageBase64ForScoring = finalImageUrl;
+              if (generatedImageUrl.startsWith('data:')) {
+                imageBase64ForScoring = generatedImageUrl;
               } else {
                 // Download Replicate URL and convert to base64 data URL
                 const imgResp = await fetch(generatedImageUrl, { signal: AbortSignal.timeout(15_000) });
