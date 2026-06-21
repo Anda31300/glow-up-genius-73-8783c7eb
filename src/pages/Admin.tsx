@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette, CreditCard, TrendingUp, FlaskConical, ImageIcon } from "lucide-react";
+import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette, CreditCard, TrendingUp, FlaskConical, ImageIcon, SlidersHorizontal } from "lucide-react";
 import UsersManagement from "@/components/admin/UsersManagement";
 import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
 import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
@@ -18,6 +18,7 @@ import CreditsManagement from "@/components/admin/CreditsManagement";
 import DailyEconomics from "@/components/admin/DailyEconomics";
 import SimulatePurchase from "@/components/admin/SimulatePurchase";
 import ShowcaseManagement from "@/components/admin/ShowcaseManagement";
+import WatermarkSettings from "@/components/admin/WatermarkSettings";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -228,7 +229,7 @@ const Admin = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="economics" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-9">
+          <TabsList className="grid w-full grid-cols-10">
             <TabsTrigger value="economics">
               <TrendingUp className="w-4 h-4 mr-2" />
               Economics
@@ -264,6 +265,10 @@ const Admin = () => {
             <TabsTrigger value="showcase">
               <ImageIcon className="w-4 h-4 mr-2" />
               Showcase
+            </TabsTrigger>
+            <TabsTrigger value="settings">
+              <SlidersHorizontal className="w-4 h-4 mr-2" />
+              Settings
             </TabsTrigger>
           </TabsList>
 
@@ -308,6 +313,10 @@ const Admin = () => {
 
           <TabsContent value="showcase">
             <ShowcaseManagement />
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <WatermarkSettings />
           </TabsContent>
         </Tabs>
       </main>

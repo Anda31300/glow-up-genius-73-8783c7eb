@@ -544,6 +544,32 @@ serve(async (req) => {
       }
     }
 
+    // Sprint 2B: Admin-configurable freemium watermark toggle.
+    // Only runs for freemium path (shouldApplyWatermark is already false for paid/admin).
+    // Fail-safe: watermark stays ON on any error, missing row, or expired override.
+    if (shouldApplyWatermark) {
+      try {
+        const { data: flagRow } = await supabase
+          .from('admin_feature_flags')
+          .select('value, expires_at')
+          .eq('key', 'freemium_watermark_enabled')
+          .maybeSingle();
+
+        if (flagRow) {
+          const isExpired =
+            flagRow.expires_at &&
+            new Date(flagRow.expires_at).getTime() < Date.now();
+
+          if (!isExpired && flagRow.value === false) {
+            shouldApplyWatermark = false;
+            console.log('[WatermarkConfig] Admin override: freemium watermark disabled');
+          }
+        }
+      } catch {
+        console.warn('[WatermarkConfig] Config read failed; watermark remains ON');
+      }
+    }
+
     // =========================================================
     // 🔒 P0-8 TRIALING NANO LOCK — trial users get Nano only until J+8
     // Prevents FLUX abuse during 7-day trial (has_successful_charge = false)
