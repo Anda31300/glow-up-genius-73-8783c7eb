@@ -792,6 +792,7 @@ export const pt = {
       faithfulWarning: 'Modo Studio: apenas as seguintes zonas estão disponíveis para garantir 100% de fidelidade:',
       faithfulDisabledTooltip: 'Esta zona só está disponível no modo Magic Transform.',
       continueAnalysis: 'Continuar para Análise',
+      analysisCredit: 'Análise: 1 crédito',
       categories: {
         selfie: 'Selfie/Retrato',
         couple: 'Casal/Grupo',

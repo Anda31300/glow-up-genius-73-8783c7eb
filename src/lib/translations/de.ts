@@ -815,6 +815,7 @@ export const de = {
       faithfulWarning: 'Studio-Modus: Nur die folgenden Zonen sind verfügbar, um 100% Treue zu garantieren:',
       faithfulDisabledTooltip: 'Diese Zone ist nur im Magic Transform-Modus verfügbar.',
       continueAnalysis: 'Zur Analyse Fortfahren',
+      analysisCredit: 'Analyse: 1 Guthaben',
       categories: {
         selfie: 'Selfie/Porträt',
         couple: 'Paar/Gruppe',

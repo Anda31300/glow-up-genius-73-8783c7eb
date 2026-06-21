@@ -357,12 +357,17 @@ const CategorySelector = ({ onSelect, renderMode = 'faithful', lockedToGroup = f
 
       {/* Confirm Button */}
       {isComplete && (
-        <Button
-          className="w-full gradient-hero text-white font-semibold animate-in fade-in slide-in-from-bottom-2 duration-300"
-          onClick={handleConfirm}
-        >
-          {t('category.continueAnalysis')}
-        </Button>
+        <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <Button
+            className="w-full gradient-hero text-white font-semibold"
+            onClick={handleConfirm}
+          >
+            {t('category.continueAnalysis')}
+          </Button>
+          <p className="text-xs text-center text-muted-foreground mt-1">
+            {t('category.analysisCredit')}
+          </p>
+        </div>
       )}
     </div>
     </TooltipProvider>

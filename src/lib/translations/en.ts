@@ -863,6 +863,7 @@ export const en = {
       faithfulWarning: 'Studio mode: only the following zones are available to guarantee 100% fidelity:',
       faithfulDisabledTooltip: 'This zone is only available in Magic Transform mode.',
       continueAnalysis: 'Continue to Analysis',
+      analysisCredit: 'Analysis: 1 credit',
       categories: {
         selfie: 'Selfie/Portrait',
         couple: 'Couple/Group',

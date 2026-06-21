@@ -257,7 +257,7 @@ serve(async (req) => {
   let bananaModel = 'banana';
 
   // ── [RuntimeDiag] BLOCK 7 — DEPLOYMENT MARKER ─────────────────────────────
-  const RUNTIME_DIAG_VERSION = 'P1-14-credit-fix-2026-06-21';
+  const RUNTIME_DIAG_VERSION = 'P1-14b-rpc-guard-2026-06-21';
   console.log(`[RuntimeDiag] VERSION: ${RUNTIME_DIAG_VERSION}`);
   // ───────────────────────────────────────────────────────────────────────────
 
@@ -858,13 +858,42 @@ serve(async (req) => {
         Deno.env.get('SUPABASE_URL')!,
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
       );
-      const { data: deductResult } = await supabaseAdmin.rpc('deduct_credits_atomic', {
+      const { data: deductResult, error: deductError } = await supabaseAdmin.rpc('deduct_credits_atomic', {
         p_user_id: authenticatedUserId,
         p_amount: creditCost,
         p_operation_id: operationId,
       });
+      if (deductError) {
+        console.error(`[Credits] ❌ deduct_credits_atomic RPC error`, {
+          operationId,
+          userId: authenticatedUserId,
+          creditCost,
+          message: deductError.message,
+        });
+        return new Response(
+          JSON.stringify({
+            error: 'Credit deduction failed. Please try again.',
+            code: 'CREDIT_DEDUCTION_FAILED',
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       const row = deductResult?.[0] || deductResult;
-      if (row && !row.success) {
+      if (!row) {
+        console.error(`[Credits] ❌ deduct_credits_atomic returned no result`, {
+          operationId,
+          userId: authenticatedUserId,
+          creditCost,
+        });
+        return new Response(
+          JSON.stringify({
+            error: 'Credit deduction failed. Please try again.',
+            code: 'CREDIT_DEDUCTION_EMPTY_RESULT',
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (!row.success) {
         console.warn(`[Credits] ❌ Deduction failed: ${row.error_code} (balance: ${row.new_balance})`);
         return new Response(
           JSON.stringify({
