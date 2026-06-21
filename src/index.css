@@ -1874,6 +1874,17 @@ All colors MUST be HSL.
     mix-blend-mode: overlay;
   }
 
+  /* Coral Light — mobile top bar matches page background */
+  .theme-coral-light .depth-top-bar {
+    background: hsl(var(--background)) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+  }
+  .theme-coral-light .depth-top-bar::before {
+    background: transparent;
+    opacity: 0;
+  }
+
   /* Header Logo Reduction - 20% smaller */
   header button .relative {
     width: 38.4px !important;
