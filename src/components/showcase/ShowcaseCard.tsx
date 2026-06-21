@@ -123,7 +123,7 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
         {/* Model badge — minimal pill, only when the entry carries a model label */}
         {example.model && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 pointer-events-none">
-            <span className="px-2 py-[3px] rounded-full bg-[#1c1c1e]/75 backdrop-blur-sm text-white/85 text-[8px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
+            <span className="px-2 py-[3px] rounded-full bg-[#1c1c1e]/75 text-white/85 text-[8px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
               {example.model}
             </span>
           </div>
