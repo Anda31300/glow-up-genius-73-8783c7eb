@@ -1478,7 +1478,7 @@ export const en = {
       essentialFeature5: 'Full history',
       essentialLimits: '400 credits/mo • ~80 images',
       proFeature1: '650 credits/month',
-      proFeature2: 'Nano + FLUX AI',
+      proFeature2: 'Nano Banana & Nano Banana 2',
       proFeature3: 'Identity Lock',
       proFeature4: '4 named AI technicians on each variant',
       proFeature5: 'Full history + priority',

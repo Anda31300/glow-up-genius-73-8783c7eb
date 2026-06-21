@@ -1471,7 +1471,7 @@ export const fr = {
       essentialFeature5: 'Historique complet',
       essentialLimits: '400 crédits/mois • ~80 images',
       proFeature1: '650 crédits/mois',
-      proFeature2: 'Nano + FLUX IA',
+      proFeature2: 'Nano Banana & Nano Banana 2',
       proFeature3: 'Verrouillage d\'identité',
       proFeature4: '4 techniciens IA nommés sur chaque variante',
       proFeature5: 'Historique complet + priorité',

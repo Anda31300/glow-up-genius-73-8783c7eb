@@ -1403,7 +1403,7 @@ export const de = {
       essentialFeature5: 'Vollständiger Verlauf',
       essentialLimits: '400 Credits/Mo • ~80 Bilder',
       proFeature1: '650 Credits/Monat',
-      proFeature2: 'Nano + FLUX KI',
+      proFeature2: 'Nano Banana & Nano Banana 2',
       proFeature3: 'Identity Lock',
       proFeature4: '4 namentliche KI-Techniker pro Variante',
       proFeature5: 'Verlauf + Priorität',
