@@ -3,6 +3,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ShowcaseExample } from '@/lib/heroShowcaseData';
 import ShowcaseCriteriaRow from './ShowcaseCriteriaRow';
 
+const TECHNICIAN_DISPLAY: Record<string, string> = {
+  'Le Sculpteur': 'Sculptor',
+  'Le Coloriste': 'Colorist',
+  "L'Opticien": 'Optician',
+  'Le Restaurateur': 'Restorer',
+};
+
 const ScoreBadge = ({
   score,
   label,
@@ -120,12 +127,25 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
           <ScoreBadge score={example.afterScore} label="AFTER" variant="after" />
         </div>
 
-        {/* Model badge — minimal pill, only when the entry carries a model label */}
-        {example.model && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 pointer-events-none">
-            <span className="px-2 py-[3px] rounded-full bg-[#1c1c1e]/75 text-white/85 text-[8px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
-              {example.model}
-            </span>
+        {/* Mode / model overlay — centered top, stacked pills */}
+        {(example.renderMode || example.modelDisplayName || example.model) && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center gap-[3px]">
+            {example.renderMode && (
+              <span className={`px-2 py-[2px] rounded-full text-[7px] font-bold tracking-[0.08em] uppercase whitespace-nowrap ${
+                example.renderMode === 'faithful'
+                  ? 'bg-blue-500/80 text-white'
+                  : 'bg-primary/80 text-white'
+              }`}>
+                {example.renderMode === 'faithful'
+                  ? `Pro Retouch mode${example.technicianName ? ` | ${TECHNICIAN_DISPLAY[example.technicianName] ?? example.technicianName}` : ''}`
+                  : 'Magic Transform mode'}
+              </span>
+            )}
+            {(example.modelDisplayName || example.model) && (
+              <span className="px-2 py-[2px] rounded-full bg-[#1c1c1e]/75 text-white/85 text-[7px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
+                {example.modelDisplayName ?? example.model}
+              </span>
+            )}
           </div>
         )}
 

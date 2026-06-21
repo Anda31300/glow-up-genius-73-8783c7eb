@@ -388,6 +388,14 @@ export async function executeSelectImage(
       iteration_scores: newIterationScores,
     };
     if (improvementsSummary) updateData.improvements_summary = improvementsSummary;
+    // Sprint2A: persist technician name for faithful mode variants (for admin showcase import)
+    if (ctx.renderMode === 'faithful' && image.strategy?.name) {
+      const technicianRaw = image.strategy.name.split(' — ')[0].trim();
+      const TECHNICIAN_ALLOWLIST = ['Le Sculpteur', 'Le Coloriste', "L'Opticien", 'Le Restaurateur'];
+      if (TECHNICIAN_ALLOWLIST.includes(technicianRaw)) {
+        updateData.technician_name = technicianRaw;
+      }
+    }
 
     const { error: updateError } = await supabase
       .from('history')

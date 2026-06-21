@@ -787,9 +787,15 @@ export async function executeGeneration(
               } : null)
               .filter(Boolean);
             if (quantumVariants.length > 0) updatePayload.quantum_scores = { variants: quantumVariants };
+            // Sprint2A: persist all generated image URLs for admin showcase import
+            if (tempImages.length > 0) {
+              updatePayload.all_generated_images = tempImages
+                .map((img, idx) => ({ url: img.url, variant_index: idx }))
+                .filter(item => !!item.url);
+            }
             if (Object.keys(updatePayload).length > 1) { // always has combination_signature
               supabase.from('history').update(updatePayload).eq('id', ctx.historyId).then(() => {
-                if (import.meta.env.DEV) console.log('[A4/A5/v18] Seeds + coherentPrompts + quantum_scores stored in history');
+                if (import.meta.env.DEV) console.log('[A4/A5/v18/S2A] Seeds + coherentPrompts + quantum_scores + all_generated_images stored in history');
               });
             }
           }

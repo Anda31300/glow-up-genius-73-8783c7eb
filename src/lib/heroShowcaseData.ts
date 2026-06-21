@@ -16,6 +16,57 @@ export interface ShowcaseExample {
   afterScore: number;
   totalGain: number;
   criteria: ShowcaseCriterion[];
+  // Sprint2A — optional DB-sourced metadata
+  renderMode?: 'creative' | 'faithful' | null;
+  modelSlug?: string | null;
+  modelDisplayName?: string | null;
+  technicianName?: string | null;
+  sourceHistoryId?: string | null;
+  sourceVariantIndex?: number | null;
+  isDbExample?: boolean;
+}
+
+// DB row shape from hero_showcase_examples
+export interface HeroShowcaseDbRow {
+  id: string;
+  display_order: number;
+  is_published: boolean;
+  before_image_url: string;
+  after_image_url: string;
+  before_score: number;
+  after_score: number;
+  total_gain: number;
+  render_mode: 'creative' | 'faithful' | null;
+  model_slug: string | null;
+  model_display_name: string | null;
+  technician_name: string | null;
+  source_history_id: string | null;
+  source_variant_index: number | null;
+  criteria: ShowcaseCriterion[];
+  validation_status: 'draft' | 'ready';
+  metadata_missing_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function dbRowToShowcaseExample(row: HeroShowcaseDbRow): ShowcaseExample {
+  return {
+    id: row.id,
+    model: row.model_display_name ?? undefined,
+    beforeImage: row.before_image_url,
+    afterImage: row.after_image_url,
+    beforeScore: row.before_score,
+    afterScore: row.after_score,
+    totalGain: row.total_gain,
+    criteria: Array.isArray(row.criteria) ? row.criteria : [],
+    renderMode: row.render_mode,
+    modelSlug: row.model_slug,
+    modelDisplayName: row.model_display_name,
+    technicianName: row.technician_name,
+    sourceHistoryId: row.source_history_id,
+    sourceVariantIndex: row.source_variant_index,
+    isDbExample: true,
+  };
 }
 
 export const SHOWCASE_MOCK: ShowcaseExample[] = [
