@@ -16,7 +16,7 @@ import {
   imageSourceToBase64,
 } from "@/lib/enhancementUtils";
 import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
-import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, ENHANCEMENT_CREDIT_COST, getEnhancementCreditCost, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
+import { REFINEMENT_CEILING, REFINEMENT_MIN_DELTA, DEFAULT_WEIGHTS, REFINEMENT_CREDIT_COST } from "@/lib/scoringConstants";
 import { mapErrorToKey, extractErrorCode } from "@/lib/errorMapper";
 import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
 import { buildSourceModePayload, migrateLegacySourceMode, type FESourceMode } from "@/lib/sourceModeFE";
@@ -183,12 +183,11 @@ export async function executeGeneration(
     });
 
     const userCreditsAvailable = profile?.credits || 0;
-    // Model-aware preflight: mirrors backend logic in enhance-image/index.ts:395-398
+    // Model-aware preflight: mirrors backend (charCount × requestedVariants × costPerVariantUnit)
     // NB: 5 cr/variant · NB2 (banana-pro): 10 cr/variant
     const costPerVariantUnit = ctx.bananaModel === 'banana-pro' ? 10 : 5;
-    const requiredCredits = (ctx.characterIds && ctx.characterIds.length > 1)
-      ? getEnhancementCreditCost(ctx.characterIds.length)  // multi-char: N×20 formula unchanged
-      : (ctx.requestedVariants ?? 4) * costPerVariantUnit; // single-char: model-aware
+    const charCountFE = ctx.characterIds?.length ?? 1;
+    const requiredCredits = charCountFE * (ctx.requestedVariants ?? 4) * costPerVariantUnit;
     if (!isUserAdmin && userCreditsAvailable < requiredCredits) {
       toast.error(ctx.t('enhancement.toasts.insufficientCredits'), {
         description: ctx.language === 'fr'
@@ -764,7 +763,6 @@ export async function executeGeneration(
               autoPilotContinue: true,
               continuationStartFrom: (data.autoPilotSavings as Record<string, unknown>)?.generated || 1,
               continuationVariantsCount: (data.autoPilotSavings as Record<string, unknown>)?.skipped || 0,
-              creditCost: (data.autoPilotSavings as Record<string, unknown>)?.remainingCost || 0,
             });
           }
 

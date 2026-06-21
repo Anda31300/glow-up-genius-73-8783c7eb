@@ -27,7 +27,7 @@ import {
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK, selectMultiGoalStrength } from "../_shared/universalMatrix.ts";
-import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER, ENHANCEMENT_CREDIT_COST, getEnhancementCreditCost } from "../_shared/scoringConstants.ts";
+import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER } from "../_shared/scoringConstants.ts";
 // V29 QUANTUM LOCK FOCUS — target outcome status classification (mirror of src/lib/scoringConstants.ts)
 import { classifyTargetOutcome, type TargetOutcomeStatus } from "../_shared/types/gemini.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
@@ -257,7 +257,7 @@ serve(async (req) => {
   let bananaModel = 'banana';
 
   // ── [RuntimeDiag] BLOCK 7 — DEPLOYMENT MARKER ─────────────────────────────
-  const RUNTIME_DIAG_VERSION = 'M2A-runtime-diag-2026-06-16';
+  const RUNTIME_DIAG_VERSION = 'P1-14-credit-fix-2026-06-21';
   console.log(`[RuntimeDiag] VERSION: ${RUNTIME_DIAG_VERSION}`);
   // ───────────────────────────────────────────────────────────────────────────
 
@@ -387,18 +387,12 @@ serve(async (req) => {
     const continuationRecipes = body.continuationRecipes || null;
     const continuationStartFrom = body.continuationStartFrom || 0;
     const continuationVariantsCount = body.continuationVariantsCount || 0;
-    // v35.8: N characters = N passes = N×20 credits — detected server-side, unforgeable
-    // 1 char=20, 2 chars=40, 3 chars=60
+    // P1-14: charCount × requestedVariants × costPerVariantUnit — model-aware, variant-count-aware
+    // Backend is SSOT. Client-provided creditCost is ignored (security: prevents underpayment).
     const charCount = Array.isArray(body.characterIds) ? body.characterIds.length : (body.characterId ? 1 : 1);
-    // P1-14: credit cost = requestedVariants × cost-per-variant (model-aware)
-    // NB2 pricing (product decision 2026-06-12): Nano Banana 2 = 10 credits/variant (was 20)
     const costPerVariantUnit = bananaModel === 'banana-pro' ? 10 : 5;
-    const baseCreditCost = charCount > 1
-      ? getEnhancementCreditCost(charCount) // multi-char: server-side formula unchanged
-      : requestedVariants * costPerVariantUnit; // single-char: scale to requested variants
-    // Multi-char: enforce server-side minimum (body.creditCost cannot reduce it — security guard)
-    // Single-char: body.creditCost allowed for autopilot savings overrides (legacy pattern)
-    const creditCost = charCount > 1 ? baseCreditCost : (body.creditCost || baseCreditCost);
+    const baseCreditCost = charCount * requestedVariants * costPerVariantUnit;
+    const creditCost = baseCreditCost;
 
     // 🔄 v16.1 SSE RESILIENCE: Resume after mid-stream disconnection
     const resumeFromVariant = typeof body.resumeFromVariant === 'number' ? body.resumeFromVariant : 0;
