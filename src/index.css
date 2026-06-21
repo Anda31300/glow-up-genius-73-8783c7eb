@@ -548,7 +548,7 @@ All colors MUST be HSL.
 
   .theme-coral-light {
     /* GlowRate Coral Light Theme - DEFAULT THEME */
-    --background: 196 67% 44.5%;  /* #2596be - Brand blue background */
+    --background: 46 93% 82.5%;  /* #fce8a9 - Brand yellow background */
     --foreground: 220 20% 7%;     /* #0F1115 - Coral Text */
 
     --card: 0 0% 100%;            /* #FFFFFF - Coral Surface */
@@ -1804,7 +1804,7 @@ All colors MUST be HSL.
 
   /* Coral Light Background - Premium Gradient */
   .theme-coral-light .plasma-bg {
-    background: linear-gradient(160deg, #2596be 0%, #2089af 50%, #2596be 100%);
+    background: linear-gradient(160deg, #fce8a9 0%, #f5d880 50%, #fce8a9 100%);
     background-size: 200% 200%;
     animation: cg-breath 18s ease-in-out infinite;
   }
