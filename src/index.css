@@ -548,7 +548,7 @@ All colors MUST be HSL.
 
   .theme-coral-light {
     /* GlowRate Coral Light Theme - DEFAULT THEME */
-    --background: 34 45% 95.5%;  /* warm beige cream - Brand background */
+    --background: 34 60% 93%;  /* warm beige cream - Brand background */
     --foreground: 220 20% 7%;     /* #0F1115 - Coral Text */
 
     --card: 0 0% 100%;            /* #FFFFFF - Coral Surface */
