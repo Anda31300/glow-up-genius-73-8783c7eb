@@ -27,9 +27,9 @@ const HeroSection = () => {
         'flex flex-col gap-4 items-center',
         'overflow-x-hidden px-4 pt-3 sm:pt-6 pb-24',
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
-        'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start',
-        'lg:gap-x-12',
-        'lg:pl-20 2xl:pl-[160px] lg:pr-14 lg:pt-[clamp(1.75rem,5dvh,3.5rem)] lg:pb-[clamp(1rem,3dvh,2.5rem)]',
+        'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start min-[1440px]:content-center',
+        'lg:gap-x-12 min-[1440px]:gap-x-[clamp(3rem,4vw,5rem)]',
+        'lg:pl-20 min-[1440px]:pl-[clamp(5rem,6.5vw,10rem)] lg:pr-14 min-[1440px]:pr-[clamp(3.5rem,4vw,7rem)] lg:pt-[clamp(1.75rem,5dvh,3.5rem)] min-[1440px]:pt-[clamp(1.5rem,4dvh,3rem)] lg:pb-[clamp(1rem,3dvh,2.5rem)]',
         'lg:max-w-[1440px] lg:mx-auto lg:w-full',
       ].join(' ')}
     >
@@ -37,7 +37,7 @@ const HeroSection = () => {
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl animate-float lg:hidden" />
       <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl animate-float lg:hidden" style={{ animationDelay: '1s' }} />
 
-      <div className="contents lg:flex lg:flex-col lg:gap-[clamp(0.875rem,2dvh,1.5rem)] lg:col-start-1 lg:row-start-1">
+      <div className="contents lg:flex lg:flex-col lg:gap-[clamp(0.875rem,2dvh,1.5rem)] min-[1440px]:gap-[clamp(0.875rem,2.5dvh,2rem)] lg:col-start-1 lg:row-start-1">
 
         {/* ── A: Badge + H1 + Subtitle ── */}
         <div
