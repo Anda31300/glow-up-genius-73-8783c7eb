@@ -346,7 +346,7 @@ const Plans = () => {
                       <Sparkles className="w-3 h-3 text-primary shrink-0 mt-0.5" />
                       <span className="text-xs text-primary/80">
                         <span className="block font-medium">Welcome Bonus: {plan.yearlyBonus}</span>
-                        <span className="block text-primary/60">Credited once on activation*</span>
+                        <span className="block text-primary/60">Credited in 2 installments*</span>
                       </span>
                     </div>
                   );
