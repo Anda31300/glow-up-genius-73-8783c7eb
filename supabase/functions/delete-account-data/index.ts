@@ -44,6 +44,21 @@ interface DeletionReport {
   errors: string[];
 }
 
+function serializeError(error: unknown): Record<string, unknown> | null {
+  if (!error) return null;
+  if (error instanceof Error) {
+    return Object.fromEntries(
+      Object.getOwnPropertyNames(error).map((k) => [k, (error as Record<string, unknown>)[k]])
+    );
+  }
+  if (typeof error === "object") {
+    return Object.fromEntries(
+      Object.getOwnPropertyNames(error).map((k) => [k, (error as Record<string, unknown>)[k]])
+    );
+  }
+  return { value: String(error) };
+}
+
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -185,15 +200,38 @@ serve(async (req) => {
     const { error: deleteUserError } = await supabase.auth.admin.deleteUser(userId);
 
     if (deleteUserError) {
-      console.error("[delete-account-data] auth.admin.deleteUser failed:", deleteUserError.message);
-      report.errors.push(`auth_delete:${deleteUserError.message}`);
-      return new Response(
-        JSON.stringify({ success: false, error: "Account deletion failed", report }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+      const serializedError = serializeError(deleteUserError);
+      const message =
+        typeof deleteUserError.message === "string"
+          ? deleteUserError.message
+          : JSON.stringify(serializedError);
+      const status = (deleteUserError as { status?: number }).status;
+      const code = (deleteUserError as { code?: string }).code;
+      const isAlreadyDeleted = status === 404 || /not found|user not found/i.test(message ?? "");
 
-    report.auth_user_deleted = true;
+      if (isAlreadyDeleted) {
+        console.warn("[delete-account-data] auth user already deleted; treating as idempotent success", {
+          userId,
+          error: serializedError,
+        });
+        report.auth_user_deleted = true;
+      } else {
+        console.error("[delete-account-data] auth.admin.deleteUser failed", {
+          userId,
+          status,
+          code,
+          message,
+          error: serializedError,
+        });
+        report.errors.push(`auth_delete:${message}`);
+        return new Response(
+          JSON.stringify({ success: false, error: "AUTH_DELETE_FAILED", report }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    } else {
+      report.auth_user_deleted = true;
+    }
     console.log(`[delete-account-data] RGPD deletion complete for user=${userId}`, report);
 
     return new Response(
@@ -201,7 +239,7 @@ serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    console.error("[delete-account-data] Unexpected error:", error);
+    console.error("[delete-account-data] Unexpected error", { error: serializeError(error) });
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : "Deletion failed" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
