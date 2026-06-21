@@ -18,7 +18,7 @@ const TopNav = () => {
   if (!isPublicRoute(pathname)) return null;
 
   const linkClass = (route: string) =>
-    `text-sm font-medium transition-colors hover:text-foreground ${
+    `text-sm font-semibold transition-colors hover:text-foreground ${
       pathname === route ? 'text-foreground' : 'text-muted-foreground'
     }`;
 
@@ -51,7 +51,7 @@ const TopNav = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               {t('nav.logout') || 'Log out'}
@@ -82,7 +82,7 @@ const TopNav = () => {
           <div className="flex items-center gap-3">
             <Link
               to="/auth?tab=login"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
             >
               {t('nav.signIn') || 'Sign in'}
             </Link>

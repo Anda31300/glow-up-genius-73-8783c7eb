@@ -202,8 +202,8 @@ const Plans = () => {
               </h3>
               <ul className="space-y-1.5 text-xs text-muted-foreground">
                 <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsAnalysis')}</li>
-                <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsEnhancement')}</li>
-                <li className="flex items-start gap-2"><span className="text-primary">•</span> {t('plans.creditsNoRollover')}</li>
+                <li className="flex items-start gap-2"><span className="text-primary">•</span><span className="whitespace-pre-line">{t('plans.creditsEnhancement')}</span></li>
+                <li className="flex items-start gap-2"><span className="text-primary">•</span><span className="whitespace-pre-line">{t('plans.creditsNoRollover')}</span></li>
               </ul>
             </Card>
           </div>

@@ -29,15 +29,12 @@ const Index = () => (
       </div>
     </header>
 
-    {/* Shell — desktop: exact 100dvh-72px column; mobile: natural height */}
-    <div className="flex flex-col lg:h-[calc(100dvh_-_72px)]">
+    {/* Shell — desktop: hero + TrustStrip centered as a unit; mobile: natural height */}
+    <div className="flex flex-col lg:h-[calc(100dvh_-_72px)] lg:justify-center">
 
-      {/* Row 1: hero top-aligned so badge starts high, TrustStrip anchors bottom */}
-      <div className="flex-1 flex items-start" style={{ minHeight: 0 }}>
-        <HeroSection />
-      </div>
+      <HeroSection />
 
-      {/* Row 2: TrustStrip anchored to bottom (hidden on mobile inside component) */}
+      {/* TrustStrip immediately below hero — hidden on mobile inside component */}
       <TrustStrip />
 
     </div>
