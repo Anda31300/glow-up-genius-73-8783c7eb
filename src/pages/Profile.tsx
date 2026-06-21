@@ -54,7 +54,7 @@ const Profile = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const { isComplete: onboardingComplete } = useOnboardingChecklist();
-  const PAID_STATUSES = new Set(['basic', 'standard', 'pro', 'ultra']);
+  const PAID_STATUSES = new Set(['essential', 'elite', 'basic', 'standard', 'pro', 'ultra']);
   const isPaidUser = PAID_STATUSES.has(profile?.subscription_status as string);
 
   useEffect(() => {

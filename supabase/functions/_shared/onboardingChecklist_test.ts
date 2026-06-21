@@ -55,7 +55,7 @@ function awardCredits(
   data: OnboardingData,
   subscriptionStatus: string | null = null,
 ): { data: OnboardingData; awarded: boolean; reason?: string } {
-  const PAID_STATUSES = new Set(["basic", "standard", "pro", "ultra"]);
+  const PAID_STATUSES = new Set(["essential", "elite", "basic", "standard", "pro", "ultra"]);
   if (!subscriptionStatus || !PAID_STATUSES.has(subscriptionStatus)) {
     return { data, awarded: false, reason: "freemium_not_eligible" };
   }
@@ -217,6 +217,32 @@ Deno.test("award: paid user (pro) with all steps done receives +20", () => {
   d = completeStep(d, "saved_after_magic_transform");
 
   const { data: final, awarded } = awardCredits(d, "pro");
+  assertEquals(awarded, true);
+  assertEquals(final.credits_awarded, true);
+});
+
+Deno.test("award: production paid user (elite) with all steps done receives +20", () => {
+  let d = { ...DEFAULT };
+  d = completeStep(d, "first_enhancement");
+  d = completeStep(d, "pro_retouch_tried");
+  d = completeStep(d, "saved_after_pro_retouch");
+  d = completeStep(d, "magic_transform_tried");
+  d = completeStep(d, "saved_after_magic_transform");
+
+  const { data: final, awarded } = awardCredits(d, "elite");
+  assertEquals(awarded, true);
+  assertEquals(final.credits_awarded, true);
+});
+
+Deno.test("award: production paid user (essential) with all steps done receives +20", () => {
+  let d = { ...DEFAULT };
+  d = completeStep(d, "first_enhancement");
+  d = completeStep(d, "pro_retouch_tried");
+  d = completeStep(d, "saved_after_pro_retouch");
+  d = completeStep(d, "magic_transform_tried");
+  d = completeStep(d, "saved_after_magic_transform");
+
+  const { data: final, awarded } = awardCredits(d, "essential");
   assertEquals(awarded, true);
   assertEquals(final.credits_awarded, true);
 });
