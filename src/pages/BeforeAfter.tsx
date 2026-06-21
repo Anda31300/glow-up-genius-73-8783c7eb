@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Share2, Download } from "lucide-react";
 import { sanitizeAiText, formatSummary } from "@/lib/utils";
 import { useShare } from "@/hooks/useShare";
+import { useOnboardingChecklist } from "@/hooks/useOnboardingChecklist";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useImageNaturalRatio } from "@/hooks/useImageNaturalRatio";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
@@ -22,6 +23,7 @@ const BeforeAfter = () => {
   const location = useLocation();
   const { t } = useLanguage();
   const { share, downloadImage: shareDownloadImage, isSupported: isShareSupported } = useShare();
+  const { completeStep: completeOnboardingStep } = useOnboardingChecklist();
   const { vibrate } = useHaptic();
   
   const historyId = searchParams.get("id");
@@ -145,8 +147,19 @@ const BeforeAfter = () => {
     });
 
     if (!shared && !isShareSupported) {
-      // Fallback: download image
+      // Fallback: download image (desktop equivalent of share)
       await shareDownloadImage(enhancedUrl, `glowrate-enhanced-${Date.now()}.jpg`);
+    }
+
+    // Complete onboarding step only after actual share or desktop download fallback
+    const actionCompleted = shared || !isShareSupported;
+    if (actionCompleted) {
+      const renderMode = historyData?.render_mode as string | undefined;
+      if (renderMode === 'faithful') {
+        completeOnboardingStep('saved_after_pro_retouch');
+      } else if (renderMode === 'creative') {
+        completeOnboardingStep('saved_after_magic_transform');
+      }
     }
   };
 

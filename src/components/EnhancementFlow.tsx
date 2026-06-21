@@ -464,12 +464,8 @@ export const EnhancementFlow = ({
   const selectImage = (image: SSEVariantData, variantIndex: number) => {
     const score = image.quantum_scores?.final_score ?? image.score ?? 0;
     trackVariantSelected(variantIndex, score);
-    // V40.0: conditional save steps — step 3 requires pro_retouch_tried, step 5 requires magic_transform_tried
-    if (lastGenerationModeRef.current === 'faithful') {
-      completeOnboardingStep('saved_after_pro_retouch');
-    } else if (lastGenerationModeRef.current === 'creative') {
-      completeOnboardingStep('saved_after_magic_transform');
-    }
+    // saved_after_pro_retouch / saved_after_magic_transform now fire in BeforeAfter.tsx
+    // after actual share/download — not here on select/save.
     executeSelectImage({
       t, language, historyId, originalImageUrl, category, subCategory, derivatives,
       originalScore, originalTheme, originalTechnical, originalAesthetic, originalPreservation,

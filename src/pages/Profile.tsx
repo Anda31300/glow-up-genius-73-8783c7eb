@@ -54,6 +54,8 @@ const Profile = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const { isComplete: onboardingComplete } = useOnboardingChecklist();
+  const PAID_STATUSES = new Set(['basic', 'standard', 'pro', 'ultra']);
+  const isPaidUser = PAID_STATUSES.has(profile?.subscription_status as string);
 
   useEffect(() => {
     if (user) {
@@ -285,19 +287,21 @@ const Profile = () => {
               </div>
             </Card>
 
-            {/* Getting Started — shown after user card, before action buttons */}
-            {onboardingComplete ? (
-              <Card className="p-4 border-primary/20 bg-primary/5 flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
-                <div>
-                  <p className="text-sm font-semibold text-primary">{t('onboarding.title')}</p>
-                  <p className="text-xs text-muted-foreground">{t('onboarding.complete')}</p>
-                </div>
-              </Card>
-            ) : (
-              <Card className="p-4">
-                <OnboardingChecklist />
-              </Card>
+            {/* Getting Started — paid users only; freemium excluded at UI + SQL layers */}
+            {isPaidUser && (
+              onboardingComplete ? (
+                <Card className="p-4 border-primary/20 bg-primary/5 flex items-center gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-primary">{t('onboarding.title')}</p>
+                    <p className="text-xs text-muted-foreground">{t('onboarding.complete')}</p>
+                  </div>
+                </Card>
+              ) : (
+                <Card className="p-4">
+                  <OnboardingChecklist />
+                </Card>
+              )
             )}
 
             {/* Edit profile form */}

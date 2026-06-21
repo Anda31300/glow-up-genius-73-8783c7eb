@@ -51,9 +51,16 @@ function allStepsDone(steps: OnboardingSteps): boolean {
   );
 }
 
-function awardCredits(data: OnboardingData): { data: OnboardingData; awarded: boolean } {
-  if (data.credits_awarded) return { data, awarded: false }; // already awarded
-  if (!allStepsDone(data.steps)) return { data, awarded: false }; // incomplete
+function awardCredits(
+  data: OnboardingData,
+  subscriptionStatus: string | null = null,
+): { data: OnboardingData; awarded: boolean; reason?: string } {
+  const PAID_STATUSES = new Set(["basic", "standard", "pro", "ultra"]);
+  if (!subscriptionStatus || !PAID_STATUSES.has(subscriptionStatus)) {
+    return { data, awarded: false, reason: "freemium_not_eligible" };
+  }
+  if (data.credits_awarded) return { data, awarded: false, reason: "already_awarded" };
+  if (!allStepsDone(data.steps)) return { data, awarded: false, reason: "steps_incomplete" };
   return {
     data: { ...data, credits_awarded: true, completed_at: new Date().toISOString() },
     awarded: true,
@@ -126,7 +133,7 @@ Deno.test("user cannot skip Magic Transform and complete 5/5", () => {
 
 Deno.test("award: 20 credits only when all 5 steps done", () => {
   let d = { ...DEFAULT };
-  const { awarded: early } = awardCredits(d);
+  const { awarded: early } = awardCredits(d, "pro");
   assertEquals(early, false);
 
   d = completeStep(d, "first_enhancement");
@@ -135,7 +142,7 @@ Deno.test("award: 20 credits only when all 5 steps done", () => {
   d = completeStep(d, "magic_transform_tried");
   d = completeStep(d, "saved_after_magic_transform");
 
-  const { data: final, awarded } = awardCredits(d);
+  const { data: final, awarded } = awardCredits(d, "pro");
   assertEquals(awarded, true);
   assertEquals(final.credits_awarded, true);
 });
@@ -148,8 +155,8 @@ Deno.test("award: idempotent — second call returns awarded=false", () => {
   d = completeStep(d, "magic_transform_tried");
   d = completeStep(d, "saved_after_magic_transform");
 
-  const { data: after1, awarded: first } = awardCredits(d);
-  const { awarded: second } = awardCredits(after1);
+  const { data: after1, awarded: first } = awardCredits(d, "pro");
+  const { awarded: second } = awardCredits(after1, "pro");
   assertEquals(first, true);
   assertEquals(second, false);
 });
@@ -171,6 +178,45 @@ Deno.test("happy path: Pro Retouch → save → Magic Transform → save", () =>
   if (d.steps.magic_transform_tried) d = completeStep(d, "saved_after_magic_transform");
 
   assertEquals(allStepsDone(d.steps), true);
-  const { awarded } = awardCredits(d);
+  const { awarded } = awardCredits(d, "pro");
   assertEquals(awarded, true);
+});
+
+Deno.test("award: freemium user rejected with freemium_not_eligible", () => {
+  let d = { ...DEFAULT };
+  d = completeStep(d, "first_enhancement");
+  d = completeStep(d, "pro_retouch_tried");
+  d = completeStep(d, "saved_after_pro_retouch");
+  d = completeStep(d, "magic_transform_tried");
+  d = completeStep(d, "saved_after_magic_transform");
+
+  const { awarded, reason } = awardCredits(d, "freemium");
+  assertEquals(awarded, false);
+  assertEquals(reason, "freemium_not_eligible");
+});
+
+Deno.test("award: inactive user rejected with freemium_not_eligible", () => {
+  let d = { ...DEFAULT };
+  d = completeStep(d, "first_enhancement");
+  d = completeStep(d, "pro_retouch_tried");
+  d = completeStep(d, "saved_after_pro_retouch");
+  d = completeStep(d, "magic_transform_tried");
+  d = completeStep(d, "saved_after_magic_transform");
+
+  const { awarded, reason } = awardCredits(d, "inactive");
+  assertEquals(awarded, false);
+  assertEquals(reason, "freemium_not_eligible");
+});
+
+Deno.test("award: paid user (pro) with all steps done receives +20", () => {
+  let d = { ...DEFAULT };
+  d = completeStep(d, "first_enhancement");
+  d = completeStep(d, "pro_retouch_tried");
+  d = completeStep(d, "saved_after_pro_retouch");
+  d = completeStep(d, "magic_transform_tried");
+  d = completeStep(d, "saved_after_magic_transform");
+
+  const { data: final, awarded } = awardCredits(d, "pro");
+  assertEquals(awarded, true);
+  assertEquals(final.credits_awarded, true);
 });

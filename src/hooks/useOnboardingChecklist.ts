@@ -2,8 +2,11 @@ import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
-// localStorage key for optimistic display while DB fetch is in flight
-const LS_KEY = "glowrate-onboarding-display-v2";
+// localStorage key prefix — scoped per user to prevent cross-account state leakage
+const LS_KEY_PREFIX = "glowrate-onboarding-display-v2";
+function getLsKey(userId: string): string {
+  return `${LS_KEY_PREFIX}-${userId}`;
+}
 const SCHEMA_VERSION = 1;
 
 export type OnboardingStepId =
@@ -57,17 +60,17 @@ function dataToSteps(data: DbOnboardingData): OnboardingStep[] {
   return ORDERED_STEP_IDS.map(id => ({ id, done: data.steps[id] ?? false }));
 }
 
-function loadDisplayCache(): DbOnboardingData {
+function loadDisplayCache(userId: string): DbOnboardingData {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    const raw = localStorage.getItem(getLsKey(userId));
     if (raw) return parseDbData(JSON.parse(raw));
   } catch { /* ignore */ }
   return { ...DEFAULT_DATA };
 }
 
-function saveDisplayCache(data: DbOnboardingData) {
+function saveDisplayCache(userId: string, data: DbOnboardingData) {
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(data));
+    localStorage.setItem(getLsKey(userId), JSON.stringify(data));
   } catch { /* ignore */ }
 }
 
@@ -78,12 +81,15 @@ function saveDisplayCache(data: DbOnboardingData) {
  */
 export function useOnboardingChecklist() {
   const { user } = useAuth();
-  const [data, setData] = useState<DbOnboardingData>(loadDisplayCache);
+  const [data, setData] = useState<DbOnboardingData>({ ...DEFAULT_DATA });
   const [loading, setLoading] = useState(false);
 
   // Fetch DB state on mount / user change
   useEffect(() => {
     if (!user) return;
+
+    // Optimistic display from user-scoped cache while DB fetch is in flight
+    setData(loadDisplayCache(user.id));
 
     setLoading(true);
     supabase
@@ -95,7 +101,7 @@ export function useOnboardingChecklist() {
         if (error || !profile) return;
         const parsed = parseDbData(profile.onboarding_steps);
         setData(parsed);
-        saveDisplayCache(parsed);
+        saveDisplayCache(user.id, parsed);
       })
       .finally(() => setLoading(false));
   }, [user?.id]);
@@ -112,7 +118,7 @@ export function useOnboardingChecklist() {
       steps: { ...data.steps, [stepId]: true },
     };
     setData(optimistic);
-    saveDisplayCache(optimistic);
+    saveDisplayCache(user.id, optimistic);
 
     try {
       const { data: result, error } = await supabase.rpc(
@@ -124,7 +130,7 @@ export function useOnboardingChecklist() {
 
       const fresh = parseDbData(result);
       setData(fresh);
-      saveDisplayCache(fresh);
+      saveDisplayCache(user.id, fresh);
 
       // Auto-check award when all steps done
       const allDone = ORDERED_STEP_IDS.every(id => fresh.steps[id]);
@@ -140,7 +146,7 @@ export function useOnboardingChecklist() {
             completed_at: new Date().toISOString(),
           };
           setData(awarded);
-          saveDisplayCache(awarded);
+          saveDisplayCache(user.id, awarded);
         }
       }
     } catch {
