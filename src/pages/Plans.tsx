@@ -396,7 +396,7 @@ const Plans = () => {
               <h3 className="font-heading font-bold text-lg">{t('plans.boostsTitle')}</h3>
               <p className="text-xs text-muted-foreground mt-1">{t('plans.boostsSubtitle')}</p>
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {([
                 { label: t('plans.boostLabelS'), price: '€2.99', credits: 80 },
                 { label: t('plans.boostLabelM'), price: '€5.99', credits: 200 },

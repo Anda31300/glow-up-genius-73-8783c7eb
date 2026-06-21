@@ -2,24 +2,32 @@ import { Link } from "react-router-dom";
 
 const FAQS = [
   {
-    question: "Is my photo stored permanently?",
-    answer: "No. Photos are deleted from our servers immediately after processing. We keep no copies and share nothing with third parties.",
+    question: "How does GlowRate work?",
+    answer: "Upload a portrait — GlowRate's AI scores 16 photo quality criteria (identity, aesthetics, sharpness, and theme), then generates enhanced variants tailored to your weakest areas. You pick the version you prefer and download it.",
   },
   {
-    question: "Which formats are supported?",
-    answer: "JPG, PNG, and WebP. Maximum file size is 10 MB. For best results, use a clear portrait with good lighting.",
+    question: "What happens to my uploaded photos?",
+    answer: "Your photos are processed by AI providers (Google Gemini for analysis, Replicate for generation) to produce your results. Original uploads may be stored for up to 90 days after last use; enhanced results for up to 365 days. You can clear your history at any time from the app. Your data is never sold.",
+  },
+  {
+    question: "Are my photos used to train AI models?",
+    answer: "GlowRate does not use your photos to train its own models. AI processing partners operate under strict data processing agreements and do not use your data for third-party model training.",
   },
   {
     question: "How are credits charged?",
-    answer: "One analysis costs 1 credit. One enhancement costs 1 credit. You are never charged without explicit confirmation on screen.",
+    answer: "Analyzing a photo costs 1 credit. Generating an enhanced result costs 5 credits (Nano Banana) or 10 credits (Nano Banana 2). You are never charged without explicit on-screen confirmation.",
   },
   {
     question: "Can I use GlowRate for free?",
-    answer: "Yes. Every new account includes free credits so you can try the full experience before purchasing more.",
+    answer: "Yes. Every new account starts with 12 free credits — no credit card required. You can run a full analysis and generate enhancements before deciding whether to purchase more.",
   },
   {
-    question: "How does the AI scoring work?",
-    answer: "GlowRate evaluates 16 photo quality sub-scores across four categories: identity fidelity, aesthetic composition, technical sharpness, and theme coherence. The combined score guides which enhancements will have the most impact.",
+    question: "Can I delete my account and data?",
+    answer: "Yes. You can clear your history at any time from the app. To request permanent account and data deletion, go to Profile → Privacy. Once deletion is completed, it cannot be undone.",
+  },
+  {
+    question: "Which photo formats are supported?",
+    answer: "JPG, PNG, and WebP. Maximum file size is 10 MB. For best results, use a well-lit portrait with a clear subject.",
   },
 ];
 
