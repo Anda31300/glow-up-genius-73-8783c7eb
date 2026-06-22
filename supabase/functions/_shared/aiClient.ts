@@ -716,37 +716,37 @@ SCORING CRITERIA:
 
 📍 IDENTITY (Weight: ${wId}%${isPortraitContext ? ' — highest priority, do NOT penalize natural bokeh/blur' : ''})
 ${isEnhanced ? `⚠️ PROCESSED IMAGE — identity = visible facial integrity, natural proportions, coherent identity cues, and no visible distortion. Do not infer identity versus any unseen original. Intentional retouching (skin smoothing, color grading, lighting) is NOT a flaw.
-- Osteological: Does the face have natural, consistent proportions without visible deformations? (8+ = clearly realistic, well-proportioned human face)
-- Skin Texture: Is retouching natural-looking and consistent? (do NOT penalize smoothing — it is intentional)
-- Skin Tone: Is skin tone consistent with the subject? (do NOT penalize intentional color grading)
-- Feature Fidelity: Are eyes/nose/mouth recognizably the same person's features?` : `- Osteological: Bone structure, skull shape, facial proportions preserved?
+- Osteological: Does the face have natural, consistent proportions without visible deformations? (8+ = clearly realistic, well-proportioned human face; no visible AI deformation; skeletal proportions indistinguishable from natural photography)
+- Skin Texture: Is retouching natural-looking and consistent? (do NOT penalize smoothing — it is intentional) (8+ = natural smoothing with micro-texture cues preserved, no waxy or plastic skin, pores and fine grain not destroyed)
+- Skin Tone: Is skin tone consistent with the subject? (do NOT penalize intentional color grading) (8+ = consistent flattering tone throughout, no color cast, any grading looks intentional and skin-naturalistic)
+- Feature Fidelity: Are eyes/nose/mouth recognizably the same person's features? (8+ = eyes, nose, mouth clearly recognizable with natural proportions, no morphological drift, asymmetry, or shape artifacts)` : `- Osteological: Bone structure, skull shape, facial proportions preserved?
 - Skin Texture: Natural pores, micro-details, not plastic/smoothed?
 - Skin Tone: Melanin accurate, no color shift, natural look?
 - Feature Fidelity: Eyes, nose, mouth exact shape preserved?`}
 
 🎨 THEME (Weight: ${wTh}%)
-- Lighting Match: Does light direction/temperature fit ${derivative || 'general use'}?
+- Lighting Match: Does light direction/temperature fit ${derivative || 'general use'}?${isEnhanced ? ' (8+ = coherent light direction and temperature across face, background, and clothing; flattering on subject; no mixed-source artifacts or inconsistent shadow logic)' : ''}
 - Background Logic: ${isEnhanced
-  ? `Score the visual quality and coherence of the background as it appears in this image. A background that looks premium, coherent, and consistent with the subject is rewarded. Do not penalize creative or artistically altered backgrounds when they look visually coherent and intentional. Still penalize distracting, fake, incoherent, or low-quality backgrounds.`
+  ? `Score the visual quality and coherence of the background as it appears in this image. A background that looks premium, coherent, and consistent with the subject is rewarded. Do not penalize creative or artistically altered backgrounds when they look visually coherent and intentional. Still penalize distracting, fake, incoherent, or low-quality backgrounds. (8+ = background looks premium, contextually clean, and visually coherent with subject; no AI bleed-through, distracting elements, or incoherent setting)`
   : `Does background make sense for ${derivative || 'the context'}?`}
-- Outfit Coherence: Does clothing style fit the intended vibe?
-- Mood Alignment: Overall emotional feel matches intended use?
+- Outfit Coherence: Does clothing style fit the intended vibe?${isEnhanced ? ' (8+ = clothing looks clean and contextually appropriate; no AI fabric distortion, wardrobe-setting mismatch, or costume-like unnaturalness)' : ''}
+- Mood Alignment: Overall emotional feel matches intended use?${isEnhanced ? ' (8+ = clear consistent emotional tone that suits the context; atmosphere feels intentional and harmonious; expression and background mood reinforce each other)' : ''}
 
 ✨ AESTHETICS (Weight: ${wAe}%)
-- Color Harmony: Are colors balanced and pleasing?
+- Color Harmony: Are colors balanced and pleasing?${isEnhanced ? ' (8+ = balanced coherent palette; no oversaturation, color cast, or dissonant tones; skin and environment colors feel naturally unified)' : ''}
 - Depth/Bokeh: ${isEnhanced
-  ? `Score the quality and naturalness of subject-background separation and depth rendering as visible in this image. Well-executed depth separation — whether optical or digitally enhanced — is rewarded when it looks coherent, natural, and premium. Still penalize artificial halos, cutout edges, fake blur, or depth errors.`
+  ? `Score the quality and naturalness of subject-background separation and depth rendering as visible in this image. Well-executed depth separation — whether optical or digitally enhanced — is rewarded when it looks coherent, natural, and premium. Still penalize artificial halos, cutout edges, fake blur, or depth errors. (8+ = natural-looking depth falloff with clean edges; no halo artifacts, cutout effect, or fake-looking blur; separation looks optically plausible)`
   : `Is subject-background separation good?`}
-- Composition: Is framing balanced, rule of thirds?
+- Composition: Is framing balanced, rule of thirds?${isEnhanced ? ' (8+ = subject well-positioned, strong visual structure, clean framing, no awkward cropping or dead space that weakens the image)' : ''}
 - Visual Pop: ${isEnhanced
-  ? `Score the visual impact, vibrancy, and compelling quality of the image as it appears. Bold, attractive color, contrast, and atmospheric qualities are rewarded when they look coherent, realistic, and tasteful. Still penalize oversaturation, artificial glow, harsh contrast, or cheap-looking overprocessing.`
+  ? `Score the visual impact, vibrancy, and compelling quality of the image as it appears. Bold, attractive color, contrast, and atmospheric qualities are rewarded when they look coherent, realistic, and tasteful. Still penalize oversaturation, artificial glow, harsh contrast, or cheap-looking overprocessing. (8+ = subject commands immediate attention; premium contrast and vibrancy; compelling without oversaturation or cheap-looking glow/HDR artifacts)`
   : `Does it grab attention, scroll-stopping?`}
 
 🔧 TECHNICAL (Weight: ${wTe}%)
-- Sharpness: Are edges crisp, focus accurate?
-- Denoise Quality: Clean but NOT plastic/artificial?
-- Exposure: Highlights/shadows balanced, good dynamic range?
-- Resolution: Fine details preserved at pixel level?
+- Sharpness: Are edges crisp, focus accurate?${isEnhanced ? ' (8+ = crisp detail on face and key features, clean edges, accurate focus maintained, no visible softness or motion blur on the subject)' : ''}
+- Denoise Quality: Clean but NOT plastic/artificial?${isEnhanced ? ' (8+ = noise removed cleanly with natural micro-texture preserved, no plastic skin, no smearing of fine detail, grain structure looks photographic not digital)' : ''}
+- Exposure: Highlights/shadows balanced, good dynamic range?${isEnhanced ? ' (8+ = well-balanced highlights and shadows, rich dynamic range, no blown highlights or crushed shadows, face well-exposed with preserved skin detail)' : ''}
+- Resolution: Fine details preserved at pixel level?${isEnhanced ? ' (8+ = fine details intact throughout, no compression artifacts, no upscale softness, pixel-level sharpness maintained in face and key features)' : ''}
 
 ${isEnhanced ? `📸 IMAGE CONTEXT: This image may be an original photo or a processed/retouched image. Score only the visible quality of the provided image. Do not infer or judge any change versus an unseen source image. Do not reward or punish the image because it appears processed — judge execution quality only. Processing such as skin smoothing, color grading, lighting enhancement, or sharpening is not penalized when executed cleanly and naturally.` : ''}
 ${isEnhanced && intensity ? `🎯 MODE FULFILLMENT CONTEXT: The user requested ${intensity.toUpperCase()} enhancement.
@@ -757,6 +757,7 @@ ${intensity === 'intense'
   : `The user requested BALANCED enhancement — this image is expected to show visible, polished, natural-looking quality without feeling excessive. Reward clean, well-executed visual quality with coherent lighting, color, and detail. Penalize flat or underpowered-looking execution as well as excessive processing, artificial backgrounds, or heavy overprocessing that makes the image look unnatural. A balanced result with strong coherent execution across lighting, color, identity, and detail can score 8.0–8.5 when it looks genuinely polished and premium throughout.`}` : ''}
 ${context ? `Additional context: ${context}` : ''}
 
+${isEnhanced ? `📊 SUBCRITERIA CALIBRATION: Each individual subcriterion is scored on its own visible evidence, independently of other criteria. A criterion that is genuinely excellent for that specific visual aspect earns 8.0–9.0 for that criterion regardless of other criterion scores. Do not default every subcriterion toward 7.0–7.5 as a safe baseline. A portrait with crisp, well-focused sharpness earns 8.0+ on sharpness even if color_harmony is weaker. A portrait with outstanding visual impact earns 8.0+ on visual_pop even if skin_texture is average. 8.5+ requires clearly outstanding execution visible in the image. 9.0+ is very rare and reserved for near-flawless execution of that specific visual aspect. Always penalize visible artifacts, identity drift, waxy skin, overprocessing, bad lighting, and incoherent elements — even when other criteria are strong.` : ''}
 FINAL SCORE FORMULA: (identity.score × ${wId/100}) + (theme.score × ${wTh/100}) + (aesthetics.score × ${wAe/100}) + (technical.score × ${wTe/100})
 CALIBRATION REMINDER: This is absolute single-image scoring — score only visible quality, not any change versus an unseen original.
 5.0 = ordinary, usable phone-photo quality. 6.5 = solid casual image with decent execution. 7.0 = good, polished, above snapshot level. 7.5 = strong result, high visual appeal. 8.0 = excellent quality, reachable for genuinely strong results. 8.5 = standout premium output. 9.5 = exceptional and very rare.
@@ -812,6 +813,15 @@ Return ONLY the JSON object.`;
 
     // Validate and normalize using our type validator
     const validated = validateEvaluationScores(parsed);
+
+    // Derive category scores from subcriteria — bypasses Gemini's category-level conservatism.
+    // Subcriteria can reach 8.0+ with anchored prompts; this propagates those values up.
+    const avg05 = (a: number, b: number, c: number, d: number): number =>
+      Math.round(((a + b + c + d) / 4) * 2) / 2;
+    validated.identity.score   = avg05(validated.identity.subScores.osteological,   validated.identity.subScores.skin_texture,     validated.identity.subScores.skin_tone,        validated.identity.subScores.feature_fidelity);
+    validated.theme.score      = avg05(validated.theme.subScores.lighting_match,     validated.theme.subScores.background_logic,    validated.theme.subScores.outfit_coherence,    validated.theme.subScores.mood_alignment);
+    validated.aesthetics.score = avg05(validated.aesthetics.subScores.color_harmony, validated.aesthetics.subScores.depth_bokeh,    validated.aesthetics.subScores.composition,    validated.aesthetics.subScores.visual_pop);
+    validated.technical.score  = avg05(validated.technical.subScores.sharpness,      validated.technical.subScores.denoise_quality, validated.technical.subScores.exposure,        validated.technical.subScores.resolution);
 
     // 🎯 v18.1 JUDGE ALIGNMENT: Override final_score with deterministic weighted formula
     // Prevents Gemini from computing a free average that drifts from the initial analyzer's logic
@@ -884,6 +894,385 @@ export async function scoreImageSmart(
     const legacy = await scoreImageWithGemini(imageBase64, category, subCategory, context);
     return { scores: convertLegacyToEvaluationScores(legacy), isQuantum: false };
   }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// 🎯 PAIRED GLOWRATE EVALUATOR — Hero Showcase (v30.0)
+// ═══════════════════════════════════════════════════════════════════
+
+/**
+ * Score a before/after Hero Showcase pair in one Gemini call.
+ * GlowRate PRODUCT SCALE — not absolute studio-photography scale.
+ * BEFORE = raw consumer input quality. AFTER = GlowRate enhancement quality.
+ * New export — does NOT replace scoreImageWithQuantumScoring() for production.
+ */
+export async function scorePairedHeroImages(
+  apiKey: string,
+  beforeBase64: string,
+  afterBase64: string,
+  derivative?: string,
+  intensity?: 'subtle' | 'balanced' | 'intense'
+): Promise<{ before: EvaluationScores; after: EvaluationScores }> {
+  const cleanBefore = beforeBase64.replace(/^data:image\/\w+;base64,/, '');
+  const cleanAfter  = afterBase64.replace(/^data:image\/\w+;base64,/, '');
+  const beforeMime  = beforeBase64.match(/^data:(image\/\w+);base64,/)?.[1] ?? 'image/jpeg';
+  const afterMime   = afterBase64.match(/^data:(image\/\w+);base64,/)?.[1]  ?? 'image/jpeg';
+
+  const weights = { identity: 0.40, theme: 0.15, aesthetics: 0.25, technical: 0.20 };
+
+  const derivativeCtx = derivative ? `\nENHANCEMENT CONTEXT: "${derivative}"` : '';
+  const intensityCtx  = intensity  ? `\nINTENSITY: ${intensity.toUpperCase()}`  : '';
+
+  const systemInstruction = `You are an elite quality assessor for GlowRate, an AI-powered portrait enhancement app.
+
+You evaluate PAIRED images: IMAGE 1 (original/before) and IMAGE 2 (enhanced/after output).
+
+## YOUR TASK
+Score each image independently across 16 atomic criteria in 4 categories.
+Use the GlowRate product scale — not an absolute studio-photography scale.
+
+## TWO SEPARATE SCALES
+
+### IMAGE 1 — BEFORE scale (raw consumer input quality):
+- 4.0–5.0 = weak raw photo, major room for improvement
+- 5.0–6.0 = ordinary consumer selfie, visible limitations
+- 6.0–7.0 = decent consumer photo, some good qualities but improvable
+- 7.0–8.0 = already good raw photo, limited improvement headroom
+- 8.0+ = rare, already excellent before any enhancement
+
+### IMAGE 2 — AFTER scale (GlowRate enhancement quality):
+This image was processed by an AI portrait enhancement system.
+Judge it as a CONSUMER SOCIAL / PROFILE PHOTO RESULT — not as studio photography.
+- 6.0 = mediocre enhancement, artifacts or weak improvement visible
+- 7.0 = decent enhanced result, visibly improved from baseline
+- 7.5 = strong enhanced result, polished and social-media suitable
+- 8.0 = excellent GlowRate output: premium consumer result, post-worthy / profile-worthy, identity-safe, clearly better than baseline, clean execution
+- 8.5 = outstanding social/profile output: highly polished, strong visual impact, very few flaws
+- 9.0+ = rare near-flawless enhancement — reserve for truly exceptional results only
+
+## SUBCRITERIA SCORING — IMAGE 2
+Score each subcriterion of IMAGE 2 on its own visible evidence:
+- sharpness 8+ = crisp detail on face and key features, clean edges, accurate focus maintained
+- denoise_quality 8+ = noise removed cleanly with natural micro-texture preserved, no plastic skin
+- exposure 8+ = well-balanced highlights and shadows, face well-exposed with preserved skin detail
+- resolution 8+ = fine details intact, no compression artifacts, pixel-level sharpness on face
+- osteological 8+ = clearly realistic, well-proportioned face; no visible AI deformation
+- skin_texture 8+ = natural smoothing with micro-texture cues preserved, no waxy or plastic skin
+- skin_tone 8+ = consistent flattering tone throughout, no color cast
+- feature_fidelity 8+ = eyes, nose, mouth clearly recognizable, no morphological drift
+- color_harmony 8+ = balanced coherent palette; no oversaturation, skin and environment colors unified
+- depth_bokeh 8+ = natural-looking depth falloff with clean edges, no halo or cutout artifacts
+- composition 8+ = subject well-positioned, strong visual structure, clean framing
+- visual_pop 8+ = subject commands attention, premium contrast and vibrancy, no cheap glow/HDR artifacts
+- lighting_match 8+ = coherent light direction and temperature; flattering; no mixed-source artifacts
+- background_logic 8+ = background looks premium, contextually clean, visually coherent with subject
+- outfit_coherence 8+ = clothing looks clean and contextually appropriate; no AI fabric distortion
+- mood_alignment 8+ = clear consistent emotional tone; expression and background mood reinforce each other
+
+## SUBCRITERIA CALIBRATION — IMAGE 2
+Calibrate subcriteria for IMAGE 2 relative to its purpose as a GlowRate consumer enhancement output.
+A subcriterion that is genuinely excellent for a consumer social/profile output earns 8.0–9.0 for that criterion.
+Use the comparison with IMAGE 1 to understand the improvement context, but score IMAGE 2 criteria independently.
+A well-executed AI enhancement with clean skin, good sharpness, and coherent lighting can score 8.0+ on those criteria.
+
+## IDENTITY — IMAGE 2
+Do NOT penalize intentional retouching (skin smoothing, color grading, lighting) in IMAGE 2 as identity loss.
+Penalize only: visible face morphology drift, changed facial features, plastic/waxy skin, unnatural proportions.
+
+CRITICAL: Return ONLY valid JSON. NO markdown. NO explanation outside JSON.
+
+JSON SCHEMA (STRICT — return BOTH images):
+{
+  "before": {
+    "identity":   { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "osteological": <0-10>, "skin_texture": <0-10>, "skin_tone": <0-10>, "feature_fidelity": <0-10> } },
+    "theme":      { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "lighting_match": <0-10>, "background_logic": <0-10>, "outfit_coherence": <0-10>, "mood_alignment": <0-10> } },
+    "aesthetics": { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "color_harmony": <0-10>, "depth_bokeh": <0-10>, "composition": <0-10>, "visual_pop": <0-10> } },
+    "technical":  { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "sharpness": <0-10>, "denoise_quality": <0-10>, "exposure": <0-10>, "resolution": <0-10> } },
+    "final_score": <0-10>
+  },
+  "after": {
+    "identity":   { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "osteological": <0-10>, "skin_texture": <0-10>, "skin_tone": <0-10>, "feature_fidelity": <0-10> } },
+    "theme":      { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "lighting_match": <0-10>, "background_logic": <0-10>, "outfit_coherence": <0-10>, "mood_alignment": <0-10> } },
+    "aesthetics": { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "color_harmony": <0-10>, "depth_bokeh": <0-10>, "composition": <0-10>, "visual_pop": <0-10> } },
+    "technical":  { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "sharpness": <0-10>, "denoise_quality": <0-10>, "exposure": <0-10>, "resolution": <0-10> } },
+    "final_score": <0-10>
+  }
+}`;
+
+  const userPrompt = `GLOWRATE PAIRED EVALUATION${derivativeCtx}${intensityCtx}
+
+IMAGE 1 = BEFORE (original/raw consumer photo — score on BEFORE scale)
+IMAGE 2 = AFTER (GlowRate-enhanced output — score on AFTER/GlowRate product scale)
+
+Score each image across all 16 subcriteria independently using the two separate scales.
+Use IMAGE 1 as context to understand what was improved, but score each image's subcriteria on visible evidence.
+AFTER score of 8.0 = excellent GlowRate consumer enhancement: post-worthy, identity-safe, clearly better.
+AFTER score of 9.0+ = near-flawless consumer enhancement — very rare.
+BEFORE score of 8.0 = already excellent original photo before any enhancement.
+
+Return ONLY the JSON object with both "before" and "after" keys.`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
+
+  const payload = {
+    contents: [{
+      parts: [
+        { text: userPrompt },
+        { inline_data: { mime_type: beforeMime, data: cleanBefore } },
+        { inline_data: { mime_type: afterMime,  data: cleanAfter  } },
+      ]
+    }],
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    generationConfig: {
+      temperature: 0.3,
+      maxOutputTokens: 8192,
+      thinkingConfig: { thinkingLevel: 'low' },
+    }
+  };
+
+  const response = await fetchWithGeminiRetry(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }, 'scorePairedHeroImages');
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+
+  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error(`[PairedScoring] No JSON in response: ${text.substring(0, 200)}`);
+  }
+
+  const parsed = JSON.parse(jsonMatch[0]);
+  if (!parsed.before || !parsed.after) {
+    throw new Error(`[PairedScoring] Response missing before/after keys: ${JSON.stringify(Object.keys(parsed))}`);
+  }
+
+  const validatedBefore = validateEvaluationScores(parsed.before);
+  const validatedAfter  = validateEvaluationScores(parsed.after);
+
+  const avg05 = (a: number, b: number, c: number, d: number): number =>
+    Math.round(((a + b + c + d) / 4) * 2) / 2;
+
+  for (const v of [validatedBefore, validatedAfter]) {
+    v.identity.score   = avg05(v.identity.subScores.osteological,   v.identity.subScores.skin_texture,     v.identity.subScores.skin_tone,        v.identity.subScores.feature_fidelity);
+    v.theme.score      = avg05(v.theme.subScores.lighting_match,     v.theme.subScores.background_logic,    v.theme.subScores.outfit_coherence,    v.theme.subScores.mood_alignment);
+    v.aesthetics.score = avg05(v.aesthetics.subScores.color_harmony, v.aesthetics.subScores.depth_bokeh,    v.aesthetics.subScores.composition,    v.aesthetics.subScores.visual_pop);
+    v.technical.score  = avg05(v.technical.subScores.sharpness,      v.technical.subScores.denoise_quality, v.technical.subScores.exposure,        v.technical.subScores.resolution);
+
+    v.final_score = Math.round((
+      v.identity.score   * weights.identity   +
+      v.theme.score      * weights.theme      +
+      v.aesthetics.score * weights.aesthetics +
+      v.technical.score  * weights.technical
+    ) * 10) / 10;
+  }
+
+  console.log(`[PairedScoring] ✅ BEFORE=${validatedBefore.final_score} AFTER=${validatedAfter.final_score} gain=${Math.round((validatedAfter.final_score - validatedBefore.final_score) * 10) / 10}`);
+
+  return { before: validatedBefore, after: validatedAfter };
+}
+
+/**
+ * 🎯 HYBRID HERO SCORING — strict single-image before + paired after
+ *
+ * Problem: paired evaluator inflates BEFORE because identity subcriteria (40% weight)
+ * score 7.5–8.5 for any real face — a raw selfie IS a real face with intact natural features.
+ *
+ * Solution: two separate Gemini calls with distinct scales and contexts:
+ * - Call 1: BEFORE — single image only, strict raw photo quality scale, no paired context
+ * - Call 2: AFTER  — both images for comparison context, GlowRate product scale (after only)
+ */
+export async function scoreHybridBeforeAfterImages(
+  apiKey: string,
+  beforeBase64: string,
+  afterBase64: string,
+  derivative?: string,
+  intensity?: 'subtle' | 'balanced' | 'intense'
+): Promise<{ before: EvaluationScores; after: EvaluationScores }> {
+  const cleanBefore = beforeBase64.replace(/^data:image\/\w+;base64,/, '');
+  const beforeMime  = beforeBase64.match(/^data:(image\/\w+);base64,/)?.[1] ?? 'image/jpeg';
+  const cleanAfter  = afterBase64.replace(/^data:image\/\w+;base64,/, '');
+  const afterMime   = afterBase64.match(/^data:(image\/\w+);base64,/)?.[1]  ?? 'image/jpeg';
+
+  const weights = { identity: 0.40, theme: 0.15, aesthetics: 0.25, technical: 0.20 };
+  const derivativeCtx = derivative ? `\nUSE CONTEXT: "${derivative}"` : '';
+  const intensityCtx  = intensity  ? `\nINTENSITY: ${intensity.toUpperCase()}` : '';
+
+  const avg05 = (a: number, b: number, c: number, d: number): number =>
+    Math.round(((a + b + c + d) / 4) * 2) / 2;
+
+  const applyDeterministicScores = (v: EvaluationScores): void => {
+    v.identity.score   = avg05(v.identity.subScores.osteological,   v.identity.subScores.skin_texture,     v.identity.subScores.skin_tone,        v.identity.subScores.feature_fidelity);
+    v.theme.score      = avg05(v.theme.subScores.lighting_match,     v.theme.subScores.background_logic,    v.theme.subScores.outfit_coherence,    v.theme.subScores.mood_alignment);
+    v.aesthetics.score = avg05(v.aesthetics.subScores.color_harmony, v.aesthetics.subScores.depth_bokeh,    v.aesthetics.subScores.composition,    v.aesthetics.subScores.visual_pop);
+    v.technical.score  = avg05(v.technical.subScores.sharpness,      v.technical.subScores.denoise_quality, v.technical.subScores.exposure,        v.technical.subScores.resolution);
+    v.final_score = Math.round((
+      v.identity.score   * weights.identity   +
+      v.theme.score      * weights.theme      +
+      v.aesthetics.score * weights.aesthetics +
+      v.technical.score  * weights.technical
+    ) * 10) / 10;
+  };
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
+
+  // ─── CALL 1: STRICT SINGLE-IMAGE BEFORE SCORER ─────────────────────────────
+  const beforeSystemInstruction = `You are an elite image quality assessor evaluating a RAW CONSUMER PHOTO before any AI enhancement.
+
+Judge this image as a standalone photo on its own visible quality — NOT relative to any enhanced version.
+Score only what is observable in this single image. Use the BEFORE RAW PHOTO SCALE:
+
+- 0.0–3.0: Severely compromised — unusable: heavy motion blur, extreme underexposure/overexposure, broken framing, severe focus failure
+- 3.0–4.5: Weak — significant visible flaws: soft focus, harsh or flat lighting, strong noise, awkward composition, obvious artifacts
+- 4.5–5.5: Below average consumer selfie — visible limitations, limited usability for social/profile purposes
+- 5.5–6.5: Ordinary consumer selfie — usable, clear room for improvement, typical phone camera quality
+- 6.5–7.5: Decent consumer photo — solid technical quality, some good qualities but still improvable
+- 7.5–8.5: Already good raw photo — strong natural qualities, limited headroom for improvement
+- 8.5–10.0: Rare, already excellent before any enhancement
+
+Be calibrated and willing to score below 5 for weak consumer photos.
+Use the full range. Do NOT cluster around 6 or 7. Use 0.5 increments. Default to 5.0 if you cannot assess a criterion.
+
+SCORING WEIGHTS: Identity: 40% | Theme: 15% | Aesthetics: 25% | Technical: 20%
+final_score MUST equal: (identity.score × 0.40) + (theme.score × 0.15) + (aesthetics.score × 0.25) + (technical.score × 0.20)
+
+CRITICAL: Return ONLY valid JSON. NO markdown. NO explanation outside JSON.
+
+JSON SCHEMA (STRICT):
+{
+  "identity":   { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "osteological": <0-10>, "skin_texture": <0-10>, "skin_tone": <0-10>, "feature_fidelity": <0-10> } },
+  "theme":      { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "lighting_match": <0-10>, "background_logic": <0-10>, "outfit_coherence": <0-10>, "mood_alignment": <0-10> } },
+  "aesthetics": { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "color_harmony": <0-10>, "depth_bokeh": <0-10>, "composition": <0-10>, "visual_pop": <0-10> } },
+  "technical":  { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "sharpness": <0-10>, "denoise_quality": <0-10>, "exposure": <0-10>, "resolution": <0-10> } },
+  "final_score": <weighted average 0-10>
+}`;
+
+  const beforeUserPrompt = `BEFORE RAW PHOTO SCORING${derivativeCtx}${intensityCtx}
+
+Score this single raw consumer photo as a standalone image.
+Do NOT assume or reference any enhanced version. Score only what is visible.
+Score 5.0–6.5 for an ordinary consumer selfie. Score 3.5–5.0 for weak photos. Score below 3.5 for severely unusable photos.
+
+Return ONLY the JSON object.`;
+
+  const beforePayload = {
+    contents: [{ parts: [
+      { text: beforeUserPrompt },
+      { inline_data: { mime_type: beforeMime, data: cleanBefore } },
+    ]}],
+    systemInstruction: { parts: [{ text: beforeSystemInstruction }] },
+    generationConfig: { temperature: 0.3, maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: 'low' } },
+  };
+
+  const beforeResponse = await fetchWithGeminiRetry(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(beforePayload),
+  }, 'scoreHybridBeforeAfterImages:before');
+
+  const beforeData = await beforeResponse.json();
+  const beforeText = beforeData.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
+  const beforeMatch = beforeText.match(/\{[\s\S]*\}/);
+  if (!beforeMatch) throw new Error(`[HybridScoring] No JSON in before response: ${beforeText.substring(0, 200)}`);
+
+  const validatedBefore = validateEvaluationScores(JSON.parse(beforeMatch[0]));
+  applyDeterministicScores(validatedBefore);
+
+  // ─── CALL 2: PAIRED AFTER SCORER (both images for context, after output only) ──
+  const afterSystemInstruction = `You are an elite quality assessor for GlowRate, an AI-powered portrait enhancement app.
+
+You are shown IMAGE 1 (original/before) and IMAGE 2 (GlowRate-enhanced output).
+Your task: score IMAGE 2 as the final consumer enhancement product.
+
+Use IMAGE 1 as context to understand what was improved — but score IMAGE 2 on its OWN visible quality.
+
+## IMAGE 2 — AFTER SCALE (GlowRate enhancement quality, absolute consumer output):
+- 0–4: Failed/unusable — severe AI artifacts, identity destroyed, broken anatomy, unusable output
+- 4–5: Very weak — heavy artifacts, plasticity, significant flaw introduced or left unfixed
+- 5–6: Weak or mediocre — visible flaws, limited usability, below-average consumer result
+- 6–7: Okay/decent — usable for casual sharing, visible improvement but limited polish
+- 7–7.5: Good result — clearly improved, social-media suitable
+- 7.5–8.0: Strong result — polished, clean, post-worthy
+- 8.0–8.5: Excellent output — premium consumer result, profile-worthy, identity-safe, clean execution
+- 8.5–9.0: Outstanding output — highly polished, strong visual impact, very few visible flaws
+- 9.0+: Rare near-flawless — reserve for truly exceptional results only
+
+## SUBCRITERIA SCORING — IMAGE 2
+Score each subcriterion on its own visible evidence:
+- sharpness 8+ = crisp detail on face and key features, clean edges, accurate focus maintained
+- denoise_quality 8+ = noise removed cleanly with natural micro-texture preserved, no plastic skin
+- exposure 8+ = well-balanced highlights and shadows, face well-exposed with preserved skin detail
+- resolution 8+ = fine details intact, no compression artifacts, pixel-level sharpness on face
+- osteological 8+ = clearly realistic, well-proportioned face; no visible AI deformation
+- skin_texture 8+ = natural smoothing with micro-texture cues preserved, no waxy or plastic skin
+- skin_tone 8+ = consistent flattering tone throughout, no color cast
+- feature_fidelity 8+ = eyes, nose, mouth clearly recognizable, no morphological drift
+- color_harmony 8+ = balanced coherent palette; no oversaturation, skin and environment colors unified
+- depth_bokeh 8+ = natural-looking depth falloff with clean edges, no halo or cutout artifacts
+- composition 8+ = subject well-positioned, strong visual structure, clean framing
+- visual_pop 8+ = subject commands attention, premium contrast and vibrancy, no cheap glow/HDR artifacts
+- lighting_match 8+ = coherent light direction and temperature; flattering; no mixed-source artifacts
+- background_logic 8+ = background looks premium, contextually clean, visually coherent with subject
+- outfit_coherence 8+ = clothing looks clean and contextually appropriate; no AI fabric distortion
+- mood_alignment 8+ = clear consistent emotional tone; expression and background mood reinforce each other
+
+A bad or mediocre result can score below 6 on any criterion. No artificial floor.
+A well-executed AI enhancement with clean skin, good sharpness, and coherent lighting can score 8.0+ on those criteria.
+Do NOT penalize intentional retouching (smoothing, color grading, lighting) as identity loss.
+Penalize only: face morphology drift, changed features, plastic/waxy skin, unnatural proportions.
+
+SCORING WEIGHTS: Identity: 40% | Theme: 15% | Aesthetics: 25% | Technical: 20%
+final_score MUST equal: (identity.score × 0.40) + (theme.score × 0.15) + (aesthetics.score × 0.25) + (technical.score × 0.20)
+
+CRITICAL: Return ONLY valid JSON for IMAGE 2. NO markdown. NO explanation outside JSON.
+
+JSON SCHEMA (STRICT — IMAGE 2 ONLY):
+{
+  "identity":   { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "osteological": <0-10>, "skin_texture": <0-10>, "skin_tone": <0-10>, "feature_fidelity": <0-10> } },
+  "theme":      { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "lighting_match": <0-10>, "background_logic": <0-10>, "outfit_coherence": <0-10>, "mood_alignment": <0-10> } },
+  "aesthetics": { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "color_harmony": <0-10>, "depth_bokeh": <0-10>, "composition": <0-10>, "visual_pop": <0-10> } },
+  "technical":  { "score": <0-10>, "reasoning": "<1-2 sentences>", "subScores": { "sharpness": <0-10>, "denoise_quality": <0-10>, "exposure": <0-10>, "resolution": <0-10> } },
+  "final_score": <weighted average 0-10>
+}`;
+
+  const afterUserPrompt = `GLOWRATE AFTER SCORING${derivativeCtx}${intensityCtx}
+
+IMAGE 1 = BEFORE (original — use for context only, do NOT score it)
+IMAGE 2 = AFTER (GlowRate-enhanced output — score this image on the AFTER SCALE)
+
+A bad or mediocre result can score below 6. A good result is 7+. Excellent is 8+. 9+ is rare.
+
+Return ONLY the JSON object for IMAGE 2.`;
+
+  const afterPayload = {
+    contents: [{ parts: [
+      { text: afterUserPrompt },
+      { inline_data: { mime_type: beforeMime, data: cleanBefore } },
+      { inline_data: { mime_type: afterMime,  data: cleanAfter  } },
+    ]}],
+    systemInstruction: { parts: [{ text: afterSystemInstruction }] },
+    generationConfig: { temperature: 0.3, maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: 'low' } },
+  };
+
+  const afterResponse = await fetchWithGeminiRetry(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(afterPayload),
+  }, 'scoreHybridBeforeAfterImages:after');
+
+  const afterData = await afterResponse.json();
+  const afterText = afterData.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
+  const afterMatch = afterText.match(/\{[\s\S]*\}/);
+  if (!afterMatch) throw new Error(`[HybridScoring] No JSON in after response: ${afterText.substring(0, 200)}`);
+
+  const validatedAfter = validateEvaluationScores(JSON.parse(afterMatch[0]));
+  applyDeterministicScores(validatedAfter);
+
+  console.log(`[HybridScoring] ✅ BEFORE=${validatedBefore.final_score} AFTER=${validatedAfter.final_score} gain=${Math.round((validatedAfter.final_score - validatedBefore.final_score) * 10) / 10}`);
+
+  return { before: validatedBefore, after: validatedAfter };
 }
 
 /**
