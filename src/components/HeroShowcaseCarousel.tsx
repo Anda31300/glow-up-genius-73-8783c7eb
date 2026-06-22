@@ -19,22 +19,32 @@ const HeroShowcaseCarousel = () => {
   const [step,       setStep]       = useState<Step>('idle');
   const [foldActive, setFoldActive] = useState(false);
 
-  const { data: dbExamples } = useQuery<ShowcaseExample[]>({
+  const { data: dbExamples } = useQuery<ShowcaseExample[] | null>({
     queryKey: ['hero-showcase-published'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('hero_showcase_examples')
-        .select('*')
-        .eq('is_published', true)
-        .order('display_order', { ascending: true });
-      if (error || !data || data.length === 0) return [];
-      return (data as HeroShowcaseDbRow[]).map(dbRowToShowcaseExample);
+      try {
+        const { data, error } = await supabase
+          .from('hero_showcase_examples')
+          .select('*')
+          .eq('is_published', true)
+          .order('display_order', { ascending: true });
+        // DB error or table missing → null signals "use static fallback"
+        if (error) return null;
+        // Intentionally empty (admin cleared all) → [] signals "show nothing"
+        if (!data || data.length === 0) return [];
+        return (data as HeroShowcaseDbRow[]).map(dbRowToShowcaseExample);
+      } catch {
+        return null;
+      }
     },
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
 
-  const examples: ShowcaseExample[] = (dbExamples && dbExamples.length > 0) ? dbExamples : SHOWCASE_MOCK;
+  // null / undefined = still loading or query error → show static fallback temporarily
+  // []  = admin intentionally cleared all published examples → show nothing (no resurrection)
+  // [...] = DB examples → show them exclusively
+  const examples: ShowcaseExample[] = (dbExamples == null) ? SHOWCASE_MOCK : dbExamples;
 
   const showIdxRef = useRef(0);
   const stepRef    = useRef<Step>('idle');

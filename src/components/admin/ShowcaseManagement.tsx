@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -24,14 +24,6 @@ interface HistoryRow {
   created_at: string;
 }
 
-interface ImportFormState {
-  historyId: string;
-  variantIndex: number;
-  beforeUrl: string;
-  afterUrl: string;
-  beforeScore: number;
-  afterScore: number;
-}
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -95,26 +87,38 @@ export default function ShowcaseManagement() {
   });
 
   // ── Import state ──────────────────────────────────────────────────────────
-  const [importForm, setImportForm] = useState<ImportFormState | null>(null);
   const [selectedHistory, setSelectedHistory] = useState<HistoryRow | null>(null);
+  // index into selectedHistory.all_generated_images; null = use chosen_improved_url
+  const [selectedVariantIndex, setSelectedVariantIndex] = useState<number | null>(null);
+
+  // Reset variant selection whenever the history row changes
+  useEffect(() => {
+    setSelectedVariantIndex(null);
+  }, [selectedHistory?.id]);
 
   // ── Mutations ──────────────────────────────────────────────────────────────
   const importMutation = useMutation({
     mutationFn: async (row: HistoryRow) => {
-      if (!row.chosen_improved_url) throw new Error("No chosen_improved_url");
+      if (!row.original_image_url) throw new Error("Original image missing — cannot import");
+
+      // Pick after URL: use selected all_generated_images entry if admin chose one, else chosen
+      const selectedVariant =
+        row.all_generated_images && selectedVariantIndex !== null
+          ? row.all_generated_images[selectedVariantIndex]
+          : null;
+      const afterUrl = selectedVariant?.url ?? row.chosen_improved_url;
+      if (!afterUrl) throw new Error("No after image URL available — cannot import");
+
+      const variantIndex = selectedVariant?.variant_index ?? 0;
       const beforeScore = row.score ?? 5.0;
       const afterScore = row.final_score ?? row.score ?? beforeScore;
-
-      // Pick variant URL — use chosen or first from all_generated_images
-      const variantUrl = row.chosen_improved_url;
-      const variantIndex = importForm?.variantIndex ?? 0;
 
       return invokeShowcase({
         action: "import",
         history_id: row.id,
         variant_index: variantIndex,
-        before_image_url: row.original_image_url ?? "",
-        after_image_url: variantUrl,
+        before_image_url: row.original_image_url,
+        after_image_url: afterUrl,
         before_score: beforeScore,
         after_score: afterScore,
         criteria: [],
@@ -127,7 +131,7 @@ export default function ShowcaseManagement() {
       toast.success("Imported to showcase (draft)");
       qc.invalidateQueries({ queryKey: ["admin-showcase-all"] });
       setSelectedHistory(null);
-      setImportForm(null);
+      setSelectedVariantIndex(null);
     },
     onError: (err: Error) => toast.error(`Import failed: ${err.message}`),
   });
@@ -370,30 +374,100 @@ export default function ShowcaseManagement() {
           </div>
         )}
 
-        {selectedHistory && (
-          <div className="mt-3 pt-3 border-t flex items-center justify-between">
-            <div className="text-sm">
-              <span className="font-medium">Selected:</span>{" "}
-              <span className="text-muted-foreground font-mono text-xs">{selectedHistory.id.slice(0, 8)}…</span>
-              {!selectedHistory.all_generated_images?.length && (
-                <p className="text-[11px] text-amber-600 mt-0.5">
-                  ⚠ all_generated_images not captured — only chosen variant will be imported
+        {selectedHistory && (() => {
+          // Compute the after URL that will be imported
+          const selectedVariant =
+            selectedHistory.all_generated_images && selectedVariantIndex !== null
+              ? selectedHistory.all_generated_images[selectedVariantIndex]
+              : null;
+          const selectedAfterUrl = selectedVariant?.url ?? selectedHistory.chosen_improved_url;
+          const canImport = !!selectedHistory.original_image_url && !!selectedAfterUrl;
+          const hasVariants = (selectedHistory.all_generated_images?.length ?? 0) > 0;
+
+          return (
+            <div className="mt-3 pt-3 border-t space-y-3">
+              {/* Before image */}
+              <div>
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1">Before — original input</p>
+                {selectedHistory.original_image_url ? (
+                  <img src={selectedHistory.original_image_url} alt="before" className="h-16 w-16 rounded object-cover border" />
+                ) : (
+                  <p className="text-xs text-destructive flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> Original image missing — import disabled
+                  </p>
+                )}
+              </div>
+
+              {/* After variant selection */}
+              <div>
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                  After — {hasVariants ? `select variant (${selectedHistory.all_generated_images!.length} available)` : "chosen result"}
                 </p>
-              )}
+                {hasVariants ? (
+                  <>
+                    <div className="flex gap-2 flex-wrap">
+                      {selectedHistory.all_generated_images!.map((v, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setSelectedVariantIndex(selectedVariantIndex === idx ? null : idx)}
+                          className={`relative rounded overflow-hidden border-2 transition-colors ${
+                            selectedVariantIndex === idx
+                              ? "border-primary"
+                              : "border-muted hover:border-primary/50"
+                          }`}
+                          title={`Variant ${idx + 1}`}
+                        >
+                          <img src={v.url} alt={`Variant ${idx + 1}`} className="h-16 w-16 object-cover" />
+                          {selectedVariantIndex === idx && (
+                            <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
+                              <CheckCircle className="w-4 h-4 text-primary" />
+                            </div>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    {selectedVariantIndex === null && (
+                      <p className="text-[11px] text-muted-foreground mt-1">
+                        No variant selected — will import chosen result
+                        {!selectedHistory.chosen_improved_url && " (⚠ missing)"}
+                      </p>
+                    )}
+                  </>
+                ) : selectedHistory.chosen_improved_url ? (
+                  <img src={selectedHistory.chosen_improved_url} alt="chosen" className="h-16 w-16 rounded object-cover border" />
+                ) : (
+                  <p className="text-xs text-destructive flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> No after image available — import disabled
+                  </p>
+                )}
+              </div>
+
+              {/* Import action */}
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground font-mono">{selectedHistory.id.slice(0, 8)}…</span>
+                <Button
+                  size="sm"
+                  disabled={importMutation.isPending || !canImport}
+                  title={
+                    !selectedHistory.original_image_url
+                      ? "Missing original image"
+                      : !selectedAfterUrl
+                      ? "No after image available"
+                      : undefined
+                  }
+                  onClick={() => importMutation.mutate(selectedHistory)}
+                >
+                  {importMutation.isPending ? (
+                    <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> Importing…</>
+                  ) : (
+                    <><Upload className="w-3 h-3 mr-1" /> Import as draft</>
+                  )}
+                </Button>
+              </div>
             </div>
-            <Button
-              size="sm"
-              disabled={importMutation.isPending}
-              onClick={() => importMutation.mutate(selectedHistory)}
-            >
-              {importMutation.isPending ? (
-                <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> Importing…</>
-              ) : (
-                <><Upload className="w-3 h-3 mr-1" /> Import as draft</>
-              )}
-            </Button>
-          </div>
-        )}
+          );
+        })()}
       </Card>
     </div>
   );
