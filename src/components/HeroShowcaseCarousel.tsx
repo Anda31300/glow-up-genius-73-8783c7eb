@@ -122,7 +122,7 @@ const HeroShowcaseCarousel = () => {
 
   return (
     <div className="lg:-translate-y-2">
-    <div className="relative w-full max-w-[220px] sm:max-w-[285px] lg:max-w-[300px] xl:max-w-[315px] 2xl:max-w-[330px] mx-auto lg:mx-0" data-showcase-carousel>
+    <div className="relative w-full max-w-[245px] sm:max-w-[285px] lg:max-w-[300px] xl:max-w-[315px] 2xl:max-w-[330px] mx-auto lg:mx-0" data-showcase-carousel>
       {/* Sheet 2 — deeper coral */}
       <div className="absolute inset-0 rounded-2xl" style={{
         zIndex: 0,

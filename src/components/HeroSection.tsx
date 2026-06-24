@@ -24,7 +24,7 @@ const HeroSection = () => {
     <section
       className={[
         'relative w-full',
-        'flex flex-col gap-4 items-center',
+        'flex flex-col gap-2 sm:gap-4 items-center',
         'overflow-x-hidden px-4 pt-3 sm:pt-6 pb-24',
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
         'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start min-[1440px]:content-center',
@@ -104,7 +104,7 @@ const HeroSection = () => {
           Mobile order-2 + coral frame on 3 sides.
           Desktop col-2 — no frame. */}
       <div
-        className={`order-2 relative z-10 w-full lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pl-14 -mt-2 ${STAGGER}`}
+        className={`order-2 relative z-10 w-full lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pl-14 mt-1 ${STAGGER}`}
         style={{ animationDelay: '200ms' }}
       >
         <div className="lg:overflow-visible lg:rounded-none">
