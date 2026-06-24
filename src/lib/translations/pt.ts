@@ -83,7 +83,7 @@ export const pt = {
         improvementsLabel: 'Melhorias Aplicadas:',
         pointsGain: '+{points} pts',
         startButton: 'Começar Agora',
-        disclaimer: 'Exemplos gerados com IA · Resultados do pipeline real',
+        disclaimer: 'As pessoas apresentadas são geradas por IA',
       },
     },
     onboarding: {
