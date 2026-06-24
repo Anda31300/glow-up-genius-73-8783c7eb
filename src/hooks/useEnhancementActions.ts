@@ -454,8 +454,9 @@ export async function executeSelectImage(
 
     toast.success(`${ctx.t('upload.result.score')}: ${newScore}/10`);
 
-    // Check if done
-    if (newScore === 10 || newIteration >= ctx.MAX_ITERATIONS) {
+    // Check if done — plain variant selection (!isActualRefinement) is always a final
+    // acceptance; navigate unconditionally. Refinement uses depth/score thresholds.
+    if (newScore === 10 || newIteration >= ctx.MAX_ITERATIONS || !isActualRefinement) {
       ctx.navigate(`/before-after?id=${ctx.historyId}`);
       ctx.onComplete({
         finalImage: image.url,
