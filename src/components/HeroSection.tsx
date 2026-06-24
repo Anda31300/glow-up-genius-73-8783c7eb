@@ -67,7 +67,7 @@ const HeroSection = () => {
         {/* ── B: CTAs + Benefits ── */}
         <div
           className={`order-3 relative z-10 flex flex-col items-center gap-3 w-full
-            lg:mt-0 lg:items-start ${STAGGER}`}
+            mt-[14px] lg:mt-0 lg:items-start ${STAGGER}`}
           style={{ animationDelay: '360ms' }}
         >
           <ul className="hidden lg:flex items-start gap-4 w-full lg:gap-5">
@@ -81,7 +81,7 @@ const HeroSection = () => {
             ))}
           </ul>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto lg:mt-3">
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full lg:w-auto lg:mt-3">
             <button
               className="cta-enhanced w-full sm:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group translate-y-[1px]"
               onClick={() => { haptic.medium(); navigate(user ? '/upload' : '/auth'); }}
@@ -104,7 +104,7 @@ const HeroSection = () => {
           Mobile order-2 + coral frame on 3 sides.
           Desktop col-2 — no frame. */}
       <div
-        className={`order-2 relative z-10 w-full lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pl-14 mt-1 ${STAGGER}`}
+        className={`order-2 relative z-10 w-full lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pl-14 mt-[10px] ${STAGGER}`}
         style={{ animationDelay: '200ms' }}
       >
         <div className="lg:overflow-visible lg:rounded-none">
