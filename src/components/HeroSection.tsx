@@ -25,7 +25,7 @@ const HeroSection = () => {
       className={[
         'relative w-full',
         'flex flex-col gap-2 sm:gap-4 items-center',
-        'overflow-x-hidden px-4 pt-1 sm:pt-6 pb-24',
+        'overflow-x-hidden px-4 pt-0 sm:pt-6 pb-24',
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
         'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start min-[1440px]:content-center',
         'lg:gap-x-12 min-[1440px]:gap-x-[clamp(3rem,4vw,5rem)]',
@@ -41,7 +41,7 @@ const HeroSection = () => {
 
         {/* ── A: Badge + H1 + Subtitle ── */}
         <div
-          className={`order-1 relative z-10 flex flex-col items-center gap-2 sm:gap-5 w-full text-center
+          className={`order-1 relative z-10 flex flex-col items-center gap-0 sm:gap-5 w-full text-center
             lg:items-start lg:text-left lg:gap-[clamp(0.875rem,2dvh,1.5rem)] ${STAGGER}`}
           style={{ animationDelay: '0ms' }}
         >
