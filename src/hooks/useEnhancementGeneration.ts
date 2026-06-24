@@ -1194,6 +1194,7 @@ export async function executeRefinement(
           refinedFrom: variantIndex,
           refinementGoal: refinementResult.goal,
           secondaryRefinementGoals: refinementResult.secondaryGoals || null,
+          refinementDepth: (variant.refinementDepth ?? 0) + 1,
         }];
       });
       // P0-A: register refined scores in variantScores Map

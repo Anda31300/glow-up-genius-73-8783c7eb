@@ -43,15 +43,14 @@ export const OverviewTab = memo(() => {
         </div>
       </div>
 
-      {/* Selected image — hidden in Character mode at iterationCount=0
-           (the "original" would be the ref photo, which must not appear). */}
-      {!(iterationCount === 0 && !showOriginalPreview) && (
+      {/* Selected image — show if variant selected, or original preview if explicitly requested. */}
+      {(!!selectedImage || showOriginalPreview) && (
         <div>
           <h4 className="text-sm font-semibold mb-2 text-center">
-            {iterationCount === 0 ? t('upload.result.originalImage') : t('enhancement.selectedImage')}
+            {selectedImage ? t('enhancement.selectedImage') : t('upload.result.originalImage')}
           </h4>
           <img
-            src={iterationCount === 0 ? originalImageUrl : selectedImage}
+            src={selectedImage || originalImageUrl}
             alt="Selected"
             className="w-full rounded-lg border-2 border-primary"
           />

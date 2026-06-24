@@ -212,7 +212,9 @@ export async function executeSelectImage(
       return;
     }
 
-    const newIteration = ctx.iterationCount + 1;
+    const isActualRefinement = image.isRefinement === true;
+    const refinementDepth = image.refinementDepth ?? 0;
+    const newIteration = refinementDepth;
 
     // Adaptive refinement detection
     if (ctx.iterationCount === 0) {
@@ -335,11 +337,14 @@ export async function executeSelectImage(
       ctx.selectedImageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
 
-    // Generate improvements summary
-    const { data: summaryData, error: summaryError } = await supabase.functions.invoke('summarize-improvements', {
-      body: { originalImageUrl: ctx.originalImageUrl, enhancedImageUrl: image.url, category: ctx.category, language: ctx.language }
-    });
-    const improvementsSummary = summaryError ? null : summaryData?.summary;
+    // Generate improvements summary — only for actual refined results
+    let improvementsSummary: string | null = null;
+    if (isActualRefinement) {
+      const { data: summaryData, error: summaryError } = await supabase.functions.invoke('summarize-improvements', {
+        body: { originalImageUrl: ctx.originalImageUrl, enhancedImageUrl: image.url, category: ctx.category, language: ctx.language }
+      });
+      improvementsSummary = summaryError ? null : summaryData?.summary;
+    }
 
     const factorScores = [newTheme, newTechnical, newAesthetic, newPreservation].filter(s => s !== undefined) as number[];
     const avgScore = factorScores.length > 0
@@ -352,7 +357,7 @@ export async function executeSelectImage(
       ? Math.max(...ctx.currentIterationFocus.map(g => g.goal))
       : null;
 
-    if (ctx.iterationCount > 0 && targetScore && newScore >= targetScore) {
+    if (isActualRefinement && targetScore && newScore >= targetScore) {
       ctx.setSuccessDialogData({ gain: newScore - ctx.originalScore, summary: improvementsSummary || ctx.currentExplanation || "" });
       ctx.setShowSuccessDialog(true);
       ctx.setAnalyzing(false);
@@ -360,7 +365,7 @@ export async function executeSelectImage(
     }
 
     // Fallback static thresholds
-    if (!targetScore && ctx.iterationCount > 0) {
+    if (!targetScore && isActualRefinement) {
       const baseThresholds: Record<string, number> = { 'Selfie/Portrait': 1.5, 'Couple/Group': 1.2, 'Fashion': 1.4, 'Products': 0.9 };
       const modeAdjustment: Record<string, number> = { 'subtle': -0.3, 'balanced': 0, 'intense': 0.4 };
       const threshold = (baseThresholds[ctx.category] || 1.25) + (modeAdjustment[ctx.enhancementMode || 'balanced'] || 0);
@@ -412,7 +417,7 @@ export async function executeSelectImage(
 
     // Update score history
     const newScoreHistoryEntry = {
-      iteration: ctx.iterationCount + 1,
+      iteration: newIteration,
       theme: newTheme || ctx.currentTheme || ctx.originalTheme || newScore,
       technical: newTechnical || ctx.currentTechnical || ctx.originalTechnical || newScore,
       aesthetic: newAesthetic || ctx.currentAesthetic || ctx.originalAesthetic || newScore,
@@ -423,7 +428,7 @@ export async function executeSelectImage(
     ctx.setScoreHistory(prev => [...prev, newScoreHistoryEntry]);
 
     // Recalculate goals for A/B logging
-    if (ctx.iterationCount > 0 && ctx.scoreHistory.length >= 1) {
+    if (isActualRefinement && ctx.scoreHistory.length >= 1) {
       const updatedHistory = [...ctx.scoreHistory, newScoreHistoryEntry];
       const trans = translations[ctx.language as keyof typeof translations]?.scores;
       const labels = { theme: trans?.theme || 'Theme', technical: trans?.technical || 'Technical', aesthetic: trans?.aesthetic || 'Aesthetic', preservation: trans?.preservation || 'Preservation' };
@@ -436,7 +441,7 @@ export async function executeSelectImage(
       ];
 
       const iterationLog: IterationLog = {
-        iteration: ctx.iterationCount + 1,
+        iteration: newIteration,
         zone: calculatedGoals[0].zone,
         goals: calculatedGoals,
         actualDelta: newScore - ctx.currentScore,

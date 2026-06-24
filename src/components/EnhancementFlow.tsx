@@ -226,7 +226,7 @@ export const EnhancementFlow = ({
 
   // === Effects ===
   useEffect(() => {
-    if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0) {
+    if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0 && !selectedImage) {
       if (currentStrategies.length === 0) return;
       if (enhancementMode) {
         const timer = setTimeout(() => generateEnhancements(enhancementMode), 100);

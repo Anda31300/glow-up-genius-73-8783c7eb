@@ -330,6 +330,8 @@ export interface SSEVariantData {
   refinedFrom?: number;
   refinementGoal?: string;
   secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }> | null;
+  // D2: chain depth — 0=initial/unrefined, 1=first refinement, 2=second refinement on top, etc.
+  refinementDepth?: number;
 }
 
 export interface VariantScoreData {
