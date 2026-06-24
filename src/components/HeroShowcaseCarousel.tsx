@@ -219,7 +219,7 @@ const HeroShowcaseCarousel = () => {
         )}
       </div>
     </div>
-    <p className="text-center text-[10px] text-muted-foreground/50 mt-3 lg:mt-4 tracking-wide uppercase max-w-[245px] sm:max-w-[285px] lg:max-w-[300px] xl:max-w-[315px] 2xl:max-w-[330px] mx-auto lg:mx-0">
+    <p className="text-center text-[10px] text-muted-foreground/50 mt-1 lg:mt-4 tracking-wide uppercase max-w-[245px] sm:max-w-[285px] lg:max-w-[300px] xl:max-w-[315px] 2xl:max-w-[330px] mx-auto lg:mx-0">
       {t('hero.examples.disclaimer')}
     </p>
     </div>
