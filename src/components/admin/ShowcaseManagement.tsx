@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2, Eye, EyeOff, Trash2, Upload, ImageIcon, AlertCircle, CheckCircle } from "lucide-react";
-import type { HeroShowcaseDbRow } from "@/lib/heroShowcaseData";
+import type { HeroShowcaseDbRow, ShowcaseCriterion } from "@/lib/heroShowcaseData";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -13,15 +13,14 @@ interface HistoryRow {
   id: string;
   original_image_url: string | null;
   chosen_improved_url: string | null;
-  final_score: number | null;
-  score: number | null;
-  render_mode: string | null;
-  selected_model: string | null;
-  technician_name: string | null;
   all_generated_images: { url: string; variant_index: number }[] | null;
-  quantum_scores: { variants: { index: number; final_score: number }[] } | null;
-  criteria?: unknown;
   created_at: string;
+  render_mode?: string | null;
+  selected_model?: string | null;
+  score?: number | null;
+  final_score?: number | null;
+  criteria?: unknown;
+  technician_name?: string | null;
 }
 
 
@@ -37,6 +36,88 @@ function modelLabel(slug: string | null): string {
   if (slug === "banana-pro") return "Nano Banana 2";
   if (slug === "banana") return "Nano Banana";
   return slug ?? "—";
+}
+
+function getFirstGeneratedImageUrl(row: { all_generated_images?: { url: string; variant_index: number }[] | null }): string | null {
+  return Array.isArray(row.all_generated_images)
+    ? row.all_generated_images.find((img) => typeof img?.url === "string" && img.url.length > 0)?.url ?? null
+    : null;
+}
+
+function getAfterPreviewUrl(row: { chosen_improved_url?: string | null; all_generated_images?: { url: string; variant_index: number }[] | null }): string | null {
+  return row.chosen_improved_url ?? getFirstGeneratedImageUrl(row);
+}
+
+// ── Quantum scoring helpers ───────────────────────────────────────────────────
+
+interface QuantumDetailedScore {
+  subScores?: Record<string, number | undefined>;
+}
+interface QuantumVariantRecord {
+  index: number;
+  final_score: number;
+  identity?: QuantumDetailedScore;
+  theme?: QuantumDetailedScore;
+  aesthetics?: QuantumDetailedScore;
+  technical?: QuantumDetailedScore;
+}
+interface QuantumScores {
+  variants?: QuantumVariantRecord[];
+}
+
+const CRITERION_META: Record<string, { label: string; icon: string }> = {
+  identity_osteological:     { label: 'Bone Structure', icon: 'Crosshair' },
+  identity_skin_texture:     { label: 'Skin Texture',   icon: 'Scan'      },
+  identity_skin_tone:        { label: 'Skin Tone',      icon: 'Palette'   },
+  identity_feature_fidelity: { label: 'Features',       icon: 'User'      },
+  theme_lighting_match:      { label: 'Lighting',       icon: 'Sun'       },
+  theme_background_logic:    { label: 'Background',     icon: 'Image'     },
+  theme_outfit_coherence:    { label: 'Outfit',         icon: 'Layout'    },
+  theme_mood_alignment:      { label: 'Mood',           icon: 'Sparkles'  },
+  aesthetics_color_harmony:  { label: 'Color',          icon: 'Palette'   },
+  aesthetics_depth_bokeh:    { label: 'Depth',          icon: 'Eye'       },
+  aesthetics_composition:    { label: 'Composition',    icon: 'Layout'    },
+  aesthetics_visual_pop:     { label: 'Visual Pop',     icon: 'Sparkles'  },
+  technical_sharpness:       { label: 'Sharpness',      icon: 'Crosshair' },
+  technical_denoise_quality: { label: 'Noise',          icon: 'Zap'       },
+  technical_exposure:        { label: 'Exposure',       icon: 'Sun'       },
+  technical_resolution:      { label: 'Resolution',     icon: 'Monitor'   },
+};
+
+function deriveShowcaseCriteria(
+  quantumScores: QuantumScores | null | undefined,
+  variantIndex: number,
+  beforeScore: number
+): ShowcaseCriterion[] {
+  const variants = quantumScores?.variants;
+  if (!variants?.length) return [];
+
+  const variant =
+    variants.find((v) => v.index === variantIndex) ??
+    variants.reduce((best, v) => (v.final_score > best.final_score ? v : best));
+  if (!variant) return [];
+
+  const categories: [string, QuantumDetailedScore | undefined][] = [
+    ['identity', variant.identity],
+    ['theme', variant.theme],
+    ['aesthetics', variant.aesthetics],
+    ['technical', variant.technical],
+  ];
+
+  const entries: ShowcaseCriterion[] = [];
+  for (const [cat, detail] of categories) {
+    for (const [sub, score] of Object.entries(detail?.subScores ?? {})) {
+      if (typeof score !== 'number') continue;
+      const key = `${cat}_${sub}`;
+      const meta = CRITERION_META[key];
+      if (!meta) continue;
+      const gainPts = parseFloat((score - beforeScore).toFixed(1));
+      if (gainPts <= 0) continue;
+      entries.push({ key, label: meta.label, gainPts, icon: meta.icon });
+    }
+  }
+
+  return entries.sort((a, b) => b.gainPts - a.gainPts).slice(0, 4);
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -69,21 +150,33 @@ export default function ShowcaseManagement() {
   });
 
   // ── Fetch recent history for import ───────────────────────────────────────
-  const { data: recentHistory, isLoading: historyLoading } = useQuery<HistoryRow[]>({
+  const { data: recentHistory, isLoading: historyLoading, isError: historyError } = useQuery<HistoryRow[]>({
     queryKey: ["admin-showcase-history"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("history")
         .select(
-          "id, original_image_url, chosen_improved_url, final_score, score, render_mode, selected_model, technician_name, all_generated_images, quantum_scores, created_at"
+          "id, original_image_url, chosen_improved_url, all_generated_images, created_at, render_mode, selected_model, score, final_score, technician_name"
         )
-        .not("chosen_improved_url", "is", null)
         .order("created_at", { ascending: false })
         .limit(50);
-      if (error) throw error;
-      return (data ?? []) as HistoryRow[];
+      if (error) {
+        console.error("[HeroShowcase] Failed to load importable history", error);
+        throw error;
+      }
+      const importableHistory = (data ?? []).filter((row) =>
+        !!row.chosen_improved_url ||
+        (
+          Array.isArray(row.all_generated_images) &&
+          row.all_generated_images.length > 0 &&
+          row.all_generated_images.some((variant) => !!variant.url)
+        )
+      );
+      return importableHistory as HistoryRow[];
     },
-    staleTime: 60_000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 
   // ── Import state ──────────────────────────────────────────────────────────
@@ -106,12 +199,29 @@ export default function ShowcaseManagement() {
         row.all_generated_images && selectedVariantIndex !== null
           ? row.all_generated_images[selectedVariantIndex]
           : null;
-      const afterUrl = selectedVariant?.url ?? row.chosen_improved_url;
+      const afterUrl =
+        selectedVariant?.url
+        ?? row.chosen_improved_url
+        ?? row.all_generated_images?.[0]?.url
+        ?? null;
       if (!afterUrl) throw new Error("No after image URL available — cannot import");
 
       const variantIndex = selectedVariant?.variant_index ?? 0;
       const beforeScore = row.score ?? 5.0;
       const afterScore = row.final_score ?? row.score ?? beforeScore;
+
+      // Fetch quantum_scores for criteria derivation (lightweight secondary call)
+      const { data: scoreRow } = await supabase
+        .from("history")
+        .select("quantum_scores")
+        .eq("id", row.id)
+        .single();
+
+      const criteria = deriveShowcaseCriteria(
+        (scoreRow?.quantum_scores as QuantumScores | null) ?? null,
+        variantIndex,
+        beforeScore
+      );
 
       return invokeShowcase({
         action: "import",
@@ -121,7 +231,7 @@ export default function ShowcaseManagement() {
         after_image_url: afterUrl,
         before_score: beforeScore,
         after_score: afterScore,
-        criteria: [],
+        criteria,
         render_mode: row.render_mode ?? null,
         model_slug: row.selected_model ?? null,
         technician_name: row.render_mode === 'faithful' ? (row.technician_name ?? null) : null,
@@ -305,13 +415,14 @@ export default function ShowcaseManagement() {
           <Upload className="w-4 h-4" /> Import from history
         </h3>
         <p className="text-xs text-muted-foreground mb-3">
-          Select a history record to import its chosen variant into the showcase.
-          Only the selected (chosen_improved_url) variant is available unless all_generated_images was captured.
+          Records with saved generated variants can be imported. Select a variant thumbnail to choose the after image.
         </p>
         {historyLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground py-4">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading history…
           </div>
+        ) : historyError ? (
+          <p className="text-sm text-destructive">Failed to load history records. Check console for query error.</p>
         ) : !recentHistory || recentHistory.length === 0 ? (
           <p className="text-sm text-muted-foreground">No history records found.</p>
         ) : (
@@ -328,17 +439,21 @@ export default function ShowcaseManagement() {
               >
                 {/* Thumbnails */}
                 <div className="flex gap-1 shrink-0">
-                  {row.original_image_url && (
-                    <img src={row.original_image_url} alt="before" className="w-8 h-8 rounded object-cover" />
+                  {row.original_image_url ? (
+                    <img src={row.original_image_url} alt="" className="w-8 h-8 rounded object-cover" />
+                  ) : (
+                    <div className="w-8 h-8 rounded bg-muted flex items-center justify-center text-[8px] text-muted-foreground">Before</div>
                   )}
-                  {row.chosen_improved_url && (
-                    <img src={row.chosen_improved_url} alt="after" className="w-8 h-8 rounded object-cover" />
-                  )}
+                  {(() => { const afterUrl = getAfterPreviewUrl(row); return afterUrl ? (
+                    <img src={afterUrl} alt="" className="w-8 h-8 rounded object-cover" />
+                  ) : (
+                    <div className="w-8 h-8 rounded bg-muted flex items-center justify-center text-[8px] text-muted-foreground">After</div>
+                  ); })()}
                 </div>
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1 mb-0.5">
                     {row.render_mode && (
                       <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${row.render_mode === 'faithful' ? 'bg-blue-100 text-blue-700' : 'bg-primary/10 text-primary'}`}>
                         {row.render_mode === 'faithful' ? 'Pro Retouch' : 'Magic Transform'}
@@ -349,18 +464,15 @@ export default function ShowcaseManagement() {
                         {modelLabel(row.selected_model)}
                       </span>
                     )}
-                    {row.technician_name && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
-                        {row.technician_name}
-                      </span>
-                    )}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    Score: {row.score?.toFixed(1) ?? "?"} → {row.final_score?.toFixed(1) ?? "?"}
-                    {row.all_generated_images && row.all_generated_images.length > 1 && (
-                      <span className="ml-1 text-primary">· {row.all_generated_images.length} variants</span>
-                    )}
-                    {(!row.all_generated_images || row.all_generated_images.length <= 1) && (
+                    {row.score != null && row.final_score != null
+                      ? <>{row.score.toFixed(1)} → {row.final_score.toFixed(1)}</>
+                      : "Saved generation"
+                    }
+                    {row.all_generated_images && row.all_generated_images.length > 0 ? (
+                      <span className="ml-1 text-primary">· {row.all_generated_images.length} variant{row.all_generated_images.length !== 1 ? "s" : ""}</span>
+                    ) : (
                       <span className="ml-1 text-amber-600">· chosen only</span>
                     )}
                   </div>
@@ -380,7 +492,11 @@ export default function ShowcaseManagement() {
             selectedHistory.all_generated_images && selectedVariantIndex !== null
               ? selectedHistory.all_generated_images[selectedVariantIndex]
               : null;
-          const selectedAfterUrl = selectedVariant?.url ?? selectedHistory.chosen_improved_url;
+          const selectedAfterUrl =
+            selectedVariant?.url
+            ?? selectedHistory.chosen_improved_url
+            ?? selectedHistory.all_generated_images?.[0]?.url
+            ?? null;
           const canImport = !!selectedHistory.original_image_url && !!selectedAfterUrl;
           const hasVariants = (selectedHistory.all_generated_images?.length ?? 0) > 0;
 
@@ -430,7 +546,9 @@ export default function ShowcaseManagement() {
                     {selectedVariantIndex === null && (
                       <p className="text-[11px] text-muted-foreground mt-1">
                         No variant selected — will import chosen result
-                        {!selectedHistory.chosen_improved_url && " (⚠ missing)"}
+                        {!selectedHistory.chosen_improved_url &&
+                         !selectedHistory.all_generated_images?.[0]?.url &&
+                         " (⚠ missing)"}
                       </p>
                     )}
                   </>
