@@ -515,7 +515,7 @@ export const EnhancementFlow = ({
   };
 
   // === Computed values ===
-  const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;
+  const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS && !selectedImage;
 
   const hasInlineScores = enhancedImages.length > 0 &&
     enhancedImages.every(img => typeof (img.scores?.final_score ?? img.scores?.score) === 'number');
