@@ -156,7 +156,7 @@ export default function ShowcaseManagement() {
       const { data, error } = await supabase
         .from("history")
         .select(
-          "id, original_image_url, chosen_improved_url, all_generated_images, created_at, render_mode, selected_model, score_original, final_score, technician_name"
+          "id, original_image_url:image_url, chosen_improved_url, all_generated_images, created_at, render_mode, selected_model, score_original, final_score, technician_name"
         )
         .not("chosen_improved_url", "is", null)
         .order("created_at", { ascending: false })
