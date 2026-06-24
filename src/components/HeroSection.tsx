@@ -25,7 +25,7 @@ const HeroSection = () => {
       className={[
         'relative w-full',
         'flex flex-col gap-4 items-center',
-        'overflow-x-hidden px-4 pt-3 sm:pt-6 pb-32',
+        'overflow-x-hidden px-4 pt-3 sm:pt-6 pb-24',
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
         'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start min-[1440px]:content-center',
         'lg:gap-x-12 min-[1440px]:gap-x-[clamp(3rem,4vw,5rem)]',
