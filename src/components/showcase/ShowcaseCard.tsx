@@ -1,7 +1,6 @@
 import { useRef, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ShowcaseExample } from '@/lib/heroShowcaseData';
-import { useImageNaturalRatio } from '@/hooks/useImageNaturalRatio';
 import ShowcaseCriteriaRow from './ShowcaseCriteriaRow';
 
 const TECHNICIAN_DISPLAY: Record<string, string> = {
@@ -56,13 +55,6 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging   = useRef(false);
 
-  // After image is the geometric ground truth (mirrors R1 in BeforeAfterSlider).
-  // Numeric 3/4 fallback preserves existing behavior for curated portrait examples.
-  const afterRatio  = useImageNaturalRatio(example.afterImage);
-  const beforeRatio = useImageNaturalRatio(example.beforeImage);
-  const rawRatio   = afterRatio ?? beforeRatio ?? 3 / 4;
-  const imageRatio = Math.min(rawRatio, 0.85);
-
   const computeSplit = useCallback((clientX: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -92,7 +84,7 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
       <div
         ref={containerRef}
         className="relative w-full overflow-hidden select-none cursor-col-resize"
-        style={{ aspectRatio: imageRatio, touchAction: 'none' }}
+        style={{ aspectRatio: '3/4', touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
