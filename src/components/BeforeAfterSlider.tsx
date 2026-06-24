@@ -35,12 +35,12 @@ const ComparisonUI = ({
   const [split, setSplit] = useState(50);
 
   // After image is the geometric ground truth: container shaped to after's natural
-  // ratio ensures the generated result fills the frame uncropped (including
-  // outpainted/expanded formats). beforeRatio is the fallback if afterSrc is a
-  // temporary provider URL or hasn't loaded yet.
+  // BEFORE is the permanent Supabase Storage URL (never expires) — ground truth for
+  // container ratio. AFTER is a temporary provider URL (Replicate/FAL) that may
+  // return null before load or after expiry; used only as fallback.
   const afterRatio = useImageNaturalRatio(afterSrc);
   const beforeRatio = useImageNaturalRatio(beforeSrc);
-  const imageRatio = afterRatio ?? beforeRatio;
+  const imageRatio = beforeRatio ?? afterRatio;
 
   const computeSplit = useCallback((clientX: number) => {
     if (!containerRef.current) return;
