@@ -17,7 +17,7 @@ interface HistoryRow {
   created_at: string;
   render_mode?: string | null;
   selected_model?: string | null;
-  score?: number | null;
+  score_original?: number | null;
   final_score?: number | null;
   criteria?: unknown;
   technician_name?: string | null;
@@ -156,7 +156,7 @@ export default function ShowcaseManagement() {
       const { data, error } = await supabase
         .from("history")
         .select(
-          "id, original_image_url, chosen_improved_url, all_generated_images, created_at, render_mode, selected_model, score, final_score, technician_name"
+          "id, original_image_url, chosen_improved_url, all_generated_images, created_at, render_mode, selected_model, score_original, final_score, technician_name"
         )
         .not("chosen_improved_url", "is", null)
         .order("created_at", { ascending: false })
@@ -208,8 +208,8 @@ export default function ShowcaseManagement() {
       if (!afterUrl) throw new Error("No after image URL available — cannot import");
 
       const variantIndex = selectedVariant?.variant_index ?? 0;
-      const beforeScore = row.score ?? 5.0;
-      const afterScore = row.final_score ?? row.score ?? beforeScore;
+      const beforeScore = row.score_original ?? 5.0;
+      const afterScore = row.final_score ?? row.score_original ?? beforeScore;
 
       // Fetch quantum_scores for criteria derivation (lightweight secondary call)
       const { data: scoreRow } = await supabase
@@ -467,8 +467,8 @@ export default function ShowcaseManagement() {
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {row.score != null && row.final_score != null
-                      ? <>{row.score.toFixed(1)} → {row.final_score.toFixed(1)}</>
+                    {row.score_original != null && row.final_score != null
+                      ? <>{row.score_original.toFixed(1)} → {row.final_score.toFixed(1)}</>
                       : "Saved generation"
                     }
                     {row.all_generated_images && row.all_generated_images.length > 0 ? (

@@ -98,7 +98,7 @@ const ComparisonUI = ({
         alt={resolvedBeforeAlt}
         decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
-        style={{ objectPosition: 'center top' }}
+        style={{ objectPosition: 'center 15%' }}
         draggable={false}
       />
 
@@ -109,7 +109,7 @@ const ComparisonUI = ({
         decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
         style={{
-          objectPosition: 'center top',
+          objectPosition: 'center 15%',
           clipPath: `inset(0 0 0 ${split}%)`,
         }}
         draggable={false}
