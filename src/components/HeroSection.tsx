@@ -83,7 +83,7 @@ const HeroSection = () => {
 
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto lg:mt-3">
             <button
-              className="cta-enhanced w-full sm:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group"
+              className="cta-enhanced w-full sm:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group mt-[2px]"
               onClick={() => { haptic.medium(); navigate(user ? '/upload' : '/auth'); }}
             >
               {t('hero.startButton') || 'Enhance Your Photo'}
