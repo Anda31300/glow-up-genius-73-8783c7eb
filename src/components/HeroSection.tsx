@@ -41,7 +41,7 @@ const HeroSection = () => {
 
         {/* ── A: Badge + H1 + Subtitle ── */}
         <div
-          className={`order-1 relative z-10 flex flex-col items-center gap-5 w-full text-center
+          className={`order-1 relative z-10 flex flex-col items-center gap-2 sm:gap-5 w-full text-center
             lg:items-start lg:text-left lg:gap-[clamp(0.875rem,2dvh,1.5rem)] ${STAGGER}`}
           style={{ animationDelay: '0ms' }}
         >
