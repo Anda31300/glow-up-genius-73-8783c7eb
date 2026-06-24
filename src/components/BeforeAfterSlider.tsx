@@ -40,7 +40,12 @@ const ComparisonUI = ({
   // return null before load or after expiry; used only as fallback.
   const afterRatio = useImageNaturalRatio(afterSrc);
   const beforeRatio = useImageNaturalRatio(beforeSrc);
-  const imageRatio = beforeRatio ?? afterRatio;
+  // Use the most-portrait ratio as container so both images always fill the container
+  // height exactly — no vertical overflow on either side → objectPosition: top aligns
+  // both images at the same y-anchor regardless of subtle ratio differences.
+  const imageRatio = beforeRatio !== null && afterRatio !== null
+    ? Math.min(beforeRatio, afterRatio)
+    : (beforeRatio ?? afterRatio);
 
   const computeSplit = useCallback((clientX: number) => {
     if (!containerRef.current) return;
@@ -93,7 +98,7 @@ const ComparisonUI = ({
         alt={resolvedBeforeAlt}
         decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
-        style={{ objectPosition: 'center 15%' }}
+        style={{ objectPosition: 'center top' }}
         draggable={false}
       />
 
@@ -104,7 +109,7 @@ const ComparisonUI = ({
         decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
         style={{
-          objectPosition: 'center 15%',
+          objectPosition: 'center top',
           clipPath: `inset(0 0 0 ${split}%)`,
         }}
         draggable={false}
