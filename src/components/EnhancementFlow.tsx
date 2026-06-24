@@ -699,7 +699,11 @@ export const EnhancementFlow = ({
             </Card>
           )}
 
-          {(selectedImage || currentStrategies.length > 0 || scoresReady) && (
+          {analyzing && !!selectedImage ? (
+            <Card className="p-6 flex items-center justify-center min-h-[120px]">
+              <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+            </Card>
+          ) : (selectedImage || currentStrategies.length > 0 || scoresReady) && (
             <Card ref={selectedImageRef} className="p-6">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                 <TabsList className="grid w-full grid-cols-3 mb-4">
