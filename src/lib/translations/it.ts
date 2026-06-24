@@ -83,7 +83,7 @@ export const it = {
         improvementsLabel: 'Miglioramenti Applicati:',
         pointsGain: '+{points} pt',
         startButton: 'Inizia Ora',
-        disclaimer: 'Le persone mostrate sono generate dall'IA',
+        disclaimer: "Le persone mostrate sono generate dall'IA",
       },
     },
     onboarding: {
