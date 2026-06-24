@@ -158,8 +158,9 @@ export default function ShowcaseManagement() {
         .select(
           "id, original_image_url, chosen_improved_url, all_generated_images, created_at, render_mode, selected_model, score, final_score, technician_name"
         )
+        .not("chosen_improved_url", "is", null)
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(100);
       if (error) {
         console.error("[HeroShowcase] Failed to load importable history", error);
         throw error;

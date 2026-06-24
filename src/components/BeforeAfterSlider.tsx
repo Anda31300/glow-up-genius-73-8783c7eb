@@ -126,9 +126,9 @@ const ComparisonUI = ({
         className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 pointer-events-none"
         style={{ left: `${split}%` }}
       >
-        <div className="w-11 h-11 bg-background ring-2 ring-border rounded-full shadow-lg flex items-center justify-center gap-0.5">
-          <ChevronLeft className="w-3.5 h-3.5 text-foreground/70" strokeWidth={2.5} />
-          <ChevronRight className="w-3.5 h-3.5 text-foreground/70" strokeWidth={2.5} />
+        <div className="w-8 h-8 rounded-full bg-white shadow-[0_2px_14px_rgba(0,0,0,0.20)] flex items-center justify-center">
+          <ChevronLeft className="w-3 h-3 text-foreground/50" strokeWidth={2.5} />
+          <ChevronRight className="w-3 h-3 text-foreground/50" strokeWidth={2.5} />
         </div>
       </div>
 
