@@ -1,8 +1,7 @@
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
-import { Slider } from "@/components/ui/slider";
-import { SplitSquareHorizontal } from "lucide-react";
+import { SplitSquareHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useImageNaturalRatio } from "@/hooks/useImageNaturalRatio";
 
@@ -21,8 +20,6 @@ const ComparisonUI = ({
   afterSrc,
   resolvedBeforeAlt,
   resolvedAfterAlt,
-  sliderValue,
-  setSliderValue,
   t,
   dark,
 }: {
@@ -30,74 +27,114 @@ const ComparisonUI = ({
   afterSrc: string;
   resolvedBeforeAlt: string;
   resolvedAfterAlt: string;
-  sliderValue: number[];
-  setSliderValue: (v: number[]) => void;
   t: (k: string) => string;
   dark?: boolean;
 }) => {
-  // Container uses the BEFORE image's ratio: beforeSrc is a permanent Supabase
-  // Storage URL (never expires). afterSrc can be a temporary provider URL
-  // (Replicate/FAL) — using it caused null fallback when expired → square crop.
-  const afterRatio = useImageNaturalRatio(beforeSrc);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
+  const [split, setSplit] = useState(50);
+
+  // After image is the geometric ground truth: container shaped to after's natural
+  // ratio ensures the generated result fills the frame uncropped (including
+  // outpainted/expanded formats). beforeRatio is the fallback if afterSrc is a
+  // temporary provider URL or hasn't loaded yet.
+  const afterRatio = useImageNaturalRatio(afterSrc);
+  const beforeRatio = useImageNaturalRatio(beforeSrc);
+  const imageRatio = afterRatio ?? beforeRatio;
+
+  const computeSplit = useCallback((clientX: number) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    setSplit(Math.min(Math.max(((clientX - rect.left) / rect.width) * 100, 5), 95));
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    e.preventDefault();
+    isDragging.current = true;
+    containerRef.current?.setPointerCapture(e.pointerId);
+    computeSplit(e.clientX);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging.current) return;
+    computeSplit(e.clientX);
+  };
+
+  const handlePointerUp = () => {
+    isDragging.current = false;
+  };
+
   return (
-  <div className={`flex flex-col items-center gap-4 ${dark ? 'p-4' : 'w-full'}`}>
     <div
-      className={`relative w-full ${dark ? 'max-w-4xl' : ''} mx-auto overflow-hidden rounded-lg`}
+      ref={containerRef}
+      className={`relative w-full ${dark ? 'max-w-4xl' : ''} mx-auto overflow-hidden rounded-lg select-none cursor-col-resize`}
       style={{
-        aspectRatio: afterRatio ?? 1,
-        ...(afterRatio && afterRatio < 1 ? { maxWidth: `calc(70vh * ${afterRatio})` } : {}),
+        aspectRatio: imageRatio ?? 1,
+        ...(imageRatio && imageRatio < 1 ? { maxWidth: `calc(70vh * ${imageRatio})` } : {}),
+        touchAction: 'none',
       }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      role="slider"
+      aria-label="Before/after comparison"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(split)}
     >
+      {/* ALIGNMENT INVARIANT: objectPosition MUST be identical on Before and After.
+          Any mismatch shifts the two layers at the split line.
+          Only clipPath may differ between the two images. */}
+
+      {/* Before — full background */}
+      <img
+        src={beforeSrc}
+        alt={resolvedBeforeAlt}
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+        style={{ objectPosition: 'center 15%' }}
+        draggable={false}
+      />
+
+      {/* After — clipped to right of split */}
       <img
         src={afterSrc}
         alt={resolvedAfterAlt}
         decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
+        style={{
+          objectPosition: 'center 15%',
+          clipPath: `inset(0 0 0 ${split}%)`,
+        }}
+        draggable={false}
       />
+
+      {/* Split line */}
       <div
-        className="absolute inset-0 overflow-hidden"
-        style={{ clipPath: `inset(0 ${100 - sliderValue[0]}% 0 0)` }}
-      >
-        <img
-          src={beforeSrc}
-          alt={resolvedBeforeAlt}
-          decoding="async"
-          className="w-full h-full object-cover"
-        />
-      </div>
+        className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg z-10 pointer-events-none"
+        style={{ left: `${split}%`, transform: 'translateX(-50%)' }}
+      />
+
+      {/* Handle */}
       <div
-        className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg z-10"
-        style={{ left: `${sliderValue[0]}%` }}
+        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 pointer-events-none"
+        style={{ left: `${split}%` }}
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 bg-background ring-2 ring-border rounded-full shadow-lg flex items-center justify-center">
-          <div className="flex gap-0.5">
-            <div className="w-0.5 h-4 bg-foreground/30 rounded-full" />
-            <div className="w-0.5 h-4 bg-foreground/30 rounded-full" />
-          </div>
+        <div className="w-11 h-11 bg-background ring-2 ring-border rounded-full shadow-lg flex items-center justify-center gap-0.5">
+          <ChevronLeft className="w-3.5 h-3.5 text-foreground/70" strokeWidth={2.5} />
+          <ChevronRight className="w-3.5 h-3.5 text-foreground/70" strokeWidth={2.5} />
         </div>
       </div>
-      <div className={`absolute top-4 left-4 px-3 py-1.5 rounded-full text-sm font-medium ${dark ? 'bg-black/70 text-white' : 'bg-black/60 text-white'}`}>
+
+      {/* Labels */}
+      <div className={`absolute top-4 left-4 px-3 py-1.5 rounded-full text-sm font-medium pointer-events-none ${dark ? 'bg-black/70 text-white' : 'bg-black/60 text-white'}`}>
         {t('compare.before')}
       </div>
-      <div className="absolute top-4 right-4 bg-primary/90 text-white px-3 py-1.5 rounded-full text-sm font-medium">
+      <div className="absolute top-4 right-4 bg-primary/90 text-white px-3 py-1.5 rounded-full text-sm font-medium pointer-events-none">
         {t('compare.after')}
       </div>
     </div>
-    <div className={`w-full ${dark ? 'max-w-4xl px-4' : ''}`}>
-      <Slider
-        value={sliderValue}
-        onValueChange={setSliderValue}
-        max={100}
-        min={0}
-        step={1}
-        className="w-full"
-        aria-label="Photo comparison slider"
-      />
-      <p className={`text-center text-sm mt-2 ${dark ? 'text-white/60' : 'text-muted-foreground'}`}>
-        {t('compare.slideToCompare')}
-      </p>
-    </div>
-  </div>
   );
 };
 
@@ -110,7 +147,6 @@ export const BeforeAfterSlider = ({
   inline,
 }: BeforeAfterSliderProps) => {
   const { t } = useLanguage();
-  const [sliderValue, setSliderValue] = useState([50]);
   const resolvedBeforeAlt = beforeAlt || "Original";
   const resolvedAfterAlt = afterAlt || t('compare.enhanced');
 
@@ -121,8 +157,6 @@ export const BeforeAfterSlider = ({
         afterSrc={afterSrc}
         resolvedBeforeAlt={resolvedBeforeAlt}
         resolvedAfterAlt={resolvedAfterAlt}
-        sliderValue={sliderValue}
-        setSliderValue={setSliderValue}
         t={t}
         dark={false}
       />
@@ -146,14 +180,12 @@ export const BeforeAfterSlider = ({
         <VisuallyHidden>
           <DialogTitle>{t('compare.dialogTitle')}</DialogTitle>
         </VisuallyHidden>
-        <div className="relative w-full h-full flex flex-col items-center justify-center p-4 gap-4">
+        <div className="relative w-full h-full flex items-center justify-center p-4">
           <ComparisonUI
             beforeSrc={beforeSrc}
             afterSrc={afterSrc}
             resolvedBeforeAlt={resolvedBeforeAlt}
             resolvedAfterAlt={resolvedAfterAlt}
-            sliderValue={sliderValue}
-            setSliderValue={setSliderValue}
             t={t}
             dark={true}
           />

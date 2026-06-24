@@ -124,7 +124,7 @@ export default function ShowcaseManagement() {
         criteria: [],
         render_mode: row.render_mode ?? null,
         model_slug: row.selected_model ?? null,
-        technician_name: row.technician_name ?? null,
+        technician_name: row.render_mode === 'faithful' ? (row.technician_name ?? null) : null,
       });
     },
     onSuccess: () => {

@@ -1,6 +1,7 @@
 import { useRef, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ShowcaseExample } from '@/lib/heroShowcaseData';
+import { useImageNaturalRatio } from '@/hooks/useImageNaturalRatio';
 import ShowcaseCriteriaRow from './ShowcaseCriteriaRow';
 
 const TECHNICIAN_DISPLAY: Record<string, string> = {
@@ -9,6 +10,16 @@ const TECHNICIAN_DISPLAY: Record<string, string> = {
   "L'Opticien": 'Optician',
   'Le Restaurateur': 'Restorer',
 };
+
+function normalizeModelLabel(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const s = raw.replace(/\s*\([^)]*\)/g, '').trim();    // strip "(replicate)" etc.
+  const clean = s.split('/').pop()?.trim() ?? s;          // strip "google/" "fal/" etc.
+  if (/banana[-.\s]?pro|banana[-.\s]?2/i.test(clean)) return 'Nano Banana 2';
+  if (/nano[-.\s]?banana|banana/i.test(clean))         return 'Nano Banana';
+  if (/flux/i.test(clean))                              return 'Flux';
+  return clean;
+}
 
 const ScoreBadge = ({
   score,
@@ -45,6 +56,13 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging   = useRef(false);
 
+  // After image is the geometric ground truth (mirrors R1 in BeforeAfterSlider).
+  // Numeric 3/4 fallback preserves existing behavior for curated portrait examples.
+  const afterRatio  = useImageNaturalRatio(example.afterImage);
+  const beforeRatio = useImageNaturalRatio(example.beforeImage);
+  const rawRatio   = afterRatio ?? beforeRatio ?? 3 / 4;
+  const imageRatio = Math.min(rawRatio, 0.85);
+
   const computeSplit = useCallback((clientX: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -74,7 +92,7 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
       <div
         ref={containerRef}
         className="relative w-full overflow-hidden select-none cursor-col-resize"
-        style={{ aspectRatio: '3/4', touchAction: 'none' }}
+        style={{ aspectRatio: imageRatio, touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -137,13 +155,13 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
                   : 'bg-primary/80 text-white'
               }`}>
                 {example.renderMode === 'faithful'
-                  ? `Pro Retouch mode${example.technicianName ? ` | ${TECHNICIAN_DISPLAY[example.technicianName] ?? example.technicianName}` : ''}`
-                  : 'Magic Transform mode'}
+                  ? `Pro Retouch${example.technicianName ? ` | ${TECHNICIAN_DISPLAY[example.technicianName] ?? example.technicianName}` : ''}`
+                  : 'Magic Transform'}
               </span>
             )}
             {(example.modelDisplayName || example.model) && (
-              <span className="px-2 py-[2px] rounded-full bg-[#1c1c1e]/75 text-white/85 text-[7px] font-semibold tracking-[0.08em] uppercase whitespace-nowrap">
-                {example.modelDisplayName ?? example.model}
+              <span className="px-2 py-[2px] rounded-full bg-[#1c1c1e]/75 text-white/85 text-[7px] font-semibold tracking-[0.08em] whitespace-nowrap">
+                {normalizeModelLabel(example.modelDisplayName ?? example.model)}
               </span>
             )}
           </div>
