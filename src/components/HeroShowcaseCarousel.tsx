@@ -122,7 +122,7 @@ const HeroShowcaseCarousel = () => {
 
   return (
     <div className="lg:-translate-y-2">
-    <div className="relative w-full max-w-[245px] sm:max-w-[285px] lg:max-w-[clamp(300px,50dvh,500px)] xl:max-w-[clamp(320px,52dvh,520px)] 2xl:max-w-[clamp(340px,54dvh,540px)] mx-auto" data-showcase-carousel>
+    <div className="relative w-full max-w-[245px] sm:max-w-[285px] lg:max-w-[300px] min-[1440px]:max-w-[clamp(300px,45dvh,500px)] min-[1800px]:max-w-[clamp(380px,48dvh,520px)] mx-auto" data-showcase-carousel>
       {/* Sheet 2 — deeper coral */}
       <div className="absolute inset-0 rounded-2xl" style={{
         zIndex: 0,
@@ -219,7 +219,7 @@ const HeroShowcaseCarousel = () => {
         )}
       </div>
     </div>
-    <p className="text-center text-[10px] text-muted-foreground/50 mt-[6px] lg:mt-4 tracking-wide uppercase max-w-[245px] sm:max-w-[285px] lg:max-w-[clamp(300px,50dvh,500px)] xl:max-w-[clamp(320px,52dvh,520px)] 2xl:max-w-[clamp(340px,54dvh,540px)] mx-auto">
+    <p className="text-center text-[10px] text-muted-foreground/50 mt-[6px] lg:mt-4 tracking-wide uppercase max-w-[245px] sm:max-w-[285px] lg:max-w-[300px] min-[1440px]:max-w-[clamp(300px,45dvh,500px)] min-[1800px]:max-w-[clamp(380px,48dvh,520px)] mx-auto">
       {t('hero.examples.disclaimer')}
     </p>
     </div>
