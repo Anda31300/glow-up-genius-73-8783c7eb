@@ -2110,3 +2110,10 @@ button[class*="h-8"],
   }
 }
 
+/* Batch F1 — BeforeAfter tablet exception: widen MobileNav dock */
+@media (min-width: 768px) {
+  body.route-before-after nav[aria-label="Main navigation"].depth-bottom-bar {
+    max-width: none;
+  }
+}
+

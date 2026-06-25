@@ -142,7 +142,7 @@ export const HeroComparison = () => {
     <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-0 lg:max-w-[500px] lg:w-full">
 
       {/* Image comparison card — coral backing peeks right + bottom, anchored left */}
-      <div className="relative w-full h-[220px] sm:h-[270px] lg:h-[350px]">
+      <div className="relative w-full h-[220px] sm:h-[270px] lg:h-[clamp(350px,45dvh,520px)]">
         {/* Coral backing card — desktop only, anchored inside left edge, protrudes right+bottom */}
         <div
           className="hidden lg:block absolute rounded-2xl"
