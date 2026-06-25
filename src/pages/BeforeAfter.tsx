@@ -189,7 +189,7 @@ const BeforeAfter = () => {
   const scoreImprovement = displayedFinal - displayedOriginal;
 
   return (
-    <div className="min-h-dvh pb-20 md:pb-8 animate-fade-in">
+    <div className="min-h-dvh pb-20 lg:pb-8 animate-fade-in">
       <header className="sticky top-0 z-40 depth-top-bar lg:hidden">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 md:gap-4">
