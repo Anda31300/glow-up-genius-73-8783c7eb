@@ -11,7 +11,7 @@ const ITEMS = [
 export function TrustStrip() {
   const { t } = useLanguage();
   return (
-    <div className="hidden lg:flex items-center justify-center pt-0 pb-6 px-10 xl:px-16">
+    <div className="hidden lg:flex items-center justify-center pt-0 pb-6 lg:pl-20 lg:pr-14 min-[1440px]:pl-[clamp(5rem,6.5vw,10rem)] min-[1440px]:pr-[clamp(3.5rem,4vw,7rem)]">
       <div
         className="flex items-stretch w-full max-w-[1400px] bg-white rounded-2xl overflow-hidden"
         style={{

@@ -27,7 +27,7 @@ const HeroSection = () => {
         'flex flex-col gap-0 sm:gap-4 items-center',
         'overflow-x-hidden px-4 pt-0 sm:pt-6 pb-0 sm:pb-8',
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
-        'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start lg:content-center',
+        'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-center lg:content-center',
         'lg:gap-x-12 min-[1440px]:gap-x-[clamp(3rem,4vw,5rem)]',
         'lg:pl-20 min-[1440px]:pl-[clamp(5rem,6.5vw,10rem)] lg:pr-14 min-[1440px]:pr-[clamp(3.5rem,4vw,7rem)] lg:pt-[clamp(1.75rem,5dvh,3.5rem)] min-[1440px]:pt-[clamp(1.5rem,4dvh,3rem)] lg:pb-[clamp(1rem,3dvh,2.5rem)]',
         'lg:max-w-[1440px] lg:mx-auto lg:w-full',
@@ -104,7 +104,7 @@ const HeroSection = () => {
           Mobile order-2 + coral frame on 3 sides.
           Desktop col-2 — no frame. */}
       <div
-        className={`order-2 relative z-10 w-full lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pl-14 mt-[10px] ${STAGGER}`}
+        className={`order-2 relative z-10 w-full lg:col-start-2 lg:row-start-1 lg:mt-0 mt-[10px] ${STAGGER}`}
         style={{ animationDelay: '200ms' }}
       >
         <div className="lg:overflow-visible lg:rounded-none">
