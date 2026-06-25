@@ -138,7 +138,7 @@ const App = () => {
         <PlasmaBackground />
         
         {/* Mobile viewport container — 480px on mobile, full-width on desktop (lg+) */}
-        <main id="main-content" role="main" className="mx-auto max-w-[480px] lg:max-w-none relative z-10 mobile-viewport-container lg:rounded-none lg:shadow-none lg:overflow-visible">
+        <main id="main-content" role="main" className="mx-auto max-w-[480px] md:max-w-none lg:max-w-none relative z-10 mobile-viewport-container md:rounded-none md:shadow-none md:overflow-visible lg:rounded-none lg:shadow-none lg:overflow-visible">
           <QueryClientProvider client={queryClient}>
             <TooltipProvider>
               <Toaster />
