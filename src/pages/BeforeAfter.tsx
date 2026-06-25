@@ -216,7 +216,7 @@ const BeforeAfter = () => {
       <ProgressStepper currentStep={5} />
 
       <main className="container py-4 md:py-8">
-        <div className="max-w-4xl mx-auto space-y-6 md:space-y-8">
+        <div className="max-w-4xl xl:max-w-5xl 2xl:max-w-6xl mx-auto space-y-6 md:space-y-8">
           <div className="text-center">
             <h1 className="text-2xl md:text-3xl font-heading font-bold tracking-tight mb-2">{t('beforeAfter.title')}</h1>
           </div>
@@ -224,7 +224,7 @@ const BeforeAfter = () => {
           <Card className="p-4 md:p-8" id="before-after-content">
             {/* Pro Retouch + upload → inline before/after slider */}
             {(historyData.render_mode as string | undefined) === 'faithful' && !isCharacterMode && enhancedUrl ? (
-              <div className="max-w-2xl mx-auto space-y-4">
+              <div className="max-w-2xl xl:max-w-3xl 2xl:max-w-4xl mx-auto space-y-4">
                 <BeforeAfterSlider
                   inline
                   beforeSrc={historyData.image_url as string}

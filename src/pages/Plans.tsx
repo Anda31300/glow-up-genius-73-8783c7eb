@@ -174,7 +174,7 @@ const Plans = () => {
   const YEARLY_BONUS_TOTAL: Record<string, number> = { essential: 100, pro: 200, elite: 400 };
 
   return (
-    <div className="min-h-dvh pb-20 lg:pb-8">
+    <div className="min-h-dvh pb-20 lg:pb-8 lg:pr-14">
       <header className="sticky top-0 z-40 depth-top-bar lg:hidden">
         <div className="container py-4 flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>

@@ -267,14 +267,14 @@ export const RemovalTool = ({
               {localPoints.map((point) => (
                 <div
                   key={point.id}
-                  className="absolute w-8 h-8 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                  className="absolute w-11 h-11 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
                   style={{
                     left: `${point.x * 100}%`,
                     top: `${point.y * 100}%`
                   }}
                 >
                   {/* Outer ring */}
-                  <div className="absolute w-8 h-8 rounded-full border-2 border-destructive bg-destructive/20 animate-pulse" />
+                  <div className="absolute w-11 h-11 rounded-full border-2 border-destructive bg-destructive/20 animate-pulse" />
                   {/* Inner cross */}
                   <X className="w-4 h-4 text-destructive relative z-10" />
                   {/* Remove button */}

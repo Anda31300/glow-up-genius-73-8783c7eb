@@ -101,7 +101,7 @@ const Admin = () => {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-dvh pb-20">
+    <div className="min-h-dvh pb-20 lg:pr-14">
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center gap-4">
           <Button

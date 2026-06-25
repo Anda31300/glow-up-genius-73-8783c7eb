@@ -33,7 +33,7 @@ const FAQS = [
 
 export default function Faq() {
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh pb-20 lg:pb-8">
       <main className="max-w-3xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
         <div className="mb-12">
           <h1 className="text-3xl sm:text-4xl font-heading font-bold text-foreground mb-3">
