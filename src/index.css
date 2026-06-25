@@ -2099,3 +2099,14 @@ button[class*="h-8"],
   }
 }
 
+/* Batch B — BeforeAfter tablet exception: remove phone-frame at tablet range */
+@media (min-width: 768px) {
+  body.route-before-after .mobile-viewport-container {
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+    max-width: none;
+    width: 100%;
+  }
+}
+

@@ -46,6 +46,13 @@ const BeforeAfter = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    document.body.classList.add('route-before-after');
+    return () => {
+      document.body.classList.remove('route-before-after');
+    };
+  }, []);
+
+  useEffect(() => {
     // Persist the navigation fallback into session for robustness
     if (fallbackDataFromNav) {
       try {
