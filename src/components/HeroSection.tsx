@@ -25,7 +25,7 @@ const HeroSection = () => {
       className={[
         'relative w-full',
         'flex flex-col gap-0 sm:gap-4 items-center',
-        'overflow-x-hidden px-4 pt-0 sm:pt-6 pb-0 sm:pb-8',
+        'overflow-x-hidden px-4 pt-px sm:pt-6 pb-0 sm:pb-8',
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
         'lg:min-h-0 lg:flex-1 lg:grid lg:grid-cols-[48fr_52fr] lg:items-start lg:content-center',
         'lg:gap-x-12 min-[1440px]:gap-x-[clamp(3rem,4vw,5rem)]',
@@ -83,7 +83,7 @@ const HeroSection = () => {
 
           <div className="flex flex-col lg:flex-row items-center gap-2 lg:gap-3 w-full lg:w-auto lg:mt-3">
             <button
-              className="cta-enhanced w-full lg:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group translate-y-[1px]"
+              className="cta-enhanced w-full md:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group translate-y-[1px]"
               onClick={() => { haptic.medium(); navigate(user ? '/upload' : '/auth'); }}
             >
               {t('hero.startButton') || 'Enhance Your Photo'}
@@ -91,7 +91,7 @@ const HeroSection = () => {
             </button>
             <Link
               to="/how-it-works"
-              className="hidden lg:inline-flex items-center gap-2 lg:px-8 lg:py-2.5 px-5 py-3 rounded-full border border-foreground/55 bg-white/30 text-sm lg:text-base font-semibold text-foreground hover:bg-white/55 transition-all whitespace-nowrap"
+              className="hidden md:inline-flex items-center gap-2 lg:px-8 lg:py-2.5 px-5 py-3 rounded-full border border-foreground/55 bg-white/30 text-sm lg:text-base font-semibold text-foreground hover:bg-white/55 transition-all whitespace-nowrap"
             >
               {t('nav.howItWorks') || 'How It Works'}
               <ArrowRight className="w-3.5 h-3.5" />
