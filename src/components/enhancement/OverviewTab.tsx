@@ -49,11 +49,11 @@ export const OverviewTab = memo(() => {
           <h4 className="text-sm font-semibold mb-2 text-center">
             {selectedImage ? t('enhancement.selectedImage') : t('upload.result.originalImage')}
           </h4>
-          <div className="mx-auto w-full max-w-[360px] sm:max-w-[480px] md:max-w-[560px] lg:max-w-[640px] xl:max-w-[720px]">
+          <div className="flex justify-center">
             <img
               src={selectedImage || originalImageUrl}
               alt="Selected"
-              className="w-full max-h-[42dvh] sm:max-h-[48dvh] md:max-h-[54dvh] lg:max-h-[58dvh] xl:max-h-[62dvh] object-contain rounded-lg border-2 border-primary"
+              className="block w-auto h-auto max-w-[360px] sm:max-w-[480px] md:max-w-[560px] lg:max-w-[640px] xl:max-w-[720px] max-h-[42dvh] sm:max-h-[48dvh] md:max-h-[54dvh] lg:max-h-[58dvh] xl:max-h-[62dvh] rounded-lg border-2 border-primary"
             />
           </div>
         </div>

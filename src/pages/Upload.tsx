@@ -834,11 +834,11 @@ const Upload = () => {
                     {t('upload.before')}
                   </span>
                 </div>
-                <div className="w-full max-w-[300px] mx-auto overflow-hidden rounded-2xl shadow-elegant">
+                <div className="mx-auto aspect-square w-full max-w-[260px] sm:max-w-[300px] md:max-w-[340px] overflow-hidden rounded-2xl shadow-elegant">
                   <img
                     src={imageData}
                     alt="Preview"
-                    className="w-full max-h-[32dvh] sm:max-h-[36dvh] md:max-h-[40dvh] object-contain"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <ImageViewer src={imageData} alt="Preview" />
@@ -940,6 +940,7 @@ const Upload = () => {
         {step === 'category' && imageData && (
           <div className="space-y-6 animate-fade-in">
             {/* Drawer pour CategorySelector sur mobile */}
+            <div className="mx-auto w-full max-w-[320px] sm:max-w-[360px] md:max-w-[420px] lg:max-w-[480px]">
             <div className="block">
               <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <DrawerTrigger asChild>
@@ -969,6 +970,7 @@ const Upload = () => {
                   </div>
                 </DrawerContent>
               </Drawer>
+            </div>
             </div>
 
             {/* CategorySelector normal sur desktop */}
