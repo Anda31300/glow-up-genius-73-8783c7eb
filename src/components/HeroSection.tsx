@@ -23,7 +23,7 @@ const HeroSection = () => {
   return (
     <section
       className={[
-        'relative w-full translate-y-[4px] md:translate-y-0',
+        'relative w-full',
         'flex flex-col gap-0 sm:gap-4 items-center',
         'overflow-x-hidden px-4 pt-0 sm:pt-6 pb-0 sm:pb-8',
         'min-h-[calc(100dvh-64px)] safe-area-bottom',
@@ -36,6 +36,8 @@ const HeroSection = () => {
       {/* Blobs mobile */}
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl animate-float lg:hidden" />
       <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl animate-float lg:hidden" style={{ animationDelay: '1s' }} />
+
+      <div className="h-1 shrink-0 md:hidden" aria-hidden="true" />
 
       <div className="contents lg:flex lg:flex-col lg:gap-[clamp(0.875rem,2dvh,1.5rem)] min-[1440px]:gap-[clamp(0.875rem,2.5dvh,2rem)] lg:col-start-1 lg:row-start-1">
 
