@@ -99,7 +99,7 @@ const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
   }, [capturePhoto, onUpload]);
   
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className={`mx-auto ${value ? 'w-full max-w-[280px] sm:max-w-[320px] md:max-w-[360px] lg:max-w-[400px] xl:max-w-[420px]' : 'w-full max-w-2xl'}`}>
       <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -142,11 +142,11 @@ const UploadZone = ({ onUpload, value }: UploadZoneProps) => {
                 <RefinementLoader isActive={true} />
               </div>
             ) : value ? (
-              <div className="relative group">
+              <div className="aspect-square relative group">
                 <img
                   src={value}
                   alt="preview"
-                  className="w-full max-h-72 object-cover"
+                  className="w-full h-full object-contain"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
                   <span className="text-white text-sm font-medium flex items-center gap-2">
