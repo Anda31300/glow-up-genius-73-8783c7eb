@@ -37,8 +37,6 @@ const HeroSection = () => {
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl animate-float lg:hidden" />
       <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl animate-float lg:hidden" style={{ animationDelay: '1s' }} />
 
-      <div className="h-1 shrink-0 md:hidden" aria-hidden="true" />
-
       <div className="contents lg:flex lg:flex-col lg:gap-[clamp(0.875rem,2dvh,1.5rem)] min-[1440px]:gap-[clamp(0.875rem,2.5dvh,2rem)] lg:col-start-1 lg:row-start-1">
 
         {/* ── A: Badge + H1 + Subtitle ── */}

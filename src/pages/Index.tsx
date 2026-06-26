@@ -30,7 +30,7 @@ const Index = () => (
     </header>
 
     {/* Shell — desktop: hero fills available height, TrustStrip anchored below; mobile: natural height */}
-    <div className="flex flex-col lg:h-[calc(100dvh_-_72px)]">
+    <div className="flex flex-col lg:h-[calc(100dvh_-_72px)] pt-[8px] md:pt-0">
 
       <HeroSection />
 
