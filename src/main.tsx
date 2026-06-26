@@ -163,6 +163,66 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js');
 }
 
+// ═══════════════════════════════════════════════════════════════
+// CHUNK LOAD RECOVERY — stale Vite dynamic import chunks after deploy
+// When a cached JS bundle tries to import a chunk that no longer exists
+// (hash changed on new deployment), perform one safe reload so the
+// browser fetches fresh HTML and current chunk manifests.
+// sessionStorage guard prevents infinite reload loops.
+// ═══════════════════════════════════════════════════════════════
+const CHUNK_RELOAD_KEY = 'glowrate:chunk-reload-attempted';
+
+function isChunkLoadError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : String(error ?? '');
+  return [
+    'Failed to fetch dynamically imported module',
+    'Importing a module script failed',
+    'ChunkLoadError',
+    'Loading chunk',
+    'dynamically imported module',
+  ].some((needle) => message.includes(needle));
+}
+
+function recoverFromChunkLoadError(): void {
+  if (sessionStorage.getItem(CHUNK_RELOAD_KEY) === '1') return;
+  sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+  window.location.reload();
+}
+
+// Vite fires this when a preloaded dynamic import chunk cannot be fetched
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  recoverFromChunkLoadError();
+});
+
+// React.lazy() failures surface as unhandled promise rejections
+window.addEventListener('unhandledrejection', (event) => {
+  if (isChunkLoadError(event.reason)) {
+    event.preventDefault();
+    recoverFromChunkLoadError();
+  }
+});
+
+// Synchronous script load error fallback
+window.addEventListener('error', (event) => {
+  if (isChunkLoadError(event.error) || isChunkLoadError(event.message)) {
+    event.preventDefault();
+    recoverFromChunkLoadError();
+  }
+});
+
+// Clear guard after successful page load — allows recovery on future deployments
+window.addEventListener('load', () => {
+  window.setTimeout(() => {
+    sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+  }, 5000);
+});
+
 createRoot(document.getElementById("root")!).render(
   <RootErrorBoundary>
     <LanguageProvider>
