@@ -834,11 +834,11 @@ const Upload = () => {
                     {t('upload.before')}
                   </span>
                 </div>
-                <div className="aspect-square w-full max-w-[300px] mx-auto overflow-hidden rounded-2xl shadow-elegant">
+                <div className="w-full max-w-[300px] mx-auto overflow-hidden rounded-2xl shadow-elegant">
                   <img
                     src={imageData}
                     alt="Preview"
-                    className="w-full h-full object-cover"
+                    className="w-full max-h-[32dvh] sm:max-h-[36dvh] md:max-h-[40dvh] object-contain"
                   />
                 </div>
                 <ImageViewer src={imageData} alt="Preview" />
@@ -1022,11 +1022,11 @@ const Upload = () => {
                 </TabsList>
 
                 <TabsContent value="summary" className="space-y-4">
-                  <div className="relative aspect-square w-full max-w-[300px] mx-auto overflow-hidden rounded-lg border-2 border-border">
+                  <div className="relative w-full max-w-[300px] mx-auto overflow-hidden rounded-lg border-2 border-border">
                     <img
                       src={imageData}
                       alt="Original"
-                      className="w-full h-full object-cover"
+                      className="w-full max-h-[32dvh] sm:max-h-[36dvh] md:max-h-[40dvh] object-contain"
                     />
                     <ImageViewer src={imageData} alt="Original" />
                   </div>
