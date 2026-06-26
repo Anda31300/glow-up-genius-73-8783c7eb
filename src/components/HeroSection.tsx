@@ -81,9 +81,9 @@ const HeroSection = () => {
             ))}
           </ul>
 
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full lg:w-auto lg:mt-3">
+          <div className="flex flex-col lg:flex-row items-center gap-2 lg:gap-3 w-full lg:w-auto lg:mt-3">
             <button
-              className="cta-enhanced w-full sm:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group translate-y-[1px]"
+              className="cta-enhanced w-full lg:w-auto lg:px-8 lg:py-2.5 flex items-center justify-center gap-2 group translate-y-[1px]"
               onClick={() => { haptic.medium(); navigate(user ? '/upload' : '/auth'); }}
             >
               {t('hero.startButton') || 'Enhance Your Photo'}
@@ -91,7 +91,7 @@ const HeroSection = () => {
             </button>
             <Link
               to="/how-it-works"
-              className="inline-flex items-center gap-2 lg:px-8 lg:py-2.5 px-5 py-3 rounded-full border border-foreground/55 bg-white/30 text-sm lg:text-base font-semibold text-foreground hover:bg-white/55 transition-all whitespace-nowrap"
+              className="hidden lg:inline-flex items-center gap-2 lg:px-8 lg:py-2.5 px-5 py-3 rounded-full border border-foreground/55 bg-white/30 text-sm lg:text-base font-semibold text-foreground hover:bg-white/55 transition-all whitespace-nowrap"
             >
               {t('nav.howItWorks') || 'How It Works'}
               <ArrowRight className="w-3.5 h-3.5" />
