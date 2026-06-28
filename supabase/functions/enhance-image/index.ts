@@ -2786,13 +2786,19 @@ serve(async (req) => {
                   // When a focus mandate exists, replace conflicting ZERO constraints
                   const sculptorZero = (fusionIsMakeupFocus || fusionIsHairFocus || fusionIsBackgroundFocus || fusionIsFullImageFocus) ? '' : ' ZERO color grading.';
                   const restorerZero = (fusionIsMakeupFocus || fusionIsHairFocus || fusionIsBackgroundFocus || fusionIsFullImageFocus) ? '' : ' ZERO stylization.';
+                  // v28.x OPTICIAN WARM-DERIVATIVE: cctValue > 5500 means the derivative explicitly targets warmth.
+                  // Allow intended derivative warmth while preserving iris/skin/identity safety.
+                  // Cool/neutral derivatives (cctValue <= 5500) keep full ZERO warmth drift protection.
+                  const opticianWarmthConstraint = cctValue > 5500
+                    ? ' Preserve intended derivative warmth. No iris, skin, or synthetic color shift.'
+                    : ' ZERO warmth drift.';
 
                   const fusionByTech: Record<string, string> = {
                     SCULPTOR: `Execute ${derLabel} retouching: ${cctValue}K, Dodge & Burn light sculpting.${goalTag}${sculptorZero}`,
                     COLORIST: fusionIsMakeupFocus
                       ? `Execute localized cosmetic color application only: visible lip color, visible cheek blush, eyelid color where applicable.${goalTag} ZERO split-toning. ZERO teal or amber grading. ZERO background color change. ZERO global CCT shift. ZERO global color wash. Cosmetic zones only: lips, cheeks, eyelids. ZERO geometry modification.`
                       : `Execute ${derLabel} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
-                    OPTICIAN: `Execute ${derLabel} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag} ZERO warmth drift.`,
+                    OPTICIAN: `Execute ${derLabel} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag}${opticianWarmthConstraint}`,
                     RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag}${restorerZero}`,
                   };
                   const fusionInstruction = fusionByTech[techId] ?? `Execute ${derLabel} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
