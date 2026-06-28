@@ -1664,19 +1664,19 @@ export function getSignatureBlend(
   let result: SignatureBlendResult;
   switch (blendIndex) {
     case 0:
-      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
-      break;
-    case 1:
       result = buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
       break;
+    case 1:
+      result = buildColoristBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
+      break;
     case 2:
-      result = buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
+      result = buildOpticianBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
       break;
     case 3:
-      result = buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
+      result = buildRestorerBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
       break;
     default:
-      result = buildPuristBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
+      result = buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
       break;
   }
 
@@ -1730,7 +1730,7 @@ export function getSignatureBlend(
  * v10.3: ANATOMICAL SAFETY - Uses human terms only for human categories
  * ═══════════════════════════════════════════════════════════════════════════
  */
-function buildPuristBlend(
+function buildSculptorBlend(
   analysisData: Record<string, unknown>,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
@@ -1884,7 +1884,7 @@ Full dynamic range. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Studio 
  * v10.4: VOCABULARY FIX - Removed Hollywood/Cinema/Dramatic/Movie terms
  * ═══════════════════════════════════════════════════════════════════════════
  */
-function buildSculptorBlend(
+function buildColoristBlend(
   analysisData: Record<string, unknown>,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
@@ -2077,7 +2077,7 @@ ${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${r
  * v9.1.1: Adapts vibrance/clarity to derivative (Vacation = vivid, Wedding = soft)
  * ═══════════════════════════════════════════════════════════════════════════
  */
-function buildEditorialBlend(
+function buildOpticianBlend(
   analysisData: Record<string, unknown>,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
@@ -2307,7 +2307,7 @@ ${wbTag} Chromatic aberration removed. Lens distortion corrected.
  * PRESERVED: Gemini diagnosis-based dynamic corrections
  * ═══════════════════════════════════════════════════════════════════════════
  */
-function buildCorrectorBlend(
+function buildRestorerBlend(
   analysisData: Record<string, unknown>,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
