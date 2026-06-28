@@ -27,15 +27,22 @@ export const useImageCompression = () => {
     setCompressionProgress(0);
 
     try {
-      const compressed = await imageCompression(file, {
-        maxSizeMB,
-        maxWidthOrHeight,
-        useWebWorker,
-        initialQuality,
-        onProgress: (progress) => {
-          setCompressionProgress(progress);
-        },
-      });
+      // 30s guard: canvas.toBlob() can hang silently on iOS Safari (no internal timeout in library)
+      const compressionTimeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('COMPRESSION_TIMEOUT')), 30000)
+      );
+      const compressed = await Promise.race([
+        imageCompression(file, {
+          maxSizeMB,
+          maxWidthOrHeight,
+          useWebWorker,
+          initialQuality,
+          onProgress: (progress) => {
+            setCompressionProgress(progress);
+          },
+        }),
+        compressionTimeout,
+      ]);
 
       // Preserve original filename
       const compressedFile = new File([compressed], file.name, {
