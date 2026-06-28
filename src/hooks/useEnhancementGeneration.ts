@@ -427,6 +427,7 @@ export async function executeGeneration(
     // A4/A5: Local collectors for seeds and coherent prompts
     const collectedSeeds: Record<string, number> = {};
     const collectedPrompts: Record<string, string> = {};
+    const collectedImages: { url: string; variant_index: number }[] = [];
 
     while (true) {
       const { done, value } = await reader.read();
@@ -497,6 +498,7 @@ export async function executeGeneration(
                       deliveredVariantCount = rIdx + 1;
                       if (typeof rData.seed === 'number') collectedSeeds[String(rIdx)] = rData.seed;
                       if (typeof rData.coherentPromptPreview === 'string') collectedPrompts[String(rIdx)] = rData.coherentPromptPreview as string;
+                      collectedImages.push({ url: rData.url, variant_index: rIdx });
                       ctx.setGenerationProgress({ current: rIdx + 1, total: expectedCount });
                     } else if (rData.type === 'complete') {
                       receivedComplete = true;
@@ -603,9 +605,10 @@ export async function executeGeneration(
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);
-            // A4/A5: Collect seeds and prompts locally
+            // A4/A5: Collect seeds, prompts, and image URLs locally
             if (typeof data.seed === 'number') collectedSeeds[String(variantIndex)] = data.seed;
             if (typeof data.coherentPromptPreview === 'string') collectedPrompts[String(variantIndex)] = data.coherentPromptPreview;
+            collectedImages.push({ url: data.url, variant_index: variantIndex });
           }
           deliveredVariantCount = variantIndex + 1; // 🔄 v16.1: Track for SSE resume
           ctx.setGenerationProgress({ current: variantIndex + 1, total: variantTotal });
@@ -788,14 +791,12 @@ export async function executeGeneration(
               .filter(Boolean);
             if (quantumVariants.length > 0) updatePayload.quantum_scores = { variants: quantumVariants };
             // Sprint2A: persist all generated image URLs for admin showcase import
-            if (tempImages.length > 0) {
-              updatePayload.all_generated_images = tempImages
-                .map((img, idx) => ({ url: img.url, variant_index: idx }))
-                .filter(item => !!item.url);
+            if (collectedImages.length > 0) {
+              updatePayload.all_generated_images = collectedImages;
             }
             if (Object.keys(updatePayload).length > 1) { // always has combination_signature
-              supabase.from('history').update(updatePayload).eq('id', ctx.historyId).then(() => {
-                if (import.meta.env.DEV) console.log('[A4/A5/v18/S2A] Seeds + coherentPrompts + quantum_scores + all_generated_images stored in history');
+              supabase.from('history').update(updatePayload).eq('id', ctx.historyId).then(({ error }) => {
+                if (error) console.warn('[history] history update failed', error);
               });
             }
           }

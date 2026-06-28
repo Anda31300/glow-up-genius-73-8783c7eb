@@ -598,7 +598,7 @@ export const EnhancementFlow = ({
   ]);
 
   // === Early return after all hooks (React Rules of Hooks compliance) ===
-  if (enhancementDone) return null;
+  if (enhancementDone && enhancedImages.length === 0) return null;
 
   // === JSX Render ===
   return (
