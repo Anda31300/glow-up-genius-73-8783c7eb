@@ -1125,23 +1125,26 @@ const Upload = () => {
 
                 <TabsContent value="advice" className="space-y-4">
                   {dynamicStrategies && dynamicStrategies.length > 0 ? (
-                    <AnalyticalBlocksDisplay
-                      blocks={generateAnalyticalBlocks(
-                        dynamicStrategies,
-                        result?.contextualWeights || DEFAULT_WEIGHTS,
-                        category,
-                        subCategory,
-                        derivatives[0],
-                        result.auto_chosen_mode || enhancementMode,
-                        {
-                          theme: result.theme_relevance,
-                          technical: result.technical_quality,
-                          aesthetic: result.aesthetic_appeal,
-                          preservation: result.identity_preservation,
-                          final: result.final_score || result.score
-                        }
-                      )}
-                    />
+                    <>
+                      <p className="text-xs text-muted-foreground">{t('upload.result.analysisSuggestionsHint')}</p>
+                      <AnalyticalBlocksDisplay
+                        blocks={generateAnalyticalBlocks(
+                          dynamicStrategies,
+                          result?.contextualWeights || DEFAULT_WEIGHTS,
+                          category,
+                          subCategory,
+                          derivatives[0],
+                          result.auto_chosen_mode || enhancementMode,
+                          {
+                            theme: result.theme_relevance,
+                            technical: result.technical_quality,
+                            aesthetic: result.aesthetic_appeal,
+                            preservation: result.identity_preservation,
+                            final: result.final_score || result.score
+                          }
+                        )}
+                      />
+                    </>
                   ) : (
                     <p className="text-center text-muted-foreground">{t('upload.result.noStrategy')}</p>
                   )}

@@ -180,6 +180,7 @@ export const en = {
         enhanceButton: '✨ Enhance my photo',
         newAnalysis: 'New analysis',
         combisTab: 'Combos',
+        analysisSuggestionsHint: 'Analysis suggestions — creative enhancement directions based on your image.',
         noStrategy: 'No strategy available',
         tabs: {
           summary: 'Summary',

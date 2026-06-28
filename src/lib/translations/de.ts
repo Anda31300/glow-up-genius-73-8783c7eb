@@ -181,6 +181,7 @@ export const de = {
         enhanceButton: '✨ Mein Foto verbessern',
         newAnalysis: 'Neue Analyse',
         combisTab: 'Combos',
+        analysisSuggestionsHint: 'Analysevorschläge — kreative Verbesserungsrichtungen für Ihr Bild.',
         noStrategy: 'Keine Strategie verfügbar',
         tabs: {
           summary: 'Zusammenfassung',

@@ -176,6 +176,7 @@ export const es = {
         enhanceButton: '✨ Mejorar mi foto',
         newAnalysis: 'Nuevo análisis',
         combisTab: 'Combos',
+        analysisSuggestionsHint: 'Sugerencias de análisis — direcciones de mejora creativa para tu imagen.',
         noStrategy: 'Ninguna estrategia disponible',
         tabs: {
           summary: 'Resumen',

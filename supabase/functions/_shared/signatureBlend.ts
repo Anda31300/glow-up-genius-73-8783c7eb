@@ -2268,7 +2268,8 @@ TARGET: Make blurry photo CRISP. User expects SHARP result from soft input.`
 ${tintTag} ${thermalTag} ${eraserTag}
 ${noiseTag} ${blurTag}
 Dehaze applied. High definition. Vibrant colors.
-${rolloffTag} Leica quality.`,
+${rolloffTag} Leica quality.
+IRIS IDENTITY LOCK: preserve original iris color, pupil appearance, and natural catchlights. No contact lenses, no colored iris effects, no glowing eyes.`,
     technicalDirectives: `V3: Optical precision mastery.
 ${wbTag} Chromatic aberration removed. Lens distortion corrected.
 85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Optical excellence.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v3 || dzp.faithfulGoal || '')}`,
@@ -2285,7 +2286,11 @@ ${wbTag} Chromatic aberration removed. Lens distortion corrected.
       // Derivative-specific negatives
       ...(dzp.microContrastMod >= 20 ? ['soft focus', 'blurry', 'unfocused'] : []),
       ...(dzp.microContrastMod <= -5 ? ['harsh', 'oversharpened', 'crunchy'] : []),
-      ...(dzp.vibranceMod >= 15 ? ['dull', 'desaturated', 'lifeless colors'] : [])
+      ...(dzp.vibranceMod >= 15 ? ['dull', 'desaturated', 'lifeless colors'] : []),
+      // v11.0 EYE ARTIFACT GUARD: blocks contact lens / colored iris / glowing eye artifacts
+      'contact lenses', 'colored contacts', 'iris color change',
+      'unnatural eye color', 'glowing eyes', 'artificial eye color',
+      'iris glow', 'neon iris', 'cosmetic eye lenses'
     ]
   };
 }

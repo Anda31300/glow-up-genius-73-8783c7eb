@@ -181,6 +181,7 @@ export const fr = {
         enhanceButton: '✨ Améliorer mon image',
         newAnalysis: 'Nouvelle analyse',
         combisTab: 'Combis',
+        analysisSuggestionsHint: "Suggestions d'analyse — directions créatives basées sur votre image.",
         noStrategy: 'Aucune stratégie disponible',
         tabs: {
           summary: 'Résumé',
