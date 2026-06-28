@@ -141,7 +141,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             setStep, setOriginalImageUrl, setEnhancementMode, setImageData } = deps;
 
     resetDebugTrace();
-    debugCrumb('analysis_start', { userPresent: !!user, creditsState: creditsLoading ? 'loading' : credits === null ? 'null' : credits, isAdmin: !!isAdmin });
+    debugCrumb('analysis_start', { userPresent: !!user, creditsState: creditsLoading ? 'loading' : credits === null ? 'null' : credits, isAdmin: !!isAdmin, pageOrigin: window.location.origin, onLine: navigator.onLine });
 
     let extractedCombinations: AnalysisStrategy[] = [];
 
@@ -314,7 +314,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
       } catch (err: unknown) {
         analyzeError = err;
-        debugCrumb('attempt_error', { errorMsg: err instanceof Error ? err.message : String(err), errorName: err instanceof Error ? err.name : 'unknown', attempt: attempt + 1 });
+        debugCrumb('attempt_error', { errorMsg: err instanceof Error ? err.message : String(err), errorName: err instanceof Error ? err.name : 'unknown', attempt: attempt + 1, errorContext: (err as { context?: { message?: string } })?.context?.message ?? null });
         if (attempt >= MAX_RETRIES - 1) {
           clearInterval(progressInterval);
           throw err;

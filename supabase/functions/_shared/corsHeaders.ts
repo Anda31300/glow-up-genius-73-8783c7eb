@@ -79,29 +79,23 @@ function getCorsOrigin(req?: Request): string {
 // ── Shared constants ────────────────────────────────────────────────────────
 // W3C distributed tracing headers (baggage, traceparent, tracestate) + Sentry-specific (sentry-trace)
 // Required for Sentry observability SDK to propagate trace context across edge functions.
-const ALLOWED_HEADERS = 'authorization, x-client-info, apikey, content-type, x-device-fp, baggage, sentry-trace, traceparent, tracestate';
+// x-supabase-api-version, x-region, prefer, accept-profile, content-profile: standard Supabase/PostgREST
+// headers sent by supabase-js in some versions — must be whitelisted for preflight to pass.
+const ALLOWED_HEADERS = 'authorization, x-client-info, apikey, content-type, x-device-fp, baggage, sentry-trace, traceparent, tracestate, x-supabase-api-version, x-region, prefer, accept-profile, content-profile';
 const ALLOWED_METHODS = 'POST, GET, OPTIONS, PUT, DELETE';
-
-const CSP_HEADER =
-  "default-src 'self'; img-src 'self' data: blob: https:; script-src 'self'; style-src 'self' 'unsafe-inline'";
-
-const SECURITY_HEADERS: Record<string, string> = {
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'X-XSS-Protection': '1; mode=block',
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-  'Content-Security-Policy': CSP_HEADER,
-};
 
 /**
  * Get CORS headers based on request origin.
+ * Returns only the 5 CORS-specific headers — no security/document headers.
+ * Security headers (CSP, X-Frame-Options, HSTS) belong on HTML document responses,
+ * not on API/preflight responses where they are ignored by browsers and can confuse
+ * mobile browser CORS implementations.
  * Always validates the Origin against the whitelist — no wildcard '*' is ever returned.
  */
 export const getCorsHeaders = (request?: Request): Record<string, string> => {
   const origin = getCorsOrigin(request);
 
   return {
-    ...SECURITY_HEADERS,
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Headers': ALLOWED_HEADERS,
     'Access-Control-Allow-Methods': ALLOWED_METHODS,
