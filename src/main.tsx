@@ -191,7 +191,12 @@ function isChunkLoadError(error: unknown): boolean {
 function recoverFromChunkLoadError(): void {
   if (sessionStorage.getItem(CHUNK_RELOAD_KEY) === '1') return;
   sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
-  window.location.reload();
+  // Use a cache-busting redirect instead of reload() so CDNs that aggressively
+  // cache index.html (e.g. www subdomain edge nodes) are bypassed and the
+  // browser fetches fresh HTML with the current chunk manifest.
+  const url = new URL(window.location.href);
+  url.searchParams.set('_r', String(Date.now()));
+  window.location.replace(url.toString());
 }
 
 // Vite fires this when a preloaded dynamic import chunk cannot be fetched
