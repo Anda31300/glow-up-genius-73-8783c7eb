@@ -19,7 +19,7 @@ export const useImageCompression = () => {
     const {
       maxSizeMB = 2,
       maxWidthOrHeight = 1920,
-      useWebWorker = true,
+      useWebWorker = false,
       initialQuality = 0.8,
     } = options;
 
