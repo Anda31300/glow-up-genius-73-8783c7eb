@@ -29,7 +29,7 @@ import {
 import { getModelStrength, MICROPOLISH_STRENGTH, STRENGTH_FALLBACK, selectMultiGoalStrength } from "../_shared/universalMatrix.ts";
 import { AUTOPILOT_THRESHOLD, EXPERT_SUMMARY_THRESHOLD, ANOMALY_FALLBACK_THRESHOLD, ANOMALY_FLOOR, ANOMALY_SIGMA_MULTIPLIER } from "../_shared/scoringConstants.ts";
 // V29 QUANTUM LOCK FOCUS — target outcome status classification (mirror of src/lib/scoringConstants.ts)
-import { classifyTargetOutcome, type TargetOutcomeStatus } from "../_shared/types/gemini.ts";
+import { classifyTargetOutcome, type TargetOutcomeStatus, type EvaluationScores } from "../_shared/types/gemini.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, sanitizeUserInput, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
@@ -1651,6 +1651,7 @@ serve(async (req) => {
 
           // v12.9.10: LOGIQUE CORRIGÉE - Activation si dimensions différentes
           const requiresMasterCanvas = needsAspectRatioChange;
+          console.log(`[MC Activation v28.x] sourceW=${sourceWidth}, sourceH=${sourceHeight}, targetW=${targetWidth}, targetH=${targetHeight}, dimensionsDiffer=${dimensionsDiffer}, detectedOriginalRatio=${detectedOriginalRatio}, targetAspectRatio=${targetAspectRatio}, requiresMasterCanvas=${requiresMasterCanvas}`);
 
           if (requiresMasterCanvas) {
             currentStage = 'master_canvas';
@@ -2612,9 +2613,9 @@ serve(async (req) => {
                   scene_type: envType === 'outdoor' ? 'exterior' : envType === 'studio' ? 'studio' : envType === 'indoor' ? 'interior' : 'unknown',
                 };
 
-                if (renderMode === 'faithful' && signatureBlend
-                    && (!removalPoints || removalPoints.length === 0)  // v18.12 GUARD: Magic Eraser is surgical — no mood injection
-                    && !requiresMasterCanvas) {                         // v18.12 GUARD: Master Canvas is self-sufficient — no mood injection
+                if (renderMode === 'faithful' && signatureBlend) {
+                  // v27.x: Magic Eraser must remain local; technician reinforcement still applies outside removal zones.
+                  // No mood injection exists in this faithful bridge block, so the old removalPoints guard was overbroad.
                   // v18.11 FAITHFUL QUARANTINE: engine is self-sufficient — inject ONLY the Fusion Bridge.
                   // Short, technical, derivative-aware. No mood descriptions. No DA vocab.
                   const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
@@ -2797,10 +2798,17 @@ serve(async (req) => {
                   const fusionInstruction = fusionByTech[techId] ?? `Execute ${derLabel} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
 
                   // Assemble: Fusion Bridge + Focus Mandate (if applicable)
-                  variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}`;
+                  const eraserZoneQualifier = (removalPoints && removalPoints.length > 0)
+                    ? ' Enhancement applies to all areas OUTSIDE the marked removal zone.'
+                    : '';
+                  variantPrompt = `${variantPrompt}\n\n🔗 TECHNICIAN FUSION [${techId}]: ${fusionInstruction}${eraserZoneQualifier}`;
                   if (focusMandate) {
-                    variantPrompt = `${variantPrompt}\n\n⚡ FOCUS MANDATE [${techId}]: ${focusMandate}`;
-                    console.log(`[Variant ${i}] ⚡ v27.1 Focus Mandate: ${techId} × ${subCategory} × ${intensityMode}`);
+                    // v27.2: FOCUS MANDATE gets eraser locality qualifier (mirrors TECHNICIAN FUSION eraserZoneQualifier)
+                    const focusMandateEraserQualifier = (removalPoints && removalPoints.length > 0)
+                      ? ' Apply this mandate only outside the marked removal zone; keep Magic Eraser strictly local to the selected target.'
+                      : '';
+                    variantPrompt = `${variantPrompt}\n\n⚡ FOCUS MANDATE [${techId}]: ${focusMandate}${focusMandateEraserQualifier}`;
+                    console.log(`[Variant ${i}] ⚡ v27.2 Focus Mandate: ${techId} × ${subCategory} × ${intensityMode}`);
                   }
                   // ── [RuntimeDiag] BLOCK 4 — FOCUS_MANDATE ──────────────────────────────
                   {
@@ -2847,6 +2855,17 @@ serve(async (req) => {
             if (renderMode === 'creative' && removalPoints && removalPoints.length > 0) {
               variantPrompt = `${variantPrompt}\n\nANTI-PERSON GUARD: Do not regenerate human figures or faces in the removal area. Replace with background context only.`;
               console.log(`[Variant ${i}] 🛡️ v18.13 Anti-person guard injected (${removalPoints.length} eraser points)`);
+            }
+
+            // =========================================================
+            // 🛡️ v27.x F6: FAITHFUL ERASER ANTI-PERSON GUARD
+            // =========================================================
+            // Prevents inadvertent person synthesis in fill zones during faithful inpainting.
+            // Does NOT prevent explicit removal of a marked person — only guards against unintended
+            // regeneration of human figures in or around the removed area.
+            if (renderMode === 'faithful' && removalPoints && removalPoints.length > 0) {
+              variantPrompt = `${variantPrompt}\n\nANTI-PERSON GUARD: Do not create, clone, regenerate, or synthesize human faces, eyes, bodies, limbs, or background figures in or around the removal area. If a marked person or object is removed, fill the region with consistent non-human background context only. Preserve all unmarked people exactly.`;
+              console.log(`[Variant ${i}] 🛡️ v27.x Anti-person guard injected (faithful mode, ${removalPoints.length} eraser point(s))`);
             }
 
             // ── [RuntimeDiag] BLOCK 5 — PROMPT_PROVIDER ─────────────────────────────
@@ -3051,7 +3070,7 @@ serve(async (req) => {
             // to surgically remove objects and fill with realistic content.
             // Applied BEFORE compound cap to ensure it's properly bounded.
             // =========================================================
-            const ERASER_BOOST = 0.12;
+            const ERASER_BOOST = renderMode === 'faithful' ? 0.06 : 0.12;
             const hasVariantEraserActive = removalPoints && removalPoints.length > 0;
 
             if (hasVariantEraserActive && !requiresMasterCanvas) {
@@ -3070,7 +3089,7 @@ serve(async (req) => {
             // EXCEPTION: Do NOT cap if DEBLUR or GROUP mode needs higher strength!
             // =========================================================
             const MASTER_CANVAS_MAX_STRENGTH = clampOverride('MASTER_CANVAS_MAX_STRENGTH', bananaModel === 'banana-pro' ? 0.35 : 0.42, 0.10, 0.95); // v24.0: model-aware (NANO=0.42, FLUX=0.35)
-            const deblurNeedsHigherStrength = isBlurry; // DEBLUR needs strength > 0.42
+            const deblurNeedsHigherStrength = isBlurry && !requiresMasterCanvas; // MC already deblurred in pass 1 — cap bypass only for non-MC paths
             const groupNeedsHigherStrength = isGroupCategory && renderMode === 'faithful';
 
             if (requiresMasterCanvas && !needsOutpainting && !deblurNeedsHigherStrength && !groupNeedsHigherStrength && finalStrength > MASTER_CANVAS_MAX_STRENGTH) {
@@ -3542,6 +3561,49 @@ serve(async (req) => {
               console.warn(`[Variant ${i}] ⚠️ Scoring failed, using variant-specific fallback: ${(scores.final_score ?? 0).toFixed(1)}`);
             }
 
+            // [ScoreSnapshot] Phase 1B — P0 CPU MITIGATION: temporarily disabled for generated variants.
+            // REASON: computeRawImageHmac() performs O(imageSize) synchronous work before yielding.
+            // Running it for every generated variant in the live enhance-image stream can trigger CPU Time exceeded.
+            // IMPACT:
+            //   - Current carousel scoring: UNAFFECTED (scores come from in-memory SSE payload).
+            //   - BEFORE/input memory in analyze-image: UNAFFECTED.
+            //   - Generated-output re-upload score inheritance: unavailable for variants generated while this flag is false.
+            // FOLLOW-UP REQUIRED: Generated Output Score Inheritance mission.
+            //   Do NOT re-enable this hot-path write as-is.
+            //   Restore generated-output memory via a safe path:
+            //   1. selected-variant-only snapshot,
+            //   2. deferred/background write,
+            //   3. or separate Edge Function.
+            //   Then add analyze-image dual lookup: same-user + same raw_hmac + same focus_scope,
+            //   checking generated-output snapshots before normal quantum-v2 BEFORE snapshots.
+            const ENABLE_GENERATED_VARIANT_SNAPSHOTS = false;
+            if (ENABLE_GENERATED_VARIANT_SNAPSHOTS) {
+              const _q = (scores as Record<string, unknown>).quantum as EvaluationScores | undefined;
+              if (_q && !scores.isEstimated && imageBase64ForScoring && authenticatedUserId) {
+                try {
+                  const _snapshotSecret = Deno.env.get('SCORING_HMAC_SECRET') ?? null;
+                  if (_snapshotSecret) {
+                    const { computeRawImageHmac, resolveFocusScope, SCORING_VERSION_QUANTUM_AFTER, HMAC_KEY_VERSION, insertScoreSnapshot } = await import('../_shared/imageFingerprint.ts');
+                    const _variantHmac = await computeRawImageHmac(imageBase64ForScoring, _snapshotSecret);
+                    await insertScoreSnapshot(supabase, {
+                      userId: authenticatedUserId,
+                      historyId: typeof historyId === 'string' ? historyId : undefined,
+                      variantIndex: i,
+                      rawHmac: _variantHmac,
+                      hmacKeyVersion: HMAC_KEY_VERSION,
+                      focusScope: resolveFocusScope(subCategory),
+                      scoringVersion: SCORING_VERSION_QUANTUM_AFTER,
+                      scoringMode: 'generated_variant',
+                      evaluation: _q,
+                    });
+                    console.log(`[ScoreSnapshot] 💾 Variant ${i} snapshot stored`);
+                  }
+                } catch (_snapshotErr) {
+                  console.warn(`[ScoreSnapshot] ⚠️ Variant ${i} snapshot failed (non-fatal):`, _snapshotErr);
+                }
+              }
+            }
+
             // P1: Comparative scoring prototype v1 — refinement only, additive, non-blocking
             // Does NOT modify final_score, improvement_delta, or Expert's Choice.
             let comparativeScore: ComparativeScore | undefined;
@@ -3875,6 +3937,7 @@ serve(async (req) => {
             // v23.1: Threshold lowered to 7.2 (expert tolerance) + isEstimated guard removed
             const INITIAL_IDENTITY_THRESHOLD = 7.2;
             if (!isRefinement && !singleShotMode && !identityPassApplied && hasOriginalReference &&
+                !hasVariantEraserActive &&  // v27.x: skip generic Biometric Fortress in Magic Eraser mode; eraser-induced identity variance must not trigger a blind corrective pass
                 scores.identity_preservation !== undefined && scores.identity_preservation < INITIAL_IDENTITY_THRESHOLD) {
               console.log(`[Variant ${i}] 🔒 v23.1 BIOMETRIC FORTRESS: identity=${(scores.identity_preservation ?? 0).toFixed(1)} < ${INITIAL_IDENTITY_THRESHOLD} → corrective pass`);
               await sendEvent({ type: 'status', message: `🛡️ Stabilisation identité variante ${i + 1}...` });
