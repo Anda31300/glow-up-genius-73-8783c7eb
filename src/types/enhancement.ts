@@ -4,6 +4,7 @@
  * Source of truth: supabase/functions/_shared/types/api.ts
  * These types ensure type-safety between Frontend (React) and Backend (Supabase Edge Functions).
  */
+import { TechnicianSlot } from "@/lib/technicianSlots";
 
 // ========================================
 // STRATEGY TYPES
@@ -272,6 +273,8 @@ export interface EnhancementFlowProps {
    *    enriches the character but character is NOT injected at generation time.
    */
   sourceMode?: 'image' | 'character' | 'character_training';
+  /** Slot Picker v28.x: pre-selected technician per generation slot (Faithful mode only). */
+  initialTechnicianSlots?: TechnicianSlot[];
 }
 
 export interface EnhancementStrategy {

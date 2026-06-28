@@ -86,6 +86,7 @@ export const EnhancementFlow = ({
   characterId = null,
   characterIds = null,
   sourceMode,
+  initialTechnicianSlots,
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -134,7 +135,10 @@ export const EnhancementFlow = ({
     localStorage.setItem('glowrate_requested_variants', String(n));
   };
   // Slot Picker: user-assigned technician per generation slot (Faithful mode only, v28.x)
-  const [technicianSlots, setTechnicianSlots] = useState<TechnicianSlot[]>(() => buildDefaultSlots(4));
+  // Seeded from initialTechnicianSlots (passed via navigate state from Upload.tsx) if available
+  const [technicianSlots, setTechnicianSlots] = useState<TechnicianSlot[]>(
+    () => (initialTechnicianSlots && initialTechnicianSlots.length > 0) ? initialTechnicianSlots : buildDefaultSlots(4)
+  );
 
   // === State: Hooks ===
   const {

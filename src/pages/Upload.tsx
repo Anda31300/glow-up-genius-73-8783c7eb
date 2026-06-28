@@ -43,6 +43,13 @@ import CharacterCreatePromptDialog from "@/components/CharacterCreatePromptDialo
 import { useCharacterCreatePrompt } from "@/hooks/useCharacterCreatePrompt";
 import CharacterTrainingResult from "@/components/CharacterTrainingResult";
 import { cn } from "@/lib/utils";
+import {
+  type TechnicianSlug,
+  type TechnicianSlot,
+  TECHNICIAN_LABELS,
+  DEFAULT_SLOT_TECHNICIANS,
+  buildDefaultSlots,
+} from "@/lib/technicianSlots";
 import TrialActiveBanner from "@/components/TrialActiveBanner";
 import { FreemiumPaywallDialog } from "@/components/FreemiumPaywallDialog";
 import { isMobileDebugEnabled, getDebugReport } from "@/lib/mobileDebug";
@@ -113,6 +120,8 @@ const Upload = () => {
     setRequestedVariants(n);
     localStorage.setItem('glowrate_requested_variants', String(n));
   };
+  // Slot Picker: user-assigned technician per generation slot (Faithful mode only, v28.x)
+  const [technicianSlots, setTechnicianSlots] = useState<TechnicianSlot[]>(() => buildDefaultSlots(4));
   // Pro Tools: Aspect Ratio & Magic Eraser
   const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
@@ -581,6 +590,8 @@ const Upload = () => {
         characterId: selectedCharacterIds[0] ?? undefined,
         characterIds: selectedCharacterIds.length > 1 ? selectedCharacterIds : undefined,
         autoStart: true,
+        // Slot Picker: forward user-selected technician assignments (Faithful only, v28.x)
+        ...(renderMode === 'faithful' ? { technicianSlots: technicianSlots.slice(0, requestedVariants) } : {}),
       },
     });
   };
@@ -984,6 +995,45 @@ const Upload = () => {
               </p>
             </div>
 
+            {/* Slot Picker — Faithful mode only, assign technician per variant slot (v28.x) */}
+            {renderMode === 'faithful' && (
+              <div className="space-y-2 border border-border/50 rounded-xl p-4 bg-muted/20">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {language === 'fr' ? 'Techniciens assignés aux variantes' : 'Technicians assigned to variants'}
+                </p>
+                <div className="space-y-2">
+                  {Array.from({ length: requestedVariants }, (_, slotIdx) => {
+                    const currentTech: TechnicianSlug = (technicianSlots[slotIdx]?.technician as TechnicianSlug) ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
+                    return (
+                      <div key={slotIdx} className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground w-6 shrink-0">V{slotIdx + 1}</span>
+                        <div className="flex gap-1 flex-wrap">
+                          {(Object.keys(TECHNICIAN_LABELS) as TechnicianSlug[]).map(slug => (
+                            <button
+                              key={slug}
+                              type="button"
+                              onClick={() => setTechnicianSlots(prev => {
+                                const next = buildDefaultSlots(4).map((d, idx) => prev[idx] ?? d);
+                                next[slotIdx] = { slotIndex: slotIdx, technician: slug };
+                                return next;
+                              })}
+                              className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
+                                currentTech === slug
+                                  ? 'bg-primary text-primary-foreground border-primary'
+                                  : 'bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
+                              }`}
+                            >
+                              {TECHNICIAN_LABELS[slug][language === 'fr' ? 'fr' : 'en']}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Continue → Category/Zone step */}
             <div className="flex justify-center">
               <Button
@@ -1204,7 +1254,9 @@ const Upload = () => {
                       sourceMode: sourceMode,
                       characterId: selectedCharacterIds[0] ?? undefined,
                       characterIds: selectedCharacterIds.length > 1 ? selectedCharacterIds : undefined,
-                      autoStart: true
+                      autoStart: true,
+                      // Slot Picker: forward user-selected technician assignments (Faithful only, v28.x)
+                      ...(renderMode === 'faithful' ? { technicianSlots: technicianSlots.slice(0, requestedVariants) } : {}),
                     }
                   });
                 }}

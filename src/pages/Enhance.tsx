@@ -224,6 +224,7 @@ export default function Enhance() {
               characterId={location.state?.characterId ?? location.state?.selectedCharacterId ?? null}
               characterIds={location.state?.characterIds ?? null}
               sourceMode={location.state?.sourceMode}
+              initialTechnicianSlots={Array.isArray(location.state?.technicianSlots) ? location.state.technicianSlots : undefined}
             />
           </Suspense>
         </EnhancementFlowErrorBoundary>
