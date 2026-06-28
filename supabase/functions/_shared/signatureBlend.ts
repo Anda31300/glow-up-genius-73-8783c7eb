@@ -1313,13 +1313,13 @@ export const TECHNICIAN_WEAKNESS_AFFINITY: Record<string, Record<TechnicianType,
   VISUAL_POP:       { sculptor: 'SECONDARY', colorist: 'PRIMARY',   optician: 'SECONDARY', restorer: 'AWARE' },
   COLOR_HARMONY:    { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'SUPPORT',   restorer: 'SECONDARY' },
   MOOD_ALIGNMENT:   { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'AWARE',     restorer: 'AWARE' },
-  SKIN_TONE:        { sculptor: 'AWARE',     colorist: 'PRIMARY',   optician: 'AWARE',     restorer: 'SECONDARY' },
+  SKIN_TONE:        { sculptor: 'AWARE',     colorist: 'SECONDARY', optician: 'AWARE',     restorer: 'SECONDARY' },
   SHARPNESS:        { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY' },
   RESOLUTION:       { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY' },
   COMPOSITION:      { sculptor: 'SECONDARY', colorist: 'SUPPORT',   optician: 'PRIMARY',   restorer: 'AWARE' },
   DENOISE:          { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'PRIMARY' },
   SKIN_TEXTURE:     { sculptor: 'SUPPORT',   colorist: 'SUPPORT',   optician: 'AWARE',     restorer: 'PRIMARY' },
-  OSTEOLOGICAL:     { sculptor: 'SECONDARY', colorist: 'AWARE',     optician: 'AWARE',     restorer: 'PRIMARY' },
+  OSTEOLOGICAL:     { sculptor: 'SECONDARY', colorist: 'AWARE',     optician: 'AWARE',     restorer: 'SECONDARY' },
   FEATURE_FIDELITY: { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'SUPPORT',   restorer: 'PRIMARY' },
   OUTFIT_COHERENCE: { sculptor: 'SUPPORT',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
   BACKGROUND_LOGIC: { sculptor: 'SECONDARY', colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
@@ -2047,7 +2047,8 @@ function buildSculptorBlend(
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
     philosophy: `COLORIST: Cinematic color grading.
 ${tintTag} ${shadowTag} ${midtoneTag} ${highlightTag} ${avatarTag}
-${depthTag} ${contrastTag}`,
+${depthTag} ${contrastTag}
+Selectively applied: strong where weak, minimal where already successful.`,
     technicalDirectives: `V2: Split toning mastery.
 ${dzp.warmthShift >= 200 ? 'Warm palette, golden.' : dzp.warmthShift <= -100 ? 'Cool palette, teal.' : 'Balanced tones.'}
 ${dzp.saturationMod > 0 ? 'Vibrant colors.' : dzp.saturationMod < 0 ? 'Refined desaturation.' : 'True colors.'}
@@ -2269,7 +2270,8 @@ ${tintTag} ${thermalTag} ${eraserTag}
 ${noiseTag} ${blurTag}
 Dehaze applied. High definition. Vibrant colors.
 ${rolloffTag} Leica quality.
-IRIS IDENTITY LOCK: preserve original iris color, pupil appearance, and natural catchlights. No contact lenses, no colored iris effects, no glowing eyes.`,
+IRIS IDENTITY LOCK: preserve original iris color, pupil appearance, and natural catchlights. No contact lenses, no colored iris effects, no glowing eyes.
+Selectively applied: strong where weak, minimal where already successful.`,
     technicalDirectives: `V3: Optical precision mastery.
 ${wbTag} Chromatic aberration removed. Lens distortion corrected.
 85mm portrait quality. No HDR. No halos. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Optical excellence.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v3 || dzp.faithfulGoal || '')}`,
@@ -2440,7 +2442,8 @@ function buildCorrectorBlend(
     philosophy: `RESTORER: Pure technical correction.
 No creative effects. No relighting. Texture preserved 100%.
 Tone transitions smoothed. ${skinTag} ${blackTag}
-${corrTag} Same photo, better quality.`,
+${corrTag} Same photo, better quality.
+Selectively applied: strong where weak, minimal where already successful.`,
     technicalDirectives: `V4: Frequency separation mastery.
 Pores and grain untouched. Noise reduced. White balance neutral.
 No color grading. No artistic effects. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Technical excellence.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v4 || dzp.faithfulGoal || '')}`,
