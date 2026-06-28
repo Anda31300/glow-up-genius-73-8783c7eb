@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { addPendingHistory } from "@/lib/pendingQueue";
 import { useAutoReport } from "@/hooks/useAutoReport";
 import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
+import { debugCrumb, resetDebugTrace } from "@/lib/mobileDebug";
 
 // ========================================
 // TYPES
@@ -139,6 +140,9 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             backendUp, credits, creditsLoading, isAdmin, compressImage, navigate, t,
             setStep, setOriginalImageUrl, setEnhancementMode, setImageData } = deps;
 
+    resetDebugTrace();
+    debugCrumb('analysis_start', { userPresent: !!user, creditsState: creditsLoading ? 'loading' : credits === null ? 'null' : credits, isAdmin: !!isAdmin });
+
     let extractedCombinations: AnalysisStrategy[] = [];
 
     // Check if user is authenticated
@@ -189,18 +193,23 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         if (import.meta.env.DEV) console.log(`[Upload] Starting analysis attempt ${attempt + 1}/${MAX_RETRIES}`);
 
         const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
+        debugCrumb('blob_fetch_start', { base64Length: base64Data.length });
         blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
+        debugCrumb('blob_fetch_done', { blobSizeBytes: blob?.size ?? 0 });
 
         if (import.meta.env.DEV) console.log('[Upload] Original blob size:', blob.size);
         setAnalysisProgress(prev => ({ ...prev, status: 'compressing' }));
 
+        debugCrumb('compress_start', { blobSizeBytes: blob?.size ?? 0, fileMime: 'image/jpeg' });
         compressedFile = await compressImage(
           new File([blob], 'image.jpg', { type: 'image/jpeg' }),
           { maxSizeMB: 0.5, maxWidthOrHeight: 1536, initialQuality: 0.8 }
         );
+        debugCrumb('compress_done', { compressedBytes: compressedFile?.size ?? 0 });
         if (import.meta.env.DEV) console.log('[Upload] Compressed to:', compressedFile.size, 'bytes (~', (compressedFile.size / 1024).toFixed(0), 'KB)');
 
         // S02 Fix 2A — FileReader now rejects on error and on 15s timeout (was: resolve-only, no recovery path)
+        debugCrumb('filereader_start', { compressedBytes: compressedFile?.size ?? 0 });
         const compressedBase64 = await Promise.race([
           new Promise<string>((resolve, reject) => {
             const reader = new FileReader();
@@ -208,13 +217,14 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
               const result = reader.result as string;
               resolve(result.split(',')[1]);
             };
-            reader.onerror = () => reject(new Error('FILEREADER_ERROR'));
+            reader.onerror = () => { debugCrumb('filereader_error', {}); reject(new Error('FILEREADER_ERROR')); };
             reader.readAsDataURL(compressedFile);
           }),
           new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('FILEREADER_TIMEOUT')), 15000)
+            setTimeout(() => { debugCrumb('filereader_timeout', {}); reject(new Error('FILEREADER_TIMEOUT')); }, 15000)
           ),
         ]);
+        debugCrumb('filereader_done', { base64Length: compressedBase64.length });
 
         if (import.meta.env.DEV) console.log('[DIAGNOSTIC] About to invoke analyze-image', {
           timestamp: new Date().toISOString(),
@@ -227,6 +237,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         });
 
         setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'analyzing' }));
+        debugCrumb('invoke_start', { payloadKb: Math.round(compressedBase64.length / 1024), attempt: attempt + 1 });
 
         const invokePromise = supabase.functions.invoke('analyze-image', {
           headers: { 'X-Device-FP': getDeviceFingerprint() },
@@ -255,6 +266,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         );
 
         const response = await Promise.race([invokePromise, invokeTimeout]) as InvokeResponse;
+        debugCrumb('invoke_response', { hasData: !!response.data, hasError: !!response.error, status: (response.error as { status?: number } | null)?.status ?? null });
 
         if (import.meta.env.DEV) console.log('[DIAGNOSTIC] analyze-image response received', {
           timestamp: new Date().toISOString(),
@@ -302,6 +314,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
       } catch (err: unknown) {
         analyzeError = err;
+        debugCrumb('attempt_error', { errorMsg: err instanceof Error ? err.message : String(err), errorName: err instanceof Error ? err.name : 'unknown', attempt: attempt + 1 });
         if (attempt >= MAX_RETRIES - 1) {
           clearInterval(progressInterval);
           throw err;

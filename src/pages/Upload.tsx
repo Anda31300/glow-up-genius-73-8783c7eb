@@ -45,6 +45,30 @@ import CharacterTrainingResult from "@/components/CharacterTrainingResult";
 import { cn } from "@/lib/utils";
 import TrialActiveBanner from "@/components/TrialActiveBanner";
 import { FreemiumPaywallDialog } from "@/components/FreemiumPaywallDialog";
+import { isMobileDebugEnabled, getDebugReport } from "@/lib/mobileDebug";
+
+const MobileDebugBar = () => {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    const report = getDebugReport();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(report).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }).catch(() => window.prompt('Copy trace:', report));
+    } else {
+      window.prompt('Copy trace:', report);
+    }
+  };
+  return (
+    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#111', color: '#4ade80', padding: '6px 12px', zIndex: 9999, fontSize: '11px', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'monospace' }}>
+      <span>🔍 debug:mobile</span>
+      <button onClick={handleCopy} style={{ padding: '3px 8px', background: copied ? '#4ade80' : '#1a1a1a', color: copied ? '#111' : '#4ade80', border: '1px solid #4ade80', borderRadius: '3px', cursor: 'pointer', fontSize: '11px' }}>
+        {copied ? '✓ copied' : 'copy trace'}
+      </button>
+    </div>
+  );
+};
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -1219,6 +1243,7 @@ const Upload = () => {
         onOpenChange={setShowEarlyPaywall}
         variant="caseB"
       />
+      {isMobileDebugEnabled() && <MobileDebugBar />}
     </div>
   );
 };
