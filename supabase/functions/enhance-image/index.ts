@@ -377,6 +377,22 @@ serve(async (req) => {
       body.variantStartIndex >= 0 &&
       body.variantStartIndex <= 3
     ) ? body.variantStartIndex : 0;
+    // Slot Picker: user-selected technician per slot (Faithful mode only, v28.x)
+    const TECHNICIAN_TO_BLEND_MAP: Record<string, number> = { sculptor: 0, colorist: 1, optician: 2, restorer: 3 };
+    const technicianSlots: Array<{ slotIndex: number; technician: string }> | null = (() => {
+      if (renderMode !== 'faithful' || !Array.isArray(body.technicianSlots)) return null;
+      const valid = (body.technicianSlots as Array<unknown>).filter((s): s is { slotIndex: number; technician: string } =>
+        typeof s === 'object' && s !== null &&
+        typeof (s as Record<string, unknown>).slotIndex === 'number' &&
+        (s as { slotIndex: number }).slotIndex >= 0 && (s as { slotIndex: number }).slotIndex <= 3 &&
+        typeof (s as Record<string, unknown>).technician === 'string' &&
+        (s as { technician: string }).technician in TECHNICIAN_TO_BLEND_MAP
+      ).slice(0, 4);
+      return valid.length > 0 ? valid : null;
+    })();
+    if (technicianSlots) {
+      console.log(`[enhance-image] 🎯 SLOT PICKER: ${technicianSlots.map(s => `V${s.slotIndex + 1}=${s.technician}`).join(', ')}`);
+    }
     const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
     // v16.5: initialWeaknesses REMOVED — 1st generation lets prompting system express freely.
@@ -2399,7 +2415,13 @@ serve(async (req) => {
                 : undefined;
               // V30 SEMANTIC WEIGHT PROPAGATION: forward normalized weights so secondary/tertiary accents
               // are injected proportionally into the signature blend philosophy (weight-tier + char budget).
-              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized, creativeSkinPolicy);
+              // Slot Picker: resolve effective blend index from user selection (v28.x)
+              const _slotPickerEntry = technicianSlots ? technicianSlots.find(s => s.slotIndex === i) : null;
+              const effectiveBlendIndex = _slotPickerEntry ? (TECHNICIAN_TO_BLEND_MAP[_slotPickerEntry.technician] ?? i) : i;
+              if (_slotPickerEntry) {
+                console.log(`[Variant ${i}] 🎯 SLOT PICKER: → ${_slotPickerEntry.technician} (blendIndex=${effectiveBlendIndex})`);
+              }
+              signatureBlend = getSignatureBlend(effectiveBlendIndex, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized, creativeSkinPolicy);
 
               // ── [RuntimeDiag] BLOCK 3 — QUANTUM_DIRECTIVE ────────────────────────────
               {
@@ -4271,7 +4293,8 @@ serve(async (req) => {
                 intensity: intensityMode,
                 derivative,
                 detailLevel,
-                signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined
+                signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined,
+                ...(renderMode === 'faithful' && technicianSlots ? { selectedTechnician: technicianSlots.find(s => s.slotIndex === i)?.technician } : {}),
               },
               // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display
               strategy: {

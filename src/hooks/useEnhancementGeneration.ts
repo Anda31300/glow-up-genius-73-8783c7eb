@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { TechnicianSlot } from "@/lib/technicianSlots";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { translations } from "@/lib/translations";
@@ -126,6 +127,8 @@ export interface GenerationContext {
   requestedVariants?: number;
   // Retry: start generation from specific technician slot (0-3)
   variantStartIndex?: number;
+  // Slot Picker: user-selected technician per slot in Faithful mode (v28.x)
+  technicianSlots?: TechnicianSlot[];
 }
 
 /** Auto-Pilot savings data from backend */
@@ -323,6 +326,8 @@ export async function executeGeneration(
       requestedVariants: ctx.requestedVariants && ctx.requestedVariants >= 1 && ctx.requestedVariants <= 4 ? ctx.requestedVariants : 4,
       // Retry: forward technician slot to backend
       ...(typeof ctx.variantStartIndex === 'number' && ctx.variantStartIndex >= 0 && ctx.variantStartIndex <= 3 ? { variantStartIndex: ctx.variantStartIndex } : {}),
+      // Slot Picker: forward user-selected technician assignments (Faithful only, v28.x)
+      ...(ctx.renderMode !== 'creative' && Array.isArray(ctx.technicianSlots) && ctx.technicianSlots.length > 0 ? { technicianSlots: ctx.technicianSlots } : {}),
       // v15.1 BU3: Auto-Pilot continuation — only generate remaining variants
       ...(ctx.continuationParams ? ctx.continuationParams : {}),
       // 🧪 Admin mock mode — bypasses generation API

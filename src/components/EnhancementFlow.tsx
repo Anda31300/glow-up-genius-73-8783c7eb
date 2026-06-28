@@ -23,6 +23,13 @@ import { useEnhancementIteration } from "@/hooks/useEnhancementIteration";
 import { useStatePersistence } from "@/hooks/useStatePersistence";
 import { executeGeneration, executeRefinement } from "@/hooks/useEnhancementGeneration";
 import {
+  type TechnicianSlug,
+  type TechnicianSlot,
+  TECHNICIAN_LABELS,
+  DEFAULT_SLOT_TECHNICIANS,
+  buildDefaultSlots,
+} from "@/lib/technicianSlots";
+import {
   executeSelectImage,
   executeValidateImage,
 } from "@/hooks/useEnhancementActions";
@@ -126,6 +133,8 @@ export const EnhancementFlow = ({
     setRequestedVariants(n);
     localStorage.setItem('glowrate_requested_variants', String(n));
   };
+  // Slot Picker: user-assigned technician per generation slot (Faithful mode only, v28.x)
+  const [technicianSlots, setTechnicianSlots] = useState<TechnicianSlot[]>(() => buildDefaultSlots(4));
 
   // === State: Hooks ===
   const {
@@ -352,6 +361,8 @@ export const EnhancementFlow = ({
       characterId,
       // P1-14: user-selected variant count
       requestedVariants,
+      // Slot Picker: pass user-assigned technician slots (Faithful mode only, v28.x)
+      technicianSlots,
     }, modeOverride);
   };
 
@@ -685,6 +696,44 @@ export const EnhancementFlow = ({
           )}
 
           <IterationGoalsCard />
+
+          {renderMode === 'faithful' && iterationCount === 0 && enhancedImages.length === 0 && !enhancing && (
+            <Card className="p-4">
+              <p className="text-xs font-medium text-muted-foreground mb-3">
+                {language === 'fr' ? 'Techniciens assignés aux variantes' : 'Technicians assigned to variants'}
+              </p>
+              <div className="space-y-2">
+                {Array.from({ length: requestedVariants }, (_, slotIdx) => {
+                  const currentTech: TechnicianSlug = (technicianSlots[slotIdx]?.technician as TechnicianSlug) ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
+                  return (
+                    <div key={slotIdx} className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground w-6 shrink-0">V{slotIdx + 1}</span>
+                      <div className="flex gap-1 flex-wrap">
+                        {(Object.keys(TECHNICIAN_LABELS) as TechnicianSlug[]).map(slug => (
+                          <button
+                            key={slug}
+                            type="button"
+                            onClick={() => setTechnicianSlots(prev => {
+                              const next = buildDefaultSlots(4).map((d, idx) => prev[idx] ?? d);
+                              next[slotIdx] = { slotIndex: slotIdx, technician: slug };
+                              return next;
+                            })}
+                            className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
+                              currentTech === slug
+                                ? 'bg-primary text-primary-foreground border-primary'
+                                : 'bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
+                            }`}
+                          >
+                            {TECHNICIAN_LABELS[slug][language === 'fr' ? 'fr' : 'en']}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
 
           <GenerationProgressView autoStart={autoStart} />
 
