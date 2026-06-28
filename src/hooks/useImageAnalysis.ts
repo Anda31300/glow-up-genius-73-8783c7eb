@@ -200,14 +200,21 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         );
         if (import.meta.env.DEV) console.log('[Upload] Compressed to:', compressedFile.size, 'bytes (~', (compressedFile.size / 1024).toFixed(0), 'KB)');
 
-        const compressedBase64 = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const result = reader.result as string;
-            resolve(result.split(',')[1]);
-          };
-          reader.readAsDataURL(compressedFile);
-        });
+        // S02 Fix 2A — FileReader now rejects on error and on 15s timeout (was: resolve-only, no recovery path)
+        const compressedBase64 = await Promise.race([
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const result = reader.result as string;
+              resolve(result.split(',')[1]);
+            };
+            reader.onerror = () => reject(new Error('FILEREADER_ERROR'));
+            reader.readAsDataURL(compressedFile);
+          }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('FILEREADER_TIMEOUT')), 15000)
+          ),
+        ]);
 
         if (import.meta.env.DEV) console.log('[DIAGNOSTIC] About to invoke analyze-image', {
           timestamp: new Date().toISOString(),

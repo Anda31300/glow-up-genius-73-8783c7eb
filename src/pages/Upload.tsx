@@ -335,15 +335,54 @@ const Upload = () => {
 
   // v16.3: Category is now the LAST step before analysis (after mode selection)
   const handleCategorySelect = async (cat: string, subCat: string, derivs: string[], weights?: Record<string, number>) => {
-    // P0.5 — Pre-analysis credit gate: require only 1 credit (analysis cost).
-    // Generation credit check remains in useEnhancementGeneration (model-aware, defense in depth).
-    const userCredits = credits ?? 0;
-    const requiredCredits = 1;
-    if (!isAdmin && userCredits < requiredCredits) {
+    // S03 Fix 3A — auth check BEFORE credits gate (iOS Safari ITP can clear session → user=null → credits=null → wrong error)
+    if (!user) {
       toast.error(
         language === 'fr'
-          ? `Crédits insuffisants : ${userCredits}/${requiredCredits} requis.`
-          : `Not enough credits: ${userCredits}/${requiredCredits} required.`,
+          ? 'Session expirée. Veuillez vous reconnecter.'
+          : 'Session expired. Please log in.',
+        {
+          duration: 6000,
+          action: {
+            label: language === 'fr' ? 'Se connecter' : 'Log in',
+            onClick: () => navigate('/auth'),
+          },
+        }
+      );
+      return;
+    }
+    // S01 Fix 1A — safe credits gate: mirrors useImageAnalysis.ts:157 pattern
+    // credits ?? 0 was treating null (network/auth failure) as zero → false "insufficient credits"
+    const requiredCredits = 1;
+    if (creditsLoading) {
+      toast.info(
+        language === 'fr'
+          ? 'Chargement des crédits… Veuillez patienter.'
+          : 'Loading credits… Please wait.',
+        { duration: 3000 }
+      );
+      return;
+    }
+    if (!isAdmin && credits === null) {
+      toast.error(
+        language === 'fr'
+          ? 'Crédits non chargés. Vérifiez votre connexion et réessayez.'
+          : 'Credits could not be loaded. Check your connection and try again.',
+        {
+          duration: 6000,
+          action: {
+            label: language === 'fr' ? 'Réessayer' : 'Retry',
+            onClick: () => window.location.reload(),
+          },
+        }
+      );
+      return;
+    }
+    if (!isAdmin && credits !== null && credits < requiredCredits) {
+      toast.error(
+        language === 'fr'
+          ? `Crédits insuffisants : ${credits}/${requiredCredits} requis.`
+          : `Not enough credits: ${credits}/${requiredCredits} required.`,
         {
           duration: 6000,
           action: {
