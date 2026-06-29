@@ -2430,6 +2430,14 @@ serve(async (req) => {
                 console.log(`[Variant ${i}] [RuntimeDiag] QD: isRefinement=${isRefinement}, refinementTargets=${refinementTargetsForDirective ? 'SET' : 'UNDEFINED'}, weaknessCount=unknown, qdLines=${_rtdQdLines}, qdChars=${signatureBlend?.quantumDirective?.length ?? 0}, techId="${_rtdTechId}"`);
               }
               // ─────────────────────────────────────────────────────────────────────────
+              // [SlotPickerRuntime] combined routing verification (v28.1)
+              {
+                const _spPhilosophy = (signatureBlend?.philosophy || '').split(':')[0].trim() || 'UNKNOWN';
+                const _spSelected = _slotPickerEntry ? _slotPickerEntry.technician : 'default';
+                const _spExpected = _slotPickerEntry ? _slotPickerEntry.technician.toUpperCase() : '';
+                const _spMismatch = _slotPickerEntry && _spPhilosophy !== _spExpected;
+                console.log(`[SlotPickerRuntime] slot=${i} selected=${_spSelected} effectiveBlendIndex=${effectiveBlendIndex} techId=${_spPhilosophy}${_spMismatch ? ' ⚠️MISMATCH' : ''}`);
+              }
 
               // 🔬 M3.3: Deblur scope lock — Full Image + Background only
               const normalizedSubCategoryForDeblurGate = (subCategory || '').toLowerCase();
@@ -2922,7 +2930,8 @@ serve(async (req) => {
               const der = derivative || derivatives?.[0] || '';
               const dzpMeta = der ? getDerivativeZonePriority(der) : null;
               // 🎯 v25.0: Per-technician goal for SSE card description
-              const techKey = (['v1', 'v2', 'v3', 'v4'] as const)[i] || 'v1';
+              // v28.1 bug fix: use effectiveBlendIndex (slot picker routing) not i (variant position)
+              const techKey = (['v1', 'v2', 'v3', 'v4'] as const)[effectiveBlendIndex] || 'v1';
               const goal = dzpMeta?.faithfulGoals?.[techKey] || dzpMeta?.faithfulGoal;
               // v28.2: Extract condensed technical diagnosis (first sentence of coherentPrompt)
               const techDiagnosis = recipeCoherentPrompt
