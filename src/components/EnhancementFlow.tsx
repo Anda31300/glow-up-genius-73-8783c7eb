@@ -574,7 +574,7 @@ export const EnhancementFlow = ({
     enhancing, analyzing, enhancedImages, allGeneratedImages,
     generationMessage, generationProgress, stageLabel, lastGeneratedVariants,
     // Mode
-    enhancementMode, renderMode, bananaModel, autoModeInfo,
+    enhancementMode, renderMode, bananaModel, autoModeInfo, technicianSlots,
     // Strategies
     currentStrategies, selectedStrategy, reinforcementInfo, contextWeights,
     // Scoring
@@ -609,7 +609,7 @@ export const EnhancementFlow = ({
     initialQuantumScores, analysisPreview, autoPilotSavings, isGeneratingRemaining,
     activeTab, selectedImage, selectedModel, currentAdvice, currentExplanation,
     newVariantsHighlight, scoresReady, canContinue, autoModeInfo, lastGeneratedVariants,
-    language, t,
+    technicianSlots, language, t,
   ]);
 
   // === Early return after all hooks (React Rules of Hooks compliance) ===

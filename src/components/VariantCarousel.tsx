@@ -135,7 +135,7 @@ export const VariantCarousel = memo(({
   onRetryVariant,
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
-  const { renderMode, enhancementMode } = useEnhancement();
+  const { renderMode, enhancementMode, technicianSlots } = useEnhancement();
 
   // v16.5: Creative mode — identity criteria are less relevant, gray them out
   const isCreativeIntense = renderMode === 'creative' && enhancementMode === 'intense';
@@ -351,13 +351,16 @@ export const VariantCarousel = memo(({
             <CarouselItem key={idx} className="pl-6 basis-1/2">
               <div className="space-y-3">
                 {/* [v28.1] Technician header label — Faithful mode, fully localized via slug.
-                    Fallback order: variant.selectedTechnician → DEFAULT_SLOT_TECHNICIANS[slot] */}
+                    Priority: variant.selectedTechnician → technicianSlots[slot] → DEFAULT_SLOT_TECHNICIANS[slot] */}
                 {renderMode === 'faithful' && (() => {
                   const slotIndex = typeof variant.index === 'number' ? variant.index : idx;
                   const rawSlug = variant.selectedTechnician as TechnicianSlug | undefined;
+                  const ctxSlug = technicianSlots?.[slotIndex]?.technician as TechnicianSlug | undefined;
                   const slug: TechnicianSlug = (rawSlug && TECHNICIAN_LABELS[rawSlug])
                     ? rawSlug
-                    : DEFAULT_SLOT_TECHNICIANS[slotIndex] ?? DEFAULT_SLOT_TECHNICIANS[0];
+                    : (ctxSlug && TECHNICIAN_LABELS[ctxSlug])
+                      ? ctxSlug
+                      : DEFAULT_SLOT_TECHNICIANS[slotIndex] ?? DEFAULT_SLOT_TECHNICIANS[0];
                   const lang = language as Language;
                   const techName = TECHNICIAN_LABELS[slug][lang] ?? TECHNICIAN_LABELS[slug]['en'];
                   const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
@@ -703,13 +706,16 @@ export const VariantCarousel = memo(({
                 {/* Strategy details */}
                 {(() => {
                   // Faithful mode: display selected technician plan, never Creative recipe names.
-                  // Fallback order: variant.selectedTechnician → DEFAULT_SLOT_TECHNICIANS[slot]
+                  // Priority: variant.selectedTechnician → technicianSlots[slot] → DEFAULT_SLOT_TECHNICIANS[slot]
                   if (renderMode === 'faithful') {
                     const slotIdx2 = typeof variant.index === 'number' ? variant.index : idx;
                     const rawSlug2 = variant.selectedTechnician as TechnicianSlug | undefined;
+                    const ctxSlug2 = technicianSlots?.[slotIdx2]?.technician as TechnicianSlug | undefined;
                     const techSlug: TechnicianSlug = (rawSlug2 && TECHNICIAN_LABELS[rawSlug2])
                       ? rawSlug2
-                      : DEFAULT_SLOT_TECHNICIANS[slotIdx2] ?? DEFAULT_SLOT_TECHNICIANS[0];
+                      : (ctxSlug2 && TECHNICIAN_LABELS[ctxSlug2])
+                        ? ctxSlug2
+                        : DEFAULT_SLOT_TECHNICIANS[slotIdx2] ?? DEFAULT_SLOT_TECHNICIANS[0];
                     const lang = language as Language;
                     const techName = TECHNICIAN_LABELS[techSlug][lang] ?? TECHNICIAN_LABELS[techSlug]['en'];
                     const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];

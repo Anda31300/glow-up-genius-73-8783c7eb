@@ -16,6 +16,7 @@ import type {
   TargetOutcome,
 } from "@/types/enhancement";
 import type { AdaptiveGoal, ScoreHistory } from "@/lib/adaptivePrompts";
+import type { TechnicianSlot } from "@/lib/technicianSlots";
 
 // ========================================
 // CONTEXT SHAPE
@@ -55,6 +56,8 @@ export interface EnhancementContextValue {
   renderMode: 'faithful' | 'creative';
   bananaModel: 'banana' | 'banana-pro';
   autoModeInfo: Record<string, unknown> | null;
+  /** User-selected technician per slot in Faithful mode. Used by VariantCarousel for display-only labeling. */
+  technicianSlots: TechnicianSlot[];
 
   // --- Strategies ---
   currentStrategies: EnhancementStrategy[];

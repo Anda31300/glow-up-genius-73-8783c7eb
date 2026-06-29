@@ -188,6 +188,40 @@ git diff --check: WHITESPACE OK
 
 ---
 
+---
+
+## ADDENDUM — Custom slot preservation in VariantCarousel (commit 2)
+
+**Issue identified post-commit:** The fallback `DEFAULT_SLOT_TECHNICIANS[slotIndex]` was wrong for custom duplicate selections. Example: user selects V1=sculptor, V2=sculptor, V3=colorist. Without the user's actual `technicianSlots`, fallback gives V2=colorist (default order), not V2=sculptor.
+
+**Root cause of addendum:** `technicianSlots` was not available in `VariantCarousel` — it lived in `EnhancementFlow` state only and was not propagated to the context.
+
+**Correction applied:**
+
+| File | Change |
+|------|--------|
+| `src/contexts/EnhancementContext.tsx` | Added `TechnicianSlot` import + `technicianSlots: TechnicianSlot[]` to `EnhancementContextValue` interface |
+| `src/components/EnhancementFlow.tsx` | Added `technicianSlots` to useMemo context value + deps array |
+| `src/components/VariantCarousel.tsx` | Read `technicianSlots` from `useEnhancement()` context, added as priority 2 in slug resolution |
+
+**New slug resolution priority in VariantCarousel (Faithful mode):**
+```
+1. variant.selectedTechnician     (SSE metadata from backend — correct when sent)
+2. technicianSlots[slotIndex]     (user's slot picker selection — catches duplicates)
+3. DEFAULT_SLOT_TECHNICIANS[slot] (only when both above are absent/invalid)
+```
+
+**Duplicate technician proof (addendum):**
+With V1=sculptor, V2=sculptor, V3=colorist — `technicianSlots` in context = `[{slotIndex:0, technician:'sculptor'}, {slotIndex:1, technician:'sculptor'}, {slotIndex:2, technician:'colorist'}]`
+
+- Variant index 0: ctxSlug = 'sculptor' → "Technicien 1 — Le Sculpteur" ✅
+- Variant index 1: ctxSlug = 'sculptor' → "Technicien 2 — Le Sculpteur" ✅ (not colorist!)
+- Variant index 2: ctxSlug = 'colorist' → "Technicien 3 — Le Coloriste" ✅
+
+**Backend note:** `enhance-image` DOES send `settings.selectedTechnician` per variant (line 4310) when `technicianSlots` is provided. So priority 1 (`variant.selectedTechnician`) is normally populated. The context fallback (priority 2) guards against edge cases where the backend data is missing.
+
+---
+
 ## Deploy note
 
-**Only frontend changed.** Frontend redeploy required. No Edge Function redeploy needed (`enhance-image`, `analyze-image`, `faithfulEngine` were NOT touched in this commit).
+**Only frontend changed.** Frontend redeploy required. No Edge Function redeploy needed (`enhance-image`, `analyze-image`, `faithfulEngine` were NOT touched in either commit).
