@@ -1430,7 +1430,7 @@ serve(async (req) => {
             'Selfie/Portrait': {
               name: 'Portrait Enhancement',
               description: 'Professional portrait enhancement with natural skin refinement',
-              coherentPrompt: 'Enhance this portrait photograph with professional studio-quality lighting. Apply subtle skin smoothing while preserving natural texture and pores. Improve eye clarity and add gentle catchlights. Correct any color cast for accurate skin tones. Maintain the original expression, identity, and composition. Professional retouching that looks natural and authentic.',
+              coherentPrompt: 'Enhance this portrait photograph with professional studio-quality lighting. Apply subtle skin smoothing while preserving natural texture and pores. Preserve original iris color and identity; restore natural catchlight only if physically consistent; no iris hue or saturation change. Correct any color cast for accurate skin tones. Maintain the original expression, identity, and composition. Professional retouching that looks natural and authentic.',
               technical_focus: ['skin_quality', 'lighting', 'sharpness'],
               strength: 0.35
             },
@@ -1921,6 +1921,15 @@ serve(async (req) => {
                 .trim();
               recipeDescription = recipeDescription
                 .replace(CREATIVE_MODE_REGEX, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
+              // Part A2: Eye enhancement language — ALWAYS stripped in faithful (iris protection)
+              // coherentPrompt from Gemini/precomputedStrategies can include "eye clarity", "catchlights" etc.
+              // These survive CREATIVE_LEAK_REGEX and COSMETIC_LEAK_REGEX but conflict with IRIS_PROTECTION.
+              const EYE_ENHANCEMENT_REGEX = /\b(?:Improve\s+eye\s+clarity(?:\s+and\s+add\s+(?:gentle\s+)?catchlights?)?|add\s+(?:gentle\s+)?catchlights?|enhance\s+eye\s+(?:clarity|definition|brightness)|brighten\s+(?:the\s+)?eyes?)\b[^.]*\.?/gi;
+              recipeCoherentPrompt = recipeCoherentPrompt
+                .replace(EYE_ENHANCEMENT_REGEX, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
 
@@ -2447,7 +2456,7 @@ serve(async (req) => {
               const isDeblurAllowedFocus =
                 /background|arrière-plan|arriere-plan|full image|full-image|image complète|image complete/.test(normalizedSubCategoryForDeblurGate);
               variantPrompt = buildFaithfulPrompt({
-                variantIndex: i,
+                variantIndex: effectiveBlendIndex,
                 signatureBlend,
                 coherentPrompt: recipeCoherentPrompt,
                 recipeContext: '', // v18.9: Faithful mode — creative recipe description purged. Only coherentPrompt (technical diagnosis) + signatureBlend (ZONE_SYSTEM) drive the retouch.
@@ -4321,7 +4330,15 @@ serve(async (req) => {
                   ? faithfulDescription
                   : recipeDescription,
                 coherentPrompt: recipeCoherentPrompt.substring(0, 300), // Limit for SSE
-                technical_focus: currentRecipe.technical_focus || [],
+                // B.7: Faithful mode — technician-aware UI truth. Index: 0=SCULPTOR, 1=COLORIST, 2=OPTICIAN, 3=RESTORER (default)
+                technical_focus: (renderMode === 'faithful' && signatureBlend)
+                  ? (
+                    effectiveBlendIndex === 0 ? ['lighting', 'contrast', 'shadow_depth'] :
+                    effectiveBlendIndex === 1 ? ['tonal_balance', 'color_harmony', 'controlled_color_grading'] :
+                    effectiveBlendIndex === 2 ? ['sharpness', 'clarity', 'optical_detail'] :
+                    ['correction', 'restoration', 'natural_balance']
+                  )
+                  : currentRecipe.technical_focus || [],
                 // v18.12 P1-3: Expertise Appliquée — expose technician directives to frontend
                 technicalDirectives: (renderMode === 'faithful' && signatureBlend)
                   ? (signatureBlend.technicalDirectives || '').substring(0, 300)

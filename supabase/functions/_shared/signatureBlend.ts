@@ -1833,7 +1833,7 @@ function buildSculptorBlend(
   const bgTintCap = 5;  // v10.4: MAX 5% (was uncapped)
 
   const depthMaskingDirective = isHumanCategory
-    ? `DEPTH_MASKING: Apply warmth/tint to BACKGROUND ONLY (max ${bgTintCap}% influence). FOREGROUND SUBJECT (skin, face, clothes) protected from global tint.
+    ? `DEPTH_MASKING: Apply warmth/tint to BACKGROUND ONLY (max ${bgTintCap}% influence). FOREGROUND SUBJECT (skin, face, clothes, eyes, iris, pupils, sclera) protected from global tint. No iris hue or saturation shift. No contact lens effect.
 CLOTHING_LOCK: Original garment hue/luminance LOCKED. No warm cast on clothes.
 🛡️ FACE_CONTRAST_PROTECTION: Shadows on face MUST remain deep/neutral (no warm tint in skin shadows). Only clothing/background absorbs environment color. Face contrast = SACRED.`
     : `DEPTH_MASKING: Apply warmth/tint to BACKGROUND ONLY (max ${bgTintCap}% influence). FOREGROUND OBJECT protected from global tint.
@@ -1867,6 +1867,9 @@ Full dynamic range. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Studio 
       // V1-specific negatives (anti-color grading)
       'color grading', 'warm tones', 'cool tones', 'color cast', 'tinted shadows',
       'split toning', 'color shift', 'hue rotation',
+      // V1 iris/eye protection (P0 iris guard — Sculptor warmth can affect iris)
+      'eye color change', 'iris color shift', 'colored contacts', 'contact lenses',
+      'unnatural eye color', 'iris tinting', 'iris warming',
       // Derivative-specific negatives for skin finish
       ...(dzp.skinFinish === 'matte' ? ['oily skin', 'shiny face', 'sweaty', 'glossy skin'] : []),
       ...(dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? ['dull skin', 'flat lighting', 'lifeless'] : [])
@@ -2028,7 +2031,7 @@ function buildColoristBlend(
     : 'MIDTONES(40-60%): SURFACE_LOCK. Material color integrity preserved.';
 
   const depthMaskingV2 = isHumanCategory
-    ? 'DEPTH_MASKING: Apply teal/color grading to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from split toning.\nCLOTHING_LOCK: No tint on outfit. Black suits=TRUE_BLACK. Navy=NAVY.'
+    ? 'DEPTH_MASKING: Apply teal/color grading to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes, eyes, iris, pupils, sclera) protected from split toning and color shifts. No contact lens effect. No iris hue or saturation change.\nCLOTHING_LOCK: No tint on outfit. Black suits=TRUE_BLACK. Navy=NAVY.'
     : 'DEPTH_MASKING: Apply teal/color grading to BACKGROUND ONLY. Keep FOREGROUND OBJECT protected from split toning.\nMATERIAL_LOCK: No tint on surfaces. Metal=REFLECTIVE. Glass=TRANSPARENT. Food=APPETIZING.';
 
   console.log(`[V2 COLORIST] 🛡️ v10.3 ANATOMICAL SAFETY: isHuman=${isHumanCategory} → ${isHumanCategory ? 'SKIN_TERMS' : 'MATERIAL_TERMS'}`);
@@ -2060,6 +2063,10 @@ ${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${r
       'grey skin', 'sickly tones', 'green skin', 'muddy colors',
       'vintage filter', 'faded look', 'orange and teal overdone',
       'monochromatic', 'desaturated skin',
+      // V2 iris/eye protection (P0 iris guard — Colorist global CCT can affect iris)
+      'eye color change', 'iris color shift', 'colored contacts', 'contact lenses',
+      'artificial iris', 'unnatural eye color', 'iris tinting', 'glowing iris',
+      'changed iris hue', 'synthetic eye color',
       // Derivative-specific negatives
       ...(dzp.warmthShift >= 200 ? ['cold look', 'clinical', 'sterile'] : []),
       ...(dzp.warmthShift <= -100 ? ['orange cast', 'yellow skin', 'overly warm'] : []),

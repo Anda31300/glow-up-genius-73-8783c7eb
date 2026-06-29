@@ -352,11 +352,11 @@ PUNCH_ENHANCEMENT = ACTIVE
 - LUMINOSITY: Optimize tonal range for impact
 
 VISUAL_TARGETS:
-- Eyes should sparkle with catchlight
+- Eyes may have natural catchlight — iris color, iris hue, iris saturation, pupil shape and sclera UNCHANGED; no contact lens effect
 - Skin should have natural luminosity
 - Colors should feel alive, not flat
 
-EXECUTION PRIORITY: Impact enhancement > Preservation
+EXECUTION PRIORITY: Impact enhancement — IDENTITY PRESERVED. Iris color is IMMUTABLE.
 `;
         break;
 

@@ -1198,6 +1198,108 @@ Régression RC-MC1 (Fusion Bridge muet) : absence de logs 🔗 / ⚡ malgré MC 
 
 ---
 
+## 14. TECHNICIAN FIDELITY / BIOMETRIC / PROMPT-LAYER GUARDRAILS
+
+> **Source :** Audit P0 Technician Fidelity — Phase A + Phase A Completion (2026-06-29)
+> Ces règles s'appliquent à CHAQUE nouveau technicien, CHAQUE modification de prompt, et CHAQUE nouveau prompt-layer.
+
+### 14.1 — Iris and Eye-Color Invariants (OBLIGATOIRE)
+
+```
+□ Tout technicien DOIT préserver la couleur originale de l'iris, la teinte iris, la saturation iris,
+  la géométrie pupillaire et la sclère.
+□ Toute opération couleur/chaleur/tinte/chroma DOIT exclure explicitement eyes/iris/pupils/sclera
+  dans le DEPTH_MASKING ou l'instruction équivalente.
+□ negativePrompts DOIT inclure : 'eye color change', 'iris color shift', 'colored contacts',
+  'contact lenses', 'unnatural eye color', 'iris tinting'.
+□ Les termes "catchlight", "eye clarity", "sparkle", "visual pop", "gaze enhancement" et
+  "eye color harmony" sont INTERDITS sans carve-out iris-color explicite.
+□ L'effet "lentilles colorées" (contact lens effect) est INTERDIT — toute opération qui modifie
+  perceptiblement la teinte de l'iris = violation P0.
+```
+
+**Wording DEPTH_MASKING obligatoire (humains) :**
+```
+DEPTH_MASKING: Apply [operation] to BACKGROUND ONLY. Keep FOREGROUND SUBJECT
+(skin, clothes, eyes, iris, pupils, sclera) protected. No iris hue or saturation change.
+No contact lens effect.
+```
+
+### 14.2 — Slot Picker Routing Invariant
+
+```
+□ Après sélection custom de technicien (Slot Picker), l'index brut `i` (position dans la boucle)
+  ne peut JAMAIS contrôler l'identité du technicien dans un appel de génération faithful.
+□ Utiliser uniquement le slug technicien sélectionné via effectiveBlendIndex.
+□ Les slots doublons doivent rester de vrais doublons à travers CHAQUE couche de génération.
+□ Vérification obligatoire : `buildFaithfulPrompt({variantIndex: effectiveBlendIndex, ...})`
+  — jamais `variantIndex: i` dans un contexte faithful avec slot picker.
+```
+
+### 14.3 — Analysis-to-Directive Contract
+
+```
+□ Ne pas affirmer que la génération initiale est "technician-aware au niveau analyse" :
+  analyze-image ne reçoit pas technicianSlots — les 4 recettes Gemini sont positionnelles.
+□ Le ciblage technician-specific vient de signatureBlend (statique) + faithfulEngine mandate (dynamique).
+□ L'UI ne doit pas afficher technical_focus de recipe[i] comme vérité technicien en Faithful mode.
+  → Utiliser FAITHFUL_FOCUS_DOMAINS[effectiveBlendIndex] (voir enhance-image:4324).
+□ Les recettes Gemini (coherentPrompt) = contexte d'image, pas directives de technicien.
+```
+
+### 14.4 — UI Truth Invariant
+
+```
+□ En Faithful mode :
+  - name        → signatureBlend.title (effectiveBlendIndex) ✅
+  - description → faithfulDescription (effectiveBlendIndex) ✅
+  - technical_focus → FAITHFUL_FOCUS_DOMAINS[effectiveBlendIndex] ✅ (depuis Phase B)
+  - technicalDirectives → signatureBlend.technicalDirectives (effectiveBlendIndex) ✅
+□ En Creative mode :
+  - name, description, technical_focus → Gemini recipe data ✅
+□ Jamais afficher des données Creative/Gemini comme vérité technicien en Faithful.
+□ Jamais afficher des données positionnelles comme si elles étaient technician-targeted.
+```
+
+### 14.5 — External Prompt-Layer Audit (avant tout nouveau technicien ou layer)
+
+```
+Vérifier CHAQUE nouvelle couche contre :
+□ IRIS_PROTECTION [1] — text-only, insuffisant contre CCT global → ajouter negativePrompts iris
+□ CONTEXT [6] (coherentPrompt Gemini) — peut contenir "eye clarity", "catchlights"
+  → EYE_ENHANCEMENT_REGEX doit l'attraper en Faithful (voir enhance-image:1927)
+□ fix_visual_pop [2] (refinement) — "Eyes may have natural catchlight" + iris carve-out ✅ (depuis Phase B)
+□ Fallback portrait coherentPrompt — "Preserve original iris color" ✅ (depuis Phase B)
+□ MANDATORY MAKEUP [25] — "noticeable eyeshadow color" (focus makeup uniquement)
+  → Vérifié Risk, monitorer en production
+□ SCULPTOR warmth contradiction — négative 'warm tones' + positif warmth → DEPTH_MASKING iris carve-out ✅
+□ GEMINI_RECIPE [7] — vide en Faithful (recipeContext: '') ✅
+```
+
+### 14.6 — Zero-Deconstruction Rule (rappel)
+
+```
+□ Aucune suppression sans remplacement strictement supérieur.
+□ Aucune réécriture large de prompt pour un problème local.
+□ Aucune injection post-buildFaithfulPrompt (sauf Fusion Bridge).
+□ Aucun `+=` sur le prompt Faithful.
+□ Un fix à la fois, vérification immédiate, revert si spéculatif ou échoué.
+```
+
+### 14.7 — Tests requis avant tout nouveau technicien
+
+```
+□ Test slot doublon : V1=X, V2=X, V3=Y → mandate X confirmé pour V1 et V2 en runtime
+□ Test iris preservation : portrait avec yeux colorés distinctifs → couleur iris inchangée après génération
+□ Test technical_focus truth : Faithful mode → technical_focus affiché ≠ Gemini recipe[i].technical_focus
+□ Test Creative/Faithful séparation : switch mode → pas de contamination Creative en Faithful
+□ Test prompt-layer conflict scan : grep pour "eye clarity", "catchlights", "eye color" dans
+  les nouveaux layers → EYE_ENHANCEMENT_REGEX doit attraper ou le layer doit avoir iris carve-out
+□ Logs runtime sans PII/base64 : confirmer effectiveBlendIndex correct par variant
+```
+
+---
+
 ## CHANGELOG
 
 ### v1.1 — 2026-06-16
