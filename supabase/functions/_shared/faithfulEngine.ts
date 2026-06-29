@@ -1462,16 +1462,19 @@ ${safeRecipeContext}`.trim() : '';
 
     MAGIC_ERASER_DIRECTIVE = `
 🔴 SURGICAL_REMOVAL (MAGIC ERASER):
-TARGETS=${removalPoints.length}. ACTION=DELETE_TARGET+SEAMLESS_FILL. PRIORITY=HIGHEST.
+TARGETS=${removalPoints.length}. ACTION=DELETE_TARGET+SEAMLESS_FILL. SCOPE=LOCAL_SURGICAL_EDIT_ONLY.
 
 📍 TARGET COORDINATES (Normalized from top-left corner):
 ${removalCoordinates}
 
-🔍 FALLBACK INSTRUCTION (If Gemini description missing):
-Look at each coordinate above. Whatever object/person/element exists at that location MUST be DELETED.
-If coordinate is at (30%, 50%) and there's a person there → DELETE that person.
-If coordinate is at (80%, 20%) and there's a sign there → DELETE that sign.
-The user marked these points for a reason - REMOVE what's there, no questions asked.
+🔍 CONTEXT INSTRUCTION (If Gemini description is incomplete):
+Treat each coordinate as the approximate center of the user-marked target.
+Remove only the smallest coherent marked object or element at that coordinate.
+Do not expand the removal zone beyond what is strictly necessary.
+Do not remove unmarked people, faces, eyes, limbs, clothing, hair, or background figures.
+Do not remove unmarked scene elements.
+Fill only the removed target region with consistent background context.
+Preserve all unmarked subject identity, styling, lighting, clothing, skin texture, background structure, and technician enhancements exactly.
 
 REMOVAL_ZONE: Fill with background continuation (NOT blur, NOT clone stamp artifacts).
 SEAMLESS_FILL: Match surrounding texture, lighting angle, perspective lines.

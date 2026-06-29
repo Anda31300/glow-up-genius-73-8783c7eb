@@ -66,6 +66,8 @@ POSITION  BLOC                     FICHIER SOURCE            RÔLE
 
 **Insight positionnel critique :** FLUX/Nano Banana accorde plus d'attention aux tokens du début et de la fin du prompt. Le technicien parle en [12][13] (milieu) mais aussi en [24][25] (fin absolue). C'est pourquoi le Fusion Bridge et le Focus Mandate sont les instructions les plus efficaces du système. Ne jamais les laisser vides.
 
+**Magic Eraser × positions [5][24][25] :** Quand `removalPoints.length > 0`, la position [5] (`MAGIC_ERASER_DIRECTIVE`, `PRIORITY=HIGHEST`) est active. Depuis v27.x, les positions [24] et [25] sont **toujours émises** — même en présence de l'effaceur. Le Fusion Bridge [24] reçoit automatiquement un suffixe `" Enhancement applies to all areas OUTSIDE the marked removal zone."` Après [25], un bloc `ANTI-PERSON GUARD` est injecté (faithful mode uniquement). Cette architecture garantit que le technicien reste actif sur toutes les zones hors de la zone d'effacement. Un nouveau technicien n'a rien à faire pour cette compatibilité — tout est automatique.
+
 ---
 
 ## 1b. SELECTIVE APPLICATION DOCTRINE — Regression Lock
@@ -355,6 +357,44 @@ Copier-coller et compléter pour chaque nouveau technicien.
 
 □ 3g. Fallback focusMandate — s'assurer que le fallback (l.2612) pointe vers
       le technicien le plus généraliste du nouveau set, pas COLORIST si COLORIST n'existe plus
+
+□ 3h. MAGIC ERASER COMPATIBILITY — vérifications obligatoires pour le nouveau TECHID :
+      □ fusionByTech[NOUVEAU_TECHID] : NE PAS mentionner la zone d'effacement.
+        L'`eraserZoneQualifier` est ajouté AUTOMATIQUEMENT — ne pas le dupliquer manuellement.
+        Wording correct : "Execute ${derLabel} retouching: ${cctValue}K, [technique]."
+        Wording interdit : "...apply to all zones including the erased area" (doublon conflictuel)
+
+      □ makeupByIntensity / hairByIntensity / backgroundByIntensity / fullImageByIntensity :
+        Ces mandates s'exécutent en mode Magic Eraser — ils ne doivent pas cibler ni
+        mentionner la zone d'effacement. Toujours scoper sur le sujet, la coiffure,
+        le fond hors zone eraser. Wording interdit dans tout mandate : "including the
+        removal area", "fill zone", "the erased region".
+
+      □ Items gérés globalement (aucune action per-technicien nécessaire) :
+        - Biometric Fortress bypass (`!hasVariantEraserActive`) : global, automatique
+        - Faithful ANTI-PERSON GUARD : global, automatique (v27.x)
+        - `eraserZoneQualifier` sur le Fusion Bridge : global, automatique
+        - Guard `(!removalPoints || removalPoints.length === 0)` : SUPPRIMÉE (v27.x)
+          NE PAS la réintroduire sur le bloc Fusion Bridge faithful
+
+□ 3i. MASTER CANVAS COMPATIBILITY — vérifications obligatoires pour le nouveau TECHID :
+      □ L'outer guard du Fusion Bridge faithful (enhance-image:2616) doit rester :
+        `if (renderMode === 'faithful' && signatureBlend) {`
+        NE PAS ajouter `&& !requiresMasterCanvas` — silencerait le Fusion Bridge pour
+        TOUS les techniciens sur toute génération avec outpainting.
+
+      □ `deblurNeedsHigherStrength` (enhance-image:~3092) doit rester :
+        `const deblurNeedsHigherStrength = isBlurry && !requiresMasterCanvas;`
+        NE PAS simplifier en `isBlurry` seul — provoquerait un double-déflou post-MC
+        (MC déjà déflou à 0.85 en pass 1) → artefacts cire sur tous les techniciens.
+
+      □ Items gérés globalement (aucune action per-technicien nécessaire) :
+        - MASTER_CANVAS_MAX_STRENGTH cap (0.42 NANO / 0.35 FLUX) : global, automatique
+        - POST-MASTER CANVAS MODE dans faithfulEngine ("Fine texture sublimation ONLY") : global
+        - Log `[MC Activation v28.x]` : global, diagnostique uniquement
+        Un nouveau technicien n'a aucune action MC à ajouter dans ses blocs de mandates.
+        Le Fusion Bridge et le Focus Mandate du nouveau TECHID s'exécutent automatiquement
+        pour les variantes MC — exactement comme pour les variantes non-MC.
 ```
 
 ### VÉRIFICATION POST-IMPLÉMENTATION
@@ -562,6 +602,61 @@ Ces erreurs rendent un technicien inefficace ou créent des bugs silencieux.
 ❌ backgroundByIntensity ou fullImageByIntensity "créés" (ils existent déjà en v1.1)
    → Ne pas recréer ces blocs. Ajouter uniquement le nouveau TECHID dans les blocs existants.
    → Recréer = risque d'écraser les mandates boss-level M1 regression-locked (REMBRANDT, SPACE CLEANER, etc.)
+
+❌ MAGIC ERASER — guard removalPoints réintroduite sur le Fusion Bridge faithful (BUG v18.12)
+   → La guard `(!removalPoints || removalPoints.length === 0)` sur l'if-condition du bloc
+     Fusion Bridge faithful a été supprimée en v27.x. Ne jamais la réintroduire.
+   → Effet : silencerait TECHNICIAN FUSION + FOCUS MANDATE pour tous les techniciens en mode eraser.
+   → Diagnostic : si les logs n'affichent plus "[Variant X] 🔗 ..." quand l'effaceur est actif → guard réintroduite.
+   → Correction : retirer TOUTES les guards de l'outer if — ni removalPoints, ni requiresMasterCanvas.
+     Forme canonique post-v28.x : `if (renderMode === 'faithful' && signatureBlend) {`
+   ⚠️ v1.3 : "garder uniquement !requiresMasterCanvas" était la correction intermédiaire (v27.x).
+     La compliance Master Canvas × Technician Integrity (v28.x) a aussi supprimé !requiresMasterCanvas
+     — elle silençait le Fusion Bridge pour TOUS les techniciens lors d'un outpainting.
+
+❌ MAGIC ERASER — Focus Mandate ciblant la zone d'effacement
+   → Les mandates makeup/hair/background/full-image s'exécutent en mode Magic Eraser.
+   → Tout texte qui dit "apply to the removal area", "fill zone", "erased region" dans un
+     mandate crée un conflit direct avec le MAGIC_ERASER_DIRECTIVE (PRIORITY=HIGHEST).
+   → L'`eraserZoneQualifier` sur le Fusion Bridge définit déjà la localité. Le mandate
+     doit rester scopé sur le sujet/fond hors zone eraser.
+
+❌ MAGIC ERASER — fusionByTech instruction qui dit "apply everywhere" sans exclusion
+   → En mode eraser, le Fusion Bridge reçoit automatiquement "Enhancement applies to all
+     areas OUTSIDE the marked removal zone." Une instruction "apply to all surfaces" dans
+     fusionByTech crée une contradiction visible par le modèle.
+   → Wording sûr : "Execute ${derLabel} retouching: ${cctValue}K, [technique]."
+   → Wording interdit : "Apply [technique] across all surfaces uniformly."
+
+❌ MASTER CANVAS — Guard `!requiresMasterCanvas` réintroduite sur le Fusion Bridge faithful (BUG v28.x-pre)
+   → `requiresMasterCanvas` est déclaré `const` (enhance-image:1653). Quand MC est actif, il reste
+     TRUE pour toutes les 4 variantes du loop — une guard `!requiresMasterCanvas` silencerait le
+     Fusion Bridge (+ Focus Mandate) pour TOUS les techniciens sur tout outpainting.
+   → Effet : les 4 variantes MC n'ont aucun renforcement technicien en mode faithful.
+   → Diagnostic : logs "[Variant X] 🔗 ..." absents quand `requiresMasterCanvas=true` dans
+     le log `[MC Activation v28.x]`.
+   → Correction : retirer `!requiresMasterCanvas` de l'outer guard du Fusion Bridge.
+     Forme canonique : `if (renderMode === 'faithful' && signatureBlend) {`
+   → Source : root cause RC-MC1, compliance v28.x, audit 2026-06-23.
+
+❌ MASTER CANVAS — `deblurNeedsHigherStrength = isBlurry` sans exclusion MC (double-processing)
+   → MC outpeint à force 0.85 (déflou inclus en pass 1). Si la variante post-MC est encore
+     classée comme floue (isBlurry=true), la forme `isBlurry` seule bypass le cap
+     MASTER_CANVAS_MAX_STRENGTH (0.42 NANO / 0.35 FLUX) → force 0.58 → double-déflou →
+     artefacts cire/synthétique sur la peau pour tous les techniciens.
+   → Forme correcte : `const deblurNeedsHigherStrength = isBlurry && !requiresMasterCanvas;`
+   → Ne jamais écrire : `const deblurNeedsHigherStrength = isBlurry;` (sans guard MC)
+   → Source : root cause RC-MC2, compliance v28.x A2b.
+
+❌ MAGIC ERASER — Biometric Fortress non-protégée pour un nouveau slot
+   → Le bypass `!hasVariantEraserActive` est global (toutes les variantes). Aucune action
+     per-technicien. Mais si un futur commit déplace la Biometric Fortress dans un bloc
+     par-technicien (refactoring), le bypass doit être conservé dans chaque branche.
+
+❌ MAGIC ERASER — Supposer que [24][25] ne s'exécutent pas en mode eraser
+   → Depuis v27.x, [24] et [25] s'exécutent toujours. Un nouveau technicien qui
+     écrirait une directive "active seulement hors eraser" dans son philosophy serait
+     ignoré — la Fusion Bridge et le Focus Mandate sont les seuls leviers disponibles.
 ```
 
 ### Wording de remplacement sûr (v1.1)
@@ -759,6 +854,49 @@ rtk grep "NATURAL ALCHEMIST" supabase/functions/enhance-image/index.ts
 
 Tout résultat absent = régression M1.
 
+### Magic Eraser integrity lock (v27.x — présence obligatoire)
+
+```bash
+# Ces 3 lignes doivent exister — toute absence = régression v27.x
+rtk grep "eraserZoneQualifier" supabase/functions/enhance-image/index.ts
+rtk grep "FAITHFUL ERASER ANTI-PERSON GUARD" supabase/functions/enhance-image/index.ts
+rtk grep "!hasVariantEraserActive" supabase/functions/enhance-image/index.ts
+```
+
+```bash
+# Cette pattern NE DOIT PAS exister — sa présence = réintroduction du bug v18.12
+rtk grep "removalPoints.length === 0.*requiresMasterCanvas" supabase/functions/enhance-image/index.ts
+```
+
+**Attendu pour le grep d'absence : 0 occurrence. Si 1+ résultat → la guard overbroad a été réintroduite → Fusion Bridge désactivé en mode eraser → régression immédiate.**
+
+### Master Canvas integrity lock (v28.x — présence et absence obligatoires)
+
+```bash
+# PRÉSENCE obligatoire (v28.x A2b + A3)
+rtk grep "isBlurry && !requiresMasterCanvas" supabase/functions/enhance-image/index.ts
+rtk grep "MC Activation v28.x" supabase/functions/enhance-image/index.ts
+```
+
+```bash
+# ABSENCE obligatoire — ces patterns = régression v28.x-pre
+# 1. Guard MC sur le Fusion Bridge faithful → silencerait tous les techniciens lors d'un outpainting
+rtk grep "signatureBlend.*requiresMasterCanvas\|requiresMasterCanvas.*signatureBlend" supabase/functions/enhance-image/index.ts
+# Attendu : 0 résultat
+
+# 2. deblurNeedsHigherStrength sans exclusion MC → double-processing post-MC
+rtk grep "deblurNeedsHigherStrength = isBlurry;" supabase/functions/enhance-image/index.ts
+# Attendu : 0 résultat (la forme correcte contient && !requiresMasterCanvas)
+```
+
+**Table des régressions MC :**
+
+| Pattern présent | Régression |
+|---|---|
+| `signatureBlend && !requiresMasterCanvas` sur le Fusion Bridge | Fusion Bridge + Focus Mandate muets pour tous les techniciens sur outpainting |
+| `deblurNeedsHigherStrength = isBlurry;` (sans MC guard) | Double-déflou post-MC → artefacts cire sur la peau |
+| `[MC Activation v28.x]` absent | Log de diagnostic supprimé → dimensionsDiffer non traçable |
+
 ---
 
 ## 11. RUNTIME VALIDATION CHECKLIST
@@ -814,6 +952,22 @@ Tout résultat absent = régression M1.
 □ FOCUS_MANDATE log : active=true avec preview du bon mandat
 ```
 
+### Étape 7 — Magic Eraser + Technician integrity (v27.x)
+
+```
+□ Lancer une génération avec Magic Eraser actif + faithful mode
+□ Log présent : "[Variant X] 🔗 ... Enhancement applies to all areas OUTSIDE the marked removal zone"
+   Si absent → eraserZoneQualifier manquant ou guard v18.12 réintroduite
+□ Log présent : "[Variant X] 🛡️ v27.x Anti-person guard injected (faithful mode, N eraser point(s))"
+   Si absent → bloc FAITHFUL ERASER ANTI-PERSON GUARD supprimé ou conditionné incorrectement
+□ Log ABSENT   : "[Variant X] 🔒 v23.1 BIOMETRIC FORTRESS"
+   Si présent → !hasVariantEraserActive guard supprimée → corrective pass générique sur output technicien
+□ [RuntimeDiag] FOCUS_MANDATE log : active=true (Fusion Bridge pas sauté)
+   Si active=false → mandate non sélectionné (sous-catégorie incorrecte) ou block sauté à tort
+□ Les 4 variants affichent un effet technicien visible HORS de la zone d'effacement
+   Si tous les variants paraissent identiques (aucun effet retouche) → Fusion Bridge guard réintroduite
+```
+
 ### Visual lock
 
 ```
@@ -823,11 +977,259 @@ Résultat correct :
 ✅ identité de spécialité technicien préservée
 ✅ aucun effet mécanique global
 ✅ pas de blur freemium destructif sur compte admin/paid
+✅ Magic Eraser : effacement local + technician enhancement visible hors zone d'effacement
+✅ Magic Eraser : aucun visage/corps synthétisé dans la zone de fill (faithful mode)
+✅ Magic Eraser : Biometric Fortress n'intervient pas (chute d'identité intentionnelle)
 ```
 
 ---
 
+## 12. MAGIC ERASER COMPATIBILITY — RÈGLES PERMANENTES
+
+> Ces règles s'appliquent à CHAQUE nouveau technicien, CHAQUE modification de prompt, et CHAQUE refactoring de `enhance-image/index.ts`. Elles sont non-négociables depuis v27.x (2026-06-23).
+
+### Principe fondamental
+
+```
+Magic Eraser = overlay local.
+Le technicien reste entièrement actif sur toutes les zones HORS effacement.
+La compatibilité est AUTOMATIQUE — aucun code per-technicien n'est nécessaire,
+SAUF pour les règles de wording des Focus Mandates.
+```
+
+### Architecture v27.x — Ce qui est automatique
+
+| Mécanisme | Fichier | Automatique ? |
+|---|---|---|
+| `eraserZoneQualifier` sur Fusion Bridge [24] | `enhance-image/index.ts:2801` | ✅ Global — aucune action |
+| Faithful ANTI-PERSON GUARD après [25] | `enhance-image/index.ts:2862` | ✅ Global — aucune action |
+| Biometric Fortress bypass (`!hasVariantEraserActive`) | `enhance-image/index.ts:3936` | ✅ Global — aucune action |
+| Fusion Bridge [24] émis en mode eraser | `enhance-image/index.ts:2615` | ✅ Guard supprimée en v27.x |
+| Focus Mandate [25] émis en mode eraser | `enhance-image/index.ts:2805` | ✅ Guard supprimée en v27.x |
+
+### Ce qui est per-technicien (action requise)
+
+| Règle | Où appliquer | Détail |
+|---|---|---|
+| `fusionByTech` sans mention de zone eraser | `enhance-image` — item 3b | Le qualifier est automatique, ne pas dupliquer |
+| Focus Mandates scopés hors zone eraser | `enhance-image` — items 3c/3d/3e/3f | Voir règles de wording ci-dessous |
+
+### Règles de wording — Focus Mandates en contexte Magic Eraser
+
+Les Focus Mandates s'exécutent en mode Magic Eraser. Ils doivent rester scopés sur leur domaine naturel (visage, cheveux, fond, image entière) **hors de la zone d'effacement**.
+
+**Wording autorisé :**
+```
+✅ "...where hair appears dull or flat" — ciblage conditionnel sur état réel
+✅ "...on facial zones genuinely benefiting" — conditionnel sur zone
+✅ "...reduce background distractions" — fond global (hors zone eraser)
+✅ "...improve subject-background separation" — séparation (pas la zone de fill)
+✅ "...preserve zones already well-defined" — préservation active
+```
+
+**Wording interdit dans tout Focus Mandate :**
+```
+❌ "including the removal area"
+❌ "fill zone", "erased region", "the marked area"
+❌ "apply to the whole image without exception"  ← conflicte avec eraserZoneQualifier
+❌ "all surfaces uniformly" sans qualification spatiale
+```
+
+### Invariants v27.x — Ne jamais modifier
+
+Ces invariants assurent la compatibilité Magic Eraser de TOUS les techniciens présents et futurs :
+
+```
+INVARIANT ME-1 : Le bloc Fusion Bridge faithful (enhance-image:2616) ne doit avoir AUCUNE guard
+  sur l'outer if — ni removalPoints, ni requiresMasterCanvas. Forme canonique :
+  `if (renderMode === 'faithful' && signatureBlend) {`
+  ⚠️ v1.3 : "la seule guard autorisée est !requiresMasterCanvas" était la forme intermédiaire v27.x.
+  La compliance v28.x (Master Canvas) a supprimé !requiresMasterCanvas aussi — elle silençait le
+  Fusion Bridge pour TOUS les techniciens lors d'un outpainting (requiresMasterCanvas = const true).
+  Violation removalPoints → tous les techniciens perdent leur reinforcement en mode eraser.
+  Violation requiresMasterCanvas → tous les techniciens perdent leur reinforcement en mode MC.
+
+INVARIANT ME-2 : eraserZoneQualifier (enhance-image:2801) doit rester dans le bloc Fusion Bridge
+  AVANT l'émission de la ligne variantPrompt TECHNICIAN FUSION.
+  Violation → le qualifier n'atteint pas le prompt.
+
+INVARIANT ME-3 : !hasVariantEraserActive dans la condition Biometric Fortress (enhance-image:3936)
+  doit rester en première position des checks post-génération.
+  Violation → corrective pass générique réécrit l'output de TOUS les techniciens en mode eraser.
+
+INVARIANT ME-4 : Le bloc FAITHFUL ERASER ANTI-PERSON GUARD (enhance-image:2856) doit rester
+  après le creative guard et avant le bloc [RuntimeDiag] BLOCK 5.
+  Violation → des visages/corps synthétiques peuvent apparaître dans la zone de fill.
+
+INVARIANT ME-5 : hasVariantEraserActive doit être défini AVANT la Biometric Fortress
+  (actuellement L3070 vs L3936 — marge suffisante).
+  Si refactoring déplace la Biometric Fortress avant L3070, redéfinir hasVariantEraserActive
+  plus tôt dans le scope de la variante.
+```
+
+### Checklist Magic Eraser — ajout d'un nouveau technicien
+
+```
+□ fusionByTech[NOUVEAU_TECHID] : aucune mention de zone eraser / fill zone
+□ makeupByIntensity[NOUVEAU_TECHID] × 3 : scopé sur zones faciales / cosmétiques
+□ hairByIntensity[NOUVEAU_TECHID] × 3 : scopé sur chevelure
+□ backgroundByIntensity[NOUVEAU_TECHID] × 3 : scopé sur fond hors fill zone
+□ fullImageByIntensity[NOUVEAU_TECHID] × 3 : holistic mais sans mention fill zone
+□ Grep d'absence : 0 occurrence de "fill zone"|"erased region"|"removal area" dans les mandates
+□ Grep de présence : eraserZoneQualifier, FAITHFUL ERASER ANTI-PERSON GUARD, !hasVariantEraserActive
+   tous présents (ils ne doivent pas avoir été supprimés par accident)
+```
+
+### Diagnostic rapide — régression Magic Eraser
+
+| Symptôme | Cause probable | Invariant violé |
+|---|---|---|
+| Technician effect absent en mode eraser | Guard v18.12 réintroduite sur Fusion Bridge | ME-1 |
+| "Enhancement applies to all areas OUTSIDE" absent des logs | eraserZoneQualifier déplacé ou supprimé | ME-2 |
+| "[BIOMETRIC FORTRESS]" dans les logs en mode eraser | `!hasVariantEraserActive` supprimé | ME-3 |
+| Visages synthétiques dans la zone de fill (faithful) | Bloc ANTI-PERSON GUARD supprimé | ME-4 |
+| Erreur "hasVariantEraserActive is not defined" | Variable déclarée après usage | ME-5 |
+
+---
+
+## 13. MASTER CANVAS × TECHNICIAN INTEGRITY
+
+> Compliance v28.x — Root causes RC-MC1 + RC-MC2 — 2026-06-23
+
+### Principe
+
+Master Canvas (MC) est activé quand `needsAspectRatioChange = true` : l'image est outpaintée
+vers le nouvel aspect ratio à force 0.85 (modèle nano-banana-pro). La variable `requiresMasterCanvas`
+est déclarée `const` (enhance-image:1653) — elle reste `true` pour toutes les 4 variantes du loop,
+même après que `needsAspectRatioChange` passe à `false` en fin de MC pass.
+
+Le loop de génération des 4 variantes techniciens reçoit une image composite
+(original superposé sur le fond généré). Deux comportements sont critiques pour l'intégrité
+des techniciens dans ce contexte.
+
+### Deux root causes documentées
+
+**RC-MC1 — Fusion Bridge silencieux (bug v28.x-pre)**
+
+La guard `!requiresMasterCanvas` sur le bloc Fusion Bridge faithful empêchait le Fusion Bridge
+ET le Focus Mandate de s'exécuter pour toutes les variantes MC. Tous les techniciens perdaient
+leur reinforcement dérivé-aware lors d'un outpainting. Fix : suppression de la guard (A1).
+
+**RC-MC2 — Double-déflou post-MC (bug v28.x-pre)**
+
+`deblurNeedsHigherStrength = isBlurry` (sans exclusion MC) bypassait `MASTER_CANVAS_MAX_STRENGTH`
+(0.42/0.35) pour les images floues même quand MC avait déjà déflou à 0.85 en pass 1.
+La variante post-MC tournait à 0.58 → double-déflou → artefacts cire/synthétique sur la peau
+pour tous les techniciens. Fix : `isBlurry && !requiresMasterCanvas` (A2b).
+
+### Architecture MC × Technician (v28.x)
+
+```
+Pass 1 (MC)     : prepareMasterCanvas() — force 0.85, outpainting, ratio correction
+                  → requiresMasterCanvas = true (const, gelé jusqu'à fin de request)
+                  → effectiveOriginalRatio = targetAspectRatio = '1:1' (post-MC)
+
+Pass 2 (4 var.) : loop i=0..3, chaque technicien reçoit l'image composite
+                  → Fusion Bridge DOIT s'exécuter (aucune guard sur l'outer if)
+                  → MASTER_CANVAS_MAX_STRENGTH (0.42 NANO/0.35 FLUX) cap actif
+                  → deblurNeedsHigherStrength = false si MC (cap ne bypass plus)
+                  → POST-MASTER CANVAS MODE en faithfulEngine ("Fine texture sublimation ONLY")
+```
+
+### Invariants v28.x — Ne jamais modifier
+
+```
+INVARIANT MC-1 : L'outer guard du Fusion Bridge faithful (enhance-image:2616) doit être
+  exactement : `if (renderMode === 'faithful' && signatureBlend) {`
+  INTERDIT : toute condition `requiresMasterCanvas` dans ce guard.
+  Violation → Fusion Bridge + Focus Mandate muets pour tous les techniciens lors d'un outpainting.
+  Pourquoi : requiresMasterCanvas est une const — si elle gate le Fusion Bridge, elle le
+  neutralise pour les 4 variantes entières dès qu'un outpainting est activé.
+
+INVARIANT MC-2 : La forme de deblurNeedsHigherStrength (enhance-image:~3092) doit être :
+  `const deblurNeedsHigherStrength = isBlurry && !requiresMasterCanvas;`
+  INTERDIT : `const deblurNeedsHigherStrength = isBlurry;` (sans exclusion MC).
+  Violation → bypass MASTER_CANVAS_MAX_STRENGTH pour images MC+floues → force 0.58 → double-déflou
+  → artefacts cire pour tous les techniciens sur images floues outpaintées.
+```
+
+### Checklist — ajout d'un nouveau technicien (MC)
+
+```
+□ L'outer guard du Fusion Bridge faithful n'a aucune mention de requiresMasterCanvas
+□ deblurNeedsHigherStrength inclut `&& !requiresMasterCanvas`
+□ fusionByTech[NOUVEAU_TECHID] : ne mentionne pas "outpainting", "Master Canvas", "expanded background"
+  (ces opérations sont transparentes pour le technicien — il reçoit l'image composite déjà prête)
+□ Les mandates makeup/hair/background/full-image s'appliquent naturellement sur l'image composite
+  sans distinction MC/non-MC. Aucun wording conditionnel MC dans les mandates.
+□ Grep de présence : `isBlurry && !requiresMasterCanvas` ≥1 résultat
+□ Grep d'absence : `signatureBlend.*requiresMasterCanvas` = 0 résultat
+```
+
+### Diagnostic runtime MC
+
+```
+Log attendu quand MC actif :
+  [MC Activation v28.x] sourceW=1008, sourceH=1792, targetW=1792, targetH=1792,
+    dimensionsDiffer=true, detectedOriginalRatio=9:16, targetAspectRatio=1:1,
+    requiresMasterCanvas=true
+
+Puis pour chaque variante :
+  [Variant X] 🎨 MASTER CANVAS STRENGTH CAP: 0.XX → 0.42  ← bon, cap actif
+  [Variant X] 🔗 TECHNICIAN FUSION [TECHID]: ...           ← bon, Fusion Bridge actif
+  [Variant X] ⚡ FOCUS MANDATE [TECHID]: ...               ← bon, Focus Mandate actif
+
+Régression RC-MC2 (double-déflou) : anciennement visible comme
+  [Variant X] 🎨 MASTER CANVAS STRENGTH CAP SKIPPED: DEBLUR mode needs strength 0.58
+  → ne doit PLUS apparaître quand requiresMasterCanvas=true (fix A2b)
+
+Régression RC-MC1 (Fusion Bridge muet) : absence de logs 🔗 / ⚡ malgré MC actif
+  → vérifier que l'outer guard du bloc 2616 ne contient pas requiresMasterCanvas
+```
+
+### Diagnostic rapide — régression Master Canvas
+
+| Symptôme | Cause probable | Invariant violé |
+|---|---|---|
+| Logs 🔗 / ⚡ absents pour variantes MC en faithful | Guard `!requiresMasterCanvas` réintroduite sur Fusion Bridge | MC-1 |
+| Log "MASTER CANVAS STRENGTH CAP SKIPPED: DEBLUR" présent sur images MC floues | `deblurNeedsHigherStrength = isBlurry` sans exclusion MC | MC-2 |
+| Peau cirée / synthétique sur images MC floues | Idem RC-MC2 | MC-2 |
+| Technician effect présent non-MC mais absent MC | Guard MC sur Fusion Bridge (RC-MC1) | MC-1 |
+
+---
+
 ## CHANGELOG
+
+### v1.1 — 2026-06-16
+
+- **Titre** : Ajout "+ Regression Lock" au titre
+- **Section 1b ajoutée** : SELECTIVE APPLICATION DOCTRINE — règle fondamentale d'intensité variable, wording autorisé vs interdit
+- **Plan A verrouillé** : A1 QD footer, A2 LIGHTING_MATCH, A3 VISUAL_POP, A4 philosophy SCULPTOR — wording canonique + wording interdit documentés
+- **Section 3e/3f corrigée** : `backgroundByIntensity` / `fullImageByIntensity` passent de "CRÉER si absent" à "BLOC EXISTANT MANDATORY — PRÉSERVER" (M1, commit ab4caee6)
+- **Section 5 enrichie** : Chaque source inclut une exigence d'intelligence spatiale (v1.1 INTELLIGENCE OBLIGATOIRE)
+- **Section 7 enrichie** : 6 nouveaux anti-patterns (wording interdit global, "intense"≠uniforme, blocs existants à ne pas recréer) + table de wording de remplacement sûr
+- **Section 9 ajoutée** : RUNTIME DIAGNOSTICS — 7 blocs RuntimeDiag M2-A, règle d'investigation, questions diagnostiques
+- **Section 10 ajoutée** : REGRESSION LOCK CHECKLIST — grep de présence + grep d'absence + focus mandate lock
+- **Section 11 ajoutée** : RUNTIME VALIDATION CHECKLIST — 6 étapes post-deploy
+
+### v1.3 — 2026-06-23
+
+- **INVARIANT ME-1 corrigé** : "la seule guard autorisée est !requiresMasterCanvas" était la forme intermédiaire v27.x — la compliance v28.x a aussi supprimé !requiresMasterCanvas. Forme canonique mise à jour : `if (renderMode === 'faithful' && signatureBlend) {`
+- **Section 7 enrichie** : 2 nouveaux anti-patterns Master Canvas — RC-MC1 (guard !requiresMasterCanvas sur Fusion Bridge) + RC-MC2 (deblurNeedsHigherStrength sans exclusion MC)
+- **Section 4 — item 3i ajouté** : MASTER CANVAS COMPATIBILITY checklist per-technicien dans FICHIER 3
+- **Section 10 enrichie** : Master Canvas integrity lock — 2 greps de présence + 2 greps d'absence + table des régressions MC
+- **Section 13 ajoutée** : MASTER CANVAS × TECHNICIAN INTEGRITY — principe, architecture MC, 2 invariants MC-1/MC-2, checklist nouveau technicien, diagnostic runtime, table de diagnostic rapide
+- **Source** : Audit 2026-06-23 · Compliance v28.x (`enhance-image/index.ts` A1+A2b+A3)
+
+### v1.2 — 2026-06-23
+
+- **Section 1 enrichie** : Note "Magic Eraser × positions [5][24][25]" — comportement v27.x, eraserZoneQualifier automatique, aucune action per-technicien requise
+- **Section 4 — item 3h ajouté** : MAGIC ERASER COMPATIBILITY checklist per-technicien dans FICHIER 3
+- **Section 7 enrichie** : 5 nouveaux anti-patterns Magic Eraser (guard v18.12 réintroduite, mandate ciblant fill zone, fusionByTech "apply everywhere", Biometric Fortress non-protégée, supposer [24][25] inactifs en eraser)
+- **Section 10 enrichie** : Magic Eraser integrity lock — 3 greps de présence + 1 grep d'absence pour la guard overbroad v18.12
+- **Section 11 enrichie** : Étape 7 "Magic Eraser + Technician integrity" — 5 vérifications de logs + 3 ajouts au Visual lock
+- **Section 12 ajoutée** : MAGIC ERASER COMPATIBILITY — règles permanentes complètes (principe, architecture v27.x, règles wording, 5 invariants ME-1→ME-5, checklist nouveau technicien, table de diagnostic)
+- **Source** : Audit `docs/audits/MASTER_AUDIT_MAGIC_ERASER_TECHNICIAN_INTEGRITY_2026-06-23.md` · Compliance v27.x (`enhance-image/index.ts` A1a+A1b+A2a+A3)
 
 ### v1.1 — 2026-06-16
 
