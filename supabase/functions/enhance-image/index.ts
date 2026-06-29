@@ -1807,7 +1807,7 @@ serve(async (req) => {
               return;
             }
 
-            await sendEvent({ type: 'progress', message: `Generating variant ${i + 1}/${iterations}...`, variant: i });
+            await sendEvent({ type: 'progress', current: i, total: iterations, message: `Generating variant ${i + 1}/${iterations}...`, variant: i });
 
             const currentRecipe = recipes[i] || {};
 
