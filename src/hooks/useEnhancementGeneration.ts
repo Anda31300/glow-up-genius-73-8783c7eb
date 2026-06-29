@@ -656,9 +656,11 @@ export async function executeGeneration(
           ctx.setGenerationMessage(`${stageLabel} • ${pct}% • ~${etaSeconds}s`);
           ctx.setGenerationProgress({ current: pct, total: 100 });
         } else if (data.type === 'progress') {
-          ctx.setGenerationProgress({ current: data.current, total: data.total });
+          if (typeof data.current === 'number' && typeof data.total === 'number') {
+            ctx.setGenerationProgress({ current: data.current, total: data.total });
+          }
           if (data.message) ctx.setGenerationMessage(data.message);
-          if (data.current > 0 && stalledProgressTimer) clearTimeout(stalledProgressTimer);
+          if (typeof data.current === 'number' && data.current > 0 && stalledProgressTimer) clearTimeout(stalledProgressTimer);
         } else if (data.type === 'error') {
           if (watchdogTimer) clearTimeout(watchdogTimer);
           if (stalledProgressTimer) clearTimeout(stalledProgressTimer);

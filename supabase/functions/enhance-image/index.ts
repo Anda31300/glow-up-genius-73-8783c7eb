@@ -2402,6 +2402,9 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🎨 V34.0 CREATIVE SKIN POLICY skipped — stylized art detected ("${v34PersonaArtPrompt}")`);
             }
 
+            // v28.x Slot Picker: effective blend index defaults to loop position, overridden inside faithful block.
+            // Declared here (outer scope) so faithfulDescription IIFE at line ~2927 can access it after the if block.
+            let effectiveBlendIndex = i;
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
               // V29 QUANTUM LOCK FOCUS: build top-3 targets from refinementGoal + secondaryGoals when refinement.
@@ -2417,7 +2420,7 @@ serve(async (req) => {
               // are injected proportionally into the signature blend philosophy (weight-tier + char budget).
               // Slot Picker: resolve effective blend index from user selection (v28.x)
               const _slotPickerEntry = technicianSlots ? technicianSlots.find(s => s.slotIndex === i) : null;
-              const effectiveBlendIndex = _slotPickerEntry ? (TECHNICIAN_TO_BLEND_MAP[_slotPickerEntry.technician] ?? i) : i;
+              effectiveBlendIndex = _slotPickerEntry ? (TECHNICIAN_TO_BLEND_MAP[_slotPickerEntry.technician] ?? i) : i;
               if (_slotPickerEntry) {
                 console.log(`[Variant ${i}] 🎯 SLOT PICKER: → ${_slotPickerEntry.technician} (blendIndex=${effectiveBlendIndex})`);
               }
