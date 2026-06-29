@@ -1860,7 +1860,7 @@ ${skinTag} ${depthTag}
 Selectively applied: strong where weak, minimal where already successful.`,
     technicalDirectives: `V1: Dodge and burn mastery.
 ${dzp.blackPointMod > 0 ? 'Crushed blacks, cinematic.' : dzp.blackPointMod < 0 ? 'Lifted shadows, airy.' : 'Balanced depth.'}
-Full dynamic range. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Studio quality.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v1 || dzp.faithfulGoal || '')}`,
+Full dynamic range. ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Studio quality.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v1 || dzp.faithfulGoal || '')}${renderMode === 'faithful' && isHumanCategory ? '\n' + depthMaskingDirective : ''}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -2055,7 +2055,7 @@ Selectively applied: strong where weak, minimal where already successful.`,
     technicalDirectives: `V2: Split toning mastery.
 ${dzp.warmthShift >= 200 ? 'Warm palette, golden.' : dzp.warmthShift <= -100 ? 'Cool palette, teal.' : 'Balanced tones.'}
 ${dzp.saturationMod > 0 ? 'Vibrant colors.' : dzp.saturationMod < 0 ? 'Refined desaturation.' : 'True colors.'}
-${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Cinematic quality.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v2 || dzp.faithfulGoal || '')}`,
+${intensity === 'intense' ? dzp.lightingStyle || 'Editorial lighting.' : ''} ${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Cinematic quality.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v2 || dzp.faithfulGoal || '')}${renderMode === 'faithful' && isHumanCategory ? '\n' + depthMaskingV2 : ''}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
