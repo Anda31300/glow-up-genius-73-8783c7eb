@@ -1499,7 +1499,7 @@ export function buildQuantumDirective(
   refinementTargets?: string[]  // V29: upper-case weakness keys (OSTEOLOGICAL, SKIN_TEXTURE, ...)
 ): string {
   const TECH_NAMES: Record<TechnicianType, string> = {
-    sculptor: 'SCULPTOR', colorist: 'COLORIST', optician: 'OPTICIAN', restorer: 'RESTORER'
+    sculptor: 'SCULPTOR', colorist: 'COLORIST', optician: 'OPTICIAN', restorer: 'RESTORER', eclairagiste: 'LUMINIST',
   };
   const vocabulary = WEAKNESS_VOCABULARY[technicianType];
   const isRefinementFocused = !!(refinementTargets && refinementTargets.length > 0);
@@ -2799,4 +2799,4 @@ ${guardWarnings.join('\n')}
   }
 
   return modifiedBlend;
-}
+}
