@@ -1,3 +1,5 @@
+import type { Language } from '@/lib/translations';
+
 export type TechnicianSlug = 'sculptor' | 'colorist' | 'optician' | 'restorer';
 
 export interface TechnicianSlot {
@@ -14,15 +16,49 @@ export const TECHNICIAN_TO_INDEX: Record<TechnicianSlug, number> = {
 
 export const DEFAULT_SLOT_TECHNICIANS: TechnicianSlug[] = ['sculptor', 'colorist', 'optician', 'restorer'];
 
-export const TECHNICIAN_LABELS: Record<TechnicianSlug, { fr: string; en: string }> = {
-  sculptor:  { fr: 'Sculpteur',   en: 'Sculptor'   },
-  colorist:  { fr: 'Coloriste',   en: 'Colorist'   },
-  optician:  { fr: 'Opticien',    en: 'Optician'   },
-  restorer:  { fr: 'Restaurateur', en: 'Restorer'  },
+/** Localized technician name per language. Used in slot picker pills and variant card headers. */
+export const TECHNICIAN_LABELS: Record<TechnicianSlug, Record<Language, string>> = {
+  sculptor: { fr: 'Le Sculpteur',    en: 'Sculptor',   de: 'Bildhauer',   es: 'Escultor',    it: 'Scultore',    pt: 'Escultor'    },
+  colorist: { fr: 'Le Coloriste',    en: 'Colorist',   de: 'Kolorist',    es: 'Colorista',   it: 'Colorista',   pt: 'Colorista'   },
+  optician: { fr: "L'Opticien",      en: 'Optician',   de: 'Optiker',     es: 'Óptico',      it: 'Ottico',      pt: 'Óptico'      },
+  restorer: { fr: 'Le Restaurateur', en: 'Restorer',   de: 'Restaurator', es: 'Restaurador', it: 'Restauratore',pt: 'Restaurador' },
+};
+
+/** Localized "Technician" category label used as prefix in variant card headers. */
+export const TECHNICIAN_CATEGORY_LABEL: Record<Language, string> = {
+  fr: 'Technicien',
+  en: 'Technician',
+  de: 'Techniker',
+  es: 'Técnico',
+  it: 'Tecnico',
+  pt: 'Técnico',
+};
+
+/** Canonical slug map for V1–V4 positions (non-slot-picker Faithful mode default). */
+export const SLOT_POSITION_TO_TECHNICIAN: Record<string, TechnicianSlug> = {
+  V1: 'sculptor',
+  V2: 'colorist',
+  V3: 'optician',
+  V4: 'restorer',
 };
 
 export function buildDefaultSlots(count: number): TechnicianSlot[] {
   return DEFAULT_SLOT_TECHNICIANS.slice(0, Math.max(1, Math.min(4, count))).map(
     (technician, slotIndex) => ({ slotIndex, technician })
   );
+}
+
+/** Resolve the technician slug from SSE variant settings.
+ * Tries selectedTechnician first (slot picker), then falls back to V1–V4 position. */
+export function resolveTechnicianSlug(
+  selectedTechnician: string | undefined,
+  signatureBlendSlot: string | undefined,
+): TechnicianSlug | undefined {
+  if (selectedTechnician && selectedTechnician in TECHNICIAN_TO_INDEX) {
+    return selectedTechnician as TechnicianSlug;
+  }
+  if (signatureBlendSlot && signatureBlendSlot in SLOT_POSITION_TO_TECHNICIAN) {
+    return SLOT_POSITION_TO_TECHNICIAN[signatureBlendSlot];
+  }
+  return undefined;
 }

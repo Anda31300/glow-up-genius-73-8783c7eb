@@ -1023,7 +1023,7 @@ const Upload = () => {
                                   : 'bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
                               }`}
                             >
-                              {TECHNICIAN_LABELS[slug][language === 'fr' ? 'fr' : 'en']}
+                              {TECHNICIAN_LABELS[slug][language as import('@/lib/translations').Language] ?? TECHNICIAN_LABELS[slug]['en']}
                             </button>
                           ))}
                         </div>

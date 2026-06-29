@@ -12,7 +12,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Progress } from "@/components/ui/progress";
 import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPilotBanner";
 import type { EvaluationScores, ComparativeScore } from "@/types/enhancement";
-import { t_quantum, t_refinementGoal } from "@/lib/translations";
+import { t_quantum, t_refinementGoal, type Language } from "@/lib/translations";
+import { TECHNICIAN_LABELS, TECHNICIAN_CATEGORY_LABEL, type TechnicianSlug } from "@/lib/technicianSlots";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import RefinementLoader from "@/components/ui/RefinementLoader";
 import { isStylisticTolerance, REFINEMENT_CEILING } from "@/lib/scoringConstants";
@@ -60,6 +61,8 @@ interface VariantData {
     technical_focus?: string[];
     weightDistribution?: Record<string, number>;
   };
+  /** v28.1 i18n: canonical technician slug (resolved from settings by hook, language-agnostic). */
+  selectedTechnician?: string;
 }
 
 interface VariantCarouselProps {
@@ -347,16 +350,17 @@ export const VariantCarousel = memo(({
           return (
             <CarouselItem key={idx} className="pl-6 basis-1/2">
               <div className="space-y-3">
-                {/* [v28.1] Technician header label — Faithful mode slot picker */}
+                {/* [v28.1] Technician header label — Faithful mode, fully localized via slug */}
                 {renderMode === 'faithful' && (() => {
-                  const stratName = variant.strategy?.name;
-                  if (!stratName) return null;
-                  const dashIdx = stratName.indexOf(' — ');
-                  const techLabel = dashIdx > 0 ? stratName.slice(0, dashIdx) : stratName;
+                  const slug = variant.selectedTechnician as TechnicianSlug | undefined;
+                  if (!slug || !TECHNICIAN_LABELS[slug]) return null;
+                  const lang = language as Language;
+                  const techName = TECHNICIAN_LABELS[slug][lang] ?? TECHNICIAN_LABELS[slug]['en'];
+                  const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
                   return (
                     <div className="flex items-center justify-between px-1">
                       <span className="text-xs font-semibold text-foreground truncate">
-                        {language === 'fr' ? 'Technicien' : 'Technician'} — {techLabel}
+                        {catLabel} — {techName}
                       </span>
                       <span className="text-[10px] text-muted-foreground font-medium shrink-0 ml-1">V{idx + 1}</span>
                     </div>

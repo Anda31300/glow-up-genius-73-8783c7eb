@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { TechnicianSlot } from "@/lib/technicianSlots";
+import { TechnicianSlot, resolveTechnicianSlug } from "@/lib/technicianSlots";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { translations } from "@/lib/translations";
@@ -607,6 +607,11 @@ export async function executeGeneration(
                 is_blurred: data.is_blurred === true,
                 model: typeof data.model_used === 'string' ? data.model_used : undefined,
                 provider: typeof data.provider_used === 'string' ? data.provider_used : undefined,
+                // v28.1 i18n: resolve canonical technician slug for localized label display
+                selectedTechnician: resolveTechnicianSlug(
+                  data.settings?.selectedTechnician as string | undefined,
+                  data.settings?.signatureBlend as string | undefined,
+                ),
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);

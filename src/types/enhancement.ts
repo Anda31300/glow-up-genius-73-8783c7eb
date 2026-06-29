@@ -335,6 +335,8 @@ export interface SSEVariantData {
   secondaryRefinementGoals?: Array<{ goal: string; score: number; diagnosis: string }> | null;
   // D2: chain depth — 0=initial/unrefined, 1=first refinement, 2=second refinement on top, etc.
   refinementDepth?: number;
+  /** v28.1 i18n: canonical technician slug resolved from settings (slot picker or V1–V4 position). */
+  selectedTechnician?: string;
 }
 
 export interface VariantScoreData {
