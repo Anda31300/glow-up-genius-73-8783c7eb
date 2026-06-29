@@ -206,7 +206,7 @@ export async function executeGeneration(
   ctx.setCurrentIterationFocus(null);
   ctx.setGenerationMessage('');
   const expectedCount = ctx.iterationCount === 0 ? (ctx.requestedVariants ?? 4) : 2;
-  ctx.setGenerationProgress({ current: 0, total: expectedCount });
+  ctx.setGenerationProgress({ current: 1, total: expectedCount });
 
   try {
     const isFirstIteration = ctx.iterationCount === 0;
@@ -568,7 +568,7 @@ export async function executeGeneration(
         } else if (data.type === 'variant_start') {
           const variantLabel = data.name || data.description || `Variante ${data.index + 1}`;
           ctx.setGenerationMessage(ctx.language === 'fr' ? `⏳ ${variantLabel} en cours...` : `⏳ ${variantLabel} in progress...`);
-          ctx.setGenerationProgress({ current: data.index, total: data.total ?? ctx.requestedVariants ?? 4 });
+          ctx.setGenerationProgress({ current: typeof data.current === 'number' && data.current > 0 ? data.current : (typeof data.index === 'number' ? data.index + 1 : 1), total: data.total ?? ctx.requestedVariants ?? 4 });
         } else if (data.type === 'variant') {
           const variantIndex = data.variantIndex ?? data.index ?? 0;
           const variantTotal = data.total ?? ctx.requestedVariants ?? 4;
