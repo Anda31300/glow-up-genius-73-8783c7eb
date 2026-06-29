@@ -1266,7 +1266,7 @@ ${signatureBlend.technicalDirectives}`.trim();
   // v27.0: When multiple derivatives (e.g. 20% cyberpunk + 80% fête), blend mandates proportionally
   let technicianDerivativeMandate = '';
   if (derivative) {
-    const techKey = (['v1', 'v2', 'v3', 'v4'] as const)[variantIndex] || 'v1';
+    const techKey = (['v1', 'v2', 'v3', 'v4', 'v5'] as const)[variantIndex] || 'v1';
     const techLabel = signatureBlend.title || `V${variantIndex + 1}`;
 
     // v27.0: Multi-derivative proportional blend

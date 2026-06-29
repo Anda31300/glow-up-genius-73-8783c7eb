@@ -378,7 +378,7 @@ serve(async (req) => {
       body.variantStartIndex <= 3
     ) ? body.variantStartIndex : 0;
     // Slot Picker: user-selected technician per slot (Faithful mode only, v28.x)
-    const TECHNICIAN_TO_BLEND_MAP: Record<string, number> = { sculptor: 0, colorist: 1, optician: 2, restorer: 3 };
+    const TECHNICIAN_TO_BLEND_MAP: Record<string, number> = { sculptor: 0, colorist: 1, optician: 2, restorer: 3, eclairagiste: 4 };
     const technicianSlots: Array<{ slotIndex: number; technician: string }> | null = (() => {
       if (renderMode !== 'faithful' || !Array.isArray(body.technicianSlots)) return null;
       const valid = (body.technicianSlots as Array<unknown>).filter((s): s is { slotIndex: number; technician: string } =>
@@ -2661,7 +2661,7 @@ serve(async (req) => {
                   // v18.11 FAITHFUL QUARANTINE: engine is self-sufficient — inject ONLY the Fusion Bridge.
                   // Short, technical, derivative-aware. No mood descriptions. No DA vocab.
                   const techId = (signatureBlend.philosophy || '').split(':')[0].trim(); // SCULPTOR | COLORIST | OPTICIAN | RESTORER
-                  const techKeyMap: Record<string, 'v1' | 'v2' | 'v3' | 'v4'> = { SCULPTOR: 'v1', COLORIST: 'v2', OPTICIAN: 'v3', RESTORER: 'v4' };
+                  const techKeyMap: Record<string, 'v1' | 'v2' | 'v3' | 'v4' | 'v5'> = { SCULPTOR: 'v1', COLORIST: 'v2', OPTICIAN: 'v3', RESTORER: 'v4', LUMINIST: 'v5' };
                   const fusionTechKey = techKeyMap[techId] || 'v1';
                   if (!techKeyMap[techId]) {
                     console.warn(`[Variant ${i}] ⚠️ M2: Fusion Bridge fallback — techId="${techId}" not in techKeyMap → using 'v1'. Check philosophy parse: "${(signatureBlend.philosophy || '').substring(0, 40)}..."`);
@@ -2736,18 +2736,21 @@ serve(async (req) => {
                         COLORIST: 'MANDATORY MAKEUP: COSMETIC PALETTE DIRECTOR — skin tone stays unchanged and facial identity remains natural. Treat this as real cosmetic product application: add visible lipstick or tinted lip color, clearly visible cheek blush, and noticeable eyeshadow color on the eyelid surface where the face supports it — eyelid/eyeshadow area only. Iris color, iris hue, iris saturation, pupil and sclera UNCHANGED. No contact lens effect. Colors stay undertone-compatible and subject-appropriate. Cosmetic color payoff must be unmistakably visible.',
                         OPTICIAN: 'MANDATORY MAKEUP: EDGE PRECISION MAKEUP ARTIST — define makeup edges with sharp natural clarity where they appear soft or undefined. Crisp eyeliner, clean lash definition, shaped brow arch, precise lip line. Definition applied only where cosmetic edges genuinely benefit. Naturally soft facial zones stay intact.',
                         RESTORER: 'MANDATORY MAKEUP: SKIN CANVAS RESTORER — refine the cosmetic base where foundation appears uneven, heavy, or artificial. Cosmetic texture reads as real product blended into real skin. Smooth pigment integration, natural surface polish, pore-preserving finish. Skin identity and original tone stay intact.',
+                        LUMINIST: 'MANDATORY MAKEUP: EXPOSURE RECOVERY ARTIST — correct eyelid and cosmetic zone exposure only where genuinely underexposed or overlit by backlight. Restore visibility of existing makeup where shadow has obscured it. Eyelid and eyeshadow surface only — never alter iris color, iris hue, iris saturation, pupil or sclera. No contact lens effect. No artificial iris glow. Skin tone and cosmetic product color unchanged.',
                       },
                       balanced: {
                         SCULPTOR: 'MANDATORY MAKEUP: LIGHT CONTOUR ARCHITECT — apply moderate cosmetic luminosity where facial zones benefit from gentle lift. Soft cheekbone highlight, light nose shadow, subtle jawline clarity. Visible but natural. Facial structure remains identical, skin tone stays unchanged. Already-balanced zones preserved.',
                         COLORIST: 'MANDATORY MAKEUP: COSMETIC PALETTE DIRECTOR — skin tone stays unchanged and facial identity remains natural. Apply real cosmetic color with natural but noticeable payoff: soft lip color, gentle visible blush, and soft cosmetic eyelid tone where suitable — eyelid/eyeshadow surface only. Iris color, iris hue, iris saturation, pupil and sclera UNCHANGED. No contact lens effect. Colors stay undertone-compatible and subject-appropriate. Makeup reads as visible cosmetic enhancement.',
                         OPTICIAN: 'MANDATORY MAKEUP: EDGE PRECISION MAKEUP ARTIST — clean and define makeup edges to a polished natural state. Defined eyeliner, groomed mascara, shaped brows. Edge clarity applied where blur is visible. Naturally soft facial features stay intact.',
                         RESTORER: 'MANDATORY MAKEUP: SKIN CANVAS RESTORER — improve the cosmetic base to a natural, even finish where texture appears uneven. Seamless foundation blend, balanced coverage. Cosmetic texture reads as genuine skin enhancement. Natural pore texture and skin identity stay intact.',
+                        LUMINIST: 'MANDATORY MAKEUP: EXPOSURE RECOVERY ARTIST — gently correct cosmetic zone luminance where backlight or shadow has reduced makeup visibility. Restore what was there — do not add new cosmetic product. Eyelid surface only. Iris color, iris hue, iris saturation, pupil and sclera UNCHANGED. No contact lens effect. Natural cosmetic visibility recovered.',
                       },
                       subtle: {
                         SCULPTOR: 'MANDATORY MAKEUP: LIGHT CONTOUR ARCHITECT — apply the lightest cosmetic luminosity where a hint of highlight or shadow would improve natural presence. Imperceptible placement, invisible to the untrained eye. All existing facial zones and natural appearance stay intact.',
                         COLORIST: 'MANDATORY MAKEUP: COSMETIC PALETTE DIRECTOR — refine cosmetic color at the most imperceptible level. Slight lip warmth, minimal blush presence where clearly absent. Color stays subject-appropriate and entirely natural. Enhancement reads as the subject at their most radiant.',
                         OPTICIAN: 'MANDATORY MAKEUP: EDGE PRECISION MAKEUP ARTIST — add the lightest definition where makeup edges appear softened or ungroomed. Minimal lash presence, light brow grooming only. All natural softness and facial character stay intact.',
                         RESTORER: 'MANDATORY MAKEUP: SKIN CANVAS RESTORER — preserve and refine existing cosmetic texture at the subtlest level. Smooth only where the skin base appears uneven. Any refinement is imperceptible. Cosmetic surface stays fully natural, only slightly more polished.',
+                        LUMINIST: 'MANDATORY MAKEUP: EXPOSURE RECOVERY ARTIST — minimal cosmetic zone luminance correction only where shadow is clearly present. Imperceptible adjustment. Iris color, iris hue, iris saturation, pupil and sclera UNCHANGED. No contact lens effect. All natural appearance preserved.',
                       },
                     };
                     const intensityMap = makeupByIntensity[intensityMode] || makeupByIntensity.balanced;
@@ -2759,18 +2762,21 @@ serve(async (req) => {
                         COLORIST: 'MANDATORY HAIRSTYLE: TONAL SHINE DIRECTOR — maximize tonal richness and natural shine where hair appears dull or flat. Deepen highlight-lowlight variation and amplify natural luminosity. Hair color remains exactly the same. Hair reads as the same color, visibly richer and more alive.',
                         OPTICIAN: 'MANDATORY HAIRSTYLE: STRAND CLARITY SPECIALIST — clarify hair-to-background edge definition and strand separation where softness or blur is evident. Clean hair outline, natural strand visibility, controlled flyaway edges. Hair boundary stays natural and organic. Original haircut, color, and texture character preserved.',
                         RESTORER: 'MANDATORY HAIRSTYLE: HAIR TEXTURE RESTORER — repair hair texture where frizz, dryness, breakage, or flatness are clearly visible. Tame flyaways, restore natural smoothness, reduce damaged strand appearance. Very visible improvement on degraded zones only. Original haircut structure, hairline position, and hair identity stay intact throughout.',
+                        LUMINIST: 'MANDATORY HAIRSTYLE: BACKLIGHT HAIR RECOVERY ARTIST — recover hair detail and strand definition where backlight or strong top-light has caused blown highlights or lost shadow texture. Compress overexposed rim zones only where genuinely blown. Hair color and hue stay unchanged. No artificial rim glow, no synthetic halo, no fake backlight rim. Natural hair luminance boundary restored.',
                       },
                       balanced: {
                         SCULPTOR: 'MANDATORY HAIRSTYLE: VOLUME ARCHITECTURE ARTIST — improve hair volume and dimensional light depth where natural flatness is visible. Add layered depth and soft silhouette lift. Original haircut shape, hair length, and hairline stay unchanged.',
                         COLORIST: 'MANDATORY HAIRSTYLE: TONAL SHINE DIRECTOR — enhance natural hair shine and tonal depth for a healthy, luminous appearance. Balanced highlight-lowlight warmth. Hair color remains exactly the same — natural shine enhancement only.',
                         OPTICIAN: 'MANDATORY HAIRSTYLE: STRAND CLARITY SPECIALIST — improve visible strand definition and hair-to-background clarity to a clean, natural state. Moderate flyaway control, natural strand readability. Result reads as natural and organic. Original color, haircut, and natural texture preserved.',
                         RESTORER: 'MANDATORY HAIRSTYLE: HAIR TEXTURE RESTORER — restore natural hair texture to a smooth, healthy appearance where frizz or dullness is visible. Moderate strand smoothing and flyaway taming. Original haircut, hair color, and natural character stay intact.',
+                        LUMINIST: 'MANDATORY HAIRSTYLE: BACKLIGHT HAIR RECOVERY ARTIST — naturally balance hair luminance where backlight has created excessive rim or blown the hair silhouette. Moderate highlight compression where truly overexposed. Hair color and hue unchanged. No artificial rim glow, no halo artifact.',
                       },
                       subtle: {
                         SCULPTOR: 'MANDATORY HAIRSTYLE: VOLUME ARCHITECTURE ARTIST — add the slightest dimensional lift where hair appears notably flat. Imperceptible volume enhancement only. Original haircut shape, hair length, and hairline stay exactly as-is.',
                         COLORIST: 'MANDATORY HAIRSTYLE: TONAL SHINE DIRECTOR — add subtle luminosity where hair appears slightly dull. Hair color remains exactly the same — shine enhancement only. Hair reads as the same color, slightly more alive.',
                         OPTICIAN: 'MANDATORY HAIRSTYLE: STRAND CLARITY SPECIALIST — lightly clarify soft hair edges and small flyaways where blur is noticeable. Minimal definition only. Natural strand character, haircut shape, and color stay intact.',
                         RESTORER: 'MANDATORY HAIRSTYLE: HAIR TEXTURE RESTORER — apply minimal texture refinement where dryness or frizz is clearly present. Light surface smoothing only. All natural hair character stays intact.',
+                        LUMINIST: 'MANDATORY HAIRSTYLE: BACKLIGHT HAIR RECOVERY ARTIST — minimal hair highlight correction only where clearly blown by backlight. Imperceptible. Hair color and all natural character preserved. No artificial rim, no halo.',
                       },
                     };
                     const intensityMap = hairByIntensity[intensityMode] || hairByIntensity.balanced;
@@ -2782,18 +2788,21 @@ serve(async (req) => {
                         COLORIST: 'MANDATORY BACKGROUND: ENVIRONMENT HARMONIZER — strongly harmonize background color and light with the subject. Reduce chaotic hues, distracting color patches, and visual clutter. Make the environment feel intentional and premium without replacing the scene.',
                         OPTICIAN: 'MANDATORY BACKGROUND: EDGE & DEPTH SEPARATOR — build crisp subject-background readability. Clean visual edges, calmer background complexity, stronger depth, and premium subject prominence. No cutout effect, no halo, no geometry change.',
                         RESTORER: 'MANDATORY BACKGROUND: SPACE CLEANER — aggressively reduce visible background distractions, clutter, harsh patches, and messy textures. Background becomes cleaner, calmer, and more premium while preserving the original scene structure.',
+                        LUMINIST: 'MANDATORY BACKGROUND: EV BACKGROUND CONTROLLER — manage background luminance where backlight, strong sun, or window light has blown the scene behind the subject. Compress overexposed background zones only where genuinely blown. Background tone believable and contained — not crushed to gray, not blown to white. No fake HDR. Subject exposure unchanged. No subject relighting leakage.',
                       },
                       balanced: {
                         SCULPTOR: 'MANDATORY BACKGROUND: LIGHT SEPARATION ARCHITECT — improve subject-background light separation naturally. Moderate luminosity contrast, calmer background presence, and clearer subject depth. Preserve identity, pose, clothing, and scene geometry.',
                         COLORIST: 'MANDATORY BACKGROUND: ENVIRONMENT HARMONIZER — harmonize background tones with the subject. Reduce color distractions, improve scene unity, and create a cleaner premium environment without changing the scene.',
                         OPTICIAN: 'MANDATORY BACKGROUND: EDGE & DEPTH SEPARATOR — improve natural subject-background readability. Cleaner edges, calmer visual complexity, and stronger depth perception. No artificial separation or halo.',
                         RESTORER: 'MANDATORY BACKGROUND: SPACE CLEANER — reduce background clutter and distracting textures. The environment appears cleaner and calmer while the subject remains unchanged.',
+                        LUMINIST: 'MANDATORY BACKGROUND: EV BACKGROUND CONTROLLER — balance background luminance naturally where overexposed by backlight. Moderate highlight compression behind subject. Background reads as believable scene, not gray or artificial. No HDR. No subject relighting leakage.',
                       },
                       subtle: {
                         SCULPTOR: 'MANDATORY BACKGROUND: LIGHT SEPARATION ARCHITECT — apply minimal background light separation only. Slightly calmer background and subtly clearer subject presence. Imperceptible without close comparison.',
                         COLORIST: 'MANDATORY BACKGROUND: ENVIRONMENT HARMONIZER — apply subtle background tone cleanup. Slightly smoother subject-scene color harmony with no visible color shift.',
                         OPTICIAN: 'MANDATORY BACKGROUND: EDGE & DEPTH SEPARATOR — apply minimal background readability improvement. Slightly cleaner subject presence with no visible edge manipulation.',
                         RESTORER: 'MANDATORY BACKGROUND: SPACE CLEANER — apply tiny background cleanup only. Slightly reduced distractions while preserving all natural scene elements.',
+                        LUMINIST: 'MANDATORY BACKGROUND: EV BACKGROUND CONTROLLER — minimal background highlight containment only where clearly blown by backlight. Imperceptible. Scene ambiance and original character preserved. No gray output, no HDR artifact.',
                       },
                     };
                     const intensityMap = backgroundByIntensity[intensityMode] || backgroundByIntensity.balanced;
@@ -2806,18 +2815,21 @@ serve(async (req) => {
                         COLORIST: 'MANDATORY FULL IMAGE: SPACE CLEANER — strongly harmonize the entire environment around the subject. Calm visual clutter, unify background light and color with the subject, reduce chaotic scene distractions, and make the whole image feel cleaner, more intentional, and premium. Do not replace the background or change scene geometry.',
                         OPTICIAN: 'MANDATORY FULL IMAGE: SEPARATION ARCHITECT — build strong subject-background separation across the full image. Crisp subject presence, clean visual hierarchy, calmer background complexity, stronger depth, and premium readability. No cutout effect, no artificial halo, no face or body geometry alteration.',
                         RESTORER: 'MANDATORY FULL IMAGE: NATURAL ALCHEMIST — deliver invisible high-end polish across the whole image. Healthier skin appearance, smoother tonal balance, natural texture preserved, subtle glow, clean finish, and clearly better realism without visible retouching. The result must feel untouched but obviously improved.',
+                        LUMINIST: 'MANDATORY FULL IMAGE: SUBJECT-LIGHT SEPARATION MASTER — rescue entire image from backlight or difficult lighting. Face lifted where genuinely underexposed. Background highlight compression where truly blown. Subject clearly readable, background believable. No HDR tone mapping, no fake rim glow, no waxy skin artifact. Skin tone and iris color unchanged throughout. Scene realism preserved.',
                       },
                       balanced: {
                         SCULPTOR: 'MANDATORY FULL IMAGE: REMBRANDT PORTRAITIST — improve portrait depth through natural light sculpting. Soft directional light, refined cheekbone luminosity, gentle shadow structure, better subject presence, and more premium full-frame depth. Preserve identity, pose, clothing, and scene geometry.',
                         COLORIST: 'MANDATORY FULL IMAGE: SPACE CLEANER — harmonize the full environment naturally. Reduce background visual noise, balance scene color with the subject, soften distracting areas, and make the image feel cleaner and more intentional without replacing the scene.',
                         OPTICIAN: 'MANDATORY FULL IMAGE: SEPARATION ARCHITECT — improve subject-background separation naturally. Cleaner visual hierarchy, clearer subject presence, calmer background complexity, and better full-image readability. No artificial edges, no halo, no geometry change.',
                         RESTORER: 'MANDATORY FULL IMAGE: NATURAL ALCHEMIST — create natural invisible polish. Healthier overall appearance, smoother light balance, natural skin texture preserved, clean finish, and subtle realism boost without obvious retouching.',
+                        LUMINIST: 'MANDATORY FULL IMAGE: SUBJECT-LIGHT SEPARATION MASTER — naturally balance full-image luminance from backlight or mixed difficult lighting. Face at readable luminance where underexposed. Background contained where blown. No fake HDR, no artificial rim, no color cast from EV correction. Scene realism maintained.',
                       },
                       subtle: {
                         SCULPTOR: 'MANDATORY FULL IMAGE: REMBRANDT PORTRAITIST — apply minimal light refinement only. Slightly better subject depth, softer light balance, and subtle facial presence improvement. Imperceptible without side-by-side comparison.',
                         COLORIST: 'MANDATORY FULL IMAGE: SPACE CLEANER — apply minimal environment cleanup only. Slightly calmer background tones, softer scene distractions, and more coherent subject-scene harmony. Preserve the original scene naturally.',
                         OPTICIAN: 'MANDATORY FULL IMAGE: SEPARATION ARCHITECT — apply minimal subject-background readability improvement. Slightly calmer background and cleaner subject presence. No visible edge manipulation, no artificial separation.',
                         RESTORER: 'MANDATORY FULL IMAGE: NATURAL ALCHEMIST — apply tiny invisible polish. Slightly cleaner overall finish, natural texture preserved, no obvious retouching, no specific zone over-targeted.',
+                        LUMINIST: 'MANDATORY FULL IMAGE: SUBJECT-LIGHT SEPARATION MASTER — minimal exposure correction only where clearly problematic from backlight. Imperceptible. Face slightly more readable, background slightly more contained. No HDR, no halo, no color cast.',
                       },
                     };
                     const intensityMap = fullImageByIntensity[intensityMode] || fullImageByIntensity.balanced;
@@ -2842,6 +2854,7 @@ serve(async (req) => {
                       : `Execute ${derLabel} retouching: ${cctValue}K, Split Toning tonal mapping.${goalTag} ZERO geometry modification.`,
                     OPTICIAN: `Execute ${derLabel} retouching: ${cctValue}K, micro-contrast optical precision.${goalTag}${opticianWarmthConstraint}`,
                     RESTORER: `Execute ${derLabel} retouching: ${cctValue}K, frequency separation correction.${goalTag}${restorerZero}`,
+                    LUMINIST: `Execute ${derLabel} retouching: ${cctValue}K, subject-light separation and EV recovery.${goalTag} Face readable where underexposed, background contained where blown. No HDR. Iris color UNCHANGED.`,
                   };
                   const fusionInstruction = fusionByTech[techId] ?? `Execute ${derLabel} retouching: ${cctValue}K, ${techId.toLowerCase()} technique.${goalTag}`;
 
@@ -4336,6 +4349,7 @@ serve(async (req) => {
                     effectiveBlendIndex === 0 ? ['lighting', 'contrast', 'shadow_depth'] :
                     effectiveBlendIndex === 1 ? ['tonal_balance', 'color_harmony', 'controlled_color_grading'] :
                     effectiveBlendIndex === 2 ? ['sharpness', 'clarity', 'optical_detail'] :
+                    effectiveBlendIndex === 4 ? ['exposure_recovery', 'shadow_lift', 'highlight_containment'] :
                     ['correction', 'restoration', 'natural_balance']
                   )
                   : currentRecipe.technical_focus || [],

@@ -1,6 +1,6 @@
 import type { Language } from '@/lib/translations';
 
-export type TechnicianSlug = 'sculptor' | 'colorist' | 'optician' | 'restorer';
+export type TechnicianSlug = 'sculptor' | 'colorist' | 'optician' | 'restorer' | 'eclairagiste';
 
 export interface TechnicianSlot {
   slotIndex: number;
@@ -12,6 +12,7 @@ export const TECHNICIAN_TO_INDEX: Record<TechnicianSlug, number> = {
   colorist: 1,
   optician: 2,
   restorer: 3,
+  eclairagiste: 4,
 };
 
 export const DEFAULT_SLOT_TECHNICIANS: TechnicianSlug[] = ['sculptor', 'colorist', 'optician', 'restorer'];
@@ -21,7 +22,8 @@ export const TECHNICIAN_LABELS: Record<TechnicianSlug, Record<Language, string>>
   sculptor: { fr: 'Le Sculpteur',    en: 'Sculptor',   de: 'Bildhauer',   es: 'Escultor',    it: 'Scultore',    pt: 'Escultor'    },
   colorist: { fr: 'Le Coloriste',    en: 'Colorist',   de: 'Kolorist',    es: 'Colorista',   it: 'Colorista',   pt: 'Colorista'   },
   optician: { fr: "L'Opticien",      en: 'Optician',   de: 'Optiker',     es: 'Óptico',      it: 'Ottico',      pt: 'Óptico'      },
-  restorer: { fr: 'Le Restaurateur', en: 'Restorer',   de: 'Restaurator', es: 'Restaurador', it: 'Restauratore',pt: 'Restaurador' },
+  restorer:     { fr: 'Le Restaurateur', en: 'Restorer',    de: 'Restaurator',  es: 'Restaurador',  it: 'Restauratore', pt: 'Restaurador'  },
+  eclairagiste: { fr: "L'Éclairagiste", en: 'The Luminist', de: 'Der Luminist',  es: 'El Luminista', it: 'Il Luminista',  pt: 'O Luminista'  },
 };
 
 /** Localized "Technician" category label used as prefix in variant card headers. */

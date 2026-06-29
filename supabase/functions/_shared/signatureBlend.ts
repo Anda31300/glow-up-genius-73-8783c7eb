@@ -69,7 +69,8 @@ export const SIGNATURE_BLEND_TITLES = {
   0: { title: 'Le Sculpteur', subtitle: 'Volume & Relief' },
   1: { title: 'Le Coloriste', subtitle: 'Cinéma' },
   2: { title: "L'Opticien", subtitle: 'Clarté HD' },
-  3: { title: 'Le Restaurateur', subtitle: 'Correction Pure' }
+  3: { title: 'Le Restaurateur', subtitle: 'Correction Pure' },
+  4: { title: "L'Éclairagiste", subtitle: 'Contre-Jour' }
 } as const;
 
 /**
@@ -120,6 +121,7 @@ export interface DerivativeZonePriority {
     v2: string;  // Colorist (CCT, spectral balance, split toning)
     v3: string;  // Optician (diffraction, deconvolution, edge acuity)
     v4: string;  // Restorer (dermal texture, surface micro-detail, grain)
+    v5?: string; // Luminist (EV separation, backlight recovery, highlight containment)
   };
   // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — Creative-only skin physics directive.
   // Injected ALONGSIDE qualityGoal in the 4 technician ternaries when
@@ -812,7 +814,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Reinforce mandibular definition via +0.3 EV dodge on jawline plane. Bigonial symmetry lock — 1-stop shadow lift on zygomatic arch. Highlight/shadow ratio 3:1 for corporate bone authority.',
         v2: 'Lock CCT 5200K neutral daylight. Split tone: cool shadows (240°), warm highlights (45°). Zero color cast on shirt/suit.',
         v3: 'Maximize iris-to-cornea edge acuity. Deconvolution sharpening on eyebrow fiber and eyelash tips. Zero chromatic aberration on face contour.',
-        v4: 'Preserve pore microstructure at T-zone while smoothing forehead dermal irregularities. Kajiya-Kay on individual hair strands. Matte finish.'
+        v4: 'Preserve pore microstructure at T-zone while smoothing forehead dermal irregularities. Kajiya-Kay on individual hair strands. Matte finish.',
+        v5: 'Face luminance normalized to corporate readable standard: shadow lift +0.6EV where underexposed. Neutral background containment. Skin tone unchanged. No exposure-induced color cast on shirt or suit.'
       }
     };
   }
@@ -841,7 +844,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Soften zygomatic prominence via -0.2 EV burn on cheekbone ridge. Gentle mandibular contour — 0.5-stop fill on jaw shadow. Highlight/shadow ratio 2:1 for approachable warmth.',
         v2: 'Warm CCT 3800K golden hour. Subsurface scattering simulation on cheeks and lips. Split tone: peach midtones (25°), rose shadows (340°).',
         v3: 'Soft diffusion on skin — Gaussian 0.5px on pores, preserve iris sharpness. Bokeh-quality background separation. No harsh edge ringing.',
-        v4: 'Enhance subcutaneous glow without porcelain effect. Preserve lip texture micro-detail. Subtle luminance lift on orbital highlight zones.'
+        v4: 'Enhance subcutaneous glow without porcelain effect. Preserve lip texture micro-detail. Subtle luminance lift on orbital highlight zones.',
+        v5: 'Natural face readability from warm window or backlight: skin tone authentic, no false warmth from EV correction. Eyes original color. No fill-light halo on face.'
       }
     };
   }
@@ -870,7 +874,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Preserve natural posture geometry — 0 EV correction on body planes. Shoulder-to-hip ratio locked at source value ±0%. No artificial straightening — 0.3-stop ambient fill for outdoor volume.',
         v2: 'Boost sky-to-skin color separation. Vivid saturation on environment (ocean, foliage) while preserving natural skin warmth. CCT 5800K outdoor daylight.',
         v3: 'Maximum depth of field clarity — foreground subject AND background landmarks sharp. Anti-haze deconvolution on distant elements.',
-        v4: 'Sun-kissed skin texture with preserved freckle patterns. No porcelain smoothing. Enhance sweat/moisture micro-sheen for outdoor realism.'
+        v4: 'Sun-kissed skin texture with preserved freckle patterns. No porcelain smoothing. Enhance sweat/moisture micro-sheen for outdoor realism.',
+        v5: 'Outdoor subject rescued from harsh backlight or strong sun: face +0.7EV above sky exposure where underexposed. Scene ambient preserved. No artificial rim glow. Background believable.'
       }
     };
   }
@@ -899,7 +904,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Symmetry enhancement — +0.15 EV dodge on shadow-side facial third. Chin-to-forehead alignment via 0.5-stop graduated fill. Highlight/shadow ratio 2.5:1 for bridal bone elegance.',
         v2: 'Luminous CCT 4200K soft gold. Ethereal highlight bloom on veil/fabric. Split tone: ivory highlights (55°), lavender shadows (270°).',
         v3: 'Dreamy soft focus with preserved eye sharpness. Pro-mist simulation: 1/8 strength diffusion on skin, zero on eyes and jewelry.',
-        v4: 'Flawless décolleté texture continuity. Poreless finish on forehead/cheeks but preserved lip texture. Satin skin luminosity.'
+        v4: 'Flawless décolleté texture continuity. Poreless finish on forehead/cheeks but preserved lip texture. Satin skin luminosity.',
+        v5: 'Outdoor wedding backlight softened: bridal subject luminance lifted where underexposed, dress highlight contained. Sky believable. No overexposure kill on white dress or veil.'
       }
     };
   }
@@ -928,7 +934,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Maximize muscle insertion visibility — +0.5 EV dodge on deltoid/trapezius highlight planes. 2-stop shadow crush on muscle separation lines. Clavicle-to-shoulder highlight/shadow ratio 4:1 for athletic definition.',
         v2: 'High-contrast CCT 5600K. Deep shadow crush for muscle definition. Split tone: bronze midtones (30°), steel-blue shadows (215°).',
         v3: 'Maximum micro-contrast on muscle fibers. Edge sharpening on body contour against background. Zero motion blur on limbs.',
-        v4: 'Preserve sweat sheen and vascular visibility. No skin smoothing on torso — every muscle striation visible. Athletic pore texture preserved.'
+        v4: 'Preserve sweat sheen and vascular visibility. No skin smoothing on torso — every muscle striation visible. Athletic pore texture preserved.',
+        v5: 'Athletic subject readable from stadium glare or backlight: contrast compressed, face visible where underexposed. No HDR tone mapping. Color neutrality maintained across skin and clothing.'
       }
     };
   }
@@ -957,7 +964,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Balanced facial geometry — +0.1 EV uniform dodge across all three facial thirds. Highlight/shadow ratio 2:1 neutral. Zero aggressive sculpting — max 0.2-stop deviation from source luminance.',
         v2: 'Neutral CCT 5000K. Even tonal distribution — no crushed blacks, no blown highlights. Clean midtone skin rendering with minimal color bias.',
         v3: 'Edge-to-edge sharpness uniformity. Correct lens distortion at frame edges. Balanced micro-contrast across entire image.',
-        v4: 'Natural skin texture at all distances. Even pore definition without over-processing. Clean, balanced surface quality throughout.'
+        v4: 'Natural skin texture at all distances. Even pore definition without over-processing. Clean, balanced surface quality throughout.',
+        v5: 'Exposure normalization from overlit source or window: even face luminance where blown, background not crushed. Natural luminance throughout. Iris color unchanged.'
       }
     };
   }
@@ -987,7 +995,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Accentuate angular geometry — +0.7 EV dodge on jawline + cheekbone ridges. 3-stop shadow crush on orbital sockets and sub-mandibular zone. Highlight/shadow ratio 5:1 for dramatic bone-sculpted harshness.',
         v2: 'Neon-influenced CCT variable 3000-7000K. Chromatic edge separation on skin contour. Split tone: cyan highlights (185°), magenta shadows (310°).',
         v3: 'Hyper-sharpening on metallic/reflective surfaces. Chromatic aberration preservation on neon edges — artistic, not corrective. Deep black crush.',
-        v4: 'Hyper-real pore definition under harsh lighting. Visible skin micro-texture at 100% crop. Sweat/moisture glint on forehead and upper lip.'
+        v4: 'Hyper-real pore definition under harsh lighting. Visible skin micro-texture at 100% crop. Sweat/moisture glint on forehead and upper lip.',
+        v5: 'Lighting signature preserved: backlight rim retained as artistic element where intentional. Shadow lift selective on face only where genuinely underexposed. Creative mood maintained.'
       }
     };
   }
@@ -1016,7 +1025,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Elongate neck-to-shoulder line — +0.4 EV dodge on trapezius-to-clavicle gradient. 1.5-stop burn on shoulder drop shadow. Fashion vertical posture: highlight/shadow ratio 3.5:1 on torso silhouette.',
         v2: 'Fashion-grade CCT 5400K with controlled specular falloff. Matte skin with zero shine. Fabric color fidelity — no white balance drift on garments.',
         v3: 'Textile fiber resolution maximization — individual threads visible on close inspection. Razor-sharp garment edge against background. Zero fabric blur.',
-        v4: 'Editorial-grade matte skin finish. Zero shine on T-zone. Preserved lip gloss texture. Fashion retouching standard: flawless but not plastic.'
+        v4: 'Editorial-grade matte skin finish. Zero shine on T-zone. Preserved lip gloss texture. Fashion retouching standard: flawless but not plastic.',
+        v5: 'Editorial subject readability from fashion backlight: face luminance at reference where underexposed, background managed. No gray output. Skin tone and garment hue accurate.'
       }
     };
   }
@@ -1045,7 +1055,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Harmonize inter-subject volumes — +0.2 EV uniform dodge across all faces. Head-size ratio locked ±5% from source. 1-stop fill on rear subjects to compensate depth falloff. Zero individual face distortion.',
         v2: 'Unified CCT 4500K warm neutral across all subjects. Multi-skin-tone cohesion — no individual color cast per face. Soft inter-subject light bridging.',
         v3: 'Equal sharpness distribution across all faces — no depth-of-field favoritism. Compensate rear-subject softness with subtle deconvolution.',
-        v4: 'Consistent skin texture quality across all subjects regardless of distance from camera. No smoothing gradient from near to far faces.'
+        v4: 'Consistent skin texture quality across all subjects regardless of distance from camera. No smoothing gradient from near to far faces.',
+        v5: 'Group backlight equalization: all faces at readable luminance where underexposed from window or backlight. No face more exposed than others. Background contained. No over-brightening.'
       }
     };
   }
@@ -1075,7 +1086,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Maximize product edge geometry — +0.6 EV dodge on contour highlight lines. 2-stop burn on surface shadow channels. Dimensional accuracy ±0% — zero perspective distortion. Specular/diffuse ratio 4:1 on metallic surfaces.',
         v2: 'Neutral CCT 6500K product photography standard. Zero color contamination from environment. Pure white background calibration if applicable.',
         v3: 'Extreme edge acuity on product surfaces. Specular highlight control — no blown reflections. Material texture differentiation (matte vs glossy vs brushed).',
-        v4: 'Surface micro-texture fidelity — leather grain, metal brushing, fabric weave all individually resolved. Zero texture smearing on product surfaces.'
+        v4: 'Surface micro-texture fidelity — leather grain, metal brushing, fabric weave all individually resolved. Zero texture smearing on product surfaces.',
+        v5: 'Product or subject exposure corrected: surface detail readable where underexposed, background studio contained. No blown reflections from backlight. Color accurate throughout.'
       }
     };
   }
@@ -1105,7 +1117,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
         v1: 'Preserve dynamic pose geometry — 0 EV correction on body planes. Lock arm/hand positions ±0%. 0.5-stop ambient fill on underexposed faces from flash falloff. No artificial pose correction on candid shots.',
         v2: 'Mixed-light color stability — neutralize green fluorescent cast while preserving warm ambient. Flash recovery on skin without killing ambient color.',
         v3: 'Compensate handheld motion blur with selective deconvolution. Preserve disco/neon bokeh quality in background. Flash specular recovery on faces.',
-        v4: 'Flash-burned skin normalization — recover texture under direct flash. Preserve sparkle/glitter on clothing/accessories. Sweat sheen management.'
+        v4: 'Flash-burned skin normalization — recover texture under direct flash. Preserve sparkle/glitter on clothing/accessories. Sweat sheen management.',
+        v5: 'Flash recovery and ambient normalization: underexposed faces lifted where dark, overexposed flash areas contained. Scene energy preserved. Natural face readability.'
       }
     };
   }
@@ -1137,7 +1150,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
       v1: `Preserve natural facial geometry — +0.1 EV uniform dodge across all zones (${safeName} baseline). Highlight/shadow ratio 2:1 balanced neutral. Max 0.2-stop deviation from source. Zero aggressive sculpting.`,
       v2: `Neutral CCT 5000K daylight standard (${safeName} tonal neutrality). Clean tonal range with natural skin rendering. No color bias in any direction.`,
       v3: `Uniform sharpness across frame (${safeName} optical clarity baseline). Balanced micro-contrast. No edge artifacts. Clean optical rendering throughout.`,
-      v4: `Natural skin texture preservation (${safeName} texture baseline). Even pore definition. Clean surface quality without over-processing or under-processing.`
+      v4: `Natural skin texture preservation (${safeName} texture baseline). Even pore definition. Clean surface quality without over-processing or under-processing.`,
+      v5: `Exposure rescue for ${safeName} context: subject luminance normalized where underexposed from backlight or harsh lighting. Face readable, background believable. Skin tone and iris color preserved.`
     }
   };
 }
@@ -1155,7 +1169,7 @@ interface WeaknessEntry {
   score?: number;
 }
 
-export type TechnicianType = 'sculptor' | 'colorist' | 'optician' | 'restorer';
+export type TechnicianType = 'sculptor' | 'colorist' | 'optician' | 'restorer' | 'eclairagiste';
 export type AffinityLevel = 'PRIMARY' | 'SECONDARY' | 'SUPPORT' | 'AWARE';
 
 // ── v28.0: Weight-Tiered Vocabulary Gating ──────────────────────────────────
@@ -1307,22 +1321,22 @@ function extractWeaknessProfile(analysisData: Record<string, unknown> | null): W
 
 // ── COUCHE 3: Technician × Weakness Affinity Matrix ──
 export const TECHNICIAN_WEAKNESS_AFFINITY: Record<string, Record<TechnicianType, AffinityLevel>> = {
-  LIGHTING_MATCH:   { sculptor: 'PRIMARY',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
-  DEPTH_BOKEH:      { sculptor: 'PRIMARY',   colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'AWARE' },
-  EXPOSURE:         { sculptor: 'PRIMARY',   colorist: 'SUPPORT',   optician: 'SECONDARY', restorer: 'SUPPORT' },
-  VISUAL_POP:       { sculptor: 'SECONDARY', colorist: 'PRIMARY',   optician: 'SECONDARY', restorer: 'AWARE' },
-  COLOR_HARMONY:    { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'SUPPORT',   restorer: 'SECONDARY' },
-  MOOD_ALIGNMENT:   { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'AWARE',     restorer: 'AWARE' },
-  SKIN_TONE:        { sculptor: 'AWARE',     colorist: 'SECONDARY', optician: 'AWARE',     restorer: 'SECONDARY' },
-  SHARPNESS:        { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY' },
-  RESOLUTION:       { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY' },
-  COMPOSITION:      { sculptor: 'SECONDARY', colorist: 'SUPPORT',   optician: 'PRIMARY',   restorer: 'AWARE' },
-  DENOISE:          { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'PRIMARY' },
-  SKIN_TEXTURE:     { sculptor: 'SUPPORT',   colorist: 'SUPPORT',   optician: 'AWARE',     restorer: 'PRIMARY' },
-  OSTEOLOGICAL:     { sculptor: 'SECONDARY', colorist: 'AWARE',     optician: 'AWARE',     restorer: 'SECONDARY' },
-  FEATURE_FIDELITY: { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'SUPPORT',   restorer: 'PRIMARY' },
-  OUTFIT_COHERENCE: { sculptor: 'SUPPORT',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
-  BACKGROUND_LOGIC: { sculptor: 'SECONDARY', colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE' },
+  LIGHTING_MATCH:   { sculptor: 'PRIMARY',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE',     eclairagiste: 'PRIMARY' },
+  DEPTH_BOKEH:      { sculptor: 'PRIMARY',   colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'AWARE',     eclairagiste: 'SECONDARY' },
+  EXPOSURE:         { sculptor: 'PRIMARY',   colorist: 'SUPPORT',   optician: 'SECONDARY', restorer: 'SUPPORT',   eclairagiste: 'PRIMARY' },
+  VISUAL_POP:       { sculptor: 'SECONDARY', colorist: 'PRIMARY',   optician: 'SECONDARY', restorer: 'AWARE',     eclairagiste: 'SECONDARY' },
+  COLOR_HARMONY:    { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'SUPPORT',   restorer: 'SECONDARY', eclairagiste: 'SUPPORT' },
+  MOOD_ALIGNMENT:   { sculptor: 'SUPPORT',   colorist: 'PRIMARY',   optician: 'AWARE',     restorer: 'AWARE',     eclairagiste: 'SUPPORT' },
+  SKIN_TONE:        { sculptor: 'AWARE',     colorist: 'SECONDARY', optician: 'AWARE',     restorer: 'SECONDARY', eclairagiste: 'SECONDARY' },
+  SHARPNESS:        { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY', eclairagiste: 'AWARE' },
+  RESOLUTION:       { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'PRIMARY',   restorer: 'SECONDARY', eclairagiste: 'AWARE' },
+  COMPOSITION:      { sculptor: 'SECONDARY', colorist: 'SUPPORT',   optician: 'PRIMARY',   restorer: 'AWARE',     eclairagiste: 'AWARE' },
+  DENOISE:          { sculptor: 'AWARE',     colorist: 'AWARE',     optician: 'SECONDARY', restorer: 'PRIMARY',   eclairagiste: 'SUPPORT' },
+  SKIN_TEXTURE:     { sculptor: 'SUPPORT',   colorist: 'SUPPORT',   optician: 'AWARE',     restorer: 'PRIMARY',   eclairagiste: 'SUPPORT' },
+  OSTEOLOGICAL:     { sculptor: 'SECONDARY', colorist: 'AWARE',     optician: 'AWARE',     restorer: 'SECONDARY', eclairagiste: 'AWARE' },
+  FEATURE_FIDELITY: { sculptor: 'SUPPORT',   colorist: 'AWARE',     optician: 'SUPPORT',   restorer: 'PRIMARY',   eclairagiste: 'SECONDARY' },
+  OUTFIT_COHERENCE: { sculptor: 'SUPPORT',   colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE',     eclairagiste: 'SUPPORT' },
+  BACKGROUND_LOGIC: { sculptor: 'SECONDARY', colorist: 'SECONDARY', optician: 'SUPPORT',   restorer: 'AWARE',     eclairagiste: 'PRIMARY' },
 };
 
 // ── COUCHE 4: Per-Technician Vocabulary (each school speaks its own language) ──
@@ -1399,6 +1413,24 @@ export const WEAKNESS_VOCABULARY: Record<TechnicianType, Record<string, string>>
     OUTFIT_COHERENCE: 'Restore fabric texture integrity. Remove compression artifacts from clothing.',
     BACKGROUND_LOGIC: 'Clean background artifacts. Remove sensor dust, chromatic aberration, edge distortion.',
   },
+  eclairagiste: {
+    LIGHTING_MATCH:   'Compress backlight, recover subject readability naturally.',
+    DEPTH_BOKEH:      'Separate subject EV from blown background.',
+    EXPOSURE:         'Lift underexposed face, contain highlights naturally.',
+    VISUAL_POP:       'Restore face clarity from darkness and shadow.',
+    COLOR_HARMONY:    'Natural color recovery, no false warmth artifact.',
+    MOOD_ALIGNMENT:   'Scene realism, no HDR dramatization or halos.',
+    SKIN_TONE:        'Preserve skin hue during shadow lift.',
+    SHARPNESS:        'Maintain edge definition through exposure recovery.',
+    RESOLUTION:       'Recover detail lost in deep underexposure.',
+    COMPOSITION:      'Subject separation, background believable.',
+    DENOISE:          'Shadow lift without amplifying luminance noise.',
+    SKIN_TEXTURE:     'Natural texture, no waxy shadow-lift artifact.',
+    OSTEOLOGICAL:     'Face geometry locked during luminance recovery.',
+    FEATURE_FIDELITY: 'Iris, lip, hair hue unchanged through correction.',
+    OUTFIT_COHERENCE: 'Garment color natural, not gamma-shifted.',
+    BACKGROUND_LOGIC: 'Background tone believable, not gray or blown.',
+  },
 };
 
 // ── COUCHE 4: Excellence mode directives (when all scores > 8.5 or no weakness) ──
@@ -1407,6 +1439,7 @@ const EXCELLENCE_DIRECTIVES: Record<TechnicianType, string> = {
   colorist: 'EXCELLENCE: Push split toning to full CIE Lab range. Teal/amber separation maximized. Chroma-contrast at peak.',
   optician: 'EXCELLENCE: Micro-contrast in 2-8px band at maximum. Zero haze. Full deconvolution. Leica-grade optical rendering.',
   restorer: 'EXCELLENCE: Frequency separation at maximum bands. Zero artifacts. Zero banding. Grain structure 100% preserved. Tonal transitions at 0.5% tolerance.',
+  eclairagiste: 'EXCELLENCE: Subject/background EV separation at maximum precision. Face at full natural readability. Highlights contained at natural ceiling. No HDR artifact. Scene realism perfect.',
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1645,7 +1678,7 @@ export function getSignatureBlend(
   creativeSkinPolicy?: { enabled: boolean }  // 🛡️ V34.0 CREATIVE DERMAL RESTORATION: gate per-derivative creativeSkinGoal injection. Computed in enhance-image (where humanContext exists) — TRUE only if Creative + photoreal human + non-stylized art. When undefined or enabled=false, V33.0 behaviour preserved (qualityGoal only).
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
-  const blendIndex = Math.max(0, Math.min(3, variantIndex));
+  const blendIndex = Math.max(0, Math.min(4, variantIndex));
 
   // v10.3: ANATOMICAL SAFETY - Detect if human category
   const catLower = (category || '').toLowerCase();
@@ -1675,6 +1708,9 @@ export function getSignatureBlend(
     case 3:
       result = buildRestorerBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
       break;
+    case 4:
+      result = buildEclairagisteBlend(safeData, derivative, intensity, isHumanCategory, catLower, renderMode, creativeSkinPolicy);
+      break;
     default:
       result = buildSculptorBlend(safeData, derivative, intensity, isHumanCategory, renderMode, creativeSkinPolicy);
       break;
@@ -1698,7 +1734,7 @@ export function getSignatureBlend(
   // Backward compatible: no weaknesses = no directive = V19 behavior
   // ═══════════════════════════════════════════════════════════════
   const VARIANT_TECHNICIAN_MAP: Record<number, TechnicianType> = {
-    0: 'sculptor', 1: 'colorist', 2: 'optician', 3: 'restorer'
+    0: 'sculptor', 1: 'colorist', 2: 'optician', 3: 'restorer', 4: 'eclairagiste'
   };
   const techType = VARIANT_TECHNICIAN_MAP[blendIndex] || 'sculptor';
   const weaknesses = extractWeaknessProfile(safeData);
@@ -2465,6 +2501,112 @@ No color grading. No artistic effects. ${renderMode !== 'faithful' ? `${dzp.qual
       // Derivative-specific negatives for skin finish
       ...(dzp.skinFinish === 'matte' ? ['oily skin', 'shiny forehead', 'sweaty'] : []),
       ...(dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? ['dull skin', 'flat', 'lifeless'] : [])
+    ]
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// V5 — L'ÉCLAIRAGISTE (LUMINIST) — Subject-Light Recovery Technician
+// Speciality: backlight compression, shadow lift, EV separation, highlight containment
+// ═══════════════════════════════════════════════════════════════════════════
+function buildEclairagisteBlend(
+  analysisData: Record<string, unknown>,
+  derivative: string,
+  intensity: 'subtle' | 'balanced' | 'intense',
+  isHumanCategory: boolean = true,
+  catLower: string = '',
+  renderMode?: string,
+  creativeSkinPolicy?: { enabled: boolean }
+): SignatureBlendResult {
+  const strength = SIGNATURE_BLEND_INTENSITY_MULTIPLIERS[intensity] || 1.0;
+  const diagnosis = (analysisData?.technical_diagnosis || {}) as { exposure?: string; white_balance?: string; noise_level?: string; sharpness?: string };
+
+  const dzp = getDerivativeZonePriority(derivative);
+  console.log(`[V5 LUMINIST] 🌟 Derivative="${derivative}" → warmthShift=${dzp.warmthShift}K, skinFinish=${dzp.skinFinish}`);
+
+  // EV LIFT: face shadow lift (+0.4/+0.8/+1.2 EV by intensity)
+  const evLiftBase = 0.4;
+  const evLift = Math.round((evLiftBase * strength * 10)) / 10;
+
+  // HIGHLIGHT COMPRESS: background blown recovery (15/30/45% by intensity)
+  const hlCompressBase = 15;
+  const hlCompress = Math.min(50, Math.round(hlCompressBase * strength));
+
+  // SHADOW LIFT: natural shadow lift percent (10/20/35% by intensity)
+  const shadowLiftBase = 10;
+  const shadowLift = Math.min(40, Math.round(shadowLiftBase * strength));
+
+  console.log(`[V5 LUMINIST] 📐 EV_LIFT=+${evLift} | HL_COMPRESS=${hlCompress}% | SHADOW_LIFT=${shadowLift}%`);
+
+  // White balance — neutral correction reference (avoid warm cast from EV lift)
+  const targetWBKelvin = 6500 + Math.round(dzp.warmthShift * 0.1);  // Minimal warmth shift vs Restorer — stay neutral
+
+  // Depth masking — critical for iris/eyes/skin protection during EV recovery
+  const depthMaskingEclairagiste = isHumanCategory ? `DEPTH_MASKING: Luminance correction applies to SUBJECT and BACKGROUND SEPARATELY.
+FOREGROUND SUBJECT (skin, face, clothes, eyes, iris, pupils, sclera) — hue/saturation UNCHANGED during EV recovery.
+No global color cast. No iris brightening beyond natural catchlight.
+IRIS_EXPOSURE_LOCK: Iris hue, saturation, melanin level IMMUTABLE. No contact lens effect.
+BACKGROUND: Highlight containment separate from subject correction. No gray output.` : '';
+
+  // Is the image already underexposed? If so, push harder on subject lift
+  const hasUnderexposure = diagnosis?.exposure === 'underexposed';
+  const hasOverexposure = diagnosis?.exposure === 'overexposed';
+  const exposureNote = hasUnderexposure
+    ? `Detected underexposure — subject lift at max ${evLift}EV.`
+    : hasOverexposure
+      ? `Detected overexposure — highlight compression priority at ${hlCompress}%.`
+      : `Subject/background EV differential — selective correction only.`;
+
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
+
+  const subjectTag = isHumanCategory
+    ? 'Face readable. Skin tone unchanged.'
+    : isAnimalCategory
+      ? 'Animal subject readable. Fur color unchanged.'
+      : isFoodCategory
+        ? 'Food subject at natural brightness. Colors appetizing.'
+        : isProductCategory
+          ? 'Product surface detail readable. Brand colors exact.'
+          : 'Subject readable. Colors preserved.';
+
+  const hlTag = `Highlights contained ${hlCompress}%.`;
+  const shadowTag = `Shadows lifted ${shadowLift}% — natural.`;
+
+  return {
+    title: `Variante 5 : ${SIGNATURE_BLEND_TITLES[4].title}`,
+    subtitle: SIGNATURE_BLEND_TITLES[4].subtitle,
+    philosophy: `LUMINIST: Subject-light recovery.
+Luminance separation mastery — face readable, background believable.
+${shadowTag} ${hlTag} ${subjectTag}
+No HDR. No fake rim light. Scene realism preserved.
+Selectively applied: strong where weak, minimal where already balanced.`,
+    technicalDirectives: `V5: Exposure rescue mastery.
+Subject/background EV separation. Natural shadow lift +${evLift}EV.
+Highlight compression −${hlCompress}%. ${exposureNote} White balance reference ${targetWBKelvin}K — no color cast.
+${renderMode !== 'faithful' ? `${dzp.qualityGoal || 'Natural exposure excellence.'}${creativeSkinPolicy?.enabled && dzp.creativeSkinGoal ? ' ' + dzp.creativeSkinGoal : ''}` : (dzp.faithfulGoals?.v5 || dzp.faithfulGoal || '')}${renderMode === 'faithful' && isHumanCategory ? '\n' + depthMaskingEclairagiste : ''}`,
+    negativePrompts: [
+      ...DIGITAL_DARKROOM_NEGATIVES,
+      // Iris protection — Blueprint Section 14.1 mandatory 6 terms
+      'eye color change', 'iris color shift', 'colored contacts',
+      'contact lenses', 'unnatural eye color', 'iris tinting',
+      // HDR prevention — core anti-pattern for exposure specialist
+      'HDR effect', 'fake HDR', 'tone mapping HDR', 'dramatic HDR', 'hyper-contrast',
+      'local tone mapping', 'over-processed exposure',
+      // Iris during EV recovery — unique risk for this technician
+      'golden eyes', 'amber eyes', 'glowing iris', 'brightened iris',
+      'artificial iris glow', 'synthetic limbal ring',
+      // Waxy skin from shadow lift
+      'waxy skin', 'poreless skin',
+      // Artificial light separation artifacts
+      'artificial rim light', 'halo effect', 'fake backlight rim', 'synthetic rim glow',
+      // Background quality
+      'gray sky', 'crushed background',
+      // Color cast from EV correction
+      'warm color cast', 'orange tint', 'golden tint',
+      // Human-specific
+      ...(isHumanCategory ? ['recolored skin', 'skin color shift'] : []),
     ]
   };
 }
