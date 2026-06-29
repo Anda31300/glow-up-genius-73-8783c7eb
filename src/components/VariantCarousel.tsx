@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPilotBanner";
 import type { EvaluationScores, ComparativeScore } from "@/types/enhancement";
 import { t_quantum, t_refinementGoal, type Language } from "@/lib/translations";
-import { TECHNICIAN_LABELS, TECHNICIAN_CATEGORY_LABEL, type TechnicianSlug } from "@/lib/technicianSlots";
+import { TECHNICIAN_LABELS, TECHNICIAN_CATEGORY_LABEL, DEFAULT_SLOT_TECHNICIANS, type TechnicianSlug } from "@/lib/technicianSlots";
 import { QuantumScoringBadge } from "@/components/QuantumScoringBadge";
 import RefinementLoader from "@/components/ui/RefinementLoader";
 import { isStylisticTolerance, REFINEMENT_CEILING } from "@/lib/scoringConstants";
@@ -350,19 +350,22 @@ export const VariantCarousel = memo(({
           return (
             <CarouselItem key={idx} className="pl-6 basis-1/2">
               <div className="space-y-3">
-                {/* [v28.1] Technician header label — Faithful mode, fully localized via slug */}
+                {/* [v28.1] Technician header label — Faithful mode, fully localized via slug.
+                    Fallback order: variant.selectedTechnician → DEFAULT_SLOT_TECHNICIANS[slot] */}
                 {renderMode === 'faithful' && (() => {
-                  const slug = variant.selectedTechnician as TechnicianSlug | undefined;
-                  if (!slug || !TECHNICIAN_LABELS[slug]) return null;
+                  const slotIndex = typeof variant.index === 'number' ? variant.index : idx;
+                  const rawSlug = variant.selectedTechnician as TechnicianSlug | undefined;
+                  const slug: TechnicianSlug = (rawSlug && TECHNICIAN_LABELS[rawSlug])
+                    ? rawSlug
+                    : DEFAULT_SLOT_TECHNICIANS[slotIndex] ?? DEFAULT_SLOT_TECHNICIANS[0];
                   const lang = language as Language;
                   const techName = TECHNICIAN_LABELS[slug][lang] ?? TECHNICIAN_LABELS[slug]['en'];
                   const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
                   return (
                     <div className="flex items-center justify-between px-1">
                       <span className="text-xs font-semibold text-foreground truncate">
-                        {catLabel} — {techName}
+                        {catLabel} {slotIndex + 1} — {techName}
                       </span>
-                      <span className="text-[10px] text-muted-foreground font-medium shrink-0 ml-1">V{idx + 1}</span>
                     </div>
                   );
                 })()}
@@ -699,6 +702,32 @@ export const VariantCarousel = memo(({
 
                 {/* Strategy details */}
                 {(() => {
+                  // Faithful mode: display selected technician plan, never Creative recipe names.
+                  // Fallback order: variant.selectedTechnician → DEFAULT_SLOT_TECHNICIANS[slot]
+                  if (renderMode === 'faithful') {
+                    const slotIdx2 = typeof variant.index === 'number' ? variant.index : idx;
+                    const rawSlug2 = variant.selectedTechnician as TechnicianSlug | undefined;
+                    const techSlug: TechnicianSlug = (rawSlug2 && TECHNICIAN_LABELS[rawSlug2])
+                      ? rawSlug2
+                      : DEFAULT_SLOT_TECHNICIANS[slotIdx2] ?? DEFAULT_SLOT_TECHNICIANS[0];
+                    const lang = language as Language;
+                    const techName = TECHNICIAN_LABELS[techSlug][lang] ?? TECHNICIAN_LABELS[techSlug]['en'];
+                    const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
+                    return (
+                      <StrategyDetailView
+                        strategy={{
+                          name: `${catLabel} ${slotIdx2 + 1} — ${techName}`,
+                          description: variant.strategy?.description || '',
+                          technical_focus: variant.strategy?.technical_focus || [],
+                        }}
+                        variantIndex={idx}
+                        variantScore={scoreDisplay}
+                        currentScore={currentScore}
+                      />
+                    );
+                  }
+
+                  // Creative mode: strategy name from backend or Gemini analysis
                   const variantStrategy = variant.strategy;
                   const fallbackStrategy = strategies && strategies[idx];
                   const strategySource = variantStrategy || fallbackStrategy;

@@ -47,6 +47,7 @@ import {
   type TechnicianSlug,
   type TechnicianSlot,
   TECHNICIAN_LABELS,
+  TECHNICIAN_CATEGORY_LABEL,
   DEFAULT_SLOT_TECHNICIANS,
   buildDefaultSlots,
 } from "@/lib/technicianSlots";
@@ -1174,7 +1175,26 @@ const Upload = () => {
                 </TabsContent>
 
                 <TabsContent value="advice" className="space-y-4">
-                  {dynamicStrategies && dynamicStrategies.length > 0 ? (
+                  {renderMode === 'faithful' ? (
+                    /* Faithful mode: show selected technician plans, never Creative recipe names */
+                    <div className="space-y-3">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {language === 'fr' ? 'Techniciens sélectionnés' : language === 'de' ? 'Ausgewählte Techniker' : language === 'es' ? 'Técnicos seleccionados' : language === 'it' ? 'Tecnici selezionati' : language === 'pt' ? 'Técnicos selecionados' : 'Selected technicians'}
+                      </p>
+                      {Array.from({ length: requestedVariants }, (_, slotIdx) => {
+                        const slug: TechnicianSlug = (technicianSlots[slotIdx]?.technician as TechnicianSlug) ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
+                        const lang = language as import('@/lib/translations').Language;
+                        const techName = TECHNICIAN_LABELS[slug]?.[lang] ?? TECHNICIAN_LABELS[slug]?.['en'] ?? slug;
+                        const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
+                        return (
+                          <div key={slotIdx} className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
+                            <span className="text-xs text-muted-foreground w-6 shrink-0 font-mono">V{slotIdx + 1}</span>
+                            <span className="text-sm font-medium">{catLabel} — {techName}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : dynamicStrategies && dynamicStrategies.length > 0 ? (
                     <>
                       <p className="text-xs text-muted-foreground">{t('upload.result.analysisSuggestionsHint')}</p>
                       <AnalyticalBlocksDisplay
