@@ -354,16 +354,27 @@ export const VariantCarousel = memo(({
                     Priority: variant.selectedTechnician → technicianSlots[slot] → DEFAULT_SLOT_TECHNICIANS[slot] */}
                 {renderMode === 'faithful' && (() => {
                   const slotIndex = typeof variant.index === 'number' ? variant.index : idx;
+                  const lang = language as Language;
+                  const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
+                  // B3 Card/Label Truth Invariant: if slot is 'auto', show "Auto" — never fall back to default technician
+                  const ctxSlugRaw = technicianSlots?.[slotIndex]?.technician;
+                  if (ctxSlugRaw === 'auto') {
+                    return (
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-xs font-semibold text-foreground truncate">
+                          {catLabel} {slotIndex + 1} — Auto
+                        </span>
+                      </div>
+                    );
+                  }
                   const rawSlug = variant.selectedTechnician as TechnicianSlug | undefined;
-                  const ctxSlug = technicianSlots?.[slotIndex]?.technician as TechnicianSlug | undefined;
+                  const ctxSlug: TechnicianSlug | undefined = (ctxSlugRaw && ctxSlugRaw in TECHNICIAN_LABELS) ? ctxSlugRaw as TechnicianSlug : undefined;
                   const slug: TechnicianSlug = (rawSlug && TECHNICIAN_LABELS[rawSlug])
                     ? rawSlug
                     : (ctxSlug && TECHNICIAN_LABELS[ctxSlug])
                       ? ctxSlug
                       : DEFAULT_SLOT_TECHNICIANS[slotIndex] ?? DEFAULT_SLOT_TECHNICIANS[0];
-                  const lang = language as Language;
                   const techName = TECHNICIAN_LABELS[slug][lang] ?? TECHNICIAN_LABELS[slug]['en'];
-                  const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
                   return (
                     <div className="flex items-center justify-between px-1">
                       <span className="text-xs font-semibold text-foreground truncate">
@@ -709,20 +720,26 @@ export const VariantCarousel = memo(({
                   // Priority: variant.selectedTechnician → technicianSlots[slot] → DEFAULT_SLOT_TECHNICIANS[slot]
                   if (renderMode === 'faithful') {
                     const slotIdx2 = typeof variant.index === 'number' ? variant.index : idx;
-                    const rawSlug2 = variant.selectedTechnician as TechnicianSlug | undefined;
-                    const ctxSlug2 = technicianSlots?.[slotIdx2]?.technician as TechnicianSlug | undefined;
-                    const techSlug: TechnicianSlug = (rawSlug2 && TECHNICIAN_LABELS[rawSlug2])
-                      ? rawSlug2
-                      : (ctxSlug2 && TECHNICIAN_LABELS[ctxSlug2])
-                        ? ctxSlug2
-                        : DEFAULT_SLOT_TECHNICIANS[slotIdx2] ?? DEFAULT_SLOT_TECHNICIANS[0];
                     const lang = language as Language;
-                    const techName = TECHNICIAN_LABELS[techSlug][lang] ?? TECHNICIAN_LABELS[techSlug]['en'];
                     const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
+                    // B3 Card/Label Truth Invariant: if slot is 'auto', show "Auto" — never fall back to default technician
+                    const ctxSlugRaw2 = technicianSlots?.[slotIdx2]?.technician;
+                    const strategyName = (() => {
+                      if (ctxSlugRaw2 === 'auto') return `${catLabel} ${slotIdx2 + 1} — Auto`;
+                      const rawSlug2 = variant.selectedTechnician as TechnicianSlug | undefined;
+                      const ctxSlug2: TechnicianSlug | undefined = (ctxSlugRaw2 && ctxSlugRaw2 in TECHNICIAN_LABELS) ? ctxSlugRaw2 as TechnicianSlug : undefined;
+                      const techSlug: TechnicianSlug = (rawSlug2 && TECHNICIAN_LABELS[rawSlug2])
+                        ? rawSlug2
+                        : (ctxSlug2 && TECHNICIAN_LABELS[ctxSlug2])
+                          ? ctxSlug2
+                          : DEFAULT_SLOT_TECHNICIANS[slotIdx2] ?? DEFAULT_SLOT_TECHNICIANS[0];
+                      const techName = TECHNICIAN_LABELS[techSlug][lang] ?? TECHNICIAN_LABELS[techSlug]['en'];
+                      return `${catLabel} ${slotIdx2 + 1} — ${techName}`;
+                    })();
                     return (
                       <StrategyDetailView
                         strategy={{
-                          name: `${catLabel} ${slotIdx2 + 1} — ${techName}`,
+                          name: strategyName,
                           description: variant.strategy?.description || '',
                           technical_focus: variant.strategy?.technical_focus || [],
                         }}

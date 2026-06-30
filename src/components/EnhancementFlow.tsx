@@ -25,8 +25,10 @@ import { executeGeneration, executeRefinement } from "@/hooks/useEnhancementGene
 import {
   type TechnicianSlug,
   type TechnicianSlot,
+  type TechnicianSelectionSlug,
   TECHNICIAN_LABELS,
   DEFAULT_SLOT_TECHNICIANS,
+  ENABLE_AUTO_TECHNICIAN_UI,
   buildDefaultSlots,
 } from "@/lib/technicianSlots";
 import {
@@ -708,7 +710,7 @@ export const EnhancementFlow = ({
               </p>
               <div className="space-y-2">
                 {Array.from({ length: requestedVariants }, (_, slotIdx) => {
-                  const currentTech: TechnicianSlug = (technicianSlots[slotIdx]?.technician as TechnicianSlug) ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
+                  const currentTech: TechnicianSelectionSlug = technicianSlots[slotIdx]?.technician ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
                   return (
                     <div key={slotIdx} className="flex items-center gap-2">
                       <span className="text-xs text-muted-foreground w-6 shrink-0">V{slotIdx + 1}</span>
@@ -731,6 +733,24 @@ export const EnhancementFlow = ({
                             {TECHNICIAN_LABELS[slug][language === 'fr' ? 'fr' : 'en']}
                           </button>
                         ))}
+                        {ENABLE_AUTO_TECHNICIAN_UI && (
+                          <button
+                            key="auto"
+                            type="button"
+                            onClick={() => setTechnicianSlots(prev => {
+                              const next = buildDefaultSlots(4).map((d, i2) => prev[i2] ?? d);
+                              next[slotIdx] = { slotIndex: slotIdx, technician: 'auto' };
+                              return next;
+                            })}
+                            className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
+                              currentTech === 'auto'
+                                ? 'bg-primary text-primary-foreground border-primary'
+                                : 'bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
+                            }`}
+                          >
+                            Auto
+                          </button>
+                        )}
                       </div>
                     </div>
                   );

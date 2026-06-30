@@ -2,9 +2,12 @@ import type { Language } from '@/lib/translations';
 
 export type TechnicianSlug = 'sculptor' | 'colorist' | 'optician' | 'restorer' | 'eclairagiste';
 
+/** Extends TechnicianSlug with 'auto' for the slot picker. 'auto' is a UI-only value — backend B2 resolves it. */
+export type TechnicianSelectionSlug = TechnicianSlug | 'auto';
+
 export interface TechnicianSlot {
   slotIndex: number;
-  technician: TechnicianSlug;
+  technician: TechnicianSelectionSlug;
 }
 
 export const TECHNICIAN_TO_INDEX: Record<TechnicianSlug, number> = {
@@ -49,6 +52,10 @@ export function buildDefaultSlots(count: number): TechnicianSlot[] {
     (technician, slotIndex) => ({ slotIndex, technician })
   );
 }
+
+/** B3: frontend gate for Auto Technician slot option. Backend gate is ENABLE_AUTO_TECHNICIAN (independent). */
+export const ENABLE_AUTO_TECHNICIAN_UI: boolean =
+  import.meta.env.VITE_ENABLE_AUTO_TECHNICIAN === 'true';
 
 /** Resolve the technician slug from SSE variant settings.
  * Tries selectedTechnician first (slot picker), then falls back to V1–V4 position. */

@@ -46,9 +46,11 @@ import { cn } from "@/lib/utils";
 import {
   type TechnicianSlug,
   type TechnicianSlot,
+  type TechnicianSelectionSlug,
   TECHNICIAN_LABELS,
   TECHNICIAN_CATEGORY_LABEL,
   DEFAULT_SLOT_TECHNICIANS,
+  ENABLE_AUTO_TECHNICIAN_UI,
   buildDefaultSlots,
 } from "@/lib/technicianSlots";
 import TrialActiveBanner from "@/components/TrialActiveBanner";
@@ -1004,7 +1006,7 @@ const Upload = () => {
                 </p>
                 <div className="space-y-2">
                   {Array.from({ length: requestedVariants }, (_, slotIdx) => {
-                    const currentTech: TechnicianSlug = (technicianSlots[slotIdx]?.technician as TechnicianSlug) ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
+                    const currentTech: TechnicianSelectionSlug = technicianSlots[slotIdx]?.technician ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
                     return (
                       <div key={slotIdx} className="flex items-center gap-2">
                         <span className="text-xs text-muted-foreground w-6 shrink-0">V{slotIdx + 1}</span>
@@ -1014,7 +1016,7 @@ const Upload = () => {
                               key={slug}
                               type="button"
                               onClick={() => setTechnicianSlots(prev => {
-                                const next = buildDefaultSlots(4).map((d, idx) => prev[idx] ?? d);
+                                const next = buildDefaultSlots(4).map((d, i2) => prev[i2] ?? d);
                                 next[slotIdx] = { slotIndex: slotIdx, technician: slug };
                                 return next;
                               })}
@@ -1027,6 +1029,24 @@ const Upload = () => {
                               {TECHNICIAN_LABELS[slug][language as import('@/lib/translations').Language] ?? TECHNICIAN_LABELS[slug]['en']}
                             </button>
                           ))}
+                          {ENABLE_AUTO_TECHNICIAN_UI && (
+                            <button
+                              key="auto"
+                              type="button"
+                              onClick={() => setTechnicianSlots(prev => {
+                                const next = buildDefaultSlots(4).map((d, i2) => prev[i2] ?? d);
+                                next[slotIdx] = { slotIndex: slotIdx, technician: 'auto' };
+                                return next;
+                              })}
+                              className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
+                                currentTech === 'auto'
+                                  ? 'bg-primary text-primary-foreground border-primary'
+                                  : 'bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
+                              }`}
+                            >
+                              Auto
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -1182,9 +1202,12 @@ const Upload = () => {
                         {language === 'fr' ? 'Techniciens sélectionnés' : language === 'de' ? 'Ausgewählte Techniker' : language === 'es' ? 'Técnicos seleccionados' : language === 'it' ? 'Tecnici selezionati' : language === 'pt' ? 'Técnicos selecionados' : 'Selected technicians'}
                       </p>
                       {Array.from({ length: requestedVariants }, (_, slotIdx) => {
-                        const slug: TechnicianSlug = (technicianSlots[slotIdx]?.technician as TechnicianSlug) ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
+                        const slugRaw: TechnicianSelectionSlug = technicianSlots[slotIdx]?.technician ?? DEFAULT_SLOT_TECHNICIANS[slotIdx];
                         const lang = language as import('@/lib/translations').Language;
-                        const techName = TECHNICIAN_LABELS[slug]?.[lang] ?? TECHNICIAN_LABELS[slug]?.['en'] ?? slug;
+                        // B3 Card/Label Truth Invariant: auto slot → show "Auto", never fall back to default technician
+                        const techName = slugRaw === 'auto'
+                          ? 'Auto'
+                          : (TECHNICIAN_LABELS[slugRaw]?.[lang] ?? TECHNICIAN_LABELS[slugRaw]?.['en'] ?? slugRaw);
                         const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
                         return (
                           <div key={slotIdx} className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
