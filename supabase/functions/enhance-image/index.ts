@@ -388,7 +388,7 @@ serve(async (req) => {
         typeof (s as Record<string, unknown>).slotIndex === 'number' &&
         (s as { slotIndex: number }).slotIndex >= 0 && (s as { slotIndex: number }).slotIndex <= 3 &&
         typeof (s as Record<string, unknown>).technician === 'string' &&
-        (s as { technician: string }).technician in TECHNICIAN_TO_BLEND_MAP
+        ((s as { technician: string }).technician in TECHNICIAN_TO_BLEND_MAP || (s as { technician: string }).technician === 'auto')
       ).slice(0, 4);
       return valid.length > 0 ? valid : null;
     })();
@@ -2438,16 +2438,23 @@ serve(async (req) => {
               if (_slotPickerEntry) {
                 console.log(`[Variant ${i}] 🎯 SLOT PICKER: → ${_slotPickerEntry.technician} (blendIndex=${effectiveBlendIndex})`);
               }
+              // Phase B2: Focus + auto guard variables — lifted out of shadow block for B2 resolution.
+              const _subLow = (subCategory || '').toLowerCase();
+              const _sFocus: FocusCategoryType =
+                (_subLow.includes('maquillage') || _subLow.includes('makeup') || _subLow.includes('make-up')) ? 'makeup' :
+                (_subLow.includes('coiff') || _subLow.includes('hair') || _subLow.includes('peinado') || _subLow.includes('frisur') || _subLow.includes('penteado') || _subLow.includes('acconciatura')) ? 'hairstyle' :
+                (_subLow.includes('background') || _subLow.includes('arrière-plan') || _subLow.includes('arriere-plan')) ? 'background' :
+                (subCategory ? 'full_image' : 'none');
+              const userRequestedAuto = _slotPickerEntry?.technician === 'auto';
+              let _resolvedAutoTech: TechnicianType | null = null;
+              let _autoTechScores: Record<string, number> | undefined;
+              let _autoRunnerUp: TechnicianType | undefined;
+              let _autoTieBreak: boolean | undefined;
+              let _autoSkippedInsufficient = false;
               // Phase B1: Directive Engine — shadow compute + log. Zero prompt injection.
               // ENABLE_DYNAMIC_DIRECTIVE_ENGINE=false → logs only, behavior unchanged.
               {
-                const _subLow = (subCategory || '').toLowerCase();
-                const _sFocus: FocusCategoryType =
-                  (_subLow.includes('maquillage') || _subLow.includes('makeup') || _subLow.includes('make-up')) ? 'makeup' :
-                  (_subLow.includes('coiff') || _subLow.includes('hair') || _subLow.includes('peinado') || _subLow.includes('frisur') || _subLow.includes('penteado') || _subLow.includes('acconciatura')) ? 'hairstyle' :
-                  (_subLow.includes('background') || _subLow.includes('arrière-plan') || _subLow.includes('arriere-plan')) ? 'background' :
-                  (subCategory ? 'full_image' : 'none');
-                const _sUserTech: TechnicianType = (_slotPickerEntry?.technician ?? 'sculptor') as TechnicianType;
+                const _sUserTech: 'auto' | TechnicianType = (_slotPickerEntry?.technician ?? 'sculptor') as 'auto' | TechnicianType;
                 const _sPlan: DynamicTechnicianDirectivePlan = buildDirectivePlan(
                   geminiAnalysisData as Record<string, unknown> | null,
                   _sFocus,
@@ -2477,6 +2484,59 @@ serve(async (req) => {
                   dynamicDirectiveEnabled,
                   autoTechnicianEnabled,
                 });
+                // Phase B2: capture resolution data (triple-gate: enabled + auto + isAutoMode + sufficient findings)
+                if (autoTechnicianEnabled && userRequestedAuto && _sPlan.isAutoMode) {
+                  if (Array.isArray(_sPlan.selectedActions) && _sPlan.selectedActions.length > 0) {
+                    _resolvedAutoTech = _sPlan.resolvedTechnician;
+                    _autoTechScores = _sPlan.technicianScores;
+                    _autoRunnerUp = _sPlan.runnerUpTechnician;
+                    _autoTieBreak = _sPlan.tieBreakApplied;
+                  } else {
+                    _autoSkippedInsufficient = true;
+                  }
+                }
+              }
+              // Phase B2: Auto disabled fallback log (auto received but ENABLE_AUTO_TECHNICIAN=false)
+              if (userRequestedAuto && !autoTechnicianEnabled) {
+                console.log(`[Variant ${i}] AUTO_DISABLED_FALLBACK`, {
+                  variantIndex: i,
+                  slotIndex: _slotPickerEntry?.slotIndex ?? i,
+                  userSelectedTechnician: 'auto' as const,
+                  autoTechnicianEnabled: false,
+                  fallbackBlendIndex: effectiveBlendIndex,
+                  selectedFocus: _sFocus,
+                  promptInjectionPosition: 'none' as const,
+                });
+              }
+              // Phase B2: Auto resolution skipped — insufficient analysis evidence (no usable findings)
+              if (_autoSkippedInsufficient) {
+                console.log(`[Variant ${i}] AUTO_RESOLUTION_SKIPPED_INSUFFICIENT_ANALYSIS`, {
+                  variantIndex: i,
+                  selectedFocus: _sFocus,
+                  userSelectedTechnician: 'auto' as const,
+                  fallbackBlendIndex: effectiveBlendIndex,
+                  autoTechnicianEnabled: true,
+                  reason: 'missing_or_empty_analysis_findings' as const,
+                  promptInjectionPosition: 'none' as const,
+                });
+              }
+              // Phase B2: Auto resolution — promote effectiveBlendIndex to resolved technician
+              if (_resolvedAutoTech !== null) {
+                const _prevBlend = effectiveBlendIndex;
+                effectiveBlendIndex = TECHNICIAN_TO_BLEND_MAP[_resolvedAutoTech] ?? effectiveBlendIndex;
+                console.log(`[Variant ${i}] 🤖 AUTO_RESOLVED`, {
+                  variantIndex: i,
+                  selectedFocus: _sFocus,
+                  userSelectedTechnician: 'auto' as const,
+                  resolvedTechnician: _resolvedAutoTech,
+                  previousBlendIndex: _prevBlend,
+                  finalBlendIndex: effectiveBlendIndex,
+                  technicianScores: _autoTechScores,
+                  runnerUpTechnician: _autoRunnerUp,
+                  tieBreakApplied: _autoTieBreak,
+                  dynamicDirectiveEnabled,
+                  autoTechnicianEnabled,
+                });
               }
               signatureBlend = getSignatureBlend(effectiveBlendIndex, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized, creativeSkinPolicy);
 
@@ -2492,7 +2552,7 @@ serve(async (req) => {
                 const _spPhilosophy = (signatureBlend?.philosophy || '').split(':')[0].trim() || 'UNKNOWN';
                 const _spSelected = _slotPickerEntry ? _slotPickerEntry.technician : 'default';
                 const _spExpected = _slotPickerEntry ? _slotPickerEntry.technician.toUpperCase() : '';
-                const _spMismatch = _slotPickerEntry && _spPhilosophy !== _spExpected;
+                const _spMismatch = _slotPickerEntry && !userRequestedAuto && _spPhilosophy !== _spExpected;
                 console.log(`[SlotPickerRuntime] slot=${i} selected=${_spSelected} effectiveBlendIndex=${effectiveBlendIndex} techId=${_spPhilosophy}${_spMismatch ? ' ⚠️MISMATCH' : ''}`);
               }
 
@@ -4374,7 +4434,7 @@ serve(async (req) => {
                 derivative,
                 detailLevel,
                 signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined,
-                ...(renderMode === 'faithful' && technicianSlots ? { selectedTechnician: technicianSlots.find(s => s.slotIndex === i)?.technician } : {}),
+                ...(renderMode === 'faithful' && technicianSlots ? (() => { const _sseSlot = technicianSlots.find(s => s.slotIndex === i); return (_sseSlot && _sseSlot.technician !== 'auto') ? { selectedTechnician: _sseSlot.technician } : {}; })() : {}),
               },
               // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display
               strategy: {
