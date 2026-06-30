@@ -1576,6 +1576,222 @@ export function buildQuantumDirective(
   return lines.join('\n');
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// V_B1 — DYNAMIC DIRECTIVE ENGINE (PHASE B1 — SHADOW MODE ONLY)
+// Computes per-variant planning metadata. Does NOT inject into prompts.
+// Single Directive Compiler invariant: buildQuantumDirective() remains the ONE
+// active compiler. This plan is type A (shadow/log) + B (future QD input filter).
+// FORBIDDEN as type C (active prompt block) in Phase B1.
+// Controlled by ENABLE_DYNAMIC_DIRECTIVE_ENGINE env flag (default false).
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** Focus category derived from subCategory string in enhance-image. */
+export type FocusCategoryType = 'full_image' | 'makeup' | 'hairstyle' | 'background' | 'none';
+
+/** Criteria with ×1.5 relevance boost per focus zone. */
+const FOCUS_WEAKNESS_BOOST: Record<FocusCategoryType, string[]> = {
+  full_image:  ['EXPOSURE','COLOR_HARMONY','SHARPNESS','DENOISE','VISUAL_POP','DEPTH_BOKEH','COMPOSITION','LIGHTING_MATCH','BACKGROUND_LOGIC','MOOD_ALIGNMENT','OUTFIT_COHERENCE','OSTEOLOGICAL','SKIN_TEXTURE','SKIN_TONE','FEATURE_FIDELITY','RESOLUTION'],
+  makeup:      ['SKIN_TONE','SKIN_TEXTURE','FEATURE_FIDELITY','COLOR_HARMONY','VISUAL_POP'],
+  hairstyle:   ['SHARPNESS','DEPTH_BOKEH','COMPOSITION','VISUAL_POP','COLOR_HARMONY'],
+  background:  ['BACKGROUND_LOGIC','LIGHTING_MATCH','EXPOSURE','DEPTH_BOKEH','COMPOSITION','COLOR_HARMONY'],
+  none:        [],
+};
+
+/** Criteria excluded (focus mismatch → rejected) per focus zone. */
+const FOCUS_EXCLUSION: Record<FocusCategoryType, string[]> = {
+  full_image:  [],
+  makeup:      ['BACKGROUND_LOGIC','DEPTH_BOKEH','COMPOSITION','RESOLUTION'],
+  hairstyle:   ['OSTEOLOGICAL','SKIN_TEXTURE','SKIN_TONE','BACKGROUND_LOGIC'],
+  background:  ['OSTEOLOGICAL','SKIN_TEXTURE','SKIN_TONE','FEATURE_FIDELITY','MOOD_ALIGNMENT'],
+  none:        [],
+};
+
+/** Areas that trigger downranking (risk warning) per technician. */
+const TECHNICIAN_RISK_AREAS: Record<TechnicianType, string[]> = {
+  sculptor:     [],
+  colorist:     ['OSTEOLOGICAL'],    // iris hue risk
+  optician:     ['SKIN_TEXTURE'],    // oversharpen risk
+  restorer:     ['SKIN_TEXTURE'],    // waxify risk
+  eclairagiste: ['OSTEOLOGICAL'],    // iris luminance risk
+};
+
+export interface ConflictPreflightResult {
+  approved: string[];
+  downranked: string[];
+  rejected: string[];
+}
+
+export interface AutoTechnicianScore {
+  technician: TechnicianType;
+  score: number;
+  focusRelevance: number;
+  severityWeight: number;
+  identityRisk: number;
+}
+
+export interface DynamicTechnicianDirectivePlan {
+  version: 'b1-shadow';
+  mode: 'shadow';
+  selectedFocus: FocusCategoryType;
+  userSelectedTechnician: 'auto' | TechnicianType;
+  resolvedTechnician: TechnicianType;
+  detectedFindings: unknown[];
+  focusFilteredFindings: unknown[];
+  selectedActions: unknown[];
+  rejectedFindings: unknown[];
+  actionCount: number;
+  isAutoMode: boolean;
+  technicianScores?: Record<string, number>;
+  runnerUpTechnician?: TechnicianType;
+  tieBreakApplied?: boolean;
+  tieBreakMethod?: string;
+  biometricLockActive: boolean;
+  conflictPreflight: ConflictPreflightResult;
+  promptInjectionPosition: 'none';
+  averageConfidence: number;
+  averageSeverityWeight: number;
+  focusRelevanceBoostActive: boolean;
+}
+
+const _B1_SEV_W: Record<WeaknessSeverity, number> = { REPAIR: 3, PRIORITIZE: 2, REFINE: 1, MAINTAIN: 0 };
+const _B1_AFF_W: Record<AffinityLevel, number> = { PRIMARY: 3.0, SECONDARY: 2.0, SUPPORT: 1.0, AWARE: 0.0 };
+const _B1_ALL_TECHS: TechnicianType[] = ['sculptor', 'colorist', 'optician', 'restorer', 'eclairagiste'];
+
+function _b1FocusRel(area: string, focus: FocusCategoryType): number {
+  if (FOCUS_EXCLUSION[focus].includes(area)) return 0;
+  if (FOCUS_WEAKNESS_BOOST[focus].includes(area)) return 1.5;
+  return 1.0;
+}
+
+function _b1Preflight(
+  findings: WeaknessEntry[],
+  focus: FocusCategoryType,
+  tech: TechnicianType,
+): ConflictPreflightResult {
+  const approved: string[] = [], downranked: string[] = [], rejected: string[] = [];
+  const risks = TECHNICIAN_RISK_AREAS[tech] || [];
+  for (const w of findings) {
+    if (FOCUS_EXCLUSION[focus].includes(w.area)) rejected.push(w.area);
+    else if (risks.includes(w.area)) downranked.push(w.area);
+    else approved.push(w.area);
+  }
+  return { approved, downranked, rejected };
+}
+
+export function computeAutoTechnicianScores(
+  weaknesses: WeaknessEntry[],
+  focus: FocusCategoryType,
+): AutoTechnicianScore[] {
+  return _B1_ALL_TECHS.map(tech => {
+    const risks = TECHNICIAN_RISK_AREAS[tech] || [];
+    let total = 0, totalFR = 0, totalSW = 0, idRisk = 0;
+    for (const w of weaknesses) {
+      const aff = _B1_AFF_W[TECHNICIAN_WEAKNESS_AFFINITY[w.area]?.[tech] || 'AWARE'];
+      const sev = _B1_SEV_W[w.severity];
+      const fr = _b1FocusRel(w.area, focus);
+      total += sev * aff * fr;
+      totalFR += fr;
+      totalSW += sev;
+      if (risks.includes(w.area)) idRisk += sev * 0.5;
+    }
+    const n = weaknesses.length;
+    return {
+      technician: tech,
+      score: total - idRisk,
+      focusRelevance: n > 0 ? totalFR / n : 0,
+      severityWeight: n > 0 ? totalSW / n : 0,
+      identityRisk: idRisk,
+    };
+  });
+}
+
+/** Build shadow directive plan. Does NOT modify prompts — compute+log only while flag is false. */
+export function buildDirectivePlan(
+  analysisData: Record<string, unknown> | null,
+  focus: FocusCategoryType,
+  userSelectedTechnician: 'auto' | TechnicianType,
+  _enableAutoTechnician: boolean, // reserved for Phase B2 active resolution
+): DynamicTechnicianDirectivePlan {
+  const weaknesses = extractWeaknessProfile(analysisData);
+  const isAutoMode = userSelectedTechnician === 'auto';
+  let resolvedTechnician: TechnicianType = isAutoMode ? 'sculptor' : userSelectedTechnician;
+  let techScores: Record<string, number> | undefined;
+  let runnerUp: TechnicianType | undefined;
+  let tieBreakApplied: boolean | undefined;
+  let tieBreakMethod: string | undefined;
+
+  if (isAutoMode) {
+    const scores = computeAutoTechnicianScores(weaknesses, focus);
+    techScores = Object.fromEntries(scores.map(s => [s.technician, parseFloat(s.score.toFixed(3))]));
+    const sorted = [...scores].sort((a, b) => {
+      if (Math.abs(b.score - a.score) > 0.001) return b.score - a.score;
+      if (Math.abs(b.focusRelevance - a.focusRelevance) > 0.001) return b.focusRelevance - a.focusRelevance;
+      if (Math.abs(b.severityWeight - a.severityWeight) > 0.001) return b.severityWeight - a.severityWeight;
+      if (Math.abs(a.identityRisk - b.identityRisk) > 0.001) return a.identityRisk - b.identityRisk;
+      return _B1_ALL_TECHS.indexOf(a.technician) - _B1_ALL_TECHS.indexOf(b.technician);
+    });
+    resolvedTechnician = sorted[0].technician;
+    runnerUp = sorted[1]?.technician;
+    if (sorted.length > 1 && Math.abs(sorted[0].score - sorted[1].score) <= 0.001) {
+      tieBreakApplied = true;
+      tieBreakMethod =
+        Math.abs(sorted[0].focusRelevance - sorted[1].focusRelevance) > 0.001 ? 'focus_relevance' :
+        Math.abs(sorted[0].severityWeight - sorted[1].severityWeight) > 0.001 ? 'severity_weight' :
+        Math.abs(sorted[0].identityRisk - sorted[1].identityRisk) > 0.001 ? 'lowest_identity_risk' :
+        'stable_fallback_order';
+    }
+  }
+
+  const focusFiltered = weaknesses.filter(w => !FOCUS_EXCLUSION[focus].includes(w.area));
+  const rejectedByFocus = weaknesses.filter(w => FOCUS_EXCLUSION[focus].includes(w.area));
+  const preflight = _b1Preflight(focusFiltered, focus, resolvedTechnician);
+  const biometricLockActive = focusFiltered.some(w => w.area === 'OSTEOLOGICAL' || w.area === 'FEATURE_FIDELITY');
+  const risks = TECHNICIAN_RISK_AREAS[resolvedTechnician] || [];
+
+  const scored = focusFiltered
+    .filter(w => !preflight.rejected.includes(w.area))
+    .map(w => {
+      const aff = _B1_AFF_W[TECHNICIAN_WEAKNESS_AFFINITY[w.area]?.[resolvedTechnician] || 'AWARE'];
+      const sev = _B1_SEV_W[w.severity];
+      const fr = _b1FocusRel(w.area, focus);
+      return { w, s: sev * aff * fr * (risks.includes(w.area) ? 0.5 : 1.0) };
+    })
+    .filter(x => x.s > 0)
+    .sort((a, b) => b.s - a.s);
+
+  const selected = scored.slice(0, 5).map(x => x.w);
+  const rejectedByConflict = focusFiltered.filter(w => preflight.rejected.includes(w.area));
+
+  const swVals = weaknesses.map(w => _B1_SEV_W[w.severity]);
+  const avgSW = swVals.length > 0 ? swVals.reduce((a, b) => a + b, 0) / swVals.length : 0;
+  const frVals = focusFiltered.map(w => _b1FocusRel(w.area, focus));
+  const avgConf = frVals.length > 0 ? frVals.reduce((a, b) => a + b, 0) / frVals.length : 0;
+
+  return {
+    version: 'b1-shadow',
+    mode: 'shadow',
+    selectedFocus: focus,
+    userSelectedTechnician,
+    resolvedTechnician,
+    detectedFindings: weaknesses,
+    focusFilteredFindings: focusFiltered,
+    selectedActions: selected,
+    rejectedFindings: [...rejectedByFocus, ...rejectedByConflict],
+    actionCount: selected.length,
+    isAutoMode,
+    technicianScores: techScores,
+    runnerUpTechnician: runnerUp,
+    tieBreakApplied,
+    tieBreakMethod,
+    biometricLockActive,
+    conflictPreflight: preflight,
+    promptInjectionPosition: 'none',
+    averageConfidence: parseFloat(avgConf.toFixed(3)),
+    averageSeverityWeight: parseFloat(avgSW.toFixed(3)),
+    focusRelevanceBoostActive: focusFiltered.some(w => _b1FocusRel(w.area, focus) > 1.0),
+  };
+}
+
 // ── COUCHE 5: Proportional parametric boost (reserved for v20.1 numerical param modulation) ──
 // deno-lint-ignore no-unused-vars
 function getQuantumBoost(weaknesses: WeaknessEntry[], technicianType: TechnicianType): { primary: number; secondary: number } {

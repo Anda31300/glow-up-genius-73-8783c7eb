@@ -52,6 +52,8 @@ import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 import { generateImageWithFallback } from "../_shared/modelAdapters/generationProvider.ts";
 // P0 REFINEMENT PRECISION ANCHOR — score-anchored targets + zero-regression stability floors
 import { buildRefinementPrecisionAnchor } from "../_shared/refinementPrecisionAnchor.ts";
+// Phase B1: Directive Engine shadow-mode planning (flag-gated, no prompt injection)
+import { buildDirectivePlan, type FocusCategoryType, type DynamicTechnicianDirectivePlan, type TechnicianType } from "../_shared/signatureBlend.ts";
 
 // ========================================
 // 🎨 WATERMARK CONFIGURATION
@@ -393,6 +395,9 @@ serve(async (req) => {
     if (technicianSlots) {
       console.log(`[enhance-image] 🎯 SLOT PICKER: ${technicianSlots.map(s => `V${s.slotIndex + 1}=${s.technician}`).join(', ')}`);
     }
+    // Phase B1: feature flags for directive engine shadow mode (independent gates, default false)
+    const dynamicDirectiveEnabled = Deno.env.get('ENABLE_DYNAMIC_DIRECTIVE_ENGINE') === 'true';
+    const autoTechnicianEnabled = Deno.env.get('ENABLE_AUTO_TECHNICIAN') === 'true';
     const previousVariantScore: number | null = body.previousVariantScore ?? null; // Score of the variant being refined
     const granularDiagnostic = body.granularDiagnostic || null;
     // v16.5: initialWeaknesses REMOVED — 1st generation lets prompting system express freely.
@@ -2432,6 +2437,46 @@ serve(async (req) => {
               effectiveBlendIndex = _slotPickerEntry ? (TECHNICIAN_TO_BLEND_MAP[_slotPickerEntry.technician] ?? i) : i;
               if (_slotPickerEntry) {
                 console.log(`[Variant ${i}] 🎯 SLOT PICKER: → ${_slotPickerEntry.technician} (blendIndex=${effectiveBlendIndex})`);
+              }
+              // Phase B1: Directive Engine — shadow compute + log. Zero prompt injection.
+              // ENABLE_DYNAMIC_DIRECTIVE_ENGINE=false → logs only, behavior unchanged.
+              {
+                const _subLow = (subCategory || '').toLowerCase();
+                const _sFocus: FocusCategoryType =
+                  (_subLow.includes('maquillage') || _subLow.includes('makeup') || _subLow.includes('make-up')) ? 'makeup' :
+                  (_subLow.includes('coiff') || _subLow.includes('hair') || _subLow.includes('peinado') || _subLow.includes('frisur') || _subLow.includes('penteado') || _subLow.includes('acconciatura')) ? 'hairstyle' :
+                  (_subLow.includes('background') || _subLow.includes('arrière-plan') || _subLow.includes('arriere-plan')) ? 'background' :
+                  (subCategory ? 'full_image' : 'none');
+                const _sUserTech: TechnicianType = (_slotPickerEntry?.technician ?? 'sculptor') as TechnicianType;
+                const _sPlan: DynamicTechnicianDirectivePlan = buildDirectivePlan(
+                  geminiAnalysisData as Record<string, unknown> | null,
+                  _sFocus,
+                  _sUserTech,
+                  autoTechnicianEnabled,
+                );
+                console.log(`[Variant ${i}] 🎯 DIRECTIVE_ENGINE_SHADOW`, {
+                  selectedFocus: _sPlan.selectedFocus,
+                  userSelectedTechnician: _sPlan.userSelectedTechnician,
+                  resolvedTechnician: _sPlan.resolvedTechnician,
+                  isAutoMode: _sPlan.isAutoMode,
+                  technicianScores: _sPlan.technicianScores,
+                  runnerUpTechnician: _sPlan.runnerUpTechnician,
+                  tieBreakApplied: _sPlan.tieBreakApplied,
+                  tieBreakMethod: _sPlan.tieBreakMethod,
+                  detectedFindings: _sPlan.detectedFindings,
+                  focusFilteredFindings: _sPlan.focusFilteredFindings,
+                  selectedActions: _sPlan.selectedActions,
+                  rejectedFindings: _sPlan.rejectedFindings,
+                  conflictPreflight: _sPlan.conflictPreflight,
+                  averageConfidence: _sPlan.averageConfidence,
+                  averageSeverityWeight: _sPlan.averageSeverityWeight,
+                  focusRelevanceBoostActive: _sPlan.focusRelevanceBoostActive,
+                  biometricLockActive: _sPlan.biometricLockActive,
+                  promptInjectionPosition: 'none' as const,
+                  actionCount: _sPlan.actionCount,
+                  dynamicDirectiveEnabled,
+                  autoTechnicianEnabled,
+                });
               }
               signatureBlend = getSignatureBlend(effectiveBlendIndex, geminiAnalysisData, derivative, intensityMode, removalPoints, category, renderMode, refinementTargetsForDirective, derivativeWeightsNormalized, creativeSkinPolicy);
 
