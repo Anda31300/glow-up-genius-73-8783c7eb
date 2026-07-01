@@ -3539,19 +3539,56 @@ serve(async (req) => {
             // ─────────────────────────────────────────────────────────────────────────
 
             if (shouldApplyWatermark) {
-              // Step 1: Gaussian-like blur (box blur radius 20 — "frosted glass" effect)
+              // Step 1: Freemium quality-gate degradation.
+              // P0 hotfix: imagescript@1.2.15's Image class has no .blur()/.gaussianBlur() method
+              // (verified against the pinned version's source — only fill/resize/crop/rotate/etc.
+              // exist). The previous blurImage.blur(20) call threw every time, was silently
+              // swallowed by the catch below, and served free users the original unblurred image
+              // with only a watermark — a paywall/monetization leakage. Replaced with a
+              // downscale→upscale pixelation using the library's only implemented resize mode
+              // (RESIZE_NEAREST_NEIGHBOR), which degrades quality enough to protect the gate
+              // without adding a new dependency.
+              // resize() verified in-place + chainable: pinned source shows
+              // `resize(w,h,mode) { const image = this.__resize__(w,h,mode); return this.__apply__(image); }`
+              // — __apply__ mutates the instance's internal buffers and returns `this`. Matches the
+              // existing trusted usage of the same chained down/up pattern at aiClient.ts:2799
+              // (`img.resize(tinyW, tinyH).resize(w, h)`). The two sequential statements below both
+              // mutate the same `blurImage` instance; no reassignment from a return value is needed.
+              let degradationOriginalWidth: number | undefined;
+              let degradationOriginalHeight: number | undefined;
               try {
                 currentStage = 'blurring';
                 const imageBytes = base64ToUint8Array(finalImageUrl);
                 const blurImage = await decode(imageBytes) as Image;
                 if (blurImage) {
-                  blurImage.blur(20);
+                  const originalWidth = blurImage.width;
+                  const originalHeight = blurImage.height;
+                  degradationOriginalWidth = originalWidth;
+                  degradationOriginalHeight = originalHeight;
+                  const MIN_PREVIEW_DIMENSION = 24;
+                  const degradedWidth = Math.max(MIN_PREVIEW_DIMENSION, Math.round(originalWidth * 0.10));
+                  const degradedHeight = Math.max(MIN_PREVIEW_DIMENSION, Math.round(originalHeight * 0.10));
+                  console.log(`[Variant ${i}] 🌫️ Freemium degradation attempt: ${originalWidth}x${originalHeight} → ${degradedWidth}x${degradedHeight} → ${originalWidth}x${originalHeight}`);
+                  blurImage.resize(degradedWidth, degradedHeight);
+                  blurImage.resize(originalWidth, originalHeight);
                   finalImageUrl = uint8ArrayToBase64DataUrl(await blurImage.encode(), 'image/png');
-                  console.log(`[Variant ${i}] 🌫️ Blur applied (freemium gate)`);
-                  console.log(`[Variant ${i}] [RuntimeDiag] FREEMIUM_BLUR_APPLIED: radius=20, bakedIntoStoredImage=true`);
+                  console.log(`[Variant ${i}] 🌫️ Freemium degradation applied — pixelated preview generated (quality gate applied)`);
+                  console.log(`[Variant ${i}] [RuntimeDiag] FREEMIUM_DEGRADATION_APPLIED: originalDimensions=${originalWidth}x${originalHeight}, degradedDimensions=${degradedWidth}x${degradedHeight}, bakedIntoStoredImage=true`);
                 }
               } catch (blurErr) {
-                console.warn(`[Variant ${i}] ⚠️ Blur failed, using original`);
+                // Fail-CLOSED, not fail-open: a free/unpaid user must never receive a clear,
+                // undegraded image just because the pixelation step threw. Rethrow a controlled
+                // error instead of falling through to the watermark-only path — this ends the
+                // request via the existing stream-level error/refund handling (unchanged, reused
+                // as-is) rather than silently serving a full-quality preview. Paid/admin users are
+                // unaffected since this whole block only runs when shouldApplyWatermark is true.
+                const errMsg = blurErr instanceof Error ? blurErr.message : String(blurErr);
+                const dims = (degradationOriginalWidth !== undefined && degradationOriginalHeight !== undefined)
+                  ? `${degradationOriginalWidth}x${degradationOriginalHeight}`
+                  : 'unknown';
+                console.error(`[Variant ${i}] ❌ FREEMIUM_DEGRADATION_FAILED: dimensions=${dims}, error=${errMsg}`);
+                console.error(`[Variant ${i}] 🔒 FREEMIUM_GATE_FAIL_CLOSED: refusing to serve undegraded image to unpaid user`);
+                throw new Error(`FREEMIUM_GATE_FAIL_CLOSED: quality-gate degradation failed for variant ${i} (dimensions=${dims}): ${errMsg}`);
               }
 
               // Step 2: Watermark on top of blurred image
