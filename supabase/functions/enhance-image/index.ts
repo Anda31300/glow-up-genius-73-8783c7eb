@@ -3426,6 +3426,38 @@ serve(async (req) => {
               }
             }
 
+            // ═════════════════════════════════════════════════════════════════
+            // 🛡️ V34.0 ANTI-OVER-SHARPENING — Phase 2 non-sacred mitigation
+            // (2026-07-01). SafetyGuardrails runtime testing showed overSharpening=true
+            // and syntheticAppearance=true on Faithful/Intense portraits. Root-cause
+            // audit traced this to HARD_SHARPEN_MODE inside signatureBlend.ts (sacred,
+            // requires Strategic Derogation — not touched here). This is a symptom-level
+            // negative-prompt reinforcement only, reusing the same non-sacred gate
+            // (creativeSkinPolicy.enabled) and merge/dedupe pattern as the Phase 1
+            // anti-waxy negatives above. Additive only — does not touch HARD_SHARPEN_MODE,
+            // the Optician mandate, or any numeric strength/intensity value.
+            // ═════════════════════════════════════════════════════════════════
+            if (creativeSkinPolicy.enabled) {
+              const V34_OVER_SHARPENING_NEGATIVES = [
+                'oversharpened skin', 'harsh facial edges', 'crunchy skin texture',
+                'crispy skin texture', 'excessive micro-contrast', 'halo artifacts',
+                'ringing artifacts', 'HDR skin', 'airbrushed skin', 'plastic texture',
+                'harsh pore enhancement', 'over-defined facial lines',
+              ];
+              const v34SharpBefore = personaOverrideNegatives.length;
+              const v34SharpSeen = new Set(personaOverrideNegatives.map(s => s.toLowerCase()));
+              for (const neg of V34_OVER_SHARPENING_NEGATIVES) {
+                if (!v34SharpSeen.has(neg.toLowerCase())) {
+                  personaOverrideNegatives.push(neg);
+                  v34SharpSeen.add(neg.toLowerCase());
+                }
+              }
+              const v34SharpAdded = personaOverrideNegatives.length - v34SharpBefore;
+              if (v34SharpAdded > 0) {
+                console.log(`[Variant ${i}] 🛡️ V34.0 anti-over-sharpening negatives injected: renderMode="${renderMode}" isHumanCategoryScope=${isHumanCategoryScope} +${v34SharpAdded}/${V34_OVER_SHARPENING_NEGATIVES.length} (deduped vs persona)`);
+              }
+            }
+
             try {
               // v16.5: Routing Matrix — Web-Bridge→Gemini ($0) for Banana, Replicate (Quality Lock) for FLUX
               // v18.10: Technician negative prompts (Faithful mode only)
