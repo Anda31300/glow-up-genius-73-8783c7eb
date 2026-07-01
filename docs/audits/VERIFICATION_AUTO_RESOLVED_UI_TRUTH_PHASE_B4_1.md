@@ -110,3 +110,58 @@ B4.1 now uses a **targeted CI guardrail** (a Python script step, `B4.1 Auto reso
 After both fixes, the guardrail was re-run locally (via a plain Python interpreter, mirroring the CI script's logic) against the real committed `enhance-image/index.ts` and **passed**. It was also confirmed, by construction, that it would still fail if the old B4 bug pattern (a bare `_resolvedAutoTech` reference inside the SSE payload window) were reintroduced.
 
 **Production deploy remains blocked** unless both `frontend` and `backend` jobs pass (`deploy: needs: [frontend, backend]`, unchanged). **Manual Supabase deploy remains forbidden** until CI is green — the whole point of this guardrail is to be the actual gate, not a formality to route around.
+
+---
+
+## Post-Resolution Runtime Verification
+
+**1. GitHub Actions status:** ✅ Green on commit `cac5b146` (targeted CI guardrail commit) — both `frontend` and `backend` jobs passed, including the new `B4.1 Auto resolved technician SSE guardrail` step. `deploy` ran.
+
+**2. Manual Sculptor smoke test:** ✅ Passed. Generation completed, SSE `variant` event sent, `quantum_scores` saved, all variants completed, no `ReferenceError`, manual Sculptor routing worked as expected (unaffected by the B4.1 change, as designed).
+
+**3. Auto smoke test:** ✅ Passed. Observed runtime log sequence:
+```
+[enhance-image] 🎯 SLOT PICKER: V1=auto
+[Variant 0] 🎯 SLOT PICKER: → auto
+[Variant 0] 🤖 AUTO_RESOLVED
+  userSelectedTechnician: "auto"
+  resolvedTechnician: "sculptor"
+  isAutoMode: true
+  runnerUpTechnician: "eclairagiste"
+  dynamicDirectiveEnabled: false
+  autoTechnicianEnabled: true
+[SlotPickerRuntime] slot=0 selected=auto effectiveBlendIndex=0 techId=SCULPTOR
+[Variant 0] 🔒 Technician [SCULPTOR]
+[Variant 0] ✅ Generation SUCCESS
+[Variant 0] 📤 Uploaded to Storage
+[Variant 0] 📡 SSE EVENT SENT
+[enhance-image] 💾 quantum_scores saved
+[enhance-image] 📊 Results: 1 generated, 0 skipped
+[enhance-image] ✅ All variants complete, closing stream
+```
+
+**4. Auto resolved technician:** `sculptor`
+
+**5. Runner-up:** `eclairagiste`
+
+**6. Dynamic Directive status:** OFF — `dynamicDirectiveEnabled: false`, `promptInjectionPosition: "none"`. No dynamic directive activation occurred.
+
+**7. SSE finalization:** ✅ Passed — stream closed cleanly (`✅ All variants complete, closing stream`), no fatal Stream Error.
+
+**8. B4/B4.1 ReferenceError check:** ✅ None observed. Specifically, neither `ReferenceError: _resolvedAutoTech is not defined` nor `ReferenceError: generatedCount is not defined` occurred — the two crash signatures from the original B4 incident.
+
+**9. UI visual label status:** ✅ **CONFIRMED.** Visually confirmed in the browser — the Auto result card displayed `Auto → Le Sculpteur`.
+
+**10. Non-blocking quality note (out of B4.1 scope):** `SafetyGuardrails` returned **YELLOW** on intense Sculptor/Auto — `syntheticAppearance: true`, waxy skin texture, idealized lighting. This is **not a B4.1 regression** (B4.1 touches only metadata plumbing and label rendering, never prompts/intensity behavior). Deferred to a future Intensity Alignment / Anti-Waxy Guardrail mission.
+
+---
+
+## Final B4.1 Status
+
+- **UI label displayed:** `Auto → Le Sculpteur`
+- **B4.1 backend validated:** yes
+- **B4.1 runtime generation validated:** yes
+- **B4.1 UI label validated:** yes
+- **B4.1 end-to-end status:** complete
+- **Dynamic Directive:** remains OFF
+- **SafetyGuardrails YELLOW:** remains deferred to a future Anti-Waxy / Intensity Alignment mission (non-blocking, not a B4.1 regression)
