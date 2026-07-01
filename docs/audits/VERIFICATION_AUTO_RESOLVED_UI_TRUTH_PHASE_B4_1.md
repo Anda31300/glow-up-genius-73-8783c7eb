@@ -84,7 +84,29 @@ supabase/functions/enhance-image/index.ts | 12 ++++++++++++
 
 ---
 
-## Outstanding before this can be considered production-safe
+## Outstanding before this can be considered production-safe (superseded — see Addendum 2 below)
 
-- The new `deno check enhance-image/index.ts` CI step has never executed (not locally, not yet in Actions — nothing has been pushed). Its first real run happens after your approval to push.
-- Not committed, not staged, not pushed.
+- ~~The new `deno check enhance-image/index.ts` CI step has never executed...~~ — superseded: this step was pushed, ran in CI, and **failed with 33 errors**. See Addendum 2.
+
+---
+
+## Addendum 2 — Broad `deno check` replaced with a targeted B4.1 guardrail
+
+Broad `deno check enhance-image/index.ts` was attempted and failed in CI with 33 errors. Cross-checked against the actual file: every error category (an `apiSchemas.ts` narrowing issue, `SupabaseClient` incompatibilities, `PromiseLike.catch`, `renderMode` string-vs-literal narrowing, `unknown.replace`, `preUpscaleUrl`/`authenticatedUserId`/`generatedCount` "not found", score-object mismatches) traces to code B4.1 never touched, in a file that had **never been Deno-checked in CI before** (the prior job only ran `deno test _shared/`). None of the 33 errors were introduced by the 12-line B4.1 diff.
+
+That debt is **explicitly deferred to a separate P0 Deno-clean mission** — fixing it is out of B4.1's scope (would require a large, unrelated backend refactor).
+
+B4.1 now uses a **targeted CI guardrail** (a Python script step, `B4.1 Auto resolved technician SSE guardrail`, in `.github/workflows/ci.yml`) that statically verifies the exact properties needed to prevent the previous B4 crash class, without demanding the whole file be type-debt-free:
+- `resolvedTechnicianForSSE` is declared between `effectiveBlendIndex` and the faithful-mode block.
+- `resolvedTechnicianForSSE = _sPlan.resolvedTechnician` assignment exists.
+- The final SSE payload references `resolvedTechnicianForSSE`.
+- The final SSE payload window does **not** contain `_resolvedAutoTech`.
+
+**Two bugs found and fixed in the guardrail script itself before trusting it** (verified locally against the real file with a standalone Python interpreter, since Deno is unavailable here):
+1. The `faithful` block search was anchored from `effectiveBlendIndex`'s position, which caused it to false-match the *literal text* `if (renderMode === 'faithful')` quoted inside this very file's own explanatory comment (written during B4.1) — a comment that sits before the real declaration. Fixed by anchoring the search from `carrier` (the `resolvedTechnicianForSSE` declaration) instead, so the check only looks for the real code, not any earlier prose mentioning it.
+2. The final-SSE-payload search (`src.find("type: 'variant'")`) matched the file's unrelated `[MOCK]` sandbox SSE path (the first occurrence, near line 1366) instead of the real final send (~line 4421). Fixed by anchoring that search from `assign` (the resolution-assignment position), which comes after the mock path and before the real send.
+3. Also removed an over-broad, whole-file check (`"resolvedTechnician: _resolvedAutoTech" not in src`) that produced a false failure against a legitimate, pre-existing, harmless diagnostic `console.log` line (part of the original B2 `AUTO_RESOLVED` log, not the SSE payload) — the windowed check already covers the actual safety property correctly; the blanket version only added noise.
+
+After both fixes, the guardrail was re-run locally (via a plain Python interpreter, mirroring the CI script's logic) against the real committed `enhance-image/index.ts` and **passed**. It was also confirmed, by construction, that it would still fail if the old B4 bug pattern (a bare `_resolvedAutoTech` reference inside the SSE payload window) were reintroduced.
+
+**Production deploy remains blocked** unless both `frontend` and `backend` jobs pass (`deploy: needs: [frontend, backend]`, unchanged). **Manual Supabase deploy remains forbidden** until CI is green — the whole point of this guardrail is to be the actual gate, not a formality to route around.

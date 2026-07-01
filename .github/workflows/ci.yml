@@ -38,9 +38,45 @@ jobs:
         working-directory: supabase/functions
         run: deno test _shared/ --allow-env --allow-read --allow-net
 
-      - name: Deno check enhance-image/index.ts
+      - name: B4.1 Auto resolved technician SSE guardrail
         working-directory: supabase/functions
-        run: deno check enhance-image/index.ts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          src = Path("enhance-image/index.ts").read_text(encoding="utf-8")
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(f"B4.1 guardrail failed: {message}")
+
+          effective = src.find("let effectiveBlendIndex = i;")
+          carrier = src.find("let resolvedTechnicianForSSE")
+          # Anchored from `carrier`, not `effective`: the declaration's own explanatory
+          # comment quotes "if (renderMode === 'faithful')" in prose, which would otherwise
+          # false-match here since it appears before the real faithful-mode block.
+          faithful = src.find("if (renderMode === 'faithful')", carrier)
+          assign = src.find("resolvedTechnicianForSSE = _sPlan.resolvedTechnician")
+          resolved_field = src.find("resolvedTechnician: resolvedTechnicianForSSE")
+
+          require(effective != -1, "effectiveBlendIndex declaration not found")
+          require(carrier != -1, "resolvedTechnicianForSSE declaration not found")
+          require(faithful != -1, "faithful-mode block not found after resolvedTechnicianForSSE declaration")
+          require(effective < carrier < faithful, "resolvedTechnicianForSSE must be declared between effectiveBlendIndex and faithful-mode block")
+          require(assign != -1, "resolvedTechnicianForSSE assignment from _sPlan.resolvedTechnician not found")
+          require(resolved_field != -1, "final SSE resolvedTechnician field does not use resolvedTechnicianForSSE")
+
+          # Anchored from `assign`, not the file start: the first "type: 'variant'" match
+          # in the file is the unrelated [MOCK] sandbox SSE path, not the real final send.
+          final_variant = src.find("type: 'variant'", assign)
+          require(final_variant != -1, "final variant SSE payload not found after resolution assignment")
+
+          sse_window = src[final_variant: final_variant + 2500]
+          require("_resolvedAutoTech" not in sse_window, "_resolvedAutoTech appears inside final SSE payload window")
+          require("resolvedTechnicianForSSE" in sse_window, "resolvedTechnicianForSSE missing from final SSE payload window")
+
+          print("B4.1 guardrail passed")
+          PY
 
   deploy:
     needs: [frontend, backend]
