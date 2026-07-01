@@ -2419,6 +2419,12 @@ serve(async (req) => {
             // v28.x Slot Picker: effective blend index defaults to loop position, overridden inside faithful block.
             // Declared here (outer scope) so faithfulDescription IIFE at line ~2927 can access it after the if block.
             let effectiveBlendIndex = i;
+            // B4.1: SSE-safe resolved-technician carrier. Declared here (outer scope, beside
+            // effectiveBlendIndex/signatureBlend) so it survives to the final SSE send below —
+            // unlike _resolvedAutoTech, which is scoped inside the `if (renderMode === 'faithful')`
+            // block that follows and goes out of scope well before the SSE send (root cause of the
+            // B4 ReferenceError crash). Never reference _resolvedAutoTech outside this if-block.
+            let resolvedTechnicianForSSE: TechnicianType | undefined;
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
               // V29 QUANTUM LOCK FOCUS: build top-3 targets from refinementGoal + secondaryGoals when refinement.
@@ -2488,6 +2494,7 @@ serve(async (req) => {
                 if (autoTechnicianEnabled && userRequestedAuto && _sPlan.isAutoMode) {
                   if (Array.isArray(_sPlan.selectedActions) && _sPlan.selectedActions.length > 0) {
                     _resolvedAutoTech = _sPlan.resolvedTechnician;
+                    resolvedTechnicianForSSE = _sPlan.resolvedTechnician; // B4.1: mirrored write to the outer-scope SSE-safe carrier
                     _autoTechScores = _sPlan.technicianScores;
                     _autoRunnerUp = _sPlan.runnerUpTechnician;
                     _autoTieBreak = _sPlan.tieBreakApplied;
@@ -4435,6 +4442,11 @@ serve(async (req) => {
                 detailLevel,
                 signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined,
                 ...(renderMode === 'faithful' && technicianSlots ? (() => { const _sseSlot = technicianSlots.find(s => s.slotIndex === i); return (_sseSlot && _sseSlot.technician !== 'auto') ? { selectedTechnician: _sseSlot.technician } : {}; })() : {}),
+                // B4.1: Auto → resolved technician UI truth. `typeof` guard is a runtime crash shield only —
+                // correctness comes from resolvedTechnicianForSSE being declared outside the faithful-mode
+                // if-block (see declaration above), never from this guard alone. Omits the field entirely
+                // (no null, no empty string, no default) unless Auto genuinely resolved.
+                ...(typeof resolvedTechnicianForSSE !== 'undefined' && resolvedTechnicianForSSE ? { resolvedTechnician: resolvedTechnicianForSSE } : {}),
               },
               // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display
               strategy: {

@@ -38,6 +38,10 @@ jobs:
         working-directory: supabase/functions
         run: deno test _shared/ --allow-env --allow-read --allow-net
 
+      - name: Deno check enhance-image/index.ts
+        working-directory: supabase/functions
+        run: deno check enhance-image/index.ts
+
   deploy:
     needs: [frontend, backend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

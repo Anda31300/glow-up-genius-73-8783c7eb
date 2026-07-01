@@ -359,10 +359,15 @@ export const VariantCarousel = memo(({
                   // B3 Card/Label Truth Invariant: if slot is 'auto', show "Auto" — never fall back to default technician
                   const ctxSlugRaw = technicianSlots?.[slotIndex]?.technician;
                   if (ctxSlugRaw === 'auto') {
+                    // B4.1: Auto → resolved technician UI truth. Only trust a resolved slug that is a valid TECHNICIAN_LABELS key.
+                    const resolved = variant.resolvedTechnician;
+                    const autoLabel = (resolved && resolved in TECHNICIAN_LABELS)
+                      ? `${catLabel} ${slotIndex + 1} — Auto → ${TECHNICIAN_LABELS[resolved as TechnicianSlug][lang] ?? TECHNICIAN_LABELS[resolved as TechnicianSlug]['en']}`
+                      : `${catLabel} ${slotIndex + 1} — Auto`;
                     return (
                       <div className="flex items-center justify-between px-1">
                         <span className="text-xs font-semibold text-foreground truncate">
-                          {catLabel} {slotIndex + 1} — Auto
+                          {autoLabel}
                         </span>
                       </div>
                     );
@@ -725,7 +730,13 @@ export const VariantCarousel = memo(({
                     // B3 Card/Label Truth Invariant: if slot is 'auto', show "Auto" — never fall back to default technician
                     const ctxSlugRaw2 = technicianSlots?.[slotIdx2]?.technician;
                     const strategyName = (() => {
-                      if (ctxSlugRaw2 === 'auto') return `${catLabel} ${slotIdx2 + 1} — Auto`;
+                      if (ctxSlugRaw2 === 'auto') {
+                        // B4.1: Auto → resolved technician UI truth. Only trust a resolved slug that is a valid TECHNICIAN_LABELS key.
+                        const resolved2 = variant.resolvedTechnician;
+                        return (resolved2 && resolved2 in TECHNICIAN_LABELS)
+                          ? `${catLabel} ${slotIdx2 + 1} — Auto → ${TECHNICIAN_LABELS[resolved2 as TechnicianSlug][lang] ?? TECHNICIAN_LABELS[resolved2 as TechnicianSlug]['en']}`
+                          : `${catLabel} ${slotIdx2 + 1} — Auto`;
+                      }
                       const rawSlug2 = variant.selectedTechnician as TechnicianSlug | undefined;
                       const ctxSlug2: TechnicianSlug | undefined = (ctxSlugRaw2 && ctxSlugRaw2 in TECHNICIAN_LABELS) ? ctxSlugRaw2 as TechnicianSlug : undefined;
                       const techSlug: TechnicianSlug = (rawSlug2 && TECHNICIAN_LABELS[rawSlug2])
