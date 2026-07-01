@@ -1461,7 +1461,11 @@ serve(async (req) => {
     const isBackfill = cachedAnalysis !== null;
     console.log('[Cache] MISS - Will analyze image');
 
-    // Credit check (external calls only)
+    // Credit check (external calls only) — every non-admin user, all plans.
+    // Micro-compliance fix: was previously gated by `isFreemium`, which let paid/trialing
+    // non-admin users with 0 credits pass this check and trigger a full (costly) Gemini
+    // analysis call before being blocked later by the fail-closed deduction. Aligned with
+    // the same non-admin rule used by the final deduction gate below.
     if (!isInternal && !isBackfill && user && profile) {
       const { data: isAdminData } = await supabase.rpc('has_role', {
         _user_id: user.id,
@@ -1469,10 +1473,9 @@ serve(async (req) => {
       });
 
       const isAdmin = isAdminData === true;
-      const isFreemium = profile.subscription_status === 'freemium';
 
-      if (!isAdmin && isFreemium && profile.credits < 1) {
-        console.error('[Credits] Insufficient credits:', profile.credits);
+      if (!isAdmin && profile.credits < 1) {
+        console.error(`[Credits] ANALYSIS_CREDIT_PRECHECK_FAILED: user=${user.id}, credits=${profile.credits}, required=1`);
         return new Response(
           JSON.stringify({
             error: `Insufficient credits. You have ${profile.credits} credits remaining.`,
@@ -2026,7 +2029,11 @@ serve(async (req) => {
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies names:', finalStrategies.map(s => s.name).join(', '));
 
-    // Deduct credit (external, non-backfill only)
+    // Deduct credit (external, non-backfill only) — every non-admin user, all plans.
+    // P0 billing fix: was previously gated by `isFreemium`, which meant paid/trialing
+    // subscribers were never charged for analysis — contradicting the documented pricing
+    // ("Analysis: 1 credit per analysis, for every plan"). Admin/internal/backfill remain
+    // exempt via the existing outer guards and the isAdmin check below.
     if (!isInternal && !isBackfill && user && profile) {
       const { data: isAdminData } = await supabase.rpc('has_role', {
         _user_id: user.id,
@@ -2034,16 +2041,31 @@ serve(async (req) => {
       });
 
       const isAdmin = isAdminData === true;
-      const isFreemium = profile.subscription_status === 'freemium';
 
-      if (!isAdmin && isFreemium) {
-        console.log('[Credits] Deducting 1 credit from user (atomic)');
+      if (!isAdmin) {
+        console.log(`[Credits] ANALYSIS_CREDIT_DEDUCTION_ATTEMPT: user=${user.id}, amount=1`);
         const { data: newCredits, error: deductError } = await supabase
           .rpc('deduct_credit', { _user_id: user.id, _amount: 1 });
 
         if (deductError) {
-          console.error('[Credits] Atomic deduction failed:', deductError.message);
+          // Fail-CLOSED: a user who should be charged must never receive the analysis
+          // result for free just because the credit RPC failed. Discard the already-computed
+          // result and return a controlled error instead of silently continuing.
+          console.error(`[Credits] ANALYSIS_CREDIT_DEDUCTION_FAILED: user=${user.id}, error=${deductError.message}`);
+          console.error(`[Credits] ANALYSIS_CREDIT_FAIL_CLOSED: refusing to deliver analysis without charging user=${user.id}`);
+          const isInsufficient = /insufficient/i.test(deductError.message ?? '');
+          return new Response(
+            JSON.stringify({
+              error: isInsufficient
+                ? `Insufficient credits for analysis.`
+                : 'Unable to process analysis credit charge. Please try again.',
+              code: isInsufficient ? 'INSUFFICIENT_CREDITS' : 'CREDIT_DEDUCTION_FAILED'
+            }),
+            { status: isInsufficient ? 402 : 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+          );
         }
+
+        console.log(`[Credits] ANALYSIS_CREDIT_DEDUCTION_SUCCESS: user=${user.id}, newBalance=${newCredits}`);
       }
     }
 
