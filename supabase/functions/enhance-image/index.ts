@@ -4435,8 +4435,6 @@ serve(async (req) => {
                 detailLevel,
                 signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined,
                 ...(renderMode === 'faithful' && technicianSlots ? (() => { const _sseSlot = technicianSlots.find(s => s.slotIndex === i); return (_sseSlot && _sseSlot.technician !== 'auto') ? { selectedTechnician: _sseSlot.technician } : {}; })() : {}),
-                // B4: Auto → resolved technician UI truth. Only present when backend actually resolved (never null/empty/default).
-                ...(_resolvedAutoTech !== null ? { resolvedTechnician: _resolvedAutoTech } : {}),
               },
               // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display
               strategy: {
