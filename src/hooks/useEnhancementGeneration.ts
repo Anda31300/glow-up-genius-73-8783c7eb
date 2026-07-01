@@ -612,6 +612,8 @@ export async function executeGeneration(
                   data.settings?.selectedTechnician as string | undefined,
                   data.settings?.signatureBlend as string | undefined,
                 ),
+                // B4: Auto → resolved technician UI truth. Raw passthrough — VariantCarousel validates against TECHNICIAN_LABELS before display.
+                resolvedTechnician: typeof data.settings?.resolvedTechnician === 'string' ? data.settings.resolvedTechnician : undefined,
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);

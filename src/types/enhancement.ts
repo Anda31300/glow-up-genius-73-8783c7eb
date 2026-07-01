@@ -337,6 +337,8 @@ export interface SSEVariantData {
   refinementDepth?: number;
   /** v28.1 i18n: canonical technician slug resolved from settings (slot picker or V1–V4 position). */
   selectedTechnician?: string;
+  /** B4: backend-resolved technician when slot value is 'auto'. Present ONLY when backend actually resolved — never a default/inferred value. */
+  resolvedTechnician?: string;
 }
 
 export interface VariantScoreData {
