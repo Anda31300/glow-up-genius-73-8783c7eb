@@ -2407,13 +2407,21 @@ serve(async (req) => {
             const v34IsStylizedArt = v34PersonaArtPrompt
               ? V34_STYLIZED_ART_BLACKLIST.some(t => v34PersonaArtPrompt.includes(t))
               : false;
+            // Anti-Waxy Alignment (2026-07-01): broadened from Creative-only to also cover
+            // Faithful mode. Confirmed safe for signatureBlend.ts's own use of this flag —
+            // every one of its 5 technician consumers gates on `renderMode !== 'faithful'`
+            // BEFORE ever reading `creativeSkinPolicy?.enabled`, so passing enabled=true for
+            // faithful mode has zero effect there (verified by direct read, matches that
+            // file's own "no-op effect there" comment). Only meaningfully affects the two
+            // uses inside this file: this log, and the V34_CREATIVE_SKIN_NEGATIVES injection
+            // below. No strength/intensity value touched.
             const creativeSkinPolicy: { enabled: boolean } = {
-              enabled: renderMode === 'creative' && isHumanCategoryScope && !v34IsStylizedArt,
+              enabled: (renderMode === 'creative' || renderMode === 'faithful') && isHumanCategoryScope && !v34IsStylizedArt,
             };
             if (creativeSkinPolicy.enabled) {
-              console.log(`[Variant ${i}] 🛡️ V34.0 CREATIVE SKIN POLICY enabled — derivative="${derivative ?? 'default'}" persona.art="${v34PersonaArtPrompt || '(none)'}"`);
-            } else if (renderMode === 'creative' && isHumanCategoryScope && v34IsStylizedArt) {
-              console.log(`[Variant ${i}] 🎨 V34.0 CREATIVE SKIN POLICY skipped — stylized art detected ("${v34PersonaArtPrompt}")`);
+              console.log(`[Variant ${i}] 🛡️ V34.0 SKIN POLICY enabled — renderMode="${renderMode}" derivative="${derivative ?? 'default'}" persona.art="${v34PersonaArtPrompt || '(none)'}"`);
+            } else if ((renderMode === 'creative' || renderMode === 'faithful') && isHumanCategoryScope && v34IsStylizedArt) {
+              console.log(`[Variant ${i}] 🎨 V34.0 SKIN POLICY skipped — renderMode="${renderMode}" stylized art detected ("${v34PersonaArtPrompt}")`);
             }
 
             // v28.x Slot Picker: effective blend index defaults to loop position, overridden inside faithful block.
@@ -3390,11 +3398,14 @@ serve(async (req) => {
             }
 
             // ═════════════════════════════════════════════════════════════════
-            // 🛡️ V34.0 CREATIVE DERMAL RESTORATION — append anti-plastic skin
-            // negatives to personaOverrideNegatives. The merge/dedupe pattern of
-            // V33.0 (aiClient.mergeNegativePrompts) takes care of duplicates and
-            // forwards them as Replicate negative_prompt (FLUX) and inline AVOID
-            // suffix (Gemini Direct, T4). Skipped on stylized art (policy.enabled=false).
+            // 🛡️ V34.0 DERMAL RESTORATION — append anti-plastic skin negatives to
+            // personaOverrideNegatives. Name kept as V34_CREATIVE_SKIN_NEGATIVES for
+            // minimal diff, but as of the Anti-Waxy Alignment fix (2026-07-01) this
+            // now applies to BOTH Creative and Faithful human outputs — see
+            // creativeSkinPolicy.enabled above. The merge/dedupe pattern of V33.0
+            // (aiClient.mergeNegativePrompts) takes care of duplicates and forwards
+            // them as Replicate negative_prompt (FLUX) and inline AVOID suffix
+            // (Gemini Direct, T4). Skipped on stylized art (policy.enabled=false).
             // ═════════════════════════════════════════════════════════════════
             if (creativeSkinPolicy.enabled) {
               const V34_CREATIVE_SKIN_NEGATIVES = [
@@ -3411,7 +3422,7 @@ serve(async (req) => {
               }
               const v34Added = personaOverrideNegatives.length - v34Before;
               if (v34Added > 0) {
-                console.log(`[Variant ${i}] 🛡️ V34.0 CREATIVE SKIN NEGATIVES appended: +${v34Added}/${V34_CREATIVE_SKIN_NEGATIVES.length} (deduped vs persona)`);
+                console.log(`[Variant ${i}] 🛡️ V34.0 anti-waxy skin negatives injected: renderMode="${renderMode}" isHumanCategoryScope=${isHumanCategoryScope} +${v34Added}/${V34_CREATIVE_SKIN_NEGATIVES.length} (deduped vs persona)`);
               }
             }
 
