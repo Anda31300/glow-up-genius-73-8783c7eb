@@ -2471,9 +2471,12 @@ serve(async (req) => {
               let _autoRunnerUp: TechnicianType | undefined;
               let _autoTieBreak: boolean | undefined;
               let _autoSkippedInsufficient = false;
-              // Phase B1: Directive Engine — shadow compute + log. Zero prompt injection.
-              // ENABLE_DYNAMIC_DIRECTIVE_ENGINE=false → logs only, behavior unchanged.
-              {
+              // D1 (2026-07-02): honest flag gating. The DDE plan is computed ONLY when a
+              // consumer exists: ENABLE_DYNAMIC_DIRECTIVE_ENGINE=true (shadow observation)
+              // OR ENABLE_AUTO_TECHNICIAN=true (selection-only consumer, Phase B2).
+              // Prompt injection remains STRUCTURALLY disabled — promptInjectionPosition is
+              // the literal type 'none' in signatureBlend.ts; NO flag controls injection.
+              if (dynamicDirectiveEnabled || autoTechnicianEnabled) {
                 const _sUserTech: 'auto' | TechnicianType = (_slotPickerEntry?.technician ?? 'sculptor') as 'auto' | TechnicianType;
                 const _sPlan: DynamicTechnicianDirectivePlan = buildDirectivePlan(
                   geminiAnalysisData as Record<string, unknown> | null,
@@ -2500,6 +2503,10 @@ serve(async (req) => {
                   focusRelevanceBoostActive: _sPlan.focusRelevanceBoostActive,
                   biometricLockActive: _sPlan.biometricLockActive,
                   promptInjectionPosition: 'none' as const,
+                  promptInjectionEnabled: false as const,
+                  computeReason: dynamicDirectiveEnabled && autoTechnicianEnabled ? 'both_flags' as const
+                    : dynamicDirectiveEnabled ? 'shadow_observation' as const
+                    : 'auto_technician_consumer' as const,
                   actionCount: _sPlan.actionCount,
                   dynamicDirectiveEnabled,
                   autoTechnicianEnabled,
@@ -2516,6 +2523,14 @@ serve(async (req) => {
                     _autoSkippedInsufficient = true;
                   }
                 }
+              } else {
+                // D1: no consumer for the DDE plan — computation skipped (honest gating).
+                console.log(`[Variant ${i}] 🎯 DDE_SKIPPED_NO_CONSUMER`, {
+                  dynamicDirectiveEnabled,
+                  autoTechnicianEnabled,
+                  promptInjectionPosition: 'none' as const,
+                  promptInjectionEnabled: false as const,
+                });
               }
               // Phase B2: Auto disabled fallback log (auto received but ENABLE_AUTO_TECHNICIAN=false)
               if (userRequestedAuto && !autoTechnicianEnabled) {
@@ -2555,6 +2570,8 @@ serve(async (req) => {
                   technicianScores: _autoTechScores,
                   runnerUpTechnician: _autoRunnerUp,
                   tieBreakApplied: _autoTieBreak,
+                  ddePlanUsedFor: 'selection_only' as const,
+                  promptInjectionEnabled: false as const,
                   dynamicDirectiveEnabled,
                   autoTechnicianEnabled,
                 });
