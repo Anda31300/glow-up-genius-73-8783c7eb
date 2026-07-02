@@ -34,7 +34,7 @@
 //   Cost:        $0.04/image flat
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { buildIntensityContract } from '../aiClient.ts';
+import { buildIntensityContract, REALISM_ARBITRATION_CONTRACT } from '../aiClient.ts';
 import type { GenerationOptions, GenerationResult } from './types.ts';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -181,6 +181,10 @@ export async function generateWithFal(
     falFinalPrompt = `${falFinalPrompt}\n\n${falIntensityContract}`;
     console.log(`[falAdapter] 🎚️ Plan A intensity contract appended (mode: ${options?.mode}, strength: ${options?.strength?.toFixed(2) ?? 'n/a'})`);
   }
+
+  // 🧭 A1 — terminal realism arbitration (must remain the LAST prompt block)
+  falFinalPrompt = `${falFinalPrompt}\n\n${REALISM_ARBITRATION_CONTRACT}`;
+  console.log('[falAdapter] 🧭 realism_arbitration_appended=true provider=fal_nano_banana');
 
   if (falFinalPrompt.length > PROMPT_LENGTH_WARN_THRESHOLD) {
     console.warn(`[falAdapter] Prompt length ${falFinalPrompt.length} chars exceeds ${PROMPT_LENGTH_WARN_THRESHOLD} — FAL may truncate (limit undocumented)`);

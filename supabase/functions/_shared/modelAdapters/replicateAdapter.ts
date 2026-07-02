@@ -11,7 +11,7 @@
 // extra fields in the historical payload (requests succeeded, fields inert).
 // The pre-v35.4 "numeric intensity differentiator" was therefore a placebo.
 // This adapter no longer sends unsupported fields; realism protection is
-// embedded in the prompt via NANO_BANANA_REALISM_CONTRACT instead.
+// embedded in the prompt via the shared REALISM_ARBITRATION_CONTRACT instead.
 //
 // PROVEN FACTS from the historical implementation (still true):
 //   - image_input accepts a base64 DATA URI directly (array form) — no hosted
@@ -20,6 +20,7 @@
 //   - Prefer: wait → image often returned synchronously; polling as fallback.
 
 import type { GenerationOptions, GenerationResult } from './types.ts';
+import { REALISM_ARBITRATION_CONTRACT } from '../aiClient.ts';
 
 const REPLICATE_PREDICTIONS_URL = 'https://api.replicate.com/v1/predictions';
 
@@ -36,11 +37,10 @@ const MAX_PAYLOAD_BYTES   = 10 * 1024 * 1024;
 
 // ── Realism contract (Prompt Reality Alignment, 2026-07-02) ─────────────────
 // google/nano-banana has no negative_prompt channel — the historical 60+ term
-// negative list was silently dropped by Replicate. Replaced by this short
-// POSITIVE contract embedded in the prompt (the only channel the model reads).
-// Concise by design: no wall of AVOID terms, no defect-noun attractors.
-const NANO_BANANA_REALISM_CONTRACT =
-  `[PHOTOGRAPHIC REALISM CONTRACT]: Preserve natural human skin microtexture — real pores and natural skin variation must remain visible. Keep eyes anatomically stable: preserve iris color, eyelid geometry, gaze direction, and catchlights. Maintain a natural photographic finish with believable skin texture, organic lighting, and real-camera detail.`;
+// negative list was silently dropped by Replicate. Realism protection is a
+// short POSITIVE contract embedded in the prompt (the only channel the model
+// reads). A1 (2026-07-02): unified on the shared REALISM_ARBITRATION_CONTRACT
+// from aiClient.ts — same terminal block on every provider, no MIRROR drift.
 
 // Extracts status + output URL from a Replicate prediction JSON string.
 // Text-regex parsing (not JSON.parse) — historical approach that avoids
@@ -113,9 +113,9 @@ export async function generateWithReplicate(
     ? options.aspectRatio
     : 'match_input_image';
 
-  // Short positive realism contract — embedded in the prompt, the only channel
-  // this model consumes. Replaces the dropped 60+ term negative_prompt list.
-  const finalPrompt = `${prompt}\n\n${NANO_BANANA_REALISM_CONTRACT}`;
+  // 🧭 A1 — terminal realism arbitration, embedded in the prompt (the only
+  // channel this model consumes). Must remain the LAST prompt block.
+  const finalPrompt = `${prompt}\n\n${REALISM_ARBITRATION_CONTRACT}`;
 
   const input: Record<string, unknown> = {
     prompt:        finalPrompt,
@@ -124,7 +124,7 @@ export async function generateWithReplicate(
     output_format: 'png',
   };
 
-  console.log(`[replicateAdapter] Calling nano-banana — prompt_strength_requested: ${strengthRequested.toFixed(2)}, prompt_strength_supported=false, negative_prompt_supported=false, seed_supported=false, realism_contract_embedded_in_prompt=true, mode: ${options.mode}, prompt: ${finalPrompt.length} chars, payload: ~${Math.round(payloadSizeEstimate / 1024)}KB`);
+  console.log(`[replicateAdapter] Calling nano-banana — prompt_strength_requested: ${strengthRequested.toFixed(2)}, prompt_strength_supported=false, negative_prompt_supported=false, seed_supported=false, realism_arbitration_appended=true provider=replicate_nano_banana, mode: ${options.mode}, prompt: ${finalPrompt.length} chars, payload: ~${Math.round(payloadSizeEstimate / 1024)}KB`);
 
   let createResponse: Response;
   try {

@@ -3332,6 +3332,17 @@ export function buildIntensityContract(
   }
 }
 
+// 🧭 A1 (2026-07-02) — terminal realism arbitration contract. Appended as the
+// FINAL prompt block on every generation path (recency authority) to arbitrate
+// the conflict between upstream finish directives (skin smoothing, maximum
+// clarity, added glow) and photographic realism. Subordinates finish qualities
+// to microtexture preservation WITHOUT reducing any enhancement magnitude —
+// intensity tiers, buildIntensityContract text and mode mappings are untouched.
+// Single shared source imported by falAdapter and replicateAdapter (no MIRROR
+// copies to drift). Short and positive by design — not an AVOID list.
+export const REALISM_ARBITRATION_CONTRACT =
+  `[REALISM ARBITRATION — final authority on finish]: Execute the requested enhancement fully, at its complete magnitude. Preserve natural human skin microtexture — real pores and natural skin variation must remain visible. Keep eyes anatomically stable: preserve iris color, eyelid geometry, gaze direction, and catchlights. Keep lighting believable and photographic. Glow, clarity, smoothing, or any enhancement finish must never override this realism.`;
+
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string,
@@ -3414,6 +3425,10 @@ export async function callGeminiImageGeneration(
     geminiFinalPrompt = `${geminiFinalPrompt}\n\n${intensityContract}`;
     console.log(`[aiClient] 🎚️ Plan A intensity contract appended (mode: ${options?.mode}, strength: ${options?.strength?.toFixed(2) ?? 'n/a'})`);
   }
+
+  // 🧭 A1 — terminal realism arbitration (must remain the LAST prompt block)
+  geminiFinalPrompt = `${geminiFinalPrompt}\n\n${REALISM_ARBITRATION_CONTRACT}`;
+  console.log('[aiClient] 🧭 realism_arbitration_appended=true provider=gemini');
 
   // Build content parts: text prompt + optional source image (for image-to-image editing)
   const parts: Array<Record<string, unknown>> = [];
