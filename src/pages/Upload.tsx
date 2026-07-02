@@ -53,6 +53,7 @@ import {
   ENABLE_AUTO_TECHNICIAN_UI,
   buildDefaultSlots,
 } from "@/lib/technicianSlots";
+import { getTechnicianExplanation } from "@/lib/technicianExplanations";
 import TrialActiveBanner from "@/components/TrialActiveBanner";
 import { FreemiumPaywallDialog } from "@/components/FreemiumPaywallDialog";
 import { isMobileDebugEnabled, getDebugReport } from "@/lib/mobileDebug";
@@ -1209,10 +1210,16 @@ const Upload = () => {
                           ? 'Auto'
                           : (TECHNICIAN_LABELS[slugRaw]?.[lang] ?? TECHNICIAN_LABELS[slugRaw]?.['en'] ?? slugRaw);
                         const catLabel = TECHNICIAN_CATEGORY_LABEL[lang] ?? TECHNICIAN_CATEGORY_LABEL['en'];
+                        // UI Directive Explanation (2026-07-02): display-only line derived
+                        // from quantum_scores — zero generation impact, B3 Auto invariant kept.
+                        const explanation = getTechnicianExplanation(result.quantum_scores, slugRaw, lang, techName);
                         return (
-                          <div key={slotIdx} className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
-                            <span className="text-xs text-muted-foreground w-6 shrink-0 font-mono">V{slotIdx + 1}</span>
-                            <span className="text-sm font-medium">{catLabel} — {techName}</span>
+                          <div key={slotIdx} className="flex flex-col gap-1.5 p-3 rounded-lg border bg-muted/30">
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs text-muted-foreground w-6 shrink-0 font-mono">V{slotIdx + 1}</span>
+                              <span className="text-sm font-medium">{catLabel} — {techName}</span>
+                            </div>
+                            <p className="text-xs text-muted-foreground leading-snug pl-9">{explanation}</p>
                           </div>
                         );
                       })}
