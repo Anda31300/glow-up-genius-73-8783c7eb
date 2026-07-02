@@ -106,11 +106,11 @@ export async function generateImageWithFallback(
   // param — the original intense differentiator Gemini cannot provide.
   // Subtle/balanced stay on Gemini (validated baseline). NB2 excluded.
   if (options.mode === 'intense' && isReplicateIntenseEnabled() && options.model !== 'nano-banana-pro') {
-    console.log(`[Provider] Option C — Intense → Replicate nano-banana (prompt_strength: ${(options.strength ?? 0).toFixed(2)})`);
+    console.log(`[Provider] Option C — Intense → Replicate nano-banana (prompt_strength_requested: ${(options.strength ?? 0).toFixed(2)}, prompt_strength_supported=false — intensity via prompt)`);
     try {
       const repResult = await generateWithReplicate(prompt, imageBase64, options);
       if (repResult.imageBase64) {
-        console.log('[Provider] Replicate nano-banana SUCCESS (intense specialist) | provider_used: replicate_nano_banana, intense_strength_applied: true');
+        console.log('[Provider] Replicate nano-banana SUCCESS (intense specialist) | provider_used: replicate_nano_banana, intense_strength_applied: via_prompt, prompt_strength_supported=false, realism_contract_embedded_in_prompt=true');
         return repResult;
       }
       console.warn('[Provider] Replicate returned null — falling through | intense_strength_applied: false, fallback_reason: replicate_null_result');

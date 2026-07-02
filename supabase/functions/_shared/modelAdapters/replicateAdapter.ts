@@ -2,15 +2,21 @@
 //
 // PROVENANCE: ported 1:1 from the pre-v35.4 callNanoBananaImageGeneration in
 // aiClient.ts (commit 90c7dbca~1) — the path that powered intense mode in
-// production for months. Same model version, same payload shape, same polling.
+// production for months. Same model version, same polling.
 //
-// PROVEN FACTS from the historical implementation:
+// ⚠️ PROMPT REALITY ALIGNMENT (2026-07-02) — the pinned version schema
+// (7ea00009…, verified against Replicate's published version schema) accepts
+// ONLY: prompt, image_input, aspect_ratio, output_format. It does NOT accept
+// negative_prompt, prompt_strength, or seed — Replicate silently ignored those
+// extra fields in the historical payload (requests succeeded, fields inert).
+// The pre-v35.4 "numeric intensity differentiator" was therefore a placebo.
+// This adapter no longer sends unsupported fields; realism protection is
+// embedded in the prompt via NANO_BANANA_REALISM_CONTRACT instead.
+//
+// PROVEN FACTS from the historical implementation (still true):
 //   - image_input accepts a base64 DATA URI directly (array form) — no hosted
 //     URL needed. Guard: 10MB payload max.
 //   - prompt: full GlowRate prompt (~9000 chars) accepted in production.
-//   - prompt_strength: REAL numeric intensity param (0-1) — the original
-//     intense-vs-balanced differentiator lost in v35.4.
-//   - negative_prompt: native field (full anti-morphing/anti-CGI list below).
 //   - Prefer: wait → image often returned synchronously; polling as fallback.
 
 import type { GenerationOptions, GenerationResult } from './types.ts';
@@ -28,44 +34,13 @@ const MAX_POLL_ATTEMPTS   = 60;
 const POLL_INTERVAL_MS    = 2_000;
 const MAX_PAYLOAD_BYTES   = 10 * 1024 * 1024;
 
-// ── Historical base negative prompt (pre-v35.4 parity) ───────────────────────
-// Copied from aiClient.ts 90c7dbca~1 lines 1782-1801 + human-category shields.
-const BASE_NEGATIVE_PROMPTS = [
-  // Anti-darkening
-  'dark filter', 'darkened image', 'dimmed photo', 'muddy shadows',
-  'over-darkened', 'heavy vignette', 'excessive shadow', 'black crush',
-  'underexposed look', 'moody dark filter', 'cinematic dark grade',
-  // Skin tone protection
-  'lightened skin', 'whitewashed', 'darkened skin', 'changed ethnicity',
-  'altered complexion', 'skin tone modification', 'colorism', 'ethnic feature changes',
-  // Quality
-  'blurry', 'low quality', 'pixelated', 'distorted', 'artifacts',
-  // Anti-CGI / organic realism
-  'CGI render', '3D render look', 'computer generated appearance',
-  'plastic skin', 'wax figure look', 'doll-like appearance',
-  'AI filter aesthetic', 'instagram filter look', 'beauty app processed',
-  'over-smoothed skin', 'destroyed skin texture', 'airbrushed face',
-  'synthetic lighting', 'fake bokeh', 'artificial depth blur',
-  'HDR tonemapping artifacts', 'excessive clarity filter',
-  'frequency separation artifacts', 'skin blur layer',
-  'unnatural specular highlights', 'fake subsurface scattering',
-  'orange skin tone shift', 'oversaturated colors', 'vibrance filter abuse',
-  // Biometric identity shield (anti-morphing — human portraits)
-  'phenotype alteration', 'cranial distortion', 'facial feature refinement',
-  'nose job', 'rhinoplasty look', 'cosmetic surgery appearance',
-  'jaw reshaping', 'chin implant look', 'cheekbone enhancement',
-  'facial slimming', 'face elongation', 'skull shape change',
-  'porcelain doll face', 'uncanny valley', 'mannequin face',
-  'removed moles', 'removed freckles', 'removed birthmarks',
-  'changed eye spacing', 'altered eye shape', 'different eye color',
-  'westernized features', 'ethnic feature alteration', 'race change',
-  // Anti-hair-hallucination
-  'hair added where none exists', 'wig appearance', 'hairline extension',
-  // Anti-light/clothing hallucination
-  'halo', 'divine light', 'light orb', 'lens flare',
-  'clothes change', 'white shirt', 'different outfit', 'wardrobe change',
-  'gray skin', 'grey skin', 'desaturated skin',
-];
+// ── Realism contract (Prompt Reality Alignment, 2026-07-02) ─────────────────
+// google/nano-banana has no negative_prompt channel — the historical 60+ term
+// negative list was silently dropped by Replicate. Replaced by this short
+// POSITIVE contract embedded in the prompt (the only channel the model reads).
+// Concise by design: no wall of AVOID terms, no defect-noun attractors.
+const NANO_BANANA_REALISM_CONTRACT =
+  `[PHOTOGRAPHIC REALISM CONTRACT]: Preserve natural human skin microtexture — real pores and natural skin variation must remain visible. Keep eyes anatomically stable: preserve iris color, eyelid geometry, gaze direction, and catchlights. Maintain a natural photographic finish with believable skin texture, organic lighting, and real-camera detail.`;
 
 // Extracts status + output URL from a Replicate prediction JSON string.
 // Text-regex parsing (not JSON.parse) — historical approach that avoids
@@ -128,42 +103,28 @@ export async function generateWithReplicate(
     return { provider: 'replicate', imageBase64: null, error: `Image payload ~${Math.round(payloadSizeEstimate / 1024 / 1024)}MB exceeds 10MB limit` };
   }
 
-  // negative_prompt: historical base list + mode-specific + AVOID merge
-  // (technicianNegativePrompts + personaNegativeAnchors — same 2-source dedup
-  // as falAdapter / aiClient Gemini suffix, but via Replicate's NATIVE field)
-  const negSet = new Set<string>(BASE_NEGATIVE_PROMPTS.map(s => s.toLowerCase()));
-  const negList = [...BASE_NEGATIVE_PROMPTS];
-  const pushNeg = (s: string | null | undefined) => {
-    if (!s) return;
-    const lc = s.trim().toLowerCase();
-    if (lc && !negSet.has(lc)) { negSet.add(lc); negList.push(s.trim()); }
-  };
-  if (options.mode === 'intense') {
-    ['subtle', 'minimal', 'imperceptible', 'weak changes'].forEach(pushNeg);
-  } else if (options.mode === 'subtle') {
-    ['dramatic', 'obvious', 'artificial', 'over-processed', 'extreme changes'].forEach(pushNeg);
-  }
-  (options.technicianNegativePrompts ?? []).forEach(pushNeg);
-  (options.personaNegativeAnchors ?? []).forEach(pushNeg);
-
-  // prompt_strength — THE real numeric intensity param (pre-v35.4 parity)
-  const strength = Math.max(0.1, Math.min(0.95, options.strength ?? 0.62));
-  const seed = options.seed ?? Math.floor(Math.random() * 2147483647);
+  // ⚠️ Prompt Reality Alignment (2026-07-02): the pinned version schema accepts
+  // ONLY prompt, image_input, aspect_ratio, output_format. negative_prompt,
+  // prompt_strength and seed were silently dropped by Replicate — no longer sent.
+  // strengthRequested is computed for honest logging ONLY (mode mappings and
+  // upstream intensity values untouched).
+  const strengthRequested = Math.max(0.1, Math.min(0.95, options.strength ?? 0.62));
   const aspectRatio = options.aspectRatio && options.aspectRatio !== 'original'
     ? options.aspectRatio
     : 'match_input_image';
 
+  // Short positive realism contract — embedded in the prompt, the only channel
+  // this model consumes. Replaces the dropped 60+ term negative_prompt list.
+  const finalPrompt = `${prompt}\n\n${NANO_BANANA_REALISM_CONTRACT}`;
+
   const input: Record<string, unknown> = {
-    prompt,
-    image_input:     [cleanBase64],
-    aspect_ratio:    aspectRatio,
-    output_format:   'png',
-    prompt_strength: strength,
-    seed,
-    negative_prompt: negList.join(', '),
+    prompt:        finalPrompt,
+    image_input:   [cleanBase64],
+    aspect_ratio:  aspectRatio,
+    output_format: 'png',
   };
 
-  console.log(`[replicateAdapter] Calling nano-banana — prompt_strength: ${strength.toFixed(2)}, mode: ${options.mode}, prompt: ${prompt.length} chars, negatives: ${negList.length}, payload: ~${Math.round(payloadSizeEstimate / 1024)}KB`);
+  console.log(`[replicateAdapter] Calling nano-banana — prompt_strength_requested: ${strengthRequested.toFixed(2)}, prompt_strength_supported=false, negative_prompt_supported=false, seed_supported=false, realism_contract_embedded_in_prompt=true, mode: ${options.mode}, prompt: ${finalPrompt.length} chars, payload: ~${Math.round(payloadSizeEstimate / 1024)}KB`);
 
   let createResponse: Response;
   try {
@@ -231,7 +192,7 @@ export async function generateWithReplicate(
 
   try {
     const dataUri = await downloadAsDataUri(imageUrl);
-    console.log(`[replicateAdapter] SUCCESS — provider_used: replicate_nano_banana, intense_strength_applied: true, prompt_strength: ${strength.toFixed(2)}, output: ~${Math.round(dataUri.length / 1024)}KB`);
+    console.log(`[replicateAdapter] SUCCESS — provider_used: replicate_nano_banana, prompt_strength_requested: ${strengthRequested.toFixed(2)}, prompt_strength_supported=false, realism_contract_embedded_in_prompt=true, output: ~${Math.round(dataUri.length / 1024)}KB`);
     return { provider: 'replicate', imageBase64: dataUri, modelUsed: REPLICATE_MODEL_ID };
   } catch (dlErr) {
     const msg = dlErr instanceof Error ? dlErr.message.substring(0, 200) : String(dlErr);
