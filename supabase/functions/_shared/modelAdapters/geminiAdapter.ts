@@ -36,6 +36,7 @@ export async function generateWithGemini(
     seed:                      options.seed,
     technicianNegativePrompts: options.technicianNegativePrompts,
     personaNegativeAnchors:    options.personaNegativeAnchors,
+    terminalMandate:           options.terminalMandate,
     secondaryImageBase64:      options.secondaryImageBase64,
     additionalSecondaryImageBase64: options.additionalSecondaryImageBase64,
   });

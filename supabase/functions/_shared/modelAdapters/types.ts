@@ -15,6 +15,10 @@ export interface GenerationOptions {
   seed?: number;
   technicianNegativePrompts?: string[];
   personaNegativeAnchors?: string[];
+  // R1 (2026-07-02): pre-built Focus Mandate echo (⚡ FOCUS MANDATE [TECH]: …) —
+  // adapters append it as the absolute LAST prompt block, after AVOID / intensity /
+  // realism arbitration, restoring the blueprint's terminal technician authority.
+  terminalMandate?: string;
   // v35.6 secondary character fields — passed through to Gemini only; FAL/Replicate ignore them
   secondaryImageBase64?: string;
   additionalSecondaryImageBase64?: string;

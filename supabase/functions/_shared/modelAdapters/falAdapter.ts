@@ -182,9 +182,16 @@ export async function generateWithFal(
     console.log(`[falAdapter] 🎚️ Plan A intensity contract appended (mode: ${options?.mode}, strength: ${options?.strength?.toFixed(2) ?? 'n/a'})`);
   }
 
-  // 🧭 A1 — terminal realism arbitration (must remain the LAST prompt block)
+  // 🧭 A1 — terminal realism arbitration (immediately before the terminal mandate)
   falFinalPrompt = `${falFinalPrompt}\n\n${REALISM_ARBITRATION_CONTRACT}`;
   console.log('[falAdapter] 🧭 realism_arbitration_appended=true provider=fal_nano_banana');
+
+  // ⚡ R1 — Focus Mandate terminal echo (blueprint: "last instruction, max weight")
+  if (options?.terminalMandate) {
+    falFinalPrompt = `${falFinalPrompt}\n\n${options.terminalMandate}`;
+    const tmTech = /\[([A-Z]+)\]/.exec(options.terminalMandate)?.[1] ?? 'unknown';
+    console.log(`[falAdapter] ⚡ terminal_mandate_appended=true provider=fal_nano_banana techId=${tmTech} intensity=${options?.mode ?? 'n/a'}`);
+  }
 
   if (falFinalPrompt.length > PROMPT_LENGTH_WARN_THRESHOLD) {
     console.warn(`[falAdapter] Prompt length ${falFinalPrompt.length} chars exceeds ${PROMPT_LENGTH_WARN_THRESHOLD} — FAL may truncate (limit undocumented)`);

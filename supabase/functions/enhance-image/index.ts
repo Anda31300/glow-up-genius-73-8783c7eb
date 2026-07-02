@@ -2433,6 +2433,12 @@ serve(async (req) => {
             // block that follows and goes out of scope well before the SSE send (root cause of the
             // B4 ReferenceError crash). Never reference _resolvedAutoTech outside this if-block.
             let resolvedTechnicianForSSE: TechnicianType | undefined;
+            // R1 (2026-07-02): terminal-mandate carrier. Declared here (outer scope,
+            // beside effectiveBlendIndex) so the provider dispatcher call below can
+            // re-terminalize the Focus Mandate AFTER the adapters' common terminal
+            // blocks (AVOID / intensity contract / realism arbitration) — restoring
+            // the blueprint rule "Focus Mandate = last instruction, max weight".
+            let variantTerminalMandate: string | undefined;
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
               // V29 QUANTUM LOCK FOCUS: build top-3 targets from refinementGoal + secondaryGoals when refinement.
@@ -2990,6 +2996,11 @@ serve(async (req) => {
                       : '';
                     variantPrompt = `${variantPrompt}\n\n⚡ FOCUS MANDATE [${techId}]: ${focusMandate}${focusMandateEraserQualifier}`;
                     console.log(`[Variant ${i}] ⚡ v27.2 Focus Mandate: ${techId} × ${subCategory} × ${intensityMode}`);
+                    // R1: capture the exact same mandate text for terminal re-echo by the
+                    // provider adapters (after their common AVOID/intensity/realism blocks).
+                    // The in-place append above is kept — echo, not destructive movement.
+                    variantTerminalMandate = `⚡ FOCUS MANDATE [${techId}]: ${focusMandate}${focusMandateEraserQualifier}`;
+                    console.log(`[Variant ${i}] ⚡ R1 terminal_mandate_populated techId=${techId} focus="${subCategory ?? 'none'}" intensity=${intensityMode}`);
                   }
                   // ── [RuntimeDiag] BLOCK 4 — FOCUS_MANDATE ──────────────────────────────
                   {
@@ -3485,6 +3496,8 @@ serve(async (req) => {
                 seed: variantSeed,
                 technicianNegativePrompts: technicianNegatives,
                 personaNegativeAnchors: personaOverrideNegatives,
+                // R1: Focus Mandate terminal echo — appended LAST by each adapter
+                terminalMandate: variantTerminalMandate,
                 // Option C: specialist routing context
                 isRefinement: isRefinement ?? false,
                 refinementGoal: refinementGoal ?? undefined,

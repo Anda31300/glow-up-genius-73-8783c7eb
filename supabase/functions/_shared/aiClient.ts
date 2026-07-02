@@ -3356,6 +3356,9 @@ export async function callGeminiImageGeneration(
     detailLevel?: 'standard' | 'high' | 'ultra';
     seed?: number;
     technicianNegativePrompts?: string[];
+    // R1 (2026-07-02): Focus Mandate terminal echo — appended as the absolute LAST
+    // prompt block, after AVOID / intensity / realism arbitration.
+    terminalMandate?: string;
     // 🛡️ V34.0 CREATIVE DERMAL RESTORATION (Phase 2.6 Check 5 fix) — Gemini Image API
     // does NOT support a native negative_prompt field (unlike Replicate FLUX). To honour
     // the persona/skin forbidden anchors AND the V32.10/V33.0 technician negatives in
@@ -3426,9 +3429,17 @@ export async function callGeminiImageGeneration(
     console.log(`[aiClient] 🎚️ Plan A intensity contract appended (mode: ${options?.mode}, strength: ${options?.strength?.toFixed(2) ?? 'n/a'})`);
   }
 
-  // 🧭 A1 — terminal realism arbitration (must remain the LAST prompt block)
+  // 🧭 A1 — terminal realism arbitration (immediately before the terminal mandate)
   geminiFinalPrompt = `${geminiFinalPrompt}\n\n${REALISM_ARBITRATION_CONTRACT}`;
   console.log('[aiClient] 🧭 realism_arbitration_appended=true provider=gemini');
+
+  // ⚡ R1 — Focus Mandate terminal echo: the technician×focus×intensity mandate
+  // regains the absolute final position (blueprint: "last instruction, max weight").
+  if (options?.terminalMandate) {
+    geminiFinalPrompt = `${geminiFinalPrompt}\n\n${options.terminalMandate}`;
+    const tmTech = /\[([A-Z]+)\]/.exec(options.terminalMandate)?.[1] ?? 'unknown';
+    console.log(`[aiClient] ⚡ terminal_mandate_appended=true provider=gemini techId=${tmTech} intensity=${options?.mode ?? 'n/a'}`);
+  }
 
   // Build content parts: text prompt + optional source image (for image-to-image editing)
   const parts: Array<Record<string, unknown>> = [];

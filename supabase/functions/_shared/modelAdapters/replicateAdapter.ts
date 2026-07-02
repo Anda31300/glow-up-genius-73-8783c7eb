@@ -114,8 +114,15 @@ export async function generateWithReplicate(
     : 'match_input_image';
 
   // 🧭 A1 — terminal realism arbitration, embedded in the prompt (the only
-  // channel this model consumes). Must remain the LAST prompt block.
-  const finalPrompt = `${prompt}\n\n${REALISM_ARBITRATION_CONTRACT}`;
+  // channel this model consumes). Immediately before the terminal mandate.
+  let finalPrompt = `${prompt}\n\n${REALISM_ARBITRATION_CONTRACT}`;
+
+  // ⚡ R1 — Focus Mandate terminal echo (blueprint: "last instruction, max weight")
+  if (options.terminalMandate) {
+    finalPrompt = `${finalPrompt}\n\n${options.terminalMandate}`;
+    const tmTech = /\[([A-Z]+)\]/.exec(options.terminalMandate)?.[1] ?? 'unknown';
+    console.log(`[replicateAdapter] ⚡ terminal_mandate_appended=true provider=replicate_nano_banana techId=${tmTech} intensity=${options.mode ?? 'n/a'}`);
+  }
 
   const input: Record<string, unknown> = {
     prompt:        finalPrompt,
