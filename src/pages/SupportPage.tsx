@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Flag, Mail, Send } from "lucide-react";
+import { BookOpen, Flag, Mail, Send } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -108,6 +108,10 @@ export default function SupportPage() {
             <Send className="w-4 h-4 mr-2" />
             {t('support.send')}
           </Button>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {t('support.formNote')}
+          </p>
         </Card>
 
         {/* Bloc 2 — Support & Reporting */}
@@ -129,6 +133,16 @@ export default function SupportPage() {
           >
             <Mail className="w-4 h-4" aria-hidden="true" />
             support@glowrate.io
+          </a>
+
+          <a
+            href="https://www.livroreclamacoes.pt/Inicio/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-sm text-primary hover:underline"
+          >
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+            {t('support.complaintsBook')}
           </a>
 
           <p className="text-xs text-muted-foreground leading-relaxed pt-3 border-t border-border">
