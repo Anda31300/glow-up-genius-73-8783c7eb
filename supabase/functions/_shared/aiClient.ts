@@ -3168,14 +3168,31 @@ SCENE CLONING: Sample color temperature and luminance from original pixels. Seam
   let usedHiggsfield = false;
 
   const mcAspectRatio = `${targetWidth / gcd(targetWidth, targetHeight)}:${targetHeight / gcd(targetWidth, targetHeight)}`;
+  // 🛡️ P0 MC HOTFIX M2 (2026-07-03): no mode/strength on the pre-pass. mode:'intense'
+  // injected anti-subtle AVOID negatives + a "strongest magnitude / maximum tier"
+  // intensity contract AFTER the HIGGSFIELD preservation prompt (recency authority),
+  // contradicting "remain UNTOUCHED / INDISTINGUISHABLE". The pre-pass is a
+  // preservation reconstruction — HIGGSFIELD laws + A1 realism arbitration govern it.
+  // Variant-pass intensity is untouched (mcOptions is pre-pass only).
   const mcOptions = {
     model: 'nano-banana-pro' as const,
-    mode: 'intense' as const,
-    strength: 0.85,
     category: category,
     aspectRatio: mcAspectRatio,
     renderMode: renderMode,
     detailLevel: 'high' as const,
+    // 🛡️ P0 MC HOTFIX M1 (2026-07-03): preservation anchors via the existing AVOID
+    // channel — blocks creative drift on the reconstruction pass without weakening
+    // the sharp extension mandate (LAW_3 / DEBLUR CONTEXT remain in the prompt).
+    personaNegativeAnchors: [
+      'dramatic relighting',
+      'studio lighting',
+      'cinematic color grade',
+      'beauty retouching',
+      'skin smoothing',
+      'altered facial features',
+      'changed lighting direction',
+      'added artificial glow',
+    ],
   };
 
   try {
