@@ -3300,13 +3300,25 @@ serve(async (req) => {
             // EXCEPTION: Do NOT cap if DEBLUR or GROUP mode needs higher strength!
             // =========================================================
             const MASTER_CANVAS_MAX_STRENGTH = clampOverride('MASTER_CANVAS_MAX_STRENGTH', bananaModel === 'banana-pro' ? 0.35 : 0.42, 0.10, 0.95); // v24.0: model-aware (NANO=0.42, FLUX=0.35)
+            // 🎨 P0 MC TIER FIX (2026-07-03): post-Master-Canvas only. In intense mode the
+            // effective cap never goes below 0.52 (the 'strong' threshold of
+            // buildIntensityContract) so Intense no longer collapses to the 'standard'
+            // textual tier after MC. strength is text-tier only on all currently reachable
+            // providers (Replicate prompt_strength_supported=false, FAL nano no strength
+            // field, Gemini textual) — real edge continuity protection comes from the MC
+            // pre-pass pixel blending + EDGE CONTINUITY prompt clause. Non-MC unchanged.
+            const MASTER_CANVAS_STRONG_TIER_FLOOR = 0.52;
+            const mcCapEffective =
+              intensityMode === 'intense'
+                ? Math.max(MASTER_CANVAS_MAX_STRENGTH, MASTER_CANVAS_STRONG_TIER_FLOOR)
+                : MASTER_CANVAS_MAX_STRENGTH;
             const deblurNeedsHigherStrength = isBlurry && !requiresMasterCanvas; // MC already deblurred in pass 1 — cap bypass only for non-MC paths
             const groupNeedsHigherStrength = isGroupCategory && renderMode === 'faithful';
 
-            if (requiresMasterCanvas && !needsOutpainting && !deblurNeedsHigherStrength && !groupNeedsHigherStrength && finalStrength > MASTER_CANVAS_MAX_STRENGTH) {
+            if (requiresMasterCanvas && !needsOutpainting && !deblurNeedsHigherStrength && !groupNeedsHigherStrength && finalStrength > mcCapEffective) {
               const previousStrength = finalStrength;
-              finalStrength = MASTER_CANVAS_MAX_STRENGTH;
-              console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP: ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (max ${MASTER_CANVAS_MAX_STRENGTH} to preserve edge blending)`);
+              finalStrength = mcCapEffective;
+              console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP: ${(previousStrength ?? 0).toFixed(2)} → ${(finalStrength ?? 0).toFixed(2)} (max ${mcCapEffective} to preserve edge blending)`);
             } else if (requiresMasterCanvas && (deblurNeedsHigherStrength || groupNeedsHigherStrength)) {
               console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP SKIPPED: ${deblurNeedsHigherStrength ? 'DEBLUR' : 'GROUP'} mode needs strength ${(finalStrength ?? 0).toFixed(2)}`);
             }
