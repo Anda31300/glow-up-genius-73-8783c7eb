@@ -29,19 +29,133 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 
-// Buckets Storage potentiellement contenant des photos utilisateur.
-// Ajouter ici tout nouveau bucket lié à la PII utilisateur.
-// C5 LOT 4 (2026-04-27): "character-photos" added — biometric reference photos
-// for Character Lock B.2 hybrid (RGPD Art. 9 / Lei 58/2019 Art. 9 PT).
-const USER_DATA_BUCKETS = ["photos", "originals", "enhanced", "avatars", "moderation", "character-photos"];
+// Buckets Storage legacy à listing plat {userId}/*.
+// B2A (2026-07-03): "character-photos" retiré de cette liste — ses paths réels sont
+// imbriqués sur 3 niveaux ({userId}/{characterId}/style/{file}) : le listing plat
+// renvoyait des dossiers et remove() sur des préfixes-dossiers était un no-op.
+// Il est désormais traité par la passe récursive dédiée ci-dessous.
+const USER_DATA_BUCKETS = ["photos", "originals", "enhanced", "avatars", "moderation"];
+
+// B2A: buckets réellement écrits par le pipeline (absents de la purge avant 2026-07-03)
+const GENERATED_BUCKET = "generated-images";   // {userId}/original-* + {historyId}/variant-*
+const LEGACY_IMAGES_BUCKET = "images";          // enhanced/identity_pass_{historyId}_* + bio_pass_*
+const CHARACTER_BUCKET = "character-photos";    // {userId}/{characterId}/style/{file} (3 niveaux)
+const REMOVE_BATCH_SIZE = 100;
+const LIST_PAGE_SIZE = 1000;
+const MAX_LIST_PAGES = 20;
 
 interface DeletionReport {
   user_id: string;
   storage_files_removed: number;
   storage_buckets_inspected: number;
+  generated_originals_removed: number;
+  generated_variants_removed: number;
+  legacy_enhanced_removed: number;
+  character_photos_removed: number;
   credit_transactions_anonymized: number;
   auth_user_deleted: boolean;
   errors: string[];
+  // B2A hardening: échecs non bloquants (buckets legacy fantômes, cleanup optionnel)
+  warnings: string[];
+}
+
+// deno-lint-ignore no-explicit-any
+type SupabaseAdmin = any;
+
+/** Liste paginée d'un préfixe — ne retourne que les FICHIERS (id non-null), jamais les dossiers. */
+async function listFilesPaged(
+  supabase: SupabaseAdmin,
+  bucket: string,
+  prefix: string,
+  errors: string[],
+): Promise<string[]> {
+  const names: string[] = [];
+  for (let page = 0; page < MAX_LIST_PAGES; page++) {
+    const { data, error } = await supabase.storage.from(bucket).list(prefix, {
+      limit: LIST_PAGE_SIZE,
+      offset: page * LIST_PAGE_SIZE,
+    });
+    if (error) {
+      if (!/(not found|does not exist|404)/i.test(error.message ?? "")) {
+        errors.push(`list:${bucket}/${prefix}:${error.message}`);
+      }
+      return names;
+    }
+    if (!data || data.length === 0) break;
+    for (const entry of data) {
+      if (entry.id !== null && entry.name) names.push(entry.name);
+    }
+    if (data.length < LIST_PAGE_SIZE) break;
+  }
+  return names;
+}
+
+/** Liste paginée retournant fichiers ET dossiers séparés (pour parcours récursif). */
+async function listEntriesPaged(
+  supabase: SupabaseAdmin,
+  bucket: string,
+  prefix: string,
+  errors: string[],
+): Promise<{ files: string[]; folders: string[] }> {
+  const files: string[] = [];
+  const folders: string[] = [];
+  for (let page = 0; page < MAX_LIST_PAGES; page++) {
+    const { data, error } = await supabase.storage.from(bucket).list(prefix, {
+      limit: LIST_PAGE_SIZE,
+      offset: page * LIST_PAGE_SIZE,
+    });
+    if (error) {
+      if (!/(not found|does not exist|404)/i.test(error.message ?? "")) {
+        errors.push(`list:${bucket}/${prefix}:${error.message}`);
+      }
+      return { files, folders };
+    }
+    if (!data || data.length === 0) break;
+    for (const entry of data) {
+      if (!entry.name) continue;
+      if (entry.id !== null) files.push(entry.name);
+      else folders.push(entry.name);
+    }
+    if (data.length < LIST_PAGE_SIZE) break;
+  }
+  return { files, folders };
+}
+
+/** Suppression par batches de 100 paths max (limite API storage.remove). */
+async function removeBatched(
+  supabase: SupabaseAdmin,
+  bucket: string,
+  paths: string[],
+  errors: string[],
+): Promise<number> {
+  let removed = 0;
+  for (let i = 0; i < paths.length; i += REMOVE_BATCH_SIZE) {
+    const batch = paths.slice(i, i + REMOVE_BATCH_SIZE);
+    const { error } = await supabase.storage.from(bucket).remove(batch);
+    if (error) {
+      errors.push(`remove:${bucket}:${error.message}`);
+    } else {
+      removed += batch.length;
+    }
+  }
+  return removed;
+}
+
+/** Collecte récursive des paths FICHIERS sous un préfixe (profondeur bornée). */
+async function collectFilesRecursive(
+  supabase: SupabaseAdmin,
+  bucket: string,
+  prefix: string,
+  errors: string[],
+  depth = 0,
+): Promise<string[]> {
+  if (depth > 4) return [];
+  const { files, folders } = await listEntriesPaged(supabase, bucket, prefix, errors);
+  const paths = files.map((n) => `${prefix}/${n}`);
+  for (const folder of folders) {
+    paths.push(...await collectFilesRecursive(supabase, bucket, `${prefix}/${folder}`, errors, depth + 1));
+  }
+  return paths;
 }
 
 function serializeError(error: unknown): Record<string, unknown> | null {
@@ -115,9 +229,14 @@ serve(async (req) => {
       user_id: userId,
       storage_files_removed: 0,
       storage_buckets_inspected: 0,
+      generated_originals_removed: 0,
+      generated_variants_removed: 0,
+      legacy_enhanced_removed: 0,
+      character_photos_removed: 0,
       credit_transactions_anonymized: 0,
       auth_user_deleted: false,
       errors: [],
+      warnings: [],
     };
 
     for (const bucket of USER_DATA_BUCKETS) {
@@ -129,7 +248,8 @@ serve(async (req) => {
 
         if (listError) {
           if (!/(not found|does not exist|404)/i.test(listError.message ?? "")) {
-            report.errors.push(`list:${bucket}:${listError.message}`);
+            // Buckets legacy jamais écrits par le pipeline actuel → non bloquant
+            report.warnings.push(`list:${bucket}:${listError.message}`);
           }
           continue;
         }
@@ -142,7 +262,7 @@ serve(async (req) => {
         const { error: removeError } = await supabase.storage.from(bucket).remove(paths);
 
         if (removeError) {
-          report.errors.push(`remove:${bucket}:${removeError.message}`);
+          report.warnings.push(`remove:${bucket}:${removeError.message}`);
           continue;
         }
 
@@ -152,6 +272,96 @@ serve(async (req) => {
         const msg = err instanceof Error ? err.message : String(err);
         report.errors.push(`bucket:${bucket}:${msg}`);
       }
+    }
+
+    // ─── Étape 2b — B2A (2026-07-03): buckets RÉELLEMENT écrits par le pipeline ───
+    // Exécuté AVANT auth.admin.deleteUser : les rows history sont encore lisibles,
+    // ce qui permet de résoudre userId → historyIds → objets Storage.
+    // FAIL-CLOSED (hardening): tout échec sur le cleanup REQUIS (originaux, variants,
+    // character-photos, fetch history) bloque la suppression du compte — supprimer
+    // l'auth user détruirait le mapping d'ownership et rendrait les images orphelines
+    // impossibles à nettoyer. Le legacy 'images/enhanced' est OPTIONNEL (warnings).
+    const requiredErrors: string[] = [];
+    try {
+      // 2b.1 — historyIds du user (nécessaires pour les variants et le legacy 'images')
+      const { data: historyRows, error: historyError } = await supabase
+        .from("history")
+        .select("id")
+        .eq("user_id", userId)
+        .limit(10000);
+      if (historyError) {
+        requiredErrors.push(`history_fetch:${historyError.message}`);
+      }
+      const historyIds: string[] = (historyRows ?? []).map((r: { id: string }) => r.id);
+
+      // 2b.2 — generated-images : originaux — filtre STRICT original-* uniquement,
+      // pour ne jamais toucher d'éventuelles futures conventions sous {userId}/.
+      const userLevelFiles = await listFilesPaged(supabase, GENERATED_BUCKET, userId, requiredErrors);
+      const originalPaths = userLevelFiles
+        .filter((n) => n.startsWith("original-"))
+        .map((n) => `${userId}/${n}`);
+      report.generated_originals_removed = await removeBatched(
+        supabase, GENERATED_BUCKET, originalPaths, requiredErrors,
+      );
+
+      // 2b.3 — generated-images : variants {historyId}/* (REQUIS)
+      for (const hid of historyIds) {
+        const variantFiles = await listFilesPaged(supabase, GENERATED_BUCKET, hid, requiredErrors);
+        if (variantFiles.length === 0) continue;
+        report.generated_variants_removed += await removeBatched(
+          supabase, GENERATED_BUCKET, variantFiles.map((n) => `${hid}/${n}`), requiredErrors,
+        );
+      }
+
+      // 2b.4 — legacy 'images' (OPTIONNEL — warnings) : matching STRICT sur les
+      // conventions connues identity_pass_{hid}_* / bio_pass_{hid}_* (pas d'includes large).
+      if (historyIds.length > 0) {
+        const enhancedFiles = await listFilesPaged(supabase, LEGACY_IMAGES_BUCKET, "enhanced", report.warnings);
+        const ownedEnhanced = enhancedFiles.filter((name) =>
+          historyIds.some((hid) =>
+            name.startsWith(`identity_pass_${hid}_`) || name.startsWith(`bio_pass_${hid}_`)
+          )
+        );
+        report.legacy_enhanced_removed = await removeBatched(
+          supabase, LEGACY_IMAGES_BUCKET, ownedEnhanced.map((n) => `enhanced/${n}`), report.warnings,
+        );
+      }
+
+      // 2b.5 — character-photos : parcours RÉCURSIF (REQUIS — biométrie Art. 9).
+      // L'ancien listing plat renvoyait des dossiers → remove() était un no-op.
+      const characterFilePaths = await collectFilesRecursive(
+        supabase, CHARACTER_BUCKET, userId, requiredErrors,
+      );
+      report.character_photos_removed = await removeBatched(
+        supabase, CHARACTER_BUCKET, characterFilePaths, requiredErrors,
+      );
+
+      report.storage_files_removed +=
+        report.generated_originals_removed +
+        report.generated_variants_removed +
+        report.legacy_enhanced_removed +
+        report.character_photos_removed;
+
+      console.log(
+        `[delete-account-data] B2A cleanup: originals=${report.generated_originals_removed} ` +
+        `variants=${report.generated_variants_removed} (histories=${historyIds.length}) ` +
+        `legacy_enhanced=${report.legacy_enhanced_removed} character_photos=${report.character_photos_removed} ` +
+        `required_errors=${requiredErrors.length} warnings=${report.warnings.length}`,
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      requiredErrors.push(`b2a_cleanup:${msg}`);
+    }
+
+    // FAIL-CLOSED: on ne supprime PAS le compte si le cleanup requis a échoué —
+    // le user et ses rows restent en place, la suppression peut être retentée.
+    if (requiredErrors.length > 0) {
+      report.errors.push(...requiredErrors);
+      console.error(`[delete-account-data] STORAGE_CLEANUP_FAILED — account preserved for retry`, report.errors);
+      return new Response(
+        JSON.stringify({ success: false, error: "STORAGE_CLEANUP_FAILED", report }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     // ─── Étape 3 — Anonymisation des transactions financières (Portugal Código IRC 10 ans) ───

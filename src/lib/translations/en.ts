@@ -525,6 +525,7 @@ export const en = {
       deleteCancel: 'Cancel',
       deleteSuccess: 'Session deleted.',
       deleteError: 'Could not delete session.',
+      deletePartial: 'Session deleted, but some files could not be cleaned up. Contact support@glowrate.io if needed.',
       imageUnavailable: 'Image unavailable',
       download: 'Download',
       downloadFailed: 'Download failed',

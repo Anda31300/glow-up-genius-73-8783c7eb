@@ -477,6 +477,7 @@ export const de = {
       deleteCancel: 'Abbrechen',
       deleteSuccess: 'Sitzung gelöscht.',
       deleteError: 'Sitzung konnte nicht gelöscht werden.',
+      deletePartial: 'Sitzung gelöscht, aber einige Dateien konnten nicht bereinigt werden. Bei Bedarf support@glowrate.io kontaktieren.',
       imageUnavailable: 'Bild nicht verfügbar',
       download: 'Herunterladen',
       downloadFailed: 'Download fehlgeschlagen',

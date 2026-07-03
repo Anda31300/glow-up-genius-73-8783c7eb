@@ -449,6 +449,7 @@ export const es = {
       deleteCancel: 'Cancelar',
       deleteSuccess: 'Sesión eliminada.',
       deleteError: 'No se pudo eliminar la sesión.',
+      deletePartial: 'Sesión eliminada, pero algunos archivos no pudieron limpiarse. Contacta support@glowrate.io si es necesario.',
       imageUnavailable: 'Imagen no disponible',
       download: 'Descargar',
       downloadFailed: 'Descarga fallida',

@@ -11,16 +11,21 @@ export function usePrivacyActions() {
 
   const clearAllHistory = async (): Promise<boolean> => {
     if (!user) return false;
-    const { error } = await supabase
-      .from('history')
-      .delete()
-      .eq('user_id', user.id);
-    if (error) {
+    // B2A: edge function service-role — Storage (variants, originaux, legacy
+    // identity/bio pass, score snapshots) supprimé AVANT les rows DB.
+    const { data, error } = await supabase.functions.invoke('delete-history-entry', {
+      body: { deleteAll: true },
+    });
+    if (error || !data?.success) {
       toast.error(t('dataControl.clearHistoryError'));
       return false;
     }
     queryClient.invalidateQueries({ queryKey: ['history', user.id] });
-    toast.success(t('dataControl.clearHistorySuccess'));
+    if (data.storageComplete === false) {
+      toast.warning(t('history.deletePartial'));
+    } else {
+      toast.success(t('dataControl.clearHistorySuccess'));
+    }
     return true;
   };
 

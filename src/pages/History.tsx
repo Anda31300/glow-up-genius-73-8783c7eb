@@ -302,17 +302,23 @@ const History = () => {
 
   const deleteItem = async (historyId: string) => {
     try {
-      const { error } = await supabase
-        .from('history')
-        .delete()
-        .eq('id', historyId)
-        .eq('user_id', user!.id);
+      // B2A: edge function service-role — supprime le Storage (variants, original,
+      // legacy identity/bio pass) AVANT le row DB. Le delete DB-only laissait des
+      // fichiers orphelins définitifs (policy RLS storage inopérante après delete).
+      const { data, error } = await supabase.functions.invoke('delete-history-entry', {
+        body: { historyId },
+      });
       if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || 'delete failed');
       const remove = (items: HistoryItem[]) => items.filter(i => i.id !== historyId);
       queryClient.setQueryData<HistoryItem[]>(['history', user?.id], prev => remove(prev ?? []));
       setExtraHistory(prev => remove(prev));
       setDeleteConfirmId(null);
-      toast.success(t('history.deleteSuccess'));
+      if (data.storageComplete === false) {
+        toast.warning(t('history.deletePartial'));
+      } else {
+        toast.success(t('history.deleteSuccess'));
+      }
     } catch (e) {
       console.error('[History] delete error:', e);
       toast.error(t('history.deleteError'));
