@@ -386,6 +386,16 @@ export async function executeGeneration(
         ctx.setEnhancing(false);
         return;
       }
+      // 🛡️ B2C: gate défensif enhance-image (422 MINOR_DETECTED) — message neutre
+      // dédié, jamais l'erreur technique générique. Aucun crédit n'a été déduit.
+      if (response?.status === 422) {
+        const errorData = await response.json().catch(() => null);
+        if (errorData?.code === 'MINOR_DETECTED') {
+          toast.error(ctx.t('upload.errors.minorImageBlocked'), { duration: 8000 });
+          ctx.setEnhancing(false);
+          return;
+        }
+      }
       throw new Error('Enhancement request failed');
     }
 

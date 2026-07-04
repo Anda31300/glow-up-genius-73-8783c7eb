@@ -193,6 +193,7 @@ export const en = {
         signInRequired: 'Please sign in to use this feature',
         sessionExpired: 'Session expired. Please log in again.',
         analysisFailed: 'Failed to analyze image',
+        minorImageBlocked: 'This photo cannot be processed under our safety rules. Please try another photo.',
         network: 'Network error - please check your connection and try again',
         timeout: 'Request timeout - the analysis is taking too long. Please try again',
       },

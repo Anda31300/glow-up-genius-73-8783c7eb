@@ -348,6 +348,13 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         });
       }
 
+      // 🛡️ B2C: analyse bloquée (mineur détecté côté serveur). Le throw part au catch
+      // externe (pas de retry — on est après la boucle) et le finally nettoie l'état.
+      // Rien n'a été stocké : l'upload de l'original et l'insert history sont plus bas.
+      if (data?.blocked === true && data?.code === 'MINOR_DETECTED') {
+        throw new Error('MINOR_DETECTED');
+      }
+
       if (!data || (!data.score && !data.final_score)) {
         throw new Error('Invalid response from analysis service');
       }
@@ -598,7 +605,11 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         context: { category: cat, subCategory: subCat, status, elapsedMs: Date.now() - analysisStartTime },
       }).catch(() => { /* non-blocking */ });
 
-      if (msg.includes('AI_TIMEOUT') || msg.includes('ANALYZE_TIMEOUT')) {
+      if (msg.includes('MINOR_DETECTED')) {
+        // B2C: message neutre, sans détail classifier ni estimation d'âge.
+        toast.error(t('upload.errors.minorImageBlocked'), { duration: 8000 });
+      }
+      else if (msg.includes('AI_TIMEOUT') || msg.includes('ANALYZE_TIMEOUT')) {
         toast.error('⏱️ Analyse trop longue', {
           description: 'Essayez avec une image plus légère (≤1024px).',
           action: {

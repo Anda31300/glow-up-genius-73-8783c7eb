@@ -189,6 +189,7 @@ export const es = {
         signInRequired: 'Por favor, inicia sesión para usar esta función',
         sessionExpired: 'Sesión expirada. Por favor, inicia sesión de nuevo.',
         analysisFailed: 'Error al analizar la imagen',
+        minorImageBlocked: 'Esta foto no puede procesarse según nuestras reglas de seguridad. Prueba con otra foto.',
         network: 'Error de red: verifica tu conexión e inténtalo nuevamente',
         timeout: 'Tiempo de espera agotado: el análisis está tardando demasiado. Inténtalo de nuevo',
       },

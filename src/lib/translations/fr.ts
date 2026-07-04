@@ -194,6 +194,7 @@ export const fr = {
         signInRequired: 'Veuillez vous connecter pour utiliser cette fonctionnalité',
         sessionExpired: 'Session expirée. Veuillez vous reconnecter.',
         analysisFailed: 'Échec de l\'analyse de l\'image',
+        minorImageBlocked: 'Cette photo ne peut pas être traitée selon nos règles de sécurité. Essayez une autre photo.',
         network: 'Erreur réseau - veuillez vérifier votre connexion et réessayer',
         timeout: 'Délai d\'attente dépassé - l\'analyse est trop longue. Veuillez réessayer',
       },

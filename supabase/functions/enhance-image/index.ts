@@ -327,6 +327,23 @@ serve(async (req) => {
     const historyId = body.historyId;
     const precomputedStrategies = body.precomputedStrategies;
     const analysisData = body.analysisData;
+
+    // 🛡️ B2C MINOR GATE — DÉFENSIF (2026-07-04). Ce gate lit analysisData fourni par
+    // le flux frontend normal : ce n'est PAS une barrière de sécurité prouvée contre
+    // un client malveillant (analysisData est falsifiable). La SOURCE DE VÉRITÉ
+    // compliance est le gate server-side d'analyze-image (avant déduction de crédit
+    // et avant upload/history côté frontend). Durcissement anti-bypass éventuel =
+    // tâche P1 séparée : re-valider l'âge server-side ici avant génération, en
+    // acceptant le coût d'un appel IA supplémentaire.
+    // Placé AVANT toute déduction (refinement et initiale) → aucun refund nécessaire.
+    const b2cAgeGroup = (analysisData?.detected_age_group ?? null) as string | null;
+    if (b2cAgeGroup === 'child' || b2cAgeGroup === 'teen') {
+      console.log(`[MinorGate] 🚫 enhance blocked ageBucket=${b2cAgeGroup} creditsDeducted=false`);
+      return new Response(
+        JSON.stringify({ blocked: true, code: 'MINOR_DETECTED', creditsDeducted: false, error: 'Image cannot be processed under safety rules' }),
+        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     // 🎯 v18.1: Contextual weights from initial analysis — passed to quantum scorer for judge alignment
     const bodyContextualWeights = body.contextualWeights as { identity: number; theme: number; aesthetics: number; technical: number } | undefined;
     // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio

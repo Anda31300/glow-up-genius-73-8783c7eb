@@ -1415,6 +1415,18 @@ serve(async (req) => {
         const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced', userRenderMode);
         const normalized = normalizeScores(cachedAnalysis, weights);
 
+        // 🛡️ B2C MINOR GATE (2026-07-04) — chemin caché : même politique que le gate
+        // principal (child + teen, jamais 'unknown'). Un snapshot antérieur au gate
+        // peut contenir une photo de mineur — on bloque aussi ici, avant tout retour.
+        const cachedAgeGroup = normalized.detected_age_group as string | null;
+        if (cachedAgeGroup === 'child' || cachedAgeGroup === 'teen') {
+          console.log(`[MinorGate] 🚫 blocked (cached path) user=${user?.id ?? 'anon'} ageBucket=${cachedAgeGroup} creditsDeducted=false`);
+          return new Response(
+            JSON.stringify({ blocked: true, code: 'MINOR_DETECTED', creditsDeducted: false }),
+            { headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+          );
+        }
+
         // v15.2: Use user's explicit renderMode, derive only intensityMode
         let cachedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
         const cachedRenderMode: 'creative' | 'faithful' = userRenderMode;
@@ -2032,6 +2044,22 @@ serve(async (req) => {
     // Deduct credit (external, non-backfill only) — every non-admin user, all plans.
     // P0 billing fix: was previously gated by `isFreemium`, which meant paid/trialing
     // subscribers were never charged for analysis — contradicting the documented pricing
+    // 🛡️ B2C MINOR GATE (2026-07-04) — SOURCE DE VÉRITÉ compliance (ToS <18).
+    // Placé AVANT la déduction de crédit ET avant tout retour exploitable : le
+    // frontend n'uploade l'original et n'insère le row history QU'APRÈS un succès
+    // d'analyse (useImageAnalysis: invoke :242 → upload :446 → insert :483), donc
+    // ce blocage garantit zéro crédit consommé, zéro fichier stocké, zéro history.
+    // Politique : child + teen bloqués. 'unknown' n'est JAMAIS bloqué (valeur
+    // forcée pour tout sujet non humain — produits, paysages, animaux).
+    const detectedAgeGroupGate = result.detected_age_group as string | null;
+    if (detectedAgeGroupGate === 'child' || detectedAgeGroupGate === 'teen') {
+      console.log(`[MinorGate] 🚫 blocked user=${user?.id ?? 'anon'} ageBucket=${detectedAgeGroupGate} creditsDeducted=false`);
+      return new Response(
+        JSON.stringify({ blocked: true, code: 'MINOR_DETECTED', creditsDeducted: false }),
+        { headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // ("Analysis: 1 credit per analysis, for every plan"). Admin/internal/backfill remain
     // exempt via the existing outer guards and the isAdmin check below.
     if (!isInternal && !isBackfill && user && profile) {

@@ -194,6 +194,7 @@ export const de = {
         signInRequired: 'Bitte melden Sie sich an, um diese Funktion zu nutzen',
         sessionExpired: 'Sitzung abgelaufen. Bitte melden Sie sich erneut an.',
         analysisFailed: 'Bildanalyse fehlgeschlagen',
+        minorImageBlocked: 'Dieses Foto kann gemäß unseren Sicherheitsregeln nicht verarbeitet werden. Bitte versuche es mit einem anderen Foto.',
         network: 'Netzwerkfehler - bitte Verbindung prüfen und erneut versuchen',
         timeout: 'Zeitüberschreitung - die Analyse dauert zu lange. Bitte erneut versuchen',
       },
