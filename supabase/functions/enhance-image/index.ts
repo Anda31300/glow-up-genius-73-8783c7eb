@@ -4199,24 +4199,38 @@ serve(async (req) => {
                 if (identityResultUrl) {
                   console.log(`[Variant ${i}] 🔐 IDENTITY PASS SUCCESS`);
 
-                  // Upload Identity Pass result
-                  const identityFileName = `identity_pass_${historyId || 'unknown'}_${i}_${Date.now()}.png`;
-                  const identityFilePath = `enhanced/${identityFileName}`;
+                  // 🗂️ B2E (2026-07-04): sortie corrective écrite dans generated-images/{historyId}/
+                  // — préfixe gouverné par le cleanup B2A (delete-history/delete-account suppriment
+                  // tout le préfixe automatiquement). Le legacy images/enhanced/ est FERMÉ aux
+                  // nouvelles écritures (les URLs existantes restent lisibles). Les sorties
+                  // Identity/Bio exigent un historyId pour être gouvernées : sans historyId,
+                  // l'upload correctif est SKIPPÉ plutôt qu'écrit dans un path non gouverné —
+                  // finalUrl reste l'URL du variant, le flux continue normalement.
+                  const identityFilePath = historyId
+                    ? `${historyId}/identity_pass_${i}_${Date.now()}.png`
+                    : null;
 
                   // Convert to buffer and upload
                   const identityBase64Clean = identityResultUrl.replace(/^data:image\/\w+;base64,/, '');
                   const identityBytes = Uint8Array.from(atob(identityBase64Clean), c => c.charCodeAt(0));
 
-                  const { error: identityUploadError } = await supabase.storage
-                    .from('images')
-                    .upload(identityFilePath, identityBytes, {
-                      contentType: 'image/png',
-                      upsert: true
-                    });
+                  let identityUploadError: { message: string } | null = null;
+                  if (identityFilePath) {
+                    const { error: identityUpErr } = await supabase.storage
+                      .from('generated-images')
+                      .upload(identityFilePath, identityBytes, {
+                        contentType: 'image/png',
+                        upsert: true
+                      });
+                    identityUploadError = identityUpErr;
+                  } else {
+                    identityUploadError = { message: 'skipped_no_history_id' };
+                    console.warn(`[Variant ${i}] ⚠️ B2E: Identity Pass upload skipped — no historyId (ungoverned Storage write refused)`);
+                  }
 
-                  if (!identityUploadError) {
+                  if (!identityUploadError && identityFilePath) {
                     const { data: identityPublicUrl } = supabase.storage
-                      .from('images')
+                      .from('generated-images')
                       .getPublicUrl(identityFilePath);
 
                     finalUrl = identityPublicUrl.publicUrl;
@@ -4314,19 +4328,29 @@ serve(async (req) => {
                   );
 
                   if (bioResult) {
-                    // Upload corrected image
-                    const bioFileName = `bio_pass_${historyId || 'unknown'}_${i}_${Date.now()}.png`;
-                    const bioFilePath = `enhanced/${bioFileName}`;
+                    // 🗂️ B2E (2026-07-04): même règle que l'Identity Pass — écriture dans
+                    // generated-images/{historyId}/ (gouverné B2A), legacy images/enhanced/
+                    // fermé aux nouvelles écritures, skip si historyId absent.
+                    const bioFilePath = historyId
+                      ? `${historyId}/bio_pass_${i}_${Date.now()}.png`
+                      : null;
                     const bioBase64Clean = bioResult.replace(/^data:image\/\w+;base64,/, '');
                     const bioBytes = Uint8Array.from(atob(bioBase64Clean), c => c.charCodeAt(0));
 
-                    const { error: bioUploadError } = await supabase.storage
-                      .from('images')
-                      .upload(bioFilePath, bioBytes, { contentType: 'image/png', upsert: true });
+                    let bioUploadError: { message: string } | null = null;
+                    if (bioFilePath) {
+                      const { error: bioUpErr } = await supabase.storage
+                        .from('generated-images')
+                        .upload(bioFilePath, bioBytes, { contentType: 'image/png', upsert: true });
+                      bioUploadError = bioUpErr;
+                    } else {
+                      bioUploadError = { message: 'skipped_no_history_id' };
+                      console.warn(`[Variant ${i}] ⚠️ B2E: Bio Pass upload skipped — no historyId (ungoverned Storage write refused)`);
+                    }
 
-                    if (!bioUploadError) {
+                    if (!bioUploadError && bioFilePath) {
                       const { data: bioPublicUrl } = supabase.storage
-                        .from('images')
+                        .from('generated-images')
                         .getPublicUrl(bioFilePath);
 
                       // Re-score the corrected image
