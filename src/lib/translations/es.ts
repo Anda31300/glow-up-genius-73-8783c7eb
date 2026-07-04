@@ -733,6 +733,9 @@ export const es = {
       },
       toasts: {
         insufficientCredits: 'Créditos insuficientes: se requieren 20 para mejorar.',
+        generationBlockedRefunded: 'La generación fue bloqueada por nuestros filtros de seguridad. Tus créditos fueron restaurados — prueba con otra foto.',
+        generationBlockedRefundUnconfirmed: 'La generación falló, pero no pudimos confirmar automáticamente la restauración de los créditos. Contacta support@glowrate.io.',
+        variantFailedNeutral: 'No se pudo generar una variante.',
         insufficientCreditsAction: 'Recargar créditos',
         refinementLimitReached: 'Límite de refinamiento alcanzado (máx. 2).',
         scoresUnavailable: 'Puntuaciones no disponibles para esta variante.',

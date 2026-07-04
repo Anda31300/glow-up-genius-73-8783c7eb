@@ -809,6 +809,9 @@ export const en = {
       },
       toasts: {
         insufficientCredits: 'Insufficient credits: 20 required to enhance.',
+        generationBlockedRefunded: 'The generation was blocked by our safety filters. Your credits were restored — please try another photo.',
+        generationBlockedRefundUnconfirmed: 'The generation failed, but we could not automatically confirm the credit restoration. Please contact support@glowrate.io.',
+        variantFailedNeutral: 'One variant could not be generated.',
         insufficientCreditsAction: 'Top up credits',
         refinementLimitReached: 'Refinement limit reached (2 max).',
         scoresUnavailable: 'Scores not available for this variant.',

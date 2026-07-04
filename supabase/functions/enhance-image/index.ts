@@ -1340,6 +1340,15 @@ serve(async (req) => {
           }
         };
 
+        // 💳 B2D (2026-07-04): guard applicatif anti-double-refund pour les remboursements
+        // "zéro output". refund_credits_sse_failure n'est PAS idempotente en SQL (aucun
+        // pre-check sur operation_id) — la protection est ce flag single-request, consulté
+        // et posé par les 3 chemins zéro-output : timeout, catch du stream, fulfilled===0.
+        // Le refund partiel (-partial), refinement et autopilot restent hors de ce flag.
+        let zeroDeliveryRefundExecuted = false;
+        // B2D: raisons d'échec par variant (messages internes, jamais exposés bruts à l'UI)
+        const variantFailureReasons: string[] = [];
+
         // =========================================================
         // 🧪 MOCK MODE — admin only, no Replicate credits used
         // Triggered by body.mockMode === true (admin-only flag)
@@ -3605,6 +3614,7 @@ serve(async (req) => {
             } catch (genErr: unknown) {
               const errMsg = genErr instanceof Error ? genErr.message : 'Generation failed';
               console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
+              variantFailureReasons.push(errMsg); // B2D: collecte pour l'audit zéro-output
 
               // v35.4: Gemini Direct is the EXCLUSIVE engine — error surfaces to user.
               console.error(`[Variant ${i}] 🛑 [Generation Error] Gemini Direct failed — no fallback (v35.4)`);
@@ -4762,7 +4772,7 @@ serve(async (req) => {
               // P0.4 (T3): paid refinements are now refunded too on zero-variant delivery.
               // Non-refine: refund_credits_sse_failure (cap 20) with creditCost.
               // Refine: refund_credits_refinement (cap 80) with the EXACT amount deducted.
-              if (generatedCount === 0 && authenticatedUserId && operationId && (!isRefinement || refineCreditCostCharged !== null)) {
+              if (generatedCount === 0 && !zeroDeliveryRefundExecuted && authenticatedUserId && operationId && (!isRefinement || refineCreditCostCharged !== null)) {
                 try {
                   const refundAmount = isRefinement ? (refineCreditCostCharged as number) : creditCost;
                   const refundFn = isRefinement ? 'refund_credits_refinement' : 'refund_credits_sse_failure';
@@ -4774,6 +4784,7 @@ serve(async (req) => {
                   });
                   const refundRow = refundResult?.[0] || refundResult;
                   if (refundRow?.success) {
+                    zeroDeliveryRefundExecuted = true; // B2D: bloque tout second refund zéro-output
                     console.log(`[Credits] 💰 SSE timeout refund${isRefinement ? ' (refinement)' : ''}: ${refundAmount} credits returned (new balance: ${refundRow.new_balance})`);
                   } else {
                     console.error(`[Credits] ❌ SSE timeout refund failed: ${refundRow?.error_code}`);
@@ -4873,8 +4884,68 @@ serve(async (req) => {
           const rejected = (effectiveIterations - generatedCount);
           console.log(`[enhance-image] 📊 Results: ${fulfilled} generated, ${rejected} skipped${autoPilotTriggered ? ' (AUTO-PILOT)' : ''}`);
 
-          // 🚨 G3.3/H4 CASH LEAK ALERT: Credits deducted but zero images delivered
-          if (fulfilled === 0 && authenticatedUserId && operationId && !isRefinement) {
+          // 🚨 G3.3/H4 CASH LEAK → 💳 B2D FIX (2026-07-04): zéro output livré + crédits
+          // déduits → restauration automatique des crédits, exactement une fois
+          // (flag zeroDeliveryRefundExecuted — la RPC n'est pas SQL-idempotente).
+          // Couvre le cas prouvé : blocage safety/provider → aiClient return null →
+          // throw par-variant avalé → boucle finie "normalement" avec fulfilled===0.
+          // Preuve de déduction : operationId n'est créé qu'au moment du deduct (pattern
+          // partagé avec les refunds timeout/catch existants) ; creditCost > 0 et !isAdmin
+          // (deduct_credits_atomic exempte l'admin) excluent les flux gratuits/mock.
+          if (fulfilled === 0 && authenticatedUserId && operationId && creditCost > 0 && !isAdmin && !isRefinement) {
+            let auditLogged = false;
+            if (!zeroDeliveryRefundExecuted) {
+              try {
+                const adminClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+                const { data: refundResult } = await adminClient.rpc('refund_credits_sse_failure', {
+                  p_user_id: authenticatedUserId,
+                  p_amount: creditCost,
+                  p_operation_id: operationId,
+                });
+                const refundRow = refundResult?.[0] || refundResult;
+                if (refundRow?.success) {
+                  zeroDeliveryRefundExecuted = true;
+                  console.log(`[Credits] 💰 B2D zero-output refund: ${creditCost} credits returned (new balance: ${refundRow.new_balance}, op: ${operationId})`);
+                } else {
+                  console.error(`[Credits] ❌ B2D zero-output refund NOT confirmed: ${refundRow?.error_code} (op: ${operationId})`);
+                }
+                // Audit d'échec AWAITÉ — colonnes variant_index/final_score nullables, zéro
+                // migration. Raisons internes tronquées (pas d'image, pas de détails classifier).
+                const { error: auditError } = await adminClient.from('audit_generations').insert({
+                  user_id: authenticatedUserId,
+                  model_used: bananaModel || 'nano_banana',
+                  credits_consumed: creditCost,
+                  variant_index: null,
+                  is_freemium: shouldApplyWatermark,
+                  final_score: null,
+                  metadata: {
+                    failure_reason: 'no_usable_output',
+                    operation_id: operationId,
+                    requested: effectiveIterations,
+                    fulfilled: 0,
+                    credits_refunded: zeroDeliveryRefundExecuted ? creditCost : 0,
+                    reasons: variantFailureReasons.slice(0, 4).map(r => r.slice(0, 160)),
+                    category,
+                    mode: renderMode,
+                  },
+                });
+                if (auditError) {
+                  console.warn(`[Audit] ⚠️ B2D failure audit insert failed:`, auditError.message);
+                } else {
+                  auditLogged = true;
+                }
+              } catch (refundErr) {
+                console.error('[Credits] ❌ B2D zero-output refund exception:', refundErr);
+              }
+            }
+            const refundConfirmed = zeroDeliveryRefundExecuted;
+            await sendEvent({
+              type: 'generation_blocked_refunded',
+              failureCode: 'no_usable_output',
+              creditsRefunded: refundConfirmed ? creditCost : 0,
+              refundConfirmed,
+              auditLogged,
+            });
             captureException(
               new Error(`[CASH LEAK] Deduction without image: ${creditCost} credits deducted, 0 variants generated`),
               {
@@ -4887,9 +4958,10 @@ serve(async (req) => {
                 renderMode,
                 bananaModel,
                 effectiveIterations,
+                refunded: refundConfirmed,
               }
             );
-            console.error(`[Credits] 🚨 CASH LEAK ALERT: ${creditCost} credits deducted, 0 images generated (op: ${operationId})`);
+            console.error(`[Credits] 🚨 ZERO-OUTPUT: ${creditCost} credits deducted, 0 images generated (op: ${operationId}, refunded: ${refundConfirmed})`);
           }
 
           // ========================================
@@ -5022,7 +5094,7 @@ serve(async (req) => {
           try { await sendEvent({ type: 'error', error: errMsg }); } catch { /* stream closed */ }
           // 💳 v17.0 FINANCIAL ATOMICITY: Full refund if stream crashed before any variant
           // P0.4 (T3): paid refinements refunded too (refund_credits_refinement, exact amount)
-          if (generatedCount === 0 && authenticatedUserId && operationId && (!isRefinement || refineCreditCostCharged !== null)) {
+          if (generatedCount === 0 && !zeroDeliveryRefundExecuted && authenticatedUserId && operationId && (!isRefinement || refineCreditCostCharged !== null)) {
             try {
               const refundAmount = isRefinement ? (refineCreditCostCharged as number) : creditCost;
               const refundFn = isRefinement ? 'refund_credits_refinement' : 'refund_credits_sse_failure';
@@ -5034,6 +5106,7 @@ serve(async (req) => {
               });
               const refundRow = refundResult?.[0] || refundResult;
               if (refundRow?.success) {
+                zeroDeliveryRefundExecuted = true; // B2D: bloque tout second refund zéro-output
                 console.log(`[Credits] 💰 Stream error refund${isRefinement ? ' (refinement)' : ''}: ${refundAmount} credits returned (new balance: ${refundRow.new_balance})`);
               } else {
                 console.error(`[Credits] ❌ Stream error refund failed: ${refundRow?.error_code}`);

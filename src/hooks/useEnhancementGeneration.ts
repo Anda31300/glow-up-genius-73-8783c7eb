@@ -630,9 +630,17 @@ export async function executeGeneration(
           ctx.setGenerationMessage(ctx.language === 'fr'
             ? `✅ Variante ${variantIndex + 1}/${variantTotal} scorée${scoreStr}`
             : `✅ Variant ${variantIndex + 1}/${variantTotal} scored${scoreStr}`);
+        } else if (data.type === 'generation_blocked_refunded') {
+          // B2D: zéro output livré. On n'affirme "crédits restaurés" QUE si le backend
+          // a confirmé le refund (refundConfirmed:true) — sinon message support dédié.
+          const blockedMsg = ctx.t(data.refundConfirmed === true
+            ? 'enhancement.toasts.generationBlockedRefunded'
+            : 'enhancement.toasts.generationBlockedRefundUnconfirmed');
+          ctx.setGenerationMessage(blockedMsg);
+          toast.error(blockedMsg, { duration: 8000 });
         } else if (data.type === 'variant_error') {
-          const retryInfo = typeof data.retryCount === 'number' ? ` (${data.retryCount} retries)` : '';
-          toast.warning(`Variant ${(data.variantIndex ?? data.index ?? 0) + 1} failed: ${data.error}${retryInfo}`);
+          // B2D: texte provider brut ("No image URL returned...") remplacé par une clé neutre.
+          toast.warning(`${ctx.t('enhancement.toasts.variantFailedNeutral')} (${(data.variantIndex ?? data.index ?? 0) + 1})`);
         } else if (data.type === 'strategies') {
           if (Array.isArray(data.strategies) && data.strategies.length > 0 && ctx.currentStrategies.length === 0) {
             ctx.setCurrentStrategies(data.strategies);

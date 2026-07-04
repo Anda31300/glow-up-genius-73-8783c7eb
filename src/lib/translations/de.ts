@@ -761,6 +761,9 @@ export const de = {
       },
       toasts: {
         insufficientCredits: 'Unzureichende Guthaben: 20 erforderlich zum Verbessern.',
+        generationBlockedRefunded: 'Die Generierung wurde durch unsere Sicherheitsfilter blockiert. Deine Credits wurden wiederhergestellt — bitte versuche es mit einem anderen Foto.',
+        generationBlockedRefundUnconfirmed: 'Die Generierung ist fehlgeschlagen, aber wir konnten die Wiederherstellung der Credits nicht automatisch bestätigen. Bitte kontaktiere support@glowrate.io.',
+        variantFailedNeutral: 'Eine Variante konnte nicht generiert werden.',
         insufficientCreditsAction: 'Guthaben aufladen',
         refinementLimitReached: 'Verfeinerungslimit erreicht (max. 2).',
         scoresUnavailable: 'Scores nicht verfügbar für diese Variante.',
