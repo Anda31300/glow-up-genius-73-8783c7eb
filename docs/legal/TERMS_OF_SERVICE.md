@@ -1,7 +1,7 @@
 # Conditions Générales d'Utilisation — GlowRate
 
 **Dernière mise à jour : 4 juillet 2026**
-**Version : 1.2 — Restauration de crédits zéro-résultat + filtrage automatisé des mineurs + nettoyage d'inactivité**
+**Version : 1.3 — Résiliation et remboursements d'abonnement (art. 4.6) + extension du droit de rétractation (art. 7.1)**
 
 ---
 
@@ -78,6 +78,22 @@ Les crédits se répartissent en trois catégories distinctes, avec des règles 
 
 Les enregistrements de transactions financières correspondants sont conservés **10 ans** (obligation comptable portugaise — Código IRC) — voir [Politique de Confidentialité](./PRIVACY_POLICY.md) article 5.
 
+### 4.6 Résiliation d'abonnement et remboursements
+
+Les abonnements peuvent être résiliés via le parcours de résiliation proposé dans le Service ou par le prestataire de paiement (checkout / portail client). La résiliation met fin aux renouvellements futurs mais ne donne pas automatiquement lieu au remboursement de la période de facturation déjà entamée, sauf si la loi applicable l'exige ou si cela est expressément indiqué au moment du paiement.
+
+Lorsque cela est techniquement pris en charge, les avantages de l'abonnement restent disponibles jusqu'à la fin de la période de facturation payée après la résiliation, sauf suspension du compte pour violation des présentes CGU. Les crédits d'abonnement sont liés à l'entitlement de l'abonnement actif et peuvent être réinitialisés, expirer ou devenir indisponibles lorsque l'abonnement prend fin, est résilié, expire, est remboursé ou est clôturé (cf. article 4.5).
+
+Le temps d'abonnement non utilisé, les crédits d'abonnement non utilisés, la non-utilisation du Service ou l'insatisfaction à l'égard des résultats générés par IA n'ouvrent pas automatiquement droit à un remboursement en espèces au prorata.
+
+Les doubles facturations, facturations erronées, paiements échoués capturés à tort ou autres erreurs de facturation peuvent être corrigés ou remboursés après examen par le support. Les demandes exceptionnelles de remboursement d'abonnement — y compris en cas d'indisponibilité prolongée du Service affectant matériellement un abonnement payant (cf. article 9) — sont examinées au cas par cas.
+
+Si un compte est suspendu ou clôturé pour violation des présentes CGU, contenu interdit, abus, fraude, abus de rétrofacturation ou contournement des limites techniques, aucun remboursement n'est dû, sauf disposition légale impérative contraire.
+
+Les remboursements, lorsqu'ils sont approuvés, sont traités via le moyen de paiement initial / le prestataire de paiement, lorsque cela est techniquement possible.
+
+Rien dans le présent article ne limite les droits impératifs du consommateur, notamment le droit de rétractation décrit à l'article 7.
+
 ---
 
 ## 5. Propriété intellectuelle
@@ -112,10 +128,10 @@ Tout manquement entraîne **suspension immédiate** sans préavis.
 ## 7. Droit de rétractation (consommateurs UE — Decreto-Lei n.º 24/2014)
 
 ### 7.1 Principe (Direito de Livre Resolução)
-Conformément à l'**article 10 du Decreto-Lei n.º 24/2014, du 14 février** (transposition portugaise de la directive 2011/83/UE), le consommateur dispose d'un **délai de 14 jours consécutifs** pour exercer son droit de libre résolution (rétractation) à compter de la date de conclusion du contrat (achat de crédits), sans avoir à motiver sa décision.
+Conformément à l'**article 10 du Decreto-Lei n.º 24/2014, du 14 février** (transposition portugaise de la directive 2011/83/UE), le consommateur dispose d'un **délai de 14 jours consécutifs** pour exercer son droit de libre résolution (rétractation) à compter de la date de conclusion du contrat (achat de crédits, packs boost ou souscription d'un plan d'abonnement éligible), sans avoir à motiver sa décision.
 
 ### 7.2 Exception (article 17 du DL 24/2014)
-Toutefois, ce droit **ne s'applique pas** lorsque les crédits ont été **partiellement ou totalement consommés** dans les 14 jours, l'utilisateur ayant donné son **accord exprès préalable** sur support durable à l'exécution immédiate du Service et reconnu qu'il perdrait son droit de rétractation à concurrence de la prestation effectivement fournie.
+Toutefois, ce droit **ne s'applique pas, ou peut être réduit proportionnellement**, dans la mesure où des crédits, crédits boost, avantages d'abonnement ou services numériques ont déjà été **fournis, utilisés ou consommés** pendant le délai de rétractation, lorsque l'utilisateur a donné son **accord exprès préalable** sur support durable à l'exécution immédiate du Service et reconnu qu'il perdrait son droit de rétractation à concurrence de la prestation effectivement fournie.
 
 À l'achat, une case à cocher distincte sera proposée :
 > ☐ Je demande l'exécution immédiate du Service et je reconnais que je perds mon droit de rétractation pour les crédits effectivement consommés (article 17 DL 24/2014).

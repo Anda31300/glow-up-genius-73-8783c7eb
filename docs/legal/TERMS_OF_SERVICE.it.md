@@ -1,7 +1,7 @@
 # Termini di Servizio — GlowRate
 
 **Ultimo aggiornamento: 4 luglio 2026**
-**Versione: 1.2 — Ripristino crediti per risultato zero + controllo automatizzato dei minori + pulizia per inattività**
+**Versione: 1.3 — Cancellazione e rimborsi dell'abbonamento (art. 4.6) + diritto di recesso esteso (art. 7.1)**
 
 ---
 
@@ -78,6 +78,22 @@ I crediti si suddividono in tre categorie distinte con proprie regole di validit
 
 Le corrispondenti registrazioni di transazioni finanziarie sono conservate **10 anni** (obbligo contabile portoghese — Código IRC) — vedere [Informativa sulla Privacy](./PRIVACY_POLICY.it.md) articolo 5.
 
+### 4.6 Cancellazione dell'abbonamento e rimborsi
+
+Gli abbonamenti possono essere cancellati tramite il percorso di cancellazione disponibile nel Servizio o presso il fornitore di pagamento (checkout / portale clienti). La cancellazione interrompe i rinnovi futuri ma non dà automaticamente diritto al rimborso del periodo di fatturazione già iniziato, salvo che la legge applicabile lo richieda o sia espressamente indicato al momento del pagamento.
+
+Ove tecnicamente supportato, i vantaggi dell'abbonamento restano disponibili fino alla fine del periodo di fatturazione pagato dopo la cancellazione, salvo sospensione dell'account per violazione delle presenti condizioni. I crediti di abbonamento sono legati al diritto dell'abbonamento attivo e possono essere azzerati, scadere o diventare indisponibili quando l'abbonamento termina, viene cancellato, scade, viene rimborsato o viene chiuso (cfr. articolo 4.5).
+
+Il tempo di abbonamento non utilizzato, i crediti di abbonamento non utilizzati, il mancato utilizzo del Servizio o l'insoddisfazione per i risultati generati dall'IA non danno automaticamente diritto a un rimborso in denaro proporzionale.
+
+Gli addebiti duplicati, gli addebiti errati, i pagamenti falliti incassati per errore o altri errori di fatturazione possono essere corretti o rimborsati dopo l'esame del supporto. Le richieste eccezionali di rimborso dell'abbonamento — inclusa l'indisponibilità prolungata del Servizio che incide materialmente su un abbonamento a pagamento (cfr. articolo 9) — vengono esaminate caso per caso.
+
+Se un account viene sospeso o chiuso per violazione delle presenti condizioni, contenuti vietati, abuso, frode, abuso di chargeback o elusione dei limiti tecnici, nessun rimborso è dovuto, salvo che la legge imperativa disponga diversamente.
+
+I rimborsi, quando approvati, vengono elaborati tramite il metodo di pagamento originale / il fornitore di pagamento, ove tecnicamente possibile.
+
+Nulla nel presente articolo limita i diritti imperativi del consumatore, inclusi i diritti di recesso descritti all'articolo 7.
+
 ---
 
 ## 5. Proprietà intellettuale
@@ -112,10 +128,10 @@ Qualsiasi violazione comporta la **sospensione immediata** senza preavviso.
 ## 7. Diritto di recesso (consumatori UE — Decreto-Lei n.º 24/2014)
 
 ### 7.1 Principio (Direito de Livre Resolução)
-Ai sensi dell'**articolo 10 del Decreto-Lei n.º 24/2014, del 14 febbraio** (trasposizione portoghese della Direttiva 2011/83/UE), il consumatore dispone di un **termine di 14 giorni consecutivi** per esercitare il diritto di recesso a decorrere dalla data di conclusione del contratto (acquisto dei crediti), senza dover motivare la propria decisione.
+Ai sensi dell'**articolo 10 del Decreto-Lei n.º 24/2014, del 14 febbraio** (trasposizione portoghese della Direttiva 2011/83/UE), il consumatore dispone di un **termine di 14 giorni consecutivi** per esercitare il diritto di recesso a decorrere dalla data di conclusione del contratto (acquisto di crediti, pack boost o sottoscrizione di un piano di abbonamento idoneo), senza dover motivare la propria decisione.
 
 ### 7.2 Eccezione (articolo 17 DL 24/2014)
-Tuttavia, questo diritto **non si applica** quando i crediti siano stati **parzialmente o totalmente consumati** entro i 14 giorni, avendo l'utente prestato il proprio **accordo espresso preventivo** su supporto durevole all'esecuzione immediata del Servizio e riconoscendo di perdere il diritto di recesso nella misura della prestazione effettivamente fornita.
+Tuttavia, questo diritto **non si applica, o può essere ridotto proporzionalmente**, nella misura in cui crediti, crediti boost, vantaggi dell'abbonamento o servizi digitali siano già stati **forniti, utilizzati o consumati** durante il periodo di recesso, qualora l'utente abbia prestato il proprio **accordo espresso preventivo** su supporto durevole all'esecuzione immediata del Servizio e riconosciuto di perdere il diritto di recesso nella misura della prestazione effettivamente fornita.
 
 Al momento dell'acquisto verrà proposta una casella di spunta separata:
 > ☐ Richiedo l'esecuzione immediata del Servizio e riconosco di perdere il mio diritto di recesso per i crediti effettivamente consumati (articolo 17 DL 24/2014).

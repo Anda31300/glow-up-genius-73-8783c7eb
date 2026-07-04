@@ -1,7 +1,7 @@
 # Términos de Servicio — GlowRate
 
 **Última actualización: 4 de julio de 2026**
-**Versión: 1.2 — Restauración de créditos por resultado cero + filtrado automatizado de menores + limpieza por inactividad**
+**Versión: 1.3 — Cancelación y reembolsos de suscripción (art. 4.6) + derecho de desistimiento ampliado (art. 7.1)**
 
 ---
 
@@ -78,6 +78,22 @@ Los créditos se dividen en tres categorías distintas con sus propias reglas de
 
 Los correspondientes registros de transacciones financieras se conservan **10 años** (obligación contable portuguesa — Código IRC) — véase [Política de Privacidad](./PRIVACY_POLICY.es.md) artículo 5.
 
+### 4.6 Cancelación de suscripción y reembolsos
+
+Las suscripciones pueden cancelarse a través del flujo de cancelación disponible en el Servicio o mediante el proveedor de pago (checkout / portal del cliente). La cancelación detiene las renovaciones futuras, pero no da lugar automáticamente al reembolso del período de facturación ya iniciado, salvo que lo exija la ley aplicable o se indique expresamente en el momento del pago.
+
+Cuando sea técnicamente compatible, las ventajas de la suscripción permanecen disponibles hasta el final del período de facturación pagado tras la cancelación, salvo suspensión de la cuenta por incumplimiento de estas condiciones. Los créditos de suscripción están vinculados al derecho de la suscripción activa y pueden reiniciarse, expirar o dejar de estar disponibles cuando la suscripción finaliza, se cancela, expira, se reembolsa o se termina (véase el artículo 4.5).
+
+El tiempo de suscripción no utilizado, los créditos de suscripción no utilizados, la falta de uso del Servicio o la insatisfacción con los resultados generados por IA no dan derecho automáticamente a un reembolso en efectivo prorrateado.
+
+Los cargos duplicados, cargos incorrectos, pagos fallidos capturados por error u otros errores de facturación pueden corregirse o reembolsarse tras la revisión del soporte. Las solicitudes excepcionales de reembolso de suscripción — incluida la indisponibilidad prolongada del Servicio que afecte materialmente a una suscripción de pago (véase el artículo 9) — se examinan caso por caso.
+
+Si una cuenta es suspendida o cerrada por incumplimiento de estas condiciones, contenido prohibido, abuso, fraude, abuso de contracargos o elusión de los límites técnicos, no se debe ningún reembolso, salvo que la ley imperativa disponga lo contrario.
+
+Los reembolsos, cuando se aprueban, se procesan a través del método de pago original / el proveedor de pago, cuando sea técnicamente posible.
+
+Nada en este artículo limita los derechos imperativos del consumidor, incluidos los derechos de desistimiento descritos en el artículo 7.
+
 ---
 
 ## 5. Propiedad intelectual
@@ -112,10 +128,10 @@ Cualquier infracción conlleva **suspensión inmediata** sin previo aviso.
 ## 7. Derecho de desistimiento (consumidores UE — Decreto-Lei n.º 24/2014)
 
 ### 7.1 Principio (Direito de Livre Resolução)
-De conformidad con el **artículo 10 del Decreto-Lei n.º 24/2014, de 14 de febrero** (transposición portuguesa de la Directiva 2011/83/UE), el consumidor dispone de un **plazo de 14 días consecutivos** para ejercer su derecho de libre resolución (desistimiento) a partir de la fecha de celebración del contrato (compra de créditos), sin necesidad de justificación.
+De conformidad con el **artículo 10 del Decreto-Lei n.º 24/2014, de 14 de febrero** (transposición portuguesa de la Directiva 2011/83/UE), el consumidor dispone de un **plazo de 14 días consecutivos** para ejercer su derecho de libre resolución (desistimiento) a partir de la fecha de celebración del contrato (compra de créditos, packs boost o suscripción a un plan elegible), sin necesidad de justificación.
 
 ### 7.2 Excepción (artículo 17 DL 24/2014)
-No obstante, este derecho **no se aplica** cuando los créditos hayan sido **parcial o totalmente consumidos** en los 14 días, habiendo el usuario dado su **acuerdo expreso previo** en soporte duradero para la ejecución inmediata del Servicio y reconocido que perdería su derecho de desistimiento en la medida de la prestación efectivamente proporcionada.
+No obstante, este derecho **no se aplica, o puede reducirse proporcionalmente**, en la medida en que créditos, créditos boost, ventajas de suscripción o servicios digitales ya hayan sido **proporcionados, utilizados o consumidos** durante el plazo de desistimiento, cuando el usuario haya dado su **acuerdo expreso previo** en soporte duradero para la ejecución inmediata del Servicio y reconocido que perdería su derecho de desistimiento en la medida de la prestación efectivamente proporcionada.
 
 En el momento de la compra, se presentará una casilla de verificación separada:
 > ☐ Solicito la ejecución inmediata del Servicio y reconozco que pierdo mi derecho de desistimiento por los créditos efectivamente consumidos (artículo 17 DL 24/2014).

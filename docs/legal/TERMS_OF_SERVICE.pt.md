@@ -1,7 +1,7 @@
 # Condições Gerais de Utilização — GlowRate
 
 **Última atualização: 4 de julho de 2026**
-**Versão: 1.2 — Restauração de créditos por resultado zero + filtragem automatizada de menores + limpeza por inatividade**
+**Versão: 1.3 — Cancelamento e reembolsos de subscrição (art. 4.6) + direito de livre resolução alargado (art. 7.1)**
 
 ---
 
@@ -78,6 +78,22 @@ Os créditos dividem-se em três categorias distintas com regras de validade pr�
 
 Os correspondentes registos de transações financeiras são conservados **10 anos** (obrigação contabilística portuguesa — Código IRC) — ver [Política de Privacidade](./PRIVACY_POLICY.pt.md) artigo 5.º.
 
+### 4.6 Cancelamento de subscrição e reembolsos
+
+As subscrições podem ser canceladas através do fluxo de cancelamento disponibilizado no Serviço ou pelo prestador de pagamento (checkout / portal do cliente). O cancelamento põe termo às renovações futuras, mas não dá automaticamente lugar ao reembolso do período de faturação já iniciado, salvo se a lei aplicável o exigir ou se tal for expressamente indicado no momento do pagamento.
+
+Quando tecnicamente suportado, as vantagens da subscrição permanecem disponíveis até ao final do período de faturação pago após o cancelamento, salvo suspensão da conta por violação das presentes condições. Os créditos de subscrição estão ligados ao direito da subscrição ativa e podem ser repostos a zero, expirar ou ficar indisponíveis quando a subscrição termina, é cancelada, expira, é reembolsada ou é encerrada (cf. artigo 4.5).
+
+O tempo de subscrição não utilizado, os créditos de subscrição não utilizados, a não utilização do Serviço ou a insatisfação com os resultados gerados por IA não conferem automaticamente direito a um reembolso em dinheiro proporcional.
+
+As cobranças duplicadas, cobranças incorretas, pagamentos falhados capturados indevidamente ou outros erros de faturação podem ser corrigidos ou reembolsados após análise do suporte. Os pedidos excecionais de reembolso de subscrição — incluindo a indisponibilidade prolongada do Serviço que afete materialmente uma subscrição paga (cf. artigo 9.º) — são analisados caso a caso.
+
+Se uma conta for suspensa ou encerrada por violação das presentes condições, conteúdo proibido, abuso, fraude, abuso de chargebacks ou contorno dos limites técnicos, nenhum reembolso é devido, salvo disposição legal imperativa em contrário.
+
+Os reembolsos, quando aprovados, são processados através do método de pagamento original / do prestador de pagamento, quando tecnicamente possível.
+
+Nada no presente artigo limita os direitos imperativos do consumidor, incluindo os direitos de livre resolução descritos no artigo 7.º.
+
 ---
 
 ## 5. Propriedade intelectual
@@ -112,10 +128,10 @@ Qualquer infração acarreta a **suspensão imediata** sem pré-aviso.
 ## 7. Direito de livre resolução (consumidores UE — Decreto-Lei n.º 24/2014)
 
 ### 7.1 Princípio (Direito de Livre Resolução)
-Em conformidade com o **artigo 10.º do Decreto-Lei n.º 24/2014, de 14 de fevereiro** (transposição portuguesa da Diretiva 2011/83/UE), o consumidor dispõe de um **prazo de 14 dias consecutivos** para exercer o seu direito de livre resolução a contar da data de celebração do contrato (compra de créditos), sem necessidade de motivar a sua decisão.
+Em conformidade com o **artigo 10.º do Decreto-Lei n.º 24/2014, de 14 de fevereiro** (transposição portuguesa da Diretiva 2011/83/UE), o consumidor dispõe de um **prazo de 14 dias consecutivos** para exercer o seu direito de livre resolução a contar da data de celebração do contrato (compra de créditos, packs boost ou subscrição de um plano elegível), sem necessidade de motivar a sua decisão.
 
 ### 7.2 Exceção (artigo 17.º do DL 24/2014)
-Todavia, este direito **não se aplica** quando os créditos tenham sido **parcial ou totalmente consumidos** nos 14 dias, tendo o utilizador dado o seu **acordo expresso prévio** em suporte duradouro à execução imediata do Serviço e reconhecido que perderia o seu direito de livre resolução na medida da prestação efetivamente fornecida.
+Todavia, este direito **não se aplica, ou pode ser reduzido proporcionalmente**, na medida em que créditos, créditos boost, vantagens de subscrição ou serviços digitais já tenham sido **fornecidos, utilizados ou consumidos** durante o prazo de livre resolução, quando o utilizador tenha dado o seu **acordo expresso prévio** em suporte duradouro à execução imediata do Serviço e reconhecido que perderia o seu direito de livre resolução na medida da prestação efetivamente fornecida.
 
 Na compra, será apresentada uma caixa de verificação separada:
 > ☐ Solicito a execução imediata do Serviço e reconheço que perco o meu direito de livre resolução pelos créditos efetivamente consumidos (artigo 17.º DL 24/2014).

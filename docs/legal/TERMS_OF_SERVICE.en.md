@@ -1,7 +1,7 @@
 # Terms of Service — GlowRate
 
 **Last updated: July 4, 2026**
-**Version: 1.2 — Zero-output credit restoration + automated minor screening + inactivity cleanup**
+**Version: 1.3 — Subscription cancellation & refunds (art. 4.6) + extended withdrawal right (art. 7.1)**
 
 ---
 
@@ -78,6 +78,22 @@ Credits fall into three distinct categories with separate validity rules:
 
 The corresponding financial transaction records are kept for **10 years** (Portuguese accounting obligation — Código IRC) — see [Privacy Policy](./PRIVACY_POLICY.en.md) article 5.
 
+### 4.6 Subscription cancellation and refunds
+
+Subscriptions may be cancelled through the cancellation flow made available in the Service or by the payment provider (checkout / customer portal). Cancellation stops future renewals but does not automatically refund the current billing period already started, unless required by applicable law or expressly stated at checkout.
+
+Where technically supported, subscription benefits remain available until the end of the paid billing period after cancellation, unless the account is suspended for breach of these Terms. Subscription credits are tied to the active subscription entitlement and may reset, expire, or become unavailable when the subscription ends, is cancelled, expires, is refunded, or is terminated (see article 4.5).
+
+Unused subscription time, unused subscription credits, lack of use of the Service, or dissatisfaction with AI-generated results do not automatically entitle the user to a prorated cash refund.
+
+Duplicate charges, incorrect charges, failed payments wrongly captured, or other billing errors may be corrected or refunded after support review. Exceptional subscription refund requests — including prolonged service unavailability materially affecting a paid subscription (see article 9) — are reviewed on a case-by-case basis.
+
+If an account is suspended or terminated for breach of these Terms, prohibited content, abuse, fraud, chargeback abuse, or circumvention of technical limits, no refund is due except where mandatory law requires otherwise.
+
+Refunds, when approved, are processed through the original payment method / payment provider where technically possible.
+
+Nothing in this article limits the consumer's mandatory rights, including the withdrawal rights described in article 7.
+
 ---
 
 ## 5. Intellectual property
@@ -112,10 +128,10 @@ Any breach results in **immediate suspension** without notice.
 ## 7. Right of withdrawal (EU consumers — Decreto-Lei n.º 24/2014)
 
 ### 7.1 Principle (Right of Free Resolution / Direito de Livre Resolução)
-In accordance with **article 10 of Decreto-Lei n.º 24/2014, of 14 February** (Portuguese transposition of Directive 2011/83/EU), the consumer has a **14 consecutive-day period** to exercise their right of free resolution (withdrawal) from the date of contract conclusion (credit purchase), without justification.
+In accordance with **article 10 of Decreto-Lei n.º 24/2014, of 14 February** (Portuguese transposition of Directive 2011/83/EU), the consumer has a **14 consecutive-day period** to exercise their right of free resolution (withdrawal) from the date of contract conclusion (purchase of credits, boost packs, or subscription to an eligible plan), without justification.
 
 ### 7.2 Exception (article 17 DL 24/2014)
-However, this right **does not apply** when credits have been **partially or fully consumed** within 14 days, the user having given **express prior consent** on a durable medium for immediate execution of the Service and acknowledged that they would lose their right of withdrawal to the extent of the service actually provided.
+However, this right **does not apply, or may be reduced proportionally**, to the extent that credits, boost credits, subscription benefits, or digital services have already been **provided, accessed, or consumed** within the withdrawal period, where the user has given **express prior consent** on a durable medium for immediate execution of the Service and acknowledged that they would lose their right of withdrawal to the extent of the service actually provided.
 
 At purchase, a separate checkbox will be offered:
 > ☐ I request immediate execution of the Service and acknowledge that I lose my right of withdrawal for credits effectively consumed (article 17 DL 24/2014).

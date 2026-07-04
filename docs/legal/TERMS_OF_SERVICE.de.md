@@ -1,7 +1,7 @@
 # Allgemeine Nutzungsbedingungen — GlowRate
 
 **Letzte Aktualisierung: 4. Juli 2026**
-**Version: 1.2 — Credit-Wiederherstellung bei Null-Ergebnis + automatisierte Minderjährigen-Prüfung + Inaktivitätsbereinigung**
+**Version: 1.3 — Abonnement-Kündigung & Erstattungen (Art. 4.6) + erweitertes Widerrufsrecht (Art. 7.1)**
 
 ---
 
@@ -78,6 +78,22 @@ Credits gliedern sich in drei verschiedene Kategorien mit jeweils eigenen Gülti
 
 Die entsprechenden Finanztransaktionsaufzeichnungen werden **10 Jahre** aufbewahrt (portugiesische Buchhaltungspflicht — Código IRC) — siehe [Datenschutzerklärung](./PRIVACY_POLICY.de.md) Abschnitt 5.
 
+### 4.6 Abonnement-Kündigung und Erstattungen
+
+Abonnements können über den im Dienst oder beim Zahlungsanbieter (Checkout / Kundenportal) bereitgestellten Kündigungsablauf gekündigt werden. Die Kündigung beendet zukünftige Verlängerungen, führt jedoch nicht automatisch zur Erstattung des bereits begonnenen Abrechnungszeitraums, sofern nicht das anwendbare Recht dies verlangt oder es beim Checkout ausdrücklich angegeben wurde.
+
+Soweit technisch unterstützt, bleiben die Abonnement-Vorteile nach der Kündigung bis zum Ende des bezahlten Abrechnungszeitraums verfügbar, es sei denn, das Konto wird wegen Verstoßes gegen diese AGB gesperrt. Abonnement-Credits sind an das aktive Abonnement gebunden und können zurückgesetzt werden, verfallen oder nicht mehr verfügbar sein, wenn das Abonnement endet, gekündigt wird, ausläuft, erstattet oder beendet wird (vgl. Abschnitt 4.5).
+
+Ungenutzte Abonnementzeit, ungenutzte Abonnement-Credits, Nichtnutzung des Dienstes oder Unzufriedenheit mit KI-generierten Ergebnissen begründen keinen automatischen Anspruch auf eine anteilige Geld-Erstattung.
+
+Doppelte Abbuchungen, fehlerhafte Abbuchungen, fälschlich eingezogene fehlgeschlagene Zahlungen oder andere Abrechnungsfehler können nach Prüfung durch den Support korrigiert oder erstattet werden. Außergewöhnliche Erstattungsanträge für Abonnements — einschließlich längerer Nichtverfügbarkeit des Dienstes, die ein bezahltes Abonnement wesentlich beeinträchtigt (vgl. Abschnitt 9) — werden im Einzelfall geprüft.
+
+Wird ein Konto wegen Verstoßes gegen diese AGB, verbotener Inhalte, Missbrauchs, Betrugs, Chargeback-Missbrauchs oder Umgehung technischer Grenzen gesperrt oder geschlossen, besteht kein Erstattungsanspruch, sofern zwingendes Recht nichts anderes vorschreibt.
+
+Genehmigte Erstattungen werden, soweit technisch möglich, über die ursprüngliche Zahlungsmethode / den Zahlungsanbieter abgewickelt.
+
+Nichts in diesem Abschnitt beschränkt die zwingenden Verbraucherrechte, einschließlich der in Abschnitt 7 beschriebenen Widerrufsrechte.
+
 ---
 
 ## 5. Geistiges Eigentum
@@ -112,10 +128,10 @@ Jeder Verstoß führt zu **sofortiger Sperrung** ohne Vorankündigung.
 ## 7. Widerrufsrecht (EU-Verbraucher — Decreto-Lei n.º 24/2014)
 
 ### 7.1 Grundsatz (Direito de Livre Resolução)
-Gemäß **Artikel 10 des Decreto-Lei n.º 24/2014 vom 14. Februar** (portugiesische Umsetzung der Richtlinie 2011/83/EU) hat der Verbraucher **14 aufeinanderfolgende Tage** ab Vertragsschluss (Credit-Kauf) das Recht, den Vertrag ohne Angabe von Gründen zu widerrufen.
+Gemäß **Artikel 10 des Decreto-Lei n.º 24/2014 vom 14. Februar** (portugiesische Umsetzung der Richtlinie 2011/83/EU) hat der Verbraucher **14 aufeinanderfolgende Tage** ab Vertragsschluss (Kauf von Credits, Boost-Packs oder Abschluss eines berechtigten Abonnementplans) das Recht, den Vertrag ohne Angabe von Gründen zu widerrufen.
 
 ### 7.2 Ausnahme (Artikel 17 DL 24/2014)
-Dieses Recht **gilt jedoch nicht**, wenn Credits innerhalb der 14 Tage **teilweise oder vollständig verbraucht** wurden, nachdem der Nutzer seine **ausdrückliche vorherige Zustimmung** auf dauerhaftem Datenträger zur sofortigen Ausführung des Dienstes erklärt und anerkannt hat, dass er sein Widerrufsrecht im Umfang der tatsächlich erbrachten Leistung verliert.
+Dieses Recht **gilt jedoch nicht oder kann anteilig reduziert werden**, soweit Credits, Boost-Credits, Abonnement-Vorteile oder digitale Dienste innerhalb der Widerrufsfrist bereits **bereitgestellt, genutzt oder verbraucht** wurden, sofern der Nutzer seine **ausdrückliche vorherige Zustimmung** auf dauerhaftem Datenträger zur sofortigen Ausführung des Dienstes erklärt und anerkannt hat, dass er sein Widerrufsrecht im Umfang der tatsächlich erbrachten Leistung verliert.
 
 Beim Kauf wird ein separates Kontrollkästchen angeboten:
 > ☐ Ich beantrage die sofortige Ausführung des Dienstes und erkenne an, dass ich mein Widerrufsrecht für die tatsächlich verbrauchten Credits verliere (Artikel 17 DL 24/2014).
