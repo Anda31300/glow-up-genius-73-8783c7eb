@@ -226,6 +226,35 @@ serve(async (req) => {
       );
       const paths = deletable.map((r) => r.out_object_name).slice(0, MAX_LIMIT_DESTRUCTIVE);
 
+      // B2B3A no-op hardening : zéro candidat supprimable → ni remove ni audit.
+      // data_purge_audit ne représente que de VRAIES tentatives de purge.
+      if (deletable.length === 0) {
+        console.log(`[purge-storage] DESTRUCTIVE no-op family=${family} scanned=${rows.length} eligible=0 (no remove, no audit)`);
+        return jsonResponse(corsHeaders, 200, {
+          ok: true,
+          dryRun: false,
+          targetFamily: family,
+          limit,
+          params: { expiredDays, orphanGraceDays, offset },
+          counts: {
+            scanned: rows.length,
+            expired: expired.length,
+            orphaned: orphaned.length,
+            skipped: skipped.length,
+            eligible: 0,
+            attempted: 0,
+            deleted: 0,
+            failedPaths: 0,
+          },
+          deletedPaths: [],
+          auditLogged: false,
+          warnings: [
+            "NO_ELIGIBLE_CANDIDATES",
+            ...(skipped.length > 0 ? [`${skipped.length} skipped object(s) were NOT deleted (protected)`] : []),
+          ],
+        });
+      }
+
       let deletedCount = 0;
       let removeErrorMsg: string | null = null;
       if (paths.length > 0) {
