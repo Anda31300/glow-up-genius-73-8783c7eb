@@ -1,7 +1,7 @@
 # Termini di Servizio — GlowRate
 
-**Ultimo aggiornamento: 26 aprile 2026**
-**Versione: 1.1 — Giurisdizione Portogallo**
+**Ultimo aggiornamento: 4 luglio 2026**
+**Versione: 1.2 — Ripristino crediti per risultato zero + controllo automatizzato dei minori + pulizia per inattività**
 
 ---
 
@@ -59,10 +59,13 @@ I crediti vengono consumati quando una richiesta di generazione viene elaborata 
 **Ripristino automatico dei crediti** (solo guasti tecnici):
 | Caso | Limite | Riferimento tecnico |
 |------|--------|---------------------|
-| Guasto del flusso SSE prima della prima variante | Fino a 20 crediti | `refund_credits_sse_failure` |
+| Generazione iniziale senza alcuna variante utilizzabile consegnata (guasto tecnico) | Fino a 20 crediti | `refund_credits_sse_failure` |
+| Refinement a pagamento senza risultato consegnato | Importo esattamente addebitato, fino a 80 crediti | `refund_credits_refinement` |
 | Auto-Pilot: risparmio attivato dal sistema | Fino a 15 crediti | `refund_credits_autopilot` |
 
 I risultati generati dall'IA possono variare. L'insoddisfazione relativa allo stile, alla qualità, alla somiglianza o al risultato soggettivo **non** costituisce un caso di ripristino automatico dei crediti o di rimborso.
+
+Le operazioni che non consumano crediti, così come gli account di test o di amministrazione, non danno luogo ad alcun ripristino automatico di crediti.
 
 I rimborsi in contanti, i rimborsi degli abbonamenti e le controversie di fatturazione eccezionali vengono esaminati caso per caso. Contattare support@glowrate.io per aprire una richiesta.
 
@@ -154,7 +157,8 @@ GlowRate si impegna a garantire una disponibilità 24/7 ma non garantisce l'asse
 ## 10. Dati personali
 
 Il trattamento dei dati personali è disciplinato dall'[Informativa sulla Privacy](./PRIVACY_POLICY.it.md), conforme al **RGPD** e alla **Lei n.º 58/2019**. In particolare:
-- L'utente può **eliminare il proprio account in qualsiasi momento** da `Profilo > Elimina il mio account` (effetto immediato su account, profilo, foto Storage e marker biometrici).
+- L'utente può **eliminare il proprio account in qualsiasi momento** da `Profilo > Elimina il mio account` (effetto immediato su account, profilo, foto Storage — incluse le immagini associate alla cronologia, nella misura tecnicamente possibile — e marker biometrici).
+- Per gli account gratuiti o inattivi, la cronologia dei ritocchi può essere eliminata automaticamente dopo **180 giorni di inattività**, e le sessioni senza risultato selezionato dopo **30 giorni** — si veda l'[Informativa sulla Privacy](./PRIVACY_POLICY.it.md) articolo 5.
 - Le **registrazioni di transazioni finanziarie** vengono **anonimizzate** (identificatore utente rimosso) e conservate 10 anni per l'obbligo contabile portoghese (Código IRC).
 - Il trattamento dei marker biometrici («Character Lock») è **strettamente opt-in** e revocabile in qualsiasi momento.
 
@@ -185,6 +189,7 @@ GlowRate vieta categoricamente:
 - Caricare o generare immagini di minori a scopo di miglioramento estetico o modifica
 - Utilizzare il Servizio per elaborare contenuti che coinvolgano una persona la cui età stimata sia inferiore a 18 anni
 - In caso di rilevamento di un volto di minore, la generazione viene automaticamente rifiutata
+- Questa verifica si basa su un'analisi automatizzata dell'immagine prima dell'elaborazione (stima di una fascia d'età apparente — nessuna identificazione biometrica, nessuna identificazione univoca della persona); quando un'immagine viene bloccata prima dell'elaborazione nel flusso normale, nessun credito viene addebitato
 
 **Personalità pubbliche e celebrità**
 - Creare immagini non consentite di personalità pubbliche, politici, artisti o celebrità

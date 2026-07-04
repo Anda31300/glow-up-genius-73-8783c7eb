@@ -1,7 +1,7 @@
 # Record of processing activities — GlowRate
 
 **GDPR Article 30 + Lei n.º 58/2019 — maintained by the data controller**
-**Last updated: April 27, 2026 | Version 1.2 — Portugal jurisdiction + Multi-Character B.2**
+**Last updated: July 4, 2026 | Version 1.4 — Content safety screening (minor detection) + automated retention measures**
 
 ---
 
@@ -41,11 +41,11 @@
 | **Legal basis** | Performance of the contract (Art. 6.1.b GDPR) |
 | **Data categories** | Uploaded photos, generated prompts, quantum scores |
 | **Person categories** | Registered users |
-| **Recipients** | Google LLC (Gemini); Replicate Inc. (Nano Banana, FLUX); Supabase (Storage) |
-| **Transfers outside the EU** | Yes — United States (Google US, Replicate US) |
+| **Recipients** | Google LLC (Gemini); Replicate Inc. (Nano Banana, FLUX); FAL Inc. fal.ai (generation fallback); Supabase (Storage) |
+| **Transfers outside the EU** | Yes — United States (Google US, Replicate US, FAL US) |
 | **Transfer safeguards** | Standard Contractual Clauses (SCC 2021/914); EU-US Data Privacy Framework where applicable |
-| **Retention** | Original photos: max 90 days; enhanced photos: max 365 days; cascade deletion on account removal |
-| **Security measures** | TLS 1.3 in transit; Supabase at-rest encryption; RLS on `history` table; no reuse for training |
+| **Retention** | Original photos: max 90 days; enhanced photos: max 365 days (purge enforced through technical retention controls, currently including manually controlled and audited cleanup operations, pending full automation); history: earlier automatic cleanups — sessions with no selected result after 30 days, free/inactive accounts after 180 days of inactivity, or user `auto_delete_days` preference (data-minimisation measure, Art. 5.1.c); cascade deletion on account removal. Deletion is triggered at application level; Supabase backups and lifecycle rules may extend retention at infrastructure level. |
+| **Security measures** | TLS 1.3 in transit; Supabase at-rest encryption; RLS on `history` table; no reuse for training. **Retention enforced by**: daily automated history purge (pg_cron → `purge_expired_history`, with read-only preview function `purge_expired_history_preview`); Storage cleanup in dry-run mode by default, destructive execution manual-only under strong authorisation (service-role + secret) — **no automated Storage deletion**; deletion audit log (`data_purge_audit`) for accountability (kept 24 months). |
 
 ---
 
@@ -141,12 +141,28 @@
 
 ---
 
+## Processing No. 9 — Content safety screening (detection of images of minors)
+
+| Field | Value |
+|-------|-------|
+| **Purpose** | Automated analysis of every uploaded photo, before processing, to enforce the prohibition of images depicting minors (under 18), protect minors, and enforce the Terms |
+| **Legal basis** | Legitimate interest (Art. 6.1.f — protection of minors, abuse prevention); performance of the contract (Art. 6.1.b — enforcement of the Terms) |
+| **Data categories** | Uploaded photo; safety analysis result (categorical estimate of apparent age category). **No biometric template, no unique identification of the person — this is not biometric identification** |
+| **Person categories** | Users uploading photos |
+| **Recipients** | Google LLC (Gemini — vision analysis); Supabase (infrastructure) |
+| **Transfers outside the EU** | Yes — Google US (SCC 2021/914 + EU-US DPF where applicable) |
+| **Retention** | The screening result is tied to the analysis concerned; no dedicated safety profile is built. In the normal flow, images blocked before processing are not kept in the history and no credit is deducted |
+| **Security measures** | Blocking before processing and before credit deduction in the normal flow; defensive server-side guard at generation time; neutral messaging shown to the user |
+
+---
+
 ## Summary — Outside-EU transfer matrix
 
 | Sub-processor | Country | Data | Safeguard |
 |---------------|---------|------|-----------|
 | Google LLC (Gemini) | US (+EU Vertex) | Photos + metadata | Google DPA + SCC 2021/914 + DPF |
 | Replicate Inc. | US | Photos + prompts | Replicate DPA + SCC |
+| FAL Inc. (fal.ai) | US | Photos (temporary signed URL) + prompts | Applicable SCC |
 | Lemon Squeezy, Inc. | US | Subscription/order identifiers + amount | LemonSqueezy privacy policy + SCC + PCI-DSS compliance |
 | Sentry | US (EU optional) | Technical logs | Sentry DPA + SCC |
 | Microsoft (GitHub) | US | Admin webhooks (no user PII) | Microsoft DPA + SCC |
@@ -171,3 +187,5 @@
 | 1.0 | 2026-04-26 | Initial creation (French legal framing) — covers the 8 processing activities identified to date. |
 | 1.1 | 2026-04-26 | **Portugal jurisdiction migration**: CNIL → CNPD; French Code of Commerce L123-22 → Código IRC; accounting retention 6 → 10 years with anonymisation on account deletion; "EU representative based in France" removed (publisher established in PT); cookies framework aligned with Lei 41/2004 + CNPD Orientações; Portuguese publisher identity (legal entity, NIPC, registered office). |
 | 1.2 | 2026-04-27 | **Multi-character B.2**: Processing #3 extended to support up to 5 characters per user, each with separate consent. Added storage of a **reference photo per character** (private Storage, signed URL 1h) for "generation from character" (Magic Transform without upload). Outside-EU transfers extended to Google + Replicate for this photo during inference. Strengthened DPIA recommended. Strict cross-character RLS (cross-user leak prevention). |
+| 1.3 | 2026-06-13 | **FAL Inc. (fal.ai)** added as image-generation sub-processor (fallback). Supabase data lifecycle clarified in Processing No. 2: deletion triggered at application level, Supabase backups and infrastructure rules independent. (Catch-up: this revision existed in the French reference version and is now reflected in this translation.) |
+| 1.4 | 2026-07-04 | **B2/B2B3 legal alignment**: added Processing No. 9 (automated content safety screening / detection of images of minors — no biometric identification, no unique identification). Processing No. 2 enriched: documented retention measures (daily automated history purge via pg_cron + read-only preview function; `data_purge_audit` deletion audit log; controlled manual Storage cleanup, dry-run by default — **no automated Storage deletion**); earlier history cleanups (abandoned sessions 30 d, freemium inactivity 180 d, user preference). Header version inconsistency corrected. |

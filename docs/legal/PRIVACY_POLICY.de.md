@@ -1,7 +1,7 @@
 # Datenschutzerklärung — GlowRate
 
-**Letzte Aktualisierung: 13. Juni 2026**
-**Version: 1.4 — Persona Sovereignty (V32.8) + Klarstellung Supabase-Datenlebenszyklus + Unterauftragsverarbeiter FAL Inc.**
+**Letzte Aktualisierung: 4. Juli 2026**
+**Version: 1.5 — Automatisierte Sicherheitsprüfung (Schutz Minderjähriger) + Aufbewahrung der Historie + Storage-Aufbewahrungskontrollen + Lösch-Audit-Protokolle**
 
 ---
 
@@ -33,6 +33,7 @@ Verantwortlicher im Sinne der DSGVO (Verordnung (EU) 2016/679) und des **Gesetze
 - **Browser-Fingerprint**: ein Hash aus Browser-Eigenschaften (Canvas, User-Agent, Bildschirmauflösung, Zeitzone) zur Begrenzung von Free-Tier-Missbrauch. Dieser Bezeichner ist nicht Cookie-basiert, aber verfolgbar — seine Aktivierung erfordert Ihre Einwilligung (vgl. Abschnitt 8).
 - **IP-Adresse**: von Supabase Edge Functions aus Sicherheitsgründen (Missbrauchsschutz) vorübergehend protokolliert.
 - **Technische Logs** (Sentry): Fehler-Traces einschließlich Anfragepfad und User-Agent (ohne sensible Anfrageinhalte — PII-Scrubbing aktiv).
+- **Automatisierte Sicherheitsprüfung**: Jedes hochgeladene Foto kann vor der Verarbeitung automatisch analysiert werden, um die Einhaltung unserer Nutzungsbedingungen zu prüfen — insbesondere die Erkennung von Bildern, die Minderjährige (unter 18 Jahren) darzustellen scheinen; solche Bilder werden vor jeder Verarbeitung blockiert. Diese Analyse erzeugt eine kategoriale Einschätzung (scheinbare Altersgruppe); sie erstellt kein biometrisches Template, identifiziert niemanden eindeutig und stellt keine biometrische Identifizierung dar.
 
 ### 2.3 Aggregierte biometrische Daten & mehrere Persönlichkeiten (Character Lock — nur opt-in)
 
@@ -107,6 +108,7 @@ GlowRate kann Abonnements- und Transaktionsmetadaten empfangen und speichern, di
 | Speicherung der Bearbeitungshistorie | Vertragserfüllung (Art. 6.1.b) |
 | Character Lock — biometrische Marker | Ausdrückliche Einwilligung (Art. 6.1.a + Art. 9.2.a + Lei 58/2019 Art. 9) |
 | Sicherheit, Anti-Missbrauch, Fingerprint | Berechtigtes Interesse (Art. 6.1.f) — Begrenzung von Free-Tier-Betrug |
+| Inhaltssicherheitsprüfung (Erkennung von Bildern Minderjähriger, Blockierung vor Verarbeitung) | Berechtigtes Interesse (Art. 6.1.f — Schutz Minderjähriger) + Vertragserfüllung (Art. 6.1.b — Durchsetzung der AGB) |
 | Zahlung (LemonSqueezy) | Vertragserfüllung (Art. 6.1.b) |
 | Nutzungsstatistiken (Analytics) | Einwilligung (Art. 6.1.a) — über Cookie-Banner deaktivierbar |
 | Protokollierung und Debugging (Sentry) | Berechtigtes Interesse (Art. 6.1.f) |
@@ -139,14 +141,17 @@ Transfers in die USA (Google, Replicate, FAL, LemonSqueezy, Sentry, GitHub) werd
 |-------|-------------|
 | Konto (`auth.users` + `profiles`) | Solange das Konto aktiv ist. Anonymisierung nach längerer Inaktivität — EDPB-Empfehlung ≈ 24-36 Monate. |
 | Originalfotos (Storage) | Maximal 90 Tage nach letzter Nutzung, sofern nicht explizit aufbewahrt. |
-| Verbesserte Fotos (Storage) | 365 Tage, dann Löschung, sofern nicht vom Nutzer exportiert. |
-| Bearbeitungshistorie (`history`) | Solange das Konto aktiv ist (Kaskadenlöschung bei Kontolöschung). |
+| Verbesserte Fotos (Storage) | Maximal 365 Tage, sofern nicht vom Nutzer exportiert. Die Löschung erfolgt durch technische Aufbewahrungskontrollen, die auch manuell gesteuerte, zu Compliance-Zwecken protokollierte Bereinigungen umfassen können. |
+| Bearbeitungshistorie (`history`) | Solange das Konto aktiv ist, mit vorgezogenen automatischen Bereinigungen: Sitzungen ohne ausgewähltes Ergebnis werden nach 30 Tagen gelöscht; die Historie kostenloser/inaktiver Konten nach 180 Tagen Inaktivität; oder früher gemäß Ihrer konfigurierten Auto-Lösch-Präferenz. Kaskadenlöschung bei Kontolöschung, soweit technisch möglich. |
 | Biometrische Marker (`characters`) | Solange Character Lock für den Charakter aktiv ist. Sofortige Löschung bei Einwilligungswiderruf, Charakterlöschung oder Kontolöschung. |
 | **Charakter-Referenzfoto** (Supabase Storage) | Solange der Charakter existiert. Sofortige Kaskadenlöschung bei Charakter- oder Kontolöschung. |
 | **Nutzbare Credits** | **24 Monate** ab Kauf (vgl. AGB Abschnitt 3.5). |
 | **Finanztransaktionsaufzeichnungen** (`credit_transactions`: Betrag, Datum, LemonSqueezy-Bestell-/Abonnementkennungen) | **10 Jahre** — portugiesische Buchhaltungspflicht (Código IRC). Bei Kontolöschung werden diese Aufzeichnungen **anonymisiert** und in pseudonymisierter Form aufbewahrt (Art. 17.3.b DSGVO). |
 | Technische Sentry-Logs | 30 bis 90 Tage (Sentry-Aufbewahrung). |
 | Browser-Fingerprint (client-seitig) | Maximal 13 Monate (harmonisierte EDPB-Empfehlung). |
+| Interne Lösch- und Aufbewahrungs-Audit-Protokolle (Purge-Audit) | 24 Monate — für Compliance-, Sicherheits- und Rechenschaftszwecke; sie können Ihre Nutzerkennung enthalten. |
+
+> **Aufbewahrungsausnahmen**: Bestimmte Daten können über die angegebenen Fristen hinaus aufbewahrt werden, soweit dies zur Betrugsprävention, zur Sicherheit des Dienstes, zur Bearbeitung von Streitfällen oder zur Erfüllung gesetzlicher Pflichten (insbesondere Buchhaltung — vgl. entsprechende Tabellenzeilen) erforderlich ist.
 
 ---
 
@@ -196,7 +201,7 @@ Jederzeit, über Ihr Konto oder per E-Mail an `privacy@glowrate.io`, können Sie
 |-------|----------|
 | **Auskunft** (Art. 15) | Profil + Verlauf direkt in der App einsehbar |
 | **Berichtigung** (Art. 16) | Profil in `Einstellungen` bearbeiten |
-| **Löschung / Recht auf Vergessenwerden** (Art. 17) | Schaltfläche „Konto und Daten löschen" in `Profil` — sofortige Löschung von: Konto, Profil, Storage-Fotos, biometrische Marker, Verlauf. **Finanztransaktionsaufzeichnungen** werden **anonymisiert** und 10 Jahre für portugiesische Buchhaltungspflichten aufbewahrt (Art. 17.3.b DSGVO). |
+| **Löschung / Recht auf Vergessenwerden** (Art. 17) | Schaltfläche „Konto und Daten löschen" in `Profil` — sofortige Löschung von: Konto, Profil, Storage-Fotos, biometrische Marker, Verlauf. **Finanztransaktionsaufzeichnungen** werden **anonymisiert** und 10 Jahre für portugiesische Buchhaltungspflichten aufbewahrt (Art. 17.3.b DSGVO). Das Löschen eines einzelnen Historieneintrags entfernt, soweit technisch möglich, auch die zugehörigen gespeicherten Bilder. |
 | **Einschränkung** (Art. 18) | Auf Anfrage an `privacy@glowrate.io` |
 | **Datenportabilität** (Art. 20) | ZIP-Export (Fotos) + JSON (Daten) auf Anfrage an `privacy@glowrate.io` |
 | **Widerspruch** (Art. 21) | Analytics über Cookie-Banner deaktivieren + Character Lock in `Einstellungen` deaktivieren |

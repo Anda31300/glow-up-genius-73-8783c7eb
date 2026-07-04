@@ -1,7 +1,7 @@
 # Privacy Policy — GlowRate
 
-**Last updated: June 13, 2026**
-**Version: 1.4 — Persona Sovereignty (V32.8) + Supabase data lifecycle clarification + FAL Inc. sub-processor**
+**Last updated: July 4, 2026**
+**Version: 1.5 — Automated safety screening (protection of minors) + history retention + Storage retention controls + deletion audit logs**
 
 ---
 
@@ -32,6 +32,7 @@ The data controller within the meaning of the GDPR (Regulation (EU) 2016/679) an
 - **Browser session identifier** (browser fingerprint): a hash derived from your browser elements (canvas, user agent, screen resolution, timezone) used to limit free-tier abuse. This identifier is not a cookie but is still a tracking element — its loading is conditioned on your consent (see article 8).
 - **IP address**: captured by Supabase Edge Functions for security purposes (anti-abuse, attack protection) and temporarily logged.
 - **Technical logs** (Sentry): error traces including request path and user agent (no sensitive request body — PII scrubbing active).
+- **Automated safety screening**: every uploaded photo may be automatically analyzed before processing to verify compliance with our Terms of Service — notably the detection of images that appear to depict minors (under 18), which are blocked before any processing. This analysis produces a categorical estimate (apparent age category); it creates no biometric template, does not uniquely identify anyone, and does not constitute biometric identification.
 
 <a id="character-lock"></a>
 ### 2.3 Aggregated biometric markers and multiple characters (Character Lock — opt-in only)
@@ -122,6 +123,7 @@ GlowRate may receive and store subscription and transaction metadata transmitted
 | Storage of enhancement history | Performance of the contract (Art. 6.1.b) |
 | Character Lock — biometric markers | Explicit consent (Art. 6.1.a + Art. 9.2.a + Lei 58/2019 Art. 9) |
 | Security, anti-abuse, fingerprint | Legitimate interest (Art. 6.1.f) — limit free-tier fraud |
+| Content safety screening (detection of images of minors, blocking before processing) | Legitimate interest (Art. 6.1.f — protection of minors) + performance of the contract (Art. 6.1.b — enforcement of the Terms) |
 | Payment (LemonSqueezy) | Performance of the contract (Art. 6.1.b) |
 | Usage statistics (Analytics) | Consent (Art. 6.1.a) — disabled via cookie banner |
 | Logging and debugging (Sentry) | Legitimate interest (Art. 6.1.f) |
@@ -154,16 +156,19 @@ Transfers to the United States (Google, Replicate, FAL, LemonSqueezy, Sentry, Gi
 |------|-----------|
 | Account (`auth.users` + `profiles`) | While the account is active. Anonymisation after a prolonged period of inactivity, in line with the data-minimisation principle (Art. 5.1.e GDPR) — EDPB recommendation ≈ 24-36 months. |
 | Original photos (Storage) | Maximum 90 days after last use, unless retained explicitly. |
-| Enhanced photos (Storage) | 365 days then purge, unless exported by the user. |
-| Enhancement history (`history`) | While the account is active (cascade deletion on account removal). |
+| Enhanced photos (Storage) | 365 days maximum, unless exported by the user. Deletion is enforced through technical retention controls, which may include manually controlled cleanup operations, logged for compliance purposes. |
+| Enhancement history (`history`) | While the account is active, with earlier automatic cleanups: sessions with no selected result are removed after 30 days; history of free/inactive accounts is removed after 180 days of inactivity; or earlier according to your auto-delete preference if configured. Cascade deletion on account removal, where technically possible. |
 | Biometric markers (`characters`, per character) | While Character Lock is enabled for that character. Immediate removal on consent withdrawal, character deletion, or account deletion. |
 | **Character reference photo** (Supabase Storage, 1 per character) | While the character exists. Immediate cascade deletion upon character or account removal. You can replace or remove it any time from `Settings > Characters`. |
 | **Usable credits** (use validity) | **24 months** from purchase (see Terms article 3.5). |
 | **Financial transaction records** (`credit_transactions`: amount, date, LemonSqueezy order/subscription identifiers) | **10 years** — Portuguese accounting obligation (Código IRC + Decreto Regulamentar). When you delete your account, these records are **anonymised** (link to your user ID removed) and kept in pseudonymised form to comply with this legal obligation. |
 | Sentry technical logs | 30 to 90 days (Sentry retention). |
 | Browser fingerprint (client-side) | Maximum 13 months (harmonised EDPB recommendation). |
+| Internal deletion and retention audit logs (purge audit) | 24 months — used for compliance, security and accountability purposes; they may contain your user identifier. |
 
 > **Supabase storage and data lifecycle**: Uploaded photos, generated images, score metadata, and history records may be stored in Supabase (database and Storage) to provide the service, display user history, enable downloads, and support account features. Data is deleted according to the retention periods and deletion triggers described in this table. Some deletion may depend on storage lifecycle rules, automated backups, or provider-side retention periods that are outside the immediate control of the application.
+
+> **Retention exceptions**: some data may be kept beyond the periods indicated where necessary for fraud prevention, Service security, dispute handling, or compliance with legal obligations (notably accounting — see the corresponding table rows).
 
 > **Character Lock reference images**: Character Lock reference images are stored only while the character/profile remains active and the user's consent remains valid. Removing the character, withdrawing consent, or deleting the account triggers deletion at application level according to the applicable storage and database rules. Supabase's own backup and storage lifecycle policies may independently govern how long data persists at infrastructure level after application-level deletion.
 
@@ -217,7 +222,7 @@ At any time, from your account or by emailing `privacy@glowrate.io`, you may:
 |-------|-----------------|
 | **Access** (Art. 15) | Profile + History visible directly in the application |
 | **Rectification** (Art. 16) | Edit your profile in `Settings` |
-| **Erasure / right to be forgotten** (Art. 17) | "Delete my account" button in `Profile` → immediate deletion of: account, profile, Storage photos, biometric markers, history. **Financial transaction records** are **anonymised** (user-ID link removed) then kept for 10 years for the Portuguese accounting obligation (Código IRC) — compliant with GDPR Art. 17.3.b (legal obligation exception). |
+| **Erasure / right to be forgotten** (Art. 17) | "Delete my account" button in `Profile` → immediate deletion of: account, profile, Storage photos, biometric markers, history. **Financial transaction records** are **anonymised** (user-ID link removed) then kept for 10 years for the Portuguese accounting obligation (Código IRC) — compliant with GDPR Art. 17.3.b (legal obligation exception). Deleting an individual history entry also removes the associated stored images, where technically possible. |
 | **Restriction** (Art. 18) | On request to `privacy@glowrate.io` |
 | **Portability** (Art. 20) | ZIP export (photos) + JSON (data) on request to `privacy@glowrate.io` or via upcoming export feature |
 | **Objection** (Art. 21) | Disable analytics via cookie banner + disable Character Lock in `Settings` |

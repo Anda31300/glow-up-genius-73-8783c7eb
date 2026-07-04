@@ -1,7 +1,7 @@
 # Registo das Atividades de Tratamento — GlowRate
 
 **Artigo 30.º RGPD + Lei n.º 58/2019 — Mantido pelo Responsável pelo Tratamento**
-**Última atualização: 27 de abril de 2026 | Versão 1.2 — Jurisdição Portugal + Multi-Personagem B.2**
+**Última atualização: 4 de julho de 2026 | Versão 1.4 — Filtragem de segurança de conteúdos (deteção de menores) + medidas de retenção automatizadas**
 
 ---
 
@@ -44,8 +44,8 @@
 | **Destinatários** | Google LLC (Gemini); Replicate Inc. (Nano Banana, FLUX); FAL Inc. fal.ai (fallback de geração); Supabase (Storage) |
 | **Transferências para fora da UE** | Sim — EUA (Google US, Replicate US, FAL US) |
 | **Garantias de transferência** | Cláusulas Contratuais Padrão (CCP 2021/914); Quadro de Privacidade de Dados UE-EUA quando aplicável |
-| **Duração de conservação** | Fotos originais: máx. 90 dias; Fotos melhoradas: máx. 365 dias; eliminação em cascata ao apagar a conta. A eliminação é desencadeada ao nível aplicacional; as cópias de segurança e regras de ciclo de vida do Supabase podem prolongar a retenção ao nível da infraestrutura. |
-| **Medidas de segurança** | TLS 1.3 em trânsito; cifração em repouso Supabase; RLS na tabela `history`; sem reutilização para treino |
+| **Duração de conservação** | Fotos originais: máx. 90 dias; Fotos melhoradas: máx. 365 dias (eliminação aplicada através de controlos técnicos de retenção, atualmente incluindo operações de limpeza controladas manualmente e auditadas, na pendência da automatização completa); Histórico: limpezas automáticas antecipadas — sessões sem resultado selecionado após 30 dias, contas gratuitas/inativas após 180 dias de inatividade, ou preferência do utilizador `auto_delete_days` (medida de minimização, Art. 5.1.c); eliminação em cascata ao apagar a conta. A eliminação é desencadeada ao nível aplicacional; as cópias de segurança e regras de ciclo de vida do Supabase podem prolongar a retenção ao nível da infraestrutura. |
+| **Medidas de segurança** | TLS 1.3 em trânsito; cifração em repouso Supabase; RLS na tabela `history`; sem reutilização para treino. **Retenção aplicada através de**: purga automática diária do histórico (pg_cron → `purge_expired_history`, com função de pré-visualização apenas de leitura `purge_expired_history_preview`); limpeza do Storage em modo dry-run por defeito, execução destrutiva apenas manual sob autorização forte (service-role + segredo) — **sem eliminação automatizada do Storage**; registo de auditoria das eliminações (`data_purge_audit`) para fins de responsabilização (conservado 24 meses). |
 
 ---
 
@@ -138,6 +138,21 @@
 | **Transferências para fora da UE** | Não |
 | **Duração de conservação** | 30 dias após estado `approved`; imediata se `rejected`; em cascata ao apagar a conta |
 | **Medidas de segurança** | RLS utilizador/admin; logs de moderação com carimbo de data/hora |
+
+---
+
+## Tratamento n.º 9 — Filtragem de segurança de conteúdos (deteção de imagens de menores)
+
+| Campo | Valor |
+|-------|-------|
+| **Finalidade** | Análise automatizada de cada foto carregada, antes do processamento, para aplicar a proibição de imagens que representem menores (menos de 18 anos), proteger os menores e fazer cumprir as condições |
+| **Base legal** | Interesse legítimo (Art. 6.1.f — proteção de menores, prevenção de abusos); execução do contrato (Art. 6.1.b — aplicação das condições) |
+| **Categorias de dados** | Foto carregada; resultado da análise de segurança (estimativa categórica de faixa etária aparente). **Sem modelo biométrico, sem identificação única da pessoa — não se trata de uma identificação biométrica** |
+| **Categorias de pessoas** | Utilizadores que carregam fotos |
+| **Destinatários** | Google LLC (Gemini — análise de visão); Supabase (infraestrutura) |
+| **Transferências para fora da UE** | Sim — Google US (CCT 2021/914 + EU-US DPF quando aplicável) |
+| **Duração de conservação** | O resultado da filtragem está ligado à análise em causa; não é constituído qualquer perfil de segurança dedicado. No fluxo normal, as imagens bloqueadas antes do processamento não são conservadas no histórico e nenhum crédito é debitado |
+| **Medidas de segurança** | Bloqueio antes do processamento e antes do débito de créditos no fluxo normal; salvaguarda defensiva do lado do servidor no momento da geração; mensagens neutras apresentadas ao utilizador |
 
 ---
 

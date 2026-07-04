@@ -1,7 +1,7 @@
 # Informativa sulla Privacy — GlowRate
 
-**Ultimo aggiornamento: 13 giugno 2026**
-**Versione: 1.4 — Persona Sovereignty (V32.8) + Chiarimento ciclo di vita dati Supabase + Sub-responsabile FAL Inc.**
+**Ultimo aggiornamento: 4 luglio 2026**
+**Versione: 1.5 — Controllo di sicurezza automatizzato (protezione dei minori) + conservazione della cronologia + controlli di conservazione Storage + log di audit delle eliminazioni**
 
 ---
 
@@ -33,6 +33,7 @@ Il titolare del trattamento ai sensi del RGPD (Regolamento (UE) 2016/679) e dell
 - **Browser fingerprint**: un hash derivato da elementi del browser (canvas, user-agent, risoluzione schermo, fuso orario) per limitare gli abusi del livello gratuito. Questo identificatore non è un cookie ma è tracciante — la sua attivazione è subordinata al consenso dell'utente (cfr. articolo 8).
 - **Indirizzo IP**: acquisito dalle Edge Function di Supabase per ragioni di sicurezza e registrato temporaneamente.
 - **Log tecnici** (Sentry): tracce di errore inclusi percorso della richiesta e user-agent (senza corpo della richiesta sensibile — PII scrubbing attivo).
+- **Controlli di sicurezza automatizzati**: ogni foto caricata può essere analizzata automaticamente prima dell'elaborazione per verificarne la conformità alle nostre condizioni d'uso — in particolare il rilevamento di immagini che sembrano raffigurare persone minorenni (sotto i 18 anni), che vengono bloccate prima di qualsiasi elaborazione. Questa analisi produce una stima categoriale (fascia d'età apparente); non crea alcun template biometrico, non identifica nessuno in modo univoco e non costituisce un'identificazione biometrica.
 
 ### 2.3 Dati biometrici aggregati e personaggi multipli (Character Lock — solo opt-in)
 
@@ -107,6 +108,7 @@ GlowRate può ricevere e archiviare metadati di abbonamento e transazione trasme
 | Archiviazione della cronologia dei ritocchi | Esecuzione del contratto (Art. 6.1.b) |
 | Character Lock — marker biometrici | Consenso esplicito (Art. 6.1.a + Art. 9.2.a + Lei 58/2019 Art. 9) |
 | Sicurezza, anti-abuso, fingerprint | Legittimo interesse (Art. 6.1.f) — limitare le frodi del livello gratuito |
+| Filtro di sicurezza dei contenuti (rilevamento di immagini di minori, blocco prima dell'elaborazione) | Legittimo interesse (Art. 6.1.f — protezione dei minori) + esecuzione del contratto (Art. 6.1.b — applicazione delle condizioni) |
 | Pagamento (LemonSqueezy) | Esecuzione del contratto (Art. 6.1.b) |
 | Statistiche di utilizzo (Analytics) | Consenso (Art. 6.1.a) — disattivabile tramite banner cookie |
 | Log e debug (Sentry) | Legittimo interesse (Art. 6.1.f) |
@@ -139,14 +141,17 @@ I trasferimenti verso gli USA (Google, Replicate, FAL, LemonSqueezy, Sentry, Git
 |------|--------|
 | Account (`auth.users` + `profiles`) | Finché l'account è attivo. Anonimizzazione dopo inattività prolungata — raccomandazione EDPB ≈ 24-36 mesi. |
 | Foto originali (Storage) | Massimo 90 giorni dall'ultimo utilizzo, salvo conservazione esplicita. |
-| Foto migliorate (Storage) | 365 giorni poi eliminazione, salvo esportazione da parte dell'utente. |
-| Cronologia dei ritocchi (`history`) | Finché l'account è attivo (eliminazione a cascata alla cancellazione dell'account). |
+| Foto migliorate (Storage) | Massimo 365 giorni, salvo esportazione da parte dell'utente. L'eliminazione è applicata tramite controlli tecnici di conservazione, che possono includere operazioni di pulizia controllate manualmente e registrate a fini di conformità. |
+| Cronologia dei ritocchi (`history`) | Finché l'account è attivo, con pulizie automatiche anticipate: le sessioni senza risultato selezionato vengono eliminate dopo 30 giorni; la cronologia degli account gratuiti/inattivi viene eliminata dopo 180 giorni di inattività; o prima, secondo la vostra preferenza di eliminazione automatica se configurata. Eliminazione a cascata alla cancellazione dell'account, nella misura tecnicamente possibile. |
 | Marker biometrici (`characters`) | Finché Character Lock è attivo per quel personaggio. Eliminazione immediata alla revoca del consenso, cancellazione del personaggio o dell'account. |
 | **Foto di riferimento personaggio** (Supabase Storage) | Finché il personaggio esiste. Eliminazione immediata a cascata alla cancellazione del personaggio o dell'account. |
 | **Crediti utilizzabili** | **24 mesi** dall'acquisto (cfr. TdS articolo 3.5). |
 | **Registrazioni di transazioni finanziarie** (`credit_transactions`: importo, data, identificatori ordine/abbonamento LemonSqueezy) | **10 anni** — obbligo contabile portoghese (Código IRC). Alla cancellazione dell'account, queste registrazioni vengono **anonimizzate** e conservate in forma pseudonimizzata (Art. 17.3.b RGPD). |
 | Log tecnici Sentry | Da 30 a 90 giorni (conservazione Sentry). |
 | Browser fingerprint (lato client) | Massimo 13 mesi (raccomandazione EDPB armonizzata). |
+| Log interni di audit delle eliminazioni e della conservazione (audit delle purghe) | 24 mesi — utilizzati a fini di conformità, sicurezza e responsabilità; possono contenere il vostro identificativo utente. |
+
+> **Eccezioni di conservazione**: alcuni dati possono essere conservati oltre i periodi indicati quando necessario per la prevenzione delle frodi, la sicurezza del Servizio, la gestione delle controversie o il rispetto di obblighi legali (in particolare contabili — cfr. le righe corrispondenti della tabella).
 
 ---
 
@@ -196,7 +201,7 @@ In qualsiasi momento, dal proprio account o via email a `privacy@glowrate.io`, �
 |---------|-----------------|
 | **Accesso** (Art. 15) | Profilo + Cronologia visibili direttamente nell'app |
 | **Rettifica** (Art. 16) | Modificare il profilo in `Impostazioni` |
-| **Cancellazione / Diritto all'oblio** (Art. 17) | Pulsante «Elimina il mio account e i miei dati» in `Profilo` — eliminazione immediata di: account, profilo, foto Storage, marker biometrici, cronologia. Le **registrazioni di transazioni finanziarie** vengono **anonimizzate** e conservate 10 anni per obbligo contabile portoghese (Art. 17.3.b RGPD). |
+| **Cancellazione / Diritto all'oblio** (Art. 17) | Pulsante «Elimina il mio account e i miei dati» in `Profilo` — eliminazione immediata di: account, profilo, foto Storage, marker biometrici, cronologia. Le **registrazioni di transazioni finanziarie** vengono **anonimizzate** e conservate 10 anni per obbligo contabile portoghese (Art. 17.3.b RGPD). L'eliminazione di una singola voce della cronologia rimuove anche, nella misura tecnicamente possibile, le immagini archiviate associate. |
 | **Limitazione** (Art. 18) | Su richiesta a `privacy@glowrate.io` |
 | **Portabilità** (Art. 20) | Esportazione ZIP (foto) + JSON (dati) su richiesta a `privacy@glowrate.io` |
 | **Opposizione** (Art. 21) | Disattivare analytics tramite banner cookie + disattivare Character Lock in `Impostazioni` |

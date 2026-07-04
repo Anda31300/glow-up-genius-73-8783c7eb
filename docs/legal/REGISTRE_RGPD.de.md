@@ -1,7 +1,7 @@
 # Verzeichnis von Verarbeitungstätigkeiten — GlowRate
 
 **Art. 30 DSGVO + Lei n.º 58/2019 — Geführt vom Verantwortlichen**
-**Letzte Aktualisierung: 27. April 2026 | Version 1.2 — Rechtsprechung Portugal + Multi-Charakter B.2**
+**Letzte Aktualisierung: 4. Juli 2026 | Version 1.4 — Inhaltssicherheitsprüfung (Minderjährigen-Erkennung) + automatisierte Aufbewahrungsmaßnahmen**
 
 ---
 
@@ -44,8 +44,8 @@
 | **Empfänger** | Google LLC (Gemini); Replicate Inc. (Nano Banana, FLUX); FAL Inc. fal.ai (Generations-Fallback); Supabase (Storage) |
 | **Drittlandtransfers** | Ja — USA (Google US, Replicate US, FAL US) |
 | **Transfergarantien** | Standardvertragsklauseln (SCC 2021/914); EU-US Data Privacy Framework soweit anwendbar |
-| **Speicherdauer** | Originalfotos: max. 90 Tage; Verbesserte Fotos: max. 365 Tage; Kaskadenlöschung bei Kontolöschung. |
-| **Sicherheitsmaßnahmen** | TLS 1.3 Transit; Ruheverschlüsselung Supabase; RLS auf Tabelle `history`; keine Wiederverwendung für Training |
+| **Speicherdauer** | Originalfotos: max. 90 Tage; Verbesserte Fotos: max. 365 Tage (Löschung durch technische Aufbewahrungskontrollen, derzeit einschließlich manuell gesteuerter, auditierter Bereinigungen, bis zur vollständigen Automatisierung); Historie: vorgezogene automatische Bereinigungen — Sitzungen ohne ausgewähltes Ergebnis nach 30 Tagen, kostenlose/inaktive Konten nach 180 Tagen Inaktivität, oder Nutzerpräferenz `auto_delete_days` (Datenminimierung, Art. 5.1.c); Kaskadenlöschung bei Kontolöschung. Die Löschung wird auf Anwendungsebene ausgelöst; Supabase-Backups und Lebenszyklusregeln können die Aufbewahrung auf Infrastrukturebene verlängern. |
+| **Sicherheitsmaßnahmen** | TLS 1.3 Transit; Ruheverschlüsselung Supabase; RLS auf Tabelle `history`; keine Wiederverwendung für Training. **Aufbewahrung durchgesetzt durch**: tägliche automatisierte Historien-Bereinigung (pg_cron → `purge_expired_history`, mit schreibgeschützter Vorschaufunktion `purge_expired_history_preview`); Storage-Bereinigung standardmäßig im Dry-Run-Modus, destruktive Ausführung nur manuell unter starker Autorisierung (Service-Role + Secret) — **keine automatisierte Storage-Löschung**; Lösch-Audit-Protokoll (`data_purge_audit`) zur Rechenschaft (24 Monate aufbewahrt). |
 
 ---
 
@@ -138,6 +138,21 @@
 | **Drittlandtransfers** | Nein |
 | **Speicherdauer** | 30 Tage nach Status `approved`; sofort bei `rejected`; Kaskade bei Kontolöschung |
 | **Sicherheitsmaßnahmen** | Nutzer/Admin-RLS; zeitgestempelte Moderationslogs |
+
+---
+
+## Verarbeitung Nr. 9 — Inhaltssicherheitsprüfung (Erkennung von Bildern Minderjähriger)
+
+| Feld | Wert |
+|------|------|
+| **Zweck** | Automatisierte Analyse jedes hochgeladenen Fotos vor der Verarbeitung, um das Verbot von Bildern Minderjähriger (unter 18 Jahren) durchzusetzen, Minderjährige zu schützen und die AGB anzuwenden |
+| **Rechtsgrundlage** | Berechtigtes Interesse (Art. 6.1.f — Schutz Minderjähriger, Missbrauchsprävention); Vertragserfüllung (Art. 6.1.b — Durchsetzung der AGB) |
+| **Datenkategorien** | Hochgeladenes Foto; Sicherheitsanalyse-Ergebnis (kategoriale Einschätzung der scheinbaren Altersgruppe). **Kein biometrisches Template, keine eindeutige Identifizierung der Person — es handelt sich nicht um eine biometrische Identifizierung** |
+| **Personenkategorien** | Nutzer, die Fotos hochladen |
+| **Empfänger** | Google LLC (Gemini — Bildanalyse); Supabase (Infrastruktur) |
+| **Drittlandtransfers** | Ja — Google US (SCC 2021/914 + EU-US DPF, soweit anwendbar) |
+| **Speicherdauer** | Das Prüfergebnis ist an die jeweilige Analyse gebunden; es wird kein eigenes Sicherheitsprofil erstellt. Im normalen Ablauf werden vor der Verarbeitung blockierte Bilder nicht in der Historie gespeichert und keine Credits abgebucht |
+| **Sicherheitsmaßnahmen** | Blockierung vor Verarbeitung und vor Credit-Abbuchung im normalen Ablauf; defensive serverseitige Prüfung bei der Generierung; neutrale Meldungen an den Nutzer |
 
 ---
 

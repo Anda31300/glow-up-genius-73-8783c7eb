@@ -1,7 +1,7 @@
 # Registro delle Attività di Trattamento — GlowRate
 
 **Articolo 30 RGPD + Lei n.º 58/2019 — Tenuto dal Titolare del Trattamento**
-**Ultimo aggiornamento: 27 aprile 2026 | Versione 1.2 — Giurisdizione Portogallo + Multi-Personaggio B.2**
+**Ultimo aggiornamento: 4 luglio 2026 | Versione 1.4 — Filtro di sicurezza dei contenuti (rilevamento minori) + misure di conservazione automatizzate**
 
 ---
 
@@ -44,8 +44,8 @@
 | **Destinatari** | Google LLC (Gemini); Replicate Inc. (Nano Banana, FLUX); FAL Inc. fal.ai (fallback generazione); Supabase (Storage) |
 | **Trasferimenti extra-UE** | Sì — USA (Google US, Replicate US, FAL US) |
 | **Garanzie di trasferimento** | Clausole Contrattuali Standard (SCC 2021/914); EU-US Data Privacy Framework ove applicabile |
-| **Durata di conservazione** | Foto originali: max. 90 giorni; Foto migliorate: max. 365 giorni; eliminazione a cascata alla cancellazione dell'account. |
-| **Misure di sicurezza** | TLS 1.3 in transito; crittografia a riposo Supabase; RLS sulla tabella `history`; nessun riutilizzo per addestramento |
+| **Durata di conservazione** | Foto originali: max. 90 giorni; Foto migliorate: max. 365 giorni (eliminazione applicata tramite controlli tecnici di conservazione, che attualmente includono operazioni di pulizia controllate manualmente e sottoposte ad audit, in attesa dell'automazione completa); Cronologia: pulizie automatiche anticipate — sessioni senza risultato selezionato dopo 30 giorni, account gratuiti/inattivi dopo 180 giorni di inattività, o preferenza utente `auto_delete_days` (misura di minimizzazione, Art. 5.1.c); eliminazione a cascata alla cancellazione dell'account. L'eliminazione è attivata a livello applicativo; i backup e le regole di ciclo di vita di Supabase possono prolungare la conservazione a livello infrastrutturale. |
+| **Misure di sicurezza** | TLS 1.3 in transito; crittografia a riposo Supabase; RLS sulla tabella `history`; nessun riutilizzo per addestramento. **Conservazione applicata tramite**: purga automatica giornaliera della cronologia (pg_cron → `purge_expired_history`, con funzione di anteprima in sola lettura `purge_expired_history_preview`); pulizia dello Storage in modalità dry-run per impostazione predefinita, esecuzione distruttiva solo manuale sotto autorizzazione forte (service-role + secret) — **nessuna eliminazione automatizzata dello Storage**; log di audit delle eliminazioni (`data_purge_audit`) a fini di responsabilità (conservato 24 mesi). |
 
 ---
 
@@ -138,6 +138,21 @@
 | **Trasferimenti extra-UE** | No |
 | **Durata di conservazione** | 30 giorni dopo stato `approved`; immediata se `rejected`; a cascata alla cancellazione dell'account |
 | **Misure di sicurezza** | RLS utente/admin; log di moderazione con timestamp |
+
+---
+
+## Trattamento n. 9 — Filtro di sicurezza dei contenuti (rilevamento di immagini di minori)
+
+| Campo | Valore |
+|-------|--------|
+| **Finalità** | Analisi automatizzata di ogni foto caricata, prima dell'elaborazione, per applicare il divieto di immagini raffiguranti minori (sotto i 18 anni), proteggere i minori e far rispettare le condizioni |
+| **Base giuridica** | Legittimo interesse (Art. 6.1.f — protezione dei minori, prevenzione degli abusi); esecuzione del contratto (Art. 6.1.b — applicazione delle condizioni) |
+| **Categorie di dati** | Foto caricata; risultato dell'analisi di sicurezza (stima categoriale della fascia d'età apparente). **Nessun template biometrico, nessuna identificazione univoca della persona — non si tratta di un'identificazione biometrica** |
+| **Categorie di persone** | Utenti che caricano foto |
+| **Destinatari** | Google LLC (Gemini — analisi visiva); Supabase (infrastruttura) |
+| **Trasferimenti extra-UE** | Sì — Google US (CCT 2021/914 + EU-US DPF ove applicabile) |
+| **Durata di conservazione** | Il risultato del filtro è legato all'analisi interessata; non viene costituito alcun profilo di sicurezza dedicato. Nel flusso normale, le immagini bloccate prima dell'elaborazione non vengono conservate nella cronologia e nessun credito viene addebitato |
+| **Misure di sicurezza** | Blocco prima dell'elaborazione e prima dell'addebito dei crediti nel flusso normale; salvaguardia difensiva lato server al momento della generazione; messaggi neutri presentati all'utente |
 
 ---
 

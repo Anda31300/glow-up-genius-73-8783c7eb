@@ -1,7 +1,7 @@
 # Politique de Confidentialité — GlowRate
 
-**Dernière mise à jour : 13 juin 2026**
-**Version : 1.4 — Persona Sovereignty (V32.8) + Clarification du cycle de vie des données Supabase + Sous-traitant FAL Inc.**
+**Dernière mise à jour : 4 juillet 2026**
+**Version : 1.5 — Filtrage sécurité automatisé (protection des mineurs) + rétention de l'historique + contrôles de rétention Storage + journaux d'audit de suppression**
 
 ---
 
@@ -32,6 +32,7 @@ Le responsable de traitement au sens du RGPD (Règlement (UE) 2016/679) et de la
 - **Identifiant de session navigateur** (browser fingerprint) : un hash dérivé d'éléments de votre navigateur (canvas, user-agent, résolution écran, fuseau horaire) pour limiter les abus du free-tier. Cet identifiant est non-cookie mais traçant — son chargement est conditionné à votre consentement (cf. article 8).
 - **Adresse IP** : capturée par les Edge Functions Supabase pour des raisons de sécurité (anti-abus, protection contre attaques) et journalisée temporairement.
 - **Logs techniques** (Sentry) : traces d'erreur incluant chemin de la requête et user-agent (sans corps de requête sensible — scrubbing PII activé).
+- **Contrôles de sécurité automatisés** : chaque photo téléversée peut être analysée automatiquement avant traitement afin de vérifier sa conformité à nos conditions d'utilisation — notamment la détection d'images paraissant représenter des personnes mineures (moins de 18 ans), qui sont bloquées avant tout traitement. Cette analyse produit une estimation catégorielle (tranche d'âge apparente) ; elle ne crée aucun gabarit biométrique, n'identifie personne de manière unique et ne constitue pas une identification biométrique.
 
 <a id="character-lock"></a>
 ### 2.3 Données biométriques agrégées et personnages multiples (Character Lock — opt-in uniquement)
@@ -122,6 +123,7 @@ GlowRate peut recevoir et stocker des métadonnées d'abonnement et de transacti
 | Stockage de l'historique de retouches | Exécution du contrat (Art. 6.1.b) |
 | Character Lock — markers biométriques | Consentement explicite (Art. 6.1.a + Art. 9.2.a + Lei 58/2019 Art. 9) |
 | Sécurité, anti-abus, fingerprint | Intérêt légitime (Art. 6.1.f) — limitation des fraudes free-tier |
+| Filtrage sécurité des contenus (détection d'images de mineurs, blocage avant traitement) | Intérêt légitime (Art. 6.1.f — protection des mineurs) + exécution du contrat (Art. 6.1.b — application des CGU) |
 | Paiement (LemonSqueezy) | Exécution du contrat (Art. 6.1.b) |
 | Statistiques d'usage (Analytics) | Consentement (Art. 6.1.a) — désactivable via bandeau cookies |
 | Logs et débogage (Sentry) | Intérêt légitime (Art. 6.1.f) |
@@ -154,16 +156,19 @@ Les transferts vers les États-Unis (Google, Replicate, FAL, LemonSqueezy, Sentr
 |--------|-------|
 | Compte (`auth.users` + `profiles`) | Tant que le compte est actif. Anonymisation après une période d'inactivité prolongée, conformément au principe de minimisation (Art. 5.1.e RGPD) — recommandation EDPB ≈ 24-36 mois. |
 | Photos originales (Storage) | Maximum 90 jours après dernière utilisation, sauf conservation explicite par l'utilisateur. |
-| Photos améliorées (Storage) | 365 jours puis purge, sauf si exportées par l'utilisateur. |
-| Historique de retouches (`history`) | Tant que le compte est actif (purge en cascade lors de la suppression du compte). |
+| Photos améliorées (Storage) | 365 jours maximum, sauf si exportées par l'utilisateur. La suppression est appliquée par des contrôles techniques de rétention, pouvant inclure des opérations de nettoyage contrôlées manuellement et journalisées à des fins de conformité. |
+| Historique de retouches (`history`) | Tant que le compte est actif, avec nettoyages automatiques anticipés : sessions sans résultat sélectionné supprimées après 30 jours ; historique des comptes gratuits/inactifs supprimé après 180 jours d'inactivité ; ou plus tôt selon votre préférence de suppression automatique si vous l'avez configurée. Purge en cascade lors de la suppression du compte, dans la mesure techniquement possible. |
 | Markers biométriques (`characters`, par personnage) | Tant que Character Lock est activé pour ce personnage. Suppression immédiate sur retrait du consentement, suppression du personnage ou suppression du compte. |
 | **Photo de référence personnage** (Storage Supabase, 1 par personnage) | Tant que le personnage existe. Suppression cascade immédiate lors de la suppression du personnage ou du compte. Vous pouvez la remplacer ou la retirer à tout moment depuis `Paramètres > Personnages`. |
 | **Crédits utilisables** (validité d'usage) | **24 mois** à compter de l'achat (cf. CGU article 3.5). |
 | **Enregistrements de transactions financières** (`credit_transactions` : montant, date, identifiants de commande/abonnement LemonSqueezy) | **10 ans** — obligation comptable portugaise (Código IRC + Decreto Regulamentar). Lors de la suppression de votre compte, ces enregistrements sont **anonymisés** (lien à votre identifiant utilisateur retiré) et conservés sous forme pseudonymisée pour respecter cette obligation légale. |
 | Logs techniques Sentry | 30 à 90 jours selon la rétention Sentry. |
 | Browser fingerprint (côté client) | 13 mois maximum (recommandation EDPB harmonisée). |
+| Journaux internes de suppression et de rétention (audit des purges) | 24 mois — utilisés à des fins de conformité, de sécurité et de redevabilité ; ils peuvent contenir votre identifiant utilisateur. |
 
 > **Stockage Supabase et cycle de vie des données** : Les photos téléversées, images générées, métadonnées de score et entrées d'historique peuvent être stockées dans Supabase (base de données et Storage) afin de fournir le service, afficher l'historique utilisateur, permettre les téléchargements et gérer les fonctionnalités du compte. Les données sont supprimées selon les durées de conservation et déclencheurs de suppression décrits dans ce tableau. Certaines suppressions peuvent dépendre des règles de cycle de vie du stockage, des sauvegardes automatiques ou des durées de conservation propres aux fournisseurs externes, indépendamment du déclencheur applicatif.
+
+> **Exceptions de conservation** : certaines données peuvent être conservées au-delà des durées indiquées lorsque cela est nécessaire à la prévention de la fraude, à la sécurité du Service, à la gestion de litiges, ou au respect d'obligations légales (notamment comptables — cf. lignes correspondantes du tableau).
 
 > **Images de référence Character Lock** : Les images de référence Character Lock sont conservées uniquement tant que le personnage/profil reste actif et que le consentement utilisateur demeure valide. La suppression du personnage, le retrait du consentement ou la suppression du compte déclenche la suppression au niveau applicatif selon les règles applicables de stockage et de base de données. Les politiques de sauvegarde et de cycle de vie du stockage de Supabase peuvent régir de manière indépendante la durée de persistance des données au niveau infrastructure après la suppression applicative.
 
@@ -217,7 +222,7 @@ Consentement enregistré dans le LocalStorage de votre navigateur (clé `glowrat
 |-------|-------------------|
 | **Accès** (Art. 15) | Profil + Historique visibles directement dans l'application |
 | **Rectification** (Art. 16) | Modifier votre profil dans `Paramètres` |
-| **Effacement / droit à l'oubli** (Art. 17) | Bouton « Supprimer mon compte et mes données » dans `Profil` → suppression immédiate de : compte, profil, photos Storage, marqueurs biométriques, historique. Les **enregistrements de transactions financières** sont **anonymisés** (lien identifiant retiré) puis conservés 10 ans pour obligation comptable portugaise (Código IRC) — conforme RGPD Art. 17.3.b (obligation légale). |
+| **Effacement / droit à l'oubli** (Art. 17) | Bouton « Supprimer mon compte et mes données » dans `Profil` → suppression immédiate de : compte, profil, photos Storage, marqueurs biométriques, historique. Les **enregistrements de transactions financières** sont **anonymisés** (lien identifiant retiré) puis conservés 10 ans pour obligation comptable portugaise (Código IRC) — conforme RGPD Art. 17.3.b (obligation légale). La suppression d'une entrée d'historique individuelle supprime également, dans la mesure techniquement possible, les images stockées associées. |
 | **Limitation** (Art. 18) | Sur demande à `privacy@glowrate.io` |
 | **Portabilité** (Art. 20) | Export ZIP (photos) + JSON (données) sur demande à `privacy@glowrate.io` ou via fonctionnalité d'export à venir |
 | **Opposition** (Art. 21) | Désactivation des analytics via bandeau cookies + désactivation de Character Lock dans `Paramètres` |

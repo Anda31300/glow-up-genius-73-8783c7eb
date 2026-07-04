@@ -1,7 +1,7 @@
 # Terms of Service — GlowRate
 
-**Last updated: April 26, 2026**
-**Version: 1.1 — Portugal jurisdiction**
+**Last updated: July 4, 2026**
+**Version: 1.2 — Zero-output credit restoration + automated minor screening + inactivity cleanup**
 
 ---
 
@@ -59,10 +59,13 @@ Credits are consumed when a generation request is successfully processed.
 **Automatic credit restoration** (technical failures only):
 | Case | Cap | Technical reference |
 |------|-----|---------------------|
-| SSE flow failure before first variant is generated | Up to 20 credits | `refund_credits_sse_failure` |
+| Initial generation delivering zero usable variants (technical failure) | Up to 20 credits | `refund_credits_sse_failure` |
+| Paid refinement with no delivered result | Exact debited amount, up to 80 credits | `refund_credits_refinement` |
 | Auto-Pilot: credits saved by system optimisation | Up to 15 credits | `refund_credits_autopilot` |
 
 Generated results are AI-based and may vary. Dissatisfaction with style, quality, resemblance, or subjective output does **not** automatically qualify for a credit restoration or cash refund.
+
+Non-credit-consuming operations, as well as test or administration accounts, do not trigger any automatic credit restoration.
 
 Cash refunds, subscription refunds, and exceptional billing issues are reviewed on a case-by-case basis. Contact support@glowrate.io to open a request.
 
@@ -154,7 +157,8 @@ GlowRate strives for 24/7 availability but does not guarantee zero interruption 
 ## 10. Personal data
 
 Personal-data processing is governed by the [Privacy Policy](./PRIVACY_POLICY.en.md), itself compliant with the **GDPR** and **Lei n.º 58/2019**. In particular:
-- The user may **delete their account at any time** via `Profile > Delete my account` (immediate effect on account, profile, Storage photos and biometric markers).
+- The user may **delete their account at any time** via `Profile > Delete my account` (immediate effect on account, profile, Storage photos — including images associated with the history, where technically possible — and biometric markers).
+- For free or inactive accounts, the enhancement history may be automatically removed after **180 days of inactivity**, and sessions with no selected result after **30 days** — see [Privacy Policy](./PRIVACY_POLICY.en.md) article 5.
 - **Financial transaction records** are **anonymised** (user-ID link removed) and kept for 10 years to comply with the Portuguese accounting obligation (Código IRC).
 - Biometric markers processing ("Character Lock") is **strictly opt-in** and revocable at any time.
 
@@ -185,6 +189,7 @@ GlowRate categorically prohibits:
 - Uploading or generating images of minors for aesthetic enhancement or modification
 - Using the Service to process any content involving a person whose estimated age is under 18
 - If a minor's face is detected, generation is automatically refused
+- This check relies on automated image analysis before processing (estimation of an apparent age category — no biometric identification, no unique identification of the person); when an image is blocked before processing in the normal flow, no credit is deducted
 
 **Public figures and celebrities**
 - Creating non-consensual images of public figures, politicians, artists or celebrities

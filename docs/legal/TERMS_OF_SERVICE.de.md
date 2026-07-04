@@ -1,7 +1,7 @@
 # Allgemeine Nutzungsbedingungen — GlowRate
 
-**Letzte Aktualisierung: 26. April 2026**
-**Version: 1.1 — Rechtsprechung Portugal**
+**Letzte Aktualisierung: 4. Juli 2026**
+**Version: 1.2 — Credit-Wiederherstellung bei Null-Ergebnis + automatisierte Minderjährigen-Prüfung + Inaktivitätsbereinigung**
 
 ---
 
@@ -59,10 +59,13 @@ Credits werden verbraucht, wenn eine Generierungsanfrage erfolgreich verarbeitet
 **Automatische Credit-Wiederherstellung** (nur bei technischen Fehlern):
 | Fall | Obergrenze | Technische Referenz |
 |------|-----------|---------------------|
-| SSE-Fluss-Fehler vor der ersten Variante | Bis zu 20 Credits | `refund_credits_sse_failure` |
+| Erstgenerierung ohne eine einzige nutzbare Variante (technischer Fehler) | Bis zu 20 Credits | `refund_credits_sse_failure` |
+| Bezahltes Refinement ohne geliefertes Ergebnis | Exakt abgebuchter Betrag, bis zu 80 Credits | `refund_credits_refinement` |
 | Auto-Pilot: systemseitig ausgelöste Einsparungen | Bis zu 15 Credits | `refund_credits_autopilot` |
 
 Von KI generierte Ergebnisse können variieren. Unzufriedenheit mit Stil, Qualität, Ähnlichkeit oder dem subjektiven Ergebnis stellt **keinen** automatischen Credit-Wiederherstellungs- oder Erstattungsfall dar.
+
+Vorgänge, die keine Credits verbrauchen, sowie Test- oder Administrationskonten lösen keine automatische Credit-Wiederherstellung aus.
 
 Barauszahlungen, Abonnementrückerstattungen und außerordentliche Abrechnungsstreitigkeiten werden im Einzelfall geprüft. Kontaktieren Sie support@glowrate.io, um eine Anfrage zu eröffnen.
 
@@ -154,7 +157,8 @@ GlowRate bemüht sich um eine 24/7-Verfügbarkeit, garantiert jedoch keine volls
 ## 10. Personenbezogene Daten
 
 Die Verarbeitung personenbezogener Daten richtet sich nach der [Datenschutzerklärung](./PRIVACY_POLICY.de.md), die ihrerseits der **DSGVO** und der **Lei n.º 58/2019** entspricht. Insbesondere:
-- Der Nutzer kann **sein Konto jederzeit löschen** über `Profil > Konto löschen` (sofortige Wirkung auf Konto, Profil, Storage-Fotos und biometrische Marker).
+- Der Nutzer kann **sein Konto jederzeit löschen** über `Profil > Konto löschen` (sofortige Wirkung auf Konto, Profil, Storage-Fotos — einschließlich der mit der Historie verknüpften Bilder, soweit technisch möglich — und biometrische Marker).
+- Bei kostenlosen oder inaktiven Konten kann die Bearbeitungshistorie nach **180 Tagen Inaktivität** automatisch gelöscht werden, Sitzungen ohne ausgewähltes Ergebnis nach **30 Tagen** — siehe [Datenschutzerklärung](./PRIVACY_POLICY.de.md) Abschnitt 5.
 - **Finanztransaktionsaufzeichnungen** werden **anonymisiert** (Nutzerkennung entfernt) und 10 Jahre für die portugiesische Buchhaltungspflicht aufbewahrt (Código IRC).
 - Die Verarbeitung biometrischer Marker («Character Lock») ist **strikt opt-in** und jederzeit widerrufbar.
 
@@ -185,6 +189,7 @@ GlowRate verbietet kategorisch:
 - Bilder von Minderjährigen zum Zweck der ästhetischen Verbesserung oder Modifikation hochzuladen oder zu generieren
 - Den Dienst zur Verarbeitung von Inhalten zu verwenden, die Personen zeigen, deren geschätztes Alter unter 18 Jahren liegt
 - Bei Erkennung eines minderjährigen Gesichts wird die Generierung automatisch abgelehnt
+- Diese Prüfung beruht auf einer automatisierten Bildanalyse vor der Verarbeitung (Einschätzung einer scheinbaren Altersgruppe — keine biometrische Identifizierung, keine eindeutige Identifizierung der Person); wird ein Bild im normalen Ablauf vor der Verarbeitung blockiert, werden keine Credits abgebucht
 
 **Öffentliche Persönlichkeiten und Prominente**
 - Unzugestimmte Bilder von öffentlichen Persönlichkeiten, Politikern, Künstlern oder Prominenten zu erstellen

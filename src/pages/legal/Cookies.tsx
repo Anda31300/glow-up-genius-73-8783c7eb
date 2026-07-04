@@ -9,7 +9,7 @@ const STORAGE_KEY = "glowrate_cookie_consent";
 
 const cookiesFr = `# Politique cookies — GlowRate
 
-**Dernière mise à jour : 26 avril 2026**
+**Dernière mise à jour : 4 juillet 2026**
 
 GlowRate utilise un nombre minimal de traceurs pour fonctionner et, avec votre accord, mesurer l'usage du Service et limiter les abus.
 
@@ -22,7 +22,7 @@ GlowRate utilise un nombre minimal de traceurs pour fonctionner et, avec votre a
 | **Strictement nécessaires** | Session, langue, panier de crédits, préférence de thème | Non — exemptés ePrivacy |
 | **Mesure d'audience** | Google Analytics 4 (événements anonymisés) | **Oui** |
 | **Empreinte navigateur** | Hash canvas + user-agent + écran + fuseau horaire (anti-abus free-tier) | **Oui** |
-| **Tiers paiement** (à venir avec Stripe) | Cookies Stripe sur la page de paiement | **Oui** |
+| **Tiers paiement** | Cookies LemonSqueezy sur la page de paiement hébergée | **Oui** |
 
 ---
 
@@ -44,7 +44,7 @@ Pour la liste complète des données collectées et les bases légales associée
 
 const cookiesEn = `# Cookies Policy — GlowRate
 
-**Last updated: April 26, 2026**
+**Last updated: July 4, 2026**
 
 GlowRate uses a minimal number of trackers to function and, with your consent, to measure Service usage and limit abuse.
 
@@ -57,7 +57,7 @@ GlowRate uses a minimal number of trackers to function and, with your consent, t
 | **Strictly necessary** | Session, language, credits cart, theme preference | No — ePrivacy exempt |
 | **Audience measurement** | Google Analytics 4 (anonymised events) | **Yes** |
 | **Browser fingerprint** | Hash of canvas + user-agent + screen + timezone (free-tier anti-abuse) | **Yes** |
-| **Payment third party** (upcoming with Stripe) | Stripe cookies on the payment page | **Yes** |
+| **Payment third party** | LemonSqueezy cookies on the hosted payment page | **Yes** |
 
 ---
 

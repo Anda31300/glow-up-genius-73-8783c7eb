@@ -1,7 +1,7 @@
 # Registre des activités de traitement — GlowRate
 
 **Article 30 du RGPD + Lei n.º 58/2019 — Tenu par le responsable de traitement**
-**Dernière mise à jour : 27 avril 2026 | Version 1.2 — Juridiction Portugal + Multi-Personnage B.2**
+**Dernière mise à jour : 4 juillet 2026 | Version 1.4 — Filtrage sécurité des contenus (détection mineurs) + mesures de rétention automatisées**
 
 ---
 
@@ -44,8 +44,8 @@
 | **Destinataires** | Google LLC (Gemini) ; Replicate Inc. (Nano Banana, FLUX) ; FAL Inc. fal.ai (fallback génération) ; Supabase (Storage) |
 | **Transferts hors UE** | Oui — États-Unis (Google US, Replicate US, FAL US) |
 | **Garanties transfert** | Clauses Contractuelles Types (CCT 2021/914) ; EU-US Data Privacy Framework lorsque applicable |
-| **Durée de conservation** | Photos originales : 90 jours max ; Photos améliorées : 365 jours max ; purge en cascade lors de la suppression du compte. La suppression est déclenchée au niveau applicatif ; les sauvegardes et règles de cycle de vie Supabase peuvent prolonger la rétention au niveau infrastructure. |
-| **Mesures de sécurité** | TLS 1.3 transit ; chiffrement at-rest Supabase ; RLS sur table `history` ; pas de réutilisation pour entraînement |
+| **Durée de conservation** | Photos originales : 90 jours max ; Photos améliorées : 365 jours max (purge appliquée par contrôles techniques de rétention, incluant à ce jour des opérations de nettoyage contrôlées manuellement et auditées, dans l'attente d'une automatisation complète) ; Historique : nettoyages automatiques anticipés — sessions sans résultat sélectionné après 30 jours, comptes gratuits/inactifs après 180 jours d'inactivité, ou préférence utilisateur `auto_delete_days` (mesure de minimisation Art. 5.1.c) ; purge en cascade lors de la suppression du compte. La suppression est déclenchée au niveau applicatif ; les sauvegardes et règles de cycle de vie Supabase peuvent prolonger la rétention au niveau infrastructure. |
+| **Mesures de sécurité** | TLS 1.3 transit ; chiffrement at-rest Supabase ; RLS sur table `history` ; pas de réutilisation pour entraînement. **Rétention appliquée par** : purge automatisée quotidienne de l'historique (pg_cron → `purge_expired_history`, avec fonction de prévisualisation read-only `purge_expired_history_preview`) ; nettoyage Storage en mode dry-run par défaut, exécution destructive uniquement manuelle sous autorisation forte (service-role + secret) — **aucune suppression Storage automatisée** ; journal d'audit des suppressions (`data_purge_audit`) à des fins de redevabilité (conservé 24 mois). |
 
 ---
 
@@ -141,6 +141,21 @@
 
 ---
 
+## Traitement n° 9 — Filtrage sécurité des contenus (détection d'images de mineurs)
+
+| Champ | Valeur |
+|-------|--------|
+| **Finalité** | Analyse automatisée de chaque photo téléversée, avant traitement, afin d'appliquer l'interdiction des images représentant des personnes mineures (moins de 18 ans), de protéger les mineurs et de faire respecter les CGU |
+| **Base légale** | Intérêt légitime (Art. 6.1.f — protection des mineurs, prévention des abus) ; exécution du contrat (Art. 6.1.b — application des CGU) |
+| **Catégories de données** | Photo téléversée ; résultat d'analyse de sécurité (estimation catégorielle de tranche d'âge apparente). **Aucun gabarit biométrique, aucune identification unique de la personne — il ne s'agit pas d'une identification biométrique** |
+| **Catégories de personnes** | Utilisateurs téléversant des photos |
+| **Destinataires** | Google LLC (Gemini — analyse vision) ; Supabase (infrastructure) |
+| **Transferts hors UE** | Oui — Google US (CCT 2021/914 + EU-US DPF lorsque applicable) |
+| **Durée de conservation** | Le résultat du filtrage est rattaché à l'analyse concernée ; aucun profil de sécurité dédié n'est constitué. Dans le flux normal, les images bloquées avant traitement ne sont pas conservées dans l'historique et aucun crédit n'est débité |
+| **Mesures de sécurité** | Blocage avant traitement et avant débit de crédits dans le flux normal ; garde défensive côté serveur au moment de la génération ; messages neutres présentés à l'utilisateur |
+
+---
+
 ## Synthèse — Matrice des transferts hors UE
 
 | Sous-traitant | Pays | Données | Garantie |
@@ -173,3 +188,4 @@
 | 1.1 | 2026-04-26 | **Migration juridiction Portugal** : CNIL → CNPD ; Code commerce L123-22 → Código IRC ; conservation comptable 6 ans → 10 ans avec anonymisation à la suppression du compte ; suppression du « Représentant UE basé en France » (éditeur établi PT) ; cadre cookies aligné Lei 41/2004 + Orientações CNPD ; identité éditeur PT (raison sociale, NIPC, siège). |
 | 1.2 | 2026-04-27 | **Multi-personnage B.2** : Traitement #3 étendu pour supporter jusqu'à 5 personnages par utilisateur, chacun avec consentement séparé. Ajout du stockage d'une **photo de référence par personnage** (Storage privé, URL signée 1h) pour la génération « depuis personnage » (Magic Transform sans upload). Transferts hors UE étendus à Google + Replicate pour cette photo lors des inférences. DPIA renforcé recommandé. RLS strict cross-personnage (cross-user leak prévention). |
 | 1.3 | 2026-06-13 | **FAL Inc. (fal.ai)** ajouté comme sous-traitant génération d'images (fallback). Clarification du cycle de vie des données Supabase dans Traitement n°2 : suppression déclenchée au niveau applicatif, sauvegardes et règles infrastructure Supabase indépendantes. |
+| 1.4 | 2026-07-04 | **Alignement légal B2/B2B3** : ajout du Traitement n°9 (filtrage sécurité automatisé des contenus / détection d'images de mineurs — sans identification biométrique ni identification unique). Traitement n°2 enrichi : mesures de rétention documentées (purge quotidienne automatisée de l'historique via pg_cron + fonction de prévisualisation read-only ; journal d'audit `data_purge_audit` ; nettoyage Storage manuel contrôlé, dry-run par défaut — **aucune suppression Storage automatisée**) ; nettoyages anticipés de l'historique (sessions abandonnées 30 j, inactivité freemium 180 j, préférence utilisateur). Correction de l'incohérence de version d'en-tête (l'en-tête indiquait 1.2 alors que la révision 1.3 existait). |
