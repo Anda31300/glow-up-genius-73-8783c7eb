@@ -52,3 +52,16 @@ verify_jwt = false
 
 [functions.health]
 verify_jwt = false
+
+# Stripe Phase B — the webhook receives unauthenticated calls from Stripe
+# (authenticated by Stripe-Signature HMAC on the raw body, NOT by JWT).
+# Lesson from the LemonSqueezy webhook, which was deployed verify_jwt=true
+# and therefore could never receive a single provider event.
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = true
+
+[functions.create-portal-session]
+verify_jwt = true

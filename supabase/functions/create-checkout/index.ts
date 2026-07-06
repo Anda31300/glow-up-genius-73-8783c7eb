@@ -1,29 +1,52 @@
 /**
- * create-checkout — Generate a LemonSqueezy checkout URL (Sprint 2)
+ * create-checkout — Create a Stripe Checkout Session (Phase B, TEST MODE)
  *
  * POST /functions/v1/create-checkout
  * Authorization: Bearer <supabase_user_jwt>   (required)
- * Body: { "sku": "essential_monthly" | "boost_xl" | ... }
+ * Body: { "sku": "essential_monthly" | "boost_xl" | ..., "locale": "fr" (optional) }
  *
- * Returns: { "checkout_url": "https://..." }
+ * Returns: { "checkout_url": "https://checkout.stripe.com/..." }
+ * Errors (JSON { error }): UNAUTHORIZED · INVALID_JSON · INVALID_SKU ·
+ *   ACCOUNT_BLOCKED · ALREADY_ON_PLAN · SUBSCRIPTION_ACTIVE_USE_PORTAL ·
+ *   MOBILE_SUBSCRIPTION_ACTIVE · CHECKOUT_NOT_CONFIGURED
  *
- * The user_id and email are injected server-side from the JWT — never trusted from the client.
- * Variant IDs live in Supabase secrets (LEMONSQUEEZY_VARIANT_*) — never in the frontend bundle.
+ * Frontend contract preserved from the LemonSqueezy version: { sku } → { checkout_url }.
+ * user_id/email are injected server-side from the JWT — never trusted from the client.
+ * Price IDs live in Supabase secrets (STRIPE_PRICE_*) — never in the frontend bundle.
+ *
+ * D-4: no web trials — sessions are created without any trial period.
+ * D-6: one active paid subscription at a time —
+ *   · active Stripe sub  → SUBSCRIPTION_ACTIVE_USE_PORTAL (change plan via Portal)
+ *   · paid tier WITHOUT a Stripe sub (RevenueCat/mobile origin) → MOBILE_SUBSCRIPTION_ACTIVE
+ *   · boosts stay allowed for any paid tier (one-time packs, no second entitlement path)
+ * Art. 7.2: mandatory consent checkbox (immediate execution / withdrawal loss)
+ *   rendered by Stripe Checkout via consent_collection + custom_text.
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { isAllowedSku, checkoutUrlFromSku, type AllowedSku } from '../_shared/lemonsqueezyClient.ts';
+import {
+  isAllowedSku, isSubscriptionSku, priceIdFromSku, stripeApi, siteUrl,
+  CONSENT_72_MESSAGE, checkoutLocale, type AllowedSku,
+} from '../_shared/stripeClient.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-device-fp, baggage, sentry-trace, traceparent, tracestate',
 };
 
+const PAID_STATUSES = new Set(['essential', 'pro', 'elite', 'basic', 'standard', 'ultra', 'trialing']);
+const ACTIVE_STRIPE_STATUSES = ['active', 'trialing', 'past_due'];
+
+function jsonRes(status: number, body: Record<string, unknown>): Response {
+  return new Response(JSON.stringify(body), {
+    status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
-
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405, headers: corsHeaders });
   }
@@ -31,11 +54,7 @@ Deno.serve(async (req) => {
   // ── 1. Validate JWT ─────────────────────────────────────────────────────────
   const authHeader = req.headers.get('Authorization') ?? '';
   const token = authHeader.replace('Bearer ', '').trim();
-  if (!token) {
-    return new Response(JSON.stringify({ error: 'UNAUTHORIZED' }), {
-      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  if (!token) return jsonRes(401, { error: 'UNAUTHORIZED' });
 
   const supabaseAdmin = createClient(
     Deno.env.get('SUPABASE_URL')!,
@@ -43,77 +62,127 @@ Deno.serve(async (req) => {
   );
 
   const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
-  if (authError || !user) {
-    return new Response(JSON.stringify({ error: 'UNAUTHORIZED' }), {
-      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  if (authError || !user) return jsonRes(401, { error: 'UNAUTHORIZED' });
 
   const userId = user.id;
   const email = user.email ?? '';
 
   // ── 2. Parse and validate SKU ───────────────────────────────────────────────
-  let body: { sku?: string };
+  let body: { sku?: string; locale?: string };
   try {
     body = await req.json();
   } catch {
-    return new Response(JSON.stringify({ error: 'INVALID_JSON' }), {
-      status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return jsonRes(400, { error: 'INVALID_JSON' });
   }
 
   const sku = body.sku ?? '';
-  if (!isAllowedSku(sku)) {
-    return new Response(JSON.stringify({ error: 'INVALID_SKU' }), {
-      status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  if (!isAllowedSku(sku)) return jsonRes(400, { error: 'INVALID_SKU' });
 
   // ── 3. Business rules ───────────────────────────────────────────────────────
   const { data: profile } = await supabaseAdmin
     .from('profiles')
-    .select('subscription_status, is_blocked')
+    .select('subscription_status, is_blocked, stripe_customer_id, language')
     .eq('id', userId)
     .single();
 
-  if (profile?.is_blocked) {
-    return new Response(JSON.stringify({ error: 'ACCOUNT_BLOCKED' }), {
-      status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  if (profile?.is_blocked) return jsonRes(403, { error: 'ACCOUNT_BLOCKED' });
 
-  // Prevent re-subscribing to current plan (subscription SKUs only)
-  const isSubscriptionSku = !sku.startsWith('boost_');
-  if (isSubscriptionSku) {
+  const subscriptionMode = isSubscriptionSku(sku as AllowedSku);
+
+  if (subscriptionMode) {
     const tierFromSku = sku.replace('_monthly', '').replace('_yearly', '');
     if (profile?.subscription_status === tierFromSku) {
-      return new Response(JSON.stringify({ error: 'ALREADY_ON_PLAN' }), {
-        status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonRes(409, { error: 'ALREADY_ON_PLAN' });
+    }
+
+    // D-6: one active paid subscription at a time.
+    if (PAID_STATUSES.has((profile?.subscription_status as string) ?? '')) {
+      const { data: stripeSub } = await supabaseAdmin
+        .from('stripe_subscriptions')
+        .select('subscription_id, stripe_status')
+        .eq('user_id', userId)
+        .in('stripe_status', ACTIVE_STRIPE_STATUSES)
+        .maybeSingle();
+
+      if (stripeSub) {
+        // Existing web subscription → plan changes go through the Billing Portal
+        return jsonRes(409, { error: 'SUBSCRIPTION_ACTIVE_USE_PORTAL' });
+      }
+      // Paid entitlement with no Stripe subscription → mobile (RevenueCat) origin
+      return jsonRes(409, { error: 'MOBILE_SUBSCRIPTION_ACTIVE' });
     }
   }
 
-  // ── 4. Build checkout URL ───────────────────────────────────────────────────
-  const baseUrl = checkoutUrlFromSku(sku as AllowedSku);
-  if (!baseUrl) {
-    console.error(`[create-checkout] Variant ID not configured for SKU: ${sku}`);
-    return new Response(JSON.stringify({ error: 'CHECKOUT_NOT_CONFIGURED' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+  // ── 4. Resolve Stripe price ─────────────────────────────────────────────────
+  const priceId = priceIdFromSku(sku as AllowedSku);
+  if (!priceId) {
+    console.error(`[create-checkout] STRIPE_PRICE_* not configured for SKU: ${sku}`);
+    return jsonRes(500, { error: 'CHECKOUT_NOT_CONFIGURED' });
   }
 
-  const params = new URLSearchParams({
-    'checkout[custom][user_id]': userId,
-    'checkout[success_url]': 'https://glowrate.io/billing?checkout=success',
-    'checkout[cancel_url]': 'https://glowrate.io/plans?checkout=cancelled',
-  });
-  if (email) params.set('checkout[email]', email);
+  try {
+    // ── 5. Get or create the Stripe Customer (required for the Billing Portal) ─
+    let customerId = (profile?.stripe_customer_id as string | null) ?? null;
+    if (!customerId) {
+      const customer = await stripeApi('/customers', {
+        ...(email ? { email } : {}),
+        'metadata[user_id]': userId,
+      });
+      customerId = String(customer.id);
+      await supabaseAdmin.from('profiles')
+        .update({ stripe_customer_id: customerId, updated_at: new Date().toISOString() })
+        .eq('id', userId);
+    }
 
-  const checkoutUrl = `${baseUrl}?${params.toString()}`;
+    // ── 6. Create the Checkout Session ──────────────────────────────────────────
+    const lang = body.locale ?? (profile?.language as string | undefined);
+    const consentMessage = CONSENT_72_MESSAGE[lang ?? 'en'] ?? CONSENT_72_MESSAGE.en;
+    const base = siteUrl();
 
-  console.log(`[create-checkout] ${userId} → ${sku}`);
+    const params: Record<string, string> = {
+      mode: subscriptionMode ? 'subscription' : 'payment',
+      customer: customerId,
+      client_reference_id: userId,
+      'line_items[0][price]': priceId,
+      'line_items[0][quantity]': '1',
+      'metadata[sku]': sku,
+      'metadata[user_id]': userId,
+      success_url: `${base}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}/checkout/cancel`,
+      locale: checkoutLocale(lang),
+      // Art. 7.2 — mandatory consent (immediate execution / withdrawal loss)
+      'consent_collection[terms_of_service]': 'required',
+      'custom_text[terms_of_service_acceptance][message]': consentMessage,
+    };
 
-  return new Response(JSON.stringify({ checkout_url: checkoutUrl }), {
-    status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
+    if (subscriptionMode) {
+      // D-4: no trial params. Metadata propagated to the subscription object
+      // so every future webhook resolves user/sku without ordering assumptions.
+      params['subscription_data[metadata][sku]'] = sku;
+      params['subscription_data[metadata][user_id]'] = userId;
+    } else {
+      // Boosts: metadata propagated to the PaymentIntent → charge.metadata
+      // (charge.refunded correlates refunds without extra API calls).
+      params['payment_intent_data[metadata][sku]'] = sku;
+      params['payment_intent_data[metadata][user_id]'] = userId;
+    }
+
+    // D-3: tax-inclusive pricing. automatic_tax only once Stripe Tax is
+    // configured in the Dashboard — gated by secret to avoid hard failures.
+    if ((Deno.env.get('STRIPE_TAX_ENABLED') ?? '') === 'true') {
+      params['automatic_tax[enabled]'] = 'true';
+    }
+
+    const session = await stripeApi('/checkout/sessions', params);
+    const checkoutUrl = String(session.url ?? '');
+    if (!checkoutUrl) return jsonRes(500, { error: 'CHECKOUT_NOT_CONFIGURED' });
+
+    console.log(`[create-checkout] ${userId} → ${sku} (${subscriptionMode ? 'subscription' : 'payment'})`);
+    return jsonRes(200, { checkout_url: checkoutUrl });
+
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(`[create-checkout] Stripe error for ${sku}:`, msg);
+    return jsonRes(500, { error: 'CHECKOUT_NOT_CONFIGURED' });
+  }
 });

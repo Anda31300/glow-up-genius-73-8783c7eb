@@ -24,6 +24,8 @@ const History = lazy(() => import("./pages/History"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Plans = lazy(() => import("./pages/Plans"));
+const CheckoutSuccess = lazy(() => import("./pages/CheckoutSuccess"));
+const CheckoutCancel = lazy(() => import("./pages/CheckoutCancel"));
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
 const AdminScoringDiagnostics = lazy(() => import("./pages/AdminScoringDiagnostics"));
@@ -156,6 +158,8 @@ const App = () => {
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/plans" element={<Plans />} />
+                    <Route path="/checkout/success" element={<CheckoutSuccess />} />
+                    <Route path="/checkout/cancel" element={<CheckoutCancel />} />
                     <Route path="/before-after" element={<BeforeAfter />} />
                     <Route path="/how-it-works" element={<HowItWorks />} />
                     <Route path="/faq" element={<Faq />} />

@@ -56,6 +56,25 @@ const Profile = () => {
   const { isComplete: onboardingComplete } = useOnboardingChecklist();
   const PAID_STATUSES = new Set(['essential', 'elite', 'basic', 'standard', 'pro', 'ultra']);
   const isPaidUser = PAID_STATUSES.has(profile?.subscription_status as string);
+  const [portalLoading, setPortalLoading] = useState(false);
+
+  const handleManageSubscription = async () => {
+    if (portalLoading) return;
+    setPortalLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-portal-session', { body: {} });
+      if (error) throw error;
+      if (data?.portal_url) {
+        window.location.href = data.portal_url as string;
+      } else {
+        throw new Error('No portal URL returned');
+      }
+    } catch {
+      // Mobile-origin subscribers have no Stripe billing account — route them to Plans
+      toast.info(t('profile.manageSubscriptionUnavailable'));
+      setPortalLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -283,6 +302,18 @@ const Profile = () => {
                   >
                     {t('profile.buyCredits')}
                   </Button>
+                  {isPaidUser && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="w-full mt-2"
+                      onClick={handleManageSubscription}
+                      disabled={portalLoading}
+                    >
+                      <CreditCard className="w-4 h-4 mr-1" />
+                      {t('profile.manageSubscription')}
+                    </Button>
+                  )}
                 </div>
               </div>
             </Card>

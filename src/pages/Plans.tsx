@@ -25,6 +25,7 @@ const Plans = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [portalLoading, setPortalLoading] = useState(false);
   const platform = getClientPlatform();
 
   useEffect(() => {
@@ -73,13 +74,39 @@ const Plans = () => {
         throw new Error('No checkout URL returned');
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg === 'ALREADY_ON_PLAN') {
+      let code = '';
+      const ctx = (err as { context?: Response })?.context;
+      if (ctx && typeof ctx.json === 'function') {
+        try { code = ((await ctx.json()) as { error?: string })?.error ?? ''; } catch { /* body not JSON */ }
+      }
+      if (!code && err instanceof Error) code = err.message;
+      if (code === 'ALREADY_ON_PLAN') {
         toast.info(t('plans.alreadyOnPlan'));
+      } else if (code === 'SUBSCRIPTION_ACTIVE_USE_PORTAL') {
+        toast.info(t('plans.subActiveUsePortal'));
+      } else if (code === 'MOBILE_SUBSCRIPTION_ACTIVE') {
+        toast.info(t('plans.mobileSubActive'));
       } else {
         toast.error(t('plans.checkoutError') || 'Checkout unavailable. Please try again.');
       }
       setCheckoutLoading(false);
+    }
+  };
+
+  const handleOpenPortal = async () => {
+    if (portalLoading) return;
+    setPortalLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-portal-session', { body: {} });
+      if (error) throw error;
+      if (data?.portal_url) {
+        window.location.href = data.portal_url as string;
+      } else {
+        throw new Error('No portal URL returned');
+      }
+    } catch {
+      toast.error(t('plans.portalError'));
+      setPortalLoading(false);
     }
   };
 
@@ -383,6 +410,19 @@ const Plans = () => {
             );
           })}
         </div>
+
+        <p className="text-xs text-muted-foreground/70 text-center max-w-md mx-auto mt-4 px-4">
+          {t('plans.autoRenewDisclosure')}{' '}
+          <a href="/legal/terms" className="underline hover:text-foreground">{t('plans.viewTerms')}</a>
+        </p>
+
+        {currentPlan !== 'freemium' && platform === 'web' && (
+          <div className="text-center mt-3">
+            <Button variant="outline" size="sm" onClick={handleOpenPortal} disabled={portalLoading}>
+              {t('plans.manageSubscription')}
+            </Button>
+          </div>
+        )}
 
         {billingCycle === 'yearly' && (
           <p className="text-xs text-muted-foreground/60 text-center max-w-md mx-auto mt-4 px-4">
