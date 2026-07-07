@@ -8,6 +8,14 @@
  * ── Required Edge Function secrets (Supabase → Settings → Edge Functions) ──
  *   STRIPE_SECRET_KEY                  sk_test_… (NEVER sk_live_ in Phase B)
  *   STRIPE_WEBHOOK_SECRET              whsec_… (test endpoint secret)
+ *
+ * ⚠️ WEBHOOK API VERSION PIN (P0 — found in Phase B dynamic tests 2026-07-07):
+ * The Stripe webhook endpoint MUST be created with api_version=2024-06-20.
+ * Under 2025+ API versions (Basil restructure), invoice payloads lose
+ * `lines.data[].price` and top-level `subscription`, and subscription objects
+ * lose top-level `current_period_end` — the stripe-webhook handlers then skip
+ * every RENEWAL with `unknown_price:` and subscribers never get their monthly
+ * refill. Applies to the LIVE endpoint in Phase C as well.
  *   STRIPE_PRICE_ESSENTIAL_MONTHLY     price_…   ┐
  *   STRIPE_PRICE_ESSENTIAL_YEARLY      price_…   │
  *   STRIPE_PRICE_PRO_MONTHLY           price_…   │
