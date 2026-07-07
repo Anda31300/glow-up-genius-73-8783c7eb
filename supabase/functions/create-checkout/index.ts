@@ -139,6 +139,12 @@ Deno.serve(async (req) => {
     const consentMessage = CONSENT_72_MESSAGE[lang ?? 'en'] ?? CONSENT_72_MESSAGE.en;
     const base = siteUrl();
 
+    // Managed Payments (Stripe = merchant of record, sold via Link).
+    // Requires Stripe-Version ≥2025-03-31.basil on the session request and an
+    // eligible product tax_code (txcd_10103001 SaaS, set on all 8 products).
+    const managedPayments =
+      (Deno.env.get('STRIPE_MANAGED_PAYMENTS_ENABLED') ?? '') === 'true';
+
     const params: Record<string, string> = {
       mode: subscriptionMode ? 'subscription' : 'payment',
       customer: customerId,
@@ -150,10 +156,17 @@ Deno.serve(async (req) => {
       success_url: `${base}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/checkout/cancel`,
       locale: checkoutLocale(lang),
-      // Art. 7.2 — mandatory consent (immediate execution / withdrawal loss)
-      'consent_collection[terms_of_service]': 'required',
-      'custom_text[terms_of_service_acceptance][message]': consentMessage,
     };
+
+    if (!managedPayments) {
+      // Art. 7.2 — mandatory consent (immediate execution / withdrawal loss).
+      // Under Managed Payments both params are rejected by Stripe: custom_text
+      // is forbidden outright, and consent_collection requires a ToS URL in the
+      // Dashboard public settings. Link (merchant of record) collects its own
+      // purchase consent on the hosted page instead.
+      params['consent_collection[terms_of_service]'] = 'required';
+      params['custom_text[terms_of_service_acceptance][message]'] = consentMessage;
+    }
 
     if (subscriptionMode) {
       // D-4: no trial params. Metadata propagated to the subscription object
@@ -167,13 +180,20 @@ Deno.serve(async (req) => {
       params['payment_intent_data[metadata][user_id]'] = userId;
     }
 
-    // D-3: tax-inclusive pricing. automatic_tax only once Stripe Tax is
-    // configured in the Dashboard — gated by secret to avoid hard failures.
-    if ((Deno.env.get('STRIPE_TAX_ENABLED') ?? '') === 'true') {
+    // Forbidden params under Managed Payments (automatic_tax among them) must
+    // not be sent — Stripe computes tax itself as merchant of record.
+    if (managedPayments) {
+      params['managed_payments[enabled]'] = 'true';
+    } else if ((Deno.env.get('STRIPE_TAX_ENABLED') ?? '') === 'true') {
+      // D-3: tax-inclusive pricing. automatic_tax only once Stripe Tax is
+      // configured in the Dashboard — gated by secret to avoid hard failures.
       params['automatic_tax[enabled]'] = 'true';
     }
 
-    const session = await stripeApi('/checkout/sessions', params);
+    const session = await stripeApi(
+      '/checkout/sessions', params, 'POST',
+      managedPayments ? '2025-03-31.basil' : undefined,
+    );
     const checkoutUrl = String(session.url ?? '');
     if (!checkoutUrl) return jsonRes(500, { error: 'CHECKOUT_NOT_CONFIGURED' });
 

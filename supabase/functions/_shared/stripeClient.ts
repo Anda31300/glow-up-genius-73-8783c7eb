@@ -171,6 +171,7 @@ export async function stripeApi(
   path: string,
   params?: Record<string, string>,
   method: 'POST' | 'GET' = 'POST',
+  apiVersion?: string,
 ): Promise<Record<string, unknown>> {
   const secretKey = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
   if (!secretKey) {
@@ -189,6 +190,10 @@ export async function stripeApi(
     headers: {
       'Authorization': `Bearer ${secretKey}`,
       ...(method === 'POST' ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
+      // Per-request version override (e.g. Managed Payments requires ≥2025-03-31.basil).
+      // The webhook ENDPOINT stays pinned to 2024-06-20 — event payload shape follows
+      // the endpoint's api_version, not the version used to create objects.
+      ...(apiVersion ? { 'Stripe-Version': apiVersion } : {}),
     },
     ...(method === 'POST' && body ? { body } : {}),
   });
