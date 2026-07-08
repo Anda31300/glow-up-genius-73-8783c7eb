@@ -1,16 +1,15 @@
 # Registre des activités de traitement — GlowRate
 
 **Article 30 du RGPD + Lei n.º 58/2019 — Tenu par le responsable de traitement**
-**Dernière mise à jour : 4 juillet 2026 | Version 1.4 — Filtrage sécurité des contenus (détection mineurs) + mesures de rétention automatisées**
+**Dernière mise à jour : 7 juillet 2026 | Version 1.5 — Migration paiement vers Stripe Managed Payments (Stripe = Merchant of Record)**
 
 ---
 
 ## Identité du responsable de traitement
 
 - **Service** : GlowRate
-- **Raison sociale** : [GlowRate, Lda]
-- **NIPC** : [NIPC à compléter — voir Nexus Oracle Admin Panel après immatriculation]
-- **Siège social** : [Lisboa, Portugal]
+- **Responsable de traitement** : Antoni D'Acampora (personne physique)
+- **Établissement** : Portugal
 - **Contact** : `privacy@glowrate.io`
 - **DPO** : à désigner si seuils Art. 37 RGPD + Lei 58/2019 Art. 9 atteints. En attendant, contact via `privacy@glowrate.io`.
 - **Représentant UE** : non requis (l'éditeur est établi dans l'UE — Portugal)
@@ -67,18 +66,18 @@
 
 ---
 
-## Traitement n° 4 — Paiement, abonnements et facturation (LemonSqueezy)
+## Traitement n° 4 — Paiement, abonnements et facturation (Stripe)
 
 | Champ | Valeur |
 |-------|--------|
-| **Finalité** | Achat de crédits et gestion des abonnements via LemonSqueezy (Merchant of Record) |
+| **Finalité** | Achat de crédits et gestion des abonnements via Stripe Managed Payments (Stripe = Merchant of Record, ventes « Sold through Link ») |
 | **Base légale** | Exécution du contrat (Art. 6.1.b) ; Obligation légale (Art. 6.1.c) pour conservation comptable |
-| **Catégories de données** | Identifiants de commande et d'abonnement LemonSqueezy, plan/variante, cycle de facturation, statut, montant, devise, date (jamais le numéro de carte côté GlowRate) |
+| **Catégories de données** | Identifiants de commande et d'abonnement Stripe, plan/variante, cycle de facturation, statut, montant, devise, date (jamais le numéro de carte côté GlowRate) |
 | **Catégories de personnes** | Utilisateurs ayant effectué un achat ou souscrit un abonnement |
-| **Destinataires** | Lemon Squeezy, Inc. (US — Merchant of Record, gère cartes, TVA, remboursements, rétrofacturations) ; Autoridade Tributária e Aduaneira en cas de contrôle |
-| **Transferts hors UE** | Oui — LemonSqueezy US (CCT 2021/914) |
+| **Destinataires** | Stripe (Stripe Payments Europe, Ltd — IE / Stripe, Inc. — US) — Merchant of Record via Link : gère cartes, TVA (calcul, collecte, reversement), remboursements, rétrofacturations, en qualité de responsable de traitement indépendant ; Autoridade Tributária e Aduaneira en cas de contrôle |
+| **Transferts hors UE** | Oui — Stripe, Inc. US (CCT 2021/914 + EU-US DPF) |
 | **Durée de conservation** | **10 ans** (obligation comptable portugaise — Código IRC + Decreto Regulamentar). Lors de la suppression du compte, anonymisation (lien `user_id` retiré) et conservation pseudonymisée pour respecter cette obligation légale (Art. 17.3.b RGPD). |
-| **Mesures de sécurité** | PCI-DSS compliance chez LemonSqueezy ; aucune donnée carte stockée chez GlowRate ; webhooks signés LemonSqueezy |
+| **Mesures de sécurité** | PCI-DSS compliance chez Stripe ; aucune donnée carte stockée chez GlowRate ; webhooks signés Stripe (vérification de signature) |
 
 ---
 
@@ -163,7 +162,7 @@
 | Google LLC (Gemini) | US (+EU Vertex) | Photos + métadonnées | DPA Google + CCT 2021/914 + DPF |
 | Replicate Inc. | US | Photos + prompts | DPA Replicate + CCT |
 | FAL Inc. (fal.ai) | US | Photos (URL signée temp.) + prompts | CCT applicables |
-| Lemon Squeezy, Inc. | US | Identifiants abonnement/commande + montant | Politique de confidentialité LemonSqueezy + CCT + PCI-DSS compliance |
+| Stripe, Inc. (via Stripe Payments Europe, Ltd — IE) | US | Identifiants abonnement/commande + montant | Politique de confidentialité Stripe + CCT + EU-US DPF + PCI-DSS compliance |
 | Sentry | US (option EU) | Logs techniques | DPA Sentry + CCT |
 | Microsoft (GitHub) | US | Webhooks admin (pas de PII utilisateur) | DPA Microsoft + CCT |
 | Supabase | EU (Frankfurt) | Toutes données | DPA Supabase + EU hosting |
@@ -189,3 +188,4 @@
 | 1.2 | 2026-04-27 | **Multi-personnage B.2** : Traitement #3 étendu pour supporter jusqu'à 5 personnages par utilisateur, chacun avec consentement séparé. Ajout du stockage d'une **photo de référence par personnage** (Storage privé, URL signée 1h) pour la génération « depuis personnage » (Magic Transform sans upload). Transferts hors UE étendus à Google + Replicate pour cette photo lors des inférences. DPIA renforcé recommandé. RLS strict cross-personnage (cross-user leak prévention). |
 | 1.3 | 2026-06-13 | **FAL Inc. (fal.ai)** ajouté comme sous-traitant génération d'images (fallback). Clarification du cycle de vie des données Supabase dans Traitement n°2 : suppression déclenchée au niveau applicatif, sauvegardes et règles infrastructure Supabase indépendantes. |
 | 1.4 | 2026-07-04 | **Alignement légal B2/B2B3** : ajout du Traitement n°9 (filtrage sécurité automatisé des contenus / détection d'images de mineurs — sans identification biométrique ni identification unique). Traitement n°2 enrichi : mesures de rétention documentées (purge quotidienne automatisée de l'historique via pg_cron + fonction de prévisualisation read-only ; journal d'audit `data_purge_audit` ; nettoyage Storage manuel contrôlé, dry-run par défaut — **aucune suppression Storage automatisée**) ; nettoyages anticipés de l'historique (sessions abandonnées 30 j, inactivité freemium 180 j, préférence utilisateur). Correction de l'incohérence de version d'en-tête (l'en-tête indiquait 1.2 alors que la révision 1.3 existait). |
+| 1.5 | 2026-07-07 | **Migration paiement LemonSqueezy → Stripe Managed Payments** : Traitement n°4 mis à jour — Stripe (Stripe Payments Europe, Ltd / Stripe, Inc.) devient le prestataire de paiement et **Merchant of Record** (ventes « Sold through Link ») ; Stripe agit en responsable de traitement indépendant pour les données de paiement ; TVA calculée, collectée et reversée par Stripe ; transferts US encadrés CCT + EU-US DPF ; webhooks signés Stripe. Matrice des transferts hors UE mise à jour en conséquence. |

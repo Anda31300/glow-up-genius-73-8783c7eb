@@ -1,7 +1,7 @@
 # Allgemeine Nutzungsbedingungen — GlowRate
 
-**Letzte Aktualisierung: 4. Juli 2026**
-**Version: 1.3 — Abonnement-Kündigung & Erstattungen (Art. 4.6) + erweitertes Widerrufsrecht (Art. 7.1)**
+**Letzte Aktualisierung: 7. Juli 2026**
+**Version: 1.4 — Web-Zahlung auf Stripe Managed Payments migriert (Stripe = Merchant of Record, Verkäufe „Sold through Link")**
 
 ---
 
@@ -9,9 +9,8 @@
 
 Gemäß **Decreto-Lei n.º 7/2004** (elektronischer Handel in Portugal) ist der Herausgeber des Dienstes:
 
-- **Firma**: [GlowRate, Lda]
-- **NIPC**: [NIPC nach Eintragung auszufüllen — siehe Nexus Oracle Admin Panel]
-- **Sitz**: [Lisboa, Portugal]
+- **Betreiber des Dienstes**: Antoni D'Acampora (natürliche Person)
+- **Niederlassung**: Portugal
 - **Kontakt-E-Mail**: `support@glowrate.io`
 - **Datenschutz-E-Mail**: `privacy@glowrate.io`
 
@@ -19,7 +18,7 @@ Gemäß **Decreto-Lei n.º 7/2004** (elektronischer Handel in Portugal) ist der 
 
 ## 2. Gegenstand
 
-Diese Allgemeinen Nutzungsbedingungen (nachfolgend «**ANB**») regeln den Zugang und die Nutzung des Dienstes **GlowRate** (nachfolgend «**der Dienst**»), herausgegeben von [GlowRate, Lda], einer Gesellschaft nach portugiesischem Recht. Der Dienst ermöglicht die ästhetische Verbesserung von Fotografien durch künstliche Intelligenz.
+Diese Allgemeinen Nutzungsbedingungen (nachfolgend «**ANB**») regeln den Zugang und die Nutzung des Dienstes **GlowRate** (nachfolgend «**der Dienst**»), herausgegeben von Antoni D'Acampora. Der Dienst ermöglicht die ästhetische Verbesserung von Fotografien durch künstliche Intelligenz.
 
 Die Nutzung des Dienstes setzt die vollständige und vorbehaltlose Annahme dieser ANB und der [Datenschutzerklärung](./PRIVACY_POLICY.de.md) voraus.
 
@@ -48,7 +47,9 @@ Credits können erworben werden:
 - **Kostenlos**: 12 Start-Credits bei der Registrierung (einmalige Zuteilung)
 - **Über Geschenkkarten (Gift Cards)**: bis zum angegebenen Ablaufdatum gültige Codes
 - **Über Aktionscodes**: Rabatt auf Credit-Käufe
-- **Über LemonSqueezy** (sicherer Web-Zahlungsdienst): Abonnements und Boost-Credit-Käufe
+- **Über Stripe** (sicherer Web-Zahlungsdienst — Stripe Managed Payments): Abonnements und Boost-Credit-Käufe
+
+Für Web-Käufe handelt Stripe als **Merchant of Record**: Käufe erscheinen als „Sold through Link" auf der Quittung und auf Ihrem Kontoauszug (LINK.COM*). Stripe zieht die Zahlung ein, stellt Quittung und Rechnung aus, berechnet, erhebt und führt die anwendbare MwSt. ab und wickelt zahlungsbezogene Rückerstattungen und Rückbuchungen ab. GlowRate bleibt der Anbieter des Dienstes und Ihr Ansprechpartner für dessen Erbringung. Sie können Ihre Bestellungen, Abonnements und Zahlungsmethoden über das Kundenportal des Dienstes oder über link.com verwalten.
 
 ### 4.3 Verbrauch
 Jeder Vorgang verbraucht eine vor der Bestätigung angezeigte Anzahl von Credits. Bestätigte Vorgänge sind **endgültig**, vorbehaltlich der unten aufgeführten automatischen Erstattungsfälle.

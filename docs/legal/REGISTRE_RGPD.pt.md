@@ -1,16 +1,15 @@
 # Registo das Atividades de Tratamento — GlowRate
 
 **Artigo 30.º RGPD + Lei n.º 58/2019 — Mantido pelo Responsável pelo Tratamento**
-**Última atualização: 4 de julho de 2026 | Versão 1.4 — Filtragem de segurança de conteúdos (deteção de menores) + medidas de retenção automatizadas**
+**Última atualização: 7 de julho de 2026 | Versão 1.5 — Migração dos pagamentos para Stripe Managed Payments (Stripe = Merchant of Record)**
 
 ---
 
 ## Identidade do Responsável pelo Tratamento
 
 - **Serviço**: GlowRate
-- **Denominação social**: [GlowRate, Lda]
-- **NIPC**: [NIPC a preencher — ver Nexus Oracle Admin Panel após matrícula]
-- **Sede social**: [Lisboa, Portugal]
+- **Responsável pelo tratamento**: Antoni D'Acampora (pessoa singular)
+- **Estabelecimento**: Portugal
 - **Contacto**: `privacy@glowrate.io`
 - **EPD**: a designar se os limiares do Art. 37.º RGPD + Lei 58/2019 Art. 9.º forem atingidos. Até então, contacto via `privacy@glowrate.io`.
 - **Representante UE**: não necessário (o editor está estabelecido na UE — Portugal)
@@ -67,18 +66,18 @@
 
 ---
 
-## Tratamento n.º 4 — Pagamento, subscrições e faturação (LemonSqueezy)
+## Tratamento n.º 4 — Pagamento, subscrições e faturação (Stripe)
 
 | Campo | Valor |
 |-------|-------|
-| **Finalidade** | Compra de créditos e gestão de subscrições através da LemonSqueezy (Merchant of Record) |
+| **Finalidade** | Compra de créditos e gestão de subscrições através da Stripe Managed Payments (Stripe = Merchant of Record, vendas «Sold through Link») |
 | **Base legal** | Execução do contrato (Art. 6.1.b); Obrigação legal (Art. 6.1.c) para conservação contabilística |
-| **Categorias de dados** | Identificadores de encomenda e subscrição LemonSqueezy, plano/variante, ciclo de faturação, estado, montante, moeda, data (sem número de cartão armazenado na GlowRate) |
+| **Categorias de dados** | Identificadores de encomenda e subscrição Stripe, plano/variante, ciclo de faturação, estado, montante, moeda, data (sem número de cartão armazenado na GlowRate) |
 | **Categorias de pessoas** | Utilizadores que efetuaram uma compra ou subscreveram um plano |
-| **Destinatários** | Lemon Squeezy, Inc. (US — Merchant of Record, gere cartões, IVA, reembolsos, chargebacks); Autoridade Tributária e Aduaneira em caso de controlo |
-| **Transferências para fora da UE** | Sim — LemonSqueezy US (CCP 2021/914) |
+| **Destinatários** | Stripe (Stripe Payments Europe, Ltd — IE / Stripe, Inc. — US) — Merchant of Record via Link: gere cartões, IVA (cálculo, cobrança, entrega), reembolsos, chargebacks, atuando como responsável pelo tratamento independente; Autoridade Tributária e Aduaneira em caso de controlo |
+| **Transferências para fora da UE** | Sim — Stripe, Inc. US (CCP 2021/914 + EU-US DPF) |
 | **Duração de conservação** | **10 anos** (obrigação contabilística portuguesa — Código IRC + Decreto Regulamentar). Ao apagar a conta: anonimização (ligação `user_id` removida) e conservação pseudonimizada para esta obrigação legal (Art. 17.3.b RGPD). |
-| **Medidas de segurança** | PCI-DSS compliance na LemonSqueezy; sem dados de cartão armazenados na GlowRate; webhooks assinados LemonSqueezy |
+| **Medidas de segurança** | PCI-DSS compliance na Stripe; sem dados de cartão armazenados na GlowRate; webhooks assinados Stripe (verificação de assinatura) |
 
 ---
 
@@ -163,7 +162,7 @@
 | Google LLC (Gemini) | US (+EU Vertex) | Fotos + metadados | DPA Google + CCP 2021/914 + DPF |
 | Replicate Inc. | US | Fotos + prompts | DPA Replicate + CCP |
 | FAL Inc. (fal.ai) | US | Fotos (URL assinado temp.) + prompts | CCP aplicáveis |
-| Lemon Squeezy, Inc. | US | Identificadores subscrição/encomenda + montante | Política de privacidade LemonSqueezy + CCP + PCI-DSS |
+| Stripe, Inc. (via Stripe Payments Europe, Ltd — IE) | US | Identificadores subscrição/encomenda + montante | Política de privacidade Stripe + CCP + EU-US DPF + PCI-DSS |
 | Sentry | US (opção EU) | Logs técnicos | DPA Sentry + CCP |
 | Microsoft (GitHub) | US | Webhooks admin (sem PII de utilizador) | DPA Microsoft + CCP |
 | Supabase | EU (Frankfurt) | Todos os dados | DPA Supabase + alojamento EU |

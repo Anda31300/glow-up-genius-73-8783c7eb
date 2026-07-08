@@ -1,12 +1,12 @@
 # MARKETING CLAIMS GUARDRAILS — GlowRate
 
-**Version** : 1.0 · **Dernière mise à jour** : 2026-07-03 · **Langue de référence** : français · **Statut** : document interne obligatoire
+**Version** : 1.1 · **Dernière mise à jour** : 2026-07-07 · **Langue de référence** : français · **Statut** : document interne obligatoire
 
 ---
 
 ## 1. Objet
 
-Ce document définit ce que le marketing de GlowRate a le droit de dire — et surtout ce qu'il n'a **pas** le droit de dire, promettre, suggérer ou laisser entendre. Il protège l'entreprise contre : refus des processeurs de paiement (Lemon Squeezy, Stripe, Paddle), chargebacks, sanctions consommateur (pratiques commerciales trompeuses), sanctions RGPD, non-conformité AI Act, et retraits App Store.
+Ce document définit ce que le marketing de GlowRate a le droit de dire — et surtout ce qu'il n'a **pas** le droit de dire, promettre, suggérer ou laisser entendre. Il protège l'entreprise contre : refus des processeurs de paiement (Stripe — processeur actuel, Merchant of Record via Managed Payments — ou équivalents), chargebacks, sanctions consommateur (pratiques commerciales trompeuses), sanctions RGPD, non-conformité AI Act, et retraits App Store.
 
 **Règle d'or : ne jamais promettre ce que le code ne garantit pas et ne jamais décrire la personne — décrire la photo.**
 

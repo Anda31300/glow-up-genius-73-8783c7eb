@@ -1,16 +1,15 @@
 # Registro delle Attività di Trattamento — GlowRate
 
 **Articolo 30 RGPD + Lei n.º 58/2019 — Tenuto dal Titolare del Trattamento**
-**Ultimo aggiornamento: 4 luglio 2026 | Versione 1.4 — Filtro di sicurezza dei contenuti (rilevamento minori) + misure di conservazione automatizzate**
+**Ultimo aggiornamento: 7 luglio 2026 | Versione 1.5 — Migrazione dei pagamenti a Stripe Managed Payments (Stripe = Merchant of Record)**
 
 ---
 
 ## Identità del Titolare del Trattamento
 
 - **Servizio**: GlowRate
-- **Ragione sociale**: [GlowRate, Lda]
-- **NIPC**: [NIPC da completare — vedere Nexus Oracle Admin Panel dopo la registrazione]
-- **Sede legale**: [Lisboa, Portogallo]
+- **Titolare del trattamento**: Antoni D'Acampora (persona fisica)
+- **Stabilimento**: Portogallo
 - **Contatto**: `privacy@glowrate.io`
 - **RPD**: da designare se vengono raggiunte le soglie Art. 37 RGPD + Lei 58/2019 Art. 9. Nel frattempo: contatto tramite `privacy@glowrate.io`.
 - **Rappresentante UE**: non richiesto (l'editore è stabilito nell'UE — Portogallo)
@@ -67,18 +66,18 @@
 
 ---
 
-## Trattamento n. 4 — Pagamento, abbonamenti e fatturazione (LemonSqueezy)
+## Trattamento n. 4 — Pagamento, abbonamenti e fatturazione (Stripe)
 
 | Campo | Valore |
 |-------|--------|
-| **Finalità** | Acquisto di crediti e gestione degli abbonamenti tramite LemonSqueezy (Merchant of Record) |
+| **Finalità** | Acquisto di crediti e gestione degli abbonamenti tramite Stripe Managed Payments (Stripe = Merchant of Record, vendite «Sold through Link») |
 | **Base giuridica** | Esecuzione del contratto (Art. 6.1.b); Obbligo legale (Art. 6.1.c) per la conservazione contabile |
-| **Categorie di dati** | Identificatori di ordine e abbonamento LemonSqueezy, piano/variante, ciclo di fatturazione, stato, importo, valuta, data (nessun numero di carta archiviato in GlowRate) |
+| **Categorie di dati** | Identificatori di ordine e abbonamento Stripe, piano/variante, ciclo di fatturazione, stato, importo, valuta, data (nessun numero di carta archiviato in GlowRate) |
 | **Categorie di persone** | Utenti che hanno effettuato un acquisto o sottoscritto un abbonamento |
-| **Destinatari** | Lemon Squeezy, Inc. (US — Merchant of Record, gestisce carte, IVA, rimborsi, chargeback); Autoridade Tributária e Aduaneira in caso di controllo |
-| **Trasferimenti extra-UE** | Sì — LemonSqueezy US (SCC 2021/914) |
+| **Destinatari** | Stripe (Stripe Payments Europe, Ltd — IE / Stripe, Inc. — US) — Merchant of Record via Link: gestisce carte, IVA (calcolo, riscossione, versamento), rimborsi, chargeback, operando come titolare del trattamento autonomo; Autoridade Tributária e Aduaneira in caso di controllo |
+| **Trasferimenti extra-UE** | Sì — Stripe, Inc. US (SCC 2021/914 + EU-US DPF) |
 | **Durata di conservazione** | **10 anni** (obbligo contabile portoghese — Código IRC + Decreto Regulamentar). Alla cancellazione dell'account: anonimizzazione (collegamento `user_id` rimosso) e conservazione pseudonimizzata per questa obbligazione legale (Art. 17.3.b RGPD). |
-| **Misure di sicurezza** | PCI-DSS compliance in LemonSqueezy; nessun dato di carta archiviato in GlowRate; webhook firmati LemonSqueezy |
+| **Misure di sicurezza** | PCI-DSS compliance in Stripe; nessun dato di carta archiviato in GlowRate; webhook firmati Stripe (verifica della firma) |
 
 ---
 
@@ -163,7 +162,7 @@
 | Google LLC (Gemini) | US (+EU Vertex) | Foto + metadati | DPA Google + SCC 2021/914 + DPF |
 | Replicate Inc. | US | Foto + prompt | DPA Replicate + SCC |
 | FAL Inc. (fal.ai) | US | Foto (URL firmata temp.) + prompt | SCC applicabili |
-| Lemon Squeezy, Inc. | US | Identificatori abbonamento/ordine + importo | Informativa privacy LemonSqueezy + SCC + PCI-DSS |
+| Stripe, Inc. (via Stripe Payments Europe, Ltd — IE) | US | Identificatori abbonamento/ordine + importo | Informativa privacy Stripe + SCC + EU-US DPF + PCI-DSS |
 | Sentry | US (opzione EU) | Log tecnici | DPA Sentry + SCC |
 | Microsoft (GitHub) | US | Webhook admin (nessun PII utente) | DPA Microsoft + SCC |
 | Supabase | EU (Francoforte) | Tutti i dati | DPA Supabase + hosting EU |

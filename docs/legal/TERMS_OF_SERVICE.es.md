@@ -1,7 +1,7 @@
 # Términos de Servicio — GlowRate
 
-**Última actualización: 4 de julio de 2026**
-**Versión: 1.3 — Cancelación y reembolsos de suscripción (art. 4.6) + derecho de desistimiento ampliado (art. 7.1)**
+**Última actualización: 7 de julio de 2026**
+**Versión: 1.4 — Pago web migrado a Stripe Managed Payments (Stripe = Merchant of Record, ventas «Sold through Link»)**
 
 ---
 
@@ -9,9 +9,8 @@
 
 De conformidad con el **Decreto-Lei n.º 7/2004** (comercio electrónico en Portugal), el editor del Servicio es:
 
-- **Razón social**: [GlowRate, Lda]
-- **NIPC**: [NIPC a completar — véase Nexus Oracle Admin Panel tras la inscripción]
-- **Domicilio social**: [Lisboa, Portugal]
+- **Operador del Servicio**: Antoni D'Acampora (persona física)
+- **Establecimiento**: Portugal
 - **Email de contacto**: `support@glowrate.io`
 - **Email de privacidad**: `privacy@glowrate.io`
 
@@ -19,7 +18,7 @@ De conformidad con el **Decreto-Lei n.º 7/2004** (comercio electrónico en Port
 
 ## 2. Objeto
 
-Los presentes Términos de Servicio (en adelante «**TdS**») rigen el acceso y el uso del servicio **GlowRate** (en adelante «**el Servicio**»), publicado por [GlowRate, Lda], sociedad de derecho portugués. El Servicio permite la mejora estética de fotografías mediante inteligencia artificial.
+Los presentes Términos de Servicio (en adelante «**TdS**») rigen el acceso y el uso del servicio **GlowRate** (en adelante «**el Servicio**»), publicado por Antoni D'Acampora. El Servicio permite la mejora estética de fotografías mediante inteligencia artificial.
 
 El uso del Servicio implica la aceptación plena e incondicional de los presentes TdS y de la [Política de Privacidad](./PRIVACY_POLICY.es.md).
 
@@ -48,7 +47,9 @@ Los créditos pueden obtenerse:
 - **Gratuitamente**: 12 créditos de inicio en el registro (asignación única)
 - **Mediante tarjetas de regalo (gift cards)**: códigos válidos hasta la fecha de expiración indicada
 - **Mediante códigos promocionales**: descuento en compras de créditos
-- **A través de LemonSqueezy** (pago web seguro): suscripciones y compras de créditos boost
+- **A través de Stripe** (pago web seguro — Stripe Managed Payments): suscripciones y compras de créditos boost
+
+Para las compras web, Stripe actúa como **Merchant of Record**: las compras aparecen como «Sold through Link» en el recibo y en su extracto bancario (LINK.COM*). Stripe cobra el pago, emite el recibo y la factura, calcula, recauda y remite el IVA aplicable, y procesa los reembolsos y contracargos relacionados con el pago. GlowRate sigue siendo el proveedor del Servicio y su interlocutor para su ejecución. Puede gestionar sus pedidos, suscripciones y métodos de pago a través del portal de cliente del Servicio o vía link.com.
 
 ### 4.3 Consumo
 Cada operación consume un número de créditos mostrado antes de la confirmación. Las operaciones confirmadas son **definitivas** salvo en los casos de reembolso automático listados a continuación.

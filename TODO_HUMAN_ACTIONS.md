@@ -232,7 +232,7 @@ Dans **Supabase Dashboard → Edge Functions → Secrets** :
 | Variable | Description | Valeur |
 |---|---|---|
 | `REVENUECAT_WEBHOOK_SECRET` | Pour valider les webhooks RevenueCat | Disponible dans RC Dashboard → Webhooks |
-| `APP_URL` | URL canonique de l'app | `https://glowrate.app` |
+| `APP_URL` | URL canonique de l'app | `https://glowrate.io` |
 | `WATERMARK_LOGO_URL` | URL du logo watermark | URL Supabase Storage du logo GlowRate |
 | `RESEND_API_KEY` | Pour les emails de retry paiement | Depuis resend.com |
 
@@ -246,7 +246,7 @@ Dans **Supabase Dashboard → Edge Functions → Secrets** :
 | Google Play Console | 25$ one-time | Aujourd'hui |
 | RevenueCat | Gratuit jusqu'à 2 500$/mois revenue | Dès signup |
 | Resend (emails) | Gratuit jusqu'à 3 000 emails/mois | Avant J15 |
-| Domain glowrate.app | ~10-15€/an | Si pas encore acheté |
+| Domain glowrate.io (canonique) | ~30-40€/an | Renouvellement — glowrate.app à garder en simple redirection 301 |
 
 ---
 

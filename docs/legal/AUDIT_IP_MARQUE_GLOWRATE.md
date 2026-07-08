@@ -7,7 +7,7 @@
 
 ## Contexte
 
-L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'appelle « Glow Up Genius » en interne — ce nom n'a pas vocation à être déposé). L'audit porte donc sur **GlowRate** uniquement, dans le cadre d'une société éditrice **portugaise** ([GlowRate, Lda] — siège à [Lisboa, Portugal]).
+L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'appelle « Glow Up Genius » en interne — ce nom n'a pas vocation à être déposé). L'audit porte donc sur **GlowRate** uniquement, opéré par **Antoni D'Acampora** (personne physique établie au Portugal — structure juridique à constituer ; abertura de atividade non encore effectuée à la date de mise à jour).
 
 ---
 
@@ -46,13 +46,14 @@ L'application est commercialisée sous la marque **GlowRate** (le projet/repo s'
 ### État vérifié (preuve dans le code)
 | Domaine | État | Source de preuve |
 |---------|------|------------------|
-| **`glowrate.app`** | ✅ **Déjà détenu et en production** | `supabase/functions/_shared/corsHeaders.ts:13` — listé dans `PRODUCTION_ORIGINS` comme `'https://glowrate.app'` (custom domain) |
+| **`glowrate.io`** | ✅ **Domaine canonique en production** | `supabase/functions/_shared/corsHeaders.ts:13-14` (`https://glowrate.io` + `www`), `supabase/config.toml` (site_url), `index.html` (canonical/OG), `src/App.tsx:81` (BASE_URL + JSON-LD) |
+| `glowrate.app` | ⚠️ Ancien domaine (migré le 2026-06-18) | plus aucune référence en code actif ; conserver le renouvellement + redirection 301 vers `.io` recommandés |
 | `glowrate.com` | ⚠️ À vérifier | non-confirmé par audit web |
-| `glowrate.io` | ⚠️ À vérifier | non-confirmé par audit web |
 | `glowrate.pt` | ⚠️ À vérifier | non-confirmé par audit web — **prioritaire** comme domaine national PT |
 
 ### Recommandation
-- Conserver `glowrate.app` comme domaine principal (déjà actif, signal SaaS moderne)
+- **`glowrate.io` est le domaine canonique unique** (production, SEO, emails, checkout)
+- Maintenir `glowrate.app` uniquement comme redirection 301 vers `.io` (protection des anciens liens)
 - **Sécuriser au minimum** `glowrate.com` (typosquatting protection) et `glowrate.pt` (juridiction portugaise) avant mise en marché commerciale
 
 ---
@@ -118,4 +119,4 @@ Si une marque antérieure « GlowRate » ou phonétiquement très proche appara�
 - [INPI Portugal — Instituto Nacional da Propriedade Industrial](https://inpi.justica.gov.pt/) *(autorité nationale portugaise pour la propriété industrielle)*
 - [Glow Recipe (marque voisine cosmétique, ~300M$ CA)](https://www.businessoffashion.com/articles/beauty/exclusive-glow-recipe-launches-skincare-based-makeup-with-its-dewy-flush-blush/)
 - [Glow Brands (holding US health/beauty)](https://glowbrands.com/)
-- Code de référence interne : `supabase/functions/_shared/corsHeaders.ts:13` confirmant `glowrate.app` comme domaine custom production
+- Code de référence interne : `supabase/functions/_shared/corsHeaders.ts:13-14` confirmant `glowrate.io` (+ `www.glowrate.io`) comme domaine custom production

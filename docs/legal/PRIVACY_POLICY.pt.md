@@ -1,7 +1,7 @@
 # Política de Privacidade — GlowRate
 
-**Última atualização: 4 de julho de 2026**
-**Versão: 1.5 — Controlo de segurança automatizado (proteção de menores) + retenção do histórico + controlos de retenção do Storage + registos de auditoria de eliminação**
+**Última atualização: 7 de julho de 2026**
+**Versão: 1.6 — Processamento de pagamentos migrado para Stripe Managed Payments (Stripe = Merchant of Record, vendas «Sold through Link»)**
 
 ---
 
@@ -9,9 +9,8 @@
 
 O GlowRate (doravante «**o Serviço**») é editado por:
 
-- **Denominação social**: [GlowRate, Lda]
-- **NIPC**: [NIPC a preencher — ver Nexus Oracle Admin Panel após matrícula]
-- **Sede social**: [Lisboa, Portugal]
+- **Responsável pelo tratamento**: Antoni D'Acampora (pessoa singular)
+- **Estabelecimento**: Portugal
 - **Email de privacidade**: `privacy@glowrate.io`
 
 O responsável pelo tratamento nos termos do RGPD (Regulamento (UE) 2016/679) e da **Lei n.º 58/2019, de 8 de agosto** (lei portuguesa de execução do RGPD) é o editor do Serviço.
@@ -91,11 +90,11 @@ A partir da versão 1.2, **uma foto de referência por personagem** é armazenad
 - **Eliminação de um personagem**: purga a foto de referência do Storage + todos os marcadores + deteções
 - **Revogação global do consentimento**: desativar o Character Lock → todos os personagens ficam em modo leitura
 
-### 2.4 Dados de pagamento (LemonSqueezy — pagamento web seguro)
+### 2.4 Dados de pagamento (Stripe — pagamento web seguro)
 
-Os pagamentos e subscrições são processados através da **LemonSqueezy**, o nosso prestador de serviços de pagamento e Merchant of Record. A LemonSqueezy trata os dados bancários, a faturação, o IVA, os reembolsos, os chargebacks e a segurança dos pagamentos em conformidade com as suas próprias condições e política de privacidade. A GlowRate não recolhe nem armazena diretamente os seus dados bancários completos.
+Os pagamentos e subscrições são processados através da **Stripe** (Stripe Payments Europe, Ltd), no âmbito do programa **Stripe Managed Payments**: a Stripe atua como **Merchant of Record** e as compras aparecem como «Sold through Link» (o extrato bancário mostra LINK.COM*). A Stripe trata os dados bancários, a faturação, o IVA (cálculo, cobrança e entrega), os reembolsos, os chargebacks e a segurança dos pagamentos em conformidade com as suas próprias condições e política de privacidade. A GlowRate não recolhe nem armazena diretamente os seus dados bancários completos.
 
-A GlowRate pode receber e armazenar metadados de subscrição e transação transmitidos pela LemonSqueezy via webhook, nomeadamente: identificadores de encomenda e subscrição, plano/variante, ciclo de faturação, estado da subscrição, montante, moeda, data — conservados até **10 anos** para as obrigações contabilísticas portuguesas (Código IRC + Decreto Regulamentar). A LemonSqueezy é o nosso subcontratante nos termos do Art. 28.º RGPD. Política de privacidade da LemonSqueezy: https://www.lemonsqueezy.com/privacy
+A GlowRate pode receber e armazenar metadados de subscrição e transação transmitidos pela Stripe via webhook, nomeadamente: identificadores de encomenda e subscrição, plano/variante, ciclo de faturação, estado da subscrição, montante, moeda, data — conservados até **10 anos** para as obrigações contabilísticas portuguesas (Código IRC + Decreto Regulamentar). Para o processamento de pagamentos efetuado na qualidade de Merchant of Record, a Stripe atua como responsável pelo tratamento independente. Pode gerir as suas encomendas, subscrições e métodos de pagamento a qualquer momento através de link.com. Política de privacidade da Stripe: https://stripe.com/privacy
 
 ---
 
@@ -109,7 +108,7 @@ A GlowRate pode receber e armazenar metadados de subscrição e transação tran
 | Character Lock — marcadores biométricos | Consentimento explícito (Art. 6.1.a + Art. 9.2.a + Lei 58/2019 Art. 9.º) |
 | Segurança, anti-abuso, fingerprint | Interesse legítimo (Art. 6.1.f) — limitação de fraudes do nível gratuito |
 | Filtragem de segurança de conteúdos (deteção de imagens de menores, bloqueio antes do processamento) | Interesse legítimo (Art. 6.1.f — proteção de menores) + execução do contrato (Art. 6.1.b — aplicação das condições) |
-| Pagamento (LemonSqueezy) | Execução do contrato (Art. 6.1.b) |
+| Pagamento (Stripe) | Execução do contrato (Art. 6.1.b) |
 | Estatísticas de utilização (Analytics) | Consentimento (Art. 6.1.a) — desativável via banner de cookies |
 | Logs e depuração (Sentry) | Interesse legítimo (Art. 6.1.f) |
 | Obrigações contabilísticas | Obrigação legal (Art. 6.1.c) — Código IRC + Lei 58/2019 |
@@ -118,7 +117,7 @@ A GlowRate pode receber e armazenar metadados de subscrição e transação tran
 
 ## 4. Destinatários e subcontratantes (Art. 28.º RGPD)
 
-Os seus dados são transmitidos aos seguintes subcontratantes, abrangidos por acordos de tratamento (DPA):
+Os seus dados são transmitidos aos seguintes destinatários, abrangidos por acordos de tratamento (DPA) ou atuando como responsáveis pelo tratamento independentes (o caso da Stripe para o pagamento na qualidade de Merchant of Record):
 
 | Subcontratante | Função | Localização | Dados abrangidos | Garantias |
 |----------------|--------|------------|-----------------|----------|
@@ -126,12 +125,12 @@ Os seus dados são transmitidos aos seguintes subcontratantes, abrangidos por ac
 | **Google Gemini** (Google LLC / Google Cloud) | Análise de visão IA + pontuação + geração de prompts | EUA + UE (Vertex por região) | Fotos carregadas + metadados técnicos | DPA Google Cloud + Cláusulas Contratuais Padrão (CCP 2021/914) |
 | **Replicate Inc.** | Geração de imagens via Nano Banana, FLUX 2 Max, FLUX Fill | EUA | Fotos carregadas + prompts gerados | DPA Replicate + CCP |
 | **FAL Inc. (fal.ai)** | Geração de imagens fallback (Nano Banana, Flux, Kontext) | EUA | Fotos carregadas (via URL assinado temporário) + prompts | Tratado para inferência IA; retenção do fornecedor sujeita a termos/DPA FAL |
-| **Lemon Squeezy, Inc.** | Pagamento web, subscrições, faturação, IVA, reembolsos (Merchant of Record) | EUA | Metadados de subscrição/encomenda transmitidos via webhook | Política de privacidade LemonSqueezy + PCI-DSS |
+| **Stripe** (Stripe Payments Europe, Ltd — Irlanda / Stripe, Inc. — EUA) | Pagamento web, subscrições, faturação, IVA, reembolsos (Merchant of Record — compras «Sold through Link») | Irlanda + EUA | Metadados de subscrição/encomenda transmitidos via webhook | Política de privacidade Stripe + CCP + EU-US DPF + PCI-DSS |
 | **Sentry (Functional Software, Inc.)** | Registo de erros | EUA (opção UE disponível) | Stack traces + metadados técnicos (PII scrubbing ativo) | DPA Sentry + CCP |
 | **GitHub** (Microsoft Corp.) | Webhooks de versionamento (apenas admin) | EUA | Sem PII de utilizador | DPA Microsoft + CCP |
 
 ### Transferências para fora da UE
-As transferências para os EUA (Google, Replicate, FAL, LemonSqueezy, Sentry, GitHub) são enquadradas pelas **Cláusulas Contratuais Padrão** (Decisão da Comissão (UE) 2021/914) e, quando aplicável, pelo **Quadro de Privacidade de Dados UE-EUA** (https://www.dataprivacyframework.gov/).
+As transferências para os EUA (Google, Replicate, FAL, Stripe, Sentry, GitHub) são enquadradas pelas **Cláusulas Contratuais Padrão** (Decisão da Comissão (UE) 2021/914) e, quando aplicável, pelo **Quadro de Privacidade de Dados UE-EUA** (https://www.dataprivacyframework.gov/).
 
 ---
 
@@ -146,7 +145,7 @@ As transferências para os EUA (Google, Replicate, FAL, LemonSqueezy, Sentry, Gi
 | Marcadores biométricos (`characters`) | Enquanto o Character Lock estiver ativo para esse personagem. Eliminação imediata ao revogar o consentimento, apagar o personagem ou a conta. |
 | **Foto de referência do personagem** (Supabase Storage) | Enquanto o personagem existir. Eliminação imediata em cascata ao apagar o personagem ou a conta. |
 | **Créditos utilizáveis** | **24 meses** a partir da compra (cf. CGU artigo 3.5). |
-| **Registos de transações financeiras** (`credit_transactions`: montante, data, identificadores de encomenda/subscrição LemonSqueezy) | **10 anos** — obrigação contabilística portuguesa (Código IRC + Decreto Regulamentar). Ao apagar a conta, estes registos são **anonimizados** (ligação ao identificador de utilizador removida) e conservados de forma pseudonimizada para cumprir esta obrigação legal (Art. 17.3.b RGPD). |
+| **Registos de transações financeiras** (`credit_transactions`: montante, data, identificadores de encomenda/subscrição Stripe) | **10 anos** — obrigação contabilística portuguesa (Código IRC + Decreto Regulamentar). Ao apagar a conta, estes registos são **anonimizados** (ligação ao identificador de utilizador removida) e conservados de forma pseudonimizada para cumprir esta obrigação legal (Art. 17.3.b RGPD). |
 | Logs técnicos Sentry | 30 a 90 dias (retenção Sentry). |
 | Browser fingerprint (lado cliente) | Máximo 13 meses (recomendação EDPB harmonizada). |
 | Registos internos de auditoria de eliminação e retenção (auditoria de purgas) | 24 meses — utilizados para fins de conformidade, segurança e responsabilização; podem conter o seu identificador de utilizador. |
@@ -183,7 +182,7 @@ A GlowRate utiliza os seguintes tipos de rastreadores:
 | **Estritamente necessários** | Sessão, preferências de idioma, carrinho de créditos | Não (isento ePrivacy + Art. 5.3 Lei 41/2004) |
 | **Medição de audiência** | Analytics (Google Analytics 4 / GA4) | **Sim** |
 | **Identificador de rastreamento não-cookie** | Browser fingerprint (canvas + UA + ecrã + fuso horário, com hash) | **Sim** |
-| **Terceiro de pagamento** | Cookies LemonSqueezy na página de pagamento alojada | **Sim** (incluído no consentimento de pagamento) |
+| **Terceiro de pagamento** | Cookies Stripe (Checkout / Link) na página de pagamento alojada | **Sim** (incluído no consentimento de pagamento) |
 
 O quadro aplicável é o **RGPD** combinado com a **Lei n.º 41/2004** (transposição portuguesa da Diretiva ePrivacy) e as **Orientações da CNPD** + **Orientações EDPB 03/2022** sobre consentimento válido para cookies.
 

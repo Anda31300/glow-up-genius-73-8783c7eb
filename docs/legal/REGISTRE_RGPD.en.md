@@ -1,16 +1,15 @@
 # Record of processing activities — GlowRate
 
 **GDPR Article 30 + Lei n.º 58/2019 — maintained by the data controller**
-**Last updated: July 4, 2026 | Version 1.4 — Content safety screening (minor detection) + automated retention measures**
+**Last updated: July 7, 2026 | Version 1.5 — Payment migration to Stripe Managed Payments (Stripe = Merchant of Record)**
 
 ---
 
 ## Identity of the data controller
 
 - **Service**: GlowRate
-- **Legal entity**: [GlowRate, Lda]
-- **NIPC** (Portuguese tax / corporate ID): [NIPC to be completed — see Nexus Oracle Admin Panel after incorporation]
-- **Registered office**: [Lisboa, Portugal]
+- **Data controller**: Antoni D'Acampora (natural person)
+- **Established in**: Portugal
 - **Contact**: `privacy@glowrate.io`
 - **DPO**: to be appointed if GDPR Art. 37 + Lei 58/2019 Art. 9 thresholds are reached. In the meantime, contact via `privacy@glowrate.io`.
 - **EU representative**: not required (publisher established in the EU — Portugal)
@@ -67,18 +66,18 @@
 
 ---
 
-## Processing #4 — Payment, subscriptions and billing (LemonSqueezy)
+## Processing #4 — Payment, subscriptions and billing (Stripe)
 
 | Field | Value |
 |-------|-------|
-| **Purpose** | Credit purchase and subscription management via LemonSqueezy (Merchant of Record) |
+| **Purpose** | Credit purchase and subscription management via Stripe Managed Payments (Stripe = Merchant of Record, sales "Sold through Link") |
 | **Legal basis** | Performance of the contract (Art. 6.1.b); Legal obligation (Art. 6.1.c) for accounting retention |
-| **Data categories** | LemonSqueezy order and subscription identifiers, plan/variant, billing cycle, status, amount, currency, date (no card number stored on GlowRate side) |
+| **Data categories** | Stripe order and subscription identifiers, plan/variant, billing cycle, status, amount, currency, date (no card number stored on GlowRate side) |
 | **Person categories** | Users having made a purchase or subscribed |
-| **Recipients** | Lemon Squeezy, Inc. (US — Merchant of Record, handles cards, VAT, refunds, chargebacks); Autoridade Tributária e Aduaneira on audit |
-| **Transfers outside the EU** | Yes — LemonSqueezy US (SCC 2021/914) |
+| **Recipients** | Stripe (Stripe Payments Europe, Ltd — IE / Stripe, Inc. — US) — Merchant of Record via Link: handles cards, VAT (calculation, collection, remittance), refunds, chargebacks, acting as an independent data controller; Autoridade Tributária e Aduaneira on audit |
+| **Transfers outside the EU** | Yes — Stripe, Inc. US (SCC 2021/914 + EU-US DPF) |
 | **Retention** | **10 years** (Portuguese accounting obligation — Código IRC + Decreto Regulamentar). On account deletion, anonymisation (`user_id` link removed) and pseudonymised retention to comply with this legal obligation (GDPR Art. 17.3.b). |
-| **Security measures** | PCI-DSS compliance at LemonSqueezy; no card data stored at GlowRate; LemonSqueezy-signed webhooks |
+| **Security measures** | PCI-DSS compliance at Stripe; no card data stored at GlowRate; Stripe-signed webhooks (signature verification) |
 
 ---
 
@@ -163,7 +162,7 @@
 | Google LLC (Gemini) | US (+EU Vertex) | Photos + metadata | Google DPA + SCC 2021/914 + DPF |
 | Replicate Inc. | US | Photos + prompts | Replicate DPA + SCC |
 | FAL Inc. (fal.ai) | US | Photos (temporary signed URL) + prompts | Applicable SCC |
-| Lemon Squeezy, Inc. | US | Subscription/order identifiers + amount | LemonSqueezy privacy policy + SCC + PCI-DSS compliance |
+| Stripe, Inc. (via Stripe Payments Europe, Ltd — IE) | US | Subscription/order identifiers + amount | Stripe privacy policy + SCC + EU-US DPF + PCI-DSS compliance |
 | Sentry | US (EU optional) | Technical logs | Sentry DPA + SCC |
 | Microsoft (GitHub) | US | Admin webhooks (no user PII) | Microsoft DPA + SCC |
 | Supabase | EU (Frankfurt) | All data | Supabase DPA + EU hosting |
@@ -189,3 +188,4 @@
 | 1.2 | 2026-04-27 | **Multi-character B.2**: Processing #3 extended to support up to 5 characters per user, each with separate consent. Added storage of a **reference photo per character** (private Storage, signed URL 1h) for "generation from character" (Magic Transform without upload). Outside-EU transfers extended to Google + Replicate for this photo during inference. Strengthened DPIA recommended. Strict cross-character RLS (cross-user leak prevention). |
 | 1.3 | 2026-06-13 | **FAL Inc. (fal.ai)** added as image-generation sub-processor (fallback). Supabase data lifecycle clarified in Processing No. 2: deletion triggered at application level, Supabase backups and infrastructure rules independent. (Catch-up: this revision existed in the French reference version and is now reflected in this translation.) |
 | 1.4 | 2026-07-04 | **B2/B2B3 legal alignment**: added Processing No. 9 (automated content safety screening / detection of images of minors — no biometric identification, no unique identification). Processing No. 2 enriched: documented retention measures (daily automated history purge via pg_cron + read-only preview function; `data_purge_audit` deletion audit log; controlled manual Storage cleanup, dry-run by default — **no automated Storage deletion**); earlier history cleanups (abandoned sessions 30 d, freemium inactivity 180 d, user preference). Header version inconsistency corrected. |
+| 1.5 | 2026-07-07 | **Payment migration LemonSqueezy → Stripe Managed Payments**: Processing #4 updated — Stripe (Stripe Payments Europe, Ltd / Stripe, Inc.) becomes the payment provider and **Merchant of Record** (sales "Sold through Link"); Stripe acts as an independent data controller for payment data; VAT calculated, collected and remitted by Stripe; US transfers governed by SCC + EU-US DPF; Stripe-signed webhooks. Outside-EU transfer matrix updated accordingly. |

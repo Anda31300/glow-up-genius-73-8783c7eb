@@ -1,16 +1,15 @@
 # Verzeichnis von Verarbeitungstätigkeiten — GlowRate
 
 **Art. 30 DSGVO + Lei n.º 58/2019 — Geführt vom Verantwortlichen**
-**Letzte Aktualisierung: 4. Juli 2026 | Version 1.4 — Inhaltssicherheitsprüfung (Minderjährigen-Erkennung) + automatisierte Aufbewahrungsmaßnahmen**
+**Letzte Aktualisierung: 7. Juli 2026 | Version 1.5 — Zahlungsmigration zu Stripe Managed Payments (Stripe = Merchant of Record)**
 
 ---
 
 ## Identität des Verantwortlichen
 
 - **Dienst**: GlowRate
-- **Firma**: [GlowRate, Lda]
-- **NIPC**: [NIPC nach Eintragung auszufüllen — siehe Nexus Oracle Admin Panel]
-- **Sitz**: [Lisboa, Portugal]
+- **Verantwortlicher**: Antoni D'Acampora (natürliche Person)
+- **Niederlassung**: Portugal
 - **Kontakt**: `privacy@glowrate.io`
 - **DSB**: zu benennen, sobald Schwellenwerte Art. 37 DSGVO + Lei 58/2019 Art. 9 erreicht werden. Bis dahin: Kontakt über `privacy@glowrate.io`.
 - **EU-Vertreter**: nicht erforderlich (Herausgeber ist in der EU ansässig — Portugal)
@@ -67,18 +66,18 @@
 
 ---
 
-## Verarbeitungstätigkeit Nr. 4 — Zahlung, Abonnements und Abrechnung (LemonSqueezy)
+## Verarbeitungstätigkeit Nr. 4 — Zahlung, Abonnements und Abrechnung (Stripe)
 
 | Feld | Wert |
 |------|------|
-| **Zweck** | Credit-Kauf und Abonnementverwaltung über LemonSqueezy (Merchant of Record) |
+| **Zweck** | Credit-Kauf und Abonnementverwaltung über Stripe Managed Payments (Stripe = Merchant of Record, Verkäufe „Sold through Link") |
 | **Rechtsgrundlage** | Vertragserfüllung (Art. 6.1.b); Rechtliche Verpflichtung (Art. 6.1.c) für Buchhaltungsaufbewahrung |
-| **Datenkategorien** | LemonSqueezy-Bestell- und Abonnementkennungen, Plan/Variante, Abrechnungszeitraum, Status, Betrag, Währung, Datum (keine Kartennummer auf GlowRate-Seite gespeichert) |
+| **Datenkategorien** | Stripe-Bestell- und Abonnementkennungen, Plan/Variante, Abrechnungszeitraum, Status, Betrag, Währung, Datum (keine Kartennummer auf GlowRate-Seite gespeichert) |
 | **Personenkategorien** | Nutzer, die einen Kauf getätigt oder ein Abonnement abgeschlossen haben |
-| **Empfänger** | Lemon Squeezy, Inc. (US — Merchant of Record, verwaltet Karten, MwSt., Rückerstattungen, Rückbuchungen); Autoridade Tributária e Aduaneira bei Prüfung |
-| **Drittlandtransfers** | Ja — LemonSqueezy US (SCC 2021/914) |
+| **Empfänger** | Stripe (Stripe Payments Europe, Ltd — IE / Stripe, Inc. — US) — Merchant of Record via Link: verwaltet Karten, MwSt. (Berechnung, Erhebung, Abführung), Rückerstattungen, Rückbuchungen, als eigenständiger Verantwortlicher; Autoridade Tributária e Aduaneira bei Prüfung |
+| **Drittlandtransfers** | Ja — Stripe, Inc. US (SCC 2021/914 + EU-US DPF) |
 | **Speicherdauer** | **10 Jahre** (portugiesische Buchhaltungspflicht — Código IRC + Decreto Regulamentar). Bei Kontolöschung: Anonymisierung (`user_id`-Verknüpfung entfernt) und pseudonymisierte Aufbewahrung für diese Rechtspflicht (Art. 17.3.b DSGVO). |
-| **Sicherheitsmaßnahmen** | PCI-DSS-Compliance bei LemonSqueezy; keine Kartendaten bei GlowRate gespeichert; LemonSqueezy-signierte Webhooks |
+| **Sicherheitsmaßnahmen** | PCI-DSS-Compliance bei Stripe; keine Kartendaten bei GlowRate gespeichert; Stripe-signierte Webhooks (Signaturprüfung) |
 
 ---
 
@@ -163,7 +162,7 @@
 | Google LLC (Gemini) | US (+EU Vertex) | Fotos + Metadaten | DPA Google + SCC 2021/914 + DPF |
 | Replicate Inc. | US | Fotos + Prompts | DPA Replicate + SCC |
 | FAL Inc. (fal.ai) | US | Fotos (temp. signierte URL) + Prompts | Anwendbare SCC |
-| Lemon Squeezy, Inc. | US | Abonnements-/Bestell-Kennungen + Betrag | LemonSqueezy-Datenschutzrichtlinie + SCC + PCI-DSS |
+| Stripe, Inc. (via Stripe Payments Europe, Ltd — IE) | US | Abonnements-/Bestell-Kennungen + Betrag | Stripe-Datenschutzrichtlinie + SCC + EU-US DPF + PCI-DSS |
 | Sentry | US (EU optional) | Technische Logs | DPA Sentry + SCC |
 | Microsoft (GitHub) | US | Admin-Webhooks (keine Nutzer-PII) | DPA Microsoft + SCC |
 | Supabase | EU (Frankfurt) | Alle Daten | DPA Supabase + EU-Hosting |

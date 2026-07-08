@@ -1,7 +1,7 @@
 # Terms of Service — GlowRate
 
-**Last updated: July 4, 2026**
-**Version: 1.3 — Subscription cancellation & refunds (art. 4.6) + extended withdrawal right (art. 7.1)**
+**Last updated: July 7, 2026**
+**Version: 1.4 — Web payment migrated to Stripe Managed Payments (Stripe = Merchant of Record, sales "Sold through Link")**
 
 ---
 
@@ -9,9 +9,8 @@
 
 In accordance with **Decreto-Lei n.º 7/2004** (Portuguese e-commerce law), the publisher of the Service is:
 
-- **Legal entity**: [GlowRate, Lda]
-- **NIPC** (Portuguese tax / corporate ID): [NIPC to be completed — see Nexus Oracle Admin Panel after incorporation]
-- **Registered office**: [Lisboa, Portugal]
+- **Service operator**: Antoni D'Acampora (natural person)
+- **Established in**: Portugal
 - **Contact email**: `support@glowrate.io`
 - **Privacy email**: `privacy@glowrate.io`
 
@@ -19,7 +18,7 @@ In accordance with **Decreto-Lei n.º 7/2004** (Portuguese e-commerce law), the 
 
 ## 2. Purpose
 
-These Terms of Service (the "**Terms**") govern access to and use of the **GlowRate** service (the "**Service**"), published by [GlowRate, Lda], a company under Portuguese law. The Service performs aesthetic enhancement of photographs using artificial intelligence.
+These Terms of Service (the "**Terms**") govern access to and use of the **GlowRate** service (the "**Service**"), published by Antoni D'Acampora. The Service performs aesthetic enhancement of photographs using artificial intelligence.
 
 Use of the Service implies full acceptance of these Terms and of the [Privacy Policy](./PRIVACY_POLICY.en.md).
 
@@ -48,7 +47,9 @@ Credits may be obtained:
 - **For free**: 12 starter credits at sign-up (one-time allocation)
 - **Via gift cards**: codes valid until the indicated expiry
 - **Via promo codes**: discount on credit purchases
-- **Via LemonSqueezy** (secure web checkout): subscription plans and boost credit purchases
+- **Via Stripe** (secure web checkout — Stripe Managed Payments): subscription plans and boost credit purchases
+
+For web purchases, Stripe acts as the **Merchant of Record**: purchases appear as "Sold through Link" on the receipt and on your bank statement (LINK.COM*). Stripe collects the payment, issues the receipt and invoice, calculates, collects and remits applicable VAT, and processes payment-related refunds and chargebacks. GlowRate remains the provider of the Service and your point of contact for its performance. You can manage your orders, subscriptions, and payment methods via the Service's customer portal or via link.com.
 
 ### 4.3 Consumption
 Each operation consumes a credit amount displayed before validation. Confirmed operations are **final**, subject to the automatic refund cases listed below.

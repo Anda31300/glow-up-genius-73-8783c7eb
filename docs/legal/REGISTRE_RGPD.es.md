@@ -1,16 +1,15 @@
 # Registro de Actividades de Tratamiento — GlowRate
 
 **Artículo 30 RGPD + Lei n.º 58/2019 — Mantenido por el Responsable del Tratamiento**
-**Última actualización: 4 de julio de 2026 | Versión 1.4 — Filtrado de seguridad de contenidos (detección de menores) + medidas de retención automatizadas**
+**Última actualización: 7 de julio de 2026 | Versión 1.5 — Migración de pagos a Stripe Managed Payments (Stripe = Merchant of Record)**
 
 ---
 
 ## Identidad del Responsable del Tratamiento
 
 - **Servicio**: GlowRate
-- **Razón social**: [GlowRate, Lda]
-- **NIPC**: [NIPC a completar — ver Nexus Oracle Admin Panel tras la inscripción]
-- **Domicilio social**: [Lisboa, Portugal]
+- **Responsable del tratamiento**: Antoni D'Acampora (persona física)
+- **Establecimiento**: Portugal
 - **Contacto**: `privacy@glowrate.io`
 - **DPD**: a designar si se alcanzan los umbrales del Art. 37 RGPD + Lei 58/2019 Art. 9. Mientras tanto, contacto vía `privacy@glowrate.io`.
 - **Representante UE**: no requerido (el editor está establecido en la UE — Portugal)
@@ -67,18 +66,18 @@
 
 ---
 
-## Tratamiento n.º 4 — Pago, suscripciones y facturación (LemonSqueezy)
+## Tratamiento n.º 4 — Pago, suscripciones y facturación (Stripe)
 
 | Campo | Valor |
 |-------|-------|
-| **Finalidad** | Compra de créditos y gestión de suscripciones a través de LemonSqueezy (Merchant of Record) |
+| **Finalidad** | Compra de créditos y gestión de suscripciones a través de Stripe Managed Payments (Stripe = Merchant of Record, ventas «Sold through Link») |
 | **Base legal** | Ejecución del contrato (Art. 6.1.b); Obligación legal (Art. 6.1.c) para conservación contable |
-| **Categorías de datos** | Identificadores de pedido y suscripción LemonSqueezy, plan/variante, ciclo de facturación, estado, importe, divisa, fecha (sin número de tarjeta almacenado en GlowRate) |
-| **Categorías de personas** | Usuarios que han realizado una compra o suscrito un abonnement |
-| **Destinatarios** | Lemon Squeezy, Inc. (US — Merchant of Record, gestiona tarjetas, IVA, reembolsos, contracargos); Autoridade Tributária e Aduaneira en caso de control |
-| **Transferencias fuera de la UE** | Sí — LemonSqueezy US (CCT 2021/914) |
+| **Categorías de datos** | Identificadores de pedido y suscripción Stripe, plan/variante, ciclo de facturación, estado, importe, divisa, fecha (sin número de tarjeta almacenado en GlowRate) |
+| **Categorías de personas** | Usuarios que han realizado una compra o suscrito una suscripción |
+| **Destinatarios** | Stripe (Stripe Payments Europe, Ltd — IE / Stripe, Inc. — US) — Merchant of Record vía Link: gestiona tarjetas, IVA (cálculo, recaudación, remisión), reembolsos, contracargos, actuando como responsable del tratamiento independiente; Autoridade Tributária e Aduaneira en caso de control |
+| **Transferencias fuera de la UE** | Sí — Stripe, Inc. US (CCT 2021/914 + EU-US DPF) |
 | **Duración de conservación** | **10 años** (obligación contable portuguesa — Código IRC + Decreto Regulamentar). Al borrar la cuenta: anonimización (enlace `user_id` eliminado) y conservación pseudoanonimizada para cumplir esta obligación legal (Art. 17.3.b RGPD). |
-| **Medidas de seguridad** | PCI-DSS compliance en LemonSqueezy; sin datos de tarjeta almacenados en GlowRate; webhooks firmados LemonSqueezy |
+| **Medidas de seguridad** | PCI-DSS compliance en Stripe; sin datos de tarjeta almacenados en GlowRate; webhooks firmados Stripe (verificación de firma) |
 
 ---
 
@@ -163,7 +162,7 @@
 | Google LLC (Gemini) | US (+EU Vertex) | Fotos + metadatos | DPA Google + CCT 2021/914 + DPF |
 | Replicate Inc. | US | Fotos + prompts | DPA Replicate + CCT |
 | FAL Inc. (fal.ai) | US | Fotos (URL firmada temp.) + prompts | CCT aplicables |
-| Lemon Squeezy, Inc. | US | Identificadores suscripción/pedido + importe | Política privacidad LemonSqueezy + CCT + PCI-DSS |
+| Stripe, Inc. (vía Stripe Payments Europe, Ltd — IE) | US | Identificadores suscripción/pedido + importe | Política privacidad Stripe + CCT + EU-US DPF + PCI-DSS |
 | Sentry | US (opción EU) | Logs técnicos | DPA Sentry + CCT |
 | Microsoft (GitHub) | US | Webhooks admin (sin PII de usuario) | DPA Microsoft + CCT |
 | Supabase | EU (Frankfurt) | Todos los datos | DPA Supabase + alojamiento EU |
