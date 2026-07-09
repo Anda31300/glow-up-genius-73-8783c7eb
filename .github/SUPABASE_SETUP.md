@@ -81,7 +81,6 @@ Après le déploiement, vérifiez que vos fonctions sont actives :
    - `prepare-variant-strategies`
    - `summarize-improvements`
    - `validate-improvements`
-   - `refund-credits`
 
 3. Testez une fonction :
    ```bash

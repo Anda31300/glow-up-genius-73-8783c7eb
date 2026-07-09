@@ -74,7 +74,6 @@ See [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) for t
 | `diagnose-scoring` | Scoring diagnostics |
 | `summarize-improvements` | Improvement summary generation |
 | `validate-improvements` | Enhancement validation |
-| `refund-credits` | Credit refund processing |
 
 ## Tests
 
