@@ -37,9 +37,6 @@ verify_jwt = true
 [functions.validate-improvements]
 verify_jwt = true
 
-[functions.refund-credits]
-verify_jwt = true
-
 [functions.consult-oracle]
 verify_jwt = true
 
