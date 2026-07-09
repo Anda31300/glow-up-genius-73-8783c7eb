@@ -154,7 +154,7 @@ export const HeroComparison = () => {
             transform: 'rotate(8deg)',
             transformOrigin: 'center',
             zIndex: 0,
-            background: 'linear-gradient(135deg, #FF8A7C 0%, #FF6E61 45%, #3D1510 100%)',
+            background: 'linear-gradient(135deg, #FD5234 0%, #FA0F40 45%, #2A040D 100%)',
           }}
         />
 

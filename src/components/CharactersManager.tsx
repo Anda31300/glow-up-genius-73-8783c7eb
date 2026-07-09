@@ -1055,7 +1055,7 @@ const CharactersManager = ({ className = "" }: { className?: string }) => {
                 {!showPresetInput && presets.length < PRESET_MAX && (
                   <Button
                     size="sm"
-                    className="bg-black text-[hsl(5,100%,69%)] hover:bg-black/90 border-0"
+                    className="bg-black text-[hsl(347,100%,62%)] hover:bg-black/90 border-0"
                     onClick={() => setShowPresetInput(true)}
                   >
                     <BookmarkPlus className="w-3.5 h-3.5 mr-1.5" />

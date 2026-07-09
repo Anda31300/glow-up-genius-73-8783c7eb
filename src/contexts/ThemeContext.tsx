@@ -40,7 +40,7 @@ export interface ThemeFamilyInfo {
 }
 
 export const THEME_FAMILIES: ThemeFamilyInfo[] = [
-  { id: 'coral', label: 'Coral', labelFr: 'Corail', primary: '#FF6F61', accent: '#FF8A78' },
+  { id: 'coral', label: 'Coral', labelFr: 'Corail', primary: '#FA0F40', accent: '#FD5234' },
   { id: 'neon', label: 'Neon Genesis', labelFr: 'Neon Genesis', primary: '#7C3AED', accent: '#22D3EE' },
   { id: 'golden', label: 'Golden Hour', labelFr: 'Heure Dorée', primary: '#C06A05', accent: '#D48B0D' },
   { id: 'arctic', label: 'Arctic Aurora', labelFr: 'Aurore Arctique', primary: '#0EA5E9', accent: '#10B981' },
@@ -145,8 +145,8 @@ const META_COLORS: Record<ThemeMode, string> = {
   'blue-dark': '#0D0E14',
   'pastel-light': '#FFF7FA',
   'pastel-dark': '#14141A',
-  'coral-light': '#FFF8F6',
-  'coral-dark': '#141417',
+  'coral-light': '#FAFAFB',
+  'coral-dark': '#0B0B0E',
   'neon-light': '#F7F0FF',
   'neon-dark': '#131018',
   'golden-light': '#FFF8F0',

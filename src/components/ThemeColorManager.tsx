@@ -4,7 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 const META_COLORS: Record<string, string> = {
   'blue-light': '#F8F9FF', 'blue-dark': '#0D0E14',
   'pastel-light': '#FFF7FA', 'pastel-dark': '#14141A',
-  'coral-light': '#FFF8F6', 'coral-dark': '#141417',
+  'coral-light': '#FAFAFB', 'coral-dark': '#0B0B0E',
   'neon-light': '#F7F0FF', 'neon-dark': '#131018',
   'golden-light': '#FFF8F0', 'golden-dark': '#161310',
   'arctic-light': '#F0FAFF', 'arctic-dark': '#0F1518',

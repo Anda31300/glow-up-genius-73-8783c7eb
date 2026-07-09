@@ -89,7 +89,7 @@ const RefinementLoader = memo(({ isActive, onComplete, surgicalBannerLabel }: { 
                 left: `${x}%`,
                 top: `${y}%`,
                 transform: `translate(-50%, -50%) scale(${isCurrent ? 1.3 : 1})`,
-                backgroundColor: isActivated ? '#111111' : 'hsl(5, 100%, 69%)',
+                backgroundColor: isActivated ? '#111111' : 'hsl(347, 96%, 60%)',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 boxShadow: isCurrent ? '0 0 4px rgba(0,0,0,0.2)' : 'none',
               }}

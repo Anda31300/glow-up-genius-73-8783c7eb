@@ -41,12 +41,12 @@
            active:scale-95
            focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background
            transition-all duration-200;
-    background: linear-gradient(135deg, #FF8A7C 0%, #FF6E61 45%, #E85A4D 100%);
-    box-shadow: 0 16px 36px rgba(255, 110, 97, 0.28), 0 1px 4px rgba(255, 110, 97, 0.18);
+    background: linear-gradient(135deg, #FD5234 0%, #FA0F40 55%, #E00D39 100%);
+    box-shadow: 0 16px 36px rgba(250, 15, 64, 0.26), 0 1px 4px rgba(250, 15, 64, 0.16);
   }
   .cta-enhanced:hover {
-    background: linear-gradient(135deg, #FF9A8D 0%, #FF7564 45%, #F06050 100%);
-    box-shadow: 0 20px 40px rgba(255, 110, 97, 0.36), 0 2px 8px rgba(255, 110, 97, 0.22);
+    background: linear-gradient(135deg, #FF6B4F 0%, #FF2E5B 55%, #FA0F40 100%);
+    box-shadow: 0 20px 40px rgba(250, 15, 64, 0.34), 0 2px 8px rgba(250, 15, 64, 0.20);
   }
 
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -547,106 +547,108 @@ All colors MUST be HSL.
   }
 
   .theme-coral-light {
-    /* GlowRate Coral Light Theme - DEFAULT THEME */
-    --background: 36 75% 92%;   /* #FAEEDC - Premium warm cream */
-    --foreground: 220 20% 7%;     /* #0F1115 - Coral Text */
+    /* GlowRate Light Theme — V41.0 "Obsidian & Porcelain" (brand refresh 2026-07-09)
+       Porcelain neutral surfaces + raspberry #FA0F40 used surgically (CTA/focus/accents). */
+    --background: 240 10% 98%;    /* #FAFAFB - Porcelain */
+    --foreground: 240 12% 5%;     /* #0B0B0E - Ink */
 
-    --card: 0 0% 100%;            /* #FFFFFF - Coral Surface */
-    --card-foreground: 220 20% 7%;
+    --card: 0 0% 100%;            /* #FFFFFF - Surface */
+    --card-foreground: 240 12% 5%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 7%;
+    --popover-foreground: 240 12% 5%;
 
-    --primary: 3 100% 66%;        /* #FF5B50 - Coral Main (calibrated) */
+    --primary: 347 96% 52%;       /* #FA0F40 - GlowRate Raspberry (logo canonical) */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 10 100% 96%;     /* #FFEDEA - Coral BG 2 */
-    --secondary-foreground: 220 20% 7%;
+    --secondary: 240 10% 96%;     /* #F4F4F6 - Porcelain 2 */
+    --secondary-foreground: 240 12% 5%;
 
-    --muted: 33 20% 95%;              /* Warm muted bg (V40.0) */
-    --muted-foreground: 229 10% 40%;  /* #5E6270 - Coral Muted Text */
+    --muted: 240 8% 95%;              /* Neutral muted bg (V41.0) */
+    --muted-foreground: 240 4% 45%;   /* #6E6E76 - Neutral muted text */
 
-    --accent: 8 100% 73%;         /* #FF8A78 - Coral Soft */
+    --accent: 9 98% 60%;          /* #FD5234 - Warm gradient partner */
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 10 100% 94%;
-    --input: 10 100% 94%;
-    --ring: 3 100% 66%;
+    --border: 240 12% 92%;
+    --input: 240 12% 92%;
+    --ring: 347 96% 52%;
 
     --radius: 1rem;
 
-    /* GlowRate Coral-specific tokens */
-    --gr-coral-main: 3 100% 66%;  /* #FF5B50 */
-    --gr-coral-soft: 8 100% 73%;  /* #FF8A78 */
-    --gr-bg-1: 20 100% 98%;       /* #FFF8F6 */
-    --gr-bg-2: 10 100% 96%;       /* #FFEDEA */
+    /* GlowRate brand tokens */
+    --gr-coral-main: 347 96% 52%; /* #FA0F40 */
+    --gr-coral-soft: 9 98% 60%;   /* #FD5234 */
+    --gr-bg-1: 240 10% 98%;       /* #FAFAFB */
+    --gr-bg-2: 240 10% 96%;       /* #F4F4F6 */
     --gr-surface: 0 0% 100%;      /* #FFFFFF */
-    --gr-text: 220 20% 7%;        /* #0F1115 */
-    --gr-muted-text: 229 10% 40%; /* #5E6270 */
+    --gr-text: 240 12% 5%;        /* #0B0B0E */
+    --gr-muted-text: 240 4% 45%;  /* #6E6E76 */
 
     /* Background layers for animated gradient */
-    --cg-layer-1: 20 100% 98%;    /* #FFF8F6 */
-    --cg-layer-2: 10 100% 96%;    /* #FFEDEA */
-    --cg-layer-3: 15 100% 97%;    /* Blend */
+    --cg-layer-1: 240 10% 98%;    /* #FAFAFB */
+    --cg-layer-2: 240 10% 96%;    /* #F4F4F6 */
+    --cg-layer-3: 240 10% 97%;    /* Blend */
 
-    /* Coral Light gradients */
-    --gradient-hero: linear-gradient(135deg, #FF7564 0%, #FF504A 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(20 100% 98%) 100%);
-    --shadow-elegant: 0 10px 40px -10px hsl(3 100% 66% / 0.3);
-    --shadow-glow: 0 8px 32px -8px hsl(3 100% 66% / 0.38);
+    /* Light gradients */
+    --gradient-hero: linear-gradient(135deg, #FD5234 0%, #FA0F40 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(240 10% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(347 96% 52% / 0.25);
+    --shadow-glow: 0 8px 32px -8px hsl(347 96% 52% / 0.32);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .theme-coral-dark {
-    /* GlowRate Coral Dark Theme — V40.0 Navy Premium */
-    /* ⚠️ DO NOT MODIFY HSL values — calibrated navy, validated Brave/Chrome/Firefox.
-       If inputs look gray, check color-scheme:dark and webkit-autofill overrides below. */
+    /* GlowRate Dark Theme — V41.0 "Obsidian" (brand refresh 2026-07-09)
+       Same V40 structure & hue axis (240), desaturated to match the logo tile black.
+       ⚠️ Structure, status & glass tokens preserved — if inputs look gray, check
+       color-scheme:dark and webkit-autofill overrides below. */
     color-scheme: dark;
     accent-color: hsl(var(--primary));
-    --background: 240 27% 8%;      /* #0F0F1A dark navy */
-    --foreground: 0 0% 98%;        /* #FAFAFA clean white */
+    --background: 240 10% 5%;      /* #0B0B0E obsidian (logo tile family) */
+    --foreground: 0 0% 97%;        /* #F7F7F8 porcelain white */
 
-    --card: 240 28% 12%;           /* #1A1A2E dark card */
-    --card-foreground: 0 0% 98%;
+    --card: 240 10% 9%;            /* #141419 dark card */
+    --card-foreground: 0 0% 97%;
 
-    --popover: 240 28% 12%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 240 10% 9%;
+    --popover-foreground: 0 0% 97%;
 
-    --primary: 5 90% 65%;          /* Coral brand — unchanged */
+    --primary: 347 100% 55%;       /* #FF1A4C - Raspberry lifted for dark contrast */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 20% 16%;      /* Elevated surface */
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 240 8% 13%;       /* Elevated surface */
+    --secondary-foreground: 0 0% 97%;
 
-    --muted: 240 20% 16%;
-    --muted-foreground: 218 17% 62%;  /* #8D99AE — Midnight Coral muted text */
+    --muted: 240 8% 13%;
+    --muted-foreground: 240 6% 63%;   /* #9B9BA3 — neutral muted text */
 
-    --accent: 240 20% 20%;         /* Subtle navy accent */
-    --accent-foreground: 0 0% 98%;
+    --accent: 240 8% 16%;          /* Subtle neutral accent */
+    --accent-foreground: 0 0% 97%;
 
     --destructive: 0 63% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 18% 18%;
-    --input: 240 18% 18%;
-    --ring: 5 90% 65%;
+    --border: 240 8% 15%;
+    --input: 240 8% 15%;
+    --ring: 347 100% 55%;
 
-    /* GlowRate Coral Dark-specific tokens */
-    --gr-coral-main: 5 90% 65%;
-    --gr-coral-soft: 10 85% 70%;
-    --gr-bg-1: 240 27% 8%;
-    --gr-bg-2: 240 28% 12%;
-    --gr-surface: 240 20% 16%;
-    --gr-text: 0 0% 98%;
-    --gr-muted-text: 240 15% 65%;
+    /* GlowRate brand tokens (dark) */
+    --gr-coral-main: 347 100% 55%;
+    --gr-coral-soft: 9 98% 62%;
+    --gr-bg-1: 240 10% 5%;
+    --gr-bg-2: 240 10% 9%;
+    --gr-surface: 240 8% 13%;
+    --gr-text: 0 0% 97%;
+    --gr-muted-text: 240 6% 63%;
 
     /* Background layers for dark gradient */
-    --cg-layer-1: 240 27% 8%;
-    --cg-layer-2: 240 28% 12%;
-    --cg-layer-3: 240 24% 10%;
+    --cg-layer-1: 240 10% 5%;
+    --cg-layer-2: 240 10% 9%;
+    --cg-layer-3: 240 9% 7%;
 
     /* V40.0 Semantic status tokens */
     --status-success: 142 72% 50%;
@@ -663,12 +665,12 @@ All colors MUST be HSL.
     --glass-border: 240 100% 100% / 0.08;
     --overlay-subtle: 0 0% 0% / 0.40;
 
-    /* V40.0 Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(5 90% 65%) 0%, hsl(10 85% 70%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(240 28% 12%) 0%, hsl(240 20% 16%) 100%);
-    --shadow-elegant: 0 10px 40px -10px hsl(5 90% 65% / 0.25);
-    --shadow-glow: 0 8px 32px -8px hsl(5 90% 65% / 0.3);
-    --shadow-coral: 0 0 20px hsl(5 90% 65% / 0.15);
+    /* V41.0 Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(9 98% 60%) 0%, hsl(347 100% 55%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(240 10% 9%) 0%, hsl(240 8% 13%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(347 100% 55% / 0.25);
+    --shadow-glow: 0 8px 32px -8px hsl(347 100% 55% / 0.3);
+    --shadow-coral: 0 0 20px hsl(347 100% 55% / 0.15);
   }
 
   /* V40.1 — gradient supprimé (scroll blanc sur mobile Chrome/Safari) */
@@ -1804,13 +1806,13 @@ All colors MUST be HSL.
 
   /* Coral Light Background - Solid */
   .theme-coral-light .plasma-bg {
-    background: #FAEEDC;
+    background: #FAFAFB;
     animation: none;
   }
 
   /* Coral Dark Background - Premium Gradient */
   .theme-coral-dark .plasma-bg {
-    background: linear-gradient(135deg, #1B1B1F, #161618, #201F23);
+    background: linear-gradient(135deg, #101014, #0B0B0E, #14141A);
     background-size: 200% 200%;
     animation: cg-breath 18s ease-in-out infinite;
   }
@@ -1839,8 +1841,8 @@ All colors MUST be HSL.
     background: #ffffff !important;
     backdrop-filter: blur(14px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(74, 156, 255, 0.2) !important;
-    box-shadow: 0 4px 24px rgba(74, 156, 255, 0.15) !important;
+    border-bottom: 1px solid rgba(15, 15, 20, 0.08) !important;
+    box-shadow: 0 4px 24px rgba(15, 15, 25, 0.08) !important;
   }
 
   .glass-top-bar::before,
@@ -1848,7 +1850,7 @@ All colors MUST be HSL.
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, rgba(248, 249, 255, 0.72), rgba(232, 236, 255, 0.64));
+    background: linear-gradient(to bottom, rgba(252, 252, 253, 0.72), rgba(242, 242, 246, 0.64));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     opacity: 0.85;
@@ -1862,13 +1864,13 @@ All colors MUST be HSL.
     background: #0a0a0e !important;
     backdrop-filter: blur(14px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(74, 179, 255, 0.18) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6) !important;
   }
 
   .dark .glass-top-bar::before,
   .dark .depth-top-bar::before {
-    background: linear-gradient(to bottom, rgba(21, 23, 37, 0.8), rgba(31, 35, 54, 0.72));
+    background: linear-gradient(to bottom, rgba(20, 20, 26, 0.8), rgba(26, 26, 33, 0.72));
     opacity: 0.85;
     mix-blend-mode: overlay;
   }
@@ -1912,8 +1914,8 @@ All colors MUST be HSL.
     background: rgba(255, 255, 255, 0.05) !important;
     backdrop-filter: blur(14px) saturate(180%) brightness(1.15) !important;
     -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.15) !important;
-    border-top: 1px solid rgba(74, 156, 255, 0.4) !important;
-    box-shadow: 0 -12px 40px rgba(74, 156, 255, 0.25), 0 -4px 12px rgba(255, 79, 160, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+    border-top: 1px solid rgba(15, 15, 20, 0.10) !important;
+    box-shadow: 0 -12px 40px rgba(15, 15, 25, 0.10), 0 -4px 12px rgba(15, 15, 25, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
   }
 
   .glass-bottom-bar::before,
@@ -1921,7 +1923,7 @@ All colors MUST be HSL.
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(248, 249, 255, 0.15), rgba(232, 236, 255, 0.08));
+    background: linear-gradient(to top, rgba(252, 252, 253, 0.15), rgba(242, 242, 246, 0.08));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     opacity: 0.12;
@@ -1935,13 +1937,13 @@ All colors MUST be HSL.
     background: rgba(0, 0, 0, 0.05) !important;
     backdrop-filter: blur(14px) saturate(180%) brightness(1.25) !important;
     -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.25) !important;
-    border-top: 1px solid rgba(74, 179, 255, 0.35) !important;
-    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.8), 0 -4px 12px rgba(74, 179, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.8), 0 -4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
   }
 
   .dark .glass-bottom-bar::before,
   .dark .depth-bottom-bar::before {
-    background: linear-gradient(to top, rgba(21, 23, 37, 0.2), rgba(31, 35, 54, 0.12));
+    background: linear-gradient(to top, rgba(20, 20, 26, 0.2), rgba(26, 26, 33, 0.12));
     opacity: 0.15;
     mix-blend-mode: overlay;
   }
@@ -1958,9 +1960,9 @@ All colors MUST be HSL.
     height: 28px;
     background: linear-gradient(
       to bottom,
-      rgba(74, 156, 255, 0) 0%,
-      rgba(74, 156, 255, 0.4) 50%,
-      rgba(74, 156, 255, 0) 100%
+      rgba(15, 15, 20, 0) 0%,
+      rgba(15, 15, 20, 0.16) 50%,
+      rgba(15, 15, 20, 0) 100%
     );
   }
 
@@ -1968,28 +1970,28 @@ All colors MUST be HSL.
   .dark .depth-bottom-bar button:not(:last-child)::after {
     background: linear-gradient(
       to bottom,
-      rgba(74, 179, 255, 0) 0%,
-      rgba(74, 179, 255, 0.5) 50%,
-      rgba(74, 179, 255, 0) 100%
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.16) 50%,
+      rgba(255, 255, 255, 0) 100%
     );
   }
 
 
   /* Glass Card - Soft Glow Shadow */
   .glass-card {
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.62);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(203, 214, 255, 0.4);
-    box-shadow: 0 8px 32px rgba(74, 156, 255, 0.15), 0 2px 8px rgba(255, 79, 160, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    box-shadow: 0 8px 32px rgba(15, 15, 25, 0.10), 0 2px 8px rgba(15, 15, 25, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
 
   .dark .glass-card {
-    background: rgba(21, 23, 37, 0.6);
+    background: rgba(20, 20, 26, 0.55);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(39, 44, 67, 0.5);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(74, 179, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 
   /* Mobile Performance Optimizations for CyberGlow Background */

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 16 16">
+  
+  <defs>
+    <linearGradient id="linear-gradient" x1="8" y1="13.31" x2="8" y2=".5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#040303"/>
+      <stop offset="1" stop-color="#131313"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient1" x1="6.67" y1="3.6" x2="6.85" y2="12.06" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fd5234"/>
+      <stop offset="1" stop-color="#fa0f40"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient2" x1="4.26" y1="3.65" x2="4.44" y2="12.11" xlink:href="#linear-gradient1"/>
+    <linearGradient id="linear-gradient3" x1="5.33" y1="3.63" x2="5.5" y2="12.09" xlink:href="#linear-gradient1"/>
+    <linearGradient id="linear-gradient4" x1="8.82" y1="3.55" x2="9" y2="12.01" xlink:href="#linear-gradient1"/>
+    <linearGradient id="linear-gradient5" x1="11.19" y1="3.5" x2="11.37" y2="11.96" xlink:href="#linear-gradient1"/>
+    <linearGradient id="linear-gradient6" x1="10.1" y1="3.53" x2="10.28" y2="11.99" xlink:href="#linear-gradient1"/>
+  </defs>
+  <rect width="16" height="16" rx="3.65" ry="3.65" fill="url(#linear-gradient)"/>
+  <g>
+    <path d="M7.57,4.77s.98-1.38,1.1-1.62.04-.56-.52-.59-1.48-.03-2.62.72-.93,1.22-.73,1.79.5,1.18.68,1.45c.17.26.66.31.97-.09s1.12-1.66,1.12-1.66Z" fill="url(#linear-gradient1)"/>
+    <path d="M5.22,7.06s-.73-1.51-.91-1.9c-.16-.34-.54-.42-.83.05s-.69,1.18-.71,2.29.1,1.44.64,1.53,1.93.1,2.07.09.58-.34.4-.75-.52-.97-.67-1.31Z" fill="url(#linear-gradient2)"/>
+    <path d="M5.57,9.62c-1.26-.03-1.81-.06-2.02-.04s-.49.26-.21.8,1.05,1.38,1.82,1.86,1.14.37,1.52-.21.89-1.47.98-1.68-.04-.66-.47-.67-1.63-.05-1.63-.05Z" fill="url(#linear-gradient3)"/>
+    <path d="M8.42,10.15s-1.24,1.94-1.37,2.2-.04.63.85.62,2.07-.57,2.59-1.04.57-.9.38-1.39-.78-1.51-.97-1.65-.53-.18-.77.17-.51.78-.71,1.09Z" fill="url(#linear-gradient4)"/>
+    <path d="M10.61,8.94s-.61-1.13-.82-1.54-.23-.97.43-.98,1.85.04,2.07.04.6.17.59,1.06-.26,1.75-.57,2.32-.4.72-.66.72-.43-.38-.64-.8-.41-.81-.41-.81Z" fill="url(#linear-gradient5)"/>
+    <path d="M10.46,5.87s-.97,0-1.59-.02-.8-.12-.91-.29-.13-.33.18-.78.89-1.33,1.07-1.56.47-.38,1.03-.1,1.46,1.05,1.86,1.67.41,1.09-.15,1.1-1.49-.03-1.49-.03Z" fill="url(#linear-gradient6)"/>
+  </g>
+  <g>
+    <path d="M13.26,10.72c0,.46-.42.87-.87.87.46,0,.87.42.87.87,0-.46.42-.87.87-.87-.46,0-.87-.42-.87-.87Z" fill="#fa0f40"/>
+    <path d="M12.41,12.62c-.1,0-.18.08-.18.18v.46c0,.1.08.18.18.18s.18-.08.18-.18v-.46c0-.1-.08-.18-.18-.18Z" fill="#fa0f40"/>
+    <rect x="11.52" y="13" width=".35" height=".64" rx=".18" ry=".18" fill="#fa0f40"/>
+    <rect x="10.81" y="13.3" width=".35" height=".54" rx=".18" ry=".18" fill="#fa0f40"/>
+    <path d="M10.28,13.55c-.1,0-.18.08-.18.18v.08c0,.1.08.18.18.18s.18-.08.18-.18v-.08c0-.1-.08-.18-.18-.18Z" fill="#fa0f40"/>
+  </g>
+  <metadata>
+    
+  </metadata>
+</svg>
