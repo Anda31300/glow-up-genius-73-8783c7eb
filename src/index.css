@@ -1978,20 +1978,22 @@ All colors MUST be HSL.
 
 
   /* Glass Card - Soft Glow Shadow */
+  /* V41 Liquid Glass language upgrade — same layout/opacity band, richer
+     material: saturated frost, gradient tint, inset edge ring + top highlight */
   .glass-card {
-    background: rgba(255, 255, 255, 0.62);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.68));
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
     border: 1px solid rgba(255, 255, 255, 0.68);
-    box-shadow: 0 8px 32px rgba(15, 15, 25, 0.10), 0 2px 8px rgba(15, 15, 25, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    box-shadow: 0 8px 32px rgba(15, 15, 25, 0.10), 0 2px 8px rgba(15, 15, 25, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
   }
 
   .dark .glass-card {
-    background: rgba(20, 20, 26, 0.55);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: linear-gradient(180deg, rgba(14, 14, 22, 0.48), rgba(14, 14, 22, 0.62));
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
     border: 1px solid rgba(255, 255, 255, 0.10);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
 
   /* Mobile Performance Optimizations for CyberGlow Background */
@@ -2212,6 +2214,62 @@ button[class*="h-8"],
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgb(var(--lg-tint-bottom) / 0.96);
+  }
+}
+
+/* ── Liquid Glass popup variants (CSS-only — shared primitives render many
+   instances through portals, so no JS refraction here) ─────────────────── */
+
+/* Functional dialogs (Dialog primitive): readable-first glass — high-opacity
+   tint, frosted blur, lg edge treatment. Auth/upload/settings all inherit. */
+.lg-dialog {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--lg-tint-top) / 0.90),
+    rgb(var(--lg-tint-bottom) / 0.94)
+  );
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  border-color: rgb(var(--lg-edge) / 0.14);
+  box-shadow:
+    0 24px 60px rgb(var(--lg-shadow) / 0.30),
+    inset 0 1px 1px rgb(var(--lg-edge) / 0.45),
+    inset 0 0 0 1px rgb(var(--lg-edge) / 0.10);
+}
+
+/* Destructive / legal / payment confirmations (AlertDialog): near-opaque —
+   only a whisper of glass, maximum readability. */
+.lg-dialog-subtle {
+  background: rgb(var(--lg-tint-bottom) / 0.97);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgb(var(--lg-edge) / 0.12);
+  box-shadow:
+    0 24px 60px rgb(var(--lg-shadow) / 0.30),
+    inset 0 1px 1px rgb(var(--lg-edge) / 0.35);
+}
+
+/* Small floating surfaces (Popover / Tooltip): prettier, slightly more
+   translucent — content is short-lived and glanceable. */
+.lg-popover {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--lg-tint-top) / 0.82),
+    rgb(var(--lg-tint-bottom) / 0.90)
+  );
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border-color: rgb(var(--lg-edge) / 0.14);
+  box-shadow:
+    0 12px 32px rgb(var(--lg-shadow) / 0.22),
+    inset 0 1px 1px rgb(var(--lg-edge) / 0.40);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-dialog, .lg-dialog-subtle, .lg-popover {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgb(var(--lg-tint-bottom) / 0.98);
   }
 }
 

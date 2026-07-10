@@ -138,21 +138,31 @@ const HeroShowcaseCarousel = ({
   return (
     <div className="lg:-translate-y-2">
     <div className="relative w-full max-w-[245px] sm:max-w-[285px] lg:max-w-[300px] xl:max-w-[315px] 2xl:max-w-[330px] min-[1440px]:max-w-[380px] min-[1800px]:max-w-[440px] min-[1920px]:max-w-[460px] mx-auto lg:mx-0" data-showcase-carousel>
-      {/* Sheet 2 — deeper coral */}
+      {/* Backing sheets — V41 brand-tinted glass (CSS-only, decorative).
+          Legacy flat coral #FF6E61 → primary/accent token gradients with
+          frosted translucency, thin light edge and inner top highlight:
+          tinted glass panes behind the card, not colored plastic. */}
+
+      {/* Sheet 2 — deeper raspberry glass */}
       <div className="absolute inset-0 rounded-2xl" style={{
         zIndex: 0,
-        background:  'rgba(255, 110, 97, 0.28)',
-        border:      '1px solid rgba(255, 110, 97, 0.30)',
-        boxShadow:   '0 4px 20px rgba(255, 110, 97, 0.12)',
+        background:  'linear-gradient(160deg, hsl(var(--primary) / 0.22), hsl(var(--accent) / 0.30))',
+        backdropFilter: 'blur(8px) saturate(1.2)',
+        WebkitBackdropFilter: 'blur(8px) saturate(1.2)',
+        border:      '1px solid hsl(var(--primary) / 0.28)',
+        boxShadow:   'inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 8px 28px hsl(var(--primary) / 0.14)',
         transform:   sheet2Transform,
         transition:  sheetTransition,
       }} />
 
-      {/* Sheet 1 — pale coral */}
+      {/* Sheet 1 — pale raspberry glass */}
       <div className="absolute inset-0 rounded-2xl" style={{
         zIndex:     1,
-        background: 'rgba(255, 110, 97, 0.16)',
-        border:     '1px solid rgba(255, 110, 97, 0.22)',
+        background: 'linear-gradient(160deg, hsl(var(--primary) / 0.10), hsl(var(--accent) / 0.16))',
+        backdropFilter: 'blur(8px) saturate(1.2)',
+        WebkitBackdropFilter: 'blur(8px) saturate(1.2)',
+        border:     '1px solid hsl(var(--primary) / 0.20)',
+        boxShadow:  'inset 0 1px 1px rgba(255, 255, 255, 0.30)',
         transform:  sheet1Transform,
         transition: sheetTransition,
       }} />

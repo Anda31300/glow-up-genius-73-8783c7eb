@@ -193,16 +193,20 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
           </div>
         )}
 
-        {/* Criteria glass overlay — flush to image bottom edge */}
+        {/* Criteria glass overlay — flush to image bottom edge.
+            V41 Liquid Glass (CSS-only: this is an animated carousel layer, JS
+            refraction is forbidden here). Readability-first: high-opacity
+            porcelain tint + saturated frost + specular top edge. */}
         <div
           className="absolute left-0 right-0 pointer-events-none w-full"
           data-criteria-overlay
           style={{
             bottom:              '-2px',
-            background:          'rgba(255, 255, 255, 0.97)',
-            backdropFilter:      'blur(6px)',
-            WebkitBackdropFilter:'blur(6px)',
-            borderTop:           '1px solid rgba(0, 0, 0, 0.07)',
+            background:          'linear-gradient(180deg, rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.96))',
+            backdropFilter:      'blur(12px) saturate(1.35)',
+            WebkitBackdropFilter:'blur(12px) saturate(1.35)',
+            borderTop:           '1px solid rgba(255, 255, 255, 0.75)',
+            boxShadow:           'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(15, 15, 25, 0.06)',
             transform:           isAnimating ? 'translateY(110%)' : 'translateY(0)',
             transition:          'transform 400ms cubic-bezier(0.4, 0, 0.2, 1)',
             willChange:          'transform',
