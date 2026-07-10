@@ -23,7 +23,7 @@ const Index = () => (
     {/* Mobile header — lg:hidden, TopNav handles desktop */}
     <header className="sticky top-0 z-40 depth-top-bar lg:hidden">
       <div className="container py-2 sm:py-4 flex items-center justify-between gap-4">
-        <Logo />
+        <Logo size="lg" />
         <CreditsCounter />
       </div>
     </header>

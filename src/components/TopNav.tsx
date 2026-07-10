@@ -32,7 +32,7 @@ const TopNav = () => {
       aria-label="Site navigation"
       className="hidden lg:flex items-center justify-between h-[72px] px-8 xl:px-12 sticky top-0 z-50 bg-background isolate"
     >
-      <Logo />
+      <Logo size={pathname === '/' ? 'lg' : 'default'} />
 
       {user ? (
         /* Logged-in nav */
