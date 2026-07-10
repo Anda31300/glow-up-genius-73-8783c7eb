@@ -34,7 +34,7 @@ const AlertDialogContent = React.forwardRef<
   // (low scale/chroma) — readability stays absolute. State-held element
   // because Radix mounts the node only when open.
   const [glassEl, setGlassEl] = React.useState<HTMLDivElement | null>(null);
-  useLiquidGlass(glassEl, 'modal', { scale: -45, chroma: 2, blur: 8 });
+  useLiquidGlass(glassEl, 'modal', { scale: -45, chroma: 2, blur: 16 });
   return (
   <AlertDialogPortal>
     <AlertDialogOverlay />

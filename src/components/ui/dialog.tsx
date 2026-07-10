@@ -36,7 +36,7 @@ const DialogContent = React.forwardRef<
   // time, bounded max-w-lg). STATE-held element: Radix mounts the content
   // node only when open. .lg-dialog is the base + Safari/Firefox fallback.
   const [glassEl, setGlassEl] = React.useState<HTMLDivElement | null>(null);
-  useLiquidGlass(glassEl, 'modal');
+  useLiquidGlass(glassEl, 'modal', { blur: 14 });
   return (
   <DialogPortal>
     <DialogOverlay />

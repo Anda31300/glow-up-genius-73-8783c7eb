@@ -1981,17 +1981,17 @@ All colors MUST be HSL.
   /* V41 Liquid Glass language upgrade — same layout/opacity band, richer
      material: saturated frost, gradient tint, inset edge ring + top highlight */
   .glass-card {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.68));
-    backdrop-filter: blur(12px) saturate(1.3);
-    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.48));
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
     border: 1px solid rgba(255, 255, 255, 0.68);
     box-shadow: 0 8px 32px rgba(15, 15, 25, 0.10), 0 2px 8px rgba(15, 15, 25, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
   }
 
   .dark .glass-card {
-    background: linear-gradient(180deg, rgba(14, 14, 22, 0.48), rgba(14, 14, 22, 0.62));
-    backdrop-filter: blur(12px) saturate(1.3);
-    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    background: linear-gradient(180deg, rgba(14, 14, 22, 0.30), rgba(14, 14, 22, 0.44));
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
     border: 1px solid rgba(255, 255, 255, 0.10);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
@@ -2132,16 +2132,16 @@ button[class*="h-8"],
   --lg-radius: 28px;
   --lg-tint-top: 250 250 251;      /* porcelain, rgb triplet */
   --lg-tint-bottom: 250 250 251;
-  --lg-tint-opacity-top: 0.55;
-  --lg-tint-opacity-bottom: 0.68;
+  --lg-tint-opacity-top: 0.30;
+  --lg-tint-opacity-bottom: 0.42;
   --lg-edge: 255 255 255;
   --lg-shadow: 15 15 25;
 }
 .dark {
   --lg-tint-top: 14 14 22;         /* obsidian */
   --lg-tint-bottom: 14 14 22;
-  --lg-tint-opacity-top: 0.30;
-  --lg-tint-opacity-bottom: 0.44;
+  --lg-tint-opacity-top: 0.18;
+  --lg-tint-opacity-bottom: 0.30;
   --lg-shadow: 0 0 0;
 }
 
@@ -2227,11 +2227,11 @@ button[class*="h-8"],
 .lg-dialog {
   background: linear-gradient(
     180deg,
-    rgb(var(--lg-tint-top) / 0.84),
-    rgb(var(--lg-tint-bottom) / 0.92)
+    rgb(var(--lg-tint-top) / 0.55),
+    rgb(var(--lg-tint-bottom) / 0.68)
   );
-  backdrop-filter: blur(16px) saturate(1.25);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
   border-color: rgb(var(--lg-edge) / 0.14);
   box-shadow:
     0 24px 60px rgb(var(--lg-shadow) / 0.30),
@@ -2242,9 +2242,13 @@ button[class*="h-8"],
 /* Destructive / legal / payment confirmations (AlertDialog): near-opaque —
    only a whisper of glass, maximum readability. */
 .lg-dialog-subtle {
-  background: rgb(var(--lg-tint-bottom) / 0.97);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--lg-tint-top) / 0.72),
+    rgb(var(--lg-tint-bottom) / 0.82)
+  );
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
   border-color: rgb(var(--lg-edge) / 0.12);
   box-shadow:
     0 24px 60px rgb(var(--lg-shadow) / 0.30),
@@ -2256,11 +2260,11 @@ button[class*="h-8"],
 .lg-popover {
   background: linear-gradient(
     180deg,
-    rgb(var(--lg-tint-top) / 0.82),
-    rgb(var(--lg-tint-bottom) / 0.90)
+    rgb(var(--lg-tint-top) / 0.40),
+    rgb(var(--lg-tint-bottom) / 0.55)
   );
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
   border-color: rgb(var(--lg-edge) / 0.14);
   box-shadow:
     0 12px 32px rgb(var(--lg-shadow) / 0.22),
@@ -2281,9 +2285,9 @@ button[class*="h-8"],
    re-renders (split drags, fold animation). Tint light enough for the rim
    to read; interior blur keeps the 9.5px labels legible over the photo. */
 .showcase-criteria-glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.90));
-  backdrop-filter: blur(12px) saturate(1.35);
-  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.66));
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
   border-top: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(15, 15, 25, 0.06);
 }

@@ -61,7 +61,7 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   // self-gates). The fold moves it via transform = position-only, zero filter
   // cost. Base look + Safari/Firefox fallback = .showcase-criteria-glass.
   const criteriaGlassRef = useRef<HTMLDivElement>(null);
-  useLiquidGlass(criteriaGlassRef, 'card', { scale: -55, chroma: 3, blur: 8 });
+  useLiquidGlass(criteriaGlassRef, 'card', { scale: -55, chroma: 3, blur: 12 });
 
   // Aligned shared crop (marketing surface — no letterbox): the outer 3/4 frame
   // is the RWD ground truth (dvh-clamp sizing depends on it — do NOT make it
