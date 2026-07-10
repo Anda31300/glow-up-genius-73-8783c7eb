@@ -21,7 +21,7 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
 // Allowlist of keys this endpoint may read or write.
 // Unknown keys are rejected at the application layer before any DB op.
-const KNOWN_KEYS = ['freemium_watermark_enabled'] as const;
+const KNOWN_KEYS = ['freemium_watermark_enabled', 'freemium_blur_enabled'] as const;
 type KnownKey = typeof KNOWN_KEYS[number];
 
 function isKnownKey(k: unknown): k is KnownKey {

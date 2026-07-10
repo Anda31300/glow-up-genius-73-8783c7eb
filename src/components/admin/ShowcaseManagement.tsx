@@ -270,7 +270,10 @@ export default function ShowcaseManagement() {
         criteria,
         render_mode: row.render_mode ?? null,
         model_slug: row.selected_model ?? null,
-        technician_name: row.render_mode === 'faithful' ? (row.technician_name ?? null) : null,
+        // Pro Retouch requires an allowlisted technician to publish — old History
+        // rows may predate technician tracking, so fall back to the canonical
+        // default rather than importing an unpublishable draft.
+        technician_name: row.render_mode === 'faithful' ? (row.technician_name ?? 'Le Sculpteur') : null,
       });
     },
     onSuccess: () => {

@@ -46,10 +46,14 @@ const HeroShowcaseCarousel = ({
     retry: false,
   });
 
-  // null / undefined = still loading or query error → show static fallback temporarily
-  // []  = admin intentionally cleared all published examples → show nothing (no resurrection)
-  // [...] = DB examples → show them exclusively
-  const examples: ShowcaseExample[] = (dbExamples == null) ? SHOWCASE_MOCK : dbExamples;
+  // null / undefined = still loading or query error → static curated fallback
+  // []  = zero published DB examples (admin cleared, or drafts pending publish)
+  //       → ALSO fall back to curated examples: the hero must never lose its
+  //       right column because of admin data state (launch safety)
+  // [...] = valid published DB examples → shown exclusively (preferred)
+  const examples: ShowcaseExample[] = (dbExamples == null || dbExamples.length === 0)
+    ? SHOWCASE_MOCK
+    : dbExamples;
 
   const showIdxRef = useRef(0);
   const stepRef    = useRef<Step>('idle');

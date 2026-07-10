@@ -531,6 +531,11 @@ serve(async (req) => {
     // 🎨 AUTH: Extract user ID early for credit deduction
     // ========================================
     let shouldApplyWatermark = true;
+    // Freemium blur is admin-toggleable separately from the watermark
+    // (freemium_blur_enabled vs freemium_watermark_enabled). Both default ON.
+    let shouldApplyBlur = true;
+    // Tier fact (freemium vs paid/admin) — independent of the two admin toggles.
+    let isFreemiumUser = true;
     let authenticatedUserId: string | null = null;
     let isAdmin = false;
     // P1-7: hoisted so rate limiter can apply tier-based limits
@@ -569,7 +574,9 @@ serve(async (req) => {
           // v10: trialing = paid tier (no watermark, but Nano-only until J+8 payment)
           const PAID_SUBSCRIPTIONS = ['trialing', 'essential', 'pro', 'elite', 'basic', 'standard', 'ultra'];
           const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
-          shouldApplyWatermark = !(isAdmin || isPaidSubscription);
+          isFreemiumUser = !(isAdmin || isPaidSubscription);
+          shouldApplyWatermark = isFreemiumUser;
+          shouldApplyBlur = isFreemiumUser;
 
           console.log(`[Auth] user=${user.id}, admin=${isAdmin}, sub="${subscriptionStatus}", watermark=${shouldApplyWatermark}`);
           // ── [RuntimeDiag] BLOCK 1 — ACCESS_GATE ──────────────────────────────────
@@ -582,29 +589,34 @@ serve(async (req) => {
       }
     }
 
-    // Sprint 2B: Admin-configurable freemium watermark toggle.
-    // Only runs for freemium path (shouldApplyWatermark is already false for paid/admin).
-    // Fail-safe: watermark stays ON on any error, missing row, or expired override.
-    if (shouldApplyWatermark) {
+    // Sprint 2B: Admin-configurable freemium protection toggles — watermark and
+    // blur are INDEPENDENT flags. Only runs for the freemium path (both already
+    // false for paid/admin, and neither flag can ever enable them for paid/admin).
+    // Fail-safe: each protection stays ON on any error, missing row, or expired override.
+    if (isFreemiumUser) {
       try {
-        const { data: flagRow } = await supabase
+        const { data: flagRows } = await supabase
           .from('admin_feature_flags')
-          .select('value, expires_at')
-          .eq('key', 'freemium_watermark_enabled')
-          .maybeSingle();
+          .select('key, value, expires_at')
+          .in('key', ['freemium_watermark_enabled', 'freemium_blur_enabled']);
 
-        if (flagRow) {
+        for (const flagRow of flagRows ?? []) {
           const isExpired =
             flagRow.expires_at &&
             new Date(flagRow.expires_at).getTime() < Date.now();
 
           if (!isExpired && flagRow.value === false) {
-            shouldApplyWatermark = false;
-            console.log('[WatermarkConfig] Admin override: freemium watermark disabled');
+            if (flagRow.key === 'freemium_watermark_enabled') {
+              shouldApplyWatermark = false;
+              console.log('[WatermarkConfig] Admin override: freemium watermark disabled');
+            } else if (flagRow.key === 'freemium_blur_enabled') {
+              shouldApplyBlur = false;
+              console.log('[WatermarkConfig] Admin override: freemium blur disabled');
+            }
           }
         }
       } catch {
-        console.warn('[WatermarkConfig] Config read failed; watermark remains ON');
+        console.warn('[WatermarkConfig] Config read failed; watermark + blur remain ON');
       }
     }
 
@@ -3647,10 +3659,10 @@ serve(async (req) => {
             let finalImageUrl = generatedImageUrl;
 
             // ── [RuntimeDiag] BLOCK 6 — POSTPROCESS_ACCESS_BLUR ─────────────────────
-            console.log(`[Variant ${i}] [RuntimeDiag] POSTPROCESS_ACCESS: shouldApplyWatermark=${shouldApplyWatermark}, blurApplied=${shouldApplyWatermark}, watermarkApplied=${shouldApplyWatermark}`);
+            console.log(`[Variant ${i}] [RuntimeDiag] POSTPROCESS_ACCESS: isFreemiumUser=${isFreemiumUser}, blurApplied=${shouldApplyBlur}, watermarkApplied=${shouldApplyWatermark}`);
             // ─────────────────────────────────────────────────────────────────────────
 
-            if (shouldApplyWatermark) {
+            if (shouldApplyBlur) {
               // Step 1: Freemium quality-gate degradation.
               // P0 hotfix: imagescript@1.2.15's Image class has no .blur()/.gaussianBlur() method
               // (verified against the pinned version's source — only fill/resize/crop/rotate/etc.
@@ -3693,7 +3705,8 @@ serve(async (req) => {
                 // error instead of falling through to the watermark-only path — this ends the
                 // request via the existing stream-level error/refund handling (unchanged, reused
                 // as-is) rather than silently serving a full-quality preview. Paid/admin users are
-                // unaffected since this whole block only runs when shouldApplyWatermark is true.
+                // unaffected since this whole block only runs when shouldApplyBlur is true
+                // (never true for paid/admin regardless of the admin toggles).
                 const errMsg = blurErr instanceof Error ? blurErr.message : String(blurErr);
                 const dims = (degradationOriginalWidth !== undefined && degradationOriginalHeight !== undefined)
                   ? `${degradationOriginalWidth}x${degradationOriginalHeight}`
@@ -3703,16 +3716,21 @@ serve(async (req) => {
                 throw new Error(`FREEMIUM_GATE_FAIL_CLOSED: quality-gate degradation failed for variant ${i} (dimensions=${dims}): ${errMsg}`);
               }
 
-              // Step 2: Watermark on top of blurred image
+            } else {
+              console.log(`[Variant ${i}] [RuntimeDiag] FREEMIUM_BLUR_SKIPPED: ${isFreemiumUser ? 'adminOverride=true' : 'adminOrPaid=true'}`);
+            }
+
+            // Step 2: Watermark on top (independent of blur — each flag gates its own step)
+            if (shouldApplyWatermark) {
               try {
                 currentStage = 'watermarking';
                 finalImageUrl = await applyLogoWatermark(finalImageUrl);
                 console.log(`[Variant ${i}] 🎨 Watermark applied`);
               } catch (wmErr) {
-                console.warn(`[Variant ${i}] ⚠️ Watermark failed, using blurred`);
+                console.warn(`[Variant ${i}] ⚠️ Watermark failed, using ${shouldApplyBlur ? 'blurred' : 'unwatermarked'}`);
               }
             } else {
-              console.log(`[Variant ${i}] [RuntimeDiag] FREEMIUM_BLUR_SKIPPED: adminOrPaid=true`);
+              console.log(`[Variant ${i}] [RuntimeDiag] FREEMIUM_WATERMARK_SKIPPED: ${isFreemiumUser ? 'adminOverride=true' : 'adminOrPaid=true'}`);
             }
 
             // =========================================================
@@ -4473,8 +4491,8 @@ serve(async (req) => {
                 console.warn(`[RefineGate] ⚠️ Refined ${(scores.final_score ?? 0).toFixed(2)} < parent ${refineParentFinalScore.toFixed(2)} — single retry`);
                 let retryUsed = false;
                 const gateRemainingMs = globalTimeoutAt - Date.now();
-                if (shouldApplyWatermark) {
-                  console.warn(`[RefineGate] ⏭️ Retry skipped — watermark pipeline not replicated in retry path`);
+                if (shouldApplyWatermark || shouldApplyBlur) {
+                  console.warn(`[RefineGate] ⏭️ Retry skipped — freemium watermark/blur pipeline not replicated in retry path`);
                 } else if (gateRemainingMs < 60_000) {
                   console.warn(`[RefineGate] ⏭️ Retry skipped — time-pressed (${Math.round(gateRemainingMs / 1000)}s < 60s)`);
                 } else {
@@ -4653,7 +4671,7 @@ serve(async (req) => {
               // 🛡️ v16.5: Blur source flag for frontend badge "Qualité source : Basse"
               isBlurrySource: isBlurry,
               // P1-3: Freemium gate — frontend shows paywall popup when true
-              is_blurred: shouldApplyWatermark,
+              is_blurred: shouldApplyBlur,
               // 🔒 v22.0: Identity stabilized badge — shown when biometric pass was auto-triggered
               ...(identityPassApplied ? { identityStabilized: true } : {}),
               // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)
@@ -4678,7 +4696,7 @@ serve(async (req) => {
                 model_used: bananaModel || 'nano_banana',
                 credits_consumed: costPerVariant,
                 variant_index: i,
-                is_freemium: shouldApplyWatermark,
+                is_freemium: isFreemiumUser,
                 final_score: scores.final_score ?? null,
                 metadata: {
                   category,
@@ -4957,7 +4975,7 @@ serve(async (req) => {
                   model_used: bananaModel || 'nano_banana',
                   credits_consumed: creditCost,
                   variant_index: null,
-                  is_freemium: shouldApplyWatermark,
+                  is_freemium: isFreemiumUser,
                   final_score: null,
                   metadata: {
                     failure_reason: 'no_usable_output',

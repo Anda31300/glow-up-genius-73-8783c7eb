@@ -60,19 +60,19 @@ const ScoreDeltaCapsule = ({ example }: { example: ShowcaseExample | null }) => 
   return (
     <LiquidGlassPanel
       preset="card"
-      className="hidden lg:block w-fit px-6 py-4"
-      style={{ '--lg-radius': '20px' } as React.CSSProperties}
+      className="hidden lg:flex items-center gap-4 w-full max-w-[440px] px-5 py-3"
+      style={{ '--lg-radius': '16px' } as React.CSSProperties}
     >
-      <span className="block text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-        AI Score
+      <span className="shrink-0 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+        AI&nbsp;Score
       </span>
 
-      <div className="flex items-baseline gap-2.5 mt-1.5">
-        <span className="font-heading text-[20px] leading-none text-muted-foreground tabular-nums">
+      <div className="flex items-baseline gap-2 shrink-0">
+        <span className="font-heading text-[18px] leading-none text-muted-foreground tabular-nums">
           {before.toFixed(1)}
         </span>
-        <ArrowRight className="w-4 h-4 text-muted-foreground/60 self-center" strokeWidth={2} />
-        <span className="font-heading text-[30px] leading-none tracking-tight text-foreground tabular-nums">
+        <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/60 self-center" strokeWidth={2} />
+        <span className="font-heading text-[26px] leading-none tracking-tight text-foreground tabular-nums">
           {animatedAfter.toFixed(1)}
         </span>
         <span className="self-center px-2 py-[3px] rounded-full bg-primary text-primary-foreground text-[11px] font-bold leading-none tabular-nums">
@@ -80,7 +80,9 @@ const ScoreDeltaCapsule = ({ example }: { example: ShowcaseExample | null }) => 
         </span>
       </div>
 
-      <span className="block mt-2 text-[11px] text-muted-foreground">
+      <span aria-hidden="true" className="h-7 w-px bg-border shrink-0" />
+
+      <span className="text-[11.5px] leading-snug text-muted-foreground min-w-0">
         {t('hero.scoreCaption') || '16-point analysis · every photo'}
       </span>
     </LiquidGlassPanel>
