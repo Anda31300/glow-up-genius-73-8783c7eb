@@ -56,7 +56,7 @@ const CharacterLockIntroDialog = ({ open, onClose }: CharacterLockIntroDialogPro
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) handleLater(); }}>
-      <DialogContent className="max-w-md sm:max-w-lg p-0 overflow-hidden">
+      <DialogContent className="max-w-md sm:max-w-lg p-0 overflow-hidden" draggableGlass>
         <div className="relative">
           {/* Premium gradient header */}
           <div className="bg-gradient-to-br from-primary/10 via-accent/5 to-transparent px-6 pt-6 pb-3 border-b border-border/50">

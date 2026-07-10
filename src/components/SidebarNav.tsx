@@ -75,7 +75,7 @@ const SidebarNav = () => {
         hidden lg:flex flex-col
         fixed right-0 top-[72px] h-[calc(100dvh-72px)] z-50
         pt-3 pb-4
-        bg-background/98 backdrop-blur-md border-l border-border/50
+        lg-rail
         transition-all duration-200 ease-in-out
         ${expanded ? 'w-56 px-3 shadow-xl shadow-black/[0.06]' : 'w-14 px-2'}
       `}

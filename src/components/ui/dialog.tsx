@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useLiquidGlass } from "@/hooks/useLiquidGlass";
+import { useDraggableDialog } from "@/hooks/useDraggableDialog";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -28,15 +29,26 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+interface DialogContentProps
+  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+  /**
+   * Opt-in desktop dragging (grab the top strip) — ONLY for informational /
+   * settings / utility dialogs. NEVER set on payment, auth, legal/GDPR or
+   * destructive-confirmation dialogs. No effect on touch devices.
+   */
+  draggableGlass?: boolean;
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+  DialogContentProps
+>(({ className, children, draggableGlass = false, ...props }, ref) => {
   // TRUE Liquid Glass refraction on the dialog surface (one instance at a
   // time, bounded max-w-lg). STATE-held element: Radix mounts the content
   // node only when open. .lg-dialog is the base + Safari/Firefox fallback.
   const [glassEl, setGlassEl] = React.useState<HTMLDivElement | null>(null);
-  useLiquidGlass(glassEl, 'modal', { blur: 14 });
+  useLiquidGlass(glassEl, draggableGlass ? 'draggableGlass' : 'modalWow');
+  useDraggableDialog(glassEl, draggableGlass);
   return (
   <DialogPortal>
     <DialogOverlay />

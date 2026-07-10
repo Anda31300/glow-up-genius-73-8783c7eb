@@ -21,7 +21,11 @@ import { useEffect, type RefObject } from 'react';
 // Vendor IIFE side-effect import: attaches liquidGlass() to window.
 import '@/lib/vendor/liquid-glass.js';
 
-export type LiquidGlassPreset = 'card' | 'panel' | 'modal' | 'subtle';
+export type LiquidGlassPreset =
+  | 'card' | 'panel' | 'modal' | 'subtle'
+  // Reference-calibrated "wow" tiers (2026-07-11): visible curved-glass
+  // distortion + controlled chromatic rim, for surfaces with contrast behind.
+  | 'showcaseWow' | 'modalWow' | 'draggableGlass';
 
 interface LiquidGlassOptions {
   scale?: number;
@@ -55,6 +59,11 @@ const PRESETS: Record<LiquidGlassPreset, LiquidGlassOptions> = {
   card:   { scale: -60, chroma: 4, blur: 4, border: 0.08, mapBlur: 10, saturate: 1.3, fallbackBlur: 12 },
   panel:  { scale: -40, chroma: 3, blur: 8, border: 0.05, mapBlur: 10, saturate: 1.3, fallbackBlur: 14 },
   modal:  { scale: -70, chroma: 4, blur: 9, border: 0.07, mapBlur: 14, saturate: 1.4, fallbackBlur: 16 },
+  // Reference-video tiers — strong optical bulge, visible prism rim.
+  // Only for surfaces with contrast behind them (photos, gradients, content).
+  showcaseWow:    { scale: -110, chroma: 6, blur: 10, border: 0.09, mapBlur: 12, saturate: 1.4, fallbackBlur: 14 },
+  modalWow:       { scale: -95,  chroma: 5, blur: 14, border: 0.08, mapBlur: 14, saturate: 1.4, fallbackBlur: 16 },
+  draggableGlass: { scale: -115, chroma: 6, blur: 14, border: 0.09, mapBlur: 14, saturate: 1.4, fallbackBlur: 16 },
 };
 
 /** Elements that already carry a live instance — duplicate-init guard. */

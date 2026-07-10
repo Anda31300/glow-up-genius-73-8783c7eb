@@ -58,9 +58,13 @@ const ScoreDeltaCapsule = ({ example }: { example: ShowcaseExample | null }) => 
   if (before === null || after === null || gain === null) return null;
 
   return (
-    <LiquidGlassPanel
-      preset="card"
-      className="hidden lg:flex items-center gap-4 w-full max-w-[440px] px-5 py-3"
+    <div className="hidden lg:block relative w-full max-w-[440px]">
+      {/* Contrast field — the glass needs something to refract over the flat
+          porcelain hero. Subtle brand glow, decorative only. */}
+      <div aria-hidden="true" className="lg-glow-field" />
+      <LiquidGlassPanel
+      preset="showcaseWow"
+      className="relative flex items-center gap-4 w-full px-5 py-3"
       style={{ '--lg-radius': '16px' } as React.CSSProperties}
     >
       <span className="shrink-0 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
@@ -85,7 +89,8 @@ const ScoreDeltaCapsule = ({ example }: { example: ShowcaseExample | null }) => 
       <span className="text-[11.5px] leading-snug text-muted-foreground min-w-0">
         {t('hero.scoreCaption') || '16-point analysis · every photo'}
       </span>
-    </LiquidGlassPanel>
+      </LiquidGlassPanel>
+    </div>
   );
 };
 

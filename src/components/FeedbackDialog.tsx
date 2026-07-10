@@ -84,7 +84,7 @@ export function FeedbackDialog({
           <MessageSquare className="w-4 h-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" draggableGlass>
         <DialogHeader>
           <DialogTitle>{t('feedback.title')}</DialogTitle>
         </DialogHeader>
