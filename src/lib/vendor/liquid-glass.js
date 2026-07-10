@@ -25,16 +25,24 @@
 
   // Chromium can apply SVG filters via backdrop-filter; Safari and Firefox
   // silently no-op, so they get the frosted fallback instead.
+  // (GlowRate guard: jsdom/Vitest lacks CSS.supports and 2D canvas — detection
+  // must return false there instead of throwing at module load. Production
+  // browser behavior is unchanged: all APIs exist, same checks run.)
   const supported = (() => {
-    const ua = navigator.userAgent;
-    const isSafari = /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);
-    const isFirefox = /Firefox/.test(ua);
-    if (isSafari || isFirefox) return false;
-    if (!CSS.supports("backdrop-filter", "url(#lg)")) return false;
     try {
+      if (typeof navigator === "undefined" || typeof document === "undefined") return false;
+      const ua = navigator.userAgent || "";
+      const isSafari = /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);
+      const isFirefox = /Firefox/.test(ua);
+      if (isSafari || isFirefox) return false;
+      const cssApi = globalThis.CSS;
+      if (!cssApi || typeof cssApi.supports !== "function") return false;
+      if (!cssApi.supports("backdrop-filter", "url(#lg)")) return false;
       const c = document.createElement("canvas");
       c.width = c.height = 4;
-      c.getContext("2d").getImageData(0, 0, 1, 1);
+      const ctx = c.getContext && c.getContext("2d");
+      if (!ctx || typeof ctx.getImageData !== "function") return false;
+      ctx.getImageData(0, 0, 1, 1);
       return true;
     } catch (_) {
       return false;
