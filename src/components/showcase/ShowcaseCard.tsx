@@ -1,6 +1,7 @@
 import { useRef, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ShowcaseExample } from '@/lib/heroShowcaseData';
+import { useImageNaturalRatio } from '@/hooks/useImageNaturalRatio';
 import ShowcaseCriteriaRow from './ShowcaseCriteriaRow';
 
 const TECHNICIAN_DISPLAY: Record<string, string> = {
@@ -55,6 +56,21 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging   = useRef(false);
 
+  // Honest alignment (mirrors BeforeAfterSlider): the outer 3/4 frame is the RWD
+  // ground truth (dvh-clamp sizing depends on it — do NOT make it dynamic again,
+  // see 7fd7c72f). When before/after natural ratios differ (master-canvas /
+  // outpainted afters), a shared object-cover crop would drift the two layers —
+  // so the comparison letterboxes into an inner box at the most-portrait of the
+  // two ratios: both images fill it exactly and 'center 15%' anchors identically.
+  // Same-ratio pairs (all curated examples) keep today's exact full-frame render.
+  const beforeRatio = useImageNaturalRatio(example.beforeImage);
+  const afterRatio  = useImageNaturalRatio(example.afterImage);
+  const ratiosDiffer =
+    beforeRatio !== null && afterRatio !== null &&
+    Math.abs(beforeRatio - afterRatio) / Math.min(beforeRatio, afterRatio) > 0.02;
+  const pairRatio = ratiosDiffer ? Math.min(beforeRatio, afterRatio) : null;
+  const FRAME_RATIO = 3 / 4;
+
   const computeSplit = useCallback((clientX: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -64,7 +80,7 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   const onPointerDown  = (e: React.PointerEvent) => {
     e.preventDefault();
     isDragging.current = true;
-    containerRef.current?.setPointerCapture(e.pointerId);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     computeSplit(e.clientX);
   };
   const onPointerMove  = (e: React.PointerEvent) => {
@@ -80,52 +96,65 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
       className="relative z-10 bg-white rounded-2xl shadow-[0_12px_48px_rgba(0,0,0,0.13)] overflow-hidden"
       data-showcase-card
     >
-      {/* Before/after image area */}
+      {/* Before/after image area — outer 3/4 frame (RWD ground truth) */}
       <div
-        ref={containerRef}
-        className="relative w-full overflow-hidden select-none cursor-col-resize"
+        className="relative w-full overflow-hidden select-none cursor-col-resize flex items-center justify-center bg-[#101014]"
         style={{ aspectRatio: '3/4', touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {/* Before — objectPosition MUST be identical to After: any difference
-            shifts the two layers against each other at the slider line */}
-        <img
-          src={example.beforeImage}
-          alt="Before enhancement"
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ objectPosition: 'center 15%' }}
-          draggable={false}
-        />
-
-        {/* After — clipped to right of split (clip-path = no zoom, same box) */}
-        <img
-          src={example.afterImage}
-          alt="After enhancement"
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{
-            objectPosition: 'center 15%',
-            clipPath: `inset(0 0 0 ${split}%)`,
+        {/* Inner comparison box — full frame when ratios match (curated pairs),
+            letterboxed to the shared most-portrait ratio when they differ.
+            Honest neutral bars beat a misaligned crop. */}
+        <div
+          ref={containerRef}
+          className={pairRatio === null ? 'absolute inset-0' : 'relative overflow-hidden'}
+          style={pairRatio === null ? undefined : {
+            aspectRatio: pairRatio,
+            ...(pairRatio < FRAME_RATIO
+              ? { height: '100%', width: 'auto', maxWidth: '100%' }
+              : { width: '100%', height: 'auto', maxHeight: '100%' }),
           }}
-          draggable={false}
-        />
-
-        {/* Split line */}
-        <div
-          className="absolute top-0 bottom-0 w-[1.5px] bg-white/75 pointer-events-none"
-          style={{ left: `${split}%`, transform: 'translateX(-50%)' }}
-        />
-
-        {/* Handle */}
-        <div
-          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
-          style={{ left: `${split}%` }}
         >
-          <div className="w-8 h-8 rounded-full bg-white shadow-[0_2px_14px_rgba(0,0,0,0.20)] flex items-center justify-center">
-            <ChevronLeft  className="w-3 h-3 text-foreground/50" strokeWidth={2.5} />
-            <ChevronRight className="w-3 h-3 text-foreground/50" strokeWidth={2.5} />
+          {/* Before — objectPosition MUST be identical to After: any difference
+              shifts the two layers against each other at the slider line */}
+          <img
+            src={example.beforeImage}
+            alt="Before enhancement"
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ objectPosition: 'center 15%' }}
+            draggable={false}
+          />
+
+          {/* After — clipped to right of split (clip-path = no zoom, same box) */}
+          <img
+            src={example.afterImage}
+            alt="After enhancement"
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{
+              objectPosition: 'center 15%',
+              clipPath: `inset(0 0 0 ${split}%)`,
+            }}
+            draggable={false}
+          />
+
+          {/* Split line */}
+          <div
+            className="absolute top-0 bottom-0 w-[1.5px] bg-white/75 pointer-events-none"
+            style={{ left: `${split}%`, transform: 'translateX(-50%)' }}
+          />
+
+          {/* Handle */}
+          <div
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
+            style={{ left: `${split}%` }}
+          >
+            <div className="w-8 h-8 rounded-full bg-white shadow-[0_2px_14px_rgba(0,0,0,0.20)] flex items-center justify-center">
+              <ChevronLeft  className="w-3 h-3 text-foreground/50" strokeWidth={2.5} />
+              <ChevronRight className="w-3 h-3 text-foreground/50" strokeWidth={2.5} />
+            </div>
           </div>
         </div>
 

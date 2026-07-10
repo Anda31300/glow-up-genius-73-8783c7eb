@@ -821,7 +821,23 @@ export async function executeGeneration(
                 isQuantum: img.scores.isQuantum ?? true,
               } : null)
               .filter(Boolean);
-            if (quantumVariants.length > 0) updatePayload.quantum_scores = { variants: quantumVariants };
+            if (quantumVariants.length > 0) {
+              // Original's 16 subscores alongside variants — showcase import needs
+              // per-criterion baselines to compute real gains (delta = after − before
+              // per criterion, not vs the global score).
+              updatePayload.quantum_scores = {
+                variants: quantumVariants,
+                ...(ctx.initialQuantumScores ? {
+                  original: {
+                    final_score: ctx.initialQuantumScores.final_score,
+                    identity: ctx.initialQuantumScores.identity,
+                    theme: ctx.initialQuantumScores.theme,
+                    aesthetics: ctx.initialQuantumScores.aesthetics,
+                    technical: ctx.initialQuantumScores.technical,
+                  },
+                } : {}),
+              };
+            }
             // Sprint2A: persist all generated image URLs for admin showcase import
             if (collectedImages.length > 0) {
               updatePayload.all_generated_images = collectedImages;

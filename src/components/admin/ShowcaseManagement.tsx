@@ -63,6 +63,24 @@ interface QuantumVariantRecord {
 }
 interface QuantumScores {
   variants?: QuantumVariantRecord[];
+  // Persisted since 2026-07-10 (useEnhancementGeneration) — the ORIGINAL image's
+  // 16 subscores, enabling exact per-criterion gains on import.
+  original?: {
+    final_score?: number;
+    identity?: QuantumDetailedScore;
+    theme?: QuantumDetailedScore;
+    aesthetics?: QuantumDetailedScore;
+    technical?: QuantumDetailedScore;
+  };
+}
+
+/** Per-category original aggregates (history columns) — honest fallback baseline
+ *  for records predating quantum_scores.original. */
+interface CategoryBaselines {
+  identity: number | null;
+  theme: number | null;
+  aesthetics: number | null;
+  technical: number | null;
 }
 
 const CRITERION_META: Record<string, { label: string; icon: string }> = {
@@ -87,7 +105,8 @@ const CRITERION_META: Record<string, { label: string; icon: string }> = {
 function deriveShowcaseCriteria(
   quantumScores: QuantumScores | null | undefined,
   variantIndex: number,
-  beforeScore: number
+  beforeScore: number,
+  categoryBaselines?: CategoryBaselines
 ): ShowcaseCriterion[] {
   const variants = quantumScores?.variants;
   if (!variants?.length) return [];
@@ -97,12 +116,14 @@ function deriveShowcaseCriteria(
     variants.reduce((best, v) => (v.final_score > best.final_score ? v : best));
   if (!variant) return [];
 
-  const categories: [string, QuantumDetailedScore | undefined][] = [
+  const categories: [keyof CategoryBaselines, QuantumDetailedScore | undefined][] = [
     ['identity', variant.identity],
     ['theme', variant.theme],
     ['aesthetics', variant.aesthetics],
     ['technical', variant.technical],
   ];
+
+  const original = quantumScores?.original;
 
   const entries: ShowcaseCriterion[] = [];
   for (const [cat, detail] of categories) {
@@ -111,7 +132,14 @@ function deriveShowcaseCriteria(
       const key = `${cat}_${sub}`;
       const meta = CRITERION_META[key];
       if (!meta) continue;
-      const gainPts = parseFloat((score - beforeScore).toFixed(1));
+      // Real gain = after subscore − before subscore of the SAME criterion.
+      // Baseline precedence: exact original subscore (records ≥ 2026-07-10)
+      // → original per-category aggregate (older records) → global before score.
+      const originalSub = (original?.[cat]?.subScores as Record<string, unknown> | undefined)?.[sub];
+      const baseline =
+        typeof originalSub === 'number' ? originalSub
+        : categoryBaselines?.[cat] ?? beforeScore;
+      const gainPts = parseFloat((score - baseline).toFixed(1));
       if (gainPts <= 0) continue;
       entries.push({ key, label: meta.label, gainPts, icon: meta.icon });
     }
@@ -211,17 +239,24 @@ export default function ShowcaseManagement() {
       const beforeScore = row.score_original ?? 5.0;
       const afterScore = row.final_score ?? row.score_original ?? beforeScore;
 
-      // Fetch quantum_scores for criteria derivation (lightweight secondary call)
+      // Fetch quantum_scores + original per-category aggregates for criteria
+      // derivation (lightweight secondary call)
       const { data: scoreRow } = await supabase
         .from("history")
-        .select("quantum_scores")
+        .select("quantum_scores, score_preservation, score_theme, score_aesthetic, score_technical")
         .eq("id", row.id)
         .single();
 
       const criteria = deriveShowcaseCriteria(
         (scoreRow?.quantum_scores as QuantumScores | null) ?? null,
         variantIndex,
-        beforeScore
+        beforeScore,
+        {
+          identity: scoreRow?.score_preservation ?? null,
+          theme: scoreRow?.score_theme ?? null,
+          aesthetics: scoreRow?.score_aesthetic ?? null,
+          technical: scoreRow?.score_technical ?? null,
+        }
       );
 
       return invokeShowcase({

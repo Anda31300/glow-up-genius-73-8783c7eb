@@ -1,24 +1,23 @@
-import { ArrowRight, Sparkles, Wand2, Star, Zap, Leaf } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import HeroShowcaseCarousel from "@/components/HeroShowcaseCarousel";
+import ScoreDeltaCapsule from "@/components/landing/ScoreDeltaCapsule";
+import { SHOWCASE_MOCK, type ShowcaseExample } from "@/lib/heroShowcaseData";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useAuth } from "@/hooks/useAuth";
 
 const STAGGER = "animate-in fade-in slide-in-from-bottom-2 duration-500 [animation-fill-mode:both]";
-
-const BENEFITS = [
-  { key: 'hero.benefit1', fb: '4 pro retouch options', Icon: Wand2 },
-  { key: 'hero.benefit2', fb: '16-point scoring', Icon: Star },
-  { key: 'hero.benefit3', fb: 'Fast results', Icon: Zap },
-  { key: 'hero.benefit4', fb: 'Natural-looking edits', Icon: Leaf },
-];
 
 const HeroSection = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const haptic = useHaptic();
   const { user } = useAuth();
+  // Synced by the carousel on mount + every slide change; mock fallback covers
+  // the first paint before the carousel's effect fires.
+  const [currentExample, setCurrentExample] = useState<ShowcaseExample | null>(SHOWCASE_MOCK[0] ?? null);
 
   return (
     <section
@@ -70,16 +69,7 @@ const HeroSection = () => {
             mt-[14px] lg:mt-0 lg:items-start ${STAGGER}`}
           style={{ animationDelay: '360ms' }}
         >
-          <ul className="hidden lg:flex items-start gap-4 w-full lg:gap-5">
-            {BENEFITS.map(({ key, fb, Icon }) => (
-              <li key={key} className="flex items-start gap-1.5 flex-1 min-w-0 text-[11px] lg:text-[12px] font-medium text-foreground/75 leading-snug">
-                <span className="shrink-0 w-7 h-7 bg-white rounded-full flex items-center justify-center mt-px shadow-sm">
-                  <Icon className="w-3.5 h-3.5 text-primary" strokeWidth={2.5} />
-                </span>
-                <span>{t(key) || fb}</span>
-              </li>
-            ))}
-          </ul>
+          <ScoreDeltaCapsule example={currentExample} />
 
           <div className="flex flex-col lg:flex-row items-center gap-2 lg:gap-3 w-full lg:w-auto lg:mt-3">
             <button
@@ -108,7 +98,7 @@ const HeroSection = () => {
         style={{ animationDelay: '200ms' }}
       >
         <div className="lg:overflow-visible lg:rounded-none">
-          <HeroShowcaseCarousel />
+          <HeroShowcaseCarousel onExampleChange={setCurrentExample} />
         </div>
       </div>
     </section>

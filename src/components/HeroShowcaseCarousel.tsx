@@ -12,7 +12,12 @@ const EASE        = 'cubic-bezier(0.42, 0, 0.58, 1)';
 
 type Step = 'idle' | 'pre' | 'folding';
 
-const HeroShowcaseCarousel = () => {
+const HeroShowcaseCarousel = ({
+  onExampleChange,
+}: {
+  /** Notifies the parent of the currently displayed example (ScoreDeltaCapsule sync). */
+  onExampleChange?: (example: ShowcaseExample) => void;
+} = {}) => {
   const { t } = useLanguage();
   const [showIdx,    setShowIdx]    = useState(0);
   const [pendingIdx, setPendingIdx] = useState<number | null>(null);
@@ -91,6 +96,12 @@ const HeroShowcaseCarousel = () => {
       }, FOLD_MS);
     }, PRESCAN_MS);
   }, []);
+
+  // Keep the parent in sync with the visible slide (fires once per slide change).
+  useEffect(() => {
+    const ex = examples[showIdx] ?? examples[0];
+    if (ex) onExampleChange?.(ex);
+  }, [showIdx, examples, onExampleChange]);
 
   useEffect(() => {
     if (examples.length < 2) return;

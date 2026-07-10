@@ -49,6 +49,7 @@ export const it = {
       benefit2: 'Punteggio 16 punti',
       benefit3: 'Risultati veloci',
       benefit4: 'Privacy by design',
+      scoreCaption: 'Analisi a 16 punti · ogni foto',
       steps: {
         upload: 'Carica',
         analyze: 'Analizza',

@@ -49,6 +49,7 @@ export const en = {
       benefit2: '16-Point Intelligent Scoring',
       benefit3: 'Lightning-Fast Results',
       benefit4: 'Private by Design',
+      scoreCaption: '16-point analysis · every photo',
       pillars: {
         private: 'Private',
         quantum: 'Quantum AI',

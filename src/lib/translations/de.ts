@@ -49,6 +49,7 @@ export const de = {
       benefit2: '16-Punkte-Bewertung',
       benefit3: 'Schnelle Ergebnisse',
       benefit4: 'Datenschutz by Design',
+      scoreCaption: '16-Punkte-Analyse · jedes Foto',
       steps: {
         upload: 'Hochladen',
         analyze: 'Analysieren',
