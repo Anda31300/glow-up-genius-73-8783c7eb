@@ -56,13 +56,15 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging   = useRef(false);
 
-  // Honest alignment (mirrors BeforeAfterSlider): the outer 3/4 frame is the RWD
-  // ground truth (dvh-clamp sizing depends on it — do NOT make it dynamic again,
-  // see 7fd7c72f). When before/after natural ratios differ (master-canvas /
-  // outpainted afters), a shared object-cover crop would drift the two layers —
-  // so the comparison letterboxes into an inner box at the most-portrait of the
-  // two ratios: both images fill it exactly and 'center 15%' anchors identically.
-  // Same-ratio pairs (all curated examples) keep today's exact full-frame render.
+  // Aligned shared crop (marketing surface — no letterbox): the outer 3/4 frame
+  // is the RWD ground truth (dvh-clamp sizing depends on it — do NOT make it
+  // dynamic again, see 7fd7c72f). When before/after natural ratios differ
+  // (master-canvas / outpainted afters), a direct per-image object-cover would
+  // drift the two layers — so both render inside ONE inner box at the
+  // most-portrait of the two ratios (both fill it exactly, 'center 15%' anchors
+  // identically → aligned), and that shared box COVERS the frame: overflow is
+  // cropped, never letterboxed. A small honest crop beats a black void here.
+  // Same-ratio pairs (all curated examples) keep the exact full-frame render.
   const beforeRatio = useImageNaturalRatio(example.beforeImage);
   const afterRatio  = useImageNaturalRatio(example.afterImage);
   const ratiosDiffer =
@@ -70,6 +72,14 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
     Math.abs(beforeRatio - afterRatio) / Math.min(beforeRatio, afterRatio) > 0.02;
   const pairRatio = ratiosDiffer ? Math.min(beforeRatio, afterRatio) : null;
   const FRAME_RATIO = 3 / 4;
+  // Cover placement: wider-than-frame pair → fill height, center horizontally;
+  // taller-than-frame pair → fill width, bias crop toward the top (faces),
+  // matching the fold animation's 'center 15%' anchor.
+  const innerCoverStyle: React.CSSProperties | undefined =
+    pairRatio === null ? undefined :
+    pairRatio >= FRAME_RATIO
+      ? { aspectRatio: pairRatio, height: '100%', left: '50%', transform: 'translateX(-50%)' }
+      : { aspectRatio: pairRatio, width: '100%', top: '15%', transform: 'translateY(-15%)' };
 
   const computeSplit = useCallback((clientX: number) => {
     if (!containerRef.current) return;
@@ -98,25 +108,20 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
     >
       {/* Before/after image area — outer 3/4 frame (RWD ground truth) */}
       <div
-        className="relative w-full overflow-hidden select-none cursor-col-resize flex items-center justify-center bg-[#101014]"
+        className="relative w-full overflow-hidden select-none cursor-col-resize"
         style={{ aspectRatio: '3/4', touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {/* Inner comparison box — full frame when ratios match (curated pairs),
-            letterboxed to the shared most-portrait ratio when they differ.
-            Honest neutral bars beat a misaligned crop. */}
+        {/* Inner comparison box — full frame when ratios match (curated pairs);
+            when they differ, the shared most-portrait box COVERS the frame
+            (overflow cropped identically for both layers → aligned, no bars). */}
         <div
           ref={containerRef}
-          className={pairRatio === null ? 'absolute inset-0' : 'relative overflow-hidden'}
-          style={pairRatio === null ? undefined : {
-            aspectRatio: pairRatio,
-            ...(pairRatio < FRAME_RATIO
-              ? { height: '100%', width: 'auto', maxWidth: '100%' }
-              : { width: '100%', height: 'auto', maxHeight: '100%' }),
-          }}
+          className={pairRatio === null ? 'absolute inset-0' : 'absolute overflow-hidden'}
+          style={innerCoverStyle}
         >
           {/* Before — objectPosition MUST be identical to After: any difference
               shifts the two layers against each other at the slider line */}
