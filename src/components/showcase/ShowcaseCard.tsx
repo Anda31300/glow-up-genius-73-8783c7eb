@@ -2,6 +2,7 @@ import { useRef, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ShowcaseExample } from '@/lib/heroShowcaseData';
 import { useImageNaturalRatio } from '@/hooks/useImageNaturalRatio';
+import { useLiquidGlass } from '@/hooks/useLiquidGlass';
 import ShowcaseCriteriaRow from './ShowcaseCriteriaRow';
 
 const TECHNICIAN_DISPLAY: Record<string, string> = {
@@ -55,6 +56,12 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   const [split, setSplit] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging   = useRef(false);
+
+  // TRUE Liquid Glass on the criteria panel (desktop pointer-fine only; hook
+  // self-gates). The fold moves it via transform = position-only, zero filter
+  // cost. Base look + Safari/Firefox fallback = .showcase-criteria-glass.
+  const criteriaGlassRef = useRef<HTMLDivElement>(null);
+  useLiquidGlass(criteriaGlassRef, 'card', { scale: -55, chroma: 3, blur: 8 });
 
   // Aligned shared crop (marketing surface — no letterbox): the outer 3/4 frame
   // is the RWD ground truth (dvh-clamp sizing depends on it — do NOT make it
@@ -194,19 +201,16 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
         )}
 
         {/* Criteria glass overlay — flush to image bottom edge.
-            V41 Liquid Glass (CSS-only: this is an animated carousel layer, JS
-            refraction is forbidden here). Readability-first: high-opacity
-            porcelain tint + saturated frost + specular top edge. */}
+            TRUE Liquid Glass: useLiquidGlass injects the SVG refraction via
+            inline backdrop-filter (wins over the class base). Do NOT put
+            backdrop-filter back in this style prop — React re-renders would
+            overwrite the vendor's filter on every split drag / fold. */}
         <div
-          className="absolute left-0 right-0 pointer-events-none w-full"
+          ref={criteriaGlassRef}
+          className="showcase-criteria-glass absolute left-0 right-0 pointer-events-none w-full"
           data-criteria-overlay
           style={{
             bottom:              '-2px',
-            background:          'linear-gradient(180deg, rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.96))',
-            backdropFilter:      'blur(12px) saturate(1.35)',
-            WebkitBackdropFilter:'blur(12px) saturate(1.35)',
-            borderTop:           '1px solid rgba(255, 255, 255, 0.75)',
-            boxShadow:           'inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(15, 15, 25, 0.06)',
             transform:           isAnimating ? 'translateY(110%)' : 'translateY(0)',
             transition:          'transform 400ms cubic-bezier(0.4, 0, 0.2, 1)',
             willChange:          'transform',

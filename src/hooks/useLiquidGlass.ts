@@ -70,12 +70,18 @@ const canRunJsEffect = (): boolean => {
 };
 
 export const useLiquidGlass = (
-  ref: RefObject<HTMLElement | null>,
+  /**
+   * RefObject for elements present at mount; pass a STATE-held element
+   * (`useState<HTMLElement|null>` fed by a callback ref) for portal/presence
+   * content that mounts later (Radix Dialog/Popover) — a plain ref would be
+   * null when the effect runs and the refraction would never initialize.
+   */
+  target: RefObject<HTMLElement | null> | HTMLElement | null,
   preset: LiquidGlassPreset = 'subtle',
   overrides?: LiquidGlassOptions,
 ) => {
   useEffect(() => {
-    const el = ref.current;
+    const el = target && 'current' in target ? target.current : target;
     if (!el) return;
     if (!canRunJsEffect()) return;
     if (typeof window.liquidGlass !== 'function') return;
@@ -98,7 +104,8 @@ export const useLiquidGlass = (
         // Already-detached DOM on unmount races — safe to ignore.
       }
     };
-    // Re-init only when the preset identity changes; overrides are captured at init.
+    // Re-init when the target element appears/changes or the preset changes;
+    // overrides are captured at init.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref, preset]);
+  }, [target, preset]);
 };

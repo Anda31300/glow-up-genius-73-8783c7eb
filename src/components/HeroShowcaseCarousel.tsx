@@ -146,7 +146,7 @@ const HeroShowcaseCarousel = ({
       {/* Sheet 2 — deeper raspberry glass */}
       <div className="absolute inset-0 rounded-2xl" style={{
         zIndex: 0,
-        background:  'linear-gradient(160deg, hsl(var(--primary) / 0.22), hsl(var(--accent) / 0.30))',
+        background:  'linear-gradient(115deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.05) 24%, transparent 46%), linear-gradient(160deg, hsl(var(--primary) / 0.22), hsl(var(--accent) / 0.30))',
         backdropFilter: 'blur(8px) saturate(1.2)',
         WebkitBackdropFilter: 'blur(8px) saturate(1.2)',
         border:      '1px solid hsl(var(--primary) / 0.28)',
@@ -158,7 +158,7 @@ const HeroShowcaseCarousel = ({
       {/* Sheet 1 — pale raspberry glass */}
       <div className="absolute inset-0 rounded-2xl" style={{
         zIndex:     1,
-        background: 'linear-gradient(160deg, hsl(var(--primary) / 0.10), hsl(var(--accent) / 0.16))',
+        background: 'linear-gradient(115deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.04) 24%, transparent 46%), linear-gradient(160deg, hsl(var(--primary) / 0.10), hsl(var(--accent) / 0.16))',
         backdropFilter: 'blur(8px) saturate(1.2)',
         WebkitBackdropFilter: 'blur(8px) saturate(1.2)',
         border:     '1px solid hsl(var(--primary) / 0.20)',

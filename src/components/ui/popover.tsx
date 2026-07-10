@@ -2,6 +2,7 @@ import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/utils";
+import { useLiquidGlass } from "@/hooks/useLiquidGlass";
 
 const Popover = PopoverPrimitive.Root;
 
@@ -10,10 +11,19 @@ const PopoverTrigger = PopoverPrimitive.Trigger;
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
+>(({ className, align = "center", sideOffset = 4, ...props }, ref) => {
+  // Small bounded floating surface — true refraction, one instance at a time.
+  // State-held element: Radix mounts the node only when open.
+  const [glassEl, setGlassEl] = React.useState<HTMLDivElement | null>(null);
+  useLiquidGlass(glassEl, 'card');
+  return (
   <PopoverPrimitive.Portal>
     <PopoverPrimitive.Content
-      ref={ref}
+      ref={(node) => {
+        setGlassEl(node);
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      }}
       align={align}
       sideOffset={sideOffset}
       className={cn(
@@ -23,7 +33,8 @@ const PopoverContent = React.forwardRef<
       {...props}
     />
   </PopoverPrimitive.Portal>
-));
+  );
+});
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 
 export { Popover, PopoverTrigger, PopoverContent };

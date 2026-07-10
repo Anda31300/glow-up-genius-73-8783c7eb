@@ -2220,13 +2220,15 @@ button[class*="h-8"],
 /* ── Liquid Glass popup variants (CSS-only — shared primitives render many
    instances through portals, so no JS refraction here) ─────────────────── */
 
-/* Functional dialogs (Dialog primitive): readable-first glass — high-opacity
-   tint, frosted blur, lg edge treatment. Auth/upload/settings all inherit. */
+/* Functional dialogs (Dialog primitive): readable-first glass — the tint is
+   light enough for the JS refraction rim (applied by useLiquidGlass on the
+   shared DialogContent; this class is the base + Safari/Firefox fallback).
+   Auth/upload/settings all inherit. */
 .lg-dialog {
   background: linear-gradient(
     180deg,
-    rgb(var(--lg-tint-top) / 0.90),
-    rgb(var(--lg-tint-bottom) / 0.94)
+    rgb(var(--lg-tint-top) / 0.84),
+    rgb(var(--lg-tint-bottom) / 0.92)
   );
   backdrop-filter: blur(16px) saturate(1.25);
   -webkit-backdrop-filter: blur(16px) saturate(1.25);
@@ -2270,6 +2272,26 @@ button[class*="h-8"],
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgb(var(--lg-tint-bottom) / 0.98);
+  }
+}
+
+/* Hero showcase criteria panel — TRUE Liquid Glass target. The base
+   backdrop-filter lives HERE (class, not React inline style) so the vendor's
+   inline `backdrop-filter: url(#lg-…)` refraction wins and survives React
+   re-renders (split drags, fold animation). Tint light enough for the rim
+   to read; interior blur keeps the 9.5px labels legible over the photo. */
+.showcase-criteria-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.90));
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  border-top: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(15, 15, 25, 0.06);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .showcase-criteria-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.97);
   }
 }
 
