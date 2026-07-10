@@ -158,9 +158,13 @@ if (import.meta.env.PROD) {
   setInterval(checkBuildVersion, BUILD_CHECK_INTERVAL);
 }
 
-// PWA: register pass-through SW for installability (network-only, no caching)
+// PWA intentionally disabled — GlowRate runs as a normal website (no install
+// prompt, no standalone window). Unregister any service worker left over from
+// the previous PWA era; /sw.js stays on the server so the sweep is clean.
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js');
+  navigator.serviceWorker.getRegistrations().then(registrations => {
+    registrations.forEach(registration => registration.unregister());
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════

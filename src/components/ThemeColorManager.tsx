@@ -29,16 +29,6 @@ export const ThemeColorManager = () => {
       document.head.appendChild(metaThemeColor);
     }
     metaThemeColor.setAttribute('content', themeColor);
-
-    // Apple status bar style
-    let metaAppleStatusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-    if (!metaAppleStatusBar) {
-      metaAppleStatusBar = document.createElement('meta');
-      metaAppleStatusBar.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
-      document.head.appendChild(metaAppleStatusBar);
-    }
-    // P0-5: Force Light Mode — always 'default' until Dark Mode V1.1 (P2)
-    metaAppleStatusBar.setAttribute('content', 'default');
   }, [theme, isDark]);
 
   return null;

@@ -4,7 +4,7 @@
   "version": "3.0.20260709",
   "description": "AI scoring and professional photo retouching — reveal your best self with GlowRate.",
   "start_url": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#FAFAFB",
   "theme_color": "#FAFAFB",
   "orientation": "portrait-primary",
@@ -28,13 +28,5 @@
       "purpose": "maskable"
     }
   ],
-  "categories": ["photo", "utilities", "productivity"],
-  "screenshots": [
-    {
-      "src": "/placeholder.svg",
-      "sizes": "540x720",
-      "type": "image/svg+xml",
-      "form_factor": "narrow"
-    }
-  ]
+  "categories": ["photo", "utilities", "productivity"]
 }

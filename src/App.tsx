@@ -91,7 +91,7 @@ const JSON_LD_SCHEMA = {
   description: 'AI-powered photo enhancement with intelligent scoring, professional retouching and natural creative results.',
   url: BASE_URL,
   logo: `${BASE_URL}/icon-512.png`,
-  image: `${BASE_URL}/og-image.png`,
+  image: `${BASE_URL}/og-image-v41.png`,
   offers: {
     '@type': 'Offer',
     price: '0',
