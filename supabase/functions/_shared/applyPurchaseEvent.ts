@@ -85,11 +85,42 @@ export async function applyPurchaseEvent(
   } = params;
 
   // Fetch current profile
-  const { data: profile, error: fetchErr } = await supabase
+  let { data: profile, error: fetchErr } = await supabase
     .from('profiles')
     .select(PROFILE_FIELDS)
     .eq('id', userId)
     .single();
+
+  // Orphan-profile hardening (P0 2026-07-11): a paid user whose auth account
+  // exists but whose profiles row is missing (deleted out-of-band) must never
+  // lose entitlement. Bootstrap the same minimal row as handle_new_user, then
+  // re-fetch and continue through the normal grant engine — no grant logic is
+  // duplicated, idempotency is untouched, and all event types (subscription,
+  // renewal, boost) pass through this single fetch point.
+  if ((fetchErr?.code === 'PGRST116' || (!profile && !fetchErr)) && !dryRun) {
+    const { data: authData } = await supabase.auth.admin.getUserById(userId);
+    const authUser = authData?.user;
+    if (authUser) {
+      console.error('[applyPurchaseEvent] ⚠️ ORPHAN PROFILE BOOTSTRAPPED for', userId, '(auth user exists, profiles row missing)');
+      const meta = (authUser.user_metadata ?? {}) as Record<string, string | undefined>;
+      const { error: bootErr } = await supabase.from('profiles').insert({
+        id: userId,
+        email: authUser.email ?? null,
+        username: meta.username ?? (authUser.email ?? '').split('@')[0] ?? null,
+        birth_date: meta.birth_date ?? null,
+        country: meta.country ?? null,
+        language: meta.language ?? 'en',
+      });
+      // 23505 = another request bootstrapped concurrently — re-fetch either way
+      if (bootErr && bootErr.code !== '23505') {
+        console.error('[applyPurchaseEvent] orphan bootstrap insert failed:', bootErr.message);
+      } else {
+        const retry = await supabase.from('profiles').select(PROFILE_FIELDS).eq('id', userId).single();
+        profile = retry.data;
+        fetchErr = retry.error;
+      }
+    }
+  }
 
   if (fetchErr || !profile) {
     // Most common cause: a column in PROFILE_FIELDS doesn't exist yet in the DB.
