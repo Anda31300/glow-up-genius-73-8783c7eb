@@ -2279,17 +2279,15 @@ button[class*="h-8"],
   }
 }
 
-/* Hero showcase criteria panel — TRUE Liquid Glass target. The base
-   backdrop-filter lives HERE (class, not React inline style) so the vendor's
-   inline `backdrop-filter: url(#lg-…)` refraction wins and survives React
-   re-renders (split drags, fold animation). Tint light enough for the rim
-   to read; interior blur keeps the 9.5px labels legible over the photo. */
+/* Hero showcase criteria panel — Clean Porcelain Dock (final launch design,
+   2026-07-11). Simple premium porcelain: near-solid white, luminous top edge,
+   soft lift shadow. NO grey frost, NO liquid-glass JS on this surface. */
 .showcase-criteria-glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.66));
-  backdrop-filter: blur(16px) saturate(1.35);
-  -webkit-backdrop-filter: blur(16px) saturate(1.35);
-  border-top: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(15, 15, 25, 0.06);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 -6px 20px rgba(15, 15, 25, 0.05);
 }
 @media (prefers-reduced-transparency: reduce) {
   .showcase-criteria-glass {
@@ -2299,18 +2297,21 @@ button[class*="h-8"],
   }
 }
 
-/* Contrast field behind hero glass — refraction needs something to bend.
-   Soft brand glow, decorative only (aria-hidden), extends past the capsule. */
-.lg-glow-field {
-  position: absolute;
-  inset: -28px -40px;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 80% at 18% 30%, hsl(var(--primary) / 0.16), transparent 65%),
-    radial-gradient(50% 70% at 78% 75%, hsl(var(--accent) / 0.14), transparent 60%),
-    radial-gradient(40% 60% at 55% 10%, rgba(255, 255, 255, 0.5), transparent 70%);
-  filter: blur(6px);
+/* AI Score pill — Clean Porcelain Dock (final launch design, 2026-07-11).
+   Simple stable CSS surface: porcelain, hairline border, soft shadow, faint
+   outer brand glow only (never inside the pill). No JS liquid glass. */
+.score-pill {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(11, 11, 14, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 8px rgba(15, 15, 25, 0.05),
+    0 12px 32px rgba(15, 15, 25, 0.07),
+    0 0 40px hsl(var(--primary) / 0.05);
 }
+/* (Removed 2026-07-11: .lg-glow-field — decorative blobs behind the AI Score
+   capsule read as dirty stains. The capsule is a clean porcelain pill.) */
 
 /* Draggable dialog affordances (desktop opt-in — see useDraggableDialog) */
 .lg-draggable {

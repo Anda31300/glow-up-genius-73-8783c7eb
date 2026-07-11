@@ -2,7 +2,6 @@ import { useRef, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ShowcaseExample } from '@/lib/heroShowcaseData';
 import { useImageNaturalRatio } from '@/hooks/useImageNaturalRatio';
-import { useLiquidGlass } from '@/hooks/useLiquidGlass';
 import ShowcaseCriteriaRow from './ShowcaseCriteriaRow';
 
 const TECHNICIAN_DISPLAY: Record<string, string> = {
@@ -57,13 +56,9 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging   = useRef(false);
 
-  // TRUE Liquid Glass on the criteria panel (desktop pointer-fine only; hook
-  // self-gates). The fold moves it via transform = position-only, zero filter
-  // cost. Base look + Safari/Firefox fallback = .showcase-criteria-glass.
-  const criteriaGlassRef = useRef<HTMLDivElement>(null);
-  // showcaseWow: this panel sits over the photo — the best surface to show
-  // the reference-style curved refraction + prism rim.
-  useLiquidGlass(criteriaGlassRef, 'showcaseWow');
+  // Clean Porcelain Dock (final launch design, 2026-07-11): the criteria
+  // panel is a simple premium porcelain surface — NO JS liquid glass here,
+  // no heavy frost over the photo. Look lives in .showcase-criteria-glass.
 
   // Aligned shared crop (marketing surface — no letterbox): the outer 3/4 frame
   // is the RWD ground truth (dvh-clamp sizing depends on it — do NOT make it
@@ -208,7 +203,6 @@ const ShowcaseCard = ({ example, isAnimating = false }: { example: ShowcaseExamp
             backdrop-filter back in this style prop — React re-renders would
             overwrite the vendor's filter on every split drag / fold. */}
         <div
-          ref={criteriaGlassRef}
           className="showcase-criteria-glass absolute left-0 right-0 pointer-events-none w-full"
           data-criteria-overlay
           style={{

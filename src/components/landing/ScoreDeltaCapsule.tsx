@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { LiquidGlassPanel } from '@/components/ui/liquid-glass-panel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { ShowcaseExample } from '@/lib/heroShowcaseData';
 
@@ -59,14 +58,10 @@ const ScoreDeltaCapsule = ({ example }: { example: ShowcaseExample | null }) => 
 
   return (
     <div className="hidden lg:block relative w-full max-w-[440px]">
-      {/* Contrast field — the glass needs something to refract over the flat
-          porcelain hero. Subtle brand glow, decorative only. */}
-      <div aria-hidden="true" className="lg-glow-field" />
-      <LiquidGlassPanel
-      preset="showcaseWow"
-      className="relative flex items-center gap-4 w-full px-5 py-3"
-      style={{ '--lg-radius': '16px' } as React.CSSProperties}
-    >
+      {/* Clean Porcelain Dock (final launch design, 2026-07-11): a simple
+          premium porcelain pill — no JS liquid glass, no decorative blobs,
+          no frost experiments. Raspberry lives only on the gain chip. */}
+      <div className="score-pill relative flex items-center gap-4 w-full px-5 py-3">
       <span className="shrink-0 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
         AI&nbsp;Score
       </span>
@@ -89,7 +84,7 @@ const ScoreDeltaCapsule = ({ example }: { example: ShowcaseExample | null }) => 
       <span className="text-[11.5px] leading-snug text-muted-foreground min-w-0">
         {t('hero.scoreCaption') || '16-point analysis · every photo'}
       </span>
-      </LiquidGlassPanel>
+      </div>
     </div>
   );
 };
