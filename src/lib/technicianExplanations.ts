@@ -69,7 +69,7 @@ const COPY: Record<Language, ExplanationCopy> = {
     },
     auto: 'Auto will choose the most relevant retouching approach based on the analysis.',
     excellent: 'The image is already strong. {tech} will refine its signature while preserving a natural result.',
-    generic: 'Based on the analysis, {tech} will apply its own retouching signature while preserving a natural result.',
+    generic: 'Analysis detected areas that can be refined. {tech} will focus on improving clarity, balance, and natural quality.',
   },
   fr: {
     issues: {
@@ -89,7 +89,7 @@ const COPY: Record<Language, ExplanationCopy> = {
     },
     auto: "Auto choisira l'approche de retouche la plus pertinente selon l'analyse.",
     excellent: "L'image est déjà solide. {tech} affinera sa signature en préservant un résultat naturel.",
-    generic: "Selon l'analyse, {tech} appliquera sa signature de retouche en préservant un résultat naturel.",
+    generic: "L'analyse a détecté des zones qui peuvent être affinées. {tech} se concentrera sur la clarté, l'équilibre et la qualité naturelle.",
   },
   es: {
     issues: {
@@ -109,7 +109,7 @@ const COPY: Record<Language, ExplanationCopy> = {
     },
     auto: 'Auto elegirá el enfoque de retoque más relevante según el análisis.',
     excellent: 'La imagen ya es sólida. {tech} refinará su firma preservando un resultado natural.',
-    generic: 'Según el análisis, {tech} aplicará su propia firma de retoque preservando un resultado natural.',
+    generic: 'El análisis detectó áreas que pueden refinarse. {tech} se centrará en mejorar la claridad, el equilibrio y la calidad natural.',
   },
   de: {
     issues: {
@@ -129,7 +129,7 @@ const COPY: Record<Language, ExplanationCopy> = {
     },
     auto: 'Auto wählt anhand der Analyse den passendsten Retusche-Ansatz.',
     excellent: 'Das Bild ist bereits stark. {tech} verfeinert seine Signatur und bewahrt ein natürliches Ergebnis.',
-    generic: 'Auf Basis der Analyse wendet {tech} seine eigene Retusche-Signatur an und bewahrt ein natürliches Ergebnis.',
+    generic: 'Die Analyse hat Bereiche erkannt, die verfeinert werden können. {tech} konzentriert sich auf Klarheit, Balance und natürliche Qualität.',
   },
   it: {
     issues: {
@@ -149,7 +149,7 @@ const COPY: Record<Language, ExplanationCopy> = {
     },
     auto: "Auto sceglierà l'approccio di ritocco più adatto in base all'analisi.",
     excellent: "L'immagine è già solida. {tech} affinerà la sua firma preservando un risultato naturale.",
-    generic: "In base all'analisi, {tech} applicherà la propria firma di ritocco preservando un risultato naturale.",
+    generic: "L'analisi ha rilevato aree che possono essere rifinite. {tech} si concentrerà su chiarezza, equilibrio e qualità naturale.",
   },
   pt: {
     issues: {
@@ -169,15 +169,18 @@ const COPY: Record<Language, ExplanationCopy> = {
     },
     auto: 'Auto escolherá a abordagem de retoque mais relevante com base na análise.',
     excellent: 'A imagem já é sólida. {tech} refinará a sua assinatura preservando um resultado natural.',
-    generic: 'Com base na análise, {tech} aplicará a sua própria assinatura de retoque preservando um resultado natural.',
+    generic: 'A análise detetou áreas que podem ser refinadas. {tech} irá focar-se em melhorar a clareza, o equilíbrio e a qualidade natural.',
   },
 };
 
 // Safe walk of quantum scores (shape: {identity|theme|aesthetics|technical: {sub_scores: {k: n}}}).
-// Returns improvable families ordered weakest-first, deduped. Null-safe by default.
-function extractWeakFamilies(quantumScores: unknown): WeaknessFamily[] {
-  if (!quantumScores || typeof quantumScores !== 'object') return [];
+// Hotfix (2026-07-02): also counts RECOGNIZED scores so callers can distinguish
+// "no recognized keys parsed" (neutral fallback) from "all recognized scores are
+// excellent" (excellence line). Null-safe by default.
+function extractScoreSummary(quantumScores: unknown): { recognizedCount: number; weakFamilies: WeaknessFamily[] } {
+  if (!quantumScores || typeof quantumScores !== 'object') return { recognizedCount: 0, weakFamilies: [] };
   const qs = quantumScores as Record<string, { sub_scores?: Record<string, unknown> } | undefined>;
+  let recognizedCount = 0;
   const weak: Array<{ family: WeaknessFamily; value: number }> = [];
   for (const catKey of ['identity', 'theme', 'aesthetics', 'technical']) {
     const subScores = qs[catKey]?.sub_scores;
@@ -185,26 +188,29 @@ function extractWeakFamilies(quantumScores: unknown): WeaknessFamily[] {
     for (const [subKey, raw] of Object.entries(subScores)) {
       const value = Number(raw);
       if (!Number.isFinite(value) || value <= 0) continue;
-      if (value > IMPROVABLE_THRESHOLD) continue;
       const family = SUBKEY_TO_FAMILY[subKey];
-      if (family) weak.push({ family, value });
+      if (!family) continue;
+      recognizedCount++;
+      if (value <= IMPROVABLE_THRESHOLD) weak.push({ family, value });
     }
   }
   weak.sort((a, b) => a.value - b.value);
   const seen = new Set<WeaknessFamily>();
-  const ordered: WeaknessFamily[] = [];
+  const weakFamilies: WeaknessFamily[] = [];
   for (const w of weak) {
-    if (!seen.has(w.family)) { seen.add(w.family); ordered.push(w.family); }
+    if (!seen.has(w.family)) { seen.add(w.family); weakFamilies.push(w.family); }
   }
-  return ordered;
+  return { recognizedCount, weakFamilies };
 }
 
 /**
  * Short user-facing explanation for one technician slot.
+ * Hotfix (2026-07-02) — 4 explicit cases, "already strong" only on real evidence:
  * - auto slot → generic auto line (never pretends to know the resolved technician — B3 invariant)
- * - no quantum scores → generic signature line
- * - no improvable score → excellence line
- * - otherwise → "Detected issue → {technician name} {technician action}"
+ * - Case A: quantum_scores missing/null/empty → neutral fallback (NEVER "already strong")
+ * - Case B: quantum_scores present but ZERO recognized score keys parsed → neutral fallback
+ * - Case C: recognized scores exist AND all are above the excellence threshold → excellence line
+ * - Case D: at least one recognized weak score → "Detected issue → {technician name} {action}"
  */
 export function getTechnicianExplanation(
   quantumScores: unknown,
@@ -216,12 +222,15 @@ export function getTechnicianExplanation(
 
   if (technician === 'auto') return copy.auto;
 
-  const hasScores = !!quantumScores && typeof quantumScores === 'object';
-  if (!hasScores) return copy.generic.replace('{tech}', technicianName);
+  const { recognizedCount, weakFamilies } = extractScoreSummary(quantumScores);
 
-  const weakFamilies = extractWeakFamilies(quantumScores);
+  // Cases A + B: nothing usable was parsed — neutral fallback, never excellence.
+  if (recognizedCount === 0) return copy.generic.replace('{tech}', technicianName);
+
+  // Case C: real recognized scores, all above the excellence threshold.
   if (weakFamilies.length === 0) return copy.excellent.replace('{tech}', technicianName);
 
+  // Case D: technician-specific directive on the most relevant weak family.
   const affinity = TECHNICIAN_FAMILY_AFFINITY[technician] ?? [];
   const family = weakFamilies.find(f => affinity.includes(f)) ?? weakFamilies[0];
   return `${copy.issues[family]} → ${technicianName} ${copy.actions[technician]}`;
