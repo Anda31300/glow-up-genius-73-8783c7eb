@@ -481,6 +481,7 @@ export async function executeSelectImage(
 // ============================================================================
 
 export interface ValidateContext {
+  t: (key: string) => string;
   historyId: string;
   originalImageUrl: string;
   category: string;
@@ -503,9 +504,15 @@ export interface ValidateContext {
 }
 
 export async function executeValidateImage(ctx: ValidateContext): Promise<void> {
+  // Hybrid A+B guard: a final result must come from a selected generated variant.
+  // Never finalize the original input. No selection ⇒ guide the user, no side effects.
+  if (!ctx.selectedImage) {
+    toast.error(ctx.t('overview.selectVariantTitle'));
+    return;
+  }
   let fallbackData: Record<string, unknown> | null = null;
   try {
-    const finalUrl = ctx.selectedImage || ctx.originalImageUrl;
+    const finalUrl = ctx.selectedImage;
     let finalHistoryId = ctx.historyId;
 
     if (finalHistoryId.startsWith('temp-')) {
@@ -585,7 +592,7 @@ export async function executeValidateImage(ctx: ValidateContext): Promise<void> 
   } catch (e) {
     console.error('validateImage error:', e);
     ctx.onComplete({
-      finalImage: ctx.selectedImage || ctx.originalImageUrl,
+      finalImage: ctx.selectedImage,
       finalScore: ctx.currentScore,
       originalScore: ctx.originalScore,
       iterations: ctx.iterationCount,

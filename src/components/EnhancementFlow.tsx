@@ -508,6 +508,7 @@ export const EnhancementFlow = ({
 
   const validateImage = () => {
     executeValidateImage({
+      t,
       historyId, originalImageUrl, category, subCategory, originalScore,
       selectedImage, currentScore, currentTheme, currentTechnical,
       currentAesthetic, currentPreservation, currentAdvice, currentExplanation,

@@ -18,7 +18,7 @@ export const OverviewTab = memo(() => {
     currentStrategies, currentIterationFocus, enhancementMode,
     currentTheme, currentTechnical, currentAesthetic, currentPreservation,
     refinedVariants, isRefining, lastRefinementResult,
-    generateEnhancements, validateImage, selectImage, handleRefine,
+    generateEnhancements, selectImage, handleRefine,
     historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
     initialQuantumScores, sourceMode, handleRetryVariant,
   } = useEnhancement();
@@ -134,14 +134,6 @@ export const OverviewTab = memo(() => {
           </Button>
         </div>
       )}
-
-      <Button
-        onClick={validateImage}
-        variant="outline"
-        className="w-full"
-      >
-        {t('enhancement.validateButton')}
-      </Button>
 
       {/* P2-3: Referral share — shown when user has a selected image (result ready) */}
       {selectedImage && !enhancing && (
