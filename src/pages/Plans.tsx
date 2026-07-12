@@ -12,6 +12,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import LegalFooter from "@/components/legal/LegalFooter";
 import { getClientPlatform } from "@/lib/platform";
+import { getVatRate, grossAmount } from "@/lib/vatRates";
+import { useCountry } from "@/hooks/useCountry";
 
 const BOOST_SKU_FROM_CREDITS: Record<number, string> = {
   80: 'boost_s', 200: 'boost_m', 400: 'boost_l', 650: 'boost_xl', 1250: 'boost_xxl',
@@ -27,6 +29,14 @@ const Plans = () => {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const platform = getClientPlatform();
+  const country = useCountry();
+  // Legal requirement (EU B2C): displayed prices must be the tax-inclusive
+  // total for the buyer's country. Stripe prices are tax-exclusive; the
+  // display converts base → gross with the buyer's VAT rate. Unknown country
+  // (or no single national rate, e.g. US): show the base price and defer the
+  // exact total to checkout.
+  const vatRate = getVatRate(country);
+  const fmtGross = (base: number) => `€${grossAmount(base, vatRate).toFixed(2)}`;
 
   useEffect(() => {
     if (user) loadUserPlan();
@@ -270,12 +280,18 @@ const Plans = () => {
           {plans.map((plan) => {
             const Icon = plan.icon;
             const isCurrent = plan.tier === currentPlan;
-            const displayPrice = getDisplayPrice(plan);
-            const isYearlyPaid = billingCycle === 'yearly' && plan.tier !== 'freemium';
+            const isPaid = plan.tier !== 'freemium';
+            const isYearlyPaid = billingCycle === 'yearly' && isPaid;
             const yearlyNum   = parseFloat(plan.yearlyPrice.replace('€', ''));
             const monthlyNum  = parseFloat(plan.monthlyPrice.replace('€', ''));
-            const effectiveMonthly = isYearlyPaid ? (yearlyNum / 12).toFixed(2) : null;
-            const yearlySaving     = isYearlyPaid ? String(Number((monthlyNum * 12 - yearlyNum).toFixed(2))) : null;
+            // All displayed amounts are gross (tax-inclusive) when the buyer's
+            // VAT rate is known — savings included, so the math stays coherent.
+            const displayPrice = isPaid ? fmtGross(monthlyNum) : getDisplayPrice(plan);
+            const grossYearly  = grossAmount(yearlyNum, vatRate);
+            const effectiveMonthly = isYearlyPaid ? (grossYearly / 12).toFixed(2) : null;
+            const yearlySaving     = isYearlyPaid
+              ? String(Number((grossAmount(monthlyNum, vatRate) * 12 - grossYearly).toFixed(2)))
+              : null;
 
             return (
               <Card
@@ -325,7 +341,10 @@ const Plans = () => {
                       {isYearlyPaid ? (
                         <>
                           <span className="text-2xl font-heading font-bold tracking-tight">€{effectiveMonthly}</span>
-                          <span className="text-xs text-muted-foreground block">{plan.yearlyPrice}/yr</span>
+                          <span className="text-xs text-muted-foreground block">{fmtGross(yearlyNum)}/yr</span>
+                          {vatRate != null && (
+                            <span className="text-[10px] text-muted-foreground/80 block">{t('plans.inclVat')}</span>
+                          )}
                           {parseFloat(yearlySaving ?? '0') > 0 && (
                             <span className="text-xs text-primary font-semibold block">
                               Save €{yearlySaving}/yr
@@ -336,6 +355,9 @@ const Plans = () => {
                         <>
                           <span className="text-2xl font-heading font-bold tracking-tight">{displayPrice}</span>
                           <span className="text-xs text-muted-foreground block">{plan.period}</span>
+                          {isPaid && vatRate != null && (
+                            <span className="text-[10px] text-muted-foreground/80 block">{t('plans.inclVat')}</span>
+                          )}
                         </>
                       )}
                     </div>
@@ -412,6 +434,10 @@ const Plans = () => {
         </div>
 
         <p className="text-xs text-muted-foreground/70 text-center max-w-md mx-auto mt-4 px-4">
+          {vatRate != null ? t('plans.pricesInclVat') : t('plans.taxAtCheckout')}
+        </p>
+
+        <p className="text-xs text-muted-foreground/70 text-center max-w-md mx-auto mt-2 px-4">
           {t('plans.autoRenewDisclosure')}{' '}
           <a href="/legal/terms" className="underline hover:text-foreground">{t('plans.viewTerms')}</a>
         </p>
@@ -438,18 +464,21 @@ const Plans = () => {
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {([
-                { label: t('plans.boostLabelS'), price: '€2.99', credits: 80 },
-                { label: t('plans.boostLabelM'), price: '€5.99', credits: 200 },
-                { label: t('plans.boostLabelL'), price: '€9.99', credits: 400 },
-                { label: t('plans.boostLabelXL'), price: '€15.99', credits: 650 },
-                { label: t('plans.boostLabelXXL'), price: '€27.99', credits: 1250 },
+                { label: t('plans.boostLabelS'), base: 2.99, credits: 80 },
+                { label: t('plans.boostLabelM'), base: 5.99, credits: 200 },
+                { label: t('plans.boostLabelL'), base: 9.99, credits: 400 },
+                { label: t('plans.boostLabelXL'), base: 15.99, credits: 650 },
+                { label: t('plans.boostLabelXXL'), base: 27.99, credits: 1250 },
               ] as const).map((boost) => (
                 <Card
                   key={boost.label}
                   className="p-2 glass-card flex flex-col items-center gap-1 text-center"
                 >
                   <span className="text-xs font-semibold text-primary">{boost.label}</span>
-                  <span className="text-sm font-bold">{boost.price}</span>
+                  <span className="text-sm font-bold">{fmtGross(boost.base)}</span>
+                  {vatRate != null && (
+                    <span className="text-[9px] text-muted-foreground/80 leading-none">{t('plans.inclVat')}</span>
+                  )}
                   <span className="text-xs text-muted-foreground">{boost.credits} cr</span>
                   <Button
                     size="sm"
